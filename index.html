@@ -455,7 +455,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V16.9：全遊戲統一列表標題單行顯示原則（第 1 行僅保留階級與名稱，靈石／貢獻／持有數／成功率／層數／狀態等次要資訊統一移至第 2 行金色資訊列），並調整手機版標題字級，徹底消除標題換行。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17：百藝四房（丹房、符房、器房、陣房）的煉製／強化／修復／佈陣結果全面改為置中彈出式小窗，陣房四大區塊改為可摺疊分類並記憶展開狀態，徹底消除跳動；修復機關木鳶逃跑按鈕顯示與實際判定不一致；修復執法堂戰鬥讀檔可滿血重打的漏洞。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -587,20 +587,22 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .buy-pop-ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(6,7,6,.68)}
 .buy-pop-ov[hidden]{display:none}
 .buy-pop-box{width:min(320px,90vw);background:#151916;border:1px solid var(--gold);border-radius:10px;padding:18px 16px 14px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.buy-pop-title{font-size:16px;font-weight:700;color:var(--gold);margin:0 0 8px}
+.buy-pop-title.err{color:#e0735f}
 .buy-pop-msg{font-size:15px;line-height:1.7;color:var(--ink);margin:0 0 14px}
 .buy-pop-box button{min-width:96px;padding:8px 18px;border-radius:6px;border:1px solid var(--gold);background:var(--gold);color:#1a1408;font-weight:700;font-size:15px}
 </style>
-<dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="購買成功"><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
+<dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="提示"><div class="buy-pop-title" id="buyPopTitle" hidden></div><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
 
 <style>
 .hcard{padding:20px 16px 0}
 .hcard .hint{color:var(--dim);font-size:14px;margin:0 0 10px}
-.hcard details,.shop-buy > details,.bag-cats > details{border:1px solid var(--line);border-radius:6px;margin:8px 0;background:#161a17}
-.hcard summary,.shop-buy > details > summary,.bag-cats > details > summary{cursor:pointer;padding:12px 14px;font-size:17px;font-weight:700;color:var(--gold);list-style:none}
-.hcard summary::-webkit-details-marker,.shop-buy > details > summary::-webkit-details-marker,.bag-cats > details > summary::-webkit-details-marker{display:none}
-.hcard summary::after,.shop-buy > details > summary::after,.bag-cats > details > summary::after{content:'＋';float:right;color:var(--dim);font-weight:400}
-.hcard details[open] summary::after,.shop-buy > details[open] summary::after,.bag-cats > details[open] summary::after{content:'－'}
-.shop-buy > details > .items,.bag-cats > details > .items{padding:0 14px 8px}
+.hcard details,.shop-buy > details,.bag-cats > details,.zhen-cats > details{border:1px solid var(--line);border-radius:6px;margin:8px 0;background:#161a17}
+.hcard summary,.shop-buy > details > summary,.bag-cats > details > summary,.zhen-cats > details > summary{cursor:pointer;padding:12px 14px;font-size:17px;font-weight:700;color:var(--gold);list-style:none}
+.hcard summary::-webkit-details-marker,.shop-buy > details > summary::-webkit-details-marker,.bag-cats > details > summary::-webkit-details-marker,.zhen-cats > details > summary::-webkit-details-marker{display:none}
+.hcard summary::after,.shop-buy > details > summary::after,.bag-cats > details > summary::after,.zhen-cats > details > summary::after{content:'＋';float:right;color:var(--dim);font-weight:400}
+.hcard details[open] summary::after,.shop-buy > details[open] summary::after,.bag-cats > details[open] summary::after,.zhen-cats > details[open] summary::after{content:'－'}
+.shop-buy > details > .items,.bag-cats > details > .items,.zhen-cats > details > .zhen-in{padding:0 14px 10px}
 .qty-act{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:88px;flex:none}
 .qty-box{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);border-radius:6px;background:#121614;overflow:hidden}
 .card .items .qty-box button{min-height:30px;min-width:26px;padding:0 4px;border:0;border-radius:0;background:transparent;font-size:15px;font-weight:700}
@@ -912,7 +914,7 @@ function modal(html,cls=''){
   if(same){requestAnimationFrame(()=>{c.scrollTop=scroll;dlg.scrollTop=dScroll;})}
   else{c.querySelector('button.go')?.focus({preventScroll:true});}
 }
-function closeModal(){bagScroll=null;bagOpenCats.clear();for(const k in shopQty)delete shopQty[k];for(const k in daiQty)delete daiQty[k];const ov=$('rollTipOv');if(ov)ov.hidden=true;const bp=$('buyPopOv');if(bp)bp.hidden=true;setDialogOpen('modal',false)}
+function closeModal(){bagScroll=null;bagOpenCats.clear();zhenOpenCats.clear();zhenOpenCats.add('arr');for(const k in shopQty)delete shopQty[k];for(const k in daiQty)delete daiQty[k];const ov=$('rollTipOv');if(ov)ov.hidden=true;const bp=$('buyPopOv');if(bp)bp.hidden=true;setDialogOpen('modal',false)}
 function itemUnit(id){
   if(/^(qi|calm|heal|pei|zjd|jcd|nyd|dhd|yyd|core\d|petegg)$/.test(id))return '枚';
   if(/^(herb|ginseng|lingzhi|lotus)$/.test(id))return '株';
@@ -927,10 +929,19 @@ function itemUnit(id){
   return '份';
 }
 function showBuyPop(id,qty=1){
-  const it=ITEMS[id],ov=$('buyPopOv'),msg=$('buyPopMsg');
+  const it=ITEMS[id],ov=$('buyPopOv'),msg=$('buyPopMsg'),tt=$('buyPopTitle');
   if(!it||!ov||!msg)return;
+  if(tt){tt.hidden=true;tt.textContent='';tt.className='buy-pop-title';}
   const q=Math.max(1,parseInt(qty,10)||1);
   msg.innerHTML=`購買 <b>${esc(it.n)}</b> ${q}${itemUnit(id)}<br>靈石剩餘 <b class="gold">${fmtStones(S.stones)}</b>`;
+  ov.hidden=false;
+}
+function showCraftPop(title,rawMsg){
+  const ov=$('buyPopOv'),msg=$('buyPopMsg'),tt=$('buyPopTitle');
+  if(!rawMsg||!ov||!msg)return;
+  const isErr=/炸爐|焚毀|灰燼|失敗|崩散|裂成兩半|碎成了粉|沒能穩住|沒能完全|廢符|骨架裂了|已滿/.test(rawMsg);
+  if(tt){tt.textContent=title||'煉製結果';tt.className='buy-pop-title'+(isErr?' err':'');tt.hidden=false;}
+  msg.innerHTML=esc(rawMsg).replace(/\n/g,'<br>');
   ov.hidden=false;
 }
 $('buyPopOv')?.addEventListener('click',e=>{if(!e.target.closest('.buy-pop-box')||e.target.id==='buyPopOk')$('buyPopOv').hidden=true;});
@@ -1040,9 +1051,9 @@ $('card').addEventListener('click',e=>{
   if(m==='qg'){qSel.gr=i;qiModal()}
   if(m==='qe'){qSel.el=qSel.el===id?'':id;qiModal()}
   if(m==='qr'){qSel.runes=qSel.runes.includes(id)?qSel.runes.filter(x=>x!==id):qSel.runes.length<3?[...qSel.runes,id]:qSel.runes;qiModal()}
-  if(m==='forge'){forge();if(!S.dead){save();render();qiModal()}}
-  if(m==='rep'){repairArt(id);save();render();qiModal()}
-  if(m==='enh'){enhArt(id);save();render();qiModal()}
+  if(m==='forge'){forge();if(!S.dead){save();render();const _m=qMsg;qMsg='';qiModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府器房')showCraftPop('開爐煉器',_m)}}
+  if(m==='rep'){repairArt(id);save();render();const _m=qMsg;qMsg='';qiModal();if(_m)showCraftPop('修復法寶',_m)}
+  if(m==='enh'){enhArt(id);save();render();const _m=qMsg;qMsg='';qiModal();if(_m)showCraftPop('強化法寶',_m)}
   if(m==='eq'){equip(id);save();render();artModal()}
   if(m==='uneq'){S.eq[id]=null;save();render();artModal()}
   if(m==='natal'){const a=S.arts.find(x=>x.u===id);if(a&&S.realm>=3&&!S.arts.some(x=>x.natal)){a.natal=1;a.dur=100;log(`以心血祭煉${a.n}，從此成為本命法寶。`,'gold')}save();render();artModal()}
@@ -1050,12 +1061,12 @@ $('card').addEventListener('click',e=>{
   if(m==='evo'){evolve(i);save();render();gfModal()}
   if(m==='gfsw'){if(S.gfs.includes(id)){S.gf=id;log(`改修《${GF[id].n}》。`,'dim')}save();render();gfModal()}
   if(m==='rune'){pickR=pickR.includes(id)?pickR.filter(x=>x!==id):pickR.length<3?[...pickR,id]:pickR;talModal()}
-  if(m==='tryr'){tryRunes();save();render();talModal()}
-  if(m==='draw'){drawTal(id);if(!S.dead){save();render();talModal()}}
+  if(m==='tryr'){tryRunes();save();render();const _m=talMsg;talMsg='';talModal();if(_m)showCraftPop('摸索新符',_m)}
+  if(m==='draw'){drawTal(id);if(!S.dead){save();render();const _m=talMsg;talMsg='';talModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府符房')showCraftPop('繪製符籙',_m)}}
   if(m==='arm'){S.armed=S.armed===id?null:id;renderEvent();if(curEv)save()}
   if(m==='dunch'){useDun();save();render()}
   if(m==='artdun'){const a=['wpn','arm','acc'].map(eqA).find(x=>x&&x.dur>0&&x.mods.includes('遁'));if(a&&!a.natal)a.dur=Math.max(0,a.dur-15);curEv=null;S.armed=null;notes=[];showResult(`你催動${a?a.n:'法寶'}上的遁紋，化作一道流光脫身而去。${a&&!a.natal?`（${a.n}耐久−15）`:''}`);save();render()}
-  if(m==='brew'){brew(i);if(!S.dead){save();render();alchModal()}}
+  if(m==='brew'){brew(i);if(!S.dead){save();render();const _m=brewMsg;brewMsg='';alchModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府丹房')showCraftPop('開爐煉丹',_m)}}
   if(m==='tourmore'){const ti=TOURS.findIndex(a=>a.id===curArea?.id);if(ti>=0){tourGo(ti);if(!S.dead){save();render()}}}
   if(m==='tourgo'){tourGo(i);if(!S.dead){save();render()}}
   if(m==='area2'){const ai=AREAS.findIndex(a=>a.id===curArea?.id);if(ai>=0){explore(ai);if(!S.dead){save();render()}}}
@@ -1688,7 +1699,7 @@ function brew(i){
 function alchModal(){
   const l=alchLv(),x=S.alch.xp,nx=ALV[l+1],selected=RECIPES[alSel];
   const ml=r=>matHtml(r.mat);
-  modal(`<h3>洞府丹房</h3>${craftTabs('a')}<p>${ATITLE[l]}・丹道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。每爐耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：失傳丹方 ${(S.alch.fang||[]).length} 張（可越級煉製）${hasT('alch')?'・丹心天賦 +15%':''}</p>${brewMsg?`<p class="gold">${esc(brewMsg)}</p>`:''}
+  modal(`<h3>洞府丹房</h3>${craftTabs('a')}<p>${ATITLE[l]}・丹道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。每爐耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：失傳丹方 ${(S.alch.fang||[]).length} 張（可越級煉製）${hasT('alch')?'・丹心天賦 +15%':''}</p>
   <div class="fustrip">${RECIPES.map((r,i)=>`<button data-m="alsel" data-id="${i}" class="${i===alSel?'on':''}${rLock(r)||!hasMat(r)?' dim':''}">${dkPill(r.id,0)}${ITEMS[r.id].n}</button>`).join('')}</div>
   <ul class="items"><li><div><b>${ATITLE[selected.t+1].replace('丹師','')}・${ITEMS[selected.id].n}</b><small>功效：${ITEMS[selected.id].d}<br>材料：${ml(selected)}<br>${rLock(selected)?(selected.realm>S.realm?'需化神期':`需${ATITLE[selected.lv]}或對應丹方`):`成功率 ${alchRate(selected)}%`}</small></div><button data-m="brew" data-i="${alSel}" class="${!rLock(selected)&&hasMat(selected)?'craft-ready':''}" ${!rLock(selected)&&hasMat(selected)?'':'disabled'}>煉製</button></li></ul>
   <div class="row craft-exit"><button class="go" data-m="close">出丹房</button></div>`);
@@ -1817,7 +1828,7 @@ function talModal(){
   const runes=S.tal.runes.length?`<div class="runes">${S.tal.runes.map(r=>`<button data-m="rune" data-id="${r}" class="${pickR.includes(r)?'on':''}">${r}</button>`).join('')}</div>
     <p class="small">選三道靈紋試畫（材料：${matItemHtml('fz1',1)}、${matItemHtml('ink',1)}），不耗時間。對上未知的符方就能悟出新符。</p>
     <div class="row inline"><button data-m="tryr" class="${pickR.length===3&&has('fz1')&&has('ink')?'craft-ready':''}" ${pickR.length===3&&has('fz1')&&has('ink')?'':'disabled'}>試畫 ${pickR.join('・')||'—'}</button></div>`:'<p class="empty">你還不懂任何靈紋。可在清河坊市買《符道入門》，或往東遊歷時結識符師。</p>';
-  modal(`<h3>洞府符房</h3>${craftTabs('t')}<p>${TTITLE[l]}・符道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。照符方繪製，每次耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：符方 ${S.tal.known.length} / ${TAL.length}・靈紋 ${S.tal.runes.length} 種${hasT('tal')?'・符骨天賦 +15%':''}</p>${talMsg?`<p class="gold">${esc(talMsg)}</p>`:''}
+  modal(`<h3>洞府符房</h3>${craftTabs('t')}<p>${TTITLE[l]}・符道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。照符方繪製，每次耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：符方 ${S.tal.known.length} / ${TAL.length}・靈紋 ${S.tal.runes.length} 種${hasT('tal')?'・符骨天賦 +15%':''}</p>
   <h4>已學符方</h4>${list}<h4>摸索新符（已學靈紋 ${S.tal.runes.length}/${RUNES.length}）</h4>${runes}
   <div class="row"><button class="go" data-m="close">出符房</button></div>`);
   talMsg='';
@@ -2123,7 +2134,7 @@ function forge(){
     m=`爐火失控，炸爐了。${back?`搶出了${back}塊${ITEMS[o].n}。`:'材料盡毀。'}`;k='red';
   }
   if(qiLv()>before){m+=`器道精進，晉為${QTITLE[qiLv()]}！`;k='gold'}
-  log(`煉器一月：${m}`,k);qMsg=m;requestAnimationFrame(()=>{if($('card').querySelector('h3')?.textContent.includes('器房'))$('card').scrollTop=0});qSel.runes=[];
+  log(`煉器一月：${m}`,k);qMsg=m;qSel.runes=[];
 }
 function repairArt(u){const a=S.arts.find(x=>x.u===u);if(!a||a.anc||a.dur>=100||!has(ORE(a.gr)))return;take(ORE(a.gr));a.dur=100;qMsg=`${artName(a)}修復如初。`}
 function enhArt(u){
@@ -2139,7 +2150,7 @@ function qiModal(){
   const runes=ENGR.filter(r=>S.tal?.runes?.includes(r));
   const list=S.arts.filter(a=>!a.anc||a.lv<10).map(a=>{const o=ORE(a.gr),n=Math.ceil((a.lv+1)/2),cap=a.natal?20:10;return `<li><div><b>${artName(a)}</b><small>${artTag(a)}・${effText(a)}<br>強化需${matItemHtml(o,n)}</small></div><span class="btns">${!a.anc&&!a.natal&&a.dur<100?`<button data-m="rep" data-id="${a.u}" class="${has(o)?'craft-ready':''}" ${has(o)?'':'disabled'}>修復</button>`:''}<button data-m="enh" data-id="${a.u}" class="${a.lv<cap&&has(o,n)?'craft-ready':''}" ${a.lv<cap&&has(o,n)?'':'disabled'}>強化</button></span></li>`}).join('');
   const v0=AVAL[b][gr],effN={jian:'戰鬥勝算+',jia:'受到的傷害減少',jie:'閉關修煉+',ding:'丹、符、器成功率+'}[b];
-  modal(`<h3>洞府器房</h3>${craftTabs('q')}<p>${QTITLE[l]}・器道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。每爐耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：器訣 ${S.qi.jue||0} / 5・煉器成功率 +${(S.qi.jue||0)*3}%${hasT('craft')?'・匠心天賦 +15%':''}</p>${qMsg?`<p class="gold">${esc(qMsg)}</p>`:''}
+  modal(`<h3>洞府器房</h3>${craftTabs('q')}<p>${QTITLE[l]}・器道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。每爐耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：器訣 ${S.qi.jue||0} / 5・煉器成功率 +${(S.qi.jue||0)*3}%${hasT('craft')?'・匠心天賦 +15%':''}</p>
   <h4>一、選圖譜</h4><div class="seg">${Object.entries(ABASE).map(([k,v])=>`<button data-m="qb" data-id="${k}" class="${b===k?'on':''}">${v.n}</button>`).join('')}</div>
   <p class="small">${QDESC[b]}</p>
   <h4>二、選品階（主材）</h4><div class="seg">${[1,2,3,4].map(g=>`<button data-m="qg" data-i="${g}" class="${gr===g?'on':''}">${GRADE[g]}階</button>`).join('')}</div>
@@ -2829,6 +2840,8 @@ function foeInfo(ev,fe){
   return {n:'對手',k:'p'};
 }
 const fk=()=>FK[BT?.kind]||FK[BT?foeKind(BT.name):'p']||FK.p;
+const fleeRate=b=>b?.yin>0?100:Math.round(clamp(30+S.gg*4+(b.p-.5)*40+mFlee(),10,90));
+function syncJudBT(){if(curEv?.jud&&S.jud&&BT)S.jud.bt=JSON.parse(JSON.stringify(BT));}
 function startBattle(j,fe){quickF=0;
   const ev=curEv,p=odds(fe.e,fe.el)/100;
   const fi=foeInfo(ev,fe),name=fi.n;lastFoeK=fi.k;
@@ -2837,14 +2850,14 @@ function startBattle(j,fe){quickF=0;
   if(curEv?.dabi&&S.org?.db?.r>0&&S.org.db.hp!=null){hp0=Math.min(100,Math.round(S.org.db.hp+(100-S.org.db.hp)*.5));mp0=Math.min(mmp,Math.round(S.org.db.mp+(mmp-S.org.db.mp)*.5))}
   const emhp=curEv?.dabiBoss?125:100;
   BT={j,p,name,kind:fi.k,boss:isBoss(fe.e),mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,log:[`${name}${FK[fi.k].open}。這一戰的勝算約${Math.round(p*100)}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
-  nextIntent();renderBattle();save();
+  nextIntent();renderBattle();syncJudBT();save();
 }
 const bv=()=>{const r=Math.random();return r<.12?0:r<.24?1.8:.5+Math.random()},bpr=()=>{const p=Math.min(.97,Math.max(.03,BT.p));return p/(1-p)};
 const pdmg=()=>17*Math.pow(bpr(),.2)*bv();
 const edmg=()=>40*Math.pow(bpr(),-.2)*bv()*(1-armorRed()/200);
 function bar(v,c){return `<div class="tr bt"><i style="width:${Math.max(0,Math.min(100,v))}%" class="${c}"></i></div>`}
 function renderBattle(){
-  const b=BT,[sn,sm,sel]=skill(),flee=Math.round(clamp(30+S.gg*4+(b.p-.5)*40,10,90));
+  const b=BT,[sn,sm,sel]=skill(),flee=fleeRate(b);
   const atks=atkKeys().filter(id=>!(curEv?.dabi&&pqBase(id)==='fy'));
   modal(`<h3>${b.name}</h3>
   <div class="bstat"><div><span>你・生命 ${Math.round(b.hp)}</span>${bar(b.hp,'hp')}<span>靈力 ${Math.round(b.mp)}${b.mmp>100?` / ${b.mmp}`:''}</span>${bar(b.mp/(b.mmp||100)*100,'mp')}</div><div><span>${b.name}${b.boss?'（強敵）':''}・${fk().hp} ${Math.round(b.ehp)}</span>${bar(b.ehp/(b.emhp||100)*100,'eh')}</div></div>
@@ -2869,7 +2882,7 @@ function battleAct(a){
   if(a==='quick'){if(b.turn>0)return;quickF=1;endBattle(Math.random()<Math.min(.95,b.p+.05));return}
   if(a==='yield'){if(!curEv?.dabi)return;endBattle('fled','你拱手認輸，退下擂台。');return}
   if(a==='dun'){if(curEv?.noDun)return;const g=fuUse('dun');if(g===1&&Math.random()<.3){b.turn=(b.turn||0)+1;b.log.push('下品遁地符靈力不足，你沒能遁走。');renderBattle();save();return}if(g===3)S.xj=clamp(S.xj+3,0,100);endBattle('fled','你捏碎遁地符，身形沒入地下。');return}
-  if(a==='flee'){if(curEv?.noDun)return;const f=clamp(30+S.gg*4+(b.p-.5)*40+mFlee(),10,90);if(b.yin>0||Math.random()*100<f){endBattle('fled',`你抓住空隙抽身而退，${fk().flee(b.name)}。`);return}b.log.push('你想逃，卻被攔了下來！')}
+  if(a==='flee'){if(curEv?.noDun)return;const f=fleeRate(b);if(b.yin>0||Math.random()*100<f){endBattle('fled',`你抓住空隙抽身而退，${fk().flee(b.name)}。`);return}b.log.push('你想逃，卻被攔了下來！')}
   else if(a==='atk'){dmg=pdmg();b.log.push(dmg?`你出手攻擊，${dmg>30?'正中要害，':''}造成${Math.round(dmg)}點傷害。`:`你出手攻擊，${fk().dodge(b.name)}。`)}
   else if(a==='skill'){if(b.mp<30)return;b.mp-=30;b.used=true;dmg=pdmg()*sm*(sel&&KE[sel]===b.el?1.3:1)*(hasT('fight')?1.3:1);
     let x='';if(S.gf==='qingmu'||S.gf==='xuesha'){b.hp=Math.min(100,b.hp+10);x='，回復10點生命'}if(S.gf==='xuanming'){b.weak=.7;x=`，寒氣侵入${b.name}${['o','c','e','t','d'].includes(b.kind)?'':(b.kind==='s'?'的魂體':'經脈')}`}
@@ -2897,10 +2910,10 @@ function battleAct(a){
   else if((k==='atk'||k==='rage'||k==='smash')&&!(b.yin>0))b.log.push(`${b.name}${fk().miss}。`);
   if(b.hp<=0){endBattle(false);return}
   if(b.shou>0)b.shou--;if(b.yin>0)b.yin--;
-  b.turn=(b.turn||0)+1;b.mp=Math.min(b.mmp||100,b.mp+8);nextIntent();renderBattle();save();
+  b.turn=(b.turn||0)+1;b.mp=Math.min(b.mmp||100,b.mp+8);nextIntent();renderBattle();syncJudBT();save();
 }
 function endBattle(out,txt){
-  const j=BT.j,bhp=BT.hp,bmp=BT.mp;BT=null;
+  const j=BT.j,bhp=BT.hp,bmp=BT.mp;BT=null;if(S.jud?.bt)delete S.jud.bt;
   if(out==='fled'){lastFoeK=null;const ev0=curEv;curEv=null;S.armed=null;notes=[];if(ev0?.jud)txt+=judEscape();if(curTask)txt+=taskEnd(0);if(ev0?.dabi)txt+=dabiEnd();showResult(txt);return}
   if(out===true&&curEv?.dabi&&S.org?.db){S.org.db.hp=Math.max(1,Math.round(bhp));S.org.db.mp=Math.max(0,Math.round(bmp))}
   forcedFight=out;choose(j,true);forcedFight=null;
@@ -3457,8 +3470,13 @@ function startJudge(){
   S.jud={sev,plea:0,back:0};S.flee=null;S.pendJ=null;
   log(`你被押回${trN()}執法堂。`,'red');jdModal();
 }
+function judEvent(){
+  const L=lvl()+3;
+  return {n:'執法堂',jud:1,noDun:1,foe:'執法長老',t:'你掙斷縛靈索，執法長老緩緩站起身。',ch:[{t:()=>`殺出去（勝算${odds(L)}%）`,r:()=>{if(fight(L))return judEscape();S.jud=null;die('叛宗伏誅');return ''}}]};
+}
 function jdModal(msg){
   const J=S.jud;if(!J)return;
+  if(J.bt&&Number.isFinite(J.bt.hp)&&Number.isFinite(J.bt.ehp)){curArea={n:'執法堂',jud:1};curEv=judEvent();BT=JSON.parse(JSON.stringify(J.bt));renderBattle();return}
   const tone=J.sev>=60?'執法長老面沉如水，殿上無人敢出聲。':J.sev>=40?'執法長老沉吟不語，似在權衡。':'執法長老看著你，眼中似有不忍。';
   const L=lvl()+3;
   modal(`<h3>執法堂</h3>${msg?`<p>${esc(msg)}</p>`:`<p>你被押上${trN()}執法堂。叛宗之罪，重則斃命，輕則廢去修為。</p>`}<p class="intent warn">${tone}</p>
@@ -3478,10 +3496,7 @@ function judge(k){
   if(k==='plea'){if(J.plea)return;J.plea=1;const f=favGet('shen');favAdd('shen',-10);if(f>=30){J.sev-=25;jdModal('師父沈清崖跪在執法堂前，為你求了三天三夜。')}else{J.sev-=5;jdModal('師父看了你一眼，只嘆了一口氣。')}return}
   if(k==='back'){if(J.back||!S.flags.stole)return;J.back=1;const sg=S.flags.stoleGf||'qingyun';J.sev-=15;S.flags.stole=0;S.gfs=S.gfs.filter(x=>x!==sg);if(S.gf===sg)S.gf=S.gfs.includes('guiyuan')?'guiyuan':'tuna';jdModal(`你當殿散去《${GF[sg].n}》的功力，把功法交了回去。`);return}
   if(k==='fight'){
-    const L=lvl()+3;
-    const ev={jud:1,noDun:1,foe:'執法長老',t:'你掙斷縛靈索，執法長老緩緩站起身。',ch:[
-      {t:()=>`殺出去（勝算${odds(L)}%）`,r:()=>{if(fight(L))return judEscape();S.jud=null;die('叛宗伏誅');return ''}}]};
-    showEvent({n:'執法堂',jud:1},ev);return;
+    showEvent({n:'執法堂',jud:1},judEvent());return;
   }
   if(k==='accept'){
     S.jud=null;
@@ -5131,7 +5146,12 @@ const matTxt=c=>matHtml(c);
 const matOk=c=>Object.entries(c).every(([a,n])=>has(a,n));
 const ZWORK_MAX=4;
 const zWorkLeft=()=>{const z=zInit(),y=Math.floor((S.m||0)/12);return Math.max(0,ZWORK_MAX-(z.wy===y?(z.wc||0):0))};
+const zhenOpenCats=new Set(['arr']);
 function zhenModal(){
+  if($('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房'){
+    zhenOpenCats.clear();
+    $('card').querySelectorAll('.zhen-cats details[open]').forEach(d=>zhenOpenCats.add(d.dataset.zhen));
+  }
   const z=zInit(),l=zhenLv(),nx=ZLV[l+1],sid=inSect()?sid0():null,sz=sid&&SZ[sid];
   const arr=Object.entries(ZF).map(([k,f])=>{const cl=z.arr[k]||0,mx=cl>=f.max,kn=knowZ(k),lvOk=l>=f.need+cl,c=f.cost[cl],s=f.st[cl];
     return `<li><div><b>${f.n}</b>${(cl||!kn)?`<span class="sub">${[cl?`第${cl}層`:'',kn?'':'未學陣圖'].filter(Boolean).join('・')}</span>`:''}<small>${cl?`現在：${f.d(cl)}<br>`:''}${mx?'已到頂':`${cl?'下一層':'佈成後'}：${f.d(cl+1)}<br>需${ZT[f.need+cl]||'四品陣師'}${kn?`・成功率${zRate(cl)}%<br>材料：${matTxt(c)}・${stNeedHtml(s)}・耗時一個月`:''}`}</small></div>${mx||!kn?'':`<button data-m="zbuild" data-id="${k}" class="${lvOk&&S.stones>=s&&matOk(c)?'craft-ready':''}" ${lvOk&&S.stones>=s&&matOk(c)?'':'disabled'}>${cl?'升層':'佈陣'}</button>`}</li>`}).join('');
@@ -5146,13 +5166,15 @@ function zhenModal(){
     const zwL=zWorkLeft();
     sect=`${own}<ul class="items">${sc}<li><div><b>承接${inAcad()?'書院':'宗門'}陣務</b><small>修補大陣、值守傳送陣、替長老佈陣。耗時一個月，成功率${Math.min(95,zRate(0)+10)}%。可賺${orgCur()}和陣道經驗。<br>今年剩餘：<span class="${zwL?'':'need-miss'}">${zwL} / ${ZWORK_MAX} 次</span>（每年重置）</small></div><button data-m="zwork" class="${zwL?'craft-ready':''}" ${zwL?'':'disabled'}>${zwL?'承接':'今年已滿'}</button></li></ul>`;
   }
-  modal(`<h3>洞府陣房</h3>${craftTabs('z')}<p>${ZT[l]}・陣道經驗 ${z.xp}${nx?` / ${nx}`:'（已至頂點）'}。陣道越高，能佈的陣越多、越穩。</p>${bar(nx?z.xp/nx*100:100,'xpb')}<p class="small">累積：陣圖 ${(z.tu||[]).length} / ${Object.keys(ZTU).length}${(z.szl||[]).length?`・鎮宗陣圖 ${z.szl.length} 張`:''}${hasT('zhenxin')?'・陣心天賦 +15%':''}</p>${zMsg?`<p class="gold">${esc(zMsg).replace(/\n/g,'<br>')}</p>`:''}
-  <h4>一、洞府大陣</h4><p class="small">佈在洞府，長期生效；也會顯示在洞府經營。</p><ul class="items">${arr}</ul>
-  <h4>二、戰鬥陣盤</h4><p class="small">隨身攜帶，戰鬥中佈下，效果持續好幾回合；用一次就沒了。</p><ul class="items">${pans}${fix}</ul>
-  <h4>三、宗門陣法</h4>${sect}
-  <h4>四、已學陣圖</h4><p class="small">${z.tu.map(k=>ZTU[k]).join('、')}${(z.szl||[]).map(s=>'、'+SZ[s][0]).join('')}<br>其他陣圖可從陣譜（任務、機緣、坊市書肆、貢獻堂）、修復殘缺的陣盤、研讀陣道典籍取得。遺跡禁制也能用陣道破解。</p>
+  const zSec=(k,title,inner)=>`<details data-zhen="${k}" ${zhenOpenCats.has(k)?'open':''}><summary>${title}</summary><div class="zhen-in">${inner}</div></details>`;
+  modal(`<h3>洞府陣房</h3>${craftTabs('z')}<p>${ZT[l]}・陣道經驗 ${z.xp}${nx?` / ${nx}`:'（已至頂點）'}。陣道越高，能佈的陣越多、越穩。</p>${bar(nx?z.xp/nx*100:100,'xpb')}<p class="small">累積：陣圖 ${(z.tu||[]).length} / ${Object.keys(ZTU).length}${(z.szl||[]).length?`・鎮宗陣圖 ${z.szl.length} 張`:''}${hasT('zhenxin')?'・陣心天賦 +15%':''}</p>
+  <div class="zhen-cats">
+    ${zSec('arr','一、洞府大陣',`<p class="small">佈在洞府，長期生效；也會顯示在洞府經營。</p><ul class="items">${arr}</ul>`)}
+    ${zSec('pan','二、戰鬥陣盤',`<p class="small">隨身攜帶，戰鬥中佈下，效果持續好幾回合；用一次就沒了。</p><ul class="items">${pans}${fix}</ul>`)}
+    ${zSec('sect','三、宗門陣法',sect)}
+    ${zSec('tu',`四、已學陣圖（${(z.tu||[]).length}/${Object.keys(ZTU).length}）`,`<p class="small">${z.tu.map(k=>ZTU[k]).join('、')}${(z.szl||[]).map(s=>'、'+SZ[s][0]).join('')}<br>其他陣圖可從陣譜（任務、機緣、坊市書肆、貢獻堂）、修復殘缺的陣盤、研讀陣道典籍取得。遺跡禁制也能用陣道破解。</p>`)}
+  </div>
   <div class="row"><button class="go" data-m="close">出陣房</button></div>`);
-  zMsg='';
 }
 buildZ=function(k){const z=zInit(),f=ZF[k],l=z.arr[k]||0;if(!knowZ(k)||l>=f.max||zhenLv()<f.need+l)return;const c=f.cost[l],s=f.st[l];if(S.stones<s||!matOk(c))return;S.stones-=s;for(const [a,n] of Object.entries(c))take(a,n);if(!passMonth())return;z.xp+=2;if(chk(zRate(l))){z.arr[k]=l+1;z.xp+=1;zMsg=`${f.n}${l?'升到第'+(l+1)+'層':'佈成'}！${f.d(l+1)}。`;const aw=awaken('zhenxin',.05,true);if(aw)zMsg+='\n'+aw}else zMsg='陣紋在最後一刻崩散了，材料盡毀。陣道經驗+2。'};
 function craftPan(k){const p=PAN[k],z=zInit();if(!knowZ(k)||zhenLv()<p.lv||!matOk(p.mat))return;for(const [a,n] of Object.entries(p.mat))take(a,n);if(!passDays(10))return;z.xp+=1;if(chk(zRate(p.lv))){give(k);z.xp+=1;zMsg=`${ITEMS[k].n}煉成了。陣道經驗+2。`;const aw=awaken('zhenxin',.03,true);if(aw)zMsg+='\n'+aw}else zMsg='陣紋沒能閉合，陣盤裂成兩半。陣道經驗+1。'}
@@ -5169,12 +5191,12 @@ craftTabs=function(on){return `<div class="tabs"><button data-m="tab-alch" class
 for(const e of EVENTS){if(!e.zhp||e.zpp)continue;e.zpp=1;e.ch.splice(0,0,{t:'佈下破禁陣盤（必定破開）',c:()=>has('zp5'),r:()=>{take('zp5');zInit().xp+=1;const x=chk(30)?'，還有'+giveBook(.2):chk(40)?'，還有一卷陣譜':'';if(x==='，還有一卷陣譜')give('zpu');return `陣盤落地，禁制的紋路一圈圈亮起，又一圈圈熄滅。你走進去，取出了${gv(['fz2','copper','meteor','core3'][clamp(S.realm-1,0,3)],1,3)}和${stn(80*(S.realm+1),180*(S.realm+1))}${x}。`}})}
 Object.assign(OH,{
   'tab-zhen':()=>zhenModal(),
-  zbuild:id=>{buildZ(id);if(!S.dead){save();render();zhenModal()}},
-  zcraft:id=>{craftPan(id);if(!S.dead){save();render();zhenModal()}},
-  zfix:()=>{fixPan();if(!S.dead){save();render();zhenModal()}},
-  szlearn:()=>{szLearn();save();render();zhenModal()},
-  szbuild:()=>{szBuild();if(!S.dead){save();render();zhenModal()}},
-  zwork:()=>{zWork();if(!S.dead){save();render();zhenModal()}},
+  zbuild:id=>{buildZ(id);if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('佈置大陣',_m)}},
+  zcraft:id=>{craftPan(id);if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('煉製陣盤',_m)}},
+  zfix:()=>{fixPan();if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('修復陣盤',_m)}},
+  szlearn:()=>{szLearn();save();render();const _m=zMsg;zMsg='';zhenModal();if(_m)showCraftPop('宗門陣圖',_m)},
+  szbuild:()=>{szBuild();if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('佈置鎮宗大陣',_m)}},
+  zwork:()=>{zWork();if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('承接陣務',_m)}},
   bagback:()=>bagModal()
 });
 
@@ -5528,9 +5550,9 @@ Object.assign(OH,{
   mride:id=>{S.mount=id||null;save();render();dfTab='mount';dfModal()},
   mfeed:a=>{const [u,k]=a.split(':');mFeed(u,k);save();render();dfTab='mount';dfModal()},
   mrep:u=>{mRepair(u);if(!S.dead){save();render();dfTab='mount';dfModal()}},
-  mcraft:k=>{mCraft(k);if(!S.dead){save();render();qiModal()}}
+  mcraft:k=>{mCraft(k);if(!S.dead){save();render();const _m=mMsg;mMsg='';qiModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府器房')showCraftPop('煉製坐騎',_m)}}
 });
-function mCraftHTML(){const mm=mMsg;mMsg='';return `${mm?`<p class="gold">${esc(mm)}</p>`:''}<h4>坐騎法寶</h4><ul class="items">${Object.entries(MCRAFT).map(([k,r])=>{const ok=S.realm>=r.need&&Object.entries(r.mat).every(([a,n])=>has(a,n));return `<li><div><b>${r.n}</b><small>${MOUNT[k].fx}・成功率${qiRate(r.gr)}%・需${['凡人','煉氣','築基'][r.need]}期以上・耗時一個月<br>${matHtml(r.mat)}</small></div><button data-m="mcraft" data-id="${k}" class="${ok?'craft-ready':''}" ${ok?'':'disabled'}>煉製</button></li>`}).join('')}</ul><p class="small">法寶坐騎的維修在洞府經營的「坐騎」頁。</p>`}
+function mCraftHTML(){return `<h4>坐騎法寶</h4><ul class="items">${Object.entries(MCRAFT).map(([k,r])=>{const ok=S.realm>=r.need&&Object.entries(r.mat).every(([a,n])=>has(a,n));return `<li><div><b>${r.n}</b><small>${MOUNT[k].fx}・成功率${qiRate(r.gr)}%・需${['凡人','煉氣','築基'][r.need]}期以上・耗時一個月<br>${matHtml(r.mat)}</small></div><button data-m="mcraft" data-id="${k}" class="${ok?'craft-ready':''}" ${ok?'':'disabled'}>煉製</button></li>`}).join('')}</ul><p class="small">法寶坐騎的維修在洞府經營的「坐騎」頁。</p>`}
 /* ===== V1.0.19：玩法說明 ===== */
 const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
@@ -12974,7 +12996,7 @@ function fuSeg(a,b,color,guide){const len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Ma
 talModal=function(){
   const l=talLv(),x=S.tal.xp,nx=TLV[l+1];
   if(!FUS.sel||!TAL.some(t=>t.id===FUS.sel))FUS.sel=(TAL.find(t=>S.tal.known.includes(t.id))||TAL[0]).id;
-  const head=`<h3>洞府符房</h3>${craftTabs('t')}<p>${TTITLE[l]}・符道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。照符方繪製，每次耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：符方 ${S.tal.known.length} / ${TAL.length}・靈紋 ${S.tal.runes.length} 種${hasT('tal')?'・符骨天賦 +15%':''}</p>${talMsg?`<p class="gold">${esc(talMsg)}</p>`:''}`;
+  const head=`<h3>洞府符房</h3>${craftTabs('t')}<p>${TTITLE[l]}・符道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。照符方繪製，每次耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：符方 ${S.tal.known.length} / ${TAL.length}・靈紋 ${S.tal.runes.length} 種${hasT('tal')?'・符骨天賦 +15%':''}</p>`;
   const sub=`<div class="futabs"><button data-m="futab" data-id="draw" class="${FUS.tab==='draw'?'on':''}">畫符</button><button data-m="futab" data-id="book" class="${FUS.tab==='book'?'on':''}">符譜</button></div>`;
   let body='';
   if(FUS.tab==='book'){
