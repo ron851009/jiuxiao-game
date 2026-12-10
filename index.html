@@ -196,8 +196,9 @@ html,body{height:auto;min-height:100dvh}
 .attrs dt{font-size:13px;color:var(--dim)}
 .attrs dd{margin:2px 0 0;font-weight:700;font-size:16px;white-space:nowrap}
 
-.attrs .tl{text-align:center;grid-column:2}
-.attrs .tl dd{white-space:normal;color:var(--gold);font-size:15px;line-height:1.35}
+.attrs .tl{text-align:center;grid-column:1/-1}
+.attrs .tl dd{white-space:normal;color:var(--gold);font-size:15px;line-height:1.45}
+.attrs .tl dd .tl-row{display:block}
 .attrs .tl dd.none{color:var(--dim);font-weight:400;font-size:15px}
 @media(max-width:520px){.attrs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .status{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
@@ -453,7 +454,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V16.3：全面補齊已故 NPC 防護（師尊仙逝後宗門頁轉為灰階提示、40 則人物後續劇情／逃亡投奔／大比與組隊結算均排除已故角色）；新增「師尊死劫與十二宗專屬救援機制」（現任師尊不隨機暴斃，先觸發 18 個月限期劫難，可聯手長老、獻藥、求見怪丹師莫三爐或燃燒修為渡氣營救，邪宗難度更高，救回後享 30 年冷卻，失敗或超時才留遺言隕落）。進度存在這個瀏覽器裡。</p>
+  <p class="foot">V16.4：行囊使用物品及研讀典籍後「返回行囊」自動還原原捲動位置；遊戲首頁天賦欄位改為橫跨整列、每行 3 個天賦排版；人際列表愛心符號改為僅顯示於正式道侶旁，好感進度條改依同性藍色／異性粉色自動著色（惡感維持紅色）。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -564,6 +565,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card .tr.fv .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#5a5f58;z-index:1}
 .card .tr.fv.big{height:8px;margin:2px 0 8px}
 .card .tr.fv i{position:absolute;top:0;height:100%;background:#d98fb0}
+.card .tr.fv i.same{background:#5b9bd5}
 .card .tr.fv i.neg{background:var(--red)}
 .card .heart{color:#e59bbd;font-weight:400}
 .card .mark{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
@@ -902,7 +904,7 @@ function modal(html,cls=''){
   if(same){requestAnimationFrame(()=>{c.scrollTop=scroll;dlg.scrollTop=dScroll;})}
   else{c.querySelector('button.go')?.focus({preventScroll:true});}
 }
-function closeModal(){const ov=$('rollTipOv');if(ov)ov.hidden=true;const bp=$('buyPopOv');if(bp)bp.hidden=true;setDialogOpen('modal',false)}
+function closeModal(){bagScroll=null;const ov=$('rollTipOv');if(ov)ov.hidden=true;const bp=$('buyPopOv');if(bp)bp.hidden=true;setDialogOpen('modal',false)}
 function itemUnit(id){
   if(/^(qi|calm|heal|pei|zjd|jcd|nyd|dhd|yyd|core\d|petegg)$/.test(id))return '枚';
   if(/^(herb|ginseng|lingzhi|lotus)$/.test(id))return '株';
@@ -1051,7 +1053,7 @@ $('card').addEventListener('click',e=>{
   if(m==='ch'){choose(i);if(!S.dead){save();render()}}
   if(m==='ba'){battleAct(id);if(!S.dead){save();render()}}
   if(m==='tb'){tribAct(id);if(!S.dead){save();render()}}
-  if(m==='use'){useItem(id);save();render();bagModal()}
+  if(m==='use'){if($('card').querySelector('h3')?.textContent==='行囊')bagScroll={c:$('card').scrollTop,d:$('modal').scrollTop};useItem(id);save();render();bagModal()}
   if(m==='mbuy'){const ok=mbuy(id);save();render();shopModal();if(ok)showBuyPop(id)}
   if(m==='buy'){const it=ITEMS[id];let ok=false;if(S.stones>=price(id)){S.stones-=price(id);give(id);log(`於清河坊市購得${it.n}。`,'dim');save();render();ok=true}shopModal();if(ok)showBuyPop(id)}
   if(m==='sell'){const it=ITEMS[id];if(has(id)){take(id);S.stones+=sellP(id);awaken('trade',.01,true);save();render()}shopModal()}
@@ -1529,6 +1531,7 @@ function showResult(r){quickF=0;
 }
 function karmaText(){const k=S.karma||0;return k>=8?'善緣深厚':k>=3?'小有善緣':k>-3?'因果平平':k>-8?'業障纏身':'惡業深重'}
 function karmaDesc(){const k=S.karma||0,q=Math.round(kQy()*1000)/10,d=kDanger();return `因果 ${k}：歷練奇遇基本機率 ${q}%；凶險（難、極難）事件${d<1?`減少${Math.round((1-d)*100)}%`:d>1?`增加${Math.round((d-1)*100)}%`:'不受影響'}${k>=5?'；會遇到善有善報':''}${k<=-5?'；會遇到惡有惡報':''}。`}
+let bagScroll=null;
 function bagModal(){
   const ids=Object.keys(S.bag).filter(id=>ITEMS[id]);
   const qs=(S.quests||[]).map(q=>{const d=QDEF[q.id];const left=q.due?`剩${Math.max(0,q.due-S.m)}個月`:'無期限';return `<li><div><b>${d.n}</b><small>${d.d}</small></div><em>${left}</em></li>`}).join('');
@@ -2971,23 +2974,25 @@ const NPC={
 const GIFT={lin:{like:['heal','zjd','pei'],love:['fruit']},su:{like:['huo','lei','lotus'],love:['star']},lian:{like:['herb','honey','ginseng'],love:['lingzhi']},mo:{like:['ink','fz2'],love:['fz3','leimu']},dog:{like:['honey','calm'],love:['fruit']},oldman:{like:['herb','ginseng'],love:['lingzhi']},scholar:{like:['fbook','gfqy'],love:['ginseng']},hermit:{like:['calm','qx'],love:['star']}};
 const favGet=id=>Math.max(-100,Math.min(100,(S.fav?.[id]??0)+raceFav(id)));
 function favAdd(id,n){S.fav??={};S.fav[id]=Math.max(-100,Math.min(100,(S.fav[id]??0)+n))}
-const favBar=(v,big)=>`<div class="tr fv${big?' big':''}"><b class="mid"></b><i style="left:${v>=0?50:50+v/2}%;width:${Math.abs(v)/2}%" class="${v<0?'neg':''}"></i></div>`;
+const npcSex=id=>(typeof SEX!=='undefined'&&SEX[id])||NPC[id]?.sex||'m';
+const isSameSex=id=>!!id&&npcSex(id)===(S.sex||'m');
+const favBar=(v,big,id)=>`<div class="tr fv${big?' big':''}"><b class="mid"></b><i style="left:${v>=0?50:50+v/2}%;width:${Math.abs(v)/2}%" class="${v<0?'neg':(id&&isSameSex(id)?'same':'')}"></i></div>`;
 const favTier=v=>v<=-50?'仇深似海':v<=-20?'心存芥蒂':v<10?'點頭之交':v<30?'相識':v<60?'友好':v<85?'知己':'生死之交';
 const loveStage=v=>v<30?'萍水相逢，還談不上什麼':v<60?'對你頗有好感，常常想起你':v<85?'心有所屬，只差一個契機':'情根深種（結為道侶將於 V1.0 開放）';
 function relModal(){
   const L=Object.entries(NPC).filter(([id,p])=>p.met());
-  modal(`<h3>人際</h3><p class="small">點人物查看詳情、喜好與攻略。好感範圍 −100 到 100：進度條以中線為 0，往右粉色是好感，往左紅色是惡感。</p>${L.length?`<div class="pick">${L.map(([id,p])=>{const v=favGet(id);return `<button data-m="rd" data-id="${id}"><b>${p.n}${p.romance()?' <span class="heart">♡</span>':''}${p.dead()?' <span class="small">（已故）</span>':''}</b><small>${p.role()}・好感 ${v}・${favTier(v)}</small>${favBar(v)}</button>`}).join('')}</div>`:'<p class="empty">還沒有結識任何人。歷練和遊歷中，會遇到許多人。</p>'}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
+  modal(`<h3>人際</h3><p class="small">點人物查看詳情、喜好與攻略。好感範圍 −100 到 100：進度條以中線為 0，往右為好感（異性粉色、同性藍色），往左紅色是惡感。</p>${L.length?`<div class="pick">${L.map(([id,p])=>{const v=favGet(id);return `<button data-m="rd" data-id="${id}"><b>${p.n}${S.dao?.id===id?' <span class="heart">♡</span>':''}${p.dead()?' <span class="small">（已故）</span>':''}</b><small>${p.role()}・好感 ${v}・${favTier(v)}</small>${favBar(v,0,id)}</button>`}).join('')}</div>`:'<p class="empty">還沒有結識任何人。歷練和遊歷中，會遇到許多人。</p>'}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
 }
 function relDetail(id){
   const p=NPC[id];if(!p)return relModal();
   const v=favGet(id),g=GIFT[id],cd=(S.giftCD?.[id]??-99)+6-S.m;
   const owned=[...g.love,...g.like].filter(k=>has(k));
   modal(`<h3>${p.n}</h3><p class="small">${p.role()}・常見於：${p.where}</p>
-  <h4>好感</h4><p><b class="gold">${v}・${favTier(v)}</b></p>${favBar(v,1)}
+  <h4>好感</h4><p><b class="gold">${v}・${favTier(v)}</b></p>${favBar(v,1,id)}
   <h4>喜好</h4><p>喜歡：${g.like.map(k=>ITEMS[k].n).join('、')}<br>最愛：${g.love.map(k=>ITEMS[k].n).join('、')}</p>
   ${p.dead()?'':`<h4>贈禮</h4>${cd>0?`<p class="small">剛送過禮，${cd}個月後才能再送。</p>`:owned.length?`<ul class="items">${owned.map(k=>`<li><div><b>${ITEMS[k].n} ×${pqCount(k)}</b><small>${g.love.includes(k)?'最愛・好感+15':'喜歡・好感+8'}</small></div><button data-m="gift" data-id="${id}:${k}">贈送</button></li>`).join('')}</ul>`:'<p class="small">身上沒有對方喜歡的東西。</p>'}`}
   <h4>往事</h4>${p.log().length?`<ol class="steps">${p.log().map(x=>`<li>${x}</li>`).join('')}</ol>`:'<p class="small">—</p>'}
-  ${p.romance()?`<h4>情緣攻略 <span class="heart">♡</span></h4><p>目前：${p.dead()?'斯人已逝。':loveStage(v)}</p><p class="small">${p.tip}</p>`:''}
+  ${p.romance()?`<h4>情緣攻略${S.dao?.id===id?' <span class="heart">♡</span>':''}</h4><p>目前：${p.dead()?'斯人已逝。':loveStage(v)}</p><p class="small">${p.tip}</p>`:''}
   <div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
 }
 function giveGift(arg){
@@ -4924,7 +4929,7 @@ EVENTS.push({a:'tour',w:0,pri:1,c:()=>{const L=prevLife();return L?.dao&&!S.flag
 /* 介面 */
 {const rd=relDetail;relDetail=function(id){rd(id);if(!NPC[id]?.romance()||!NPC[id].met())return;const r=romOf(id),f=favGet(id),sty=STY[id]||'安定',dead=NPC[id].dead(),isDao=S.dao?.id===id;const row=$('card').querySelector('.row');if(!row)return;
   const can=!dead&&!S.dao&&r.stg>=3&&f>=85&&r.tr>=70;
-  row.insertAdjacentHTML('beforebegin',`<h4>情緣 <span class="heart">♡</span></h4><p>關係：<b class="gold">${STG[r.stg]}</b>・信任 ${r.tr}${isDao?'・<b class="gold">你的道侶</b>':''}</p>${favBar(r.tr*2-100)}${r.stg>=1?`<p class="small">${prn(id)}看起來是「${sty}」的人：${STYD[sty]}</p>`:'<p class="small">再相處一陣子，你會更懂'+prn(id)+'。</p>'}
+  row.insertAdjacentHTML('beforebegin',`<h4>情緣${isDao?' <span class="heart">♡</span>':''}</h4><p>關係：<b class="gold">${STG[r.stg]}</b>・信任 ${r.tr}${isDao?'・<b class="gold">你的道侶</b>':''}</p>${favBar(r.tr*2-100,0,id)}${r.stg>=1?`<p class="small">${prn(id)}看起來是「${sty}」的人：${STYD[sty]}</p>`:'<p class="small">再相處一陣子，你會更懂'+prn(id)+'。</p>'}
   <p class="small">每次相處十日。${prn(id)}會向你發出情感邀請，你可以轉向、忽略或反駁；關係深了也會有爭執，怎麼開口比誰對誰錯重要。好感 85、信任 70、關係到「交心」，就能求結為道侶。${isDao?`<br>雙修：一同閉關修煉+${dualB()}%。戰鬥時${prn(id)}會並肩作戰。太久不相處，信任會慢慢流失。`:''}</p>
   ${dead?'':`<div class="row inline"><button data-m="romm" data-id="${id}">相處（十日）</button>${!isDao&&!S.dao?`<button data-m="romp" data-id="${id}" ${can?'':'disabled'}>求結為道侶</button>`:''}</div>`}`)}}
 Object.assign(OH,{romm:id=>{romMeet(id);if(!S.dead){save();render()}},romc:(id,i)=>{romChoose(i);save();render()},romp:id=>{propose(id);if(!S.dead){save();render()}}});
@@ -5038,7 +5043,7 @@ Object.assign(FLB,{wen:'紋譜一卷',zhen:'陣譜一卷',qijue:'器訣一卷',d
 /* 研讀：結果另開一頁 */
 let readMsg='';
 {const u0=useItem;useItem=function(id){const it=ITEMS[id];if(!it?.rd)return u0(id);if(!has(id))return;take(id);readMsg=it.use();log(`研讀${it.n}。`,'gold')}}
-{const b0=bagModal;bagModal=function(){if(readMsg){const t=readMsg;readMsg='';modal(`<h3>研讀心得</h3><p>${esc(t).replace(/\n/g,'<br>')}</p><div class="row"><button class="go" data-m="bagback">返回行囊</button></div>`);return}b0()}}
+{const b0=bagModal;bagModal=function(){if(readMsg){const t=readMsg;readMsg='';if(!bagScroll&&$('card').querySelector('h3')?.textContent==='行囊')bagScroll={c:$('card').scrollTop,d:$('modal').scrollTop};modal(`<h3>研讀心得</h3><p>${esc(t).replace(/\n/g,'<br>')}</p><div class="row"><button class="go" data-m="bagback">返回行囊</button></div>`);return}b0();if(bagScroll){const bs=bagScroll;bagScroll=null;const c=$('card'),dlg=$('modal');c.scrollTop=bs.c;dlg.scrollTop=bs.d;requestAnimationFrame(()=>{c.scrollTop=bs.c;dlg.scrollTop=bs.d})}}}
 /* 書肆、貢獻堂 */
 for(const x of [{id:'dj1',p:220,lim:1},{id:'fj1',p:220,lim:1},{id:'qj1',p:220,lim:1},{id:'zj1',p:220,lim:1},{id:'zpu',p:450,lim:1},{id:'canpan',p:150,lim:2}]){QSHOP.push(x);MSHOP.push(x)}
 const SPB={baihua:'dj2',zhengyi:'dj2',xuanfu:'fj2',hanyue:'fj2',jinwu:'qj2',tianjian:'qj2',qianji:'zj2',qingyun:'zj2',yunyou:'zj1',yushou:'dj1',xuesha:'qj1',shihun:'zj1'};
@@ -13454,7 +13459,7 @@ function render(){
   $('root').textContent=`${S.root.n.replace('靈根','')}・${S.root.els}`;
   $('gg').textContent=S.gg;$('wx').textContent=S.wx;$('ss').textContent=shenshi();
   const tl=(S.talent||[]).map(k=>TALENTS[k]?.n).filter(Boolean);
-  $('tals').textContent=tl.length?tl.join('・'):'尚未覺醒';$('tals').className=tl.length?'':'none';
+  if(tl.length){const rows=[];for(let i=0;i<tl.length;i+=3)rows.push(`<span class="tl-row">${tl.slice(i,i+3).map(esc).join('・')}</span>`);$('tals').innerHTML=rows.join('')}else{$('tals').textContent='尚未覺醒'}$('tals').className=tl.length?'':'none';
   $('orgSub').textContent=S.flee?'逃亡中':S.jud||S.pendJ?'執法堂':S.org?`${orgN()}・${rankName()}`:S.flags.traitor===1?`散修・${trN()}叛徒`:'散修';
   const st=[];
   if(S.yl?.cult&&!atNeck())st.push('<span class="ylnote">✦ 靈泉引靈：下次閉關第一年修為 +10%（已算進下方閉關數字）</span>');if(hurt())st.push(`<span class="r">傷勢未癒：修煉七成、突破−10%（尚需${S.inj}個月）<button type="button" class="healbtn" data-heal="1">閉關療傷</button></span>`);
