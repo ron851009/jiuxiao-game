@@ -454,7 +454,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V16.4：行囊使用物品及研讀典籍後「返回行囊」自動還原原捲動位置；遊戲首頁天賦欄位改為橫跨整列、每行 3 個天賦排版；人際列表愛心符號改為僅顯示於正式道侶旁，好感進度條改依同性藍色／異性粉色自動著色（惡感維持紅色）。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V16.5：新增本機多角色存檔槽（5 個獨立槽位，可一鍵切換角色、空槽開新局與二次確認刪除，舊版存檔自動無痛承接至 1 號槽，各槽位獨立相容 JXXL1 存檔碼匯出／匯入）。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -13159,13 +13159,63 @@ let YLA=null;
 {const fd=feed;feed=function(u,id){const p=S.pets?.find(x=>x.u===u);const fed0=p?p.fed:null,c0=S.bag[id]||0;fd(u,id);
   if(p&&S.yl?.pet&&(S.bag[id]||0)<c0){const n=ylLoy();p.loy=Math.min(100,p.loy+n);delete S.yl.pet;dfMsg=(dfMsg||'')+`靈泉之氣讓牠格外親近你，忠誠再+${n}。`}}}
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(gameSnapshot()))}catch(e){}}
+/* ===== V16.5：本機多角色存檔槽（5 個獨立槽位，向下相容舊單一存檔與存檔碼） ===== */
+const SLOT_MAX=5,SLOT_CUR_KEY=KEY+'_slot_cur';
+const slotKey=n=>`${KEY}_slot_${n}`,slotMetaKey=n=>`${KEY}_slot_meta_${n}`;
+let curSlot=1,slotsReady=false;
+const slotOrgLabel=o=>o?.org?.t==='sect'?(SECTS[o.org.sid]?.n||'青雲宗'):o?.org?.t==='acad'?'天衍書院':'散修';
+const slotMetaFrom=o=>({name:o.name||'無名',realm:o.realm||0,stage:o.stage||0,org:slotOrgLabel(o),age:Math.floor((o.age||192)/12),gen:o.gen||1,dead:!!o.dead,m:o.m||0,ts:Date.now()});
+function fmtSlotTime(ts){if(!ts)return '—';const d=new Date(ts),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`}
+function setCurSlot(n){curSlot=clamp(parseInt(n,10)||1,1,SLOT_MAX);try{localStorage.setItem(SLOT_CUR_KEY,String(curSlot))}catch(e){}}
+function writeSlot(n,o){
+  const k=clamp(parseInt(n,10)||1,1,SLOT_MAX),raw=JSON.stringify(o);
+  try{localStorage.setItem(slotKey(k),raw);localStorage.setItem(slotMetaKey(k),JSON.stringify(slotMetaFrom(o)));if(k===1)localStorage.setItem(KEY,raw)}catch(e){}
+}
+function readSlotData(n){
+  const k=clamp(parseInt(n,10)||1,1,SLOT_MAX);
+  try{
+    let raw=localStorage.getItem(slotKey(k));
+    if(!raw&&k===1)raw=localStorage.getItem(KEY);
+    if(!raw)return null;
+    const o=JSON.parse(raw);
+    return (o&&o.v===1&&Array.isArray(o.log))?o:null;
+  }catch(e){return null}
+}
+function readSlotMeta(n){
+  const k=clamp(parseInt(n,10)||1,1,SLOT_MAX);
+  try{
+    const m=localStorage.getItem(slotMetaKey(k));
+    if(m){const o=JSON.parse(m);if(o&&typeof o.realm==='number')return o}
+  }catch(e){}
+  const d=readSlotData(k);
+  if(!d)return null;
+  const meta=slotMetaFrom(d);
+  try{localStorage.setItem(slotMetaKey(k),JSON.stringify(meta))}catch(e){}
+  return meta;
+}
+function initSlots(){
+  if(slotsReady)return;
+  slotsReady=true;
+  try{
+    const savedCur=parseInt(localStorage.getItem(SLOT_CUR_KEY),10);
+    if(savedCur>=1&&savedCur<=SLOT_MAX)curSlot=savedCur;
+    const leg=localStorage.getItem(KEY);
+    if(leg&&!localStorage.getItem(slotKey(1))){
+      const o=JSON.parse(leg);
+      if(o&&o.v===1&&Array.isArray(o.log)){
+        localStorage.setItem(slotKey(1),leg);
+        localStorage.setItem(slotMetaKey(1),JSON.stringify(slotMetaFrom(o)));
+      }
+    }
+  }catch(e){}
+}
+function save(){initSlots();if(!S)return;writeSlot(curSlot,gameSnapshot())}
 /* ===== V1.0.11：存檔——瀏覽器存檔＋匯出匯入（已移除 Claude 雲端存檔） ===== */
 const LS=(()=>{try{const k='__jx_t';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}})();
 const svDesc=o=>`${o.name||'無名'}・第${o.gen||1}世・${(REALMS[o.realm]||REALMS[0]).n}・${date(o.m||0)}`;
 function loadSave(o){
-  closeModal();creating=false;inherit=null;pendW=null;clearDraft();S=null;
-  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+  initSlots();closeModal();creating=false;inherit=null;pendW=null;clearDraft();S=null;
+  writeSlot(curSlot,o);
   start({S:o});
 }
 function enc(s){const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return 'JXXL1:'+btoa(x)}
@@ -13182,22 +13232,65 @@ function dec(t){
 }
 let svMsg='',imPend=null;
 function saveModal(){
+  initSlots();
+  if(S&&!creating)save();
   const code=S&&!creating?enc(JSON.stringify(gameSnapshot())):'';
+  const slotsHtml=Array.from({length:SLOT_MAX},(_,idx)=>{
+    const n=idx+1,meta=readSlotMeta(n),isCur=n===curSlot;
+    if(meta){
+      const r=REALMS[meta.realm]||REALMS[0],st=r.st?.[meta.stage]?'・'+r.st[meta.stage]:'';
+      const act=isCur&&!creating?`<button data-m="sldel" data-i="${n}">刪除</button>`:`<span class="btns"><button data-m="slsw" data-i="${n}">${isCur?'載入':'切換'}</button><button data-m="sldel" data-i="${n}">刪除</button></span>`;
+      return `<li><div><b>${n} 號槽・${esc(meta.name)}${isCur?' <span class="gold">〔使用中〕</span>':''}${meta.dead?' <span class="small">（已坐化）</span>':''}</b><small>${r.n}${st}・${esc(meta.org)}・${meta.age}歲・第${meta.gen}世<br>存檔：${fmtSlotTime(meta.ts)}</small></div>${act}</li>`;
+    }
+    return `<li><div><b>${n} 號槽・空白槽位${isCur?' <span class="gold">〔使用中〕</span>':''}</b><small>尚未建立角色，可在此開新局體驗其他流派。</small></div><button data-m="slnew" data-i="${n}">開新局</button></li>`;
+  }).join('');
   modal(`<h3>存檔</h3>${svMsg?`<p class="gold">${esc(svMsg)}</p>`:''}
-  <p class="small">${LS?'進度會自動存在這個瀏覽器裡。換手機、換瀏覽器或清除瀏覽資料，進度就不會跟過去：請用下面的匯出備份。':'<span class="r">這個瀏覽器不讓遊戲在本機存檔，重新整理就會清空。請常用下面的匯出備份。</span>'}</p>
-  <h4>匯出存檔${code?`（共 ${code.length} 字）`:''}</h4>${code?`<p class="small">把這串文字複製下來，存到備忘錄或傳給自己，就是一份備份。</p><textarea id="exTx" class="svt" rows="4" readonly>${code}</textarea><div class="row inline"><button data-m="excopy">複製</button></div>`:'<p class="empty">還沒有進行中的存檔。</p>'}
-  <h4>匯入存檔</h4><p class="small">貼上之前匯出的文字。目前的進度會被取代。</p><textarea id="imTx" class="svt" rows="4" placeholder="JXXL1:……"></textarea><div class="row inline"><button data-m="imgo">檢查並匯入</button></div>
+  <p class="small">${LS?'進度會自動存在這個瀏覽器的角色槽位裡，可一鍵切換多開；換手機或清除瀏覽資料時，請用下方存檔碼備份。':'<span class="r">這個瀏覽器不讓遊戲在本機存檔，重新整理就會清空。請常用下面的匯出備份。</span>'}</p>
+  <h4>角色存檔槽（目前：${curSlot} 號槽）</h4><ul class="items">${slotsHtml}</ul>
+  <h4>匯出 ${curSlot} 號槽存檔${code?`（共 ${code.length} 字）`:''}</h4>${code?`<p class="small">把這串文字複製下來，存到備忘錄或傳給自己，就是一份備份。</p><textarea id="exTx" class="svt" rows="4" readonly>${code}</textarea><div class="row inline"><button data-m="excopy">複製</button></div>`:'<p class="empty">目前槽位還沒有進行中的存檔。</p>'}
+  <h4>匯入存檔至 ${curSlot} 號槽</h4><p class="small">貼上之前匯出的文字，將覆蓋目前選中的 ${curSlot} 號槽（不影響其他槽位）。</p><textarea id="imTx" class="svt" rows="4" placeholder="JXXL1:……"></textarea><div class="row inline"><button data-m="imgo">檢查並匯入</button></div>
   <div class="row"><button class="go" data-m="svback">${creating?'返回創角':'關閉'}</button></div>`);
   svMsg='';
 }
 Object.assign(OH,{
+  slsw:(id,n)=>{
+    initSlots();const k=clamp(n||1,1,SLOT_MAX);
+    if(S&&!creating)save();
+    const o=readSlotData(k);
+    if(!o){svMsg=`${k} 號槽目前沒有存檔。`;saveModal();return}
+    setCurSlot(k);loadSave(o);
+  },
+  slnew:(id,n)=>{
+    initSlots();const k=clamp(n||1,1,SLOT_MAX);
+    if(S&&!creating)save();
+    setCurSlot(k);clearDraft();closeModal();creating=false;inherit=null;pendW=null;S=null;creation();
+  },
+  sldel:(id,n)=>{
+    initSlots();const k=clamp(n||1,1,SLOT_MAX),meta=readSlotMeta(k);
+    if(!meta){svMsg=`${k} 號槽已經是空的。`;saveModal();return}
+    const r=REALMS[meta.realm]||REALMS[0];
+    modal(`<h3>確認刪除 ${k} 號槽</h3><p>即將刪除：<b class="gold">${esc(meta.name)}</b>（${r.n}・${esc(meta.org)}・${meta.age}歲・第${meta.gen}世）</p><p class="small warn">刪除後無法復原；如需保留請先回上一頁複製存檔碼。</p><div class="row"><button data-m="svopen">取消</button><button class="go" data-m="sldelok" data-i="${k}">確認刪除</button></div>`);
+  },
+  sldelok:(id,n)=>{
+    initSlots();const k=clamp(n||1,1,SLOT_MAX);
+    try{localStorage.removeItem(slotKey(k));localStorage.removeItem(slotMetaKey(k));if(k===1)localStorage.removeItem(KEY)}catch(e){}
+    if(k===curSlot){
+      let nextSlot=0;
+      for(let s=1;s<=SLOT_MAX;s++){if(readSlotData(s)){nextSlot=s;break}}
+      if(nextSlot){
+        setCurSlot(nextSlot);const o=readSlotData(nextSlot);loadSave(o);return;
+      }
+      setCurSlot(1);clearDraft();closeModal();creating=false;inherit=null;pendW=null;S=null;creation();return;
+    }
+    svMsg=`已刪除 ${k} 號槽存檔。`;saveModal();
+  },
   excopy:()=>{const t=$('exTx');if(!t)return;const ok=()=>{svMsg=`已複製到剪貼簿（共 ${t.value.length} 字）。`;saveModal()};const fail=()=>{t.focus();t.select();try{t.setSelectionRange(0,t.value.length)}catch(e){}svMsg='此瀏覽器不允許自動複製：已幫你全選文字框，請直接按「拷貝／複製」。';saveModal()};const fb=()=>{t.focus();t.select();try{t.setSelectionRange(0,t.value.length)}catch(e){}try{if(document.execCommand('copy'))ok();else fail()}catch(e){fail()}};
     if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t.value).then(ok,fb);else fb()},
   imgo:()=>{const raw=($('imTx')?.value||'').trim();if(!raw){svMsg='請先貼上存檔碼。';saveModal();return}
     let o;try{o=dec(raw)}catch(e){o=null}
     if(!o||o.v!==1||!Array.isArray(o.log)||typeof o.realm!=='number'){svMsg=`這串文字無法解析（收到 ${raw.replace(/\s+/g,'').length} 字），常見原因為手機複製不完整、被通訊軟體截斷或漏掉開頭／結尾。`;saveModal();return}
-    imPend=o;modal(`<h3>確認匯入</h3><p>要匯入的存檔：<b class="gold">${esc(svDesc(o))}</b>${o.dead?'（已坐化）':''}</p><p>${S&&!creating?`目前的進度（${esc(svDesc(S))}）會被取代，無法復原。`:'匯入後就能接著玩。'}</p><div class="row"><button data-m="svopen">取消</button><button class="go" data-m="imok">匯入</button></div>`)},
-  imok:()=>{if(!imPend)return;const o=imPend;imPend=null;loadSave(o);log('匯入存檔。','dim');save();render()},
+    imPend=o;modal(`<h3>確認匯入至 ${curSlot} 號槽</h3><p>要匯入的存檔：<b class="gold">${esc(svDesc(o))}</b>${o.dead?'（已坐化）':''}</p><p>${S&&!creating?`${curSlot} 號槽目前的進度（${esc(svDesc(S))}）會被取代，無法復原；其他槽位不受影響。`:`將匯入至 ${curSlot} 號槽並立即開始遊玩。`}</p><div class="row"><button data-m="svopen">取消</button><button class="go" data-m="imok">匯入</button></div>`)},
+  imok:()=>{if(!imPend)return;const o=imPend;imPend=null;loadSave(o);log(`匯入存檔至 ${curSlot} 號槽。`,'dim');save();render()},
   svopen:()=>{if(creating&&$('nmIn'))draft.name=$('nmIn').value;saveModal()},
   svback:()=>{if(creating)creation(inherit,true);else closeModal()}
 });
@@ -13497,8 +13590,9 @@ function start(d){
   if(restoreDraft(d))return;
   if(d&&d.creating){creation(d.mark);return}
   if(!(d&&d.S)){try{const j=localStorage.getItem(DRAFT_KEY);if(j&&restoreDraft(JSON.parse(j)))return}catch(e){}}
+  initSlots();
   if(d&&d.S&&Array.isArray(d.S.log))S=d.S;
-  else{try{const j=localStorage.getItem(KEY);if(j)S=JSON.parse(j)}catch(e){S=null}}
+  else{S=readSlotData(curSlot);if(!S){for(let k=1;k<=SLOT_MAX;k++){const o=readSlotData(k);if(o){setCurSlot(k);S=o;break}}}}
   if(!S||S.v!==1){S=null;introThen(()=>creation());return}
   const pendingTrib=S.pendingTrib;delete S.pendingTrib;
   const pendingTour=S.pendingTour;delete S.pendingTour;settleDog();
