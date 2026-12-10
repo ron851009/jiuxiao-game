@@ -453,7 +453,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V16.2：新增 NPC 動態演進系統（隨時間成長、重傷、道基受損、隕落／坐化，人際頁可送丹相救與修復道基）；修正遊歷停留事件耗時統計、低心境閉關跳回 20 與渡劫 +10% 加成獨立計算；調整宗門真傳弟子須金丹後期並校正關鍵 NPC 境界；宗門大比改為依境界分組、逐輪遞增難度、三輪連戰折損、禁封妖符並新增奪魁重賞。進度存在這個瀏覽器裡。</p>
+  <p class="foot">V16.3：全面補齊已故 NPC 防護（師尊仙逝後宗門頁轉為灰階提示、40 則人物後續劇情／逃亡投奔／大比與組隊結算均排除已故角色）；新增「師尊死劫與十二宗專屬救援機制」（現任師尊不隨機暴斃，先觸發 18 個月限期劫難，可聯手長老、獻藥、求見怪丹師莫三爐或燃燒修為渡氣營救，邪宗難度更高，救回後享 30 年冷卻，失敗或超時才留遺言隕落）。進度存在這個瀏覽器裡。</p>
 </section>
 </div>
 
@@ -715,7 +715,8 @@ function addXw(n){
   if(atNeck()){S.xw=need();return true}
   return false;
 }
-function passMonth(){S.m++;S.age++;settleDog();if(S.inj>0)S.inj=Math.max(0,S.inj-(hasT('iron')?2:1)-(inS('jinwu')?1:0)-((S.base||0)>=1&&Math.random()<(S.base||0)/20?1:0));if(S.guilt>0)S.guilt--;if(S.quests?.length)checkQuests();if(S.m%12===0&&S.org)orgYear();if(S.org)orgMonth();petTick();moTick();mountTick();if(S.m%12===0){npcYear();daoYear();fkDecay()}if(secluding)lwTick();if(S.age>=life()*12){die('壽元耗盡');return false}return true}
+const aliveNpc=id=>!id||!(typeof NPC!=="undefined"&&NPC[id]?.dead?.());
+function passMonth(){S.m++;S.age++;settleDog();if(typeof checkMasterCrisis==="function")checkMasterCrisis();if(S.inj>0)S.inj=Math.max(0,S.inj-(hasT('iron')?2:1)-(inS('jinwu')?1:0)-((S.base||0)>=1&&Math.random()<(S.base||0)/20?1:0));if(S.guilt>0)S.guilt--;if(S.quests?.length)checkQuests();if(S.m%12===0&&S.org)orgYear();if(S.org)orgMonth();petTick();moTick();mountTick();if(S.m%12===0){npcYear();daoYear();fkDecay()}if(secluding)lwTick();if(S.age>=life()*12){die('壽元耗盡');return false}return true}
 
 let DW=[],secluding=false,secYrs=0,secLong=false;
 function seclude(n){
@@ -1207,9 +1208,9 @@ const EVENTS=[
   {a:'ruin',w:2,t:'一具盤坐的骸骨，手中握著殘破手札：「吾困於築基巔峰三百年……」',ch:[
     {t:'收殮骸骨',r:()=>{S.karma++;S.xj=clamp(S.xj+8,0,100);return '你將他葬在遺跡外。心中一片澄明，心境+8。'}},
     {t:'翻找遺物',r:()=>{S.stones+=60;S.xj=Math.max(0,S.xj-3);return '你從骸骨身上找到60塊靈石，卻覺得有些不安。'}}]},
-  {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='saved'&&!S.flags.linDone&&S.m-S.flags.lin.m>=60,t:'「恩公留步！」一名修士御風而來，正是當年的林玄風。',ch:[
+  {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='saved'&&!S.flags.linDone&&S.m-S.flags.lin.m>=60&&aliveNpc('lin'),t:'「恩公留步！」一名修士御風而來，正是當年的林玄風。',ch:[
     {t:'與他敘舊',r:()=>{S.flags.linDone=1;give(S.realm===1?'zjd':'pei');give('calm',2);return `林玄風取出${S.realm===1?'一枚築基丹':'一枚培元丹'}和兩枚清心丹：「當年若非恩公，林某早已埋骨山林。」`}}]},
-  {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='robbed'&&!S.flags.linDone&&S.m-S.flags.lin.m>=60,t:'「當年那個儲物袋，用得可還順手？」林玄風擋在你面前，修為已不在你之下。',ch:[
+  {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='robbed'&&!S.flags.linDone&&S.m-S.flags.lin.m>=60&&aliveNpc('lin'),t:'「當年那個儲物袋，用得可還順手？」林玄風擋在你面前，修為已不在你之下。',ch:[
     {t:()=>win(lvl()+1),r:()=>{S.flags.linDone=1;if(fight(lvl()+1)){S.stones+=100;S.karma--;return '你擊退了林玄風，從他身上又得到100塊靈石。這段仇，結得更深了。'}const n=Math.floor(S.stones/2);S.stones-=n;wound(18);return `你重傷倒地，被奪走${n}塊靈石。林玄風冷冷道：「兩清了。」`}},
     {t:'賠罪（交出200靈石）',c:()=>S.stones>=200,r:()=>{S.flags.linDone=1;S.stones-=200;S.karma++;S.xj=Math.max(0,S.xj-5);return '你交出靈石，低頭賠罪。林玄風沉默良久，拂袖而去。'}}]},
   /* ---- 百草谷：新增 ---- */
@@ -1249,7 +1250,7 @@ const EVENTS=[
   {a:'mist',w:2,lv:[1,2],c:()=>!S.flags.su,t:'一名女散修叫住你：「我叫蘇晚晴，盯上了一條黑風蟒。一人難敵，兩人五五分，如何？」',ch:[
     {t:()=>`聯手（勝算${odds(3)}%）`,r:()=>{const fate=Math.random()<.65?'alive':'dead';S.flags.su={m:S.m,fate};if(fight(3)){give('core2');S.stones+=50;return '兩人合力斬殺黑風蟒。分完戰利品，蘇晚晴笑著說：「後會有期。」'}wound(6);return '黑風蟒太強，蘇晚晴拼死把你拖出戰場。「欠我一次。」她說。'}},
     {t:'婉拒',r:()=>{S.flags.su={m:S.m,fate:'none'};return '蘇晚晴聳聳肩，獨自往深山去了。'}}]},
-  {a:'*',w:0,pri:1,c:()=>S.flags.su?.fate==='alive'&&!S.flags.su.d&&S.m-S.flags.su.m>=96,t:'蘇晚晴的傳訊符飛到你手中：「古修遺跡深處有一座完整的洞府，敢不敢一起去？」',ch:[
+  {a:'*',w:0,pri:1,c:()=>S.flags.su?.fate==='alive'&&!S.flags.su.d&&S.m-S.flags.su.m>=96&&aliveNpc('su'),t:'蘇晚晴的傳訊符飛到你手中：「古修遺跡深處有一座完整的洞府，敢不敢一起去？」',ch:[
     {t:()=>`同行（勝算${odds(5)}%）`,r:()=>{S.flags.su.d=1;S.flags.su.ok=1;if(fight(5)){give('fruit');give(S.realm<=1?'zjd':'pei');return `你們破開洞府禁制，分得延壽果與${S.realm<=1?'築基丹':'培元丹'}。蘇晚晴說：「下一次，換你找我。」`}wound(12);return '洞府機關兇險，兩人都帶傷而回，一無所獲。'}},
     {t:'回信婉拒',r:()=>{S.flags.su.d=1;return '你回了信。從此再沒收到她的消息。'}}]},
   {a:'*',w:0,pri:1,c:()=>S.flags.su?.fate==='dead'&&!S.flags.su.d&&S.m-S.flags.su.m>=96,t:'坊市裡有人在議論：一個叫蘇晚晴的女散修，死在了古修遺跡深處。',ch:[
@@ -1681,16 +1682,16 @@ const BEV=[
   {a:'lake',w:1,t:'湖邊的草葉上凝著星露，傳說能延人壽元。',ch:[
     {t:'收集星露服下',r:()=>{S.lifeB=(S.lifeB||0)+10;return `壽元+10年，增至${life()}年。`}}]},
   /* 連續劇情的新篇章 */
-  {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='saved'&&S.flags.linDone&&!S.flags.lin2&&S.realm>=3,t:'林玄風也結了丹，特地趕來賀你：「當年山林裡那一救，林某記了一輩子。」',ch:[
+  {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='saved'&&S.flags.linDone&&!S.flags.lin2&&S.realm>=3&&aliveNpc('lin'),t:'林玄風也結了丹，特地趕來賀你：「當年山林裡那一救，林某記了一輩子。」',ch:[
     {t:'與他共飲',r:()=>{S.flags.lin2=1;give('nyd',2);S.xj=clamp(S.xj+8,0,100);return '兩個金丹修士喝得酩酊大醉。他留下兩枚凝元丹。心境+8。'}}]},
-  {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='robbed'&&S.flags.linDone&&!S.flags.lin2&&S.realm>=3,t:'一名年輕修士找到你：「家師林玄風壽元將盡，臨終前想見您一面。」',ch:[
+  {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='robbed'&&S.flags.linDone&&!S.flags.lin2&&S.realm>=3&&aliveNpc('lin'),t:'一名年輕修士找到你：「家師林玄風壽元將盡，臨終前想見您一面。」',ch:[
     {t:'去見他',r:()=>{S.flags.lin2=1;S.karma+=2;S.xj=clamp(S.xj+5,0,100);return '病榻上的林玄風笑了笑：「那個儲物袋，就當我送你的。」三天後，他走了。心境+5。'}},
     {t:'不去',r:()=>{S.flags.lin2=1;return '你沒有去。這段因果，就這樣斷了。'}}]},
-  {a:'*',w:0,pri:1,c:()=>S.flags.su?.ok&&!S.flags.su2&&S.realm>=3,t:'蘇晚晴開了一座「晚晴閣」，專做散修生意。她親自來請你喝茶：「我說過，下一次換你找我。結果還是我找你。」',ch:[
+  {a:'*',w:0,pri:1,c:()=>S.flags.su?.ok&&!S.flags.su2&&S.realm>=3&&aliveNpc('su'),t:'蘇晚晴開了一座「晚晴閣」，專做散修生意。她親自來請你喝茶：「我說過，下一次換你找我。結果還是我找你。」',ch:[
     {t:'赴約',r:()=>{S.flags.su2=1;give('dhd');give('star');return '她送你一枚定魂丹和一份星辰砂：「衝元嬰時用得上。別死了。」'}}]},
-  {a:'*',w:0,pri:1,c:()=>S.flags.oldman?.q===2&&!S.flags.lian2&&S.realm>=2,t:'小蓮長大了，已是清河一帶有名的丹師。她特地來找你：「爺爺說，藥圃的靈草有你一份，丹道也該有你一份。」',ch:[
+  {a:'*',w:0,pri:1,c:()=>S.flags.oldman?.q===2&&!S.flags.lian2&&S.realm>=2&&aliveNpc('lian'),t:'小蓮長大了，已是清河一帶有名的丹師。她特地來找你：「爺爺說，藥圃的靈草有你一份，丹道也該有你一份。」',ch:[
     {t:'向她請教丹道',r:()=>{S.flags.lian2=1;S.alch.xp+=15;return `小蓮手把手教了你三天。丹道經驗+15，現為${ATITLE[alchLv()]}。`}}]},
-  {a:'*',w:0,pri:1,c:()=>S.flags.oldman?.q===-3&&!S.flags.lian2&&S.realm>=2,t:'小蓮已嫁人生子。她帶著孩子來找你，一起去爺爺墳前上香。',ch:[
+  {a:'*',w:0,pri:1,c:()=>S.flags.oldman?.q===-3&&!S.flags.lian2&&S.realm>=2&&aliveNpc('lian'),t:'小蓮已嫁人生子。她帶著孩子來找你，一起去爺爺墳前上香。',ch:[
     {t:'同去',r:()=>{S.flags.lian2=1;S.xj=clamp(S.xj+6,0,100);S.ins=(S.ins||0)+3;return '孩子問你為什麼不會老。你答不上來。心境+6，下次衝關+3%。'}}]}
 ];
 EVENTS.push(...BEV);
@@ -3113,22 +3114,22 @@ const SEV=[
   {a:'sect',w:0,pri:1,c:()=>inQy()&&S.flags.qin&&!S.flags.han,foe:'韓烈',t:'一個高大的內門弟子攔住你，上下打量：「新來的？我叫韓烈。聽說你有點本事，敢不敢跟我過兩招？」',ch:[
     {t:()=>`應戰（勝算${odds(lvl())}%）`,r:()=>{S.flags.han=1;if(fight(lvl())){favAdd('han',15);return '韓烈揉著肩膀大笑：「好！是條漢子。」從此他見了你，都會先打招呼。'+gain(10)}favAdd('han',-5);wound(2);return '韓烈把你撂倒在地：「也不過如此。」'}},
     {t:'不理他',r:()=>{S.flags.han=1;favAdd('han',-10);return '韓烈冷笑一聲：「縮頭烏龜。」'}}]},
-  {a:'sect',w:0,pri:1,c:()=>inQy()&&!S.org.guest&&S.org.r>=1&&mentorReady()&&!S.flags.shen,t:'元嬰長老沈清崖看過你這些年的任務紀錄，把你叫到峰頂：「你可願入我門下？我門下規矩不多，只有一條：不許欺心。」',ch:[
+  {a:'sect',w:0,pri:1,c:()=>inQy()&&!S.org.guest&&S.org.r>=1&&mentorReady()&&!S.flags.shen&&aliveNpc('shen'),t:'元嬰長老沈清崖看過你這些年的任務紀錄，把你叫到峰頂：「你可願入我門下？我門下規矩不多，只有一條：不許欺心。」',ch:[
     {t:'拜師',r:()=>{S.flags.shen=1;favAdd('shen',20);return '你行了拜師禮。沈清崖扶你起來：「從今往後，有不懂的，就上峰來問。」（宗門頁可以請師父指點）'}},
     {t:'婉拒',r:()=>{S.flags.shen=-1;return '沈清崖也不勉強，揮揮手讓你下山。'}}]},
-  {a:'sect',w:0,pri:1,c:()=>inQy()&&S.flags.lin&&S.flags.lin.s!=='left'&&!S.flags.linSect,t:'任務堂新來的執事抬起頭，你愣住了——是林玄風。',ch:[
+  {a:'sect',w:0,pri:1,c:()=>inQy()&&S.flags.lin&&S.flags.lin.s!=='left'&&!S.flags.linSect&&aliveNpc('lin'),t:'任務堂新來的執事抬起頭，你愣住了——是林玄風。',ch:[
     {t:'上前相認',r:()=>{S.flags.linSect=1;if(S.flags.lin.s==='saved'){favAdd('lin',10);return '林玄風笑著拍拍你的肩：「原來恩公也入了青雲宗。往後任務堂有好差事，我先留給你。」'+gain(50)}favAdd('lin',-5);return '林玄風看了你很久，淡淡地說：「青雲宗門規森嚴，你好自為之。」'}},
     {t:'低頭走開',r:()=>{S.flags.linSect=1;return '你接了任務牌就走。他好像沒認出你，又好像認出了。'}}]},
-  {a:'sect',w:2,c:()=>S.flags.qin===1&&favGet('qin')>=10,foe:'赤鱗妖蟒',t:'秦霜接了一趟除妖任務，路過你門口時停了一下：「赤鱗妖蟒，一個人不好打。你來不來？」',ch:[
+  {a:'sect',w:2,c:()=>S.flags.qin===1&&favGet('qin')>=10&&aliveNpc('qin'),foe:'赤鱗妖蟒',t:'秦霜接了一趟除妖任務，路過你門口時停了一下：「赤鱗妖蟒，一個人不好打。你來不來？」',ch:[
     {t:()=>`同行（勝算${odds(lvl()+1)}%）`,r:()=>{S.flags.qin=2;if(fight(lvl()+1)){favAdd('qin',15);return '你替她擋了蟒尾一擊，她一劍斬下蟒首。回程時，她破天荒地多說了幾句話。'+gain(30)}favAdd('qin',8);wound(5);return '妖蟒太強，秦霜拖著你撤了回來：「下次，換我欠你。」'}},
     {t:'這次不去',r:()=>{favAdd('qin',-3);return '秦霜點點頭，一個人走了。'}}]},
-  {a:'sect',w:2,c:()=>S.flags.qin===2&&favGet('qin')>=30,t:'醫堂傳來消息：秦霜在任務中為了護住兩個外門師弟，被妖毒所傷，昏迷不醒。',ch:[
+  {a:'sect',w:2,c:()=>S.flags.qin===2&&favGet('qin')>=30&&aliveNpc('qin'),t:'醫堂傳來消息：秦霜在任務中為了護住兩個外門師弟，被妖毒所傷，昏迷不醒。',ch:[
     {t:'守在她床前（多留一個月）',r:()=>{if(!passMonth())return '';S.flags.qin=3;favAdd('qin',20);return '一個月裡，你每天替她運功逼毒。她醒來時，第一眼看見的是你，怔了很久，說：「你一直在？」'+XJ(4)}},
     {t:'把回春丹送去',c:()=>has('heal'),r:()=>{take('heal');S.flags.qin=3;favAdd('qin',12);return '醫堂說，那枚回春丹救了她的命。後來她問是誰送的，醫堂的人說了你的名字。'}},
     {t:'交給醫堂',r:()=>{favAdd('qin',2);return '一個月後，她康復了。'}}]},
-  {a:'sect',w:0,pri:1,c:()=>S.flags.qin===3&&favGet('qin')>=50,t:'夜裡，秦霜一個人坐在後山的崖邊，就是她當年說「別去」的那個地方。她看見你，挪了個位置。',ch:[
+  {a:'sect',w:0,pri:1,c:()=>S.flags.qin===3&&favGet('qin')>=50&&aliveNpc('qin'),t:'夜裡，秦霜一個人坐在後山的崖邊，就是她當年說「別去」的那個地方。她看見你，挪了個位置。',ch:[
     {t:'坐下來陪她',r:()=>{S.flags.qin=4;favAdd('qin',10);return '她說起那個摔下崖的師弟，是她的親弟弟。她從沒對別人說過。\n月亮很亮，兩個人誰也沒再說話。'+XJ(6)}}]},
-  {a:'sect',w:1,c:()=>S.flags.han&&!S.flags.han2&&inQy()&&S.org.r>=1,t:'丹房失竊，有人指證是韓烈偷的。你記得那天夜裡，他跟你一起在演武場練劍到天亮。',ch:[
+  {a:'sect',w:1,c:()=>S.flags.han&&!S.flags.han2&&inQy()&&S.org.r>=1&&aliveNpc('han'),t:'丹房失竊，有人指證是韓烈偷的。你記得那天夜裡，他跟你一起在演武場練劍到天亮。',ch:[
     {t:'站出來替他作證',r:()=>{S.flags.han2=1;favAdd('han',25);S.karma++;return '執法堂查明真相，還了韓烈清白。他找到你，悶聲說了一句：「這份情，我記下了。」'+XJ(3)}},
     {t:'不想惹麻煩',r:()=>{S.flags.han2=1;favAdd('han',-20);S.karma--;ignoreHelp();return '韓烈被罰面壁三年。他出關那天，從你身邊走過，一眼也沒看你。'}}]}
 ];
@@ -3148,13 +3149,13 @@ const AEV=[
   {a:'acad',w:0,pri:1,c:()=>inAcad()&&!S.flags.xu,t:'講堂上，坐你旁邊的女學子筆記寫得密密麻麻，連講師隨口一句閒話都記下了。她發現你在看，紅著臉把筆記推過來一點：「我叫許知意。你……要看嗎？」',ch:[
     {t:'跟她借筆記',r:()=>{S.flags.xu=1;favAdd('xu',10);return '她的字很小，卻很整齊。最後一頁畫了一隻歪歪扭扭的小狐狸，你假裝沒看見。'}},
     {t:'謝謝，不用了',r:()=>{S.flags.xu=1;return '她「喔」了一聲，把筆記收了回去。'}}]},
-  {a:'acad',w:2,c:()=>S.flags.xu===1&&favGet('xu')>=10,t:'院試前夜，許知意抱著一摞筆記來敲你的門：「我、我有幾題想不通，可以一起看嗎？」',ch:[
+  {a:'acad',w:2,c:()=>S.flags.xu===1&&favGet('xu')>=10&&aliveNpc('xu'),t:'院試前夜，許知意抱著一摞筆記來敲你的門：「我、我有幾題想不通，可以一起看嗎？」',ch:[
     {t:'一起溫書到天亮',r:()=>{S.flags.xu=2;favAdd('xu',15);S.org&&(S.org.exB=10);return '天亮時，她趴在桌上睡著了，手裡還握著筆。今年院試，你的把握多了一成。'}},
     {t:'各自準備',r:()=>{favAdd('xu',-3);return '她點點頭，抱著筆記走了。'}}]},
-  {a:'acad',w:2,c:()=>S.flags.xu===2&&favGet('xu')>=30,t:'符道課上，許知意的符紙忽然燒了起來，火舌燙傷了她的手。她咬著唇不吭聲，還想把那張符畫完。',ch:[
+  {a:'acad',w:2,c:()=>S.flags.xu===2&&favGet('xu')>=30&&aliveNpc('xu'),t:'符道課上，許知意的符紙忽然燒了起來，火舌燙傷了她的手。她咬著唇不吭聲，還想把那張符畫完。',ch:[
     {t:'替她包紮，陪她把符畫完',r:()=>{S.flags.xu=3;favAdd('xu',15);S.tal.xp+=2;return '那張符畫成了，是一張歪歪扭扭的清心符。她說要留著。符道經驗+2。'}},
     {t:'叫講師來',r:()=>{favAdd('xu',3);return '講師替她上了藥。'}}]},
-  {a:'acad',w:0,pri:1,c:()=>S.flags.xu===3&&favGet('xu')>=50,t:'許知意約你去藏書閣頂樓。那裡沒有書，只有一扇很大的窗，正對著整片星空。',ch:[
+  {a:'acad',w:0,pri:1,c:()=>S.flags.xu===3&&favGet('xu')>=50&&aliveNpc('xu'),t:'許知意約你去藏書閣頂樓。那裡沒有書，只有一扇很大的窗，正對著整片星空。',ch:[
     {t:'赴約',r:()=>{S.flags.xu=4;favAdd('xu',10);return '她指著天上一顆星說，那是她家鄉的方向。「等結業了，你要去哪裡？」她問。\n你沒有回答。她也沒有追問。'+XJ(6)}}]}
 ];
 EVENTS.push(...SEV,...AEV);
@@ -3193,8 +3194,8 @@ function dabiEnd(){
   db.done=1;const w=db.r;S.org.best=Math.max(S.org.best||0,w);
   let x=`${inSect()?'大比':'大賽'}結束：你${['首輪落敗','止步第二輪','進入前三','奪得魁首'][w]}。`+gain([10,40,100,250][w]);
   if(w>=3){S.flags.dbWin=1;S.fame=(S.fame||0)+1;x+='名聲+1。';const rw=S.realm<=1?['zjd',1]:S.realm===2?['jcd',1]:S.realm===3?['dhd',1]:['star',2];give(rw[0],rw[1]);x+=`奪魁重賞：獲得${ITEMS[rw[0]].n}×${rw[1]}！`;x+=awaken('lead',.3)}
-  if(w>=2&&S.flags.qin>=2)favAdd('qin',5);
-  if(w>=2&&S.flags.xu>=1)favAdd('xu',5);
+  if(w>=2&&S.flags.qin>=2&&aliveNpc('qin'))favAdd('qin',5);
+  if(w>=2&&S.flags.xu>=1&&aliveNpc('xu'))favAdd('xu',5);
   return x;
 }
 /* ---- 貢獻堂、院值殿、上繳 ---- */
@@ -3227,7 +3228,7 @@ function turnModal(){
 }
 /* ---- 師父、講堂、院試、晉升 ---- */
 function askMaster(){
-  if(!hasMaster()||S.org.mY===year())return;
+  if(!hasMaster()||masterCrisis()||S.org.mY===year())return;
   if(!passMonth())return;
   if(!inSect())return;
   S.org.mY=year();
@@ -3291,7 +3292,7 @@ function orgModal(){
     const r=S.org.r,q=quota(),nx=r+1,left=12-S.m%12;
     let pr='';
     if(!S.org.guest&&nx<SRANK.length){const need=[];if(!rankOk(nx))need.push(rankReq(nx));if(c<promoCost(nx))need.push(`${promoCost(nx)}貢獻`);if(nx===3&&(S.org.best||0)<2)need.push('大比前三');pr=`<button data-m="opromo" ${need.length?'disabled':''}><b>晉為${SRANK[nx]}</b><small>${need.length?`需${need.join('、')}`:`花費${promoCost(nx)}貢獻・洞府修煉+${SCAVE[nx]}%`}</small></button>`}
-    const ms=S.flags.shen===1?`<button data-m="omaster" ${S.org.mY===year()?'disabled':''}><b>上峰請師父指點</b><small>${S.org.mY===year()?'今年已請教過':'一個月・每年一次・衝關與參悟把握提高'}</small></button>`:'';
+    const mc0=masterCrisis(),ms=mc0?`<button data-m="omcrisis" style="border-color:var(--red,#e06c75)"><b style="color:var(--red,#e06c75)">【緊急】師尊遇劫・速往救援（剩 ${Math.max(1,mc0.dl-S.m)} 個月）</b><small>${MASTER_CRISIS[mc0.sid]?.title||'師尊危殆'}・逾期未救恐將隕落</small></button>`:masterDead()?`<button disabled><b>師尊已仙逝</b><small>無法再請教</small></button>`:hasMaster()?`<button data-m="omaster" ${S.org.mY===year()?'disabled':''}><b>上峰請師父指點</b><small>${S.org.mY===year()?'今年已請教過':'一個月・每年一次・衝關與參悟把握提高'}</small></button>`:'';
     modal(`<h3>青雲宗</h3><p>${rankName()}・貢獻 <b class="gold">${c}</b></p>
     <p class="small">貢獻帳上 ${c}・洞府：${caveName()}，閉關修煉+${caveB()}%${caveCalm()<1?'，心境下降減半':''}。${q?`<br>年貢：今年應繳 ${q}，已繳 <b class="gold">${S.org.paid||0}</b>，年底結算（還有 ${left} 個月）。`:''}<br>累計已繳年貢 ${S.org.paidAll||0}・累計獲得貢獻 ${S.org.earned||0}<br>任務堂與上繳所得的貢獻先記在帳上，可以到執事堂繳納年貢，或在貢獻堂兌換、晉升。年底沒繳清，執事堂會從帳上代扣；帳上也不夠，就會記過。${S.org.strike?'<br><span class="warn">已被記過一次，今年再繳不足就會被降級。</span>':''}</p>
     <h4>洞府修煉</h4><p class="small">你在${caveName()}閉關，修煉+${caveB()}%${caveCalm()<1?'，心境下降減半':''}。主畫面的閉關按鈕也一樣是在這裡閉關。</p>
@@ -3350,10 +3351,10 @@ function defect(){
 const fleeLv=()=>lvl()+[0,1,1,2,3][S.flags.trRank||0]+Math.min(2,Math.floor((S.flags.trKills||0)/2));
 const caravanCost=()=>[50,50,150,500,1500,5000][S.realm];
 function friendHelp(){
-  if(S.flags.su?.ok&&S.flags.su?.fate==='alive'&&favGet('su')>=30)return ['su','蘇晚晴','她把你藏進晚晴閣的密室，又派人往反方向放了假消息。'];
-  if(S.flags.lin?.s==='saved'&&favGet('lin')>=30)return ['lin','林玄風','林玄風連夜帶你從一條只有他知道的小路出了宗門的地界。「恩情，今天還了。」'];
-  if(S.flags.lu>=3&&favGet('lu')>=50)return ['lu','陸行舟','陸行舟領著追兵往東邊兜了三天三夜。等執法堂發現追錯了人，你早已走遠。後來你聽說，他為此被罰面壁十年。'];
-  if(S.flags.qin>=3&&favGet('qin')>=50)return ['qin','秦霜','秦霜奉命追捕你，卻在你面前收起了劍：「往西走，那邊今晚沒人。」她轉身時，你看見她在發抖。'];
+  if(S.flags.su?.ok&&S.flags.su?.fate==='alive'&&favGet('su')>=30&&aliveNpc('su'))return ['su','蘇晚晴','她把你藏進晚晴閣的密室，又派人往反方向放了假消息。'];
+  if(S.flags.lin?.s==='saved'&&favGet('lin')>=30&&aliveNpc('lin'))return ['lin','林玄風','林玄風連夜帶你從一條只有他知道的小路出了宗門的地界。「恩情，今天還了。」'];
+  if(S.flags.lu>=3&&favGet('lu')>=50&&aliveNpc('lu'))return ['lu','陸行舟','陸行舟領著追兵往東邊兜了三天三夜。等執法堂發現追錯了人，你早已走遠。後來你聽說，他為此被罰面壁十年。'];
+  if(S.flags.qin>=3&&favGet('qin')>=50&&aliveNpc('qin'))return ['qin','秦霜','秦霜奉命追捕你，卻在你面前收起了劍：「往西走，那邊今晚沒人。」她轉身時，你看見她在發抖。'];
   return null;
 }
 function fleeModal(msg){
@@ -3456,13 +3457,13 @@ EVENTS.push(
   {a:'sect',w:0,pri:1,c:()=>inQy()&&S.flags.qin&&!S.flags.lu,t:'一個人一手拎著酒罈，一手把你從演武場拉走：「新來的？我是大師兄陸行舟。走，大師兄請你喝酒。」',ch:[
     {t:'陪他喝一罈',r:()=>{S.flags.lu=1;favAdd('lu',10);return '他酒量很差，三杯下肚就開始講宗門裡每個人的糗事：哪個長老怕貓，哪個執事偷藏私房靈石。\n唯獨不講他自己。'+XJ(3)}},
     {t:'婉拒',r:()=>{S.flags.lu=1;return '陸行舟哈哈一笑：「那下次。大師兄的酒，隨時都在。」'}}]},
-  {a:'sect',w:2,c:()=>S.flags.lu===1&&favGet('lu')>=10,foe:'陣中妖靈',t:'護山大陣有一角鬆動，執事派陸行舟去修。他探頭進你的洞府：「缺個幫手，來不來？」',ch:[
+  {a:'sect',w:2,c:()=>S.flags.lu===1&&favGet('lu')>=10&&aliveNpc('lu'),foe:'陣中妖靈',t:'護山大陣有一角鬆動，執事派陸行舟去修。他探頭進你的洞府：「缺個幫手，來不來？」',ch:[
     {t:()=>`同去（勝算${odds(lvl()+1)}%）`,r:()=>{S.flags.lu=2;if(fight(lvl()+1)){favAdd('lu',15);return '陣眼裡鑽出一隻妖靈。他嘴上嘻嘻哈哈，出手卻快得驚人。\n修好陣，他躺在草地上望天：「你比我當年強多了。」'+gain(30)}favAdd('lu',8);wound(5);return '妖靈比想像中凶。陸行舟把你護在身後，自己挨了一記，還衝你笑：「沒事，皮厚。」'}},
     {t:'這次不去',r:()=>{favAdd('lu',-3);return '「行，那我自己去。」他吹著口哨走了。'}}]},
-  {a:'sect',w:2,c:()=>S.flags.lu===2&&favGet('lu')>=30,t:'你值守藥園那晚，一場雷火燒了半片靈田。\n執事追究時，陸行舟搶先一步站出來：「是我喝多了，沒看好。」',ch:[
+  {a:'sect',w:2,c:()=>S.flags.lu===2&&favGet('lu')>=30&&aliveNpc('lu'),t:'你值守藥園那晚，一場雷火燒了半片靈田。\n執事追究時，陸行舟搶先一步站出來：「是我喝多了，沒看好。」',ch:[
     {t:'站出來說是自己的事',r:()=>{S.flags.lu=3;favAdd('lu',20);S.karma++;return '執事罰了你們兩個，一起去礦脈挖三個月寒鐵。\n他一邊挖一邊笑你：「傻。」可那三個月，他再也沒提過喝酒的事。'+lose(30)+XJ(4)}},
     {t:'讓他扛下',r:()=>{S.flags.lu=3;favAdd('lu',5);return '他被罰去礦脈三個月。回來時曬黑了一圈，見到你還是笑，像什麼事都沒發生過。'+XJ(-3)}}]},
-  {a:'sect',w:0,pri:1,c:()=>S.flags.lu===3&&favGet('lu')>=50,t:'陸行舟約你天沒亮就上主峰。日出的時候，他難得安靜了很久。\n「我入宗四十年了。」他說，「最想做的事，是哪天下山去看一次海。我還沒見過海。」',ch:[
+  {a:'sect',w:0,pri:1,c:()=>S.flags.lu===3&&favGet('lu')>=50&&aliveNpc('lu'),t:'陸行舟約你天沒亮就上主峰。日出的時候，他難得安靜了很久。\n「我入宗四十年了。」他說，「最想做的事，是哪天下山去看一次海。我還沒見過海。」',ch:[
     {t:'答應他，有一天陪他去',r:()=>{S.flags.lu=4;favAdd('lu',10);return '他愣了一下，然後笑了，這次笑得不太像平常的他。\n「說好了。」'+XJ(6)}},
     {t:'笑他沒出息',r:()=>{S.flags.lu=4;favAdd('lu',-5);return '「是啊，沒出息。」他也跟著笑，把話題岔開了。'}}]}
 );
@@ -3505,6 +3506,7 @@ const OH={
   oshop:()=>shopModal2(),
   obuy:(id,i)=>{obuy(i);save();render();shopModal2()},
   omaster:()=>{askMaster();if(!S.dead){save();render()}},
+  omcrisis:()=>{openMasterCrisis();if(!S.dead){save();render()}},
   olec:id=>{lecture(id);if(!S.dead){save();render()}},
   opromo:()=>{promote();save();render()},
   odabi:()=>{if(!dabiCan())return;if(!passMonth()){return}S.org.dbY=year();S.org.db={r:0,done:0};dabiRound();save();render()},
@@ -4048,7 +4050,7 @@ function taskEnd(delta,hurtNow){
   if(!ok){t.st=-1;return '\n任務失敗。'}
   t.st=1;S.cnt=S.cnt||{};S.cnt.task=(S.cnt.task||0)+1;
   let x='\n任務完成。';if(T.started!=null)practiceGain('task',T.started,.9);
-  if(T.team){const sh=(1+.5*T.team)/(T.team+1),adj=Math.round(delta*sh)-delta;S.org.c=Math.max(0,S.org.c+adj);S.org.earned=(S.org.earned||0)+adj;x+=`與隊友分成後，你分得${orgCur()} ${delta+adj}。`;T.mates.forEach(id=>{if(NPC[id])favAdd(id,5)})}
+  if(T.team){const sh=(1+.5*T.team)/(T.team+1),adj=Math.round(delta*sh)-delta;S.org.c=Math.max(0,S.org.c+adj);S.org.earned=(S.org.earned||0)+adj;x+=`與隊友分成後，你分得${orgCur()} ${delta+adj}。`;T.mates.forEach(id=>{if(NPC[id]&&!NPC[id].dead())favAdd(id,5)})}
   x+=`獎勵：${t.rew.map(giveRew).join('、')}。`;
   if(t.d>=4||T.team||Math.random()<.65){const sb=[10,22,65,190,500,1200][S.realm]||1200;const stAmt=Math.max(8,Math.round(sb*(.7+t.d*.22)*(.85+Math.random()*.3)));S.stones+=stAmt;x+=`${inSect()?'執事堂':'書院'}另撥津貼靈石 +${stAmt}。`;}
   if(t.d>=4)x+=awaken('lead',.05);
@@ -4117,11 +4119,12 @@ orgModal=function(){
   const s=SECTS[sid0()],r=S.org.r,q=quota(),left=12-S.m%12;
   let pr='';
   if(!S.org.guest&&r+1<SRANK.length){const n=r+1,need=[];if(!rankOk(n))need.push(rankReq(n));if(c<promoCost(n))need.push(`${promoCost(n)}貢獻（帳上${c}）`);if(n===3&&(S.org.best||0)<2)need.push('大比前三');pr=`<button data-m="opromo" ${need.length?'disabled':''}><b>晉為${SRANK[n]}</b><small>${need.length?`還需：${need.join('、')}`:`花費${promoCost(n)}貢獻・洞府修煉+${SCAVE[n]+(s.cave||0)}%`}</small></button>`}
-  const ms=hasMaster()?`<button data-m="omaster" ${S.org.mY===yr?'disabled':''}><b>上峰請師父指點</b><small>${S.org.mY===yr?'今年已請教過':'一個月・每年一次'}</small></button>`:'';
+  const mc=masterCrisis(),mcBtn=mc?`<button data-m="omcrisis" style="border-color:var(--red,#e06c75)"><b style="color:var(--red,#e06c75)">【緊急】師尊遇劫・速往救援（剩 ${Math.max(1,mc.dl-S.m)} 個月）</b><small>${MASTER_CRISIS[mc.sid]?.title||'師尊危殆'}・逾期未救恐將隕落</small></button>`:'';
+  const ms=mc?`<button disabled><b>上峰請師父指點</b><small>師尊遇劫中，請先前往救援</small></button>`:masterDead()?`<button disabled><b>師尊已仙逝</b><small>無法再請教</small></button>`:hasMaster()?`<button data-m="omaster" ${S.org.mY===yr?'disabled':''}><b>上峰請師父指點</b><small>${S.org.mY===yr?'今年已請教過':'一個月・每年一次'}</small></button>`:'';
   modal(`<h3>${s.n}</h3>
   <h4>你的狀況</h4><p class="small">${rankName()}・貢獻帳上 <b class="gold">${c}</b>・累計獲得 ${S.org.earned||0}${q?`<br>年貢：今年應繳 ${q}，已繳 <b class="gold">${S.org.paid||0}</b>，年底自動從帳上扣繳（還有 ${left} 個月）。帳上不夠時，執事堂會提前三個月提醒，閉關中也會把你叫醒。<br>累計已繳年貢 ${S.org.paidAll||0}`:''}${S.org.strike?'<br><span class="warn">已被記過一次，今年再繳不足就會被降級。</span>':''}</p>
   <div class="pick">
-    <button data-m="ointro"><b>宗門介紹</b><small>擅長、優劣、${S.org.guest?'客卿待遇':'職位與晉升表'}</small></button>
+    ${mcBtn}<button data-m="ointro"><b>宗門介紹</b><small>擅長、優劣、${S.org.guest?'客卿待遇':'職位與晉升表'}</small></button>
     <button data-m="ocavem"><b>洞府閉關</b><small>${caveName()}・修煉+${caveB()}%${sectRootB()?`・靈脈+${sectRootB()}%`:''}・閉關、加成、閉關報備</small></button>
     <button data-m="otask"><b>任務清單</b><small>列出難度、貢獻與獎勵，點進去看詳情・可組隊</small></button>
     <button data-m="oturn"><b>上繳所得</b><small>材料換貢獻・不耗時間</small></button>
@@ -4168,7 +4171,7 @@ const OH2={
   otk:(id,i)=>{teamSel=[];taskDetail(i)},
   otm:id=>{if(teamSel.includes(id))teamSel=teamSel.filter(x=>x!==id);else if(teamSel.length<3)teamSel.push(id);taskDetail(S._ti)},
   ogo:(id,i)=>{acceptTask(i);if(!S.dead){save();render()}},
-  ostory:id=>{const e=EVENTS.find(x=>x.id===id);if(!e||!okEv(e))return boardModal();const started=practiceClock();if(!passMonth())return;if(!S.org){orgModal();return}showEvent({id:'org',n:sectN(),org:1,storyStart:started},e);if(!S.dead){save();render()}},
+  ostory:id=>{const e=EVENTS.find(x=>x.id===id);if(!e||!okEv(e))return boardModal();const started=practiceClock();if(!passMonth())return;if(!S.org){orgModal();return}if(!okEv(e)){boardModal();return}showEvent({id:'org',n:sectN(),org:1,storyStart:started},e);if(!S.dead){save();render()}},
   ojoin:id=>{if(id==='acad'){if(S.realm<1||S.stones<acadFee())return;S.stones-=acadFee();joinAcad()}else if(id==='guest'){if(!S.flags.sectInvite||S.flags.traitor)return;joinSect(1,'qingyun')}else if(SECTS[id]&&sectOk2(id))joinSect(0,id);save();render()}
 };
 Object.assign(OH,OH2);
@@ -4219,28 +4222,28 @@ EVENTS.push(
   {a:'mist',w:0,pri:1,c:()=>S.realm>=1&&!S.flags.ying,foe:'應無塵',t:'霧中一道劍光掠過，斬下了撲向你的妖狼。白衣劍修收劍入鞘，頭也不回：「天劍門應無塵。這裡不是你該來的地方。」',ch:[
     {t:'謝過他，再問他的名字怎麼寫',r:()=>{S.flags.ying=1;favAdd('ying',10);return '他停了一下，在地上寫了三個字，就走了。字寫得很好看。'}},
     {t:'不服氣，跟他過兩招',r:()=>{S.flags.ying=1;if(fight(lvl()+1)){favAdd('ying',15);return '他接了你十招，第一次正眼看你：「不錯。」'}favAdd('ying',5);wound(3);return '你三招就敗了。他伸手拉你起來：「劍太急。」'}}]},
-  {a:'ruin',w:2,c:()=>S.flags.ying===1&&favGet('ying')>=10,t:'遺跡的劍塚前，應無塵一個人坐著，劍橫在膝上。他說，他的師父就埋在這裡。',ch:[
+  {a:'ruin',w:2,c:()=>S.flags.ying===1&&favGet('ying')>=10&&aliveNpc('ying'),t:'遺跡的劍塚前，應無塵一個人坐著，劍橫在膝上。他說，他的師父就埋在這裡。',ch:[
     {t:'陪他坐到天黑',r:()=>{S.flags.ying=2;favAdd('ying',15);return '他說了很多師父的事，話比你認識他以來加起來還多。'+XJ(3)}},
     {t:'不打擾他',r:()=>{favAdd('ying',2);return '你遠遠行了一禮。'}}]},
-  {a:'mist',w:2,c:()=>S.flags.ying===2&&favGet('ying')>=35,t:'應無塵受了重傷倒在霧中。他說他去追殺一個屠村的妖王，沒想到中了埋伏。',ch:[
+  {a:'mist',w:2,c:()=>S.flags.ying===2&&favGet('ying')>=35&&aliveNpc('ying'),t:'應無塵受了重傷倒在霧中。他說他去追殺一個屠村的妖王，沒想到中了埋伏。',ch:[
     {t:'背他出去，守著他療傷（多留一個月）',r:()=>{if(!passMonth())return '';S.flags.ying=3;favAdd('ying',20);return '他醒來時，第一句話是：「你不該來的。」第二句是：「……謝謝。」'}},
     {t:'把回春丹給他',c:()=>has('heal'),r:()=>{take('heal');S.flags.ying=3;favAdd('ying',12);return '他吞下丹藥，靠著樹看了你很久。'}}]},
   {a:'valley',w:0,pri:1,c:()=>!S.flags.huamian,t:'花海裡有個姑娘蹲著採藥，裙角沾滿了泥。她抬頭看見你，笑了：「你身上有傷的味道。我是百花谷的花眠，要不要替你看看？」',ch:[
     {t:'讓她看看',r:()=>{S.flags.huamian=1;favAdd('huamian',10);S.inj=Math.max(0,(S.inj||0)-3);return '她的手很輕，藥很苦。她說：「苦的才有用。」'}},
     {t:'不用了，謝謝',r:()=>{S.flags.huamian=1;return '她也不勉強，低頭繼續採藥，哼著一首你沒聽過的歌。'}}]},
-  {a:'valley',w:2,c:()=>S.flags.huamian===1&&favGet('huamian')>=10,t:'花眠又在花海裡。她說要找一株只在月圓夜開的靈草，問你能不能陪她等。',ch:[
+  {a:'valley',w:2,c:()=>S.flags.huamian===1&&favGet('huamian')>=10&&aliveNpc('huamian'),t:'花眠又在花海裡。她說要找一株只在月圓夜開的靈草，問你能不能陪她等。',ch:[
     {t:'陪她等到月圓',r:()=>{S.flags.huamian=2;favAdd('huamian',15);return `月亮升起來的時候，那株草真的開了。她把一半分給你：${gv('ginseng',1)}。`}},
     {t:'沒空',r:()=>{favAdd('huamian',-2);return '她「喔」了一聲。'}}]},
-  {a:'valley',w:2,c:()=>S.flags.huamian===2&&favGet('huamian')>=35,t:'花眠煉丹時爐子炸了，臉上手上都是灰。她說這一爐是想替你煉的。',ch:[
+  {a:'valley',w:2,c:()=>S.flags.huamian===2&&favGet('huamian')>=35&&aliveNpc('huamian'),t:'花眠煉丹時爐子炸了，臉上手上都是灰。她說這一爐是想替你煉的。',ch:[
     {t:'陪她重煉一爐',r:()=>{S.flags.huamian=3;favAdd('huamian',20);S.alch.xp+=3;give('pei');return '第二爐成了。她把丹遞給你，自己先笑出了聲。丹道經驗+3，得培元丹。'}},
     {t:'幫她擦臉',r:()=>{S.flags.huamian=3;favAdd('huamian',15);return '她愣住了，然後低下頭，耳朵紅了。'}}]},
   {a:'tour',w:0,pri:1,c:()=>!S.flags.mowen&&S.m>36,t:'路邊酒攤，一個邋遢的浪子拎著酒壺坐到你對面：「一個人喝多無趣。我叫莫問——別問我從哪來，也別問我去哪。」',ch:[
     {t:'跟他喝一壺',r:()=>{S.flags.mowen=1;favAdd('mowen',10);return '他講了一晚上天南地北的事，沒有一句是真的，又好像每一句都是真的。'}},
     {t:'起身離開',r:()=>{S.flags.mowen=1;return '他舉杯朝你的背影晃了晃。'}}]},
-  {a:'tour',w:2,c:()=>S.flags.mowen===1&&favGet('mowen')>=10,foe:'追兵',t:'莫問被一群人追著跑，一頭撞進你懷裡：「救命！我只是偷了他們一壺酒！」',ch:[
+  {a:'tour',w:2,c:()=>S.flags.mowen===1&&favGet('mowen')>=10&&aliveNpc('mowen'),foe:'追兵',t:'莫問被一群人追著跑，一頭撞進你懷裡：「救命！我只是偷了他們一壺酒！」',ch:[
     {t:()=>`替他擋下（勝算${odds(lvl())}%）`,r:()=>{S.flags.mowen=2;if(fight(lvl())){favAdd('mowen',15);return '追兵退了。莫問拍拍你的肩：「夠義氣。」後來你才知道，他偷的是一份救人的解藥。'}favAdd('mowen',8);wound(4);return '你們一起挨了頓揍，躲在橋下笑了半天。'}},
     {t:'把他交出去',r:()=>{S.flags.mowen=2;favAdd('mowen',-15);return '莫問看了你一眼，沒說話。'}}]},
-  {a:'tour',w:2,c:()=>S.flags.mowen===2&&favGet('mowen')>=35,t:'莫問難得清醒，帶你上了一座沒有名字的山。山頂有一座孤墳，他說那是他的過去。',ch:[
+  {a:'tour',w:2,c:()=>S.flags.mowen===2&&favGet('mowen')>=35&&aliveNpc('mowen'),t:'莫問難得清醒，帶你上了一座沒有名字的山。山頂有一座孤墳，他說那是他的過去。',ch:[
     {t:'問他墳裡是誰',r:()=>{S.flags.mowen=3;favAdd('mowen',15);return '他沉默了很久：「是我自己。從前的那個我。」他把酒倒在墳前，第一次沒有喝。'}},
     {t:'什麼也不問，陪他站著',r:()=>{S.flags.mowen=3;favAdd('mowen',20);return '風很大。他忽然說：「謝謝你沒問。」'}}]}
 );
@@ -4328,11 +4331,14 @@ const SNPC={
 };
 const inS=sid=>inSect()&&sid0()===sid;
 const masterId=()=>inQy()?'shen':SNPC[sid0()]?.m[0];
-const hasMaster=()=>inSect()&&!S.org.guest&&(inQy()?S.flags.shen===1:S.flags['m_'+sid0()]===1);
+const hasMasterRaw=()=>inSect()&&!S.org.guest&&(inQy()?S.flags.shen===1:S.flags['m_'+sid0()]===1);
+const hasMaster=()=>hasMasterRaw()&&aliveNpc(masterId());
+const masterDead=()=>hasMasterRaw()&&!aliveNpc(masterId());
+const masterCrisis=()=>{if(!hasMaster())return null;const n=S.npc?.[masterId()];return n?.alive&&n.crisis?n.crisis:null};
 /* 拜師事件 */
 for(const [sid,o] of Object.entries(SNPC)){
   const [id,nm,role]=o.m,ev=SECTS[sid].evil;
-  EVENTS.push({a:ev?'evil':'sect',w:0,pri:1,c:()=>inS(sid)&&!S.org.guest&&S.org.r>=1&&mentorReady()&&S.flags['m_'+sid]===undefined,t:ev?`${role}${nm}把你叫進一間點滿血燭的石室：「我缺一個徒弟。入我門下，教中沒人敢動你；不入，你自己掂量。」`:`${role}${nm}看過你這些年的任務紀錄，把你叫到跟前：「你可願入我門下？」`,ch:[
+  EVENTS.push({a:ev?'evil':'sect',w:0,pri:1,c:()=>inS(sid)&&!S.org.guest&&S.org.r>=1&&mentorReady()&&S.flags['m_'+sid]===undefined&&aliveNpc(id),t:ev?`${role}${nm}把你叫進一間點滿血燭的石室：「我缺一個徒弟。入我門下，教中沒人敢動你；不入，你自己掂量。」`:`${role}${nm}看過你這些年的任務紀錄，把你叫到跟前：「你可願入我門下？」`,ch:[
     {t:'拜師',r:()=>{S.flags['m_'+sid]=1;favAdd(id,20);if(ev)S.karma--;return `你行了拜師禮。${nm}點點頭：「往後有不懂的，來問我。」（宗門頁可以請師父指點）`}},
     {t:'婉拒',r:()=>{S.flags['m_'+sid]=0;if(ev){favAdd(id,-20);wound(3);return `${nm}冷笑一聲，一掌把你拍出了石室。`}return `${nm}也不勉強。`}}]});
   NPC[id]={n:nm,met:()=>S.flags['m_'+sid]===1,romance:()=>false,role:()=>`${role}・你的師父`,dead:()=>false,where:SECTS[sid].n,base:()=>20,log:()=>['收你為徒'],tip:''};
@@ -4358,44 +4364,44 @@ const SE=(sid,o)=>EVENTS.push({a:SECTS[sid].evil?'evil':'sect',...o});
 const st=(id,n)=>(S.flags[id]||0)===n;
 /* 玄符閣・顧言 */
 SE('xuanfu',{w:0,pri:1,c:()=>inS('xuanfu')&&!S.flags.guyan,t:'一張符在你腳邊炸開，熏了你一臉黑。一個少年衝過來，滿臉通紅：「對、對不起！我叫顧言……那張符我畫錯了一筆。」',ch:[{t:'笑著說沒事',r:()=>{S.flags.guyan=1;favAdd('guyan',12);pl('guyan','他畫壞的符炸了你一臉黑');return '他鬆了一大口氣，硬是塞給你三張他畫得最好的符。'+`得${gv('huo',1)}。`}},{t:'板著臉要他小心點',r:()=>{S.flags.guyan=1;favAdd('guyan',-3);pl('guyan','他畫壞的符炸了你一臉黑');return '他低著頭連聲道歉，之後好幾天都躲著你。'}}]});
-SE('xuanfu',{w:2,c:()=>inS('xuanfu')&&st('guyan',1)&&favGet('guyan')>=10,t:'顧言在符房熬了三天，終於畫出一張新符，卻不敢拿給閣主看。「你……能先幫我看看嗎？畫得很爛的話就直說。」',ch:[{t:'認真看完，指出好的地方和一處可以改的地方',r:()=>{S.flags.guyan=2;favAdd('guyan',15);S.tal.xp+=2;pl('guyan','你幫他看了第一張自創的符');return '他照你說的改了，第二天興奮地跑來說閣主誇他了。符道經驗+2。'}},{t:'只說「還行」',r:()=>{S.flags.guyan=2;favAdd('guyan',-2);return '他點點頭，收起符紙。那張符，他再也沒拿出來過。'}}]});
-SE('xuanfu',{w:0,pri:1,c:()=>inS('xuanfu')&&st('guyan',2)&&favGet('guyan')>=40,t:'閣中大考前夜，顧言來敲你的門，手裡捧著一張玉符：「這是我畫過最好的一張……我想送給你。我怕我考砸了，就沒機會送了。」',ch:[{t:'收下，告訴他明天一定會順利',r:()=>{S.flags.guyan=3;favAdd('guyan',12);give('tl');pl('guyan','大考前夜，他送你最得意的符');return '第二天他考得很好。後來你才知道，他整晚都在想你那句話。得天雷符。'}},{t:'陪他一起溫習到天亮',r:()=>{S.flags.guyan=3;favAdd('guyan',15);S.tal.xp+=3;pl('guyan','大考前夜陪他溫習到天亮');return '天亮時他睡著了，手裡還抓著那張玉符。符道經驗+3。'}}]});
+SE('xuanfu',{w:2,c:()=>inS('xuanfu')&&st('guyan',1)&&favGet('guyan')>=10&&aliveNpc('guyan'),t:'顧言在符房熬了三天，終於畫出一張新符，卻不敢拿給閣主看。「你……能先幫我看看嗎？畫得很爛的話就直說。」',ch:[{t:'認真看完，指出好的地方和一處可以改的地方',r:()=>{S.flags.guyan=2;favAdd('guyan',15);S.tal.xp+=2;pl('guyan','你幫他看了第一張自創的符');return '他照你說的改了，第二天興奮地跑來說閣主誇他了。符道經驗+2。'}},{t:'只說「還行」',r:()=>{S.flags.guyan=2;favAdd('guyan',-2);return '他點點頭，收起符紙。那張符，他再也沒拿出來過。'}}]});
+SE('xuanfu',{w:0,pri:1,c:()=>inS('xuanfu')&&st('guyan',2)&&favGet('guyan')>=40&&aliveNpc('guyan'),t:'閣中大考前夜，顧言來敲你的門，手裡捧著一張玉符：「這是我畫過最好的一張……我想送給你。我怕我考砸了，就沒機會送了。」',ch:[{t:'收下，告訴他明天一定會順利',r:()=>{S.flags.guyan=3;favAdd('guyan',12);give('tl');pl('guyan','大考前夜，他送你最得意的符');return '第二天他考得很好。後來你才知道，他整晚都在想你那句話。得天雷符。'}},{t:'陪他一起溫習到天亮',r:()=>{S.flags.guyan=3;favAdd('guyan',15);S.tal.xp+=3;pl('guyan','大考前夜陪他溫習到天亮');return '天亮時他睡著了，手裡還抓著那張玉符。符道經驗+3。'}}]});
 /* 金烏殿・赫連驕 */
 SE('jinwu',{w:0,pri:1,c:()=>inS('jinwu')&&!S.flags.helian,foe:'赫連驕',t:'一個紅衣女子一腳踹開你的房門：「新來的，我是赫連驕。聽說你被分到我隔壁？先打一場，看你配不配。」',ch:[{t:()=>`應戰（勝算${odds(lvl())}%）`,r:()=>{S.flags.helian=1;pl('helian','她踹開你的門要你打一場');if(fight(lvl())){favAdd('helian',15);return '她被你按在地上，愣了一下，然後大笑：「行，你配。」'}favAdd('helian',5);wound(3);return '她把你打趴了，伸手拉你起來：「不錯，至少沒哭。」'}},{t:'關門',r:()=>{S.flags.helian=1;favAdd('helian',-5);pl('helian','她踹開你的門，你把她關在門外');return '門外傳來一聲「孬種」。'}}]});
-SE('jinwu',{w:2,c:()=>inS('jinwu')&&st('helian',1)&&favGet('helian')>=10,t:'火山口淬體，赫連驕撐得最久，出來時渾身燙傷，卻咬著牙說不痛。',ch:[{t:'什麼也不說，把藥放在她旁邊就走',r:()=>{S.flags.helian=2;favAdd('helian',15);pl('helian','你把藥放在她旁邊，什麼也沒說');return '第二天，藥用完了。她經過你時，悶聲說了一句：「……謝了。」'}},{t:'勸她別逞強',r:()=>{S.flags.helian=2;favAdd('helian',-5);return '「關你什麼事？」她甩頭就走。'}}]});
-SE('jinwu',{w:0,pri:1,c:()=>inS('jinwu')&&st('helian',2)&&favGet('helian')>=40,t:'赫連驕在殿外一個人喝悶酒。她說她爹死在一場妖潮裡，那年她八歲，發誓再也不哭。',ch:[{t:'陪她喝，不說話',r:()=>{S.flags.helian=3;favAdd('helian',15);pl('helian','殿外陪她喝了一夜的酒');return '喝到最後，她靠在你肩上睡著了。天亮時她醒來，假裝什麼都沒發生。'}},{t:'告訴她，哭也不丟人',r:()=>{S.flags.helian=3;favAdd('helian',8);pl('helian','你告訴她哭不丟人');return '她瞪了你很久，然後轉過頭去。你看見她的肩膀在抖。'}}]});
+SE('jinwu',{w:2,c:()=>inS('jinwu')&&st('helian',1)&&favGet('helian')>=10&&aliveNpc('helian'),t:'火山口淬體，赫連驕撐得最久，出來時渾身燙傷，卻咬著牙說不痛。',ch:[{t:'什麼也不說，把藥放在她旁邊就走',r:()=>{S.flags.helian=2;favAdd('helian',15);pl('helian','你把藥放在她旁邊，什麼也沒說');return '第二天，藥用完了。她經過你時，悶聲說了一句：「……謝了。」'}},{t:'勸她別逞強',r:()=>{S.flags.helian=2;favAdd('helian',-5);return '「關你什麼事？」她甩頭就走。'}}]});
+SE('jinwu',{w:0,pri:1,c:()=>inS('jinwu')&&st('helian',2)&&favGet('helian')>=40&&aliveNpc('helian'),t:'赫連驕在殿外一個人喝悶酒。她說她爹死在一場妖潮裡，那年她八歲，發誓再也不哭。',ch:[{t:'陪她喝，不說話',r:()=>{S.flags.helian=3;favAdd('helian',15);pl('helian','殿外陪她喝了一夜的酒');return '喝到最後，她靠在你肩上睡著了。天亮時她醒來，假裝什麼都沒發生。'}},{t:'告訴她，哭也不丟人',r:()=>{S.flags.helian=3;favAdd('helian',8);pl('helian','你告訴她哭不丟人');return '她瞪了你很久，然後轉過頭去。你看見她的肩膀在抖。'}}]});
 /* 寒月宮・月見清 */
 SE('hanyue',{w:0,pri:1,c:()=>inS('hanyue')&&!S.flags.yuejian,t:'雪夜，你在宮後的冰湖邊遇見一個白衣青年。他一個人站著，看了你一眼：「月見清。」說完就走了。',ch:[{t:'目送他離開',r:()=>{S.flags.yuejian=1;favAdd('yuejian',8);pl('yuejian','雪夜冰湖邊初遇');return '雪地上只留下一行很淺的腳印。'}}]});
-SE('hanyue',{w:2,c:()=>inS('hanyue')&&st('yuejian',1)&&favGet('yuejian')>=8,t:'宮中試煉，你中了寒毒。月見清不發一語，把掌心貼在你背上，替你把寒毒一點一點逼了出來。',ch:[{t:'道謝，不多問',r:()=>{S.flags.yuejian=2;favAdd('yuejian',15);S.inj=Math.max(0,(S.inj||0)-6);pl('yuejian','他替你逼出寒毒');return '他收回手，嘴角好像動了一下。傷勢減輕。'}},{t:'追問他為什麼幫你',r:()=>{S.flags.yuejian=2;favAdd('yuejian',3);return '「順手。」他說完就走了。'}}]});
-SE('hanyue',{w:0,pri:1,c:()=>inS('hanyue')&&st('yuejian',2)&&favGet('yuejian')>=40,t:'冰湖結了今年第一層冰。月見清坐在湖邊，第一次主動開口：「我小時候，娘把我丟在宮門口。我一直在想，她為什麼不要我。」',ch:[{t:'坐在他旁邊，聽他說完',r:()=>{S.flags.yuejian=3;favAdd('yuejian',18);pl('yuejian','冰湖邊，他說起被丟下的往事');return '他說了很久。說完時，天都亮了。他說：「你是第一個聽完的人。」'}},{t:'安慰他「別想了」',r:()=>{S.flags.yuejian=3;favAdd('yuejian',-3);return '他點點頭，沒有再說下去。'}}]});
+SE('hanyue',{w:2,c:()=>inS('hanyue')&&st('yuejian',1)&&favGet('yuejian')>=8&&aliveNpc('yuejian'),t:'宮中試煉，你中了寒毒。月見清不發一語，把掌心貼在你背上，替你把寒毒一點一點逼了出來。',ch:[{t:'道謝，不多問',r:()=>{S.flags.yuejian=2;favAdd('yuejian',15);S.inj=Math.max(0,(S.inj||0)-6);pl('yuejian','他替你逼出寒毒');return '他收回手，嘴角好像動了一下。傷勢減輕。'}},{t:'追問他為什麼幫你',r:()=>{S.flags.yuejian=2;favAdd('yuejian',3);return '「順手。」他說完就走了。'}}]});
+SE('hanyue',{w:0,pri:1,c:()=>inS('hanyue')&&st('yuejian',2)&&favGet('yuejian')>=40&&aliveNpc('yuejian'),t:'冰湖結了今年第一層冰。月見清坐在湖邊，第一次主動開口：「我小時候，娘把我丟在宮門口。我一直在想，她為什麼不要我。」',ch:[{t:'坐在他旁邊，聽他說完',r:()=>{S.flags.yuejian=3;favAdd('yuejian',18);pl('yuejian','冰湖邊，他說起被丟下的往事');return '他說了很久。說完時，天都亮了。他說：「你是第一個聽完的人。」'}},{t:'安慰他「別想了」',r:()=>{S.flags.yuejian=3;favAdd('yuejian',-3);return '他點點頭，沒有再說下去。'}}]});
 /* 御獸宗・阿蠻 */
 SE('yushou',{w:0,pri:1,c:()=>inS('yushou')&&!S.flags.aman,t:'一頭小狼崽咬住了你的褲腳不放。一個赤腳姑娘跑過來：「阿黑！放開！對不起對不起，我是阿蠻，牠喜歡你才咬你的！」',ch:[{t:'蹲下來摸摸小狼崽',r:()=>{S.flags.aman=1;favAdd('aman',12);pl('aman','她的小狼崽咬住你的褲腳');return '小狼崽舔了舔你的手。阿蠻笑得眼睛都彎了：「牠很少喜歡人的！」'}},{t:'把小狼崽撥開',r:()=>{S.flags.aman=1;favAdd('aman',-3);pl('aman','她的小狼崽咬住你的褲腳');return '阿蠻抱起小狼崽，嘟著嘴走了。'}}]});
-SE('yushou',{w:2,c:()=>inS('yushou')&&st('aman',1)&&favGet('aman')>=10,t:'阿蠻在山裡撿到一頭受傷的幼獸，母獸已經死了。她紅著眼睛問你：「我們一起把牠養大，好不好？」',ch:[{t:'好',r:()=>{S.flags.aman=2;favAdd('aman',15);pl('aman','一起救下一頭失去母親的幼獸');(S.flags.petEgg??=0);S.flags.petEgg++;return '幼獸慢慢好起來了。阿蠻說，這頭就送你養。（可在洞府經營裡收養靈寵）'}},{t:'交給宗門的獸醫',r:()=>{S.flags.aman=2;favAdd('aman',3);return '幼獸被送走了。阿蠻好幾天都悶悶的。'}}]});
-SE('yushou',{w:0,pri:1,c:()=>inS('yushou')&&st('aman',2)&&favGet('aman')>=40,t:'獸園的篝火邊，阿蠻抱著膝蓋：「我小時候一直覺得，靈獸比人好懂。可是你好像也挺好懂的。」',ch:[{t:'笑著說你也覺得她很好懂',r:()=>{S.flags.aman=3;favAdd('aman',15);pl('aman','篝火邊，她說你好懂');return '她把頭靠在你肩上，篝火噼啪響。'}}]});
+SE('yushou',{w:2,c:()=>inS('yushou')&&st('aman',1)&&favGet('aman')>=10&&aliveNpc('aman'),t:'阿蠻在山裡撿到一頭受傷的幼獸，母獸已經死了。她紅著眼睛問你：「我們一起把牠養大，好不好？」',ch:[{t:'好',r:()=>{S.flags.aman=2;favAdd('aman',15);pl('aman','一起救下一頭失去母親的幼獸');(S.flags.petEgg??=0);S.flags.petEgg++;return '幼獸慢慢好起來了。阿蠻說，這頭就送你養。（可在洞府經營裡收養靈寵）'}},{t:'交給宗門的獸醫',r:()=>{S.flags.aman=2;favAdd('aman',3);return '幼獸被送走了。阿蠻好幾天都悶悶的。'}}]});
+SE('yushou',{w:0,pri:1,c:()=>inS('yushou')&&st('aman',2)&&favGet('aman')>=40&&aliveNpc('aman'),t:'獸園的篝火邊，阿蠻抱著膝蓋：「我小時候一直覺得，靈獸比人好懂。可是你好像也挺好懂的。」',ch:[{t:'笑著說你也覺得她很好懂',r:()=>{S.flags.aman=3;favAdd('aman',15);pl('aman','篝火邊，她說你好懂');return '她把頭靠在你肩上，篝火噼啪響。'}}]});
 /* 千機樓・方寸 */
 SE('qianji',{w:0,pri:1,c:()=>inS('qianji')&&!S.flags.fangcun,t:'樓裡的機關傀儡突然失控，朝你衝過來。一個青年飛身撲上去，一把拆下了傀儡的核心。他看了你一眼：「方寸。下次站遠點。」',ch:[{t:'謝謝他',r:()=>{S.flags.fangcun=1;favAdd('fangcun',10);pl('fangcun','他替你拆了失控的傀儡');return '他點點頭，抱著傀儡的殘骸走了。'}}]});
-SE('qianji',{w:2,c:()=>inS('qianji')&&st('fangcun',1)&&favGet('fangcun')>=10,t:'方寸在修樓中最大的護樓傀儡，修了三個月，誰都不讓碰。他問你：「你……要不要幫我遞工具？」',ch:[{t:'每天準時來幫他',r:()=>{S.flags.fangcun=2;favAdd('fangcun',15);S.qi.xp+=3;pl('fangcun','每天準時幫他修護樓傀儡');return '傀儡修好那天，他第一次笑了。器道經驗+3。'}},{t:'有空才來',r:()=>{S.flags.fangcun=2;favAdd('fangcun',-4);return '你來了兩次就沒再來。他也沒問。'}}]});
-SE('qianji',{w:0,pri:1,c:()=>inS('qianji')&&st('fangcun',2)&&favGet('fangcun')>=40,t:'方寸把一隻木鳥放在你掌心。木鳥撲了撲翅膀，在你手上轉了一圈。「它會一直飛回你身邊。」他說，「我……做不出會說話的。」',ch:[{t:'告訴他，這樣就夠了',r:()=>{S.flags.fangcun=3;favAdd('fangcun',18);pl('fangcun','他送你一隻會飛回你身邊的木鳥');return '他的耳朵紅透了。'}}]});
+SE('qianji',{w:2,c:()=>inS('qianji')&&st('fangcun',1)&&favGet('fangcun')>=10&&aliveNpc('fangcun'),t:'方寸在修樓中最大的護樓傀儡，修了三個月，誰都不讓碰。他問你：「你……要不要幫我遞工具？」',ch:[{t:'每天準時來幫他',r:()=>{S.flags.fangcun=2;favAdd('fangcun',15);S.qi.xp+=3;pl('fangcun','每天準時幫他修護樓傀儡');return '傀儡修好那天，他第一次笑了。器道經驗+3。'}},{t:'有空才來',r:()=>{S.flags.fangcun=2;favAdd('fangcun',-4);return '你來了兩次就沒再來。他也沒問。'}}]});
+SE('qianji',{w:0,pri:1,c:()=>inS('qianji')&&st('fangcun',2)&&favGet('fangcun')>=40&&aliveNpc('fangcun'),t:'方寸把一隻木鳥放在你掌心。木鳥撲了撲翅膀，在你手上轉了一圈。「它會一直飛回你身邊。」他說，「我……做不出會說話的。」',ch:[{t:'告訴他，這樣就夠了',r:()=>{S.flags.fangcun=3;favAdd('fangcun',18);pl('fangcun','他送你一隻會飛回你身邊的木鳥');return '他的耳朵紅透了。'}}]});
 /* 正一道宮・謝清虛 */
 SE('zhengyi',{w:0,pri:1,c:()=>inS('zhengyi')&&!S.flags.xieqx,foe:'作祟的厲鬼',t:'第一次下山降妖，宮中派了一個年輕道士跟你同行。「謝清虛。」他行了一禮，「這次的厲鬼，生前是被冤死的。」',ch:[{t:()=>`先打散它（勝算${odds(lvl())}%）`,r:()=>{S.flags.xieqx=1;pl('xieqx','一起下山降妖');if(fight(lvl())){favAdd('xieqx',5);return '厲鬼散了。謝清虛沉默了一會兒：「它本來可以被超度的。」'}wound(4);return '你們合力才把厲鬼制住。'}},{t:'先查清冤情，再超度它',r:()=>{S.flags.xieqx=1;favAdd('xieqx',15);S.karma+=2;pl('xieqx','一起查清冤情、超度厲鬼');return '你們花了三天查清真相，厲鬼含笑而去。謝清虛看著你，眼裡有光。'}}]});
-SE('zhengyi',{w:2,c:()=>inS('zhengyi')&&st('xieqx',1)&&favGet('xieqx')>=10,t:'山下鬧了瘟疫，謝清虛要留下來替村民誦經施藥，問你要不要一起。',ch:[{t:'留下來（多留十日）',r:()=>{if(!passDays(10))return '';S.flags.xieqx=2;favAdd('xieqx',15);S.karma+=2;pl('xieqx','一起在瘟疫村誦經施藥');return '十天後瘟疫退了。他累得在你身邊睡著了。'}},{t:'先回宮覆命',r:()=>{S.flags.xieqx=2;favAdd('xieqx',-2);return '他點點頭：「去吧。」'}}]});
-SE('zhengyi',{w:0,pri:1,c:()=>inS('zhengyi')&&st('xieqx',2)&&favGet('xieqx')>=40,t:'道宮的晚課後，謝清虛問你：「你修道，是為了長生，還是為了別的？」',ch:[{t:'為了守住想守的人',r:()=>{S.flags.xieqx=3;favAdd('xieqx',15);pl('xieqx','晚課後，他問你為何修道');return '他想了很久：「那我修道，大概也是為了這個。」'}},{t:'為了長生',r:()=>{S.flags.xieqx=3;favAdd('xieqx',5);pl('xieqx','晚課後，他問你為何修道');return '他笑了：「坦誠。」'}}]});
+SE('zhengyi',{w:2,c:()=>inS('zhengyi')&&st('xieqx',1)&&favGet('xieqx')>=10&&aliveNpc('xieqx'),t:'山下鬧了瘟疫，謝清虛要留下來替村民誦經施藥，問你要不要一起。',ch:[{t:'留下來（多留十日）',r:()=>{if(!passDays(10))return '';S.flags.xieqx=2;favAdd('xieqx',15);S.karma+=2;pl('xieqx','一起在瘟疫村誦經施藥');return '十天後瘟疫退了。他累得在你身邊睡著了。'}},{t:'先回宮覆命',r:()=>{S.flags.xieqx=2;favAdd('xieqx',-2);return '他點點頭：「去吧。」'}}]});
+SE('zhengyi',{w:0,pri:1,c:()=>inS('zhengyi')&&st('xieqx',2)&&favGet('xieqx')>=40&&aliveNpc('xieqx'),t:'道宮的晚課後，謝清虛問你：「你修道，是為了長生，還是為了別的？」',ch:[{t:'為了守住想守的人',r:()=>{S.flags.xieqx=3;favAdd('xieqx',15);pl('xieqx','晚課後，他問你為何修道');return '他想了很久：「那我修道，大概也是為了這個。」'}},{t:'為了長生',r:()=>{S.flags.xieqx=3;favAdd('xieqx',5);pl('xieqx','晚課後，他問你為何修道');return '他笑了：「坦誠。」'}}]});
 /* 血煞宗・紅綃 */
 SE('xuesha',{w:0,pri:1,c:()=>inS('xuesha')&&!S.flags.hongxiao,t:'夜裡，你看見一個紅衣少女把被擄來的孩子從地牢裡放了出去。她回頭撞見你，手按在刀上：「要告發就去。」',ch:[{t:'幫她把剩下的孩子也放走',r:()=>{S.flags.hongxiao=1;favAdd('hongxiao',18);S.karma+=2;goodDeed();pl('hongxiao','一起放走地牢裡的孩子');return '她愣住了。天亮前，你們把七個孩子送下了山。她說她叫紅綃。'}},{t:'假裝沒看見',r:()=>{S.flags.hongxiao=1;favAdd('hongxiao',5);pl('hongxiao','你撞見她偷放孩子，裝作沒看見');return '她盯著你看了很久，轉身走了。'}},{t:'告發她',r:()=>{S.flags.hongxiao=-1;S.karma-=3;return '她被拖進刑堂。你再也沒見過她。'+gain(40)}}]});
-SE('xuesha',{w:2,c:()=>inS('xuesha')&&st('hongxiao',1)&&favGet('hongxiao')>=20,t:'紅綃把你拉到沒人的地方，聲音在抖：「我想走。我一個人逃不掉……你，願不願意跟我一起？」',ch:[{t:'答應她，等時機一起走',r:()=>{S.flags.hongxiao=2;favAdd('hongxiao',18);pl('hongxiao','她求你一起逃，你答應了');return '她抱住你，哭得像個孩子。（你叛逃時，她會跟你走，逃亡時可以投奔她）'}},{t:'勸她再忍忍',r:()=>{S.flags.hongxiao=2;favAdd('hongxiao',-8);return '她擦乾眼淚：「我就知道。」'}}]});
-SE('xuesha',{w:0,pri:1,c:()=>inS('xuesha')&&st('hongxiao',2)&&favGet('hongxiao')>=45,t:'血池邊，紅綃第一次笑得像個普通姑娘：「我小時候住在海邊。等我們逃出去，我帶你去看海。」',ch:[{t:'說好',r:()=>{S.flags.hongxiao=3;favAdd('hongxiao',12);pl('hongxiao','血池邊，她說要帶你去看海');return '那是你在血煞宗聽過最乾淨的一句話。'}}]});
+SE('xuesha',{w:2,c:()=>inS('xuesha')&&st('hongxiao',1)&&favGet('hongxiao')>=20&&aliveNpc('hongxiao'),t:'紅綃把你拉到沒人的地方，聲音在抖：「我想走。我一個人逃不掉……你，願不願意跟我一起？」',ch:[{t:'答應她，等時機一起走',r:()=>{S.flags.hongxiao=2;favAdd('hongxiao',18);pl('hongxiao','她求你一起逃，你答應了');return '她抱住你，哭得像個孩子。（你叛逃時，她會跟你走，逃亡時可以投奔她）'}},{t:'勸她再忍忍',r:()=>{S.flags.hongxiao=2;favAdd('hongxiao',-8);return '她擦乾眼淚：「我就知道。」'}}]});
+SE('xuesha',{w:0,pri:1,c:()=>inS('xuesha')&&st('hongxiao',2)&&favGet('hongxiao')>=45&&aliveNpc('hongxiao'),t:'血池邊，紅綃第一次笑得像個普通姑娘：「我小時候住在海邊。等我們逃出去，我帶你去看海。」',ch:[{t:'說好',r:()=>{S.flags.hongxiao=3;favAdd('hongxiao',12);pl('hongxiao','血池邊，她說要帶你去看海');return '那是你在血煞宗聽過最乾淨的一句話。'}}]});
 /* 噬魂教・無名 */
 SE('shihun',{w:0,pri:1,c:()=>inS('shihun')&&!S.flags.wuming,t:'同屋的青年沒有名字。他說入教那天，教中把他的名字和記憶都收進了魂幡。「你叫我什麼都可以。」',ch:[{t:'問他想不想找回來',r:()=>{S.flags.wuming=1;favAdd('wuming',12);pl('wuming','他沒有名字，你問他想不想找回來');return '他愣了很久：「……想。」'}},{t:'就叫他「喂」',r:()=>{S.flags.wuming=1;favAdd('wuming',-2);pl('wuming','你叫他「喂」');return '他點點頭，好像也不在乎。'}}]});
-SE('shihun',{w:2,c:()=>inS('shihun')&&st('wuming',1)&&favGet('wuming')>=10,t:'無名打聽到，他的那縷記憶封在護法的魂幡第三層。他說要去偷，問你能不能替他望風。',ch:[{t:()=>`陪他一起去（勝算${odds(lvl()+1)}%）`,r:()=>{S.flags.wuming=2;if(fight(lvl()+1)){favAdd('wuming',20);pl('wuming','你陪他從魂幡裡偷回記憶');return '他握著那縷記憶，渾身發抖。他想起來了：他有一個妹妹。'}wound(6);favAdd('wuming',10);return '你們被發現了，負傷逃回。他說：「沒關係，至少你來了。」'}},{t:'太危險了，勸他別去',r:()=>{S.flags.wuming=2;favAdd('wuming',-5);return '他一個人去了，回來時什麼也沒帶。'}}]});
-SE('shihun',{w:0,pri:1,c:()=>inS('shihun')&&st('wuming',2)&&favGet('wuming')>=40,t:'無名把記憶裡的事一件一件告訴你，最後說：「我的名字還是想不起來。你替我取一個吧。」',ch:[{t:'問他想叫什麼，陪他一起想',r:()=>{S.flags.wuming=3;favAdd('wuming',18);pl('wuming','你們一起替他想了名字');return '你們想了一整夜。天亮時，他說：「就叫『無名』吧。是你陪我想的，這就是我的名字了。」'}},{t:'直接替他取一個',r:()=>{S.flags.wuming=3;favAdd('wuming',6);pl('wuming','你替他取了名字');return '他念了兩遍，點點頭。可你總覺得，他想要的不是一個名字。'}}]});
+SE('shihun',{w:2,c:()=>inS('shihun')&&st('wuming',1)&&favGet('wuming')>=10&&aliveNpc('wuming'),t:'無名打聽到，他的那縷記憶封在護法的魂幡第三層。他說要去偷，問你能不能替他望風。',ch:[{t:()=>`陪他一起去（勝算${odds(lvl()+1)}%）`,r:()=>{S.flags.wuming=2;if(fight(lvl()+1)){favAdd('wuming',20);pl('wuming','你陪他從魂幡裡偷回記憶');return '他握著那縷記憶，渾身發抖。他想起來了：他有一個妹妹。'}wound(6);favAdd('wuming',10);return '你們被發現了，負傷逃回。他說：「沒關係，至少你來了。」'}},{t:'太危險了，勸他別去',r:()=>{S.flags.wuming=2;favAdd('wuming',-5);return '他一個人去了，回來時什麼也沒帶。'}}]});
+SE('shihun',{w:0,pri:1,c:()=>inS('shihun')&&st('wuming',2)&&favGet('wuming')>=40&&aliveNpc('wuming'),t:'無名把記憶裡的事一件一件告訴你，最後說：「我的名字還是想不起來。你替我取一個吧。」',ch:[{t:'問他想叫什麼，陪他一起想',r:()=>{S.flags.wuming=3;favAdd('wuming',18);pl('wuming','你們一起替他想了名字');return '你們想了一整夜。天亮時，他說：「就叫『無名』吧。是你陪我想的，這就是我的名字了。」'}},{t:'直接替他取一個',r:()=>{S.flags.wuming=3;favAdd('wuming',6);pl('wuming','你替他取了名字');return '他念了兩遍，點點頭。可你總覺得，他想要的不是一個名字。'}}]});
 /* 舊人物在各自宗門的劇情 */
-SE('tianjian',{w:0,pri:1,c:()=>inS('tianjian')&&S.flags.ying&&!S.flags.yingS,t:'劍坪上，應無塵看見你穿著天劍門的衣服，罕見地愣了一下：「……你也來了。」',ch:[{t:'請他指點劍法',r:()=>{S.flags.yingS=1;favAdd('ying',10);return `他教了你三天。你的劍快了不少。${S.gfs.includes('tianjian1')?'':'他把本門《天劍斬虹錄》的抄本給了你。'}`+(S.gfs.includes('tianjian1')?'':(learnGf('tianjian1'),''))}}]});
-SE('baihua',{w:0,pri:1,c:()=>inS('baihua')&&S.flags.huamian&&!S.flags.huamianS,t:'谷中的千年花樹今年開花了，一百年才開一次。花眠拉著你跑過去：「快！只開一個時辰！」',ch:[{t:'跟她跑',r:()=>{S.flags.huamianS=1;favAdd('huamian',12);give('lotus');return '花瓣落了你們一身。她撿起一片最完整的，夾進你的丹經裡。得千年雪蓮。'}}]});
-SE('yunyou',{w:0,pri:1,c:()=>inS('yunyou')&&S.flags.mowen&&!S.flags.mowenS,t:'散盟的酒會上，莫問喝醉了，拉著你說：「我告訴你我的真名，你別告訴別人。」',ch:[{t:'聽他說',r:()=>{S.flags.mowenS=1;favAdd('mowen',15);return '他說了一個名字，是三十年前一個被滅門的世家的姓。說完他就睡著了。第二天，他假裝什麼都不記得。'}}]});
+SE('tianjian',{w:0,pri:1,c:()=>inS('tianjian')&&S.flags.ying&&!S.flags.yingS&&aliveNpc('ying'),t:'劍坪上，應無塵看見你穿著天劍門的衣服，罕見地愣了一下：「……你也來了。」',ch:[{t:'請他指點劍法',r:()=>{S.flags.yingS=1;favAdd('ying',10);return `他教了你三天。你的劍快了不少。${S.gfs.includes('tianjian1')?'':'他把本門《天劍斬虹錄》的抄本給了你。'}`+(S.gfs.includes('tianjian1')?'':(learnGf('tianjian1'),''))}}]});
+SE('baihua',{w:0,pri:1,c:()=>inS('baihua')&&S.flags.huamian&&!S.flags.huamianS&&aliveNpc('huamian'),t:'谷中的千年花樹今年開花了，一百年才開一次。花眠拉著你跑過去：「快！只開一個時辰！」',ch:[{t:'跟她跑',r:()=>{S.flags.huamianS=1;favAdd('huamian',12);give('lotus');return '花瓣落了你們一身。她撿起一片最完整的，夾進你的丹經裡。得千年雪蓮。'}}]});
+SE('yunyou',{w:0,pri:1,c:()=>inS('yunyou')&&S.flags.mowen&&!S.flags.mowenS&&aliveNpc('mowen'),t:'散盟的酒會上，莫問喝醉了，拉著你說：「我告訴你我的真名，你別告訴別人。」',ch:[{t:'聽他說',r:()=>{S.flags.mowenS=1;favAdd('mowen',15);return '他說了一個名字，是三十年前一個被滅門的世家的姓。說完他就睡著了。第二天，他假裝什麼都不記得。'}}]});
 {const w=(id,L)=>{const o=NPC[id].log;NPC[id].log=()=>[...o(),...L()]};w('ying',()=>[S.flags.yingS&&'天劍門裡，他教你劍法'].filter(Boolean));w('huamian',()=>[S.flags.huamianS&&'一起看百年一開的花樹'].filter(Boolean));w('mowen',()=>[S.flags.mowenS&&'酒會上，他告訴你真名'].filter(Boolean))}
 /* 組隊名單與投奔 */
 {const r0=roster;roster=function(){const R=r0(),p=SNPC[sid0()]?.p;if(inSect()&&p&&S.flags[p]&&!NPC[p].dead()&&!R.some(x=>x[0]===p))R.unshift([p,NPC[p].n]);return R}}
-{const f0=friendHelp;friendHelp=function(){if(S.flags.hongxiao>=2&&favGet('hongxiao')>=40&&S.flags.trSect==='xuesha')return ['hongxiao','紅綃','紅綃早就等在山下的密林裡。她帶你走了一條只有她知道的血道，一路上一句話也沒說，只是緊緊抓著你的袖子。'];return f0()}}
+{const f0=friendHelp;friendHelp=function(){if(S.flags.hongxiao>=2&&favGet('hongxiao')>=40&&S.flags.trSect==='xuesha'&&aliveNpc('hongxiao'))return ['hongxiao','紅綃','紅綃早就等在山下的密林裡。她帶你走了一條只有她知道的血道，一路上一句話也沒說，只是緊緊抓著你的袖子。'];return f0()}}
 EVENTS.forEach((e,i)=>{if(!e.id)e.id='y'+i});
 
 /* ===== V1.0b：洞府經營——靈寵、靈田、陣法、天地靈物錄 ===== */
@@ -4558,13 +4564,138 @@ function npcRescue(arg,isCure){
   news(`你送去${ITEMS[k].n}，${isCure?'助其重續道基':'助其療傷痊癒'}。`,id);
   log(`你托人將${ITEMS[k].n}送給${nm}，${isCure?'修復了其受損的道基':'治好了對方的重傷'}。好感+${fv}、功德+${km}。`,'gold');
 }
+
+/* ---------- V16.3：師尊死劫與十二宗專屬救援機制 ---------- */
+const MASTER_CRISIS={
+  qingyun:{title:'劍心舊傷引動心魔',foe:'心魔劍影',item:'dhd',ally:'執法長老',el:'邪',evil:0,
+    desc:'青雲主峰傳來急訊：師尊沈清崖閉關時劍心舊傷復發，引動心魔反噬，已被困在劍塚深處！執法長老正勉力以護山陣壓制外圍，卻急需心志堅定之人入陣破去心魔劍影，或攜定魂丹穩住其神魂。'},
+  tianjian:{title:'孤身赴約陷入仇家劍陣',foe:'仇家劍陣陣主',item:'meteor',ally:'劍堂長老',el:'',evil:0,
+    desc:'天劍門急報：劍主凌絕為護門下弟子，孤身赴約卻中了仇家埋伏的十方絕劍陣！劍堂長老已帶隊在外圍牽制敵方主將，急需你強攻破開陣眼，或以星隕鐵重鑄破陣劍器。'},
+  baihua:{title:'試毒煉丹奇毒反噬',foe:'護蓮冰蛟',item:'lotus',ally:'藥堂長老',el:'寒',evil:0,
+    desc:'百花谷傳出噩耗：花婆婆為煉解毒神丹親自試藥，不料奇毒反噬，氣息奄奄！谷中長老說唯有千年雪蓮能以寒壓毒，或請出隱世怪丹師莫三爐以毒攻毒。'},
+  xuanfu:{title:'補天大陣反噬受困符界',foe:'符界煞靈',item:'fz3',ally:'符堂長老',el:'邪',evil:0,
+    desc:'玄符閣急召：閣主符千秋修補護閣大陣時遭遇陣紋逆衝，元神被捲入符界裂縫！符堂長老正穩住入口，急需你入裂縫斬除符界煞靈，或獻上玉符胚重刻封陣主符。'},
+  jinwu:{title:'火山地脈暴走火毒攻心',foe:'地脈炎靈',item:'lotus',ally:'火堂長老',el:'火',evil:0,
+    desc:'金烏殿地脈震盪：烈陽真人強行鎮壓火山靈眼，反遭地火真毒攻心！火堂長老正在殿外阻截湧出的地脈炎靈，急需你斬滅炎靈核心，或取千年雪蓮替師尊壓制陽火。'},
+  hanyue:{title:'太陰寒氣逆行冰封神魂',foe:'玄冰魔影',item:'lingzhi',ally:'寒月長老',el:'寒',evil:0,
+    desc:'寒月宮冰雪封峰：宮主冷霜月運功時太陰寒氣逆行，整座冰殿寒霧瀰漫，神魂瀕臨冰封！寒月長老無法久留寒心，急需你斬碎冰殿中的玄冰魔影，或以火靈芝替她溫脈化冰。'},
+  yushou:{title:'本命古獸發狂反噬',foe:'發狂古獸',item:'core3',ally:'馴獸長老',el:'',evil:0,
+    desc:'御獸宗獸園大亂：熊大山長老的本命古獸受魔氣驚擾發狂反噬，若斬殺古獸則師尊同亡！馴獸長老正結陣牽制，急需你聯手鎮壓古獸狂性，或以三階妖丹安撫其血脈。'},
+  qianji:{title:'古傀核心失控反噬',foe:'失控古傀',item:'meteor',ally:'機關長老',el:'',evil:0,
+    desc:'千機樓警鐘長鳴：樓主齊天工修復上古戰傀時核心失控暴走，將他死死困於地宮！機關長老正封鎖外廊，急需你衝入地宮擊毀暴走核心，或以星隕鐵強行替換核心構件。'},
+  yunyou:{title:'遭舊敵設局封靈被擒',foe:'截殺頭目',item:'star',ally:'散盟故交',el:'',evil:0,
+    desc:'雲遊散盟傳來密信：盟主老酒鬼飲酒時遭昔年宿敵下封靈散暗算，被押往荒谷！散盟故交已探明暗哨位置，急需你夜襲劫營，或以星辰砂打通黑市門路贖回師尊。'},
+  zhengyi:{title:'鎮壓魔口遭魔氣侵蝕',foe:'裂口魔煞',item:'leimu',ally:'掌雷長老',el:'邪',evil:0,
+    desc:'正一道宮鐘鳴三聲：宮主玄真道長獨守魔氣裂口三晝夜，遭魔煞入體、道台搖搖欲墜！掌雷長老正以雷陣護住道宮，急需你誅殺裂口魔煞，或以雷擊木替師尊淨化魔氣。'},
+  xuesha:{title:'血海反噬遭正道聯軍圍剿',foe:'正道圍剿先鋒',item:'core3',ally:null,el:'',evil:1,
+    desc:'血煞宗血雲壓頂：長老屠千秋功法反噬之際，正道聯軍趁機殺上分壇！教中長老各懷鬼胎全數袖手旁觀，沒人肯免費出力——你要麼獨自血戰突圍，要麼砸下重金收買教眾，或獻三階妖丹助他穩住血海。'},
+  shihun:{title:'萬魂幡反噬遭厲鬼拖入魂海',foe:'噬主厲鬼',item:'dhd',ally:null,el:'邪',evil:1,
+    desc:'噬魂教陰風怒號：鬼師祭煉萬魂幡時反遭噬主厲鬼拖入魂海，神魂隨時潰散！教中無人敢近魂海一步，此戰極度兇險且會侵蝕神魂心境，唯有硬斬厲鬼、或獻定魂丹方有一線生機。'}
+};
+function startMasterCrisis(id,quiet){
+  const n=S.npc?.[id];if(!n||!n.alive||n.crisis)return false;
+  const sid=sid0(),cfg=MASTER_CRISIS[sid]||MASTER_CRISIS.qingyun,nm=NPC[id]?.n||id;
+  n.crisis={sid,dl:S.m+18,started:S.m};
+  news(`【危殆】${nm}遭遇死劫（${cfg.title}），命懸一線！`,id);
+  if(!quiet){
+    log(`【緊急】師尊${nm}遭遇死劫（${cfg.title}）！請於 18 個月內前往宗門頁救援，否則師尊恐將隕落。`,'red');
+    S.wake=1;
+  }
+  return true;
+}
+function checkMasterCrisis(){
+  if(!S.npc)return;
+  for(const [id,n] of Object.entries(S.npc)){
+    if(n.alive&&n.crisis&&S.m>=n.crisis.dl){
+      masterCrisisFail(id,'逾期未救');
+    }
+  }
+}
+function masterCrisisWin(id,note){
+  const n=S.npc?.[id];if(!n)return '';
+  const sid=n.crisis?.sid||sid0(),cfg=MASTER_CRISIS[sid]||MASTER_CRISIS.qingyun,nm=NPC[id]?.n||id;
+  n.crisis=null;n.crisisCD=S.m+360;n.st=1;n.inj=3;
+  favAdd(id,30);S.ins=(S.ins||0)+6;
+  let extra='';
+  if(cfg.evil){extra=gain(220);S.fame=(S.fame||0)+1;extra+='名聲+1。'}
+  else{S.karma=(S.karma||0)+3;goodDeed();extra=gain(150)+'功德+3。'}
+  news(`你在危急關頭救下了${nm}，師徒情誼更深一層。`,id);
+  log(`【救師成功】你救下了師尊${nm}！師尊暫轉重傷休養（可至人際頁送丹加速痊癒），好感+30、師恩難忘（下次衝關+6%）。`,'gold');
+  return `${note}\n師尊${nm}脫離死劫，暫轉為重傷休養（可至人際頁送丹相救）。好感+30，師恩難忘（下次衝關+6%）。${extra}`;
+}
+function masterCrisisFail(id,reason){
+  const n=S.npc?.[id];if(!n||!n.alive)return '';
+  const sid=n.crisis?.sid||sid0(),nm=NPC[id]?.n||id,hiFav=favGet(id)>=40;
+  n.crisis=null;n.alive=0;n.st=0;n.inj=0;
+  let leg='';
+  if(hiFav){
+    const mat=SECTS[sid]?.mat?.[1]||'star';
+    give(mat,1);S.ins=(S.ins||0)+5;
+    leg=`臨終前，${nm}將畢生感悟渡入你神識，並留下${ITEMS[mat].n}×1（下次衝關+5%）。`;
+  }
+  news(`${nm}未能熬過死劫（${reason}），隕落了。`,id);
+  log(`【噩耗】師尊${nm}未能熬過死劫（${reason}），就此隕落。${leg}`,'red');
+  npcDeath(id);
+  return `師尊${nm}終究未能熬過此劫，在你眼前化光散去。「為師……只能陪你走到這裡了。」${leg}`;
+}
+function openMasterCrisis(){
+  const mc=masterCrisis();if(!mc)return orgModal();
+  const id=masterId(),nm=NPC[id]?.n||'師尊',cfg=MASTER_CRISIS[mc.sid]||MASTER_CRISIS.qingyun;
+  const leftM=Math.max(1,mc.dl-S.m),itemN=ITEMS[cfg.item]?.n||cfg.item;
+  const moRate=Math.round(clamp(35+alchLv()*10+(S.wx||5)*3+(S.stones>=500?15:0)-(cfg.evil?15:0),25,92));
+  const itemRate=Math.round(clamp((cfg.evil?70:90)+alchLv()*3,50,98));
+  const ch=[];
+  if(cfg.evil){
+    ch.push({t:()=>`獨自殺入重圍（邪宗死戰・勝算${odds(lvl()+2,cfg.el)}%）`,r:()=>{
+      if(!passMonth())return '';
+      if(fight(lvl()+2,cfg.el))return masterCrisisWin(id,`你硬生生從絕境中殺出一條血路，將${cfg.foe}斬於當場！`);
+      wound(10);if(mc.sid==='shihun'){S.demon=(S.demon||0)+1;S.xj=Math.max(0,S.xj-10)}
+      return `你力戰不敵，重傷退走。${mc.sid==='shihun'?'魂海怨氣侵入道心（心魔+1、心境−10）。':''}\n`+masterCrisisFail(id,'救援戰敗');
+    }});
+    if(S.stones>=800){
+      ch.push({t:()=>`砸800靈石收買教眾開路（勝算${odds(lvl()+1,cfg.el)}%）`,r:()=>{
+        if(!passMonth())return '';S.stones-=800;
+        if(fight(lvl()+1,cfg.el))return masterCrisisWin(id,`重賞之下必有勇夫，教眾替你擋住外圍殺招，你趁勢擊潰${cfg.foe}！`);
+        wound(8);return `收買來的教眾見勢不妙一哄而散，你孤掌難鳴。\n`+masterCrisisFail(id,'救援戰敗');
+      }});
+    }
+  }else{
+    ch.push({t:()=>`與${cfg.ally}聯手破局（勝算${odds(lvl()+1,cfg.el)}%）`,r:()=>{
+      if(!passMonth())return '';
+      if(fight(lvl()+1,cfg.el))return masterCrisisWin(id,`你與${cfg.ally}前後夾擊，順利擊潰${cfg.foe}，保住了師尊性命！`);
+      wound(8);return `你與${cfg.ally}終究不敵${cfg.foe}，被迫重傷退回。\n`+masterCrisisFail(id,'救援戰敗');
+    }});
+  }
+  if(has(cfg.item)){
+    ch.push({t:`獻上${itemN}急救（把握${itemRate}%）`,r:()=>{
+      if(!passMonth())return '';take(cfg.item);
+      if(chk(itemRate))return masterCrisisWin(id,`${itemN}的靈力及時穩住了師尊氣機，硬生生將他從鬼門關拉了回來！`);
+      return `${itemN}藥力雖猛，卻仍慢了一步，沒能壓住反噬。\n`+masterCrisisFail(id,'靈藥難救');
+    }});
+  }
+  ch.push({t:`耗時一月求見怪丹師「莫三爐」（把握${moRate}%${S.stones>=500?'・花500靈石':''}）`,r:()=>{
+    if(!passMonth())return '';const paid=S.stones>=500;if(paid)S.stones-=500;
+    if(chk(moRate))return masterCrisisWin(id,`脾氣古怪的散修丹師莫三爐見你${paid?'出手闊綽又':''}誠意十足，破例開爐煉出一枚續命奇丹，總算穩住了師尊生機！`);
+    return `莫三爐冷哼一聲閉門不見，等你空手趕回時已錯過最佳時機。\n`+masterCrisisFail(id,'求醫未果');
+  }});
+  ch.push({t:'燃燒三成修為、負重傷強行渡氣續命（必定保住師尊・重傷12月・心境−10）',r:()=>{
+    if(!passMonth())return '';
+    S.xw=Math.floor((S.xw||0)*.7);S.inj=(S.inj||0)+12;S.xj=Math.max(0,S.xj-10);
+    return masterCrisisWin(id,`你明知代價慘重，仍毫不猶豫燃燒三成本源修為強行渡氣，硬生生替師尊續住了最後一口生機！你經脈受創（傷勢+12個月、修為散失三成、心境−10）。`);
+  }});
+  ch.push({t:'暫且退回籌備物資（限期內可再來）',r:()=>`你決定先去籌備${itemN}或提升實力再來救援（尚餘 ${leftM} 個月）。`});
+  ch.push({t:'依師尊臨危之意，棄師保宗（放棄救援）',r:()=>masterCrisisFail(id,'遵師遺願')});
+  showEvent({id:'org',n:`【緊急】師尊死劫・${nm}`,org:1},{noDun:1,foe:cfg.foe,el:cfg.el,t:`${cfg.desc}\n（限期尚餘 ${leftM} 個月・本宗對應靈藥：${itemN}）`,ch});
+}
 function npcYear(quiet){
   npcInit();
-  const moRisk=moOn()?2.4:1;
+  const moRisk=moOn()?2.4:1,curM=hasMaster()?masterId():null;
   for(const [id,n] of Object.entries(S.npc)){
-    if(!n.alive)continue;const nm=NPC[id]?.n||id;n.age++;n.st=n.st||0;n.inj=n.inj||0;
+    if(!n.alive)continue;const nm=NPC[id]?.n||id,isCurM=id===curM;n.age++;n.st=n.st||0;n.inj=n.inj||0;
+    if(n.crisis){if(S.m>=n.crisis.dl)masterCrisisFail(id,'逾期未救');continue}
     if(n.st===1){n.inj--;if(n.inj<=0){n.st=0;n.inj=0;if(!quiet)news(`${nm}的傷勢漸漸痊癒了。`,id)}}
     if(n.age>NLIFE[n.rl]){n.alive=0;n.st=0;n.inj=0;news(`${nm}壽元已盡，坐化了。`,id);if(!quiet)log(`【故人】${nm}壽元已盡，坐化了。`,'red');npcDeath(id);continue}
+    if(isCurM&&!quiet&&S.m>=(n.crisisCD||0)&&Math.random()<.018*moRisk){startMasterCrisis(id,quiet);continue}
     if(n.st===0&&n.rl<5){
       if(Math.random()<n.tal*.06/(n.rl+1)){n.rl++;if(!quiet){news(`${nm}突破到了${REALMS[n.rl].n}期。`,id);log(`【故人】${nm}突破到了${REALMS[n.rl].n}期。`,'gold');if(favGet(id)>=50&&S.dead!==true){const g=['ginseng','core2','core3','star'][Math.min(3,n.rl-1)];give(g);news(`${nm}托人給你捎來一份賀禮：${ITEMS[g].n}。`,id)}}}
       else if(n.rl>=1&&Math.random()<.015*moRisk){
@@ -4572,17 +4703,17 @@ function npcYear(quiet){
         else{n.st=1;n.inj=rnd(2,5);news(`${nm}${moOn()?'在魔潮中力戰負傷':'歷練遇險，身受重傷'}。`,id);if(!quiet)log(`【故人】${nm}${moOn()?'在魔潮中力戰負傷':'在外遇險身受重傷'}，可至人際頁送丹相救。`,'red')}
       }
     }
-    if(n.st===1&&Math.random()<.04*moRisk){
+    if(n.st===1&&!isCurM&&Math.random()<.04*moRisk){
       if(Math.random()<.5){n.st=2;n.inj=0;news(`${nm}舊傷惡化，道基受損，從此難以進境。`,id);if(!quiet)log(`【故人】${nm}舊傷惡化，道基受損。`,'red')}
       else{n.alive=0;n.st=0;n.inj=0;news(`${nm}傷重不治，隕落了。`,id);if(!quiet)log(`【故人】${nm}傷重不治，隕落了。`,'red');npcDeath(id);continue}
     }
-    if(Math.random()<.0035*moRisk){n.alive=0;n.st=0;n.inj=0;news(`${nm}${moOn()?'在九幽魔潮中戰死隕落了':'在一場爭鬥中隕落了'}。`,id);if(!quiet)log(`【故人】${nm}${moOn()?'在九幽魔潮中戰死隕落了':'在一場爭鬥中隕落了'}。`,'red');npcDeath(id);continue}
+    if(!isCurM&&Math.random()<.0035*moRisk){n.alive=0;n.st=0;n.inj=0;news(`${nm}${moOn()?'在九幽魔潮中戰死隕落了':'在一場爭鬥中隕落了'}。`,id);if(!quiet)log(`【故人】${nm}${moOn()?'在九幽魔潮中戰死隕落了':'在一場爭鬥中隕落了'}。`,'red');npcDeath(id);continue}
     if(!quiet&&n.st===0&&Math.random()<.035)news([`${nm}收了一個徒弟。`,`${nm}在秘境裡得了一件寶物。`,`${nm}閉了一次長關。`,`聽說${nm}最近在四處遊歷。`,`${nm}和人結了仇，打了一場。`][rnd(0,4)],id);
   }
 }
 function npcDeath(id){if(S.dao?.id===id)daoLoss(id,'death')}
 const npcSt=id=>S.npc?.[id];
-for(const id of Object.keys(NSIM)){if(!NPC[id])continue;const d0=NPC[id].dead,r0=NPC[id].role;NPC[id].dead=()=>d0()||S.npc?.[id]?.alive===0;NPC[id].role=()=>{const n=S.npc?.[id];return r0()+(n?(n.alive?`・${REALMS[n.rl].n}期${n.st===1?'・重傷':n.st===2?'・道基受損':''}`:'・已故'):'')}}
+for(const id of Object.keys(NSIM)){if(!NPC[id])continue;const d0=NPC[id].dead,r0=NPC[id].role;NPC[id].dead=()=>d0()||S.npc?.[id]?.alive===0;NPC[id].role=()=>{const n=S.npc?.[id];return r0()+(n?(n.alive?`・${REALMS[n.rl].n}期${n.crisis?'・劫難危殆':n.st===1?'・重傷':n.st===2?'・道基受損':''}`:'・已故'):'')}}
 {const rd=relDetail;relDetail=function(id){rd(id);const row=$('card').querySelector('.row');const n=S.npc?.[id];if(row&&n&&n.alive&&(n.st===1||n.st===2)){const isC=n.st===2,ks=(isC?['fruit','lotus','shenyu']:['heal','shenyu']).filter(k=>has(k));const desc=isC?'對方道基受損，難以自行破境。可贈延壽果、千年雪蓮或天髓續脈丹助其重續道基。':`對方身受重傷，尚需約${n.inj||1}年休養，期間恐有性命之憂。可贈回春丹或天髓續脈丹助其療傷。`;const body=ks.length?`<ul class="items">${ks.map(k=>`<li><div><b>${ITEMS[k].n} ×${pqCount(k)}</b><small>${isC?'修復道基・好感+30・功德+2':(k==='shenyu'?'立即痊癒・好感+25・功德+2':'立即痊癒・好感+18・功德+1')}</small></div><button data-m="${isC?'npccure':'npcheal'}" data-id="${id}:${k}">${isC?'送藥修復':'送丹相救'}</button></li>`).join('')}</ul>`:`<p class="small">身上目前沒有${isC?'延壽果、千年雪蓮或天髓續脈丹':'回春丹或天髓續脈丹'}。</p>`;row.insertAdjacentHTML('beforebegin',`<h4>${isC?'送藥修復（道基受損）':'送丹相救（重傷）'}</h4><p class="small">${desc}</p>${body}`)}const L=(S.news||[]).filter(x=>x.id===id).slice(0,3);if(L.length&&row){row.insertAdjacentHTML('beforebegin',`<h4>近況</h4><ul class="steps">${L.map(x=>`<li>${date(x.m)}：${esc(x.t)}</li>`).join('')}</ul>`)}}}
 {const cg=chuguan;chuguan=function(st){cg(st);if(cgQuiet){cgQuiet=0;return}const L=(S.news||[]).filter(x=>x.m>=st.m).slice(0,6);if(L.length){const row=$('card').querySelector('.row');row&&row.insertAdjacentHTML('beforebegin',`<h4>故人近況</h4><ul class="steps">${L.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`)}}}
 /* ---------- 九幽魔潮 ---------- */
