@@ -453,7 +453,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">第十六版：全面升級突破準備頁面，即時顯示突破成功率（含金丹心魔關機率），並整合所有助益丹符（清心丹、築基丹、降塵丹、定魂丹、定魂符、療傷與心境補給）提供一鍵服用與即時機率回饋；仙途指引改為自動捲動至當前修為可解或可領獎之任務。進度存在這個瀏覽器裡。</p>
+  <p class="foot">V16.1：統一全遊戲心境顯示為整數（突破準備頁、歷練見聞、靜心天賦不再出現長串小數）；宗門／書院任務開打前選項頁隱藏遁地符與法寶遁紋脫身；新增全局標點整理消除雙句號與重複標點，並依物品類型修正使用動詞（研讀／使用／啟用／服用）。進度存在這個瀏覽器裡。</p>
 </section>
 </div>
 
@@ -703,7 +703,8 @@ function wanderPick(){
   while((t-=w[i])>=0)i++;
   return WANDER[i];
 }
-function log(s,k=''){S.log.unshift({t:date(S.m),s,k});if(S.log.length>150)S.log.length=150}
+function cleanPunct(s){if(typeof s!=='string'||!s)return s;return s.replace(/。{2,}/g,'。').replace(/，{2,}/g,'，').replace(/、{2,}/g,'、').replace(/；{2,}/g,'；').replace(/：{2,}/g,'：').replace(/([！？：；，、])。/g,'$1').replace(/。([，、！？])/g,'$1');}
+function log(s,k=''){s=cleanPunct(s);S.log.unshift({t:date(S.m),s,k});if(S.log.length>150)S.log.length=150}
 
 function addXw(n){
   S.xw+=n;
@@ -1150,7 +1151,8 @@ function useItem(id){
   S.bag[id]--;if(S.bag[id]<=0)delete S.bag[id];
   let r;
   if(it.xw){const v=Math.round(it.xw*pillRoot());addXw(v);r=`修為+${v}${v>it.xw?'（雜靈根藥性相容）':''}`}else r=it.use();
-  log(`服用${it.n}，${r}。`);
+  const verb=(/^《/.test(it.n)||id==='fbook'||/^gf/.test(id))?'研讀':(['horse','boat','m_zhuifeng','m_muyuan','m_tuo'].includes(id))?'啟用':(/符$/.test(it.n)||['qx','dhf'].includes(id.split('~')[0]))?'使用':'服用';
+  log(cleanPunct(`${verb}${it.n}，${r}。`));
 }
 const AREAS=[
   {id:'valley',n:'百草谷',d:'低危險・靈草遍地',ok:()=>true,why:''},
@@ -1461,7 +1463,7 @@ function choose(j,force){
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
   if(rewardBefore!==null&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
     const room=100-S.xj;
-    if(room>0){const gain=Math.min(2,room);S.xj+=gain;r+=`\n此行見聞使你有所感觸。心境+${gain}。`}
+    if(room>0){const gain=Math.min(2,room),beforeR=Math.round(S.xj);S.xj=Math.min(100,S.xj+gain);const showG=Math.max(1,Math.round(S.xj)-beforeR);r+=`\n此行見聞使你有所感觸。心境+${showG}。`}
     else{const gain=Math.max(1,Math.round(rate()*.1));if(!atNeck()){addXw(gain);r+=`\n你將此行見聞化為修行心得。修為+${gain}。`}}
   }
   if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!ev.tnId&&(S.inj||0)<=inj0&&S.xj>=xj0&&!/失敗|負傷|反噬|徒勞|奪/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕|袖手/.test(label)){
@@ -1507,11 +1509,12 @@ function showResult(r){quickF=0;
   const autoFollow=!!(S.storyFollow&&!S.pendJ&&!curArea?.flee&&!curArea?.trial&&!curArea?.jud&&!curArea?.dabi);
   if(!autoFollow&&touring&&curArea?.tour){
     const d=S.xj-tripXj;
-    if(d>0&&hasT('calm')){const b=Math.min(d,100-S.xj);if(b>0){S.xj+=b;notes.push(`靜心：心境再+${b}。`)}}
+    if(d>0&&hasT('calm')){const b=Math.min(d,100-S.xj),beforeR=Math.round(S.xj);if(b>0){S.xj=Math.min(100,S.xj+b);const showB=Math.round(S.xj)-beforeR;if(showB>0)notes.push(`靜心：心境再+${showB}。`)}}
     notes.push(`（此行共耗時${tripDays>=30?`${Math.floor(tripDays/30)}個月${tripDays%30?`又${tripDays%30}日`:''}`:`${tripDays}日`}）`);
     touring=false;
   }
   if(notes.length)r+='\n'+notes.join('\n');
+  r=cleanPunct(r);
   const bad=notes.some(n=>/散失|跌落|盡失|被毀|損毀|心魔|心境−|名聲−|速度−/.test(n))||/負傷|重傷|反噬|受傷|擊飛|狼狽|失敗|被劫/.test(r);
   log(`${curArea.n}：${r.replace(/\n/g,'')}`,bad?'red':'');
   notes=[];
@@ -1777,7 +1780,7 @@ function renderEvent(){
     const own=atkKeys();
     if(own.length)bar=`<div class="talbar"><small>祭符：</small>${own.map(id=>`<button data-m="arm" data-id="${id}" class="${S.armed===id?'on':''}">${ITEMS[id].n}×${S.bag[id]}</button>`).join('')}</div>`;
   }
-  const dunBtn=ev.noDun?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
+  const dunBtn=(ev.noDun||area?.org)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
   const lead=ev._lead?`<div class="storyPrev">${esc(gx(ev._lead)).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
   modal(`<h3>${area.n}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${gx(ev.t).split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
 }
@@ -3763,14 +3766,15 @@ function btPrepItems(){
     addRow('heal',`${ITEMS[qk].n} ×${cnt}`,`傷勢減少 ${mo} 個月（尚需 ${S.inj} 個月；傷癒可免突破 −10%）`,'服用',true);
   }
   // 6. 心境未滿 100 時提示心境補給（每 +2 心境 → 突破率 +1%）
-  if(S.xj<100){
+  const xjR=Math.round(S.xj);
+  if(xjR<100){
     if(has('qx')){
       const qk=pqBestKey('qx'),v=[8,12,16][pqGrade(qk)-1]||12,cnt=pqCount('qx');
-      addRow('qx',`${ITEMS[qk].n} ×${cnt}`,`心境 +${Math.min(v,100-S.xj)}（目前 ${S.xj}/100，提升突破成功率）`,'使用',true);
+      addRow('qx',`${ITEMS[qk].n} ×${cnt}`,`心境 +${Math.min(v,100-xjR)}（目前 ${xjR}/100，提升突破成功率）`,'使用',true);
     }
     if(has('honey')){
       const cnt=S.bag.honey||0;
-      addRow('honey',`靈蜂蜜 ×${cnt}`,`心境 +${Math.min(8,100-S.xj)}（目前 ${S.xj}/100，提升突破成功率）`,'服用',true);
+      addRow('honey',`靈蜂蜜 ×${cnt}`,`心境 +${Math.min(8,100-xjR)}（目前 ${xjR}/100，提升突破成功率）`,'服用',true);
     }
   }
   return list;
@@ -3778,7 +3782,7 @@ function btPrepItems(){
 function preBreak(){
   if(!canBreak())return;
   const nextR=REALMS[S.realm+1]?.n||'下境',ch=chance(),dc=S.realm===3?demonChance():null;
-  const chips=[`心境 ${S.xj}/100`];
+  const chips=[`心境 ${Math.round(S.xj)}/100`];
   if(hurt())chips.push(`<span class="warn">帶傷（突破 −10%）</span>`);
   if((S.ins||0)>0)chips.push(`心有所悟 +${Math.min(S.ins,40)}%${S.ins>=40?'（上限）':''}`);
   if(S.qx)chips.push(`清心丹生效`);
@@ -3812,7 +3816,7 @@ Object.assign(OH,{
     const diff=[];
     if(ch1!==ch0)diff.push(`突破 ${ch0}% → ${ch1}%`);
     if(dc0!==null&&dc1!==dc0)diff.push(`心魔關 ${dc0}% → ${dc1}%`);
-    btMsg=`已使用${nm}${res?'：'+res:''}${diff.length?`（${diff.join('，')}）`:''}。`;
+    btMsg=cleanPunct(`已使用${nm}${res?'：'+res:''}${diff.length?`（${diff.join('，')}）`:''}。`);
     log(`衝關前使用${nm}${diff.length?`（${diff.join('，')}）`:''}。`,'dim');
     save();render();preBreak();
   },
