@@ -457,7 +457,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">第十一版：補齊青雲宗貢獻堂商品、修正手動丹符經驗與多處防呆；調整清心丹／符紙／貢獻堂兌換平衡、本命法寶天劫上限、回春丹品級倍率；調降歷練散落靈石與遊歷謝禮機率（20%／15%）並擴充隨機文案。進度存在這個瀏覽器裡。</p>
+  <p class="foot">第十二版：修正歷練／遊歷受傷或心境下降時仍觸發額外靈石與採藥的問題，並排除連環長篇劇情插播路邊掉落；升級 PWA 離線快取策略（防卡快取＋3 秒弱網保底）。進度存在這個瀏覽器裡。</p>
 </section>
 </div>
 
@@ -1433,7 +1433,7 @@ function choose(j,force){
     if(room>0){const gain=Math.min(2,room);S.xj+=gain;r+=`\n此行見聞使你有所感觸。心境+${gain}。`}
     else{const gain=Math.max(1,Math.round(rate()*.1));if(!atNeck()){addXw(gain);r+=`\n你將此行見聞化為修行心得。修為+${gain}。`}}
   }
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!/失敗|負傷|反噬|徒勞|奪/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕|袖手/.test(label)){
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!ev.tnId&&(S.inj||0)<=inj0&&S.xj>=xj0&&!/失敗|負傷|反噬|徒勞|奪/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕|袖手/.test(label)){
     const isExp=AREAS.some(a=>a.id===curArea.id);
     if(isExp&&Math.random()<.20){
       const aIdx=Math.max(0,AREAS.findIndex(a=>a.id===curArea.id));
@@ -22483,6 +22483,6 @@ window.claude?.hot?.snapshot?.(()=>creating?draftSnapshot():{S:gameSnapshot()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});});}</script>
 </body>
 </html>
