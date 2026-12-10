@@ -6,10 +6,6 @@
 <meta name="theme-color" content="#0d0f0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="九霄修仙錄">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
 <title>九霄修仙錄</title>
 <meta name="claude:search" content="一款純文字修仙養成網頁遊戲，扮演修仙者的一生，從凡人修煉到化神。玩家閉關、外出歷練、下山遊歷、煉丹畫符、加入宗門、結交道侶，在壽元耗盡前設法突破，坐化後帶著前世印記輪迴。深色水墨畫面配金色點綴，類似修仙人生模擬器或文字 RPG。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -457,7 +453,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">第十四版：修正清河坊市購買時畫面跳動問題，並新增購買成功確認視窗（顯示品名、單位與剩餘靈石）；全百藝（丹、符、器、陣、坐騎法寶與坊市代煉）缺少材料改以紅字標示，可製作按鈕改為填滿金色。進度存在這個瀏覽器裡。</p>
+  <p class="foot">第十六版：全面升級突破準備頁面，即時顯示突破成功率（含金丹心魔關機率），並整合所有助益丹符（清心丹、築基丹、降塵丹、定魂丹、定魂符、療傷與心境補給）提供一鍵服用與即時機率回饋；仙途指引改為自動捲動至當前修為可解或可領獎之任務。進度存在這個瀏覽器裡。</p>
 </section>
 </div>
 
@@ -3726,11 +3722,102 @@ function orgMonth(){
     if(secluding)S.wake='dues';
   }
 }
+let btMsg='';
+function btPrepItems(){
+  const list=[];
+  const addRow=(id,title,desc,btnTxt,canUseNow,tag='')=>list.push({id,title,desc,btnTxt,canUseNow,tag});
+  // 1. 清心丹（全境界通用）
+  if(S.qx||has('calm')){
+    const qk=pqBestKey('calm'),m=PQM[pqGrade(qk)],cnt=pqCount('calm');
+    if(S.qx)addRow('calm','清心丹',`已服用（突破 +${Math.round(8*S.qx)}%${S.realm===3?`、心魔關 +${Math.round(10*S.qx)}%`:''}、心魔影響減半、反噬大降）`,'已服用',false);
+    else addRow('calm',`${ITEMS[qk].n} ×${cnt}`,`突破成功率 +${Math.round(8*m)}%${S.realm===3?`、心魔關 +${Math.round(10*m)}%`:''}、心魔影響減半、反噬大降`,'服用',true);
+  }
+  // 2. 築基丹（煉氣衝築基）
+  if(S.realm===1&&has('zjd')){
+    const qk=pqBestKey('zjd'),m=PQM[pqGrade(qk)],cnt=pqCount('zjd'),n=S.zjdN||0;
+    const rawV=[20,10,5].map(v=>Math.round(v*m))[n]||0,rem=Math.max(0,40-(S.ins||0));
+    if(rawV<=0)addRow('zjd',`${ITEMS[qk].n} ×${cnt}`,'本次衝關已服滿 3 顆，藥力飽和（再服無效）','已飽和',false);
+    else if(rem<=0)addRow('zjd',`${ITEMS[qk].n} ×${cnt}`,'心有所悟已達上限 40%，無需再服','已達上限',false);
+    else addRow('zjd',`${ITEMS[qk].n} ×${cnt}`,`本次服用突破 +${Math.min(rawV,rem)}%${n?`（第 ${n+1} 顆，藥力遞減）`:''}${rawV>rem?'（受 40% 上限限制）':''}`,'服用',true);
+  }
+  // 3. 降塵丹（築基衝金丹）
+  if(S.realm===2&&has('jcd')){
+    const qk=pqBestKey('jcd'),m=PQM[pqGrade(qk)],cnt=pqCount('jcd'),v=Math.round(15*m),rem=Math.max(0,40-(S.ins||0));
+    if(rem<=0&&S.jcd)addRow('jcd',`${ITEMS[qk].n} ×${cnt}`,'心有所悟已達上限 40% 且金丹品質加成已生效','已達上限',false);
+    else addRow('jcd',`${ITEMS[qk].n} ×${cnt}`,`結丹成功率 +${Math.min(v,rem)}%${!S.jcd?'、金丹品質提升':'（品質加成已生效）'}`,'服用',true);
+  }
+  // 4. 定魂丹 & 定魂符（金丹衝元嬰・心魔關）
+  if(S.realm===3&&has('dhd')){
+    const qk=pqBestKey('dhd'),m=PQM[pqGrade(qk)],cnt=pqCount('dhd'),v=Math.round(15*m),dc=demonChance();
+    if(dc>=95)addRow('dhd',`${ITEMS[qk].n} ×${cnt}`,'心魔關成功率已達上限 95%，無需再服','已達上限',false);
+    else addRow('dhd',`${ITEMS[qk].n} ×${cnt}`,`衝擊元嬰心魔關成功率 +${v}%`,'服用',true);
+  }
+  if(S.realm===3&&has('dhf')){
+    const qk=pqBestKey('dhf'),g=pqGrade(qk),cnt=pqCount('dhf'),v=[10,15,20][g-1]||15,dc=demonChance();
+    if(dc>=95)addRow('dhf',`${ITEMS[qk].n} ×${cnt}`,'心魔關成功率已達上限 95%，無需再祭','已達上限',false);
+    else addRow('dhf',`${ITEMS[qk].n} ×${cnt}`,`衝擊元嬰心魔關成功率 +${v}%`,'祭用',true);
+  }
+  // 5. 帶傷時提示回春丹（傷勢會扣突破率 -10%）
+  if(hurt()&&has('heal')){
+    const qk=pqBestKey('heal'),mo={1:4,2:6,3:8,4:12}[pqGrade(qk)]||6,cnt=pqCount('heal');
+    addRow('heal',`${ITEMS[qk].n} ×${cnt}`,`傷勢減少 ${mo} 個月（尚需 ${S.inj} 個月；傷癒可免突破 −10%）`,'服用',true);
+  }
+  // 6. 心境未滿 100 時提示心境補給（每 +2 心境 → 突破率 +1%）
+  if(S.xj<100){
+    if(has('qx')){
+      const qk=pqBestKey('qx'),v=[8,12,16][pqGrade(qk)-1]||12,cnt=pqCount('qx');
+      addRow('qx',`${ITEMS[qk].n} ×${cnt}`,`心境 +${Math.min(v,100-S.xj)}（目前 ${S.xj}/100，提升突破成功率）`,'使用',true);
+    }
+    if(has('honey')){
+      const cnt=S.bag.honey||0;
+      addRow('honey',`靈蜂蜜 ×${cnt}`,`心境 +${Math.min(8,100-S.xj)}（目前 ${S.xj}/100，提升突破成功率）`,'服用',true);
+    }
+  }
+  return list;
+}
 function preBreak(){
   if(!canBreak())return;
-  if(has('calm')&&!S.qx){modal(`<h3>衝關之前</h3><p>行囊裡有清心丹 ×${pqCount('calm')}。衝關前服下，突破成功率+8%（上品、九轉更多）、心魔作祟減半、走火入魔的機率大降。${pqBestKey('calm')!=='calm'?`會服用品級最好的一枚：${ITEMS[pqBestKey('calm')].n}。`:''}</p><p>要服一枚嗎？</p><div class="row"><button data-m="qxn">不服，直接衝關</button><button class="go" data-m="qxy">服下清心丹再衝關</button></div>`);return}
-  breakThrough();
+  const nextR=REALMS[S.realm+1]?.n||'下境',ch=chance(),dc=S.realm===3?demonChance():null;
+  const chips=[`心境 ${S.xj}/100`];
+  if(hurt())chips.push(`<span class="warn">帶傷（突破 −10%）</span>`);
+  if((S.ins||0)>0)chips.push(`心有所悟 +${Math.min(S.ins,40)}%${S.ins>=40?'（上限）':''}`);
+  if(S.qx)chips.push(`清心丹生效`);
+  if(S.realm===2&&S.jcd)chips.push(`降塵丹生效（金丹品質↑）`);
+  if(S.realm===3&&(S.dh||0)>0)chips.push(`定魂護體 +${S.dh}%`);
+  const items=btPrepItems();
+  const listHtml=items.length
+    ?`<h4>行囊助益丹符</h4><ul class="items">${items.map(x=>`<li><div><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></div><button data-m="btuse" data-id="${x.id}" class="${x.canUseNow?'craft-ready':''}" ${x.canUseNow?'':'disabled'}>${x.btnTxt}</button></li>`).join('')}</ul>`
+    :`<p class="small">行囊中目前沒有可提升本次衝關的丹藥或符籙。</p>`;
+  const rateBox=`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>${S.realm===4?'<p class="small">衝擊化神須先渡三道天雷（渡劫成功後破境機率再 +10%）。</p>':''}<p class="small">${chips.join(' ・ ')}</p>`;
+  modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===4?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
+  btMsg='';
 }
+Object.assign(OH,{
+  btuse:id=>{
+    if(!canBreak())return;
+    const ch0=chance(),dc0=S.realm===3?demonChance():null;
+    let res='',nm='';
+    if(id==='calm'){
+      if(!has('calm')||S.qx)return;
+      const qk=pqBestKey('calm');nm=ITEMS[qk].n;
+      S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];
+      S.qx=PQM[pqGrade(qk)];res='心神澄明';
+    }else if(['zjd','jcd','dhd','dhf','heal','qx','honey'].includes(id)){
+      if(!has(id))return;
+      const qk=id==='honey'?'honey':pqBestKey(id);const it=ITEMS[qk];if(!it?.use)return;
+      nm=it.n;S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];
+      res=it.use()||'';
+    }else return;
+    const ch1=chance(),dc1=S.realm===3?demonChance():null;
+    const diff=[];
+    if(ch1!==ch0)diff.push(`突破 ${ch0}% → ${ch1}%`);
+    if(dc0!==null&&dc1!==dc0)diff.push(`心魔關 ${dc0}% → ${dc1}%`);
+    btMsg=`已使用${nm}${res?'：'+res:''}${diff.length?`（${diff.join('，')}）`:''}。`;
+    log(`衝關前使用${nm}${diff.length?`（${diff.join('，')}）`:''}。`,'dim');
+    save();render();preBreak();
+  },
+  btgo:()=>{btMsg='';closeModal();breakThrough();if(!S.dead){save();render()}}
+});
 Object.assign(GF,{
   tianxu:{n:'太虛九霄經',gr:4,abs:55,qual:20,run:16,cap:10,req:3},
   jianzang:{n:'萬劍朝宗錄',gr:4,abs:45,qual:34,run:8,cap:2,req:3},
@@ -4790,6 +4877,8 @@ SSHOP.push({k:'zpu',c:150,r:0},{k:'canpan',c:60,r:0},{k:'zj2',c:1500,r:2});
 let zMsg='';
 const matTxt=c=>matHtml(c);
 const matOk=c=>Object.entries(c).every(([a,n])=>has(a,n));
+const ZWORK_MAX=4;
+const zWorkLeft=()=>{const z=zInit(),y=Math.floor((S.m||0)/12);return Math.max(0,ZWORK_MAX-(z.wy===y?(z.wc||0):0))};
 function zhenModal(){
   const z=zInit(),l=zhenLv(),nx=ZLV[l+1],sid=inSect()?sid0():null,sz=sid&&SZ[sid];
   const arr=Object.entries(ZF).map(([k,f])=>{const cl=z.arr[k]||0,mx=cl>=f.max,kn=knowZ(k),lvOk=l>=f.need+cl,c=f.cost[cl],s=f.st[cl];
@@ -4802,7 +4891,8 @@ function zhenModal(){
     let sc='';
     if(sz){const learned=(z.szl||[]).includes(sid),cost=600,okR=S.org.guest||S.org.r>=1;
       sc=`<li><div><b>${SECTS[sid].n}鎮宗陣法・${sz[0]}</b><small>${sz[1]}（佈在你的洞府；洞府只能有一座宗門陣法，換佈會取代舊的）<br>${learned?`佈陣：需一品陣師・材料：${matTxt({meteor:2})}・${stNeedHtml(3000)}・耗時一個月・成功率${zRate(2)}%`:`學陣圖：需內門弟子以上、一品陣師・${cost} ${orgCur()}（帳上 ${S.org.c}）`}</small></div>${learned?(S.zhen.sz===sid?'<em>已佈下</em>':`<button data-m="szbuild" class="${l>=1&&S.stones>=3000&&has('meteor',2)?'craft-ready':''}" ${l>=1&&S.stones>=3000&&has('meteor',2)?'':'disabled'}>佈陣</button>`):`<button data-m="szlearn" class="${okR&&l>=1&&S.org.c>=cost?'craft-ready':''}" ${okR&&l>=1&&S.org.c>=cost?'':'disabled'}>學陣圖</button>`}</li>`}
-    sect=`${own}<ul class="items">${sc}<li><div><b>承接${inAcad()?'書院':'宗門'}陣務</b><small>修補大陣、值守傳送陣、替長老佈陣。耗時一個月，成功率${Math.min(95,zRate(0)+10)}%。可賺${orgCur()}和陣道經驗。</small></div><button data-m="zwork">承接</button></li></ul>`;
+    const zwL=zWorkLeft();
+    sect=`${own}<ul class="items">${sc}<li><div><b>承接${inAcad()?'書院':'宗門'}陣務</b><small>修補大陣、值守傳送陣、替長老佈陣。耗時一個月，成功率${Math.min(95,zRate(0)+10)}%。可賺${orgCur()}和陣道經驗。<br>今年剩餘：<span class="${zwL?'':'need-miss'}">${zwL} / ${ZWORK_MAX} 次</span>（每年重置）</small></div><button data-m="zwork" class="${zwL?'craft-ready':''}" ${zwL?'':'disabled'}>${zwL?'承接':'今年已滿'}</button></li></ul>`;
   }
   modal(`<h3>洞府陣房</h3>${craftTabs('z')}<p>${ZT[l]}・陣道經驗 ${z.xp}${nx?` / ${nx}`:'（已至頂點）'}。陣道越高，能佈的陣越多、越穩。</p>${bar(nx?z.xp/nx*100:100,'xpb')}<p class="small">累積：陣圖 ${(z.tu||[]).length} / ${Object.keys(ZTU).length}${(z.szl||[]).length?`・鎮宗陣圖 ${z.szl.length} 張`:''}${hasT('zhenxin')?'・陣心天賦 +15%':''}</p>${zMsg?`<p class="gold">${esc(zMsg).replace(/\n/g,'<br>')}</p>`:''}
   <h4>一、洞府大陣</h4><p class="small">佈在洞府，長期生效；也會顯示在洞府經營。</p><ul class="items">${arr}</ul>
@@ -4818,7 +4908,7 @@ function fixPan(){if(!has('canpan')||!matOk({copper:1,ink:1}))return;take('canpa
 function szLearn(){const sid=sid0(),z=zInit();if(!inSect()||!SZ[sid]||!(S.org.guest||S.org.r>=1)||zhenLv()<1||S.org.c<600)return;S.org.c-=600;(z.szl??=[]).push(sid);z.xp+=2;zMsg=`陣堂長老把${SZ[sid][0]}的陣圖交給了你。陣道經驗+2。`}
 function szBuild(){const sid=sid0(),z=zInit();if(!(z.szl||[]).includes(sid)||zhenLv()<1||S.stones<3000||!has('meteor',2))return;S.stones-=3000;take('meteor',2);if(!passMonth())return;z.xp+=2;if(chk(zRate(2))){z.sz=sid;z.xp+=2;zMsg=`${SZ[sid][0]}佈成了：${SZ[sid][1]}。陣道經驗+4。`}else zMsg='陣基沒能穩住，靈石和材料都耗掉了。陣道經驗+2。'}
 const ZWK=['修補護山大陣的一處陣眼','值守宗門的傳送大陣','替閉關的長老佈置護法陣','清理演武場上殘留的陣紋','校準藏經閣的禁制'];
-function zWork(){if(!S.org)return;if(!passMonth())return;const z=zInit();z.xp+=2;const t=inAcad()?'協助講師檢修書院的陣法':ZWK[rnd(0,ZWK.length-1)];if(chk(Math.min(95,zRate(0)+10))){z.xp+=1;zMsg=`你${t}，一個月下來，陣法運轉如初。${gain(10+zhenLv()*8)}陣道經驗+3。`}else zMsg=`你${t}，卻沒能完全修好。${gain(3)}陣道經驗+2。`;log(zMsg.split('\n')[0],'dim')}
+function zWork(){if(!S.org)return;const z=zInit(),y=Math.floor((S.m||0)/12);if(z.wy===y&&(z.wc||0)>=ZWORK_MAX){zMsg=`今年${inAcad()?'書院':'宗門'}陣務名額已滿（每年限 ${ZWORK_MAX} 次），明年再來。`;return}if(!passMonth())return;if(z.wy!==y){z.wy=y;z.wc=0}z.wc=(z.wc||0)+1;z.xp+=2;const t=inAcad()?'協助講師檢修書院的陣法':ZWK[rnd(0,ZWK.length-1)];if(chk(Math.min(95,zRate(0)+10))){z.xp+=1;zMsg=`你${t}，一個月下來，陣法運轉如初。${gain(10+zhenLv()*8)}陣道經驗+3。`}else zMsg=`你${t}，卻沒能完全修好。${gain(3)}陣道經驗+2。`;log(zMsg.split('\n')[0],'dim')}
 craftTabs=function(on){return `<div class="tabs"><button data-m="tab-alch" class="${on==='a'?'on':''}">丹房</button><button data-m="tab-tal" class="${on==='t'?'on':''}">符房</button><button data-m="tab-qi" class="${on==='q'?'on':''}">器房</button><button data-m="tab-zhen" class="${on==='z'?'on':''}">陣房</button></div>`};
 /* 洞府經營・陣法：只顯示，佈陣到陣房 */
 {const d0=dfModal;dfModal=function(){if(dfTab!=='zhen')return d0();const z=zInit();const tabs=`<div class="tabs">${[['pet','靈寵'],['field','靈田'],['zhen','陣法'],['lw','靈物錄'],['mount','坐騎']].map(([k,n])=>`<button data-m="dft" data-id="${k}" class="${dfTab===k?'on':''}">${n}</button>`).join('')}</div>`;
@@ -13065,7 +13155,7 @@ function questModal(tab){
     body=`<p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p><div class="mq-list">${XIANTU_STEPS.map(st=>{
       const claimed=!!doneMap[st.id],unl=xtUnlocked(st),can=!claimed&&unl&&st.ok();
       const stLbl=claimed?'已領取':!unl?`需達${REALMS[st.req]?.n||st.stage}期`:can?'可領獎':'進行中';
-      return `<div class="mq-item ${claimed||!unl?'done':can?'claim':''}">
+      return `<div class="mq-item ${claimed||!unl?'done':can?'claim':''}" data-xt="${st.id}">
         <div class="mq-hd"><b>【${st.stage}】${st.n}</b><span class="mq-st">${stLbl}</span></div>
         <div class="mq-d">${st.d}</div>
         <div class="mq-rw">獎勵：${st.rw}</div>
@@ -13089,6 +13179,23 @@ function questModal(tab){
     body=`<p class="small">點支線查看怎麼完成、去哪裡完成。</p>${L.length?`<div class="pick">${L.map(q=>`<button data-m="qd" data-id="${q.id}"><b>${q.n}</b><small>${q.left===null?'無期限':q.left<=2?`<span class="warn">剩 ${q.left} 個月</span>`:`剩 ${q.left} 個月`}・${q.prog()}</small></button>`).join('')}</div>`:'<p class="empty">目前沒有進行中的支線。下山遊歷時，可能會有人需要你。</p>'}`;
   }
   modal(`<h3>任務</h3>${tabs}${body}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
+  if(mqTab==='guide'){
+    const doneMap=xtClaimed();
+    const focusSt=cl[0]||XIANTU_STEPS.find(st=>!doneMap[st.id]&&xtUnlocked(st)&&st.req===S.realm)||xtCurrent();
+    if(focusSt){
+      requestAnimationFrame(()=>{
+        const card=$('card'),el=card?.querySelector(`.mq-item[data-xt="${focusSt.id}"]`);
+        if(card&&el){
+          const cr=card.getBoundingClientRect?.(),er=el.getBoundingClientRect?.();
+          if(cr&&er&&cr.height>0){
+            card.scrollTop=Math.max(0,card.scrollTop+(er.top-cr.top)-Math.min(90,Math.max(24,(cr.height-er.height)/3)));
+          }else if(typeof el.scrollIntoView==='function'){
+            el.scrollIntoView({block:'center'});
+          }
+        }
+      });
+    }
+  }
 }
 
 function jiuyouFinaleModal(){
@@ -22600,6 +22707,5 @@ window.claude?.hot?.snapshot?.(()=>creating?draftSnapshot():{S:gameSnapshot()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});});}</script>
 </body>
 </html>
