@@ -1435,17 +1435,19 @@ function choose(j,force){
   }
   if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!/失敗|負傷|反噬|徒勞|奪/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕|袖手/.test(label)){
     const isExp=AREAS.some(a=>a.id===curArea.id);
-    if(isExp&&Math.random()<.40){
+    if(isExp&&Math.random()<.20){
       const aIdx=Math.max(0,AREAS.findIndex(a=>a.id===curArea.id));
       const base=[8,18,55,160,420,1000][S.realm]||1000;
       const amt=Math.max(5,Math.round(base*(.8+aIdx*.18)*(.8+Math.random()*.4)));
       S.stones+=amt;
-      r+=`\n途中順手搜得散落靈石 +${amt}。`;
-    }else if(curArea.tour&&Math.random()<.30){
+      const expLines=[`途中順手搜得散落靈石 +${amt}。`,`在林間石縫裡掘出幾塊蒙塵靈石，得靈石 +${amt}。`,`路過前人遺留的殘破行囊，清點出靈石 +${amt}。`,`於溪畔亂石間拾得數枚微光碎晶，折合靈石 +${amt}。`];
+      r+='\n'+expLines[Math.floor(Math.random()*expLines.length)];
+    }else if(curArea.tour&&Math.random()<.15){
       const base=[6,14,38,110,280,680][S.realm]||680;
       const amt=Math.max(4,Math.round(base*(.8+Math.random()*.4)));
       S.stones+=amt;
-      r+=`\n受助的商旅鄉民硬塞給你盤纏謝禮，靈石 +${amt}。`;
+      const tourLines=[`受助的商旅鄉民硬塞給你盤纏謝禮，靈石 +${amt}。`,`臨別時鎮上老掌櫃遞來一小袋碎靈石作謝禮，靈石 +${amt}。`,`茶肆裡有過路客感念你方才出手，暗中留下了靈石 +${amt}。`,`行腳商隊見你氣度不凡，託你順路捎信並奉上酬金，靈石 +${amt}。`];
+      r+='\n'+tourLines[Math.floor(Math.random()*tourLines.length)];
     }
     if(isExp&&Math.random()*100<clamp(shenshi()/35,3,18)){
       const drop=S.realm>=4?'lotus':S.realm>=3?'lingzhi':S.realm>=2?'ginseng':'herb';
