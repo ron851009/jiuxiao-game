@@ -457,7 +457,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">第十二版：修正歷練／遊歷受傷或心境下降時仍觸發額外靈石與採藥的問題，並排除連環長篇劇情插播路邊掉落；升級 PWA 離線快取策略（防卡快取＋3 秒弱網保底）。進度存在這個瀏覽器裡。</p>
+  <p class="foot">第十三版：全面升級 12 宗「找上門的事」（改為 3 種差異化選項＋宗門專長檢定＋同門好感＋多組隨機文案，並限制同時最多顯示 2 條）；修正組隊任務抽到無戰鬥事件的矛盾、補齊找上門任務磨礪修為與天劍門語病。進度存在這個瀏覽器裡。</p>
 </section>
 </div>
 
@@ -1424,6 +1424,7 @@ function choose(j,force){
   let r=c.r();curEv=null;S.armed=null;lastFoeK=null;
   const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0)S.org.completed=(S.org.completed||0)+1;
   if(!S.dead&&curTask)r+=taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0);
+  else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
   if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
@@ -3829,12 +3830,17 @@ function giveRew(x){
   return SLB[x.k];
 }
 function boardPool(){const a=orgA();return EVENTS.filter(e=>e.a===a&&e.w>0&&!e.pri&&(e.gen||!e.c))}
-function storyList(){const a=orgA();return EVENTS.filter(e=>e.a===a&&!e.gen&&(e.pri||e.c)&&okEv(e))}
+function storyList(){
+  const a=orgA(),all=EVENTS.filter(e=>e.a===a&&!e.gen&&(e.pri||e.c)&&okEv(e));
+  return [...all.filter(e=>!e.newCall),...all.filter(e=>e.newCall).slice(0,2)];
+}
+const hasFightEv=e=>!!(e&&(e.foe||e.beast||(e.ch||[]).some(c=>c.r&&/fight\(/.test(c.r.toString()))));
 function genBoard(){
-  const P=boardPool(),used=new Set(),L=[];
+  const P=boardPool(),FP=P.filter(hasFightEv),used=new Set(),L=[];
   for(let i=0;i<8&&P.length;i++){
-    let e,n=0;do{e=P[rnd(0,P.length-1)];n++}while(used.has(e.id)&&n<20);used.add(e.id);
-    const team=i>=6&&S.realm>=1,d=team?Math.max(4,Math.min(5,dMax()+1)):Math.max(e.d||1,rnd(1,dMax()));
+    const team=i>=6&&S.realm>=1,src=(team&&FP.length)?FP:P;
+    let e,n=0;do{e=src[rnd(0,src.length-1)];n++}while(used.has(e.id)&&n<20);used.add(e.id);
+    const d=team?Math.max(4,Math.min(5,dMax()+1)):Math.max(e.d||1,rnd(1,dMax()));
     L.push({e:e.id,d,team,rew:rollRew(d,team),st:0});
   }
   S.org.board={y:year(),L};
@@ -3850,7 +3856,7 @@ function boardModal(){
   const L=board(),SL=storyList();
   for(const t of L){const e=EVENTS.find(x=>x.id===t.e);if(e?.sk)t.d=e.d||1}
   modal(`<h3>${inAcad()?'委託清單':'任務清單'}</h3><p class="small">每年年初換一批；全部做完也會補新的。難度越高，獎勵越稀有，還可能提升根骨、悟性等素質。每件任務耗時一個月，途中可能另有額外獎勵。</p>
-  ${SL.length?`<h4>找上門的事</h4><div class="pick">${SL.map(e=>`<button data-m="ostory" data-id="${e.id}"><b>${esc(tTitle(e))}</b><small>人情・劇情事件・一個月</small></button>`).join('')}</div>`:''}
+  ${SL.length?`<h4>找上門的事</h4><div class="pick">${SL.map(e=>`<button data-m="ostory" data-id="${e.id}"><b>${esc(tTitle(e))}</b><small>${e.newCall?'宗門派工・一個月':'人物劇情・一個月'}</small></button>`).join('')}</div>`:''}
   <h4>${inAcad()?'書院委託':'任務堂'}</h4><div class="pick">${L.map((t,i)=>{const ev=EVENTS.find(e=>e.id===t.e);return `<button data-m="otk" data-i="${i}" ${t.st?'disabled':''}><b><span class="dif d${Math.min(4,t.d)}" style="display:inline-block;margin:0 6px 0 0;padding:0 8px;border:1px solid;border-radius:10px;font-size:13px">${DIFF[t.d]}${t.team?'・組隊':''}</span>${esc(tTitle(ev))}</b><small>${t.st===1?'已完成':t.st===-1?'失敗':`${orgCur()}約 ${Math.round(25*tier()*tCm(t))}・${t.rew.map(rewLb).join('、')}`}</small></button>`}).join('')}</div>
   <div class="row"><button data-m="org">返回</button><button class="go" data-m="close">關閉</button></div>`);
 }
@@ -4024,7 +4030,7 @@ const OH2={
   otk:(id,i)=>{teamSel=[];taskDetail(i)},
   otm:id=>{if(teamSel.includes(id))teamSel=teamSel.filter(x=>x!==id);else if(teamSel.length<3)teamSel.push(id);taskDetail(S._ti)},
   ogo:(id,i)=>{acceptTask(i);if(!S.dead){save();render()}},
-  ostory:id=>{const e=EVENTS.find(x=>x.id===id);if(!e||!okEv(e))return boardModal();if(!passMonth())return;if(!S.org){orgModal();return}showEvent({id:'org',n:sectN(),org:1},e);if(!S.dead){save();render()}},
+  ostory:id=>{const e=EVENTS.find(x=>x.id===id);if(!e||!okEv(e))return boardModal();const started=practiceClock();if(!passMonth())return;if(!S.org){orgModal();return}showEvent({id:'org',n:sectN(),org:1,storyStart:started},e);if(!S.dead){save();render()}},
   ojoin:id=>{if(id==='acad'){if(S.realm<1||S.stones<acadFee())return;S.stones-=acadFee();joinAcad()}else if(id==='guest'){if(!S.flags.sectInvite||S.flags.traitor)return;joinSect(1,'qingyun')}else if(SECTS[id]&&sectOk2(id))joinSect(0,id);save();render()}
 };
 Object.assign(OH,OH2);
@@ -5440,7 +5446,7 @@ boardPool=function(){const own=tkOwn().filter(e=>S.realm>=0&&okEv(e));if(own.len
 genBoard=function(){
   const P=boardPool(),used=new Set(),L=[],seen=S.org.tseen||[];
   for(let i=0;i<8&&P.length;i++){
-    const team=i>=6&&S.realm>=1,Q=team&&P.filter(x=>(x.d||1)>=3).length>=2?P.filter(x=>(x.d||1)>=3):P;let e,n=0;do{e=Q[rnd(0,Q.length-1)];n++}while((used.has(e.id)||(seen.includes(e.id)&&n<12))&&n<30);used.add(e.id);
+    const team=i>=6&&S.realm>=1,FP=P.filter(hasFightEv),F3=FP.filter(x=>(x.d||1)>=3),Q=team?(F3.length>=2?F3:(FP.length?FP:P)):P;let e,n=0;do{e=Q[rnd(0,Q.length-1)];n++}while((used.has(e.id)||(seen.includes(e.id)&&n<12))&&n<30);used.add(e.id);
     const d=e.sk?(e.d||1):(team?Math.max(4,Math.min(5,dMax()+1)):Math.max(Math.min(e.d||1,dMax()),rnd(1,dMax())));
     L.push({e:e.id,d,team,rew:rollRew(d,team),st:0});
   }
@@ -13229,7 +13235,7 @@ function continueStory(prevText=''){
 }
 const SECT_CALLS={
   qingyun:'缺口巡山、修補後山警鈴｜新弟子試劍、替初學劍招的弟子校正腳步｜殘譜歸檔、辨認前代劍譜遺失的頁次｜崖壁失足、接回困在石台的同門｜劍庫鏽蝕、清點受潮的劍胚｜山民借道、替樵戶規劃避開禁地的路｜比劍傷人、查明擂台上的斷劍來源｜護劍下山、將封存的劍匣送往支脈｜三峰合練、協調各峰劍陣換位｜封谷斷劍、帶隊回收祖師留在封谷的殘劍',
-  tianjian:'試劍石裂、移走碎石並查清裂口｜劍穗留痕、辨明清晨擅闖劍坪的人｜孤峰接水、替閉關弟子疏通水道｜石壁借劍、取回嵌入崖壁的訓練劍｜風雪劍帖、護送老劍客的拜帖｜磨劍分歧、驗證兩支劍隊的磨刃法｜舊擂守約、見證兩位師叔的比劍｜引虹偏移、找出引虹劍陣偏斜的原因｜山口劍禁、免得商旅誤入練劍禁區｜無極失聲、率同門查驗祖師碑劍鳴消失的原因',
+  tianjian:'試劍石裂、移走碎石並查清裂口｜劍穗留痕、辨明清晨擅闖劍坪的人｜孤峰接水、替閉關弟子疏通水道｜石壁借劍、取回嵌入崖壁的訓練劍｜風雪劍帖、護送老劍客的拜帖｜磨劍分歧、驗證兩支劍隊的磨刃法｜舊擂守約、見證兩位師叔的比劍｜引虹偏移、找出引虹劍陣偏斜的原因｜山口劍禁、在山口立下劍禁警示以免商旅誤入｜無極失聲、率同門查驗祖師碑劍鳴消失的原因',
   baihua:'春畦積水、疏通被落花堵住的藥圃水渠｜幼苗覆霜、搶救一畦怕寒的靈芽｜義診缺藥、將備用解熱草送到山腳｜碎盞留香、辨別藥室裡被打翻的兩味藥｜蜂箱遷巢、將靈蜂搬離孩童常走的小徑｜丹爐串煙、替藥童查清哪座爐火出了問題｜曇花留種、替即將凋謝的靈花授粉｜花市假藥、查出冒用本谷封記的藥商｜井毒蔓延、帶隊查找義診村水井的毒源｜母株枯根、試救谷中唯一能培育解毒花的母株',
   xuanfu:'符紙返潮、救回尚未受損的符紙｜朱砂混色、找出混進廉價礦粉的那一罐｜驅雀符飛走、回收飄向民居的失控符紙｜暫封紙庫、核對紙庫新舊封記｜雨夜改紋、替山腳避雨亭補寫防雨符｜符信掉包、查驗送往外閣的批次符信｜三人同畫、協調三位符師的落筆順序｜陣圖錯頁、還原被裝反的連鎖符圖｜鎮河墨耗、帶隊輪替河堤符燈｜萬符同響、在試陣前排除會讓護閣符互相引爆的符腳',
   jinwu:'冷池缺水、替練功場補滿冷卻池｜火砂出槽、把灼熱的火砂引回石槽｜殿梯燙腳、換掉有裂隙的隔熱磚｜爐口試溫、記下不同潮氣下的爐溫｜灰洞餘燼、查明柴灰半夜復燃的原因｜赤岩救援、接回困在地縫對面的鍛體弟子｜火脈改道、疏散火脈上方的住戶｜冷熱失衡、查驗冷泉與火池交會處｜金輪偏轉、帶隊校正引火金輪｜殿底封火、合力封住即將衝破山脊的火脈',
@@ -13241,13 +13247,46 @@ const SECT_CALLS={
   xuesha:'血池滲漏、查驗浸壞的池磚｜空壇誤報、核對負責取用血材的名冊｜夜燭改色、找出守門人用來傳訊的異色燭｜赤衣調班、查清兩批守衛撞班的原因｜刑堂封條、驗明封房印記遭誰更換｜私藏假帳、核對兩冊對不上數目的血材帳｜斷橋撤守、撤出已被正道盯上的舊哨｜血煙逆流、封住冒往殿內的爐煙管口｜總庫換鎖、帶隊回收失竊的禁庫副鑰｜血陣脈斷、找出故意割裂護宗陣的內應',
   shihun:'魂燈偏焰、檢查潮氣是否混入燈油｜封罈對號、核對夜間送入的封魂罈｜空幡顫動、找出幡架下鬆脫的銅扣｜錯刻名牌、清查兩面被掛反的密室門牌｜回聲尋壁、查清藏室半夜的低語從哪道牆傳來｜巡夜暗號、替換已被外人猜中的密語｜魂絲纏輪、拆開卡死的轉幡機括｜失聲名冊、查明召魂科儀喊不出一個舊名字的原因｜密窟撤燈、帶隊移出即將坍塌的藏燈暗室｜歸墟驚幡、穩住被同一道異響喚動的祖幡'
 };
+const CALL_SPEC={
+  qingyun:{st:'gg',lb:'劍道根骨',bonus:()=>{addXw(Math.max(1,Math.round(rate()*.35)));return '劍意更凝，修為略有精進。'},peer:()=>['qin','han','lu'].find(k=>NPC[k]?.met?.()&&!NPC[k]?.dead?.())||null},
+  tianjian:{st:'gg',lb:'劍道根骨',bonus:()=>{addXw(Math.max(1,Math.round(rate()*.35)));return '劍心通明，修為略有精進。'},peer:()=>'ying'},
+  baihua:{st:'alch',lb:'丹道造詣',bonus:()=>{S.alch??={xp:0};S.alch.xp+=2;return '丹道經驗+2。'},peer:()=>'huamian'},
+  xuanfu:{st:'tal',lb:'符道造詣',bonus:()=>{S.tal??={xp:0};S.tal.xp+=2;return '符道經驗+2。'},peer:()=>'guyan'},
+  jinwu:{st:'gg',lb:'體魄根骨',bonus:()=>{addXw(Math.max(1,Math.round(rate()*.35)));return '氣血貫通，修為略有精進。'},peer:()=>'helian'},
+  hanyue:{st:'xj',lb:'冰心定力',bonus:()=>{S.xj=clamp(S.xj+2,0,100);return '心如明鏡，心境+2。'},peer:()=>'yuejian'},
+  yushou:{st:'gg',lb:'御獸根骨',bonus:()=>{addXw(Math.max(1,Math.round(rate()*.35)));return '靈氣與山林呼應，修為略有精進。'},peer:()=>'aman'},
+  qianji:{st:'qi',lb:'器道造詣',bonus:()=>{S.qi??={xp:0};S.qi.xp+=2;return '器道經驗+2。'},peer:()=>'fangcun'},
+  yunyou:{st:'wx',lb:'江湖悟性',bonus:()=>{S.fame=(S.fame||0)+1;return '江湖名聲+1。'},peer:()=>'mowen'},
+  zhengyi:{st:'zhen',lb:'陣法造詣',bonus:()=>{zInit().xp+=2;return '陣道經驗+2。'},peer:()=>'xieqx'},
+  xuesha:{st:'gg',lb:'煞氣根骨',bonus:()=>{addXw(Math.max(1,Math.round(rate()*.35)));return '血煞愈凝，修為略有精進。'},peer:()=>'hongxiao'},
+  shihun:{st:'wx',lb:'神識悟性',bonus:()=>{S.ssB=(S.ssB||0)+2;return '神識凝鍊，神識+2。'},peer:()=>'wuming'}
+};
+function callStatVal(st){
+  if(st==='gg')return S.gg||5;
+  if(st==='wx')return S.wx||5;
+  if(st==='xj')return Math.round((S.xj||60)/8);
+  if(st==='alch')return 4+(S.alch?.xp||0)/3+(S.wx||5)*.5;
+  if(st==='tal')return 4+(S.tal?.xp||0)/3+(S.wx||5)*.5;
+  if(st==='qi')return 4+(S.qi?.xp||0)/3+(S.wx||5)*.5;
+  if(st==='zhen')return 4+(typeof zhenLv==='function'?zhenLv()*3:0)+(S.wx||5)*.5;
+  return S.wx||5;
+}
 for(const [sid,content] of Object.entries(SECT_CALLS)){
-  const sect=SECTS[sid];
+  const sect=SECTS[sid],spec=CALL_SPEC[sid]||CALL_SPEC.qingyun;
   content.split('｜').forEach((call,index)=>{
     const [title,work]=call.split('、');
     const id='sect_call_'+sid+'_'+index;
     const senior=index>=8?2:index>=5?1:0;
     const reward=index>=5?(sect.mat?.[1]||'iron'):(sect.mat?.[0]||'herb');
+    const intros=[
+      `${title}。執事親自登門，請你${work}。`,
+      `${title}。一道傳訊符飛入洞府，堂口急召你前去${work}。`,
+      `${title}。管事正忙得焦頭爛額，見你路過連忙相託，請你${work}。`,
+      `${title}。值守師兄送來宗門令箋，此事正缺得力人手去${work}。`
+    ];
+    const getPeer=()=>{const p=spec.peer();return p&&NPC[p]?.met?.()&&!NPC[p]?.dead?.()?p:null};
+    const specRate=()=>Math.round(clamp(52+callStatVal(spec.st)*3-senior*6,35,92));
+    const cleverRate=()=>Math.round(clamp(44+(S.wx||5)*4-senior*6,30,90));
     function finish(text){
       (S.sectCalls??={})[id]=S.m;
       S.org.completed=(S.org.completed||0)+1;
@@ -13255,10 +13294,53 @@ for(const [sid,content] of Object.entries(SECT_CALLS)){
     }
     SE(sid,{id,w:0,pri:1,newCall:true,c:()=>inS(sid)&&!S.org.guest&&S.org.r>=senior&&S.m-(S.org.joined??S.org.m0??S.m)>=senior*12&&
       (S.org.completed||0)>=senior*2&&S.m-(S.sectCalls?.[id]??-Infinity)>=600,
-      t:`${title}。執事親自登門，請你${work}。`,
+      t:intros[index%intros.length],
       ch:[
-        {t:`親自去${work}`,r:()=>{give(reward);return finish(`你把事情辦妥，回宗門逐項交代經過。得到${ITEMS[reward].n}。`+gain(12+index*2))}},
-        {t:'請熟悉此事的同門同行',r:()=>{S.xj=clamp(S.xj+2,0,100);return finish('你和同門商量分工，一起把事情辦妥。心境最多+2。'+gain(10+index))}}
+        {t:()=>`親自去${work}（${spec.lb}・把握${specRate()}%）`,r:()=>{
+          if(chk(specRate())){
+            give(reward);
+            const bTxt=spec.bonus();
+            const okLines=[
+              `你親力親為，將「${title}」處置得滴水不漏。執事收下回稟，另撥了${ITEMS[reward].n}作謝禮。${bTxt}`,
+              `你憑著平素所學穩穩化解了「${title}」，回堂覆命時管事連聲稱許，贈你${ITEMS[reward].n}。${bTxt}`,
+              `幾番周折後，你獨自將此事徹底擺平，順帶領得宗門賞賜的${ITEMS[reward].n}。${bTxt}`
+            ];
+            return finish(okLines[rnd(0,okLines.length-1)]+gain(14+index*2));
+          }
+          const failLines=[
+            `此事比預想中棘手，你在中途出了點岔子，費了不少周章才勉強收尾，只領到一份苦勞。`,
+            `「${title}」牽扯頗雜，你獨自應對略顯吃力，最後雖未釀成大禍，執事只記了一筆微功。`
+          ];
+          return finish(failLines[rnd(0,failLines.length-1)]+gain(6+Math.floor(index/2)));
+        }},
+        {t:()=>{const p=getPeer();return p?`請${NPC[p].n}同行協力`:'請熟悉此事的同門同行'},r:()=>{
+          const p=getPeer();
+          S.xj=clamp(S.xj+2,0,100);
+          if(p){
+            favAdd(p,3);
+            const pLines=[
+              `你邀上${NPC[p].n}一同前往，兩人默契分工，很快就把「${title}」妥善辦結。心境+2，${NPC[p].n}好感+3。`,
+              `${NPC[p].n}聞訊二話不說便與你同行，聯手處置「${title}」既省力又穩妥，回程時兩人聊得頗為投契。心境+2，${NPC[p].n}好感+3。`
+            ];
+            return finish(pLines[rnd(0,pLines.length-1)]+gain(10+index));
+          }
+          const gLines=[
+            `你找來熟悉內情的同門分工協作，有條不紊地把「${title}」辦妥，心情也舒暢了些。心境+2。`,
+            `與幾位同門商議過後分頭行事，沒費多大工夫便順利交差。心境+2。`
+          ];
+          return finish(gLines[rnd(0,gLines.length-1)]+gain(10+index));
+        }},
+        {t:()=>`先細察脈絡，以巧法化解（悟性・把握${cleverRate()}%）`,r:()=>{
+          if(chk(cleverRate())){
+            S.ins=(S.ins||0)+2;
+            const cLines=[
+              `你沒有急著動手，而是先摸清「${title}」的癥結，三兩下便巧妙化解。回想方才的靈光一閃，對修行也有所觸動。下次衝關+2%。`,
+              `你反其道而行，用最省力的法子就把差事辦得漂漂亮亮，連執事都忍不住多問了兩句。下次衝關+2%。`
+            ];
+            return finish(cLines[rnd(0,cLines.length-1)]+gain(11+index));
+          }
+          return finish(`你設想的巧法中途卡了殼，最後還是繞回老辦法才把差事收拾乾淨，只領到一點苦勞。`+gain(5+Math.floor(index/2)));
+        }}
       ]});
   });
 }
