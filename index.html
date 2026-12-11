@@ -494,7 +494,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.5：百藝舊事件補上丹符器陣經驗（事件經驗至三品為止、宗門專長多 +1）；專屬劇情依關係階段推進、選項依對方個性給好感、送物需身上真有；金丹、元嬰修煉倍率提高、閉關悟道上限 +15%；坐忘、古魔遺族、低靈根丹藥、宗門年貢（可用靈石補繳、閉關報備放寬至築基）平衡調整。〔12/11 補充〕執念入道：下山遊歷與找上門的事計入主線次數、小任務與大任務加發完成獎勵、青雲台勝利獎勵提高；任務頁打開停在頂部；古魔遺族魔紋衝關懲罰減為每道 −1%；閉關報備可用靈石預繳；萬妖嶺雪蓮崖的冰蛟蛋被搶走後不能再從黑市買回；新增「託人照料」（靈寵、活坐騎），閉關前會提醒；人際清單中可發展情緣的異性角色名字旁加上愛心；執念入道開放「奇藥救親」；戰鬥勝算調整（後期一般對手不再比你弱、凡人與煉氣期新手保護）。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.5.1：主線任務完成獎勵改為黃字、另起一行顯示（主線紀錄、結果視窗、修仙紀事）；主線未完成的進度數字改為紅字，主畫面主線橫條第二行改為「任務名稱・進度・破綻」，進度不再被截掉；玩法說明補上對手強度與新手保護、執念入道的任務獎勵與破綻作用、人際愛心。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -5691,6 +5691,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>主畫面會出現「主線」橫條：平時低調，達成條件或有新劇情時亮起金框，點進去接著走。</li>
 <li>煉氣、築基、金丹各有主線小任務，突破築基、金丹會觸發大境界事件；沿途另有 10 則江湖奇遇，輪完前不重複。</li>
 <li>修到金丹中期還沒了結恩怨，會遇到「心結瓶頸」：橫條亮紅框，修為卡在九成，要點「主線」赴青雲台了斷才能繼續突破。</li>
+<li><b>任務獎勵與進度</b>：小任務與大任務完成時，除了選項本身的收穫，還會另外發放黃字的【任務完成獎勵】（修為依該境界一小層的 5%～15%、靈石；每個境界最後一項小任務與大任務另有丹藥或材料）。任務要求的「外出歷練或下山遊歷 N 次」兩者都算；「宗門任務 N 則」包含任務清單與找上門的事。主線橫條上的紅字是目前進度，做滿會變成金色。</li>
+<li><b>破綻</b>：最後一戰「正面決戰」每條破綻 +10% 勝算；破綻 5 條以上或心境 85 以上時，第三個選項的勝算是 88%。</li>
 <li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石）。閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前會提醒。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品）；丹藥品級決定阿禾醒來後的樣子，九轉時阿禾會覺醒靈根、成為修士。</li>
 </ul></li>
 <li><b>創角擲骰</b>：天資可無限次重擲，滿意了再入山修行。前世印記固定，不受重擲或半妖的對應天資修正影響。</li>
@@ -5748,6 +5750,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 </ul></li>
 <li>攻擊有機會落空或暴擊。手動打的勝率大約等於標示的勝算，用好防禦與道具可以更高。</li>
 <li>標著「強敵」的對手（妖王、魔將等）封妖符封不住。</li>
+<li><b>對手強度</b>：外出歷練、下山遊歷遇到的一般對手，強度最低和你同級；凡人與煉氣期有新手保護，一般對手最多只比你高一個小層級。妖王、魔將等強敵不受這兩條影響。</li>
 <li>戰敗會受傷，嚴重時會死。</li>
 </ul>
 </div></details>
@@ -5830,7 +5833,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>十一、任務、人際、道侶</summary><div class="hb">
 <ul>
 <li><b>任務（仙途指引／九幽之謎／支線）</b>：<ul><li><b>仙途指引</b>：依境界設計的 14 階非強制里程碑（每世重置），先做完會自動認定，點領即可拿靈石、丹藥、心得與神識獎勵。其中「拜入宗門或書院」那一步，散修也可以改為完成 3 件支線任務。</li><li><b>九幽之謎</b>：貫穿多世的 4 幕暗線主線，前 3 幕線索<b>依序觸發</b>（達成境界後到對應地點即高優先出現，且進度<b>跨輪迴保留</b>）：<ul><li><b>第一幕【裂隙殘碑】</b>：煉氣期以上，前往黑霧山脈歷練、往北・邊城荒村遊歷，或於九幽魔潮期間探查。</li><li><b>第二幕【上古封印錄】</b>：完成第一幕且築基期以上，前往墜星湖秘境或古修遺跡歷練。</li><li><b>第三幕【界心鑰】</b>：完成第二幕且金丹期以上，前往萬妖嶺、古修遺跡，或於九幽魔潮期間探查。</li><li><b>終局與永久結局圖鑑</b>：集齊三道線索並修至化神期即可開啟「九幽終局」，依條件選擇<b>鎮封九幽・護界飛昇</b>（常駐可選）、<b>吞噬魔源・獨斷萬古</b>（需古魔遺族、邪道或因果 ≤ 0）或<b>攜侶破界・逍遙九霄</b>（需已有存活道侶）。達成的結局與稱號會收錄進<b>永久結局圖鑑</b>（輪迴或重新開始皆永久保存），可在後續幾世換路線收集 3/3 全結局。達成結局時可以當場<b>圓滿坐化・入輪迴</b>（多帶一項前世印記），或<b>留在此世繼續遊歷</b>（這份多帶印記的資格就不保留）。</li></ul></li><li><b>支線任務</b>：列出進行中的人間支線與時限，點進去看怎麼解、去哪解。</li></ul></li>
-<li><b>人際</b>：好感、喜好與贈禮、往事；江湖過客清單；人間故人（遊歷遇見的人和他們後來的故事）。</li>
+<li><b>人際</b>：好感、喜好與贈禮、往事；江湖過客清單；人間故人（遊歷遇見的人和他們後來的故事）。可發展情緣的異性角色，名字旁會顯示愛心。</li>
 <li><b>情緣與道侶</b>：18 位可結緣角色各自擁有獨立劇情線，你的回應會留下記憶並影響後續發展與信任。同一則劇情的選項，最合對方個性的加得最多，普通的加得較少，踩到對方雷點還會扣信任。提到送東西、付靈石的選項，身上要真的有才能選，選了會用掉。劇情走到一定段落，要等關係到「升溫」「交心」，最後幾則要先結為道侶才會繼續，這之前會先走日常相處。關係會經過相識、試探、升溫、交心，才能結為道侶。道侶可雙修加速閉關、並肩作戰；冷落太久對方會離開（一起雙修閉關不算冷落；信任低於 40 雙修就停了，才會開始疏遠），道侶逝去會成為情劫。</li>
 </ul>
 </div></details>
@@ -24770,10 +24773,10 @@ function resolveFateMail(fnName) {
   f.hist.push(`第 ${year()} 年・${title}：${res}`);
   f.mail = null;
   fateCheckProgress();
-  log(`【主線】${title}：${res}`, 'gold');
+  { const [a, r] = fateRewSplit(res); if (r) log(r, 'gold'); log(`【主線】${title}：${a}`, 'gold'); }
   save();
   render();
-  modal(`<h3>${esc(title)}</h3><p style="line-height:1.68;white-space:pre-line">${esc(res)}</p><div class="row"><button class="go" data-m="close">確定</button></div>`);
+  modal(`<h3>${esc(title)}</h3><p style="line-height:1.68;white-space:pre-line">${(() => { const [a, r] = fateRewSplit(res); return r ? esc(a) + '\n<span style="color:var(--gold,#d8b06a)">' + esc(r) + '</span>' : esc(res); })()}</p><div class="row"><button class="go" data-m="close">確定</button></div>`);
   blurModalFocus();
 }
 
@@ -24841,17 +24844,20 @@ function openFateModal() {
   const g = fateCurrentGuide();
   let status = f.done
     ? '本世執念已徹底了結，金丹瓶頸盡碎，往後可自由衝擊元嬰與化神，並持續遭遇江湖奇遇。'
-    : `<b>當前目標・${g ? g.sub : ''}：</b>${g ? g.txt : '持續推進中'}`;
+    : `<b>當前目標・${g ? g.sub : ''}：</b>${g ? (fateProg(g.txt) ? esc(g.txt).replace(esc(fateProg(g.txt).full), '・' + fateProgHtml(fateProg(g.txt))) : esc(g.txt)) : '持續推進中'}`;
   if (!f.done && f.id === 'cure' && f.phase >= 1) status += `<br><b class="${!f.aheDead && !f.sleep && f.sick <= 12 ? 'warn' : 'gold'}">${cureSickTxt(f)}</b><br><span style="color:var(--dim);font-size:13px">已掌握骨夫人破綻：${f.flaw || 0} 條・金丹中期須奪回蠱母，否則修為難以寸進</span>`;
   if (!f.done && f.id === 'revenge') status += `<br><span style="color:var(--dim);font-size:13px">已掌握宿敵破綻：${f.flaw || 0} 條・金丹中期須了結執念，否則修為難以寸進</span>`;
   const histHtml = (f.hist || []).length
-    ? `<div class="mail-hist">${f.hist.slice().reverse().map(x => `<div>${esc(x)}</div>`).join('')}</div>`
+    ? `<div class="mail-hist">${f.hist.slice().reverse().map(x => { const [a, r] = fateRewSplit(x); return r ? `<div>${esc(a)}<br><span style="color:var(--gold,#d8b06a)">${esc(r)}</span></div>` : `<div>${esc(x)}</div>`; }).join('')}</div>`
     : '<p style="font-size:12.5px;color:var(--dim)">尚無章回紀錄。</p>';
   modal(`<h3>主線・${def ? def.n : ''}</h3><p style="font-size:14px;line-height:1.6">${status}</p>${f.id === 'cure' && !f.done ? cureActions(f) : ''}${histHtml}
     <div class="row"><button type="button" class="go" data-m="close">回洞府</button></div>`);
   blurModalFocus();
 }
 
+const fateProg=t=>{const m=String(t||'').match(/・?\s*(\d+)\s*\/\s*(\d+)\s*(次|則|件)/);return m?{full:m[0],a:+m[1],b:+m[2],u:m[3]}:null};
+const fateProgHtml=p=>`<span style="color:${p.a>=p.b?'var(--gold,#d8b06a)':'#e0605a'}">${p.a}/${p.b} ${p.u}</span>`;
+const fateRewSplit=s=>{const i=String(s).indexOf('【任務完成獎勵】');return i<0?[String(s),'']:[String(s).slice(0,i).trim(),String(s).slice(i)]};
 function renderFateBar() {
   const bar = $('fateBar'), tag = $('fTag'), txt = $('fTxt'), sub = $('fSub'), act = $('fAct');
   if (!bar || !S) return;
@@ -24885,8 +24891,10 @@ function renderFateBar() {
   }
   const g = fateCurrentGuide();
   if (fateBlocked() || (f.id === 'cure' && !f.aheDead && !f.sleep && f.phase >= 1 && f.sick <= 12)) bar.classList.add('urgent');
-  txt.textContent = g ? g.txt : '持續修煉中';
-  sub.textContent = f.id === 'cure' ? `${g ? g.sub : ''}・${cureSickTxt(f)}` : `${g ? g.sub : ''}・已握破綻 ${f.flaw || 0} 條`;
+  const pr = g ? fateProg(g.txt) : null;
+  txt.textContent = g ? (pr ? g.txt.replace(pr.full, '') : g.txt) : '持續修煉中';
+  const short = g ? String(g.sub).replace(/^[^・]*小任務\s*\d+\/\d+・/, '') : '';
+  sub.innerHTML = esc(short) + (pr ? '・' + fateProgHtml(pr) : '') + '・' + esc(f.id === 'cure' ? cureSickTxt(f) : `已握破綻 ${f.flaw || 0} 條`);
   act.textContent = '詳情 ›';
 }
 
