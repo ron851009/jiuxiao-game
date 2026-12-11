@@ -494,7 +494,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.5：百藝舊事件補上丹符器陣經驗（事件經驗至三品為止、宗門專長多 +1）；專屬劇情依關係階段推進、選項依對方個性給好感、送物需身上真有；金丹、元嬰修煉倍率提高、閉關悟道上限 +15%；坐忘、古魔遺族、低靈根丹藥、宗門年貢（可用靈石補繳、閉關報備放寬至築基）平衡調整。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.5：百藝舊事件補上丹符器陣經驗（事件經驗至三品為止、宗門專長多 +1）；專屬劇情依關係階段推進、選項依對方個性給好感、送物需身上真有；金丹、元嬰修煉倍率提高、閉關悟道上限 +15%；坐忘、古魔遺族、低靈根丹藥、宗門年貢（可用靈石補繳、閉關報備放寬至築基）平衡調整。〔12/11 補充〕執念入道：下山遊歷與找上門的事計入主線次數、小任務與大任務加發完成獎勵、青雲台勝利獎勵提高；任務頁打開停在頂部；古魔遺族魔紋衝關懲罰減為每道 −1%；閉關報備可用靈石預繳。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -739,7 +739,7 @@ let rate=st=>BASE*rootC()*wxMod()*R().g*gfTierMod()*xjMod()*(hurt()?.7:1)*((S.gu
 function chance(){
   const x=(S.xj-50)/2;
   const c=S.realm===0?70+S.wx*2+x:S.realm===1?25+S.wx*2+S.gg*1.5+x:S.realm===2?15+S.wx*2+S.gg+x:10+S.wx*2+S.gg+x+[-10,0,10,25][S.dan??1];
-  return Math.round(clamp(c+Math.min(S.rf??S.fails,4)*8+Math.min(S.base||0,10)+Math.min(S.ins||0,40)+(S._trib?10:0)-(hurt()?10:0)-Math.min(S.demon||0,3)*12*(S.qx?.5:1)+(S.qx?Math.round(8*S.qx):0)+(hasT('dao')&&S.realm>0?5:0)+(S.half?15:0)+gfStat('run')+lwB('break')+(inS('hanyue')?5:0)-(S.race==='mo'&&!hasT('kongmo')?(S.mw||0)*3:0),5,95));
+  return Math.round(clamp(c+Math.min(S.rf??S.fails,4)*8+Math.min(S.base||0,10)+Math.min(S.ins||0,40)+(S._trib?10:0)-(hurt()?10:0)-Math.min(S.demon||0,3)*12*(S.qx?.5:1)+(S.qx?Math.round(8*S.qx):0)+(hasT('dao')&&S.realm>0?5:0)+(S.half?15:0)+gfStat('run')+lwB('break')+(inS('hanyue')?5:0)-(S.race==='mo'&&!hasT('kongmo')?(S.mw||0):0),5,95));
 }
 const WANDER=[
   {k:'gold',big:'大徹大悟',fx:{xj:30,ins:15,heal:1},t:['行至江畔，見大河奔流不回，忽然明白自己差的不是靈力，是放下。胸中鬱結一掃而空，舊傷竟也隨之癒合。','山寺老僧只問了一句「你急什麼」。你在寺外坐了三天三夜，起身時道心通明，經脈中的暗傷不藥而癒。']},
@@ -3170,7 +3170,7 @@ function orgYear(){
   if(inSect()&&!S.org.guest){
     if(S.m-S.org.m0<12)return;
     const q=quota();let paid=S.org.paid||0;
-    if((S.org.pre||0)>0){S.org.pre--;paid=Math.max(paid,q);log(`年底結算：閉關報備預繳的年貢抵扣今年${q}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim')}
+    if((S.org.pre||0)>0){S.org.pre--;if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,S.org.pre*(S.org.preQ||q));paid=Math.max(paid,q);log(`年底結算：閉關報備預繳的年貢抵扣今年${q}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim')}
     if(paid<q){const rem=q-paid,d=Math.min(rem,S.org.c);if(d>0){S.org.c-=d;paid+=d;log(`年底結算：今年年貢沒有繳清，執事堂從你的貢獻帳上代扣${d}。`,'dim')}}
     if(paid<q){const rem=q-paid,d=Math.min(rem,Math.floor((S.stones||0)/DUES_ST));if(d>0){S.stones-=d*DUES_ST;paid+=d;log(`年底結算：貢獻不夠，執事堂以靈石補繳${d}（耗${d*DUES_ST}靈石）。`,'dim')}}
     S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;
@@ -5276,16 +5276,19 @@ Object.assign(OH,{
 
 
 /* ===== V1.0.5：閉關報備 ===== */
+const baoCan=y=>{const q=quota(),c=S.org.c||0;return c+Math.floor((S.stones||0)/DUES_ST)>=q*y};
+const baoSplit=y=>{const q=quota(),c=S.org.c||0,need=q*y,uc=Math.min(c,need);return {uc,us:(need-uc)*DUES_ST,sc:need-uc}};
+function baoRefund(){if(!S.org?.pre)return '';const r=S.org.pre*S.org.preQ,sc=Math.min(S.org.preSt||0,r),cc=r-sc;S.org.c+=cc;S.stones=(S.stones||0)+sc*DUES_ST;S.org.pre=0;S.org.preSt=0;return `退回${cc?cc+'貢獻':''}${cc&&sc?'、':''}${sc?sc*DUES_ST+'靈石':''}`}
 function baoModal(){
   if(!inSect()||S.org.guest)return;const q=quota(),c=S.org.c;
-  modal(`<h3>執事堂・閉關報備</h3><p>築基以上的修士，一閉關往往就是幾十上百年。到執事堂報備，一次預繳多年的年貢，期間年底結算自動抵扣，執事堂也不會傳訊叫醒你。</p><p class="small">今年應繳 ${q}・貢獻帳上 <b class="gold">${c}</b>${S.org.pre?`<br>目前已預繳 ${S.org.pre} 年（每年 ${S.org.preQ}）。`:''}<br>預繳期間就算晉升、年貢變多，也照原本的數字抵扣。九幽魔潮這類大事，仍然會把你驚醒。</p>
-  <div class="pick">${[10,30,50,100].map(y=>`<button data-m="obaoy" data-id="${y}" ${c>=q*y?'':'disabled'}><b>報備 ${y} 年</b><small>預繳 ${q*y} 貢獻</small></button>`).join('')}${S.org.pre?`<button data-m="obaox"><b>取消報備</b><small>退回剩下 ${S.org.pre} 年的 ${S.org.pre*S.org.preQ} 貢獻</small></button>`:''}</div>
+  modal(`<h3>執事堂・閉關報備</h3><p>築基以上的修士，一閉關往往就是幾十上百年。到執事堂報備，一次預繳多年的年貢，期間年底結算自動抵扣，執事堂也不會傳訊叫醒你。</p><p class="small">今年應繳 ${q}・貢獻帳上 <b class="gold">${c}</b>${S.org.pre?`<br>目前已預繳 ${S.org.pre} 年（每年 ${S.org.preQ}）。`:''}<br>貢獻不夠的部分可以用靈石補（每 1 點貢獻 = ${DUES_ST} 靈石），目前靈石 ${S.stones||0}。<br>預繳期間就算晉升、年貢變多，也照原本的數字抵扣。九幽魔潮這類大事，仍然會把你驚醒。</p>
+  <div class="pick">${[10,30,50,100].map(y=>{const sp=baoSplit(y);return `<button data-m="obaoy" data-id="${y}" ${baoCan(y)?'':'disabled'}><b>報備 ${y} 年</b><small>預繳 ${q*y} 貢獻${sp.us?`（貢獻 ${sp.uc}＋靈石 ${sp.us}）`:''}</small></button>`}).join('')}${S.org.pre?`<button data-m="obaox"><b>取消報備</b><small>退回剩下 ${S.org.pre} 年的年貢（用靈石補的部分退回靈石）</small></button>`:''}</div>
   <div class="row"><button class="go" data-m="obaob">返回</button></div>`);
 }
 Object.assign(OH,{
   obao:()=>baoModal(),
-  obaoy:y=>{y=+y;const q=quota();if(!inSect()||S.realm<2||S.org.c<q*y)return;S.org.c-=q*y;if(S.org.pre&&S.org.preQ!==q){S.org.c+=S.org.pre*S.org.preQ;S.org.pre=0}S.org.pre=(S.org.pre||0)+y;S.org.preQ=q;log(`到執事堂報備閉關，預繳${y}年年貢共${q*y}。`,'dim');save();render();orgModal()},
-  obaox:()=>{if(!S.org?.pre)return;const r=S.org.pre*S.org.preQ;S.org.c+=r;S.org.pre=0;log(`取消閉關報備，退回${r}貢獻。`,'dim');save();render();orgModal()},
+  obaoy:y=>{y=+y;const q=quota();if(!inSect()||S.realm<2)return;if(S.org.pre&&S.org.preQ!==q)baoRefund();if(!baoCan(y))return;const sp=baoSplit(y);S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=(S.org.pre||0)+y;S.org.preQ=q;S.org.preSt=(S.org.preSt||0)+sp.sc;log(`到執事堂報備閉關，預繳${y}年年貢共${q*y}${sp.us?`（貢獻${sp.uc}、靈石${sp.us}）`:''}。`,'dim');save();render();orgModal()},
+  obaox:()=>{if(!S.org?.pre)return;const t=baoRefund();log(`取消閉關報備，${t}。`,'dim');save();render();orgModal()},
   obaob:()=>orgModal()
 });
 /* ===== V1.0.7：種族——地位、專屬天賦、魔紋、化形、專屬故事線 ===== */
@@ -5296,7 +5299,7 @@ Object.assign(TALENTS,{
 });
 RACE.ren[1]='沒有天生的長處，但傳承最強：一生中可能覺醒「薪火」，金丹以上轉世時多帶一項前世印記。正道宗門一視同仁，宗門貢獻+15%。';
 RACE.yao[1]='根骨+2、悟性−1，壽元+10%；妖獸偶爾會放你一馬，在萬妖嶺勝算+5%。初始名聲−1：御獸宗、百花谷待你如常，其他正道宗門要名聲不為負才收。金丹前後，要面對化形的抉擇。';
-RACE.mo[1]='肉身強橫：減傷+10%、勝算+5%；築基時覺醒古魔血脈（之後修煉+5%），每個大境界多一道魔紋，越來越強。但心魔關−5%、天劫雷傷+10%；正道宗門有戒心（入門要名聲3或因果5以上，晉升貢獻+20%），正道中人也較冷淡。行善積德、名聲夠高，就能洗白。';
+RACE.mo[1]='肉身強橫：減傷+10%、勝算+5%；築基時覺醒古魔血脈（之後修煉+5%），每個大境界多一道魔紋，越來越強（未控魔時每道魔紋衝關 −1%）。但心魔關−5%、天劫雷傷+10%；正道宗門有戒心（入門要名聲3或因果5以上，晉升貢獻+20%），正道中人也較冷淡。行善積德、名聲夠高，就能洗白。';
 const moTrust=()=>!!S.flags?.moClear||(S.karma||0)>=10||(S.fame||0)>=8;
 const yaoOut=()=>S.race==='yao'&&S.hx!=='ren';
 const YFR=['yushou','baihua'];
@@ -5644,7 +5647,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>人族：沒有天生長處，宗門貢獻 +15%，可能覺醒「薪火」，金丹以上轉世時多帶一項印記。</li>
 <li>半妖：根骨 +2、悟性 −1、壽元 +10%；妖獸常放你一馬，在萬妖嶺勝算 +5%；正道對你較冷淡；金丹時要選擇化形為人或返本歸妖。</li>
-<li>古魔遺族：減傷 +10%、勝算 +5%，築基覺醒古魔血脈後修煉 +5%，境界越高魔紋越多越強；但心魔關 −5%、天劫雷傷 +10%，正道宗門有戒心。可以靠行善、名聲洗白。</li>
+<li>古魔遺族：減傷 +10%、勝算 +5%，築基覺醒古魔血脈後修煉 +5%，境界越高魔紋越多越強（沒覺醒「控魔」時，每道魔紋衝關 −1%）；但心魔關 −5%、天劫雷傷 +10%，正道宗門有戒心。可以靠行善、名聲洗白。</li>
 <li>半妖與古魔遺族的境界名稱、突破用語都和人族不同，大圓圈下方會標註「相當於人族…」。</li>
 </ul></li>
 <li><b>入道方式</b>：創角完成後選擇這一世的模式。<b>自由問道</b>：照原本沒有主線約束的方式修仙。<b>執念入道</b>：背負一段開局恩怨踏入仙途，目前開放「悔婚雪恥」（「奇藥救親」「商會重債」之後推出）。
@@ -5767,7 +5770,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>靈石賺取與投資</b>：宗門／書院任務（尤其 4～5 星與組隊任務）會額外撥發靈石津貼，外出歷練與下山遊歷亦有機會獲得靈石，搭配靈田種高階藥草最穩。靈石建議優先投資「<b>洞府聚靈陣 → 開啟靈石輔修 → 聚靈戒／心紋法寶</b>」。</li>
 <li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
-<li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，安心長閉）。</li>
+<li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
 <li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>
 <li>每十年一次宗門大比；可以叛逃，但會被追捕。</li>
 <li><b>邪教</b>修煉快、貢獻多，但入過邪教正道就不收。</li>
