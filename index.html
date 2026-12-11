@@ -1522,7 +1522,7 @@ function tourGo(i){
   const clk0=practiceClock();
   if(!fast)useTp();const td=fast?0:travelDays(10);S.tpNext=0;
   if(!fast){const started=practiceClock();if(!passDays(td))return;practiceGain('field',started,.3)}
-  touring=true;tripDays=td;tripClock0=clk0;tripXj=S.xj;{const c=curMount();if(c&&c.xj&&!fast&&!mWeak(c))S.xj=clamp(S.xj+c.xj,0,100)}
+  touring=true;tripDays=td;tripClock0=clk0;tripXj=S.xj;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;{const c=curMount();if(c&&c.xj&&!fast&&!mWeak(c))S.xj=clamp(S.xj+c.xj,0,100)}
   log(`${area.n}，${fast?shxNote+'以神行符代步，當日往返':td<=1?'走傳送陣，一日來回':`路上${td}日`}。`,'dim');
   showEvent(area,pickEvent(area));
 }
@@ -1536,7 +1536,7 @@ function choose(j,force){
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
   let r=c.r();curEv=null;S.armed=null;lastFoeK=null;
   if(!S.dead)r+=craftFixAfter(label,r,cfx0);
-  const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0)S.org.completed=(S.org.completed||0)+1;
+  const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0){S.org.completed=(S.org.completed||0)+1;(S.cnt??={}).fateTk=(S.cnt.fateTk||0)+1}
   if(!S.dead&&curTask)r+=taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0);
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
@@ -8799,7 +8799,7 @@ const craftXpGet=k=>S[k]?.xp||0;
 function craftEvXp(k,n){
   if(!CRAFT_NM[k]||!S)return '';S[k]??=(k==='zhen'?{xp:0,arr:{}}:k==='tal'?{xp:0,runes:[],known:[],book:0}:{xp:0});if(k==='zhen')S.zhen.arr??={};if(k==='tal'){S.tal.runes??=[];S.tal.known??=[]}const cur=S[k].xp||0;if(cur>=CRAFT_EV_CAP)return '';
   const sb=(k==='alch'&&inS('baihua'))||(k==='tal'&&inS('xuanfu'))||(k==='zhen'&&inS('xuanfu'))||(k==='qi'&&inS('qianji'))?1:0;
-  const add=Math.min(n+sb,CRAFT_EV_CAP-cur);if(add<=0)return '';S[k].xp=cur+add;return `${CRAFT_NM[k]}經驗+${add}。`;
+  const add=Math.min(n+sb,CRAFT_EV_CAP-cur);if(add<=0)return '';S[k].xp=cur+add;(S.cevx??={})[k]=(S.cevx[k]||0)+add;return `${CRAFT_NM[k]}經驗+${add}。`;
 }
 const craftBig=t=>/一個月|兩個月|三個月|數月|半年|一年|三天三夜|封印|上古|大陣|護山/.test(t||'');
 function craftAfterPass(st,ok,x0){const k=CRAFT_ST[st];if(!k||craftXpGet(k)>x0)return '';return craftEvXp(k,craftBig(ok)?3:2)}
@@ -13710,23 +13710,6 @@ function questModal(tab){
     body=`<p class="small">點支線查看怎麼完成、去哪裡完成。</p>${L.length?`<div class="pick">${L.map(q=>`<button data-m="qd" data-id="${q.id}"><b>${q.n}</b><small>${q.left===null?'無期限':q.left<=2?`<span class="warn">剩 ${q.left} 個月</span>`:`剩 ${q.left} 個月`}・${q.prog()}</small></button>`).join('')}</div>`:'<p class="empty">目前沒有進行中的支線。下山遊歷時，可能會有人需要你。</p>'}`;
   }
   modal(`<h3>任務</h3>${tabs}${body}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
-  if(mqTab==='guide'){
-    const doneMap=xtClaimed();
-    const focusSt=cl[0]||XIANTU_STEPS.find(st=>!doneMap[st.id]&&xtUnlocked(st)&&st.req===S.realm)||xtCurrent();
-    if(focusSt){
-      requestAnimationFrame(()=>{
-        const card=$('card'),el=card?.querySelector(`.mq-item[data-xt="${focusSt.id}"]`);
-        if(card&&el){
-          const cr=card.getBoundingClientRect?.(),er=el.getBoundingClientRect?.();
-          if(cr&&er&&cr.height>0){
-            card.scrollTop=Math.max(0,card.scrollTop+(er.top-cr.top)-Math.min(90,Math.max(24,(cr.height-er.height)/3)));
-          }else if(typeof el.scrollIntoView==='function'){
-            el.scrollIntoView({block:'center'});
-          }
-        }
-      });
-    }
-  }
 }
 
 function jiuyouFinaleModal(){
@@ -13962,9 +13945,9 @@ for(const [sid,content] of Object.entries(SECT_CALLS)){
     const getPeer=()=>{const p=spec.peer();return p&&NPC[p]?.met?.()&&!NPC[p]?.dead?.()?p:null};
     const specRate=()=>Math.round(clamp(52+callStatVal(spec.st)*3-senior*6,35,92));
     const cleverRate=()=>Math.round(clamp(44+(S.wx||5)*4-senior*6,30,90));
-    function finish(text){
+    function finish(text,bad){
       (S.sectCalls??={})[id]=S.m;
-      S.org.completed=(S.org.completed||0)+1;
+      S.org.completed=(S.org.completed||0)+1;if(!bad)(S.cnt??={}).fateTk=(S.cnt.fateTk||0)+1;
       return text;
     }
     SE(sid,{id,w:0,pri:1,newCall:true,c:()=>inS(sid)&&!S.org.guest&&S.org.r>=senior&&S.m-(S.org.joined??S.org.m0??S.m)>=senior*12&&
@@ -13986,7 +13969,7 @@ for(const [sid,content] of Object.entries(SECT_CALLS)){
             `此事比預想中棘手，你在中途出了點岔子，費了不少周章才勉強收尾，只領到一份苦勞。`,
             `「${title}」牽扯頗雜，你獨自應對略顯吃力，最後雖未釀成大禍，執事只記了一筆微功。`
           ];
-          return finish(failLines[rnd(0,failLines.length-1)]+gain(6+Math.floor(index/2)));
+          return finish(failLines[rnd(0,failLines.length-1)]+gain(6+Math.floor(index/2)),1);
         }},
         {t:()=>{const p=getPeer();return p?`請${NPC[p].n}同行協力`:'請熟悉此事的同門同行'},r:()=>{
           const p=getPeer();
@@ -14014,7 +13997,7 @@ for(const [sid,content] of Object.entries(SECT_CALLS)){
             ];
             return finish(cLines[rnd(0,cLines.length-1)]+gain(11+index));
           }
-          return finish(`你設想的巧法中途卡了殼，最後還是繞回老辦法才把差事收拾乾淨，只領到一點苦勞。`+gain(5+Math.floor(index/2)));
+          return finish(`你設想的巧法中途卡了殼，最後還是繞回老辦法才把差事收拾乾淨，只領到一點苦勞。`+gain(5+Math.floor(index/2)),1);
         }}
       ]});
   });
@@ -23389,10 +23372,10 @@ let fateSelId = '';
 let mailSelFn = '';
 
 function craftScore() {
-  return (S?.cnt?.brew || 0) + (S?.cnt?.draw || 0) + (S?.cnt?.forge || 0) + (S?.zhen?.xp || 0);
+  return (S?.cnt?.brew || 0) + (S?.cnt?.draw || 0) + (S?.cnt?.forge || 0) + Math.max(0, (S?.zhen?.xp || 0) - (S?.cevx?.zhen || 0));
 }
 function taskScore() {
-  return (S?.cnt?.task || 0);
+  return (S?.cnt?.task || 0) + (S?.cnt?.fateTk || 0);
 }
 function snapFateProgress(f) {
   f.craftSnap = craftScore();
@@ -23517,7 +23500,7 @@ function fateCheckProgress() {
       key: 'rev_final', urgent: true, title: '終章・金丹中期，青雲台恩怨了斷', from: '青雲台執事',
       body: `你終於修至【金丹中期】。可靈海深處，青石村那場掛滿紅綢的早晨與娘親僵在半空的手化作無形枷鎖——若不親手斬斷這段心結，修為再難寸進！\n\n【最後指引】青雲台雲海翻湧，${c.rival}已白衣執劍立於台心，眼中終於不再是當年的居高臨下，而是難以掩飾的震動。\n你已掌握【${f.flaw || 0}】條宿敵破綻、當前心境【${S.xj}】。昔日之恥，今日一劍了斷！`,
       opts: [
-        { t: `【洞悉破綻・正面決戰】勝算 ${baseP}%`, sub: `勝：解除瓶頸！稱號「${c.winTitle}」＋靈石 600＋延壽果×1＋星辰砂×2＋修為 +260`, fn: 'rev_final_normal' },
+        { t: `【洞悉破綻・正面決戰】勝算 ${baseP}%`, sub: `勝：解除瓶頸！稱號「${c.winTitle}」＋靈石 600＋延壽果×1＋星辰砂×2＋修為大進＋下次衝關 +5%`, fn: 'rev_final_normal' },
         { t: `【燃靈搏命・孤注一擲】勝算 ${Math.min(98, baseP + 15)}%`, sub: '耗 150 靈石且必受輕傷，換取 +15% 決戰勝算衝刺終局大獎', fn: 'rev_final_allin' },
         { t: `【道心壓境・不戰而屈】勝算 ${calmP}%`, sub: '心境 ≥ 85 或破綻 ≥ 5 時高達 88%｜成則無傷震懾全場，拿全額大獎＋功德 +3', fn: 'rev_final_calm' }
       ]
@@ -23865,11 +23848,27 @@ function fateTick() {
   }
 }
 
+function fateStepBonus(key, res) {
+  if (!S || !key) return '';
+  const SMALL = ['rev_q11','rev_q12','rev_q13','rev_q14','rev_q21','rev_q22','rev_q23','rev_q24','rev_q31','rev_q32'];
+  const LAST = { rev_q15: 'zjd', rev_q25: 'jcd', rev_q33: 'calm' };
+  const BIG = { rev_big_2: 'core2', rev_big_3: 'star' };
+  const st0 = [40, 40, 120, 300, 300, 300][S.realm] || 300;
+  let xp = 0, st = 0, it = null;
+  if (SMALL.includes(key)) { xp = .05; st = st0; }
+  else if (LAST[key]) { xp = .08; st = st0 * 2; it = LAST[key]; }
+  else if (BIG[key]) { xp = .15; st = st0 * 3; it = BIG[key]; if (res.includes(ITEMS[it].n)) it = null; }
+  else return '';
+  const x = Math.max(1, Math.round(need() * xp));
+  addXw(x); S.stones = (S.stones || 0) + st; if (it) give(it);
+  return `\n【任務完成獎勵】修為 +${x}、靈石 +${st}${it ? `、${ITEMS[it].n}×1` : ''}。`;
+}
 function resolveFateMail(fnName) {
   const f = S?.fate;
   if (!f || !f.mail) return;
   const c = fateCast();
   const title = f.mail.title;
+  const mkey0 = f.mail.key, ph0 = f.phase;
   let res = '';
   const needS = n => {
     if ((S.stones || 0) < n) { res = `手頭靈石不足，需要 ${n} 靈石，只能作罷。`; return false; }
@@ -24065,8 +24064,8 @@ function resolveFateMail(fnName) {
         S.fame = (S.fame || 0) + 4; S.xj = clamp(S.xj + 20, 0, 100); S.stones += 600;
         give('fruit'); give('star', 2);
         if (fnName === 'rev_final_calm') S.karma = (S.karma || 0) + 3;
-        addXw(260);
-        res = `【執念圓滿了結・瓶頸盡碎】青雲台上劍鳴九霄，你一劍破盡${c.rivalArt}，將昔日高不可攀的${c.rival}徹底壓服於雲海之前！\n\n你看著對方失神的臉，平靜地將那枚${c.token}放在青石台上，轉身而去——青石村那場滿院紅綢的屈辱徹底翻篇，你替當年的自己與娘親掙回了所有尊嚴！\n\n獲稱號「${c.winTitle}」、靈石 600、延壽果×1、星辰砂×2、名聲 +4、心境 +20、修為 +260！前方元嬰化神，再無阻礙！`;
+        addXw(Math.round(need() * .25)); S.ins = (S.ins || 0) + 5;
+        res = `【執念圓滿了結・瓶頸盡碎】青雲台上劍鳴九霄，你一劍破盡${c.rivalArt}，將昔日高不可攀的${c.rival}徹底壓服於雲海之前！\n\n你看著對方失神的臉，平靜地將那枚${c.token}放在青石台上，轉身而去——青石村那場滿院紅綢的屈辱徹底翻篇，你替當年的自己與娘親掙回了所有尊嚴！\n\n獲稱號「${c.winTitle}」、靈石 600、延壽果×1、星辰砂×2、名聲 +4、心境 +20、修為大進（金丹一小層的四分之一）、下次衝關 +5%！前方元嬰化神，再無阻礙！`;
       } else {
         S.demon = (S.demon || 0) + 1; wound(8); S.xj = Math.max(0, S.xj - 5);
         res = `【勝負已分・心結釋懷】青雲台百招血戰，你終究差了一線、負傷收劍，心魔 +1。可望著同樣氣喘吁吁、滿眼震動的${c.rival}，你釋然一笑——你早已不是當年那個任人踐踏的凡人。執念散去，金丹中期瓶頸就此解除！`;
@@ -24113,6 +24112,7 @@ function resolveFateMail(fnName) {
     case 'daily_ack': S.xj = clamp(S.xj + 2, 0, 100); res = '你收起心神，繼續專注修行，心境 +2。'; break;
   }
 
+  if (f.phase !== ph0) res += fateStepBonus(mkey0, res);
   f.hist = (f.hist || []).slice(-24);
   f.hist.push(`第 ${year()} 年・${title}：${res}`);
   f.mail = null;
