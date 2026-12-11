@@ -494,7 +494,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.5：百藝舊事件補上丹符器陣經驗（事件經驗至三品為止、宗門專長多 +1）；專屬劇情依關係階段推進、選項依對方個性給好感、送物需身上真有；金丹、元嬰修煉倍率提高、閉關悟道上限 +15%；坐忘、古魔遺族、低靈根丹藥、宗門年貢（可用靈石補繳、閉關報備放寬至築基）平衡調整。〔12/11 補充〕執念入道：下山遊歷與找上門的事計入主線次數、小任務與大任務加發完成獎勵、青雲台勝利獎勵提高；任務頁打開停在頂部；古魔遺族魔紋衝關懲罰減為每道 −1%；閉關報備可用靈石預繳；萬妖嶺雪蓮崖的冰蛟蛋被搶走後不能再從黑市買回；新增「託人照料」（靈寵、活坐騎），閉關前會提醒；人際清單中可發展情緣的異性角色名字旁加上愛心。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.5：百藝舊事件補上丹符器陣經驗（事件經驗至三品為止、宗門專長多 +1）；專屬劇情依關係階段推進、選項依對方個性給好感、送物需身上真有；金丹、元嬰修煉倍率提高、閉關悟道上限 +15%；坐忘、古魔遺族、低靈根丹藥、宗門年貢（可用靈石補繳、閉關報備放寬至築基）平衡調整。〔12/11 補充〕執念入道：下山遊歷與找上門的事計入主線次數、小任務與大任務加發完成獎勵、青雲台勝利獎勵提高；任務頁打開停在頂部；古魔遺族魔紋衝關懲罰減為每道 −1%；閉關報備可用靈石預繳；萬妖嶺雪蓮崖的冰蛟蛋被搶走後不能再從黑市買回；新增「託人照料」（靈寵、活坐騎），閉關前會提醒；人際清單中可發展情緣的異性角色名字旁加上愛心；執念入道開放「奇藥救親」；戰鬥勝算調整（後期一般對手不再比你弱、凡人與煉氣期新手保護）。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -808,11 +808,11 @@ function careRisk(n){const R=[],end=S.m+n;
     if(nl<=0)R.push(`${d.n}：會掙脫韁繩跑掉`);else if(nl<40&&m.loy>=40)R.push(`${d.n}：忠誠降到 ${nl}，效果減半`);else if(m.loy-nl>=10)R.push(`${d.n}：忠誠從 ${m.loy} 降到 ${nl}`)}
   return R}
 function careGate(n,rep){
-  if(n>=12){const R=careRisk(n);if(R.length){const y=Math.ceil(n/12),c=careCost(y);
-    modal(`<h3>靈寵照料提醒</h3><p>這次閉關期間沒人餵養，下面的靈寵與坐騎會受影響：</p><ul>${R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">可以花靈石請靈獸師代為照料，期間忠誠不會下降。目前靈石 ${S.stones||0}。</p>
-      <div class="pick"><button class="go" data-m="ocare" data-id="${n}:${rep?1:0}:${y}" ${c&&(S.stones||0)>=c?'':'disabled'}><b>託人照料 ${y} 年並閉關</b><small>花費 ${c} 靈石${(S.stones||0)<c?'（靈石不足）':''}</small></button>
-      <button data-m="ocarego" data-id="${n}:${rep?1:0}"><b>直接閉關</b><small>靈寵與坐騎照上面的情況變化</small></button></div>
-      <div class="row"><button data-m="close">取消，先去餵養</button></div>`);return true}}
+  if(n>=12){const R=careRisk(n),C=(typeof cureRisk==='function')?cureRisk(n):[];if(R.length||C.length){const y=Math.ceil(n/12),c=careCost(y);
+    modal(`<h3>閉關前提醒</h3>${C.length?`<p><b class="warn">主線・阿禾</b></p><ul>${C.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">可以先到「主線」送續命藥材或續棺，再來閉關。</p>`:''}${R.length?`<p>這次閉關期間沒人餵養，下面的靈寵與坐騎會受影響：</p><ul>${R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">可以花靈石請靈獸師代為照料，期間忠誠不會下降。目前靈石 ${S.stones||0}。</p>`:''}
+      <div class="pick">${R.length?`<button class="go" data-m="ocare" data-id="${n}:${rep?1:0}:${y}" ${c&&(S.stones||0)>=c?'':'disabled'}><b>託人照料 ${y} 年並閉關</b><small>花費 ${c} 靈石${(S.stones||0)<c?'（靈石不足）':''}</small></button>`:''}
+      <button data-m="ocarego" data-id="${n}:${rep?1:0}"><b>直接閉關</b><small>照上面的情況變化</small></button></div>
+      <div class="row"><button data-m="close">取消，先去處理</button></div>`);return true}}
   caveRepeat=!!rep;try{seclude(n)}finally{caveRepeat=false}
   return false;
 }
@@ -1222,7 +1222,7 @@ const lvl=()=>S.realm===0?1:2+(S.realm-1)*4+S.stage+(S.realm>=3?(S.dan??1)-1:0);
 const scaleOn=()=>curArea&&!curArea.org&&!curArea.flee&&!curArea.jud&&!curArea.dabi&&!curArea.trial;
 let quickF=0;
 const isBoss=e=>!!curEv?.dabiBoss||e>=12||e-lvl()>=3||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||''));
-const odds=(e,el)=>(scaleOn()&&e<lvl()-1&&(e=lvl()-1,lastScaled=1),curArea?.org&&!curArea.dabi&&curTask&&(e+=curTask.lv),lastOdds={e,el},pqBase(S.armed)==='fy'&&pqGrade(S.armed)>=2&&!isBoss(e)&&!curArea?.dabi)?100:Math.round(clamp(50+(lvl()-e)*15+(S.gg-5)*2-(hurt()?10:0)+(hasT('war')?10:0)+(S.armed?(pqBase(S.armed)==='fy'&&isBoss(e)?[0,15,30,40][pqGrade(S.armed)]:ITEMS[S.armed].atk):0)+wpnBonus(el)+gfStat('qual')+(curArea?.org&&curTask?curTask.tb||0:0)+lwB('fight')+petB()+mFight()+bloodB('fight')+szB('fight')+(el==='邪'?szB('xie'):0)+(S.race==='mo'?5:0)+mwB()+(S.race==='yao'&&S.hx==='yao'?8:0)+(S.race==='yao'&&curArea?.id==='beast'?5:0)+(typeof daoOk==='function'&&daoOk()?5+(hasT('qingshen')?10:0):0)+(el==='邪'?(hasT('pomo')?15:0)+(bk()==='lei'?8*bloodLv():0):0),5,95));
+const odds=(e,el)=>(scaleOn()&&e<lvl()&&(e<lvl()-1&&(lastScaled=1),e=lvl()),scaleOn()&&S.realm<=1&&e>lvl()+1&&!(curEv?.dabiBoss||e>=12||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||'')))&&(e=lvl()+1),curArea?.org&&!curArea.dabi&&curTask&&(e+=curTask.lv),lastOdds={e,el},pqBase(S.armed)==='fy'&&pqGrade(S.armed)>=2&&!isBoss(e)&&!curArea?.dabi)?100:Math.round(clamp(50+(lvl()-e)*15+(S.gg-5)*2-(hurt()?10:0)+(hasT('war')?10:0)+(S.armed?(pqBase(S.armed)==='fy'&&isBoss(e)?[0,15,30,40][pqGrade(S.armed)]:ITEMS[S.armed].atk):0)+wpnBonus(el)+gfStat('qual')+(curArea?.org&&curTask?curTask.tb||0:0)+lwB('fight')+petB()+mFight()+bloodB('fight')+szB('fight')+(el==='邪'?szB('xie'):0)+(S.race==='mo'?5:0)+mwB()+(S.race==='yao'&&S.hx==='yao'?8:0)+(S.race==='yao'&&curArea?.id==='beast'?5:0)+(typeof daoOk==='function'&&daoOk()?5+(hasT('qingshen')?10:0):0)+(el==='邪'?(hasT('pomo')?15:0)+(bk()==='lei'?8*bloodLv():0):0),5,95));
 let lastScaled=0,lastFoeK=null;
 const fight=(e,el)=>{let ok;lastScaled=0;if(forcedFight!==null){ok=forcedFight;forcedFight=null;odds(e,el)}else ok=Math.random()*100<odds(e,el);if(ok&&lastScaled&&(lastFoeK?lastFoeK==='b':!!curEv?.beast)&&Math.random()<.6){const id=['core1','core1','core2','core2','core3','core3'][S.realm];give(id);notes.push(`這頭妖獸修為不俗，你從牠身上取得${ITEMS[id].n}。`)}if(ok){(S.cnt??={}).kills=(S.cnt.kills||0)+1;awaken('war',.02);if(eqA('wpn'))awaken('sword',.02)}wear('wpn',rnd(1,4));if(S.armed){take(S.armed);notes.push(`${ITEMS[S.armed].n}化為飛灰。`);S.armed=null}return ok};
 const ITEMS={
@@ -1770,7 +1770,7 @@ const alchRate=r=>Math.round(clamp(55+(alchLv()-r.t)*12+(S.wx-5)*2-(hurt()?10:0)
 const hasMat=r=>Object.entries(r.mat).every(([k,n])=>has(k,n));
 let brewMsg='',alSel=0;
 function brew(i){
-  const r=RECIPES[i];if(!r||rLock(r)||!hasMat(r))return;
+  const r=RECIPES[i];if(!r||r.cure||rLock(r)||!hasMat(r))return;
   notes=[];
   for(const [k,n] of Object.entries(r.mat))take(k,n);
   const p=alchRate(r),before=alchLv();
@@ -5685,12 +5685,13 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>古魔遺族：減傷 +10%、勝算 +5%，築基覺醒古魔血脈後修煉 +5%，境界越高魔紋越多越強（沒覺醒「控魔」時，每道魔紋衝關 −1%）；但心魔關 −5%、天劫雷傷 +10%，正道宗門有戒心。可以靠行善、名聲洗白。</li>
 <li>半妖與古魔遺族的境界名稱、突破用語都和人族不同，大圓圈下方會標註「相當於人族…」。</li>
 </ul></li>
-<li><b>入道方式</b>：創角完成後選擇這一世的模式。<b>自由問道</b>：照原本沒有主線約束的方式修仙。<b>執念入道</b>：背負一段開局恩怨踏入仙途，目前開放「悔婚雪恥」（「奇藥救親」「商會重債」之後推出）。
+<li><b>入道方式</b>：創角完成後選擇這一世的模式。<b>自由問道</b>：照原本沒有主線約束的方式修仙。<b>執念入道</b>：背負一段開局恩怨踏入仙途，目前開放「悔婚雪恥」與「奇藥救親」（「商會重債」之後推出）。
 <ul>
 <li>以五段序章開場，男角、女角各有不同的對象、信物與稱呼。</li>
 <li>主畫面會出現「主線」橫條：平時低調，達成條件或有新劇情時亮起金框，點進去接著走。</li>
 <li>煉氣、築基、金丹各有主線小任務，突破築基、金丹會觸發大境界事件；沿途另有 10 則江湖奇遇，輪完前不重複。</li>
 <li>修到金丹中期還沒了結恩怨，會遇到「心結瓶頸」：橫條亮紅框，修為卡在九成，要點「主線」赴青雲台了斷才能繼續突破。</li>
+<li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石）。閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前會提醒。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品）；丹藥品級決定阿禾醒來後的樣子，九轉時阿禾會覺醒靈根、成為修士。</li>
 </ul></li>
 <li><b>創角擲骰</b>：天資可無限次重擲，滿意了再入山修行。前世印記固定，不受重擲或半妖的對應天資修正影響。</li>
 <li><b>靈根</b>：決定修煉速度。天靈根最快，再來是雙、三、四靈根，偽靈根最慢（不到天靈根的三分之一）。四靈根、偽靈根閉關較易頓悟，服用增加修為的丹藥藥效也較好（四靈根 +20%、偽靈根 +35%）。</li>
@@ -13111,6 +13112,10 @@ function dkResult(R,pre){
 /* 丹房清單：每張可煉的丹方旁多一個「手動控火」 */
 {const am=alchModal;alchModal=function(){am();$('card').querySelectorAll('button[data-m="brew"]').forEach(btn=>{const w=document.createElement('span');w.className='dkbtns';btn.replaceWith(w);w.append(btn);const m=document.createElement('button');m.dataset.m='dkman';m.dataset.id=btn.dataset.i;m.textContent='手動控火';m.disabled=btn.disabled;if(!btn.disabled)m.className='craft-ready';w.append(m)})}}
 Object.assign(OH,{dkman:id=>dkOpen(id),dkgo:id=>dkStart(id),dkquit:()=>dkEnd('quit'),alch:()=>alchModal()});
+/* 九陽續髓丹：只在奇藥救親奪得蠱母後出現，只能親手控火 */
+const cureRecipeOn=()=>{const f=S?.fate;return !!(f&&f.id==='cure'&&f.gumuGot&&!f.done&&!f.aheDead)};
+{const am2=alchModal;alchModal=function(){if(RECIPES[alSel]?.cure&&!cureRecipeOn())alSel=0;am2();const ci=RECIPES.findIndex(r=>r.cure);if(!cureRecipeOn())$('card').querySelector(`button[data-m="alsel"][data-id="${ci}"]`)?.remove();if(RECIPES[alSel]?.cure){$('card').querySelectorAll('button[data-m="brew"]').forEach(b=>b.remove());const li=$('card').querySelector('.items li small');li&&li.insertAdjacentHTML('beforeend','<br><b class="gold">此丹只能親手控火。</b>')}}}
+{const dr=dkResult;dkResult=function(R,pre){dr(R,pre);if(S?.fate?.id==='cure'&&R&&R.id==='jysd'){fateCheckProgress();save();render()}}}
 /* 重新整理時，若有一爐沒煉完，依記錄結算 */
 {const rd=render;render=function(){const out=rd.apply(this,arguments);if(S&&!S.dead&&S.brewing&&!DKS.active&&!creating){const R=dkSettle('reload');if(R){rd.apply(this,arguments);setTimeout(()=>dkResult(R,'上次煉丹中途中斷了，依當時的火候結算：'),0)}}return out}}
 
@@ -23393,8 +23398,8 @@ function getFateDefs() {
     },
     cure: {
       n: '奇藥救親',
-      ready: false,
-      desc: '預計於之後版本推出，敬請期待。'
+      ready: true,
+      desc: `寒冬雪夜，你一手帶大的${cureCast().sib}阿禾咳出了冰冷的黑血——寒髓蝕骨，凡藥只能再撐六年。你背著一顆醃梅踏上仙途，一邊與病勢倒數賽跑、一邊尋藥煉丹，並須於金丹中期奪回蠱母，親手煉出九陽續髓丹。`
     },
     debt: {
       n: '商會重債',
@@ -23429,7 +23434,7 @@ function blurModalFocus() {
 
 function fateBlocked() {
   const f = S?.fate;
-  return !!(f && f.id === 'revenge' && !f.done && S.realm === 3 && S.stage >= 1);
+  return !!(f && (f.id === 'revenge' || f.id === 'cure') && !f.done && S.realm === 3 && S.stage >= 1);
 }
 
 function fadeCloseModal(after) {
@@ -23468,6 +23473,11 @@ function initFate(id) {
     nextDailyM: (S.m || 0) + 48
   };
   S.fate = f;
+  if (id === 'cure') {
+    f.sick = CURE_START;
+    f.mail = buildCureIntro(1, f);
+    log('【執念入道】青石村下了今冬第一場雪……', 'gold');
+  }
   if (id === 'revenge') {
     f.mail = buildIntroMail(1, f);
     log('【執念入道】晨光初透青石村，府中張燈結綵迎候親家登門……', 'gold');
@@ -23485,6 +23495,7 @@ function fateCurrentGuide() {
   const dCraft = Math.max(0, craftScore() - (f.craftSnap || 0));
   const dTask = Math.max(0, taskScore() - (f.taskSnap || 0));
   const req = need();
+  if (f.id === 'cure') return cureGuide(f, dAdv, dCraft, dTask);
 
   if (f.id === 'revenge') {
     if (fateBlocked()) return { txt: `已至金丹中期、修為受阻！點擊前往青雲台了結${c.rival}恩怨`, sub: '金丹中期瓶頸鎖定' };
@@ -23528,6 +23539,7 @@ function fateCheckProgress() {
   const dCraft = Math.max(0, craftScore() - (f.craftSnap || 0));
   const dTask = Math.max(0, taskScore() - (f.taskSnap || 0));
 
+  if (f.id === 'cure') { cureCheckProgress(f, dAdv, dCraft, dTask); return; }
   if (f.id !== 'revenge') return;
 
   if (S.realm === 3 && S.stage >= 1) {
@@ -23840,6 +23852,7 @@ function fateTick() {
   if (!S || S.dead || !S.fate) return;
   const f = S.fate;
   if (f.id === 'free') return;
+  cureMonth(f);
   fateCheckProgress();
   if (f.mail || fateBlocked()) return;
   if (S.realm >= 1 && (S.m || 0) >= (f.nextDailyM || 0)) {
@@ -23871,7 +23884,7 @@ function fateTick() {
       };
       return;
     }
-    const pool = buildDailyPool();
+    const pool = (f.id === 'cure' && !f.done) ? buildCureDailyPool(f) : buildDailyPool();
     f.usedDaily = Array.isArray(f.usedDaily) ? f.usedDaily : [];
     let avail = pool.filter(e => !f.usedDaily.includes(e.id));
     if (!avail.length) {
@@ -23885,11 +23898,607 @@ function fateTick() {
   }
 }
 
+/* ===== V17.5：執念入道・奇藥救親（病勢倒數 × 冰魄玉棺 × 親手煉藥定結局） ===== */
+const CURE_START = 72, CURE_CAP = 120, COFFIN_M = 120;
+function cureCast() {
+  const isF = S?.sex === 'f';
+  return { isF, me: S?.name || '你', sib: isF ? '弟弟' : '妹妹', p: isF ? '他' : '她', callF: isF ? '姊姊' : '哥哥', call: isF ? '姊' : '哥' };
+}
+Object.assign(ITEMS, {
+  gumu: { n: '寒髓蠱母', d: '從骨夫人身上奪來的蠱母，封在玉瓶裡，寒氣透瓶而出。九陽續髓丹的主藥。', sell: 0 }
+});
+/* 九陽續髓丹：只能親手控火 */
+{
+  const id = 'jysd', nm = '九陽續髓丹';
+  RECIPES.push({ id, lv: 3, t: 3, realm: 3, mat: { lingzhi: 1, lotus: 1, gumu: 1 }, cure: 1 });
+  PQB.add(id);
+  DKR[id] = { dur: 7, init: 50, ph: [['化開蠱母', 22, 38], ['九陽猛火', 70, 86], ['文火續髓', 44, 58], ['收丹還陽', 56, 70]], c: '#f0a54a', mk: '☀', pt: 'sun' };
+  for (const g of [1, 2, 3, 4]) {
+    ITEMS[pqKey(id, g)] = { n: nm + (g === 2 ? '' : `（${PQN[g]}）`), d: '以寒髓蠱母為引、九陽之火煉成，專解寒髓蝕骨。只為一個人煉。', sell: 0 };
+  }
+}
+const cureHasPill = () => [4, 3, 2, 1].some(g => (S.bag[pqKey('jysd', g)] || 0) > 0);
+const cureBestPill = () => [4, 3, 2, 1].find(g => (S.bag[pqKey('jysd', g)] || 0) > 0) || 0;
+/* 阿禾（九轉結局後成為修士，會成長、會送禮） */
+NPC.ahe = {
+  n: '阿禾', met: () => !!S?.fate?.aheNpc, romance: () => false,
+  role: () => { const n = S?.npc?.ahe, c = cureCast(); return n ? (n.alive ? `你一手帶大的${c.sib}・${REALMS[n.rl].n}期` : '已坐化') : `你一手帶大的${c.sib}`; },
+  dead: () => S?.npc?.ahe?.alive === 0, where: '青石村', base: () => 80,
+  log: () => S?.fate?.aheLog || [], tip: ''
+};
+Object.defineProperty(NPC.ahe, 'sex', { get: () => (S?.sex === 'f' ? 'm' : 'f') });
+GIFT.ahe = { like: ['honey', 'herb', 'qi'], love: ['ginseng'] };
+NSIM.ahe = [1, 18, .55];
+
+function cureSickTxt(f) {
+  if (f.aheDead) return '阿禾已逝';
+  if (f.phase < 1) return '';
+  if (f.sleep) { const y = Math.max(0, Math.ceil((f.coffinUntil - S.m) / 12)); return `阿禾在冰魄玉棺中沉睡・玉棺還能撐 ${y} 年`; }
+  const m = Math.max(0, f.sick | 0);
+  return `阿禾的病：還能撐 ${Math.floor(m / 12)} 年 ${m % 12} 個月`;
+}
+function cureMonth(f) {
+  if (!f || f.id !== 'cure' || f.done || f.aheDead || f.phase < 1) return;
+  if (f.sleep) {
+    if (S.m >= f.coffinUntil) {
+      f.sleep = 0; f.sick = 36; f.coffinBroke = 1;
+      log('【主線】冰魄玉棺的寒光熄了。阿禾的眉心重新結起白霜——寒髓蠱醒了。病勢恢復倒數：還能撐 3 年。到「主線」續棺，可讓他再睡下。', 'red');
+    }
+    return;
+  }
+  f.sick = (f.sick || 0) - 1;
+  if (f.sick === 12) log('【主線】溫郎中來信，只有一句話：「阿禾只剩一年了。」', 'red');
+  if (f.sick <= 0) { f.sick = 0; f.aheDead = 1; f.deathPending = 1; }
+}
+function cureRisk(n) {
+  const f = S?.fate;
+  if (!f || f.id !== 'cure' || f.done || f.aheDead || f.phase < 1) return [];
+  if (f.sleep) {
+    const left = f.coffinUntil - S.m;
+    if (n >= left + 36) return [`冰魄玉棺只剩 ${Math.max(0, Math.ceil(left / 12))} 年，閉關期間玉棺會失效，阿禾會病逝`];
+    if (n > left) return ['冰魄玉棺會在閉關期間失效，阿禾的病會重新惡化'];
+    return [];
+  }
+  if (n >= f.sick) return [`阿禾只剩 ${f.sick} 個月，這次閉關期間會病逝`];
+  if (f.sick - n <= 12) return [`閉關結束時，阿禾只剩 ${f.sick - n} 個月`];
+  return [];
+}
+function cureActions(f) {
+  if (f.id !== 'cure' || f.done || f.aheDead || f.phase < 1) return '';
+  const it = (id, n, add, lb) => `<button data-m="cure_give" data-id="${id}" ${has(id, n) && f.sick < CURE_CAP ? '' : 'disabled'}><b>送${lb}回青石村</b><small>病勢多撐 ${add} 個月・持有 ${pqCount(id)}</small></button>`;
+  if (f.sleep || f.coffinBroke) {
+    return `<h4>續棺</h4><p class="small">每次續棺讓冰魄玉棺多撐 10 年（最多預先續到 30 年後）。</p><div class="pick">
+      <button data-m="cure_coffin" data-id="star" ${has('star') ? '' : 'disabled'}><b>以星辰砂續棺</b><small>用掉星辰砂×1・持有 ${pqCount('star')}</small></button>
+      <button data-m="cure_coffin" data-id="st" ${(S.stones || 0) >= 300 ? '' : 'disabled'}><b>以靈石續棺</b><small>300 靈石・目前 ${S.stones || 0}</small></button></div>`
+      + (f.coffinBroke ? `<h4>續命</h4><div class="pick">${it('ginseng', 1, 24, '百年紫參')}${it('heal', 2, 12, '回春丹兩顆')}${it('lingzhi', 1, 48, '火靈芝')}</div>` : '');
+  }
+  return `<h4>續命</h4><p class="small">病勢最多只能壓到 10 年。百年紫參可在坊市買、在靈田種；火靈芝在黑霧山脈與靈田。</p><div class="pick">${it('ginseng', 1, 24, '百年紫參')}${it('heal', 2, 12, '回春丹兩顆')}${it('lingzhi', 1, 48, '火靈芝')}</div>`;
+}
+Object.assign(OH, {
+  cure_give: id => {
+    const f = S?.fate; if (!f || f.id !== 'cure' || f.done || f.aheDead || (f.sleep && !f.coffinBroke)) return;
+    const T = { ginseng: [1, 24, '百年紫參'], heal: [2, 12, '兩顆回春丹'], lingzhi: [1, 48, '火靈芝'] }[id];
+    if (!T || !has(id, T[0]) || f.sick >= CURE_CAP) return;
+    take(id, T[0]); const b = f.sick; f.sick = Math.min(CURE_CAP, f.sick + T[1]);
+    const c = cureCast();
+    log(`【主線】你托商隊把${T[2]}送回青石村。溫郎中回信說，阿禾服下後咳得輕了，夜裡也睡得著了。病勢多撐 ${f.sick - b} 個月。`, 'gold');
+    (f.hist ??= []).push(`第 ${year()} 年・續命：送${T[2]}回鄉，阿禾多撐 ${f.sick - b} 個月。`);
+    save(); render(); openFateModal();
+  },
+  cure_coffin: id => {
+    const f = S?.fate; if (!f || f.id !== 'cure' || f.done || f.aheDead || !(f.sleep || f.coffinBroke)) return;
+    if (id === 'star') { if (!has('star')) return; take('star'); } else { if ((S.stones || 0) < 300) return; S.stones -= 300; }
+    const base = f.sleep ? Math.max(f.coffinUntil || S.m, S.m) : S.m;
+    f.coffinUntil = Math.min(S.m + 360, base + COFFIN_M); f.sleep = 1; f.coffinBroke = 0; f.renewCnt = (f.renewCnt || 0) + 1;
+    log(`【主線】你回到青石村，把${id === 'star' ? '星辰砂' : '靈石'}嵌進玉棺的陣眼。寒光重新亮起，阿禾眉心的白霜退了。玉棺可撐到九霄曆 ${Math.floor(f.coffinUntil / 12) + 1} 年。`, 'gold');
+    (f.hist ??= []).push(`第 ${year()} 年・續棺：玉棺可撐到九霄曆 ${Math.floor(f.coffinUntil / 12) + 1} 年。`);
+    save(); render(); openFateModal();
+  }
+});
+
+function buildCureIntro(step, f) {
+  const c = cureCast();
+  if (step === 1) return {
+    key: 'cur_s1', urgent: false, title: '序章一・雪夜咳血', from: '青石村・自家小屋',
+    body: `青石村下了今冬第一場雪。\n\n你把鍋底最後一點米熬成稀粥，端到床邊。阿禾裹著你的舊棉襖坐起來，笑著說不餓，又把碗推回你面前：「${c.callF}你吃，你明天還要上山砍柴。」\n\n半夜，你被一陣壓得極低的咳嗽聲吵醒。${c.p}背對著你，肩膀一抽一抽的，像是怕吵醒你，把整張臉埋進了枕頭。你點起油燈，掀開被子——枕巾上是一灘黑紅的血，摸上去，冰得像雪。\n\n阿禾縮了縮，小聲說：「${c.call}，我沒事，真的。」`,
+    opts: [
+      { t: '一把背起阿禾，連夜踩著雪去敲溫郎中的門', sub: '雪地裡，你聽見背上的呼吸一聲比一聲輕', fn: 'cur_s1_a' },
+      { t: '先燒一鍋熱水替他擦身，把他的手腳捂熱，守到天亮', sub: '你把他冰涼的手塞進自己懷裡，一夜沒合眼', fn: 'cur_s1_b' }
+    ]
+  };
+  if (step === 2) return {
+    key: 'cur_s2', urgent: false, title: '序章二・寒髓蝕骨', from: '青石村・溫郎中',
+    body: `${f.act1Pick === 'a' ? '溫郎中披著外衣來開門，看見你背上的阿禾，臉色當場就變了。' : '天剛亮，溫郎中就被你請進了屋。他看了一眼枕巾上的血，手裡的藥箱差點沒拿穩。'}\n\n他把了很久的脈，久到油燈的燈芯爆了兩次。最後，他收回手，手指在抖。\n\n「是寒髓蝕骨症。」他壓低聲音，「骨頭裡的髓，會一寸一寸凍死。凡間的藥……百年紫參、回春丹，最多只能替${c.p}撐六年。」\n\n你問他六年之後呢。\n\n溫郎中看著窗外的雪，很久才開口：「除非……你去求仙人。」`,
+    opts: [
+      { t: '跪下來，求溫郎中教你辨認藥材', sub: '你要親手找藥，不想只是等', fn: 'cur_s2_a' },
+      { t: '「仙人在哪裡？我去求。」', sub: '溫郎中嘆了口氣，告訴你青雲山上有收徒的仙門', fn: 'cur_s2_b' }
+    ]
+  };
+  if (step === 3) return {
+    key: 'cur_s3', urgent: false, title: '序章三・當掉最後一樣東西', from: '青石村・當鋪',
+    body: `仙門收徒，要拜師禮。可家裡連過冬的米都快沒了。\n\n你翻出了娘臨終前留下的那支銀簪，簪頭磨得發亮，是娘每天都戴著的。你在當鋪門口站了很久，雪落了你一肩。\n\n身後傳來腳步聲。阿禾不知道什麼時候跟了出來，赤著腳，小臉凍得通紅，死死拉住你的袖子：\n「${c.call}，我不要你為我去當娘的東西。我不治了，我們回家。」`,
+    opts: [
+      { t: '蹲下來替他穿好鞋，轉身把銀簪遞進當鋪', sub: '靈石 +30｜你沒有回頭，怕一回頭就走不了了', fn: 'cur_s3_a' },
+      { t: '把銀簪收回懷裡，去碼頭替人扛三個月的貨', sub: '根骨 +1｜肩膀磨爛了，但娘的簪子還在', fn: 'cur_s3_b' }
+    ]
+  };
+  if (step === 4) return {
+    key: 'cur_s4', urgent: true, title: '序章四・約定', from: '青石村・村口',
+    body: `臨行那天，阿禾非要送你到村口。\n\n${c.p}把一顆醃梅塞進你手裡，是去年夏天你們一起醃的最後一罐，${c.p}一直捨不得吃。\n\n「${c.call}，你修成神仙，回來接我。」阿禾仰著臉，眼睛亮亮的，「溫爺爺說六年。六年，我一定等你。」\n\n說完，${c.p}又咳了起來。${c.p}趕緊用袖子捂住嘴，等你看過去時，已經把袖口藏到了身後。`,
+    opts: [
+      { t: '伸出小指跟他勾了勾，把醃梅核貼身收好', sub: '你把這顆梅核當成了命', fn: 'cur_s4_a' },
+      { t: '什麼都沒說，只是摸了摸他的頭，轉身大步走了', sub: '你怕一開口，眼淚就止不住', fn: 'cur_s4_b' }
+    ]
+  };
+  return {
+    key: 'cur_s5', urgent: true, title: '序章五・立誓', from: '青石村・後山',
+    body: `走出很遠，你回頭看了一眼。\n\n阿禾還站在村口的老槐樹下，裹著你的舊棉襖，小小的一團，在雪裡一動不動。${c.p}看見你回頭，拚命朝你揮手。\n\n你在雪地裡跪了下來，對著連綿的青山，一個頭一個頭地磕下去。\n\n「六年。六年之內，我一定帶藥回來。」\n\n山風把你的話吹散了。可你知道，從這一刻起，你身上背著的，不只是自己的一條命。`,
+    opts: [
+      { t: '起身，踏上求仙之路', sub: '主線開啟｜阿禾的病勢開始倒數：還能撐 6 年', fn: 'cur_p0' }
+    ]
+  };
+}
+
+function cureGuide(f, dAdv, dCraft, dTask) {
+  const st = cureSickTxt(f);
+  if (fateBlocked() && !f.gumuGot && S.m < (f.finalNextM || 0)) return { txt: `血丹窟一戰負傷，九霄曆 ${Math.floor(f.finalNextM / 12) + 1} 年後可再戰`, sub: '金丹中期瓶頸鎖定' };
+  if (fateBlocked()) return { txt: f.aheDead ? '已至金丹中期、修為受阻！點擊主線赴血丹窟，替阿禾討回公道' : (f.gumuGot ? '蠱母已到手！到「百藝・丹房」親手控火煉製九陽續髓丹' : '已至金丹中期、修為受阻！點擊主線赴血丹窟奪取蠱母'), sub: '金丹中期瓶頸鎖定' };
+  const P = f.phase;
+  if (P === 1) return S.xw >= need() ? { txt: '靈氣已盈，請在洞府按「嘗試突破」踏入煉氣期', sub: '凡人篇・引氣入體' } : { txt: f.aheDead ? '閉關引氣入體、突破煉氣' : '閉關引氣入體、突破煉氣；別忘了到「主線」送藥回鄉續命', sub: '凡人篇・引氣入體' };
+  if (P === 11) return S.org ? { txt: `在「宗門・書院」完成任務・${Math.min(10, dTask)}/10 則`, sub: '煉氣小任務 1/5・藥房的門' } : { txt: '先拜入宗門或書院，並完成 10 則任務', sub: '煉氣小任務 1/5・藥房的門' };
+  if (P === 12) return { txt: `在「百藝」親手煉製成品・${Math.min(5, dCraft)}/5 件（煉丹最好）`, sub: '煉氣小任務 2/5・第一爐藥' };
+  if (P === 13) return { txt: `「外出歷練」或「下山遊歷」・${Math.min(15, dAdv)}/15 次`, sub: '煉氣小任務 3/5・蠱的痕跡' };
+  if (P === 14) return { txt: `修至煉氣後期，備好百年紫參 ×3（持有 ${pqCount('ginseng')}）或 300 靈石`, sub: '煉氣小任務 4/5・紫參之約' };
+  if (P === 15) return { txt: `「外出歷練」或「下山遊歷」・${Math.min(10, dAdv)}/10 次`, sub: '煉氣小任務 5/5・寒髓蠱' };
+  if (P === 16) return { txt: '煉氣小任務全數完成！閉關衝擊築基，觸發大任務', sub: '築基大任務前夕' };
+  if (P === 21) return { txt: '到「主線」續棺一次（星辰砂×1 或 300 靈石）', sub: '築基小任務 1/5・續棺' };
+  if (P === 22) return { txt: `「外出歷練」或「下山遊歷」・${Math.min(25, dAdv)}/25 次`, sub: '築基小任務 2/5・誰下的蠱' };
+  if (P === 23) return S.org ? { txt: `在「宗門・書院」完成任務・${Math.min(15, dTask)}/15 則`, sub: '築基小任務 3/5・藥方殘卷' } : { txt: '先拜入宗門或書院，並完成 15 則任務', sub: '築基小任務 3/5・藥方殘卷' };
+  if (P === 24) return { txt: '修至築基後期', sub: '築基小任務 4/5・另一個母親' };
+  if (P === 25) return { txt: `修至築基圓滿，備好火靈芝與千年雪蓮（持有 ${pqCount('lingzhi')}／${pqCount('lotus')}）`, sub: '築基小任務 5/5・兩味主藥' };
+  if (P === 26) return { txt: '築基小任務全數完成！全力衝擊金丹，觸發大任務', sub: '金丹大任務前夕' };
+  if (P === 31) return { txt: `丹道修到三品丹師（目前：${ATITLE[alchLv()]}）`, sub: '金丹小任務 1/3・丹成三品' };
+  if (P === 32) return { txt: `「外出歷練」或「下山遊歷」・${Math.min(15, dAdv)}/15 次`, sub: '金丹小任務 2/3・血丹窟' };
+  if (P === 33) return { txt: '金丹修為過半（金丹初期一半以上）', sub: '金丹小任務 3/3・最後一夜' };
+  if (P === 34) return { txt: '閉關修至金丹中期，赴血丹窟', sub: '終戰前夕' };
+  if (P === 41) return { txt: '到「百藝・丹房」親手控火煉製九陽續髓丹', sub: '開爐' };
+  return { txt: st, sub: '主線' };
+}
+
+function cureCheckProgress(f, dAdv, dCraft, dTask) {
+  const c = cureCast();
+  if (f.deathPending) {
+    f.deathPending = 0;
+    f.mail = {
+      key: 'cur_dead', urgent: true, title: '噩耗・青石村的雪', from: '青石村・溫郎中',
+      body: `溫郎中的信很短，墨跡被水暈開了好幾處。\n\n「阿禾走了。走的那天，${c.p}讓我把${c.p}抱到村口的老槐樹下，說要等${c.callF}回來。${c.p}坐了一整個下午，太陽下山的時候，${c.p}說有點睏。\n\n${c.p}最後一句話是：『跟${c.call}說，不怪${c.call}，是我等不住了。』」\n\n信封裡，還有一顆醃梅。`,
+      opts: [
+        { t: '回青石村，親手送他最後一程', sub: '心境 −20、心魔 +2｜主線改為：找出下蠱的人', fn: 'cur_dead_a' }
+      ]
+    };
+    return;
+  }
+  if (f.aheDead && f.phase === 21) { f.phase = 22; snapFateProgress(f); }
+  if (f.gumuGot && !f.aheDead) {
+    if (cureHasPill()) {
+      const g = cureBestPill();
+      f.mail = {
+        key: 'cur_feed', urgent: true, title: '終章・九陽續髓', from: '青石村・冰魄玉棺',
+        body: `丹成那一刻，丹房裡熱得像正午的太陽。\n\n你捧著那枚${ITEMS[pqKey('jysd', g)].n}，連夜趕回青石村。溫郎中已經很老了，拄著拐杖等在村口，看見你，眼淚就下來了。\n\n玉棺打開，寒氣散盡。阿禾還是十二歲的樣子，睫毛上結著霜。你把丹藥化進溫水，一點一點餵進${c.p}嘴裡。\n\n你握著${c.p}的手，等。`,
+        opts: [{ t: '等阿禾醒來', sub: '丹藥的品級，決定阿禾醒來後的樣子', fn: 'cur_feed_go' }]
+      };
+      return;
+    }
+    if (!has('gumu') && !(S.brewing && S.brewing.id === 'jysd')) { give('gumu'); log('【主線】炸爐的餘燼裡，玉瓶完好無損——蠱母還在。再備一份火靈芝與千年雪蓮，就能重新開爐。', 'red'); }
+    return;
+  }
+  if (S.realm === 3 && S.stage >= 1 && S.m >= (f.finalNextM || 0)) {
+    const baseP = clamp(30 + (f.flaw || 0) * 10 + Math.floor((S.wx + S.gg - 10) * 1.4), 22, 95);
+    const calmP = (S.xj >= 85 || (f.flaw || 0) >= 5) ? 88 : 42;
+    f.mail = f.aheDead ? {
+      key: 'cur_final', urgent: true, title: '終章・以血還血', from: '血丹窟',
+      body: `你修至金丹中期。可每次閉上眼，都是老槐樹下那個小小的身影。\n\n血丹窟深處，骨夫人正把一個孩子推進藥池，回頭看見你，笑了：「是你啊。那個純陰之體可惜了，我等了${c.p}好多年。」\n\n你已掌握【${f.flaw || 0}】條骨夫人的破綻。`,
+      opts: [
+        { t: `【正面決戰】勝算 ${baseP}%`, sub: '勝：解除瓶頸，靈石 600、延壽果、星辰砂×2、修為大進、下次衝關 +5%；敗：重傷，一年後可再戰', fn: 'cur_final_n' },
+        { t: `【燃靈搏命】勝算 ${Math.min(98, baseP + 15)}%`, sub: '耗 150 靈石且必受輕傷', fn: 'cur_final_allin' },
+        { t: `【先救池中的孩子】勝算 ${calmP}%`, sub: '心境 ≥ 85 或破綻 ≥ 5 時 88%｜成則另得功德 +3', fn: 'cur_final_calm' }
+      ]
+    } : {
+      key: 'cur_final', urgent: true, title: '終章・血丹窟', from: '血丹窟',
+      body: `你修至金丹中期。可只要蠱母還在骨夫人身上，玉棺裡的阿禾就永遠醒不過來——你的道心也一樣，被釘在了這裡。\n\n血丹窟在地底三百丈，四壁滲著暗紅的血珠。骨夫人坐在藥池中央，懷裡抱著一隻青白色的玉瓶，瓶裡有什麼東西在動。\n\n「純陰之體的${c.sib}，」她慢慢抬起頭，「你養得很好。你知道嗎？${c.p}是我這三十年來，最好的一味藥引。」\n\n你已掌握【${f.flaw || 0}】條骨夫人的破綻。`,
+      opts: [
+        { t: `【正面決戰】勝算 ${baseP}%`, sub: '勝：奪得蠱母，收回兩味主藥，開爐煉丹；敗：重傷，一年後可再戰', fn: 'cur_final_n' },
+        { t: `【燃靈搏命】勝算 ${Math.min(98, baseP + 15)}%`, sub: '耗 150 靈石且必受輕傷，換取 +15% 勝算', fn: 'cur_final_allin' },
+        { t: `【以身為引・誘蠱母離巢】勝算 ${calmP}%`, sub: '心境 ≥ 85 或破綻 ≥ 5 時 88%｜成則不傷蠱母分毫，另得功德 +3', fn: 'cur_final_calm' }
+      ]
+    };
+    return;
+  }
+  if (S.realm >= 3 && !f.big3Done) {
+    const duelP = clamp(45 + (S.gg - 5) * 3 + (S.wx - 5) * 2 + (f.flaw || 0) * 4, 30, 86);
+    const zP = clamp(40 + zhenLv() * 12 + (S.wx - 5) * 3, 25, 90);
+    const opts = [
+      { t: `【正面護棺】寸步不退，硬接血煞宗護法・勝算 ${duelP}%`, sub: '勝：破綻 +2、星辰砂×1、名聲 +2；敗：重傷，玉棺受損少撐 5 年', fn: 'cur_big3_fight' },
+      { t: `【佈陣誘敵】在村外佈下迷陣・陣道把握 ${zP}%`, sub: '成：破綻 +1、靈石 +180；敗：心境 −6，玉棺受損少撐 3 年', fn: 'cur_big3_zhen' },
+      { t: '【以身為餌】現身引走追兵', sub: '必定受傷，但阿禾安全、破綻 +2、名聲 +1', fn: 'cur_big3_bait' }
+    ];
+    if (inS('xuesha')) opts.push({ t: '【亮出血煞宗令牌】喝退同門', sub: '必定成功、破綻 +1，但宗門職位降一級，從此被骨夫人盯上', fn: 'cur_big3_token' });
+    f.mail = {
+      key: 'cur_big_3', urgent: true, title: '金丹大任務・夜襲玉棺', from: '青石村・溫郎中急信',
+      body: f.aheDead
+        ? `你結丹的消息傳開。三天後，溫郎中的急信到了：\n「有人半夜在挖阿禾的墳！」\n\n你趕回青石村時，墳前站著三個黑袍人。為首的回過頭：「純陰之骨，死了也是好藥。骨夫人說了，連骨頭帶棺材，一併帶走。」`
+        : `你結丹的消息傳開，靈雲壓了青石村三天三夜。\n\n第四天夜裡，溫郎中的急信到了，字跡潦草得幾乎認不出：\n「血煞宗的人來了！他們在打聽玉棺！」\n\n你趕回村子時，三道黑袍身影正站在你家的院牆上。為首的那人看著屋裡透出的寒光，舔了舔嘴唇：「純陰之體，還活著。骨夫人等這一天，等了好多年了。」`,
+      opts
+    };
+    return;
+  }
+  if (S.realm >= 2 && !f.big2Done) {
+    const fightP = clamp(50 + Math.floor((S.gg + S.wx - 10) * 2.5), 35, 85);
+    f.mail = {
+      key: 'cur_big_2', urgent: true, title: '築基大任務・冰魄玉棺', from: '青石村・溫郎中急信',
+      body: f.aheDead
+        ? `你築基那夜，段九針找上門：「血煞宗的人在打聽純陰之體的下落——死了的也要。」\n\n他說，只有冰魄玉棺能封住純陰之骨的氣息，讓那些人找不到阿禾。玉棺要用萬妖嶺冰潭底的寒髓玉打造。`
+        : `你築基那夜，溫郎中的急信到了：「阿禾昏過去三天了。手腳都結了霜。」\n\n你趕回青石村，阿禾躺在床上，呼出的氣都是白的。段九針不知從哪裡冒了出來，蹲在床邊看了一眼：\n「蠱長大了。再這樣下去，撐不過今年冬天。」\n\n「有一個法子。冰魄玉棺。讓${c.p}睡過去，蠱也跟著睡。${c.p}睡著，就不會老，也不會死。」段九針看著你，「但玉棺要用萬妖嶺冰潭底的寒髓玉打造。你去拿，還是花錢求我？」`,
+      opts: [
+        { t: `【硬闖冰潭】從冰蛟眼皮底下取寒髓玉・勝算 ${fightP}%`, sub: '勝：玉棺可撐 10 年、二階妖丹×1；敗：重傷，寒髓玉碎了一角，玉棺只撐 5 年', fn: 'cur_big2_fight' },
+        { t: '【以寒鐵代替】交出寒鐵×6，請千機樓代為打造', sub: '需寒鐵×6｜玉棺可撐 10 年', fn: 'cur_big2_iron' },
+        { t: '【求段九針出手】付 400 靈石', sub: '需 400 靈石｜玉棺可撐 10 年、破綻 +1，但從此欠段九針一個人情', fn: 'cur_big2_duan' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 1 && S.realm >= 1) {
+    f.mail = {
+      key: 'cur_p1', urgent: false, title: '煉氣初成・家書', from: '青石村・阿禾',
+      body: `靈氣第一次穿過經脈的那天，你收到了一封信。\n\n信是阿禾寫的，字歪歪扭扭，有好幾個字不會寫，畫了圈代替：\n「${c.call}，我很好，你別急。溫爺爺說我今年長高了。我每天都有喝藥，藥很苦，但我都喝完了。你在仙山上冷不冷？我把你的棉襖洗了，等你回來穿。」\n\n你把信紙翻過來。背面有一個淡淡的、指頭大小的紅印。\n\n是血。`,
+      opts: [
+        { t: '把信貼身收好，第二天就去求宗門收留', sub: '心境 +5｜開啟煉氣期 5 項小任務', fn: 'cur_p1_a' },
+        { t: '連夜下山，用身上所有的錢買一株紫參寄回去', sub: '靈石 −30、病勢多撐 6 個月｜開啟煉氣期 5 項小任務', fn: 'cur_p1_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 11 && S.org && dTask >= 10) {
+    f.mail = {
+      key: 'cur_q11', urgent: false, title: '煉氣小任務 1/5・藥房的門', from: '宗門藥房',
+      body: `十件差事辦完，執事終於把藥房的木牌遞給你。\n\n藥房裡藥香撲鼻，一排排藥櫃高到屋頂。你在最角落的一格，找到了寫著「寒髓」二字的抽屜——裡面是空的。\n\n看守藥房的老弟子打著哈欠說：「寒髓蝕骨？那不是病，是蠱。凡間人得了，十個有十個是被人種的。」`,
+      opts: [
+        { t: '追問老弟子：誰會種這種蠱？', sub: '破綻 +1、心境 +3｜他壓低聲音說了三個字：血煞宗', fn: 'cur_q11_a' },
+        { t: '先在藥房抄下所有續命的方子', sub: '靈石 +45｜抄方子換來的賞錢，夠買一株紫參', fn: 'cur_q11_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 12 && dCraft >= 5) {
+    f.mail = {
+      key: 'cur_q12', urgent: false, title: '煉氣小任務 2/5・第一爐藥', from: '洞府丹房',
+      body: `你親手煉出了第五件成品。\n\n藥性粗糙，品相也不好看，可你把一顆丹藥放在舌尖嘗了嘗，藥力比凡間最好的藥鋪強了十倍不止。\n\n你忽然明白了：如果能自己煉，就不用跪著求人；如果能煉得夠好，也許就不必等誰來救阿禾。`,
+      opts: [
+        { t: '把第一爐藥寄回青石村', sub: '病勢多撐 6 個月、心境 +4', fn: 'cur_q12_a' },
+        { t: '留著藥拿去坊市換錢，存著買更好的藥材', sub: '靈石 +70', fn: 'cur_q12_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 13 && dAdv >= 15) {
+    f.mail = {
+      key: 'cur_q13', urgent: false, title: '煉氣小任務 3/5・蠱的痕跡', from: '黑霧山脈・亂石坡',
+      body: `你在黑霧山脈的亂石坡下，發現了一具孩童的屍骨。\n\n看骨架，不過十來歲。骨頭不是白的，是青白色的，泛著一層薄霜，跟阿禾枕巾上的血一樣冷。屍骨的胸口被剖開過，裡面空空的，什麼都不剩。\n\n你在旁邊的石縫裡，撿到一片黑色的衣角，上面繡著一滴血。`,
+      opts: [
+        { t: '收殮屍骨，把衣角收好當作線索', sub: '因果 +2、破綻 +1', fn: 'cur_q13_a' },
+        { t: '沿著血跡往山裡追', sub: `悟性把握 ${clamp(50 + (S.wx - 5) * 4, 40, 88)}%｜成：破綻 +1、靈石 +35；敗：心境 −4`, fn: 'cur_q13_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 14 && S.realm >= 1 && S.stage >= 2) {
+    f.mail = {
+      key: 'cur_q14', urgent: false, title: '煉氣小任務 4/5・紫參之約', from: '遊方鬼醫・段九針',
+      body: `坊市的藥攤前，一個邋遢的老頭攔住了你。他嘴裡叼著一根草，眼睛半睜半閉：\n「你身上有寒髓蠱的味道。不是你中的，是你家裡人。」\n\n他叫段九針，說自己能治天下所有的病，就是不收錢，只收奇物。\n\n「三株百年紫參。」他伸出三根手指，「我告訴你那孩子身上到底是什麼東西，再替${c.p}壓一壓病。」`,
+      opts: [
+        { t: '交出三株百年紫參', sub: '需百年紫參×3｜病勢多撐 12 個月、破綻 +1', fn: 'cur_q14_a' },
+        { t: '付 300 靈石代替', sub: '需 300 靈石｜病勢多撐 12 個月', fn: 'cur_q14_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 15 && dAdv >= 10) {
+    f.mail = {
+      key: 'cur_q15', urgent: false, title: '煉氣小任務 5/5・寒髓蠱', from: '段九針',
+      body: `段九針把你帶回的黑衣角聞了聞，臉色第一次變得嚴肅。\n\n「血煞宗的藥奴主，骨夫人。」他說，「她專挑純陰之體的孩子下蠱，蠱在骨頭裡長，長到夠大了，就連骨帶髓一起挖出來，煉一種叫血嬰丹的東西。」\n\n你問他，什麼是純陰之體。\n\n段九針看著你，嘆了口氣：「就是你那個${c.sib}。${c.p}不是病了。${c.p}是被選中了。」`,
+      opts: [
+        { t: '握緊拳頭，誓要親手宰了骨夫人', sub: '心境 +6、破綻 +1｜煉氣 5 項小任務全數完成', fn: 'cur_q15_a' },
+        { t: '求段九針告訴你解蠱的辦法', sub: '修為 +80、心境 +4｜煉氣 5 項小任務全數完成', fn: 'cur_q15_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 21 && (f.renewCnt || 0) >= 1) {
+    f.mail = {
+      key: 'cur_q21', urgent: false, title: '築基小任務 1/5・續棺', from: '青石村',
+      body: `你第一次替玉棺續上靈力。\n\n寒光亮起時，你隔著冰看阿禾的臉。${c.p}睡得很安穩，嘴角好像還帶著一點笑，像小時候做了什麼好夢。\n\n溫郎中坐在一旁抽著旱菸：「我老了。等我走了，就沒人替你看著${c.p}了。」\n\n你沒有說話。你知道，從今往後，每十年，你都得回來一次。`,
+      opts: [
+        { t: '把醃梅核放在玉棺上，答應溫郎中會常回來', sub: '心境 +6', fn: 'cur_q21_a' },
+        { t: '留下一筆靈石，請溫郎中替你照看', sub: '靈石 −50、因果 +2', fn: 'cur_q21_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 22 && dAdv >= 25) {
+    f.mail = {
+      key: 'cur_q22', urgent: false, title: '築基小任務 2/5・誰下的蠱', from: '黑霧山外・藥奴',
+      body: `你在黑霧山外抓到一個血煞宗的藥奴。他瘦得只剩一把骨頭，跪在地上拚命磕頭。\n\n「我也是被抓來的！」他哭著說，「骨夫人每年都派人去凡間的村子，找那種摸起來冰冰涼涼的孩子。青石村……青石村那個，是她親手下的蠱。她說那孩子是她這輩子見過最好的藥。」\n\n他抬起頭，眼神裡全是恐懼：「她不會放過你的。她要的東西，從來沒有拿不到的。」`,
+      opts: [
+        { t: '放了藥奴，換他說出骨夫人的習慣', sub: '破綻 +1、因果 +2', fn: 'cur_q22_a' },
+        { t: `逼他帶路，摸清血煞宗的暗哨・勝算 ${clamp(50 + (S.gg - 5) * 3 + (S.wx - 5) * 2, 40, 88)}%`, sub: '勝：破綻 +1、靈石 +180；敗：輕傷，修為 +80', fn: 'cur_q22_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 23 && S.org && dTask >= 15) {
+    f.mail = {
+      key: 'cur_q23', urgent: false, title: '築基小任務 3/5・藥方殘卷', from: '宗門藏經閣',
+      body: `你憑十五件差事的功勞，換來藏經閣三層一個時辰的閱覽。\n\n在一本被蟲蛀了一半的《解蠱錄》裡，你找到了它——九陽續髓丹。\n\n三味主藥：火靈芝，取其烈；千年雪蓮，護其心；最後一味，是寒髓蠱的蠱母。以蠱母為引，九陽之火煉化，能把骨髓裡的寒毒反過來化成純陽。\n\n書頁的最後一行字寫著：「此丹須親手控火，藥成三品以上，方可一試。」`,
+      opts: [
+        { t: '把殘方一字一字抄進心裡', sub: '修為 +70、心境 +5', fn: 'cur_q23_a' },
+        { t: '把殘方交給段九針參詳', sub: '破綻 +1｜段九針說蠱母就在骨夫人身上', fn: 'cur_q23_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 24 && S.realm >= 2 && S.stage >= 2) {
+    f.mail = {
+      key: 'cur_q24', urgent: false, title: '築基小任務 4/5・另一個母親', from: '洞府門外',
+      body: `一個婦人跪在你的洞府門口，懷裡抱著一個孩子。孩子的嘴唇是青的，睫毛上結著霜。\n\n「仙長，我聽說您也有個得了寒髓病的家人。」她一直磕頭，額頭磕出了血，「求您……求您也救救我的孩子。我什麼都沒有，我給您做牛做馬。」\n\n你看著那個孩子，好像看見了很多年前，雪夜裡那個咳著血、還笑著說沒事的阿禾。`,
+      opts: [
+        { t: '分她兩顆回春丹，答應找到解藥也替她的孩子煉一顆', sub: '需回春丹×2｜因果 +4、心境 +8', fn: 'cur_q24_a' },
+        { t: '給她 80 靈石，讓她先去買藥', sub: '需 80 靈石｜因果 +2', fn: 'cur_q24_b' },
+        { t: '狠下心來，關上洞府的門', sub: '心境 −6｜你的藥，連自己的人都不夠救', fn: 'cur_q24_c' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 25 && S.realm >= 2 && S.stage >= 3 && has('lingzhi') && has('lotus')) {
+    f.mail = {
+      key: 'cur_q25', urgent: false, title: '築基小任務 5/5・兩味主藥', from: '段九針',
+      body: `火靈芝在你左手，燙得像一塊炭；千年雪蓮在你右手，冷得像一捧雪。\n\n段九針把兩味藥收進兩個玉盒，貼上封條：「我替你保管。現在就差蠱母了。」\n\n他頓了頓，又說：「骨夫人已經知道你在找她了。你結丹那天，她一定會來。」`,
+      opts: [
+        { t: '把兩味主藥交給段九針保管', sub: '交出火靈芝、千年雪蓮（奪得蠱母後一併取回）｜築基 5 項小任務全數完成', fn: 'cur_q25_a' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 31 && alchLv() >= 3) {
+    f.mail = {
+      key: 'cur_q31', urgent: false, title: '金丹小任務 1/3・丹成三品', from: '洞府丹房',
+      body: `丹爐裡的火候，第一次完全聽你的話。\n\n你成了三品丹師。這些年你煉過的丹藥，多到數不清；可你每一爐都在想同一件事：等到那一天，你的手絕不能抖。\n\n你把丹爐擦得乾乾淨淨。下一爐，就是阿禾的。`,
+      opts: [
+        { t: '再練一百爐，練到閉著眼都不會失手', sub: '心境 +8、修為 +100', fn: 'cur_q31_a' },
+        { t: '把多煉的丹藥換成錢，備足開爐的柴火', sub: '靈石 +200', fn: 'cur_q31_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 32 && dAdv >= 15) {
+    f.mail = {
+      key: 'cur_q32', urgent: false, title: '金丹小任務 2/3・血丹窟', from: '萬妖嶺外・荒谷',
+      body: `你終於找到了血丹窟的入口。\n\n它藏在萬妖嶺外一座荒谷的地底下，洞口長滿了暗紅色的苔蘚。你在洞口外守了七天七夜，看著血煞宗的人一車一車地往裡面運東西——蓋著黑布的籠子，籠子裡有小小的哭聲。\n\n你數了數。這七天，一共運進去十一個。`,
+      opts: [
+        { t: '記下每一班換哨的時辰', sub: '破綻 +2', fn: 'cur_q32_a' },
+        { t: '冒險劫下一輛車，救出籠子裡的孩子', sub: `勝算 ${clamp(45 + (S.gg - 5) * 3 + (S.wx - 5) * 2, 35, 88)}%｜勝：因果 +4、破綻 +1；敗：重傷`, fn: 'cur_q32_b' }
+      ]
+    };
+    return;
+  }
+  if (f.phase === 33 && S.realm === 3 && S.xw >= need() * .5) {
+    f.mail = {
+      key: 'cur_q33', urgent: false, title: '金丹小任務 3/3・最後一夜', from: '青石村',
+      body: f.aheDead
+        ? `你回到青石村，在老槐樹下坐了一夜。\n\n溫郎中早就不在了。村子換了一代人，沒有人認得你。只有那棵老槐樹還在，樹下埋著阿禾，和一罐沒吃完的醃梅。\n\n天亮的時候，你站起來，拍了拍身上的土：「${c.call}去替你討回來。」`
+        : `決戰前夜，你回到青石村，打開玉棺看了阿禾一眼。\n\n${c.p}還是十二歲的樣子，睫毛上結著細細的霜，臉頰是安靜的白。你卻已經不知道過了多少年。溫郎中早就走了，村子換了一代人，沒有人再記得那個背著${c.sib}在雪地裡跑的孩子。\n\n你從懷裡掏出那顆醃梅核，放在${c.p}的手心裡。\n\n「再等等。${c.call}這次，一定帶藥回來。」`,
+      opts: [
+        { t: '把醃梅核留在玉棺裡，起身赴戰', sub: '心境 +12、修為 +130｜金丹小任務全數完成', fn: 'cur_q33_a' },
+        { t: '清點最後一批戰資，從容赴約', sub: '靈石 +190、心境 +6｜金丹小任務全數完成', fn: 'cur_q33_b' }
+      ]
+    };
+    return;
+  }
+}
+
+function cureResolve(fn, f, needS) {
+  const c = cureCast();
+  const intro = { cur_s1_a: [2, 'a'], cur_s1_b: [2, 'b'], cur_s2_a: [3], cur_s2_b: [3], cur_s3_a: [4], cur_s3_b: [4], cur_s4_a: [5], cur_s4_b: [5] };
+  if (intro[fn]) {
+    const [step, pick] = intro[fn];
+    if (pick) f.act1Pick = pick;
+    if (fn === 'cur_s2_a') f.herbEye = 1;
+    if (fn === 'cur_s3_a') S.stones += 30;
+    if (fn === 'cur_s3_b') S.gg = Math.min(15, S.gg + 1);
+    if (fn === 'cur_s4_b') S.xj = clamp(S.xj + 5, 0, 100);
+    f.phase = step - 6;
+    f.mail = buildCureIntro(step, f);
+    save(); render(); openFateModal(); return { ret: true };
+  }
+  const XJ_ = n => { S.xj = clamp(S.xj + n, 0, 100); };
+  const sick = n => { if (!f.aheDead && !f.sleep) f.sick = Math.min(CURE_CAP, (f.sick || 0) + n); };
+  const coffin = m => { f.sleep = f.aheDead ? 0 : 1; f.coffinUntil = S.m + m; f.coffinBroke = 0; f.renewCnt = 0; };
+  const go = p => { f.phase = p; snapFateProgress(f); };
+  let res = '';
+  switch (fn) {
+    case 'cur_p0': f.phase = 1; f.sick = CURE_START; res = '你踏上了青雲山的石階。阿禾的病勢開始倒數：還能撐 6 年。到「主線」可以送續命藥材回鄉。請先閉關引氣入體，踏入煉氣期。'; break;
+    case 'cur_p1_a': go(11); XJ_(5); res = '你把信貼身收好，心境 +5。煉氣小任務 1/5 開啟：拜入宗門或書院，完成 10 則任務。'; break;
+    case 'cur_p1_b': go(11); S.stones = Math.max(0, S.stones - 30); sick(6); res = '你把身上所有的錢都換成了一株紫參，托商隊寄了回去。病勢多撐 6 個月。煉氣小任務 1/5 開啟：拜入宗門或書院，完成 10 則任務。'; break;
+    case 'cur_q11_a': go(12); f.flaw++; XJ_(3); res = '「血煞宗。」那三個字你記住了。破綻 +1、心境 +3。下一任務：在「百藝」親手煉製 5 件成品。'; break;
+    case 'cur_q11_b': go(12); S.stones += 45; res = '你抄了一整夜的方子，換來 45 靈石。下一任務：在「百藝」親手煉製 5 件成品。'; break;
+    case 'cur_q12_a': go(13); sick(6); XJ_(4); res = '第一爐藥寄回了青石村。溫郎中回信說，阿禾吃了以後，第一次睡了個整覺。病勢多撐 6 個月、心境 +4。下一任務：外出歷練或下山遊歷 15 次。'; break;
+    case 'cur_q12_b': go(13); S.stones += 70; res = '靈石 +70。你把每一塊靈石都存了起來。下一任務：外出歷練或下山遊歷 15 次。'; break;
+    case 'cur_q13_a': go(14); S.karma = (S.karma || 0) + 2; f.flaw++; res = '你在亂石坡上替那個孩子堆了一座小墳。因果 +2、破綻 +1。下一任務：修至煉氣後期，備好三株百年紫參或 300 靈石。'; break;
+    case 'cur_q13_b': {
+      go(14);
+      if (chk(clamp(50 + (S.wx - 5) * 4, 40, 88))) { f.flaw++; S.stones += 35; res = '血跡在一處廢棄的獵屋前斷了。你在屋裡找到一張寫滿生辰八字的紙，和 35 靈石。破綻 +1。'; }
+      else { XJ_(-4); res = '血跡在山澗邊斷了。你在冰冷的水裡站了很久。心境 −4。'; }
+      res += '下一任務：修至煉氣後期，備好三株百年紫參或 300 靈石。'; break;
+    }
+    case 'cur_q14_a': if (!has('ginseng', 3)) return { lack: '百年紫參×3' }; take('ginseng', 3); go(15); sick(12); f.flaw++; res = '段九針收下紫參，跟你回了一趟青石村。他在阿禾背上扎了九針，阿禾咳出一口黑血，臉上竟有了一點血色。病勢多撐 12 個月、破綻 +1。下一任務：外出歷練或下山遊歷 10 次。'; break;
+    case 'cur_q14_b': if (!needS(300)) return { lackSt: 300 }; go(15); sick(12); res = '段九針掂了掂靈石袋，嘟囔了一句「俗氣」，還是跟你回了青石村。病勢多撐 12 個月。下一任務：外出歷練或下山遊歷 10 次。'; break;
+    case 'cur_q15_a': go(16); XJ_(6); f.flaw++; res = '心境 +6、破綻 +1。煉氣 5 項小任務全數完成！閉關衝擊築基，觸發大任務。'; break;
+    case 'cur_q15_b': go(16); S.xw += 80; XJ_(4); res = '段九針說：「蠱有蠱母。蠱母死，蠱就死；蠱母化藥，病就好。」修為 +80、心境 +4。煉氣 5 項小任務全數完成！閉關衝擊築基。'; break;
+    case 'cur_big2_fight': {
+      const fightP = clamp(50 + Math.floor((S.gg + S.wx - 10) * 2.5), 35, 85);
+      f.big2Done = 1; go(21);
+      if (chk(fightP)) { coffin(COFFIN_M); give('core2'); res = '你從冰蛟的眼皮底下鑿出一整塊寒髓玉。千機樓的師傅打了七天七夜，玉棺成了。'; }
+      else { wound(8); coffin(60); res = '冰蛟一尾巴把你掃進冰潭。你抱著碎了一角的寒髓玉爬上岸，玉棺勉強打成，只能撐 5 年。'; }
+      res += f.aheDead ? '\n\n你把阿禾的遺骨移進玉棺，寒光封住了純陰之骨的氣息。' : `\n\n阿禾躺進玉棺，寒光亮起，${c.p}眉心的白霜一點點退了。${c.p}睡著了。\n\n【築基小任務開啟】每 10 年要到「主線」續棺一次。先續棺一次熟悉規則。`;
+      break;
+    }
+    case 'cur_big2_iron':
+      if (!has('iron', 6)) return { lack: '寒鐵×6' };
+      take('iron', 6); f.big2Done = 1; go(21); coffin(COFFIN_M);
+      res = `千機樓用六塊寒鐵代替寒髓玉，打出一口泛著藍光的玉棺。${f.aheDead ? '阿禾的遺骨移了進去。' : `阿禾躺進去的時候，好像輕輕叫了一聲「${c.call}」。`}\n\n【築基小任務開啟】每 10 年要到「主線」續棺一次。先續棺一次熟悉規則。`;
+      break;
+    case 'cur_big2_duan':
+      if (!needS(400)) return { lackSt: 400 };
+      f.big2Done = 1; go(21); coffin(COFFIN_M); f.flaw++; f.duanDebt = 1;
+      res = `段九針收了錢，三天後扛著一口玉棺回來，渾身是冰碴子：「冰蛟脾氣真差。」破綻 +1。\n\n他擦了擦手：「錢收了，人情另算。哪天我來討，你別裝不認得我。」\n\n【築基小任務開啟】每 10 年要到「主線」續棺一次。先續棺一次熟悉規則。`;
+      break;
+    case 'cur_q21_a': go(22); XJ_(6); res = '心境 +6。下一任務：外出歷練或下山遊歷 25 次，查出下蠱的人。'; break;
+    case 'cur_q21_b': go(22); S.stones = Math.max(0, S.stones - 50); S.karma = (S.karma || 0) + 2; res = '溫郎中收下靈石，說會每天去看一眼。因果 +2。下一任務：外出歷練或下山遊歷 25 次。'; break;
+    case 'cur_q22_a': go(23); f.flaw++; S.karma = (S.karma || 0) + 2; res = '藥奴說，骨夫人左手少了兩根指頭，施蠱時一定用右手。破綻 +1、因果 +2。下一任務：完成 15 則宗門或書院任務。'; break;
+    case 'cur_q22_b': {
+      go(23);
+      if (chk(clamp(50 + (S.gg - 5) * 3 + (S.wx - 5) * 2, 40, 88))) { f.flaw++; S.stones += 180; res = '你摸清了三處暗哨，順手端了一個，得靈石 180。破綻 +1。'; }
+      else { wound(4); S.xw += 80; res = '暗哨比你想的多。你負傷撤回，修為 +80。'; }
+      res += '下一任務：完成 15 則宗門或書院任務。'; break;
+    }
+    case 'cur_q23_a': go(24); S.xw += 70; XJ_(5); res = '修為 +70、心境 +5。下一任務：修至築基後期。'; break;
+    case 'cur_q23_b': go(24); f.flaw++; res = '段九針看完殘方，罵了一句髒話：「蠱母在骨夫人身上，你得從她身上剜下來。」破綻 +1。下一任務：修至築基後期。'; break;
+    case 'cur_q24_a': if (!has('heal', 2)) return { lack: '回春丹×2' }; take('heal', 2); go(25); S.karma = (S.karma || 0) + 4; XJ_(8); f.otherChild = 1; res = '婦人抱著孩子，跪在雪地裡哭了很久。因果 +4、心境 +8。下一任務：修至築基圓滿，備好火靈芝與千年雪蓮。'; break;
+    case 'cur_q24_b': if (!needS(80)) return { lackSt: 80 }; go(25); S.karma = (S.karma || 0) + 2; res = '婦人接過靈石，一步三回頭地走了。因果 +2。下一任務：修至築基圓滿，備好火靈芝與千年雪蓮。'; break;
+    case 'cur_q24_c': go(25); XJ_(-6); res = '門外的哭聲響了一夜。天亮時，沒有了。心境 −6。下一任務：修至築基圓滿，備好火靈芝與千年雪蓮。'; break;
+    case 'cur_q25_a': if (!has('lingzhi') || !has('lotus')) return { lack: '火靈芝與千年雪蓮' }; take('lingzhi'); take('lotus'); f.matsStored = 1; go(26); res = '兩味主藥封進了段九針的玉盒。築基 5 項小任務全數完成！全力衝擊金丹，觸發大任務。'; break;
+    case 'cur_big3_fight': {
+      const duelP = clamp(45 + (S.gg - 5) * 3 + (S.wx - 5) * 2 + (f.flaw || 0) * 4, 30, 86);
+      f.big3Done = 1; go(31);
+      if (chk(duelP)) { f.flaw += 2; give('star'); S.fame = (S.fame || 0) + 2; res = '你站在院門前，一步不退。三招之後，為首的黑袍人倒在了雪地裡。破綻 +2、星辰砂×1、名聲 +2。'; }
+      else { wound(10); if (f.sleep) f.coffinUntil = Math.max(S.m + 12, f.coffinUntil - 60); res = '你擋住了他們，卻擋不住所有的掌風。玉棺裂了一道縫，少撐 5 年。'; }
+      res += '\n\n【金丹小任務開啟】先把丹道修到三品丹師。'; break;
+    }
+    case 'cur_big3_zhen': {
+      const zP = clamp(40 + zhenLv() * 12 + (S.wx - 5) * 3, 25, 90);
+      f.big3Done = 1; go(31);
+      if (chk(zP)) { f.flaw++; S.stones += 180; res = '迷陣在村外轉了一整夜，黑袍人怎麼也走不出那片竹林。你從他們身上搜出 180 靈石。破綻 +1。'; }
+      else { XJ_(-6); if (f.sleep) f.coffinUntil = Math.max(S.m + 12, f.coffinUntil - 36); res = '迷陣只困住他們一個時辰。玉棺受了波及，少撐 3 年。心境 −6。'; }
+      res += '\n\n【金丹小任務開啟】先把丹道修到三品丹師。'; break;
+    }
+    case 'cur_big3_bait': f.big3Done = 1; go(31); wound(6); f.flaw += 2; S.fame = (S.fame || 0) + 1; res = '你故意在村外現身，把追兵引進了萬妖嶺。你帶著一身傷回來，玉棺安然無恙。破綻 +2、名聲 +1。\n\n【金丹小任務開啟】先把丹道修到三品丹師。'; break;
+    case 'cur_big3_token': f.big3Done = 1; go(31); f.flaw++; if (S.org) S.org.r = Math.max(0, (S.org.r || 0) - 1); res = '黑袍人看見你手裡的血煞令，愣住了，最後還是退了。可你知道，這件事一定會傳到骨夫人耳裡。破綻 +1、宗門職位降一級。\n\n【金丹小任務開啟】先把丹道修到三品丹師。'; break;
+    case 'cur_q31_a': go(32); XJ_(8); S.xw += 100; res = '心境 +8、修為 +100。下一任務：外出歷練或下山遊歷 15 次，找到血丹窟。'; break;
+    case 'cur_q31_b': go(32); S.stones += 200; res = '靈石 +200。下一任務：外出歷練或下山遊歷 15 次，找到血丹窟。'; break;
+    case 'cur_q32_a': go(33); f.flaw += 2; res = '破綻 +2。最後一項：把金丹修為修過半。'; break;
+    case 'cur_q32_b': {
+      go(33);
+      if (chk(clamp(45 + (S.gg - 5) * 3 + (S.wx - 5) * 2, 35, 88))) { S.karma = (S.karma || 0) + 4; f.flaw++; res = '你劫下一輛車，籠子裡的三個孩子抱著你哭。因果 +4、破綻 +1。'; }
+      else { wound(10); res = '你被護車的人發現，重傷逃走。'; }
+      res += '最後一項：把金丹修為修過半。'; break;
+    }
+    case 'cur_q33_a': go(34); XJ_(12); S.xw += 130; res = '心境 +12、修為 +130。閉關修至金丹中期，赴血丹窟。'; break;
+    case 'cur_q33_b': go(34); S.stones += 190; XJ_(6); res = '靈石 +190、心境 +6。閉關修至金丹中期，赴血丹窟。'; break;
+    case 'cur_dead_a': XJ_(-20); S.demon = (S.demon || 0) + 2; f.sleep = 0; f.hist = (f.hist || []); res = `你在老槐樹下挖了一個坑，把阿禾和那罐醃梅埋在一起。心境 −20、心魔 +2。\n\n你沒有哭。你只是把那顆醃梅核握在手裡，握到它嵌進了肉裡。\n\n主線改為：找出下蠱的人，替阿禾討回公道。`; break;
+    case 'cur_final_n':
+    case 'cur_final_allin':
+    case 'cur_final_calm': {
+      if (fn === 'cur_final_allin') { if (!needS(150)) return { lackSt: 150 }; wound(5); }
+      const baseP = clamp(30 + (f.flaw || 0) * 10 + Math.floor((S.wx + S.gg - 10) * 1.4), 22, 95);
+      const winP = fn === 'cur_final_allin' ? Math.min(98, baseP + 15) : fn === 'cur_final_calm' ? ((S.xj >= 85 || (f.flaw || 0) >= 5) ? 88 : 42) : baseP;
+      if (chk(winP)) {
+        if (fn === 'cur_final_calm') S.karma = (S.karma || 0) + 3;
+        S.fame = (S.fame || 0) + 4;
+        if (f.aheDead) {
+          f.phase = 99; f.done = true; f.nextDailyM = (S.m || 0) + 30;
+          if (!S.title) S.title = '以血還血';
+          S.xj = clamp(S.xj + 20, 0, 100); S.stones += 600; give('fruit'); give('star', 2); addXw(Math.round(need() * .25)); S.ins = (S.ins || 0) + 5;
+          res = '骨夫人倒在了自己的藥池裡。你捏碎了那隻玉瓶，蠱母在你掌心化成了灰。\n\n籠子裡的孩子們一個個被放了出來。你回到青石村，在老槐樹下放了一顆新的醃梅。\n\n「阿禾，' + c.call + '替你報仇了。」\n\n【執念了結・瓶頸盡碎】稱號「以血還血」、靈石 +600、延壽果×1、星辰砂×2、修為大進、下次衝關 +5%。';
+        } else {
+          f.gumuGot = 1; f.phase = 41; give('gumu');
+          if (f.matsStored) { give('lingzhi'); give('lotus'); f.matsStored = 0; }
+          S.stones += 300;
+          res = `骨夫人倒下的時候，懷裡的玉瓶滾到了你腳邊。瓶裡的東西蜷成一團，青白色，冷得像冬天的井水。\n\n寒髓蠱母。到手了。\n\n段九針把兩個玉盒交還給你：「火靈芝、千年雪蓮、蠱母，三味齊了。剩下的，就看你的手了。」\n\n得到寒髓蠱母、取回火靈芝與千年雪蓮、靈石 +300、名聲 +4。\n\n【開爐】到「百藝・丹房」選九陽續髓丹，親手控火煉製。只能親手煉，炸爐的話，蠱母還在，再備火靈芝與千年雪蓮即可重煉。`;
+        }
+      } else {
+        S.demon = (S.demon || 0) + 1; wound(8); S.xj = Math.max(0, S.xj - 5); f.finalNextM = S.m + 12;
+        res = '骨夫人的蠱比你想的更毒。你拚著最後一口氣退出血丹窟，心魔 +1。\n\n一年後，你可以再來。';
+      }
+      break;
+    }
+    case 'cur_feed_go': {
+      const g = cureBestPill(); if (!g) return { ret: true };
+      take(pqKey('jysd', g));
+      f.phase = 99; f.done = true; f.nextDailyM = (S.m || 0) + 30; f.ending = g;
+      S.fame = (S.fame || 0) + 3; S.stones += 600; give('star', 2); addXw(Math.round(need() * .25)); S.ins = (S.ins || 0) + 5; S.xj = clamp(S.xj + 20, 0, 100); S.karma = (S.karma || 0) + 3;
+      const head = '【執念圓滿・瓶頸盡碎】靈石 +600、星辰砂×2、修為大進、下次衝關 +5%。\n\n';
+      if (g === 4) {
+        if (!S.title) S.title = '妙手回春';
+        give('fruit');
+        f.aheNpc = 1; f.aheLog = [`寒髓蝕骨，沉睡玉棺多年`, `九轉九陽續髓丹解蠱，寒髓化為純陽，覺醒靈根`];
+        S.fav ??= {}; S.fav.ahe = 80;
+        res = head + `丹藥入口的瞬間，玉棺裡的寒氣倒捲而回，全被吸進了${c.p}的身體。\n\n然後，你看見阿禾的皮膚下透出了一層金色的光，像冬天的井口忽然照進了太陽。\n\n${c.p}睜開了眼睛。\n\n「${c.call}？」${c.p}看著你，愣了好一會兒，「你怎麼……變老了？」\n\n你笑著，眼淚卻怎麼也止不住。\n\n段九針在一旁嘖了一聲：「九轉。寒髓化成了純陽，這孩子有靈根了。」\n\n稱號「妙手回春」、延壽果×1。阿禾從此踏上仙途，可在「人際」找到${c.p}。`;
+      } else if (g === 3) {
+        res = head + `阿禾睜開了眼睛，第一句話是：「${c.call}，我好餓。」\n\n${c.p}的病好了，好得乾乾淨淨。可${c.p}終究只是一個凡人。那年春天，阿禾在青石村開了一間小藥鋪，門口掛著一塊木牌，上面寫著：「看病不收錢，只收醃梅。」`;
+      } else {
+        res = head + `阿禾醒了。可${c.p}的身子很虛，走幾步就要停下來喘氣，冬天也總是手腳冰涼。\n\n溫郎中的孫子替你看了，搖搖頭：「藥力不夠，寒毒沒能化盡。命是保住了，往後只能慢慢養。」\n\n你在青石村多住了一年，每天陪${c.p}曬太陽。臨走前，${c.p}拉著你的袖子：「${c.call}，你要常回來。」`;
+      }
+      (f.hist ??= []).push(`第 ${year()} 年・結局：九陽續髓丹（${PQN[g]}）。`);
+      break;
+    }
+    /* ---- 江湖奇遇 ---- */
+    case 'cd_doctor_y': if (!needS(100)) break; if (chk(30)) { sick(12); res = '那張方子竟然真的有用。病勢多撐 12 個月。'; } else { res = '三天後，郎中連人帶攤子消失了。'; } break;
+    case 'cd_credit_y': give('ginseng'); if (!chk(60)) { wound(4); res = '護送路上遇到劫匪，你負了傷，但藥材一件沒少。掌櫃把紫參給了你。'; } else res = '一路平安。掌櫃把紫參給了你，還多送了一句「好人有好報」。'; break;
+    case 'cd_mother_a': if (!has('ginseng')) { res = '你摸了摸懷裡，紫參早就送回家了。你只能把身上的乾糧都給了她。'; S.karma = (S.karma || 0) + 1; break; } take('ginseng'); S.karma = (S.karma || 0) + 3; XJ_(6); res = '你把紫參塞進她手裡。她跪下來給你磕頭，你扶起她的時候，想起了阿禾。因果 +3、心境 +6。'; break;
+    case 'cd_mother_b': if (!needS(30)) break; S.karma = (S.karma || 0) + 1; res = '你給了她 30 靈石。因果 +1。'; break;
+    case 'cd_mother_c': XJ_(-4); res = '你轉身走了。身後孩子的咳嗽聲，跟阿禾一模一樣。心境 −4。'; break;
+    case 'cd_fake_y': if (chk(clamp(50 + (S.gg - 5) * 4, 35, 90))) { S.stones += 60; res = '你在巷口截住了藥販子，連本帶利拿回 60 靈石。'; } else { wound(3); res = '藥販子有幫手。你挨了幾下，錢沒拿回來。'; } break;
+    case 'cd_letter_a': if (!has('heal')) { sick(-12); XJ_(-5); res = '你翻遍了行囊，一顆回春丹都沒有。病勢少了 12 個月、心境 −5。'; break; } take('heal'); sick(-6); res = '你把回春丹連夜寄了回去。病勢只少了 6 個月。'; break;
+    case 'cd_letter_b': sick(-12); XJ_(-5); res = '你寫了一封很長的信。可信紙救不了人。病勢少了 12 個月、心境 −5。'; break;
+    case 'cd_temple_a': if (chk(50)) { XJ_(8); res = '第二支籤：上上籤，「枯木逢春」。心境 +8。'; } else { XJ_(-6); res = '第二支籤，還是下下籤。心境 −6。'; } break;
+    case 'cd_temple_b': XJ_(-3); S.ins = (S.ins || 0) + 3; res = '你把下下籤收進懷裡：「命是籤寫的，路是我走的。」心境 −3、下次衝關 +3%。'; break;
+    case 'cd_gift_a': give('lingzhi'); res = '你收下了火靈芝。'; break;
+    case 'cd_gift_b': give('lingzhi'); f.flaw++; res = '雪地上只有一行腳印，一直延伸到山下。腳印旁邊，落著一根銀針。破綻 +1。'; break;
+    case 'cd_black_a': if (!needS(80)) break; S.karma = (S.karma || 0) + 3; f.flaw++; res = '你買下那包童骨，找了一處向陽的山坡埋了。包骨頭的布上，繡著一滴血。因果 +3、破綻 +1。'; break;
+    case 'cd_black_b': if (chk(clamp(55 + (S.gg - 5) * 3, 35, 90))) { S.stones += 120; S.karma = (S.karma || 0) + 2; res = '你掀了攤子，攤主連滾帶爬地跑了。你從攤子底下翻出 120 靈石。因果 +2。'; } else { wound(5); res = '攤主背後是黑市的打手。你負傷離開。'; } break;
+    case 'cd_neighbor_a': XJ_(8); res = '你托鄰居帶話：「告訴阿禾，' + c.call + '很快就回去。」心境 +8。'; break;
+    case 'cd_neighbor_b': if (!needS(50)) break; sick(6); S.karma = (S.karma || 0) + 1; res = '鄰居答應每天去看阿禾。病勢多撐 6 個月、因果 +1。'; break;
+    case 'cd_debt_a': f.duanDebt = 0; if (chk(clamp(50 + (S.wx - 5) * 4, 40, 88))) { give('star'); res = '你替段九針從古墓裡取回一株千年屍參。他難得笑了：「人情兩清。這個給你。」得星辰砂×1。'; } else { wound(5); res = '古墓的機關比你想的凶。你負傷帶回屍參，段九針哼了一聲：「人情兩清。」'; } break;
+    case 'cd_debt_b': f.duanDebt = 0; f.duanAngry = 1; XJ_(3); res = '段九針看了你很久，轉身走了：「行。往後別來找我。」'; break;
+    case 'cd_rain_a': if (chk(60)) { give('ginseng'); res = '你在崖縫裡找到一株百年紫參。'; } else { wound(3); res = '雨太大，你從崖上滑了下來，什麼都沒採到。'; } break;
+    case 'cd_ack': XJ_(2); res = '你把這件事記在心裡。心境 +2。'; break;
+    default: return null;
+  }
+  return { res };
+}
+
+function buildCureDailyPool(f) {
+  const c = cureCast();
+  const L = [
+    { id: 'cd_doctor', c: () => !f.aheDead, title: '江湖奇遇・遊方郎中', from: '清河渡口', body: '渡口邊擺著一個藥攤，攤主自稱祖傳神醫，說他有一張偏方，專治寒髓之症，藥到病除，只要 100 靈石。', opts: [{ t: '付 100 靈石買下偏方', sub: '需 100 靈石｜三成機會讓病勢多撐 12 個月', fn: 'cd_doctor_y' }, { t: '不信，轉身走開', sub: '心境 +2', fn: 'cd_ack' }] },
+    { id: 'cd_credit', title: '江湖奇遇・賒藥', from: '清河坊市・藥鋪', body: '藥鋪掌櫃知道你在替家人求藥，把你拉到後堂：「紫參可以先賒給你。不過我有一批藥材要送去邊城，路上不太平，你替我走一趟。」', opts: [{ t: '答應護送', sub: '得百年紫參×1，四成機會路上負傷', fn: 'cd_credit_y' }, { t: '婉拒，不想欠人情', sub: '心境 +2', fn: 'cd_ack' }] },
+    { id: 'cd_mother', title: '江湖奇遇・同病相憐', from: '官道旁', body: `官道旁，一個婦人抱著孩子坐在路邊。孩子的嘴唇發青，睫毛上有霜——跟阿禾一模一樣。婦人看見你身上的仙門服色，眼睛亮了一下，又不敢開口。`, opts: [{ t: '把懷裡的百年紫參分給她', sub: '用掉百年紫參×1｜因果 +3、心境 +6', fn: 'cd_mother_a' }, { t: '給她 30 靈石', sub: '需 30 靈石｜因果 +1', fn: 'cd_mother_b' }, { t: '狠心走開', sub: '心境 −4', fn: 'cd_mother_c' }] },
+    { id: 'cd_fake', title: '江湖奇遇・假藥', from: '清河坊市', body: '你剛買的「百年紫參」泡了水，竟然褪了色——是蘿蔔雕的。賣你藥的人還沒走遠。', opts: [{ t: '追上去討回公道', sub: `根骨把握 ${clamp(50 + (S.gg - 5) * 4, 35, 90)}%｜成：拿回 60 靈石；敗：輕傷`, fn: 'cd_fake_y' }, { t: '吞下這口氣', sub: '心境 +2', fn: 'cd_ack' }] },
+    { id: 'cd_letter', c: () => !f.sleep && !f.aheDead, title: '江湖奇遇・家書', from: '青石村・溫郎中', body: `溫郎中的信：「這個冬天特別冷。阿禾昨夜咳了一宿，今早起來，手指頭都是青的。${c.p}不讓我告訴你。」`, opts: [{ t: '連夜把身上的回春丹寄回去', sub: '用掉回春丹×1｜病勢只少 6 個月', fn: 'cd_letter_a' }, { t: '只能寫一封長信安慰', sub: '病勢少 12 個月、心境 −5', fn: 'cd_letter_b' }] },
+    { id: 'cd_temple', c: () => !f.aheDead, title: '江湖奇遇・藥王廟求籤', from: '百草谷・藥王廟', body: '百草谷口有一座藥王廟，香火很旺。你替阿禾求了一支籤。籤筒搖了很久，掉出來的是下下籤：「寒枝無葉，春遲不至。」', opts: [{ t: '把籤撕了，再求一次', sub: '五成上上籤心境 +8；五成仍是下下籤心境 −6', fn: 'cd_temple_a' }, { t: '收好下下籤，偏不信命', sub: '心境 −3、下次衝關 +3%', fn: 'cd_temple_b' }] },
+    { id: 'cd_gift', title: '江湖奇遇・雪夜送藥', from: '洞府門外', body: '你出關時，發現洞府門口放著一個布包。打開一看，是一株火靈芝，還帶著山裡的泥土。布包上沒有字。', opts: [{ t: '收下火靈芝', sub: '得火靈芝×1', fn: 'cd_gift_a' }, { t: '收下，追出去看是誰', sub: '得火靈芝×1、破綻 +1', fn: 'cd_gift_b' }] },
+    { id: 'cd_black', title: '江湖奇遇・黑市藥引', from: '清河黑市', body: '黑市的角落裡，有人在賣一包用黑布裹著的東西。攤主掀開一角給你看：是一截青白色的小骨頭，上面結著霜。「純陰童骨，上好的藥引。」', opts: [{ t: '花 80 靈石買下，找地方安葬', sub: '需 80 靈石｜因果 +3、破綻 +1', fn: 'cd_black_a' }, { t: '一腳踹翻攤子', sub: `根骨把握 ${clamp(55 + (S.gg - 5) * 3, 35, 90)}%｜成：靈石 +120、因果 +2；敗：負傷`, fn: 'cd_black_b' }] },
+    { id: 'cd_neighbor', c: () => !f.aheDead, title: '江湖奇遇・舊鄰', from: '清河渡口', body: `你在渡口遇見了青石村的老鄰居。他告訴你一件信裡沒寫的事：「阿禾每天傍晚都坐在村口的老槐樹下，一坐就是一個時辰。我問${c.p}在等什麼，${c.p}說，在等${c.callF}。」`, opts: [{ t: '托他帶一句話回去', sub: '心境 +8', fn: 'cd_neighbor_a' }, { t: '給他 50 靈石，請他多照顧阿禾', sub: '需 50 靈石｜病勢多撐 6 個月、因果 +1', fn: 'cd_neighbor_b' }] },
+    { id: 'cd_rain', title: '江湖奇遇・雨夜採藥', from: '黑霧山脈・斷崖', body: '雨下得很大。你在斷崖邊看見崖縫裡長著一株紫參，葉子被雨打得直顫。崖壁濕滑，一腳踩空就是萬丈深淵。', opts: [{ t: '冒雨攀崖去採', sub: '六成得百年紫參×1；四成輕傷', fn: 'cd_rain_a' }, { t: '等雨停了再說', sub: '心境 +2', fn: 'cd_ack' }] }
+  ];
+  if (f.duanDebt) L.push({ id: 'cd_debt', title: '江湖奇遇・段九針討人情', from: '段九針', body: '段九針蹲在你的洞府門口啃著一個饅頭：「人情，我來討了。北邊有座古墓，墓裡有一株千年屍參。你替我拿來。」', opts: [{ t: '答應，去古墓走一趟', sub: `悟性把握 ${clamp(50 + (S.wx - 5) * 4, 40, 88)}%｜成：星辰砂×1；敗：負傷，人情兩清`, fn: 'cd_debt_a' }, { t: '拒絕', sub: '心境 +3，但段九針從此不再理你', fn: 'cd_debt_b' }] });
+  return L.filter(e => !e.c || e.c());
+}
+
 function fateStepBonus(key, res) {
   if (!S || !key) return '';
-  const SMALL = ['rev_q11','rev_q12','rev_q13','rev_q14','rev_q21','rev_q22','rev_q23','rev_q24','rev_q31','rev_q32'];
-  const LAST = { rev_q15: 'zjd', rev_q25: 'jcd', rev_q33: 'calm' };
-  const BIG = { rev_big_2: 'core2', rev_big_3: 'star' };
+  const SMALL = ['rev_q11','rev_q12','rev_q13','rev_q14','rev_q21','rev_q22','rev_q23','rev_q24','rev_q31','rev_q32','cur_q11','cur_q12','cur_q13','cur_q14','cur_q21','cur_q22','cur_q23','cur_q24','cur_q31','cur_q32'];
+  const LAST = { rev_q15: 'zjd', rev_q25: 'jcd', rev_q33: 'calm', cur_q15: 'zjd', cur_q25: 'jcd', cur_q33: 'calm' };
+  const BIG = { rev_big_2: 'core2', rev_big_3: 'star', cur_big_2: 'core2', cur_big_3: 'star' };
   const st0 = [40, 40, 120, 300, 300, 300][S.realm] || 300;
   let xp = 0, st = 0, it = null;
   if (SMALL.includes(key)) { xp = .05; st = st0; }
@@ -23935,7 +24544,14 @@ function resolveFateMail(fnName) {
     save(); render(); openFateModal(); return;
   }
 
-  switch (fnName) {
+  if (/^(cur_|cd_)/.test(fnName)) {
+    const r = cureResolve(fnName, f, needS);
+    if (!r) return;
+    if (r.ret) return;
+    if (r.lackSt) return lackModal(r.lackSt);
+    if (r.lack) return modal(`<h3>材料不足</h3><p>需要 ${r.lack}，目前不夠。請改選其他做法，或先去籌措。</p><div class="row"><button class="go" data-m="fate_mail">返回</button></div>`);
+    res = r.res;
+  } else switch (fnName) {
     case 'rev_p0_a': f.phase = 1; S.xj = clamp(S.xj + 5, 0, 100); res = `你將婚書與${c.token}緊緊收入懷中，道心如鐵，心境 +5。請先在洞府「閉關」引氣入體，踏入煉氣期。`; break;
     case 'rev_p0_b': f.phase = 1; S.xw += 20; res = '火光映紅了滿院刺眼的紅綢，胸中不甘引動天地靈氣，修為 +20。請先在洞府「閉關」引氣入體，踏出問道第一步。'; break;
     case 'rev_p1_a': f.phase = 11; snapFateProgress(f); S.xj = clamp(S.xj + 5, 0, 100); res = '你把老陳的字條貼身收好，心境 +5。煉氣小任務 1/5 開啟：請前往「宗門・書院」拜入山門並完成 10 則任務。'; break;
@@ -24226,11 +24842,12 @@ function openFateModal() {
   let status = f.done
     ? '本世執念已徹底了結，金丹瓶頸盡碎，往後可自由衝擊元嬰與化神，並持續遭遇江湖奇遇。'
     : `<b>當前目標・${g ? g.sub : ''}：</b>${g ? g.txt : '持續推進中'}`;
+  if (!f.done && f.id === 'cure' && f.phase >= 1) status += `<br><b class="${!f.aheDead && !f.sleep && f.sick <= 12 ? 'warn' : 'gold'}">${cureSickTxt(f)}</b><br><span style="color:var(--dim);font-size:13px">已掌握骨夫人破綻：${f.flaw || 0} 條・金丹中期須奪回蠱母，否則修為難以寸進</span>`;
   if (!f.done && f.id === 'revenge') status += `<br><span style="color:var(--dim);font-size:13px">已掌握宿敵破綻：${f.flaw || 0} 條・金丹中期須了結執念，否則修為難以寸進</span>`;
   const histHtml = (f.hist || []).length
     ? `<div class="mail-hist">${f.hist.slice().reverse().map(x => `<div>${esc(x)}</div>`).join('')}</div>`
     : '<p style="font-size:12.5px;color:var(--dim)">尚無章回紀錄。</p>';
-  modal(`<h3>主線・${def ? def.n : ''}</h3><p style="font-size:14px;line-height:1.6">${status}</p>${histHtml}
+  modal(`<h3>主線・${def ? def.n : ''}</h3><p style="font-size:14px;line-height:1.6">${status}</p>${f.id === 'cure' && !f.done ? cureActions(f) : ''}${histHtml}
     <div class="row"><button type="button" class="go" data-m="close">回洞府</button></div>`);
   blurModalFocus();
 }
@@ -24261,15 +24878,15 @@ function renderFateBar() {
     return;
   }
   if (f.done) {
-    txt.textContent = '悔婚執念已了・直指元嬰化神大道';
+    txt.textContent = f.id === 'cure' ? (f.aheDead ? '血仇已報・直指元嬰化神大道' : '奇藥已成・直指元嬰化神大道') : '悔婚執念已了・直指元嬰化神大道';
     sub.textContent = '點此回顧本世主線章回紀錄';
     act.textContent = '紀錄 ›';
     return;
   }
   const g = fateCurrentGuide();
-  if (fateBlocked()) bar.classList.add('urgent');
+  if (fateBlocked() || (f.id === 'cure' && !f.aheDead && !f.sleep && f.phase >= 1 && f.sick <= 12)) bar.classList.add('urgent');
   txt.textContent = g ? g.txt : '持續修煉中';
-  sub.textContent = `${g ? g.sub : ''}・已握破綻 ${f.flaw || 0} 條`;
+  sub.textContent = f.id === 'cure' ? `${g ? g.sub : ''}・${cureSickTxt(f)}` : `${g ? g.sub : ''}・已握破綻 ${f.flaw || 0} 條`;
   act.textContent = '詳情 ›';
 }
 
