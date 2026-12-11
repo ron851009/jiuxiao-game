@@ -24855,9 +24855,9 @@ function openFateModal() {
   blurModalFocus();
 }
 
-const fateProg=t=>{const m=String(t||'').match(/・?\s*(\d+)\s*\/\s*(\d+)\s*(次|則|件)/);return m?{full:m[0],a:+m[1],b:+m[2],u:m[3]}:null};
-const fateProgHtml=p=>`<span style="color:${p.a>=p.b?'var(--gold,#d8b06a)':'#e0605a'}">${p.a}/${p.b} ${p.u}</span>`;
-const fateRewSplit=s=>{const i=String(s).indexOf('【任務完成獎勵】');return i<0?[String(s),'']:[String(s).slice(0,i).trim(),String(s).slice(i)]};
+function fateProg(t){const m=String(t||'').match(/・?\s*(\d+)\s*\/\s*(\d+)\s*(次|則|件)/);return m?{full:m[0],a:+m[1],b:+m[2],u:m[3]}:null}
+function fateProgHtml(p){return `<span style="color:${p.a>=p.b?'var(--gold,#d8b06a)':'#e0605a'}">${p.a}/${p.b} ${p.u}</span>`}
+function fateRewSplit(s){const i=String(s).indexOf('【任務完成獎勵】');return i<0?[String(s),'']:[String(s).slice(0,i).trim(),String(s).slice(i)]}
 function renderFateBar() {
   const bar = $('fateBar'), tag = $('fTag'), txt = $('fTxt'), sub = $('fSub'), act = $('fAct');
   if (!bar || !S) return;
