@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>九霄修仙錄</title>
-<meta name="claude:search" content="一款純文字修仙養成網頁遊戲，扮演修仙者的一生，從凡人修煉到化神。玩家閉關、外出歷練、下山遊歷、煉丹畫符、加入宗門、結交道侶，在壽元耗盡前設法突破，坐化後帶著前世印記輪迴。深色水墨畫面配金色點綴，類似修仙人生模擬器或文字 RPG。">
+<meta name="claude:search" content="一款純文字修仙養成網頁遊戲，扮演修仙者的一生，從凡人修煉到煉虛。玩家閉關、外出歷練、下山遊歷、煉丹畫符、加入宗門、結交道侶，在壽元耗盡前設法突破，坐化後帶著前世印記輪迴。深色水墨畫面配金色點綴，類似修仙人生模擬器或文字 RPG。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&display=swap">
@@ -158,6 +158,8 @@ html,body{height:auto;min-height:100dvh}
 .rc .stg{font-size:17px;color:var(--gold);margin-top:4px;min-height:1.2em}
 .eqr{font-size:12px;color:var(--dim);letter-spacing:.05em;margin-top:2px}
 .rc .xw{font-size:14px;color:#cfc6b0;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.aheline{font-size:13px;line-height:1.5;padding:6px 10px;margin:0 0 8px;border:1px solid #3a3d38;border-radius:6px;background:rgba(255,255,255,.02);color:#cfc6b0}
+.aheline .r{color:#e0605a}.aheline b{color:var(--gold)}
 .rc .hint{font-size:11px;color:#8a8576;opacity:.75;margin-top:3px;letter-spacing:.08em}
 .ring{cursor:pointer}
 .rt-h{color:#8fb8a0!important}
@@ -472,6 +474,7 @@ html,body{height:auto;min-height:100dvh}
     <button data-a="c600">閉關五十年<small id="p600">+0</small></button>
     <button data-a="c1200">閉關百年<small id="p1200">+0</small></button>
   </div>
+  <div id="aheLine" class="aheline" hidden></div>
   <div class="grid">
     <button data-a="c1">閉關一月<small id="p1">+0</small></button>
     <button data-a="c12">閉關一年<small id="p12">+0</small></button>
@@ -503,7 +506,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.5.3：點主畫面的境界圓圈可開啟境界表（各境界、目前小層與四道大關提醒），圓圈內加上「點看境界」提示；後期外出歷練順手拾得的散落靈石、下山遊歷的盤纏謝禮調降（化神約為原本的三成五）；天劫身死說明改為「扛不住天雷（護體被打穿）時」；玩法說明同步更新。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.6：新境界「煉虛」（半妖「妖聖」、古魔遺族「魔聖」），四小層、壽元約一萬二千年；化神後可在「洞府經營・靈物錄」藉天地靈物參悟五種法則（火、雷、冰、魂、星，各分小成、大成、圓滿）；衝擊煉虛需一道法則小成，再過心魔關與五道天雷；新增道階「法則真經」五部（從九霄仙籙或十二宗門天階進化，與大道歸一只能擇一），大道歸一適用到煉虛；新增化神丹藥虛元凝神丹、破虛渡厄丹、萬壽玄元丹；圓滿坐化與仙途「九霄圓滿」改到煉虛；修正化神天劫的雷傷預估（古魔遺族）與實際不一致；玩法說明、境界表同步更新。<br>V17.6.1：煉虛後可「法則融合」（兩道大成法則、閉關二十年、30000 靈石，每世一組，十種組合）；匯入不完整的存檔碼不再蓋掉原存檔，載入失敗會自動還原；瀏覽器存不進去時提示「未儲存」並提醒匯出；奇藥救親：代煉清單排除九陽續髓丹、阿禾病逝後作廢舊的服藥信、玉棺續滿不再扣費、靈石不足的選項變灰、心結瓶頸提示依主線顯示、閉關按鈕上方顯示阿禾剩餘時間；兩條主線允許跳過小任務，突破與終章前會列出將略過的任務與少拿的獎勵；玩法說明同步更新。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -708,19 +711,19 @@ const R=()=>REALMS[S.realm];
 const hasT=k=>(S.talent||[]).includes(k);
 const life=()=>Math.floor(R().life*(bloodB('life')+(S.race==='yao'?.1:0)))+R().life+(S.gg-5)+(S.lifeB||0)+(hasT('life')?Math.floor(R().life*.1):0)+Math.round((GF[S.gf||'tuna']?.life||0)*[0,.5,.75,1][S.gfp?.[S.gf]||1]);
 const need=()=>R().need[S.stage];
-const RNM={ren:['凡人','煉氣','築基','金丹','元嬰','化神'],yao:['凡胎','開靈','鍛骨','凝珠','蛻凡','妖神'],mo:['凡軀','引魔','鑄骨','凝煞','鍛魂','魔尊']};
+const RNM={ren:['凡人','煉氣','築基','金丹','元嬰','化神','煉虛'],yao:['凡胎','開靈','鍛骨','凝珠','蛻凡','妖神','妖聖'],mo:['凡軀','引魔','鑄骨','凝煞','鍛魂','魔尊','魔聖']};
 const rk=()=>S?.race==='mo'?'mo':S?.race==='yao'&&S?.hx!=='ren'?'yao':'ren';
-const BRK={ren:['引氣入體','衝擊築基','凝結金丹','碎丹成嬰','渡劫化神','煉虛之路'],yao:['啟靈開智','淬血鍛骨','凝煉妖珠','褪殼蛻凡','歷劫登神','妖神之路'],mo:['引魔入體','鑄煉魔骨','聚煞凝核','煉煞鍛魂','渡劫稱尊','魔尊之路']};
+const BRK={ren:['引氣入體','衝擊築基','凝結金丹','碎丹成嬰','渡劫化神','煉神返虛','境界圓滿'],yao:['啟靈開智','淬血鍛骨','凝煉妖珠','褪殼蛻凡','歷劫登神','化神成聖','境界圓滿'],mo:['引魔入體','鑄煉魔骨','聚煞凝核','煉煞鍛魂','渡劫稱尊','凝魔成聖','境界圓滿']};
 const rn=(i=S.realm)=>RNM[rk()][i]||REALMS[i]?.n||'';
 const lastStage=()=>S.stage===R().st.length-1;
 const atNeck=()=>lastStage()&&S.xw>=need();
-const canBreak=()=>atNeck()&&S.realm<REALMS.length-1;
+const canBreak=()=>atNeck()&&S.realm<REALMS.length-1&&(S.realm!==5||lawAny());
 const atRealmCap=()=>S.realm===REALMS.length-1&&atNeck();
 const capDone=()=>atRealmCap()&&(S.base||0)>=10;
 const xjMod=()=>S.xj>=80?1.1:S.xj>=50?1:S.xj>=30?.8:.6;
 const hurt=()=>(S.inj||0)>0;
 const wxMod=()=>1+(S.wx-5)*.04;
-const shenshi=()=>{if(!S)return 0;const base=[8,25,65,160,380,900][S.realm]||900;const gfB=(GF[S.gf]?.gr||0)*10*[0,.5,.75,1][S.gfp?.[S.gf]||1];const modB=(typeof modN==='function'?modN('心')*12:0);const sectM=(typeof inS==='function'?(inS('shihun')?1.2:(inS('hanyue')||inS('zhengyi'))?1.1:1):1);const raw=(base+(S.wx||5)*3+gfB+modB+(S.ssB||0))*sectM*(hasT('dao')?1.1:1)*(hurt()?.85:1);return Math.max(1,Math.round(raw))};
+const shenshi=()=>{if(!S)return 0;const base=[8,25,65,160,380,900,1800][S.realm]||1800;const gfB=(GF[S.gf]?.gr||0)*10*[0,.5,.75,1][S.gfp?.[S.gf]||1];const modB=(typeof modN==='function'?modN('心')*12:0);const sectM=(typeof inS==='function'?(inS('shihun')?1.2:(inS('hanyue')||inS('zhengyi'))?1.1:1):1);const raw=(base+(S.wx||5)*3+gfB+modB+(S.ssB||0))*sectM*(typeof soulSsMul==='function'?soulSsMul():1)*(hasT('dao')?1.1:1)*(hurt()?.85:1);return Math.max(1,Math.round(raw))};
 const ssCraftB=()=>Math.min(10,Math.floor(shenshi()/40));
 const practiceBonus=()=>{const p=S.practice||{};return Math.min(20,(p.field||0)/12)+Math.min(15,(p.task||0)/12)+Math.min(15,(p.craft||0)/12)+Math.min(15,(p.sec||0)/24)};
 const fkDecay=()=>{for(const k of ['karma','fame']){const v=S[k]||0;if(v>10)S[k]=v-Math.max(1,Math.floor((v-10)*.1));else if(v<-10)S[k]=v+Math.max(1,Math.floor((-10-v)*.1))}};
@@ -770,7 +773,7 @@ function addXw(n){
   if(typeof fateBlocked==='function'&&fateBlocked()){
     const cap=Math.floor(need()*.9);
     if(S.xw>=cap){
-      if(!S.fate.blockNotified){S.fate.blockNotified=1;log('【心結瓶頸】你已至金丹中期，昔日青石村滿院紅綢的屈辱化作道心枷鎖，修為再難寸進！請點擊「主線」赴青雲台了結恩怨。','red')}
+      if(!S.fate.blockNotified){S.fate.blockNotified=1;log(fateBlockMsg(),'red')}
       return false;
     }
     S.xw=Math.min(cap,S.xw+n);
@@ -782,7 +785,7 @@ function addXw(n){
     log(`修為精進，晉入${rn()}${R().st[S.stage]}。`,'gold');
     if(typeof fateBlocked==='function'&&fateBlocked()){
       S.xw=Math.min(S.xw,Math.floor(need()*.9));
-      if(!S.fate.blockNotified){S.fate.blockNotified=1;log('【心結瓶頸】你已至金丹中期，昔日青石村滿院紅綢的屈辱化作道心枷鎖，修為再難寸進！請點擊「主線」赴青雲台了結恩怨。','red')}
+      if(!S.fate.blockNotified){S.fate.blockNotified=1;log(fateBlockMsg(),'red')}
       return false;
     }
   }
@@ -811,7 +814,7 @@ const careCost=y=>careTargets().reduce((s,t)=>s+t.rate*y,0);
 function careBuy(y){const c=careCost(y);if(!c||(S.stones||0)<c)return false;S.stones-=c;for(const t of careTargets()){t.o.careUntil=Math.max(t.o.careUntil||0,S.m)+y*12;t.o.careRate=t.rate}log(`託靈獸師照料靈寵與坐騎 ${y} 年，花費 ${c} 靈石。`,'dim');return true}
 function careCancel(){let r=0;for(const o of [...(S.pets||[]),...(S.mounts||[])]){if(!careOn(o))continue;r+=Math.floor((o.careUntil-S.m)/12)*(o.careRate||0);o.careUntil=S.m}S.stones=(S.stones||0)+r;log(`取消託人照料，退回 ${r} 靈石（不足一年的部分不退）。`,'dim');return r}
 function careRisk(n){const R=[],end=S.m+n;
-  if(!inS('yushou'))for(const p of S.pets||[]){const fed=careOn(p)?p.careUntil:p.fed,mo=Math.max(0,end-Math.max(S.m,fed+12));if(!mo)continue;const nl=Math.max(0,p.loy-mo*(hasT('tongling')?1:2));
+  if(!inS('yushou'))for(const p of S.pets||[]){const fed=careOn(p)?p.careUntil:p.fed,mo=Math.max(0,end-Math.max(S.m,fed+12));if(!mo)continue;const nl=Math.max(0,p.loy-mo*petLoyD());
     if(nl<=5)R.push(`${petN(p)}：會被冷落太久而離開洞府`);else if(nl<30&&p.loy>=30)R.push(`${petN(p)}：忠誠降到 ${nl}，戰力減半`);else if(p.st>=2&&PRIDE[p.sp]&&p.loy>=70&&nl<70)R.push(`${petN(p)}：忠誠降到 ${nl}，不肯再讓你騎`);else if(p.loy-nl>=10)R.push(`${petN(p)}：忠誠從 ${p.loy} 降到 ${nl}`)}
   for(const m of S.mounts||[]){const d=MOUNT[m.k];if(!d?.live)continue;const fed=careOn(m)?m.careUntil:m.fed,mo=Math.max(0,end-Math.max(S.m,fed+6));if(!mo)continue;const nl=Math.max(0,m.loy-mo*(S.race==='yao'||hasT('tongling')?1:2));
     if(nl<=0)R.push(`${d.n}：會掙脫韁繩跑掉`);else if(nl<40&&m.loy>=40)R.push(`${d.n}：忠誠降到 ${nl}，效果減半`);else if(m.loy-nl>=10)R.push(`${d.n}：忠誠從 ${m.loy} 降到 ${nl}`)}
@@ -898,6 +901,23 @@ function tour(){
 function breakThrough(){
   if(!canBreak())return;
   if(S.realm===4&&!S._trib){if(!passMonth())return;startTrib();return}
+  if(S.realm===5&&!S._trib){
+    if(!lawAny())return;
+    if(!passMonth())return;
+    const dc=demon5();S.dh=0;const pxd=S.pxd;S.pxd=null;
+    if(Math.random()*100>=dc){
+      const rf0=S.rf||0,lossR=Math.min(.3,.15+rf0*.05),addInj=12+Math.min(rf0,3)*4,ge=goodEcho(),xjLoss=Math.round((ge?8:20)*xjLossMul());
+      S.xw=Math.floor(S.xw*(1-lossR));S.xj=Math.max(0,S.xj-xjLoss);S.fails++;S.rf=rf0+1;S.inj=(S.inj||0)+addInj;S.ins=0;S.qx=0;
+      log(`衝擊${rn(6)}時心魔叢生，神魂震盪！修為散失${Math.round(lossR*100)}%，經脈重創（傷勢+${addInj}個月），心境−${xjLoss}。`,'red');
+      modal(`<h3>心魔難破</h3><p>虛空之前，你一次次回到那些放不下的人與事。等你醒來，已經過去一個月，修為散失${Math.round(lossR*100)}%，傷勢加重（累積${S.inj}個月），心境−${xjLoss}。</p><p>心境越高、心魔越少，這一關越好過；冰之法則、《太陰玄冰錄》與破虛渡厄丹也能護住道心。</p><p>接下來，你打算——</p>
+      <div class="pick"><button data-m="heal"><b>閉關療傷</b><small>專心療傷，傷好得比平常快；自己選閉關多久</small></button>
+      <button data-m="wander"><b>失意下山</b><small>半年・或有所悟，或遇凶險</small></button></div>`,'big fail');
+      return;
+    }
+    log(S.demon?`心魔關已過。斬去心魔${S.demon}顆，道心澄明。`:'心魔關已過，道心澄明。','gold');S.demon=0;
+    S.tribPx=pxd?.t||0;
+    startTrib();return;
+  }
   const fromTrib=S._trib;
   if(!fromTrib&&!passMonth())return;
   if(S.realm===3){
@@ -913,7 +933,7 @@ function breakThrough(){
     }
     log((goodEcho()?'紅塵善念映照道心，':'')+(S.demon?`心魔關已過。斬去心魔${S.demon}顆，道心澄明。`:'心魔關已過。'),'gold');S.demon=0;
   }
-  const ch=chance(),from=rn(),ok=Math.random()*100<ch;S._trib=0;S.qx0=S.qx;S.qx=0;
+  const ch=chance(),from=rn(),ok=Math.random()*100<ch;S._trib=0;S.tribPx=0;S.qx0=S.qx;S.qx=0;
   S.ins=0;S.zjdN=0;
   if(ok){
     const q=S.realm===2?danQuality():null;
@@ -921,6 +941,7 @@ function breakThrough(){
     let extra='';
     if(q!==null){S.dan=q;extra=q===3?'丹成九轉，金光沖霄！':`結成${DAN[q]}金丹。`}
     if(S.realm===4)extra='元嬰初成，從此可元神出竅，肉身被毀也有一線生機。';
+    if(S.realm===6)extra='神返虛空，法則加身。';
     log(`衝關成功，由${from}晉入${rn()}${R().st[0]}。${extra}壽元增至${life()}年。`,'gold');
     if(S.race==='mo'&&S.realm>=2)S.mw=Math.max(S.mw||0,Math.min(3,S.realm-1));
     if(S.race==='mo'&&S.realm===2&&!S.blood)awakenBlood('mo','古魔遺族的血脈在築基時甦醒。');else if(!S.blood&&S.realm>=3&&chk(5))awakenBlood(['long','feng','lei','gui'][rnd(0,3)],'衝關時，沉睡的血脈被喚醒了。');
@@ -984,7 +1005,7 @@ function realmTableModal(){
     if(i!==S.realm)return `<li class="${i<S.realm?'rp':'rf'}">${rn(i)}${eq(i)}</li>`;
     const st=x.st.filter(Boolean).map((s,j)=>`<span class="${j<S.stage?'sp':j===S.stage?'sc':'sf'}">${s}</span>`).join('<i class="ar">&gt;</i>');
     return `<li class="rcur"><b>${rn(i)}</b>${eq(i)}${st?`<div class="sts">${st}</div>`:''}</li>`}).join('');
-  const gate=`<ul class="rt-gate"><li><b>${rn(2)}</b>：解鎖神識，可看出事件的隱藏資訊。</li><li><b>衝${rn(4)}</b>：要過心魔關，目前成功率 <b class="gold">${demonChance()}%</b>（拉高心境、備清心丹、減少心魔）。</li><li><b>${rn(4)}</b>：元神可出竅一次，擋下一次身死。</li><li><b>衝${rn(5)}</b>：須渡三道天雷，<span style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死</span>，宜先備好護身符。</li></ul>`;
+  const gate=`<ul class="rt-gate"><li><b>${rn(2)}</b>：解鎖神識，可看出事件的隱藏資訊。</li><li><b>衝${rn(4)}</b>：要過心魔關，目前成功率 <b class="gold">${demonChance()}%</b>（拉高心境、備清心丹、減少心魔）。</li><li><b>${rn(4)}</b>：元神可出竅一次，擋下一次身死。</li><li><b>衝${rn(5)}</b>：須渡三道天雷，<span style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死</span>，宜先備好護身符。</li><li><b>${rn(5)}</b>：可藉天地靈物參悟法則（洞府經營・靈物錄）。</li><li><b>衝${rn(6)}</b>：先要有一道法則小成，再過心魔關（目前 <b class="gold">${demon5()}%</b>），最後渡五道天雷，<span style="color:#e0605a">一樣兩成機率身死</span>。</li></ul>`;
   modal(`<h4 class="rt-h" style="margin-top:0">境界總表</h4><ul class="rt-list">${rows}</ul><h4 class="rt-h">大關</h4>${gate}<div class="row"><button data-m="close">返回</button></div>`);
 }
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.ring');if(!r||!S||S.dead||$('modal').open)return;realmTableModal()});
@@ -1082,7 +1103,7 @@ const RTAB=[['ren','人族','宗門貢獻+15%；正道一視同仁；金丹以�
 ['yao','半妖','根骨+2、壽元+10%；妖獸常放你一馬，萬妖嶺勝算+5%','悟性−1（修煉略慢）；名聲−1，多數正道宗門門檻較高','正道人物略帶戒心（好感−5，返本歸妖−10）；百花谷花眠、御獸宗阿蠻反而親近（+10）；化形為人後如常'],
 ['mo','古魔遺族','減傷+10%、勝算+5%，築基後修煉+5%，境界越高魔紋越強','心魔關−5%、天劫雷傷+10%；正道排斥，要靠名聲因果洗白','正道人物提防你（好感−15）；邪教的紅綃、無名視你為同類（+10）；洗白後如常']];
 function introThen(f){
-  modal(`<h3>九霄修仙錄</h3><p>你將扮演一個修仙者的一生。<b class="gold">真正的對手是壽元</b>：閉關、歷練、煉丹，每件事都要花時間，年歲到了壽元上限就會坐化。</p><p>目標是在壽元耗盡前一路突破：凡人 → 煉氣 → 築基 → 金丹 → 元嬰 → 化神。境界越高，壽元越長。</p><p>死後進入輪迴；金丹及以上可隨機繼承一項「前世印記」，未達金丹則不保留天資。無論境界，世界都會接著上一世繼續走。天資可無限次重擲。</p><p class="small">遊戲中隨時可按右上角「玩法說明」查看各項玩法。</p><div class="row"><button class="go" data-m="introok">確定，開始選角色</button></div>`);
+  modal(`<h3>九霄修仙錄</h3><p>你將扮演一個修仙者的一生。<b class="gold">真正的對手是壽元</b>：閉關、歷練、煉丹，每件事都要花時間，年歲到了壽元上限就會坐化。</p><p>目標是在壽元耗盡前一路突破：凡人 → 煉氣 → 築基 → 金丹 → 元嬰 → 化神 → 煉虛。境界越高，壽元越長。</p><p>死後進入輪迴；金丹及以上可隨機繼承一項「前世印記」，未達金丹則不保留天資。無論境界，世界都會接著上一世繼續走。天資可無限次重擲。</p><p class="small">遊戲中隨時可按右上角「玩法說明」查看各項玩法。</p><div class="row"><button class="go" data-m="introok">確定，開始選角色</button></div>`);
   introNext=f}
 let introNext=null;
 function creation(mark,keep=false){
@@ -1241,9 +1262,9 @@ const lvl=()=>S.realm===0?1:2+(S.realm-1)*4+S.stage+(S.realm>=3?(S.dan??1)-1:0);
 const scaleOn=()=>curArea&&!curArea.org&&!curArea.flee&&!curArea.jud&&!curArea.dabi&&!curArea.trial;
 let quickF=0;
 const isBoss=e=>!!curEv?.dabiBoss||e>=12||e-lvl()>=3||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||''));
-const odds=(e,el)=>(scaleOn()&&e<lvl()&&(e<lvl()-1&&(lastScaled=1),e=lvl()),scaleOn()&&S.realm<=1&&e>lvl()+1&&!(curEv?.dabiBoss||e>=12||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||'')))&&(e=lvl()+1),curArea?.org&&!curArea.dabi&&curTask&&(e+=curTask.lv),lastOdds={e,el},pqBase(S.armed)==='fy'&&pqGrade(S.armed)>=2&&!isBoss(e)&&!curArea?.dabi)?100:Math.round(clamp(50+(lvl()-e)*15+(S.gg-5)*2-(hurt()?10:0)+(hasT('war')?10:0)+(S.armed?(pqBase(S.armed)==='fy'&&isBoss(e)?[0,15,30,40][pqGrade(S.armed)]:ITEMS[S.armed].atk):0)+wpnBonus(el)+gfStat('qual')+(curArea?.org&&curTask?curTask.tb||0:0)+lwB('fight')+petB()+mFight()+bloodB('fight')+szB('fight')+(el==='邪'?szB('xie'):0)+(S.race==='mo'?5:0)+mwB()+(S.race==='yao'&&S.hx==='yao'?8:0)+(S.race==='yao'&&curArea?.id==='beast'?5:0)+(typeof daoOk==='function'&&daoOk()?5+(hasT('qingshen')?10:0):0)+(el==='邪'?(hasT('pomo')?15:0)+(bk()==='lei'?8*bloodLv():0):0),5,95));
+const odds=(e,el)=>(scaleOn()&&e<lvl()&&(e<lvl()-1&&(lastScaled=1),e=lvl()),scaleOn()&&S.realm<=1&&e>lvl()+1&&!(curEv?.dabiBoss||e>=12||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||'')))&&(e=lvl()+1),curArea?.org&&!curArea.dabi&&curTask&&(e+=curTask.lv),lastOdds={e,el},pqBase(S.armed)==='fy'&&pqGrade(S.armed)>=2&&!isBoss(e)&&!curArea?.dabi)?100:Math.round(clamp(50+(lvl()-e)*15+(S.gg-5)*2-(hurt()?10:0)+(hasT('war')?10:0)+(S.armed?(pqBase(S.armed)==='fy'&&isBoss(e)?[0,15,30,40][pqGrade(S.armed)]:ITEMS[S.armed].atk):0)+wpnBonus(el)+gfStat('qual')+(curArea?.org&&curTask?curTask.tb||0:0)+lwB('fight')+petB()+mFight()+bloodB('fight')+szB('fight')+(el==='邪'?szB('xie'):0)+(S.race==='mo'?5:0)+mwB()+(S.race==='yao'&&S.hx==='yao'?8:0)+(S.race==='yao'&&curArea?.id==='beast'?5:0)+(typeof daoOk==='function'&&daoOk()?5+(hasT('qingshen')?10:0):0)+(el==='邪'?fuseB('xie')+(hasT('pomo')?15:0)+(bk()==='lei'?8*bloodLv():0):0),5,95));
 let lastScaled=0,lastFoeK=null;
-const fight=(e,el)=>{let ok;lastScaled=0;if(forcedFight!==null){ok=forcedFight;forcedFight=null;odds(e,el)}else ok=Math.random()*100<odds(e,el);if(ok&&lastScaled&&(lastFoeK?lastFoeK==='b':!!curEv?.beast)&&Math.random()<.6){const id=['core1','core1','core2','core2','core3','core3'][S.realm];give(id);notes.push(`這頭妖獸修為不俗，你從牠身上取得${ITEMS[id].n}。`)}if(ok){(S.cnt??={}).kills=(S.cnt.kills||0)+1;awaken('war',.02);if(eqA('wpn'))awaken('sword',.02)}wear('wpn',rnd(1,4));if(S.armed){take(S.armed);notes.push(`${ITEMS[S.armed].n}化為飛灰。`);S.armed=null}return ok};
+const fight=(e,el)=>{let ok;lastScaled=0;if(forcedFight!==null){ok=forcedFight;forcedFight=null;odds(e,el)}else ok=Math.random()*100<odds(e,el);if(ok&&lastScaled&&(lastFoeK?lastFoeK==='b':!!curEv?.beast)&&Math.random()<.6){const id=['core1','core1','core2','core2','core3','core3','core3'][S.realm];give(id);notes.push(`這頭妖獸修為不俗，你從牠身上取得${ITEMS[id].n}。`)}if(ok){(S.cnt??={}).kills=(S.cnt.kills||0)+1;awaken('war',.02);if(eqA('wpn'))awaken('sword',.02)}wear('wpn',rnd(1,4));if(S.armed){take(S.armed);notes.push(`${ITEMS[S.armed].n}化為飛灰。`);S.armed=null}return ok};
 const ITEMS={
   herb:{n:'凝露草',d:'常見靈草。服用修為+20。',sell:8,xw:20},
   ginseng:{n:'百年紫參',d:'百年靈藥。服用修為+250。',sell:80,xw:250},
@@ -1558,7 +1579,7 @@ function explore(i){
   touring=false;
   useTp();const td=travelDays(30);S.tpNext=0;
   const started=practiceClock();if(!passDays(td))return;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
-  const qyP=kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy();
+  const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
   if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&Math.random()<qyP){const pool=EVENTS.filter(e=>area.id==='lake'?(e.a==='qiyu_lake'||(e.a==='qiyu'&&!/山腹|山澗|鹿精|溪底|落葉|古樹/.test(e.t))):e.a==='qiyu');let t=Math.random()*pool.reduce((s,e)=>s+e.w,0);const ev=pool.find(e=>(t-=e.w)<0)||pool[0];showEvent({...area,n:`${area.n}・奇遇`},ev);return}
   showEvent(area,pickEvent(area));
 }
@@ -1599,13 +1620,13 @@ function choose(j,force){
     const isExp=AREAS.some(a=>a.id===curArea.id);
     if(isExp&&Math.random()<.20){
       const aIdx=Math.max(0,AREAS.findIndex(a=>a.id===curArea.id));
-      const base=[8,18,50,110,200,350][S.realm]||350;
+      const base=[8,18,50,110,200,350,500][S.realm]||500;
       const amt=Math.max(5,Math.round(base*(.8+aIdx*.18)*(.8+Math.random()*.4)));
       S.stones+=amt;
       const expLines=[`途中順手搜得散落靈石 +${amt}。`,`在林間石縫裡掘出幾塊蒙塵靈石，得靈石 +${amt}。`,`路過前人遺留的殘破行囊，清點出靈石 +${amt}。`,`於溪畔亂石間拾得數枚微光碎晶，折合靈石 +${amt}。`];
       r+='\n'+expLines[Math.floor(Math.random()*expLines.length)];
     }else if(curArea.tour&&Math.random()<.15){
-      const base=[6,14,35,76,133,238][S.realm]||238;
+      const base=[6,14,35,76,133,238,340][S.realm]||340;
       const amt=Math.max(4,Math.round(base*(.8+Math.random()*.4)));
       S.stones+=amt;
       const tourLines=[`受助的商旅鄉民硬塞給你盤纏謝禮，靈石 +${amt}。`,`臨別時鎮上老掌櫃遞來一小袋碎靈石作謝禮，靈石 +${amt}。`,`茶肆裡有過路客感念你方才出手，暗中留下了靈石 +${amt}。`,`行腳商隊見你氣度不凡，託你順路捎信並奉上酬金，靈石 +${amt}。`];
@@ -1785,7 +1806,7 @@ const RECIPES=[
   {id:'dhd',lv:3,t:3,mat:{star:2,lotus:1,core3:1,honey:2}},
   {id:'yyd',lv:3,t:3,mat:{lotus:1,core3:2,ginseng:2,star:1}}
 ];
-const alchRate=r=>Math.round(clamp(55+(alchLv()-r.t)*12+(S.wx-5)*2-(hurt()?10:0)+(hasT('alch')?15:0)+(inS('baihua')?12:0)+(inS('shihun')?8:0)+ssCraftB()+gfStat('cap')+dingB()+lwB('craft'),10,95));
+const alchRate=r=>Math.round(clamp(55+(alchLv()-r.t)*12+(S.wx-5)*2-(hurt()?10:0)+(hasT('alch')?15:0)+(inS('baihua')?12:0)+(inS('shihun')?8:0)+ssCraftB()+gfStat('cap')+dingB()+lwB('craft')+fuseB('alch'),10,95));
 const hasMat=r=>Object.entries(r.mat).every(([k,n])=>has(k,n));
 let brewMsg='',alSel=0;
 function brew(i){
@@ -2114,7 +2135,7 @@ const GRADE=['凡','黃','玄','地','天','仙','道'],SUB=['下','中','上'],
 Object.entries({herb:0,honey:0,ink:0,core1:1,ginseng:1,qi:1,calm:1,heal:1,fz1:1,fbook:1,huo:1,dun:1,shx:1,qx:1,core2:2,pei:2,zjd:2,lingzhi:2,leimu:2,fz2:2,lei:2,hus:2,pj:2,core3:3,lotus:3,jcd:3,nyd:3,fruit:3,fz3:3,tl:3,fy:3,dhf:3,star:4,dhd:4,yyd:4}).forEach(([k,g])=>{if(ITEMS[k])ITEMS[k].gr=g});
 const gtag=id=>ITEMS[id]?.gr!=null?`${GRADE[ITEMS[id].gr]}階・`:'';
 function fmtStones(n){return String(Math.max(0,Math.floor(n||0)))}
-const stoneCost=()=>[1,2,6,15,35,70][S.realm];
+const stoneCost=()=>[1,2,6,15,35,70,140][S.realm]??140;
 let curEl='';
 /* ---- 功法 ---- */
 const GF={
@@ -2147,7 +2168,7 @@ function canwu(){
   else log(`閉關參悟《${GF[S.gf].n}》半年，始終不得其門。`,'dim');
 }
 function evolve(i){
-  const e=EVO[i];if(!e.from.includes(S.gf)||gfCh()<3||S.realm<e.realm||!Object.entries(e.need).every(([k,n])=>has(k,n)))return;
+  const e=EVO[i];if(!e.from.includes(S.gf)||gfCh()<3||S.realm<e.realm||(e.ok&&!e.ok())||!Object.entries(e.need).every(([k,n])=>has(k,n)))return;
   for(const [k,n] of Object.entries(e.need))take(k,n);
   const from=GF[S.gf].n;learnGf(e.to,1);S.gf=e.to;
   log(`功法進化：${e.d}，《${from}》化為${GRADE[GF[e.to].gr]}階《${GF[e.to].n}》上篇，可修至${REALMS[gfMaxR(e.to)].n}期。`,'gold');
@@ -2160,7 +2181,7 @@ function gfModal(){
   else if(ch>=3)cw='<p class="small">此功已全篇大成。</p>';
   else cw=`<div class="row inline"><button data-m="canwu" ${S.realm>=canwuNeed()?'':'disabled'}>參悟${CHN[ch+1]}（半年・把握${canwuRate()}%）</button></div>${S.realm<canwuNeed()?`<p class="small">需${REALMS[canwuNeed()].n}期方能參悟${CHN[ch+1]}。</p>`:''}`;
   const evo=EVO.map((e,i)=>({e,i})).filter(x=>x.e.from.includes(S.gf)&&!S.gfs.includes(x.e.to));
-  const evoH=evo.length?`<h4>功法進化</h4><ul class="items">${evo.map(({e,i})=>{const ok=ch>=3&&S.realm>=e.realm&&Object.entries(e.need).every(([k,n])=>has(k,n));return `<li><div><b>${GRADE[GF[e.to].gr]}階《${GF[e.to].n}》</b><small>${e.d}。需全篇大成、${REALMS[e.realm].n}期、${Object.entries(e.need).map(([k,n])=>`${ITEMS[k].n}${S.bag[k]||0}/${n}`).join('、')}</small></div><button data-m="evo" data-i="${i}" ${ok?'':'disabled'}>進化</button></li>`}).join('')}</ul>`:'';
+  const evoH=evo.length?`<h4>功法進化</h4><ul class="items">${evo.map(({e,i})=>{const ok=ch>=3&&S.realm>=e.realm&&(!e.ok||e.ok())&&Object.entries(e.need).every(([k,n])=>has(k,n));return `<li><div><b>${GRADE[GF[e.to].gr]}階《${GF[e.to].n}》</b><small>${e.d}。需全篇大成、${REALMS[e.realm].n}期、${Object.entries(e.need).map(([k,n])=>`${ITEMS[k].n}${S.bag[k]||0}/${n}`).join('、')}${e.why?'・'+e.why():''}</small></div><button data-m="evo" data-i="${i}" ${ok?'':'disabled'}>進化</button></li>`}).join('')}</ul>`:'';
   const others=S.gfs.filter(id=>id!==S.gf);
   const sw=others.length?`<h4>已學功法</h4><ul class="items">${others.map(id=>`<li><div><b>${GRADE[GF[id].gr]}階《${GF[id].n}》</b><span class="sub">${CHN[S.gfp[id]||1]||'—'}</span><small>${gfInfo(id)}</small></div><button data-m="gfsw" data-id="${id}">改修</button></li>`).join('')}</ul>`:'';
   modal(`<h3>功法</h3><p>主修：<b class="gold">${GRADE[g.gr]}階《${g.n}》</b>${S.gf==='tuna'?'':`・${CHN[ch]}${g.el?`・${g.el}屬性`:''}`}</p><p class="small">${gfInfo(S.gf)}</p>${S.realm>gfMaxR(S.gf)?`<p class="warn">你的境界已超過此功上限（${REALMS[gfMaxR(S.gf)].n}期），效果減半。該換更高階的功法了。</p>`:''}<p class="small">篇章越深，四項數值越完整：上篇五成、中篇七成半、下篇十成。</p><p>戰鬥鬥技：<b class="gold">「${(SKILL[S.gf]||SKILL.tuna)[0]}」</b>・威力${(SKILL[S.gf]||SKILL.tuna)[1]}倍${SKD[S.gf]?'・'+SKD[S.gf]:''}</p>
@@ -2218,7 +2239,7 @@ const qiLv=()=>{const x=S.qi?.xp||0;let l=0;QLV.forEach((v,i)=>{if(x>=v)l=i});re
 const QMATS={1:{iron:3,core1:1},2:{copper:3,iron:2,core2:1},3:{meteor:2,copper:2,core3:1},4:{meteor:4,core3:2,star:1}};
 const ELMAT={火:'lingzhi',寒:'lotus',雷:'leimu'};
 const ENGR=['攻','守','聚','心','土','遁'];
-const qiRate=gr=>Math.round(clamp(55+(qiLv()-(gr-1))*12+(S.wx-5)*2-(hurt()?10:0)+(hasT('craft')?15:0)+(inS('qianji')?12:0)+gfStat('cap')+dingB()+lwB('craft')+(S.qi.jue||0)*3+(qSel?.ash&&(S.tal?.ash||0)>0?3:0),10,95));
+const qiRate=gr=>Math.round(clamp(55+(qiLv()-(gr-1))*12+(S.wx-5)*2-(hurt()?10:0)+(hasT('craft')?15:0)+(inS('qianji')?12:0)+gfStat('cap')+dingB()+lwB('craft')+fuseB('qi')+(S.qi.jue||0)*3+(qSel?.ash&&(S.tal?.ash||0)>0?3:0),10,95));
 let qSel={b:'jian',gr:1,el:'',runes:[],ash:false},qMsg='';
 function forge(){
   const {b,gr,el}=qSel,mats=QMATS[gr];
@@ -2482,7 +2503,7 @@ const DN=['','易','中','難','極難'];
 const gv=(id,a,b=a)=>{const n=rnd(a,b);give(id,n);return `${ITEMS[id].n}×${n}`};
 const stn=(a,b=a)=>{const n=rnd(a,b);S.stones+=n;return `${n}靈石`};
 const chk=p=>Math.random()*100<p;
-const XJ=n=>{S.xj=clamp(S.xj+n,0,100);return n>0?`心境+${n}。`:`心境${n}。`};
+const XJ=n=>{if(n<0)n=Math.round(n*xjLossMul());S.xj=clamp(S.xj+n,0,100);return n>0?`心境+${n}。`:`心境${n}。`};
 const CH=(t,r,c)=>({t,r,c});
 const GT=(a,d,t,ch)=>({a,w:d===4?1:2,d,t,ch});
 function FT(a,d,t,o){
@@ -3028,12 +3049,14 @@ function endBattle(out,txt){
 }
 /* ---- 天劫 ---- */
 const TRIB=[{n:'第一道天雷',d:42},{n:'第二道天雷',d:62},{n:'第三道天雷・紫霄神雷',d:92}];
-const tribMaxHp=()=>100+(S.gg-5)*6+(inS('jinwu')?15:0);
-function startTrib(){TB={n:0,hp:tribMaxHp(),mp:100,log:['烏雲壓頂，雷光在雲層裡翻滾。化神天劫，來了。']};renderTrib();save()}
+const TRIB5=[{n:'第一道天雷',d:40},{n:'第二道天雷',d:50},{n:'第三道天雷',d:62},{n:'第四道天雷・紫霄神雷',d:76},{n:'第五道天雷・虛空滅雷',d:92}];
+function tribL(){return S&&S.realm>=5?TRIB5:TRIB}
+const tribMaxHp=()=>100+(S.gg-5)*6+(inS('jinwu')?15:0)+(S.realm>=5?80:0);
+function startTrib(){TB={n:0,hp:tribMaxHp(),mp:100,log:[S.realm>=5?'虛空裂開一線，雷光自裂縫深處翻湧而出。煉虛天劫，來了。':'烏雲壓頂，雷光在雲層裡翻滾。化神天劫，來了。']};renderTrib();save()}
 function renderTrib(){
-  const t=TB,s=TRIB[t.n],wa=['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&!(a.natal&&t.natalUsed)),usedNatal=!wa&&t.natalUsed?['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&a.natal):null,est=Math.round(s.d*(hasT('lei')?.7:1)*Math.max(.3,1-(lwB('trib')+bloodB('trib'))/100)*(inS('zhengyi')?.85:1)*(S.race==='mo'?1.2:1)),healV=has('heal')?Math.round(35*PQM[pqGrade(pqBestKey('heal'))]):35;
-  modal(`<h3>化神天劫</h3>
-  <div class="bstat"><div><span>肉身 ${Math.round(t.hp)}</span>${bar(t.hp/tribMaxHp()*100,'hp')}<span>靈力 ${Math.round(t.mp)}</span>${bar(t.mp,'mp')}</div><div><span>雷劫 ${t.n+1} / 3</span>${bar((t.n)/3*100,'eh')}</div></div>
+  const t=TB,s=tribL()[t.n],wa=['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&!(a.natal&&t.natalUsed)),usedNatal=!wa&&t.natalUsed?['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&a.natal):null,est=Math.round(s.d*(hasT('lei')?.7:1)*Math.max(.3,1-(lwB('trib')+bloodB('trib'))/100)*(inS('zhengyi')?.85:1)*(S.race==='mo'?1.1:1)*(1-(S.tribPx||0)/100)),healV=has('heal')?Math.round(35*PQM[pqGrade(pqBestKey('heal'))]):35;
+  modal(`<h3>${S.realm>=5?'煉虛天劫':'化神天劫'}</h3>
+  <div class="bstat"><div><span>肉身 ${Math.round(t.hp)}</span>${bar(t.hp/tribMaxHp()*100,'hp')}<span>靈力 ${Math.round(t.mp)}</span>${bar(t.mp,'mp')}</div><div><span>雷劫 ${t.n+1} / ${tribL().length}</span>${bar((t.n)/tribL().length*100,'eh')}</div></div>
   <p class="intent warn">${s.n}正在雲中醞釀，威力約${est}。</p>
   <div class="blog">${t.log.slice(-4).map(x=>`<p>${esc(x)}</p>`).join('')}</div>
   <div class="bgrid">
@@ -3046,7 +3069,7 @@ function renderTrib(){
   </div>`);
 }
 function tribAct(a){
-  const t=TB;if(!t)return;const s=TRIB[t.n];let d=s.d*(hasT('lei')?.7:1)*Math.max(.3,1-(lwB('trib')+bloodB('trib'))/100)*(inS('zhengyi')?.85:1)*(S.race==='mo'?1.1:1)*(.9+Math.random()*.2),x='';
+  const t=TB;if(!t)return;const s=tribL()[t.n];let d=(1-(S.tribPx||0)/100)*s.d*(hasT('lei')?.7:1)*Math.max(.3,1-(lwB('trib')+bloodB('trib'))/100)*(inS('zhengyi')?.85:1)*(S.race==='mo'?1.1:1)*(.9+Math.random()*.2),x='';
   if(a==='guard'){if(t.mp<40)return;t.mp-=40;d*=.55;x='你運轉功法，靈光護住全身。'}
   else if(a==='art'){const w=['wpn','arm'].map(eqA).find(q=>q&&q.dur>0&&!(q.natal&&t.natalUsed));if(!w)return;d*=.4;if(w.natal)t.natalUsed=1;else w.dur=Math.max(0,w.dur-(inS('qianji')?20:40));x=`${w.n}迎上雷光，嗡嗡作響。`+(w.natal?'（本命法寶本場已抵擋一次）':'')}
   else if(a==='hus'){const g=fuUse('hus');if(g===1&&Math.random()<.3){x='下品護身符剛亮起就碎了，雷光照樣劈了下來。'}else{const mul=g===3?.1:g===2?.3:.5;d*=mul;x=`護身符化作金光，替你卸去了${g===3?'九成':g===2?'七成':'五成'}雷力。`+(g===3?'心境+5。':'');if(g===3)S.xj=clamp(S.xj+5,0,100)}}
@@ -3067,10 +3090,11 @@ function tribAct(a){
     big('fail','渡劫失敗',savedByLife?`天雷劈碎了你的護體靈光，生死一線間保住了性命，但心境大損。${extra}`:`天雷劈碎了你的護體靈光。你撿回一條命，但修為散去一半，重傷三年，心境大損。${extra}`);save();render();return;
   }
   t.n++;
-  if(t.n>=3){TB=null;S._trib=1;const aw=awaken('lei',.5,true);log('三道天雷盡數扛下，雷光洗過的經脈晶瑩剔透（渡劫加成+10%）。','gold');if(aw&&!S.dead)log(aw,'gold');breakThrough();save();render();return}
+  if(t.n>=tribL().length){TB=null;S._trib=1;const aw=awaken('lei',.5,true);log(`${tribL().length===5?'五':'三'}道天雷盡數扛下，雷光洗過的經脈晶瑩剔透（渡劫加成+10%）。`,'gold');if(aw&&!S.dead)log(aw,'gold');breakThrough();save();render();return}
   renderTrib();save();
 }
 REALMS.push({n:'化神',st:['初期','中期','後期','巔峰'],need:[300000,450000,600000,800000],life:5000,g:9.5});
+REALMS.push({n:'煉虛',st:['初期','中期','後期','巔峰'],need:[1200000,1600000,2100000,2800000],life:12000,g:18});
 Object.assign(TALENTS,{
   fight:{n:'鬥心',d:'鬥技傷害提高三成。'},
   lei:{n:'雷體',d:'天劫雷傷減少三成。'}
@@ -3190,7 +3214,7 @@ function giveGift(arg){
 const SRANK=['外門弟子','內門弟子','核心弟子','真傳弟子','長老'],SPRE=[1,2,3,3,4],SCOST=[0,200,800,2000,5000],SQUOTA=[15,35,90,150,200];
 const rankOk=r=>r===3?(S.realm>3||(S.realm===3&&S.stage>=2)):S.realm>=SPRE[r],rankReq=r=>r===3?'金丹後期':`${REALMS[SPRE[r]].n}期`;
 const SCAVE=[10,20,30,40,45],SCAVEN=['外門石室','內門洞府','核心洞府','真傳靈脈洞府','長老峰'];
-const ACAD_YEARS=30,ACAD_FEE=[0,200,800,3000,10000,30000];
+const ACAD_YEARS=30,ACAD_FEE=[0,200,800,3000,10000,30000,60000];
 Object.assign(TALENTS,{
   zun:{n:'尊師',d:'師父指點的效果提高：衝關把握與參悟加成都更多。'},
   lead:{n:'領袖',d:'宗門晉升所需貢獻減少兩成，宗門任務獎勵提高兩成。'},
@@ -3202,11 +3226,11 @@ SKILL.qingyun=['青雲劍河',2.0,''];SKILL.tianyan=['天衍算勢',1.8,''];
 SKD.qingyun='青雲宗鎮派劍訣，攻勢綿長';SKD.tianyan='推演對手破綻，偏重百藝';
 const inSect=()=>S.org?.t==='sect',inAcad=()=>S.org?.t==='acad';
 const orgCur=()=>inAcad()?'院值':'貢獻';
-const tier=()=>[1,1,2,4,8,16][S.realm]||1;
+const tier=()=>[1,1,2,4,8,16,32][S.realm]||1;
 const rankName=()=>!S.org?'散修':inAcad()?'天衍書院學子':S.org.guest?'客卿長老':SRANK[S.org.r];
 const caveB=()=>!S.org?0:inAcad()?10:S.org.guest?30:SCAVE[S.org.r]+(SECTS[sid0()].cave||0);
 const caveName=()=>inAcad()?'書院學舍':S.org.guest?'客卿洞府':SCAVEN[S.org.r];
-const caveCalm=()=>(inSect()&&(S.org.guest||S.org.r>=2)?.5:1)*(inS('hanyue')?.5:1);
+const caveCalm=()=>(inSect()&&(S.org.guest||S.org.r>=2)?.5:1)*(inS('hanyue')?.5:1)*xjLossMul()*(fuseB('cave0')?0:1);
 const quota=()=>inSect()&&!S.org.guest?Math.round(SQUOTA[S.org.r]*(SECTS[sid0()].q||1)*(S.race==='mo'&&SECTS[sid0()].evil?.8:1)):0;
 function payDues(){if(!inSect()||S.org.guest)return;const d=Math.min(quota()-(S.org.paid||0),S.org.c);if(d<=0)return;S.org.c-=d;S.org.paid=(S.org.paid||0)+d;log(`到執事堂繳納年貢${d}。今年已繳${S.org.paid}／${quota()}。`,'dim')}
 const duesLeft=()=>Math.max(0,quota()-(S.org?.paid||0));
@@ -3524,7 +3548,7 @@ function defect(){
   fleeModal('你趁夜離開了青雲宗。走到山腰時，山門的警鐘響了。');
 }
 const fleeLv=()=>lvl()+[0,1,1,2,3][S.flags.trRank||0]+Math.min(2,Math.floor((S.flags.trKills||0)/2));
-const caravanCost=()=>[50,50,150,500,1500,5000][S.realm];
+const caravanCost=()=>[50,50,150,500,1500,5000,10000][S.realm]??10000;
 function friendHelp(){
   if(S.flags.su?.ok&&S.flags.su?.fate==='alive'&&favGet('su')>=30&&aliveNpc('su'))return ['su','蘇晚晴','她把你藏進晚晴閣的密室，又派人往反方向放了假消息。'];
   if(S.flags.lin?.s==='saved'&&favGet('lin')>=30&&aliveNpc('lin'))return ['lin','林玄風','林玄風連夜帶你從一條只有他知道的小路出了宗門的地界。「恩情，今天還了。」'];
@@ -3675,7 +3699,7 @@ const OH={
   sellart:id=>{sellArt(id);save();render();shopModal()},
   qxy:()=>{if(!has('calm'))return;const qk=pqBestKey('calm');S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];S.qx=PQM[pqGrade(qk)];log('衝關前服下一枚清心丹。','dim');closeModal();breakThrough();if(!S.dead){save();render()}},
   qxn:()=>{S.qx=0;closeModal();breakThrough();if(!S.dead){save();render()}},
-  ocave:id=>{closeModal();if(secludeWithDuesCheck(+id,true))return;if(!S.dead){save();render()}},
+  ocave:id=>{if(S)S._lawk=0;closeModal();if(secludeWithDuesCheck(+id,true))return;if(!S.dead){save();render()}},
   ocare:id=>{const [n,rep,y]=id.split(':').map(Number);careBuy(y);closeModal();caveRepeat=!!rep;try{seclude(n)}finally{caveRepeat=false}if(!S.dead){save();render()}},
   ocarego:id=>{const [n,rep]=id.split(':').map(Number);closeModal();caveRepeat=!!rep;try{seclude(n)}finally{caveRepeat=false}if(!S.dead){save();render()}},
   pcare:()=>careModal(),
@@ -3822,7 +3846,7 @@ EVENTS.push(...GEN);
 /* ---- V0.8.4：歷練、遊歷的機緣獎勵（取代部分心境獎勵） ---- */
 const rLock=r=>S.realm<(r.realm||0)||(alchLv()<r.lv&&!(S.alch.fang||[]).includes(r.id));
 const FIELD_GF=['qingyuan','guiyuan','yunbu','panshi','mingxin','baicao','liuyun','hantan','zixiao','guanxing','xingyan','zhenyue','fuyin','qianji'];
-const FPILL=[['qi','calm','heal'],['qi','calm','heal','zjd'],['pei','calm','heal','jcd'],['nyd','dhd','heal'],['yyd','dhd','heal'],['yyd','heal']];
+const FPILL=[['qi','calm','heal'],['qi','calm','heal','zjd'],['pei','calm','heal','jcd'],['nyd','dhd','heal'],['yyd','dhd','heal'],['yyd','heal'],['yyd','heal']];
 function fieldReward(k0){
   const opts=[['pill',35],['gf',10],['fang',20],['fu',20],['zhen',15]];
   let t=Math.random()*100,k='pill';if(k0)k=k0;else for(const [n,w] of opts){if((t-=w)<0){k=n;break}}
@@ -3979,7 +4003,7 @@ function btPrepItems(){
 }
 function preBreak(){
   if(!canBreak())return;
-  const nextR=REALMS[S.realm+1]?.n||'下境',ch=chance(),dc=S.realm===3?demonChance():null;
+  const nextR=rn(S.realm+1)||'下境',ch=chance(),dc=S.realm===3?demonChance():S.realm===5?demon5():null;
   const chips=[`心境 ${Math.round(S.xj)}/100`];
   if(hurt())chips.push(`<span class="warn">帶傷（突破 −10%）</span>`);
   if((S.ins||0)>0)chips.push(`心有所悟 +${Math.min(S.ins,40)}%${S.ins>=40?'（上限）':''}`);
@@ -3990,8 +4014,9 @@ function preBreak(){
   const listHtml=items.length
     ?`<h4>行囊助益丹符</h4><ul class="items">${items.map(x=>`<li><div><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></div><button data-m="btuse" data-id="${x.id}" class="${x.canUseNow?'craft-ready':''}" ${x.canUseNow?'':'disabled'}>${x.btnTxt}</button></li>`).join('')}</ul>`
     :`<p class="small">行囊中目前沒有可提升本次衝關的丹藥或符籙。</p>`;
-  const rateBox=`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>${S.realm===4?'<p class="small">衝擊化神須先渡三道天雷（渡劫成功後破境機率再 +10%）。</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>':''}<p class="small">${chips.join(' ・ ')}</p>`;
-  modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===4?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
+  const rateBox=`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>${S.realm===4?'<p class="small">衝擊化神須先渡三道天雷（渡劫成功後破境機率再 +10%）。</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>':''}${S.realm===5?`<p class="small">衝擊${rn(6)}須先過心魔關（比元嬰更難 10%），再渡五道天雷（渡劫成功後破境機率再 +10%）。${S.pxd?'<br>破虛渡厄丹生效中：心魔關 +'+S.pxd.d+'%、天劫雷傷 −'+S.pxd.t+'%。':''}</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>`:''}<p class="small">${chips.join(' ・ ')}</p>`;
+  const skipN=fateSkipBreakNote();
+  modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${skipN}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===4||S.realm===5?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
   btMsg='';
 }
 Object.assign(OH,{
@@ -4231,12 +4256,12 @@ function taskEnd(delta,hurtNow){
   const t=T.entry||S.org.board.L[T.i];if(!t)return '';
   const ok=delta>0&&!hurtNow;
   if(ok)S.org.completed=(S.org.completed||0)+1;
-  if(!ok){t.st=-1;if(t.d>=2){const cAmt=Math.max(4,Math.round(8*tier()*t.d*.35));const sAmt=Math.max(8,Math.round(([10,22,65,190,500,1200][S.realm]||1200)*(.18+t.d*.06)));const xAmt=Math.max(10,Math.round(rate()*(.25+t.d*.1)));S.org.c=(S.org.c||0)+cAmt;S.org.earned=(S.org.earned||0)+cAmt;S.stones+=sAmt;addXw(xAmt);return `\n任務失敗，但${inSect()?'執事堂':'書院'}念你迎難而上，仍發放苦勞補償：${orgCur()} +${cAmt}、靈石 +${sAmt}、歷練修為 +${xAmt}。`;}return '\n任務失敗。'}
+  if(!ok){t.st=-1;if(t.d>=2){const cAmt=Math.max(4,Math.round(8*tier()*t.d*.35));const sAmt=Math.max(8,Math.round(([10,22,65,190,500,1200,2500][S.realm]||2500)*(.18+t.d*.06)));const xAmt=Math.max(10,Math.round(rate()*(.25+t.d*.1)));S.org.c=(S.org.c||0)+cAmt;S.org.earned=(S.org.earned||0)+cAmt;S.stones+=sAmt;addXw(xAmt);return `\n任務失敗，但${inSect()?'執事堂':'書院'}念你迎難而上，仍發放苦勞補償：${orgCur()} +${cAmt}、靈石 +${sAmt}、歷練修為 +${xAmt}。`;}return '\n任務失敗。'}
   t.st=1;S.cnt=S.cnt||{};S.cnt.task=(S.cnt.task||0)+1;
   let x='\n任務完成。';if(T.started!=null)practiceGain('task',T.started,.9);
   if(T.team){const sh=(1+.5*T.team)/(T.team+1),adj=Math.round(delta*sh)-delta;S.org.c=Math.max(0,S.org.c+adj);S.org.earned=(S.org.earned||0)+adj;x+=`與隊友分成後，你分得${orgCur()} ${delta+adj}。`;T.mates.forEach(id=>{if(NPC[id]&&!NPC[id].dead())favAdd(id,5)})}
   x+=`獎勵：${t.rew.map(giveRew).join('、')}。`;
-  if(t.d>=4||T.team||Math.random()<.65){const sb=[10,22,65,190,500,1200][S.realm]||1200;const stAmt=Math.max(8,Math.round(sb*(.7+t.d*.22)*(.85+Math.random()*.3)));S.stones+=stAmt;x+=`${inSect()?'執事堂':'書院'}另撥津貼靈石 +${stAmt}。`;}
+  if(t.d>=4||T.team||Math.random()<.65){const sb=[10,22,65,190,500,1200,2500][S.realm]||2500;const stAmt=Math.max(8,Math.round(sb*(.7+t.d*.22)*(.85+Math.random()*.3)));S.stones+=stAmt;x+=`${inSect()?'執事堂':'書院'}另撥津貼靈石 +${stAmt}。`;}
   if(t.d>=4)x+=awaken('lead',.05);
   return x;
 }
@@ -4381,7 +4406,7 @@ for(const [a,o] of Object.entries(AP)){
     const base=1+(pi>=7?1:0);
     const E=(d,t,ch,x={})=>EVENTS.push({a,w:1.2,mat:1,d:Math.min(4,d),t,ch,...x});
     {const d=base;E(d,`${p}，靈氣比別處濃。仔細一看，${'藏著不少好東西'}。`,[{t:'仔細搜集',r:()=>{const id=pickT(o.pool,d);return `你收穫了${gv(id,d<=2?2:1,d<=2?3:2)}。`}},{t:'多找一會兒（可能驚動什麼）',r:()=>{if(chk(lk(55))){const id=pickT(o.pool,d+1);return `你翻遍了每個角落，得${gv(id,2,3)}。`}wound(2*d);return `你驚動了附近的東西，帶傷撤走，只抓到${gv(pickT(o.pool,d),1)}。`}}])}
-    {const d=base+1,b=o.bs[pi%5];E(d,`${p}，${b}守著一處靈物，見你靠近，低吼了一聲。`,[{t:()=>win(lvl()+d-2),r:()=>{if(fight(lvl()+d-2)){const id=pickT(o.pool,d+1);return `${b.replace(/^一(頭|群|條|隻|具|個)/,'')}倒下了。你取得${gv(id,1,2)}${chk(40)?'，還有'+gv(['core1','core1','core2','core2','core3','core3'][S.realm],1):''}。`}wound(3*d+2);return '你沒能得手，負傷退走。'}},{t:'繞開',r:()=>'你沒有冒險。'}],{foe:b.replace(/^一(頭|群|條|隻|具|個)/,'')})}
+    {const d=base+1,b=o.bs[pi%5];E(d,`${p}，${b}守著一處靈物，見你靠近，低吼了一聲。`,[{t:()=>win(lvl()+d-2),r:()=>{if(fight(lvl()+d-2)){const id=pickT(o.pool,d+1);return `${b.replace(/^一(頭|群|條|隻|具|個)/,'')}倒下了。你取得${gv(id,1,2)}${chk(40)?'，還有'+gv(['core1','core1','core2','core2','core3','core3','core3'][S.realm],1):''}。`}wound(3*d+2);return '你沒能得手，負傷退走。'}},{t:'繞開',r:()=>'你沒有冒險。'}],{foe:b.replace(/^一(頭|群|條|隻|具|個)/,'')})}
     {const d=base;E(d,`${p}，你發現一具前人的遺骸，身旁的布包裡露出一角靈材。`,[{t:'取走布包',r:()=>`布包裡有${gv(pickT(o.pool,d+1),1,2)}。`},{t:'先替他安葬，再取',r:()=>{S.karma++;return `你替他立了個小墳。布包裡有${gv(pickT(o.pool,d+1),1,2)}。`}},{t:'不動',r:()=>'你朝遺骸行了一禮，離開了。'}])}
     {const d=base,n=o.np[pi%5],id0=pickT(o.pool,d+1),pr=Math.max(10,Math.round(ITEMS[id0].sell*1.3));E(d,`${p}，${n}攔住你，說手上有${ITEMS[id0].n}，便宜賣。`,[{t:`花${pr}靈石買下`,c:()=>S.stones>=pr,r:()=>{S.stones-=pr;give(id0);return `你買下了${ITEMS[id0].n}。`}},{t:()=>`討價還價（把握${Math.round(clamp(30+S.wx*5,5,95))}%）`,c:()=>S.stones>=Math.round(pr*.6),r:()=>{if(chk(30+S.wx*5)){S.stones-=Math.round(pr*.6);give(id0);return `對方拗不過你，以${Math.round(pr*.6)}靈石成交。`}return '對方臉一沉，收攤走了。'}},{t:'不買',r:()=>'你搖搖頭。'}])}
     {const d=base+1,hz=HZ[pi%5];E(d,`${p}，${hz}。一份${'難得的靈材'}就在對面。`,[{t:()=>`冒險去取（把握${Math.round(clamp(lk(40+S.gg*5-d*5),5,95))}%）`,r:()=>{if(chk(lk(40+S.gg*5-d*5)))return `你取到了${gv(pickT(o.pool,d+2),1,2)}。`;wound(3*d);return '你差一點就摔下去，負傷而回。'}},{t:'放棄',r:()=>'命比靈材重要。'}])}
@@ -4443,7 +4468,7 @@ Object.assign(ITEMS,{
   boat:{n:'流雲梭',d:'飛行法寶。需築基期。使用後，出行耗時減少三分之二。',buy:7500,sell:2000,gr:3,ok:()=>S.realm>=2,no:'需築基期才能駕馭',use:()=>{S.ride=2;return '從此御梭出行，路上省三分之二時間'}}
 });
 QSHOP.push({id:'horse',p:800},{id:'boat',p:6000});MSHOP.push(QSHOP[QSHOP.length-2],QSHOP[QSHOP.length-1]);
-const TP_COST=()=>S.zhen?.arr?.chuansong?0:[30,30,80,200,500,1200][S.realm];
+const TP_COST=()=>S.zhen?.arr?.chuansong?0:([30,30,80,200,500,1200,2400][S.realm]??2400);
 const tpOwn=()=>!!S.zhen?.arr?.chuansong;
 const travelDays=b=>{if(S.tpNext||tpOwn())return 1;const r=mRed();if(r>0){mWear(b);S.rides=(S.rides||0)+1;if(S.rides>=30&&!hasT('zongheng')&&chk(10))awaken('zongheng',1)}return Math.max(1,Math.round(b*(1-r)))};
 const rideTxt=()=>{if(tpOwn())return '你走洞府的傳送陣出行，一日來回。';if(S.tpNext)return '這次走傳送陣，一日來回。';const c=curMount();if(!c)return '';if(mBroken(c))return `${c.n}耐久不足五成，得先維修，這次只能步行。`;return `你${c.live?'騎著':'駕著'}${c.n}出行，路程減少${Math.round(mRed()*100)}%。`};
@@ -4457,7 +4482,7 @@ function daiMax(r){
   return Math.max(0,Math.min(99,stCap,matCap));
 }
 function daiLian(i,qty=1){
-  const r=RECIPES[i];if(!r)return;
+  const r=RECIPES[i];if(!r||r.cure)return;
   const q=Math.min(Math.max(1,parseInt(qty,10)||1),daiMax(r));
   if(q<1)return;
   const fee=daiFee(r);let done=0,ok=0;
@@ -4501,7 +4526,7 @@ let shopMsg='';
   const tabs=`<div class="tabs">${[['buy','買物'],['sell','賣物'],['dai','代煉'],['auc','拍賣'],['black','黑市']].map(([k,n])=>`<button data-m="stab" data-id="${k}" class="${shopTab===k?'on':''}">${n}</button>`).join('')}</div>`;
   const msg=shopMsg?`<p class="gold">${esc(shopMsg).replace(/\n/g,'<br>')}</p>`:'';shopMsg='';
   let body='';
-  if(shopTab==='dai')body=`<p class="small">把材料交給坊市丹師代煉，成功率九成，抽成三成（以成丹的市價計）。不必是丹師，每份耗時十日，可一次委託多份。</p><ul class="items">${RECIPES.map((r,i)=>{const mx=daiMax(r),q=mx>0?clamp(daiQty[i]||1,1,mx):1;daiQty[i]=q;const fee=daiFee(r),tot=fee*q,feeTxt=q>1?`酬勞${tot}靈石（${q}份・${q*10}日）`:`酬勞${fee}靈石`;return `<li><div><b>${gtag(r.id)}${ITEMS[r.id].n}</b><span class="sub">${feeTxt}</span><small>功效：${ITEMS[r.id].d}<br>材料（每份）：${matHtml(r.mat)}${mx>1?`｜最多可代煉 ${mx} 份`:''}</small></div><span class="qty-act"><span class="qty-box"><button data-m="dqty" data-id="${i}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="dqty" data-id="${i}" data-i="1" ${mx<=1||q>=mx?'disabled':''}>＋</button></span><button data-m="dai" data-id="${q}" data-i="${i}" class="${mx>=1?'craft-ready':''}" ${mx>=1?'':'disabled'}>代煉</button></span></li>`}).join('')}</ul>`;
+  if(shopTab==='dai')body=`<p class="small">把材料交給坊市丹師代煉，成功率九成，抽成三成（以成丹的市價計）。不必是丹師，每份耗時十日，可一次委託多份。</p><ul class="items">${RECIPES.map((r,i)=>{if(r.cure)return '';const mx=daiMax(r),q=mx>0?clamp(daiQty[i]||1,1,mx):1;daiQty[i]=q;const fee=daiFee(r),tot=fee*q,feeTxt=q>1?`酬勞${tot}靈石（${q}份・${q*10}日）`:`酬勞${fee}靈石`;return `<li><div><b>${gtag(r.id)}${ITEMS[r.id].n}</b><span class="sub">${feeTxt}</span><small>功效：${ITEMS[r.id].d}<br>材料（每份）：${matHtml(r.mat)}${mx>1?`｜最多可代煉 ${mx} 份`:''}</small></div><span class="qty-act"><span class="qty-box"><button data-m="dqty" data-id="${i}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="dqty" data-id="${i}" data-i="1" ${mx<=1||q>=mx?'disabled':''}>＋</button></span><button data-m="dai" data-id="${q}" data-i="${i}" class="${mx>=1?'craft-ready':''}" ${mx>=1?'':'disabled'}>代煉</button></span></li>`}).join('')}</ul>`;
   if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${lotN(l)}</b><small>起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}</button>`).join('')}</span>`}</li>`).join('')}</ul>`;
   if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有一成半的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><h4>黑市貨</h4><ul class="items">${BLK.map((x,i)=>`<li><div><b>${gtag(x.id)}${ITEMS[x.id].n}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}</ul><h4>黑市收購</h4>${sells.length?`<ul class="items">${sells.map(id=>`<li><div><b>${ITEMS[id].n}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}`}
   modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b></p>${msg}${body}<div class="row"><button class="go" data-m="close">離開坊市</button></div>`);
@@ -4647,7 +4672,7 @@ function feed(u,id){const p=S.pets?.find(x=>x.u===u);const v={core1:10,core2:30,
 function feedDregs(u){const p=S.pets?.find(x=>x.u===u);if(!p||(S.alch?.dregs||0)<1)return;S.alch.dregs--;let e=Math.round(2*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,(p.loy||70)+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}舔淨了靈藥渣。忠誠+5、經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`}
 function dregField(i){const pl=S.field?.p[i];if(!pl||plotLeft(pl)<=0||(S.alch?.dregs||0)<1)return;S.alch.dregs--;pl.t=(pl.t??S.m)-1;const left=plotLeft(pl);dfMsg=`將靈藥渣撒入第 ${i+1} 塊靈田，${ITEMS[SEEDS[pl.s].o].n}${left?`還剩 ${left} 個月成熟`:'已提前成熟！'}`}
 function evolve2(u,fi){const p=S.pets?.find(x=>x.u===u);if(!p||p.st>=2)return;const need=PETS[p.sp].ev[p.st][p.st===0?fi:p.fm]||PETS[p.sp].ev[p.st][0];if(p.lv<10*(p.st+1)||S.realm<PREALM[p.st+1]||!Object.entries(need).every(([k,n])=>has(k,n)))return;for(const [k,n] of Object.entries(need))take(k,n);if(p.st===0)p.fm=fi;p.st++;p.loy=Math.min(100,p.loy+10);dfMsg=`光芒散去，牠化為了${petN(p)}！壽元大增。`;log(`靈寵進化為${petN(p)}。`,'gold');dfMsg+=awaken('yuling',.3,true)}
-function petTick(){for(const p of S.pets||[]){p.age++;if(careOn(p))p.fed=S.m;if(S.m-p.fed>12&&!inS('yushou'))p.loy=Math.max(0,p.loy-(hasT('tongling')?1:2));if(p.age>=PLIFE[p.st]*12){S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-8);log(`${petN(p)}壽元已盡，在你懷裡睡去了。心境−8。`,'red')}else if(p.loy<=5){S.pets=S.pets.filter(x=>x!==p);log(`${petN(p)}被你冷落太久，離開了洞府。`,'red')}}}
+function petTick(){for(const p of S.pets||[]){p.age++;if(careOn(p))p.fed=S.m;if(S.m-p.fed>12&&!inS('yushou'))p.loy=Math.max(0,p.loy-petLoyD());if(p.age>=PLIFE[p.st]*12){S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-8);log(`${petN(p)}壽元已盡，在你懷裡睡去了。心境−8。`,'red')}else if(p.loy<=5){S.pets=S.pets.filter(x=>x!==p);log(`${petN(p)}被你冷落太久，離開了洞府。`,'red')}}}
 /* ---------- 靈田 ---------- */
 Object.assign(ITEMS,{
   sd_herb:{n:'凝露草種',d:'種在靈田。三個月成熟，收凝露草。',buy:18,sell:5,gr:0,how:'種在靈田'},
@@ -4679,7 +4704,7 @@ const ZF={
 };
 const zm=()=>hasT('zhenxin')?1.25:1;
 const zhenB=k=>{const l=S.zhen?.arr?.[k]||0;return (k==='juling'?12*l*zm():k==='yangling'?30*l*zm():k==='hushan'?25*l*zm():k==='mizong'?10*l*zm():l)+szB(k)};
-const zRate=l=>Math.round(clamp(60+(zhenLv()-l)*12+(S.wx-5)*2+(hasT('zhenxin')?15:0)+(inS('xuanfu')?8:0)+gfStat('cap')+lwB('craft'),10,95));
+const zRate=l=>Math.round(clamp(60+(zhenLv()-l)*12+(S.wx-5)*2+(hasT('zhenxin')?15:0)+(inS('xuanfu')?8:0)+gfStat('cap')+lwB('craft')+starZB()+fuseB('zhen'),10,95));
 function buildZ(k){S.zhen??={xp:0,arr:{}};const z=ZF[k],l=(S.zhen.arr[k]||0);if(l>=z.max||zhenLv()<z.need+l||!z.r.every(r=>S.tal.runes.includes(r)))return;const c=z.cost[l],s=z.st[l];if(S.stones<s||!Object.entries(c).every(([a,n])=>has(a,n)))return;S.stones-=s;for(const [a,n] of Object.entries(c))take(a,n);if(!passMonth())return;S.zhen.xp+=2;if(chk(zRate(l))){S.zhen.arr[k]=l+1;S.zhen.xp+=1;dfMsg=`${z.n}${l?'升到第'+(l+1)+'層':'佈成'}！${z.d(l+1)}。`;dfMsg+=awaken('zhenxin',.05,true)}else dfMsg='陣紋在最後一刻崩散了，材料盡毀。陣道經驗+2。'}
 function craftZp(){if(!S.tal.runes.includes('封')||!S.tal.runes.includes('守')||!has('fz2')||!has('ink',2))return;take('fz2');take('ink',2);S.zhen??={xp:0,arr:{}};if(chk(zRate(0))){give('zp1');S.zhen.xp+=1;dfMsg='困敵陣盤煉成了。'}else dfMsg='陣盤裂了。'}
 /* ---------- 天地靈物錄 ---------- */
@@ -4696,7 +4721,7 @@ const lwPow=r=>25-r;
 const lwArea=r=>r<=6?'lake':r<=12?'beast':r<=17?'ruin':r<=21?'mist':'valley';
 const lwReq=r=>r<=6?4:r<=12?3:r<=17?2:r<=21?1:0;
 const lwDone=()=>(S.lw||[]).filter(x=>x.p>=x.need);
-function lwB(k){let v=0;for(const x of lwDone()){const e=lwOf(x.id)||x,pw=lwPow(x.r||e.r),c=x.c||e.c;if(k==='craft'&&c==='fire')v+=pw*.8;if(k==='fight'&&c==='soul')v+=pw*.6;if(k==='fight'&&c==='fire')v+=pw*.2;if(k==='trib'&&c==='thunder')v+=pw*1.5;if(k==='break'&&c==='ice')v+=pw*.4;if(k==='rate'&&c==='star')v+=pw*1.2}return Math.round(v)}
+function lwB(k){let v=lawB(k);for(const x of lwDone()){const e=lwOf(x.id)||x,pw=lwPow(x.r||e.r),c=x.c||e.c;if(k==='craft'&&c==='fire')v+=pw*.8;if(k==='fight'&&c==='soul')v+=pw*.6;if(k==='fight'&&c==='fire')v+=pw*.2;if(k==='trib'&&c==='thunder')v+=pw*1.5;if(k==='break'&&c==='ice')v+=pw*.4;if(k==='rate'&&c==='star')v+=pw*1.2}return Math.round(v)}
 const lwCatch=e=>Math.round(clamp(30+lvl()*4-lwPow(e.r)*3+(hasT('naling')?15:0)+(zhenLv()>=1?10:0),5,90));
 for(const e of LW){
   const a=lwArea(e.r),[cn,cd]=LWC[e.c];
@@ -5691,7 +5716,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>維持心境 80 以上（修煉 ×1.1），低落時下山遊歷或閉關靜心；受傷務必立刻療傷或服回春丹（帶傷修煉只剩七成、突破 −10%）。</li>
 <li>煉氣期盡早加入宗門或書院：靈石靠宗門任務（尤其 4～5 星與組隊）、歷練、遊歷與靈田累積，優先投資「聚靈陣 → 靈石輔修 → 聚靈戒／心紋法寶」，築基後記得換高階功法避免跨階衰減。</li>
 <li>衝元嬰心魔關前拉滿心境並備妥清心丹；衝化神三道天雷前務必準備中／上品護身符、本命法寶與回春丹；遇到星源類天地靈物記得收服並閉關煉化。</li>
-<li>多經營人際與道侶（雙修加速且各有獨立劇情線）；金丹以上坐化會留下前世印記延續至下一世，化神巔峰根基滿 10/10 圓滿坐化還可多帶一項印記。</li>
+<li>多經營人際與道侶（雙修加速且各有獨立劇情線）；金丹以上坐化會留下前世印記延續至下一世，煉虛巔峰根基滿 10/10 圓滿坐化還可多帶一項印記。</li>
+<li>到化神後記得收服天地靈物，在「洞府經營・靈物錄」參悟法則；至少一道法則小成才能衝擊煉虛。</li>
 </ul>
 </div></details>
 <details><summary>一、開局：出身與資質</summary><div class="hb">
@@ -5709,10 +5735,11 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>以五段序章開場，男角、女角各有不同的對象、信物與稱呼。</li>
 <li>主畫面會出現「主線」橫條：平時低調，達成條件或有新劇情時亮起金框，點進去接著走。</li>
 <li>煉氣、築基、金丹各有主線小任務，突破築基、金丹會觸發大境界事件；沿途另有 10 則江湖奇遇，輪完前不重複。</li>
-<li>修到金丹中期還沒了結恩怨，會遇到「心結瓶頸」：橫條亮紅框，修為卡在九成，要點「主線」赴青雲台了斷才能繼續突破。</li>
+<li>修到金丹中期還沒了結恩怨，會遇到「心結瓶頸」：橫條亮紅框，修為卡在九成，要依提示完成主線（悔婚雪恥是赴青雲台了斷；奇藥救親依進度是赴血丹窟、回丹房煉九陽續髓丹，或替阿禾討回公道）才能繼續突破。</li>
+<li><b>略過小任務</b>：小任務沒做完也可以直接突破（煉氣→築基、築基→金丹），金丹中期也會直接進入終章。突破前的「衝關之前」視窗、金丹初期的主線橫條與終章來信，會列出將被略過的任務與少拿的獎勵（任務完成獎勵、該階段最後一項的丹藥，以及可能拿到的破綻）。</li>
 <li><b>任務獎勵與進度</b>：小任務與大任務完成時，除了選項本身的收穫，還會另外發放黃字的【任務完成獎勵】（修為依該境界一小層的 5%～15%、靈石；每個境界最後一項小任務與大任務另有丹藥或材料）。任務要求的「外出歷練或下山遊歷 N 次」兩者都算；「宗門任務 N 則」包含任務清單與找上門的事。主線橫條上的紅字是目前進度，做滿會變成金色。</li>
 <li><b>破綻</b>：最後一戰「正面決戰」每條破綻 +10% 勝算；破綻 5 條以上或心境 85 以上時，第三個選項的勝算是 88%。</li>
-<li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石）。閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前會提醒。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品）；丹藥品級決定阿禾醒來後的樣子，九轉時阿禾會覺醒靈根、成為修士。</li>
+<li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石，最多預先續到 30 年後；續滿時按鈕會變灰，不會白扣）。閉關按鈕上方會顯示阿禾還能撐多久、閉關一年／十年後剩多少（紅字表示有危險）；閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前也會提醒。九陽續髓丹只能自己煉，不能找人代煉。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品）；丹藥品級決定阿禾醒來後的樣子，九轉時阿禾會覺醒靈根、成為修士。</li>
 </ul></li>
 <li><b>創角擲骰</b>：天資可無限次重擲，滿意了再入山修行。前世印記固定，不受重擲或半妖的對應天資修正影響。</li>
 <li><b>靈根</b>：決定修煉速度。天靈根最快，再來是雙、三、四靈根，偽靈根最慢（不到天靈根的三分之一）。四靈根、偽靈根閉關較易頓悟，服用增加修為的丹藥藥效也較好（四靈根 +20%、偽靈根 +35%）。</li>
@@ -5725,15 +5752,16 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>閉關</b>（一月／一年／十年）：最穩定的修為來源，按鈕下方會顯示預計修為。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
 <li><b>每月修為</b>受靈根、悟性、境界、功法、洞府、心境、傷勢影響。受傷時修煉 −30%。歷練、完成任務與耗時百藝可累積長期修煉心得（上限分別 +20%、+15%、+15%），並取得依實際耗時計算的修為；閉關本身也會累積「閉關悟道」心得（每閉關兩年 +1%，上限 +15%）。</li>
-<li><b>靈石輔修</b>：打開後，閉關時每月耗靈石、修煉 +50% 起（若有聚靈陣，還可額外吃聚靈陣半數加成）。只在閉關時生效。境界越高耗費越多（凡人到化神每月 1／2／6／15／35／70 靈石）。</li>
+<li><b>靈石輔修</b>：打開後，閉關時每月耗靈石、修煉 +50% 起（若有聚靈陣，還可額外吃聚靈陣半數加成）。只在閉關時生效。境界越高耗費越多（凡人到煉虛每月 1／2／6／15／35／70／140 靈石）。</li>
 <li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，如果這段期間的年貢還沒繳夠，會先跳出提醒，可以先用帳上貢獻預繳幾年再閉關。</li>
 <li><b>瓶頸</b>：修為滿了不會再增加，要按「嘗試突破」。按鈕會顯示成功率。</li>
-<li><b>境界表</b>：點主畫面的境界大圓圈，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神四道大關的提醒（含目前心魔關成功率）。</li>
+<li><b>境界表</b>：點主畫面的境界大圓圈，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神、化神參悟、衝煉虛等大關的提醒（含目前心魔關成功率）。</li>
 <li><b>突破失敗</b>：心境下降，但下次成功率提高（最多累積四次）；大境界失敗有機會進入「半步」，下次再加成。</li>
 <li><b>療傷</b>：受傷時修煉速度只剩七成、突破率 −10%，建議先療傷。主畫面紅字後面會出現「閉關療傷」，自己選閉關多久，系統會算出痊癒時間。專心療傷比平常快一倍（金剛天賦再快一倍，在宗門或書院洞府再快三成），但這段時間不增修為。平常閉關、歷練、遊歷時傷也會逐月自然好轉；回春丹一顆減六個月。</li>
 <li><b>根基</b>（0～10）：卡在瓶頸時繼續閉關別急著跳過，打磨根基能直接提高突破成功率、戰鬥靈力上限，並加快傷勢恢復。</li>
 <li><b>心境</b>：建議維持在 <b>80 以上</b>（修煉 ×1.1）；太低會拖慢修煉、降低突破率與心魔關把握。掉到 50 以下可下山遊歷行善、靜心或服清心丹回復。</li>
 <li><b>神識</b>：由境界、悟性、功法品階、心紋法寶與神魂宗門共同決定。影響歷練中的神識震懾／感應把握、煉丹畫符精細加成（最多 +10%），並在歷練時有機會額外察覺隱蔽靈草。</li>
+<li><b>衝擊煉虛</b>：化神巔峰後，先要有一道法則「小成」，再過一次心魔關（比元嬰難 10%），最後渡<b>五道天雷</b>（扛不住時一樣兩成身死）。冰之法則、《太陰玄冰錄》提高心魔關；雷之法則、《太霄雷典》減少雷傷；化神丹藥「破虛渡厄丹」兩者都加。煉虛四小層各需 120萬／160萬／210萬／280萬修為，壽元上限約一萬二千年。</li>
 <li><b>大境界</b>：衝元嬰要過心魔關（衝關前建議拉滿心境、備妥清心丹，並減少心魔與惡名）；衝擊化神要渡三道天雷，建議至少準備<b>中／上品護身符</b>、<b>本命法寶</b>、<b>回春丹</b>，或配合陣法與神雷類靈物減傷。每道雷可選一種方式應對：<b>運功護體</b>（耗 40 靈力，減傷四成半）、<b>以法寶抵擋</b>（減傷六成，一般法寶耐久 −40，本命法寶不耗耐久但每場限一次）、<b>祭護身符</b>（下品七成機會減傷五成、失手全傷；中品減傷七成；上品減傷九成並心境 +5）、以攻擊符迎擊（減傷四成）、服回春丹先回血再硬抗。<b style="color:#e0605a">扛不住天雷（護體被打穿）時有兩成機率身死道消</b>（元神出竅、護身符、鳳血可擋）；沒死則修為散去一半、重傷三年。</li>
 <li><b>頓悟、心境試煉</b>：只有「閉關十年」（含宗門洞府閉關十年）才會頓悟（功法進篇、衝關加成、悟出配方）與遇到出關小事件；閉關一年以上，出關前可能遇到心境試煉。</li>
 <li>常用丹藥：築基丹（衝築基，連服效果遞減）、清心丹（衝關前服用）、降塵丹、定魂丹等，都有適用境界。</li>
@@ -5813,12 +5841,14 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>靈藥渣</b>：煉丹炸爐（照方煉製或手動控火都算）得 1 份。可在洞府經營拿去餵靈寵（忠誠 +5、經驗 +2，御靈天賦、御獸宗弟子更多），或撒進還沒成熟的靈田，提早一個月成熟。</li>
 <li><b>廢符灰燼</b>：畫符失敗（繪製或手動描符）得 1 份。器房開爐前可選「廢符灰燼助燃」，這一爐成功率 +3%；陣房修復殘缺陣盤時可選「灰燼代墨」（需一塊赤銅），修復成功率 +5%。</li>
 <li><b>靈金碎屑</b>：煉器炸爐又沒搶回礦石，或強化法寶失敗時得 1 份。集滿 2 份可在器房「碎屑修復」，不耗礦石把法寶耐久修回 100（古寶不行）。</li>
+<li><b>化神丹藥</b>（化神期、丹道四品，只能在丹房煉製）：除了太虛養神丹、澄神明心丹、天髓續脈丹，另有<b>虛元凝神丹</b>（煉虛修為 +30 萬）、<b>破虛渡厄丹</b>（下次衝煉虛心魔關 +10%、天劫雷傷 −15%）、<b>萬壽玄元丹</b>（壽元 +200 年，每世最多三枚）。</li>
 </ul>
 </div></details>
 
 <details><summary>八、功法與法寶</summary><div class="hb">
 <ul>
 <li><b>功法</b>有四項：吸收（修煉速度）、質量（勝算）、運轉（突破）、容量（丹符器）。可以參悟進篇、沿進化線升級。築基以上若主修太低階的功法會觸發跨階衰減（差 1 階效率八成、差 2 階以上六成半），貢獻足夠時應優先換高階功法。</li>
+<li><b>道階功法</b>（適用到煉虛）：《九霄仙籙》可進化成全能的《大道歸一》，或五部偏科的<b>法則真經</b>——《焚天真解》（火）、《太霄雷典》（雷）、《太陰玄冰錄》（冰）、《幽冥鎮魂經》（魂）、《周天星斗經》（星）。法則真經要對應法則「大成」；十二宗門的天階功法也能直接進化成法則真經（材料較多）。大道歸一與法則真經只能選一部，選了就定。</li>
 <li><b>法寶</b>：武器、防具、飾品三格；有品階、屬性相剋、耐久。金丹後可煉本命法寶。</li>
 </ul>
 </div></details>
@@ -5846,6 +5876,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；每年限引靈一次，每次耗時一個月。</li>
 <li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，歷練中收服、閉關煉化，最多同時持有三種。其中<b>星源</b>類（如螢火星砂、北斗星源、天樞星核、太初星髓）煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
+<li><b>參悟法則</b>（化神以後，靈物錄頁）：身上持有某類靈物，就能參悟對應法則——火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。</li>
+<li><b>法則融合</b>（煉虛以後，靈物錄頁「法則融合」）：兩道都已大成的法則可以融合，閉關二十年（可分次累積）、靈石 30000，<b>每一世只能選一組</b>。原本兩道法則的效果照留，另外加上融合效果：火＋雷「天罰真火」勝算、煉器 +5%；火＋冰「冰火同源」煉丹 +5%、手動控火穩定區加寬；火＋魂「煉魂真火」神識 +20%、丹符器 +3%；火＋星「星火燎原」佈陣、煉器 +5%；雷＋冰「冰雷交徹」勝算 +5%、心境下降再減半；雷＋魂「雷魂」勝算 +8%；雷＋星「星落天雷」天劫雷傷再 −15%、對九幽魔物 +5%；冰＋魂「冰魄凝魂」閉關心境不降、心魔每百年消一層；冰＋星「寒星照影」修煉 +5%；魂＋星「星魂引路」各地奇遇 +20%。</li>
 <li><b>坐騎</b>：縮短出行時間，有的附加勝算或逃跑。活的要餵，法寶類有耐久，低於 50% 要先修。取得方式：坊市、萬妖嶺馴服、靈寵進化後騎乘、宗門貢獻堂、器房煉製、遊歷奇遇。</li>
 </ul>
 </div></details>
@@ -5890,7 +5922,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>九幽魔潮</b>：九幽之門的封印鬆動，魔物從北境裂口湧出。開局後 20～40 年第一次，之後每次隔 50～90 年，每次三年；爆發時會把你從閉關中叫醒。期間會遇到魔物攻村、小城求援、宗門魔潮任務；古魔遺族還會被懷疑是內應、被魔將呼喚。最後八個月九幽魔將現身（需築基），斬了牠魔潮就退，得延年益壽的寶物與稱號「斬魔」。沒斬魔將的話坊市漲價：守住的村鎮城池越多，漲得越少、越短，守住十處就不漲。歷練主線「殘碑」補好封印，下一次魔潮會延後。</li>
 <li><b>故人自己過日子</b>：每年結算，認識的人會突破、收徒、得寶，也會老死或戰死；交情好的人突破時會捎來賀禮。</li>
-<li><b>圓滿坐化</b>：修到化神巔峰且根基圓滿後，「閉關十年」會變成「圓滿坐化」，可主動結束此世，多帶一項前世印記入輪迴；不按也能繼續歷練。</li>
+<li><b>圓滿坐化</b>：修到煉虛巔峰且根基圓滿後，「閉關十年」會變成「圓滿坐化」，可主動結束此世，多帶一項前世印記入輪迴；不按也能繼續歷練。</li>
 <li><b>輪迴後世界延續</b>：轉世時世界已過了 10～40 年，前世的故人、洞府、靈寵都還在，只是變了樣。</li>
 </ul>
 <p><b>跟你的作為有關、會找上門的事</b>（都有冷卻，不會一直來）</p>
@@ -5916,7 +5948,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>十六、存檔與多角色槽位</summary><div class="hb">
 <ul>
 <li><b>五個獨立角色存檔槽</b>：按右上角「存檔」可查看 1～5 號槽（顯示道號、境界、宗門、年歲與存檔時間），支援一鍵切換角色（切換前會自動保存當前進度）、在空槽開新局體驗不同宗門與流派，或二次確認刪除舊檔；舊版單一存檔會自動承接至 1 號槽。</li>
-<li><b>存檔碼備份與跨裝置</b>：各槽位皆可獨立匯出／匯入 JXXL1: 存檔碼（匯入只會覆蓋目前選中的槽位，不影響其他槽位）。</li>
+<li><b>存檔碼備份與跨裝置</b>：各槽位皆可獨立匯出／匯入 JXXL1: 存檔碼（匯入只會覆蓋目前選中的槽位，不影響其他槽位）。存檔碼內容不完整會直接拒絕匯入；萬一載入時出錯，原本的存檔會自動還原。</li>
+<li><b>未儲存提醒</b>：如果瀏覽器拒絕寫入（空間不足、隱私模式等），狀態列會出現紅字「尚未儲存」，存檔視窗也會提醒，請先複製存檔碼備份。</li>
 <li>本機槽位僅存在這台裝置的瀏覽器裡，換手機、換瀏覽器或清除瀏覽資料都會讓本機存檔消失，重要進度請記得匯出存檔碼備份。</li>
 </ul>
 </div></details>
@@ -8835,7 +8868,7 @@ function tvFx(fx){
     let m;
     if((m=t.match(/^karma([+-]\d+)$/))){S.karma=(S.karma||0)+ +m[1];if(+m[1]>1||+m[1]<-1)o+=`因果${+m[1]>0?'+':''}${+m[1]}。`}
     else if((m=t.match(/^fame([+-]\d+)$/))){S.fame=(S.fame||0)+ +m[1];o+=`名聲${+m[1]>0?'+':''}${+m[1]}。`}
-    else if((m=t.match(/^xj([+-]\d+)$/))){S.xj=clamp(S.xj+ +m[1],0,100);o+=`心境${+m[1]>0?'+':'−'}${Math.abs(+m[1])}。`}
+    else if((m=t.match(/^xj([+-]\d+)$/))){let v=+m[1];if(v<0)v=Math.round(v*xjLossMul());S.xj=clamp(S.xj+v,0,100);o+=`心境${v>0?'+':'−'}${Math.abs(v)}。`}
     else if((m=t.match(/^st([+-])(\d+)$/))){const v=+m[2];if(m[1]==='+'){S.stones+=v;o+=`靈石+${v}。`}else{S.stones=Math.max(0,S.stones-v);o+=`靈石−${v}。`}}
     else if((m=t.match(/^pay(\d+)$/))){S.stones=Math.max(0,S.stones-+m[1])}
     else if((m=t.match(/^need:(\w+)$/))){take(m[1])}
@@ -10967,7 +11000,7 @@ brew=timedCraft(brew);drawTal=timedCraft(drawTal);forge=timedCraft(forge);buildZ
 
 function gameSnapshot(){
   if(!S||S.dead)return S;
-  if(TB&&Number.isInteger(TB.n)&&TB.n>=0&&TB.n<TRIB.length)return {...S,pendingTrib:TB};
+  if(TB&&Number.isInteger(TB.n)&&TB.n>=0&&TB.n<tribL().length)return {...S,pendingTrib:TB};
   if(!curArea||!curEv)return S;
   if(curArea.trial)return {...S,pendingTour:{kind:'trial',areaN:curArea.n,event:curEv.id,cgSt,battle:BT}};
   if(curArea.dabi)return {...S,pendingTour:{kind:'dabi',areaN:curArea.n,battle:BT}};
@@ -13028,8 +13061,184 @@ for(const p of HEAVEN_PILLS){
     ITEMS[key]=it;
   }
 }
+
+/* ===== v17.6：煉虛、參悟法則、法則真經、煉虛丹藥 ===== */
+const LAWK=['fire','thunder','ice','soul','star'];
+const LAWN={fire:'火之法則',thunder:'雷之法則',ice:'冰之法則',soul:'魂之法則',star:'星之法則'};
+const LAWLV=['未悟','小成','大成','圓滿'];
+const LAWCOST=[3000,8000,20000];
+const LAWD={
+  fire:l=>`煉丹、煉器（含畫符、佈陣）成功率 +${[0,5,10,15][l]}%`,
+  thunder:l=>`戰鬥勝算 +${[0,3,6,10][l]}%、天劫雷傷 −${[0,10,20,30][l]}%`,
+  ice:l=>`心境下降減半、衝擊煉虛的心魔關 +${[0,5,10,15][l]}%`,
+  soul:l=>`神識 +${[0,20,40,80][l]}%、靈寵忠誠下降減半`,
+  star:l=>`佈陣成功率 +${[0,5,10,15][l]}%、墜星湖奇遇機率 +${[0,25,50,100][l]}%`
+};
+const LAW_GF=['fentian','taixiao','taiyin','youming','zhoutian'];
+const LAW_GF_K={fentian:'fire',taixiao:'thunder',taiyin:'ice',youming:'soul',zhoutian:'star'};
+function lawLv(k){return (S&&S.law&&S.law[k])||0}
+function lawAny(){return !!S&&LAWK.some(k=>lawLv(k)>=1)}
+function lawB(k){if(!S)return 0;let v=fuseB(k);
+  if(k==='craft')v+=[0,5,10,15][lawLv('fire')]*(S.gf==='fentian'?1.5:1);
+  if(k==='fight')v+=[0,3,6,10][lawLv('thunder')];
+  if(k==='trib')v+=[0,10,20,30][lawLv('thunder')]+(S.gf==='taixiao'?10:0);
+  return v}
+function demon5(){return Math.round(clamp(demonChance()-10+[0,5,10,15][lawLv('ice')]+(S.gf==='taiyin'?5:0)+(S.pxd?.d||0),10,95))}
+function xjLossMul(){return S?(lawLv('ice')>=1||S.gf==='taiyin'?.5:1)*(1-fuseB('xj')):1}
+function soulSsMul(){return S?1+[0,.2,.4,.8][lawLv('soul')]+(S.gf==='youming'?.3:0)+fuseB('ss'):1}
+function petLoyD(){return S.gf==='youming'?0:(hasT('tongling')||lawLv('soul')>=1)?1:2}
+function starZB(){return [0,5,10,15][lawLv('star')]+(S.gf==='zhoutian'?10:0)}
+function lakeQyMul(){return 1+[0,.25,.5,1][lawLv('star')]+(S.gf==='zhoutian'?.5:0)}
+function lawHeld(k){return (S.lw||[]).some(x=>(x.c||lwOf(x.id)?.c)===k)}
+function lawGfOwned(L){return (S.gfs||[]).some(id=>(L||LAW_GF).includes(id))}
+/* 參悟：閉關十年，時間計入目前參悟的法則 */
+function lawProgress(mo){
+  const st=S.lawStudy;if(!st||mo<=0)return;st.p=(st.p||0)+mo;
+  if(String(st.k).startsWith('fuse:')){const fk=st.k.slice(5),F=FUSE[fk];
+    if(st.p>=240){S.lawFuse=fk;S.lawStudy=null;log(`法則融合有成：${F.n}。${F.d}。`,'gold');big('win',F.n,`${fuseName(fk)}在你體內交融成一。${F.d}。`)}
+    else log(`融合${fuseName(fk)}，進度 ${Math.floor(st.p/12)} 年 ${st.p%12} 個月／二十年。`,'dim');
+    return}
+  if(st.p>=120){S.law??={};S.law[st.k]=Math.min(3,(S.law[st.k]||0)+1);const lv=S.law[st.k];S.lawStudy=null;
+    log(`參悟有成：${LAWN[st.k]}・${LAWLV[lv]}。${LAWD[st.k](lv)}。`,'gold');
+    big('win',`${LAWN[st.k]}・${LAWLV[lv]}`,`天地間的${LAWN[st.k].slice(0,1)}意在你心中成形。${LAWD[st.k](lv)}。${S.realm===5&&lv===1&&atNeck()?'\n衝擊'+rn(6)+'的門檻已經跨過。':''}`);
+  }else log(`參悟${LAWN[st.k]}，進度 ${Math.floor(st.p/12)} 年 ${st.p%12} 個月／十年。`,'dim');
+}
+{const sc0=secludeCore;secludeCore=function(n){
+  if(!S._lawk||!S.lawStudy)return sc0(n);
+  const m0=S.m;S._lawk=0;if(!(atNeck()&&(S.base||0)>=10))sc0(n);
+  if(!S.dead&&!S.wake){let left=n-(S.m-m0);
+    while(left>0&&!S.dead){if(S.xj>20)S.xj=Math.max(20,S.xj-(hasT('calm')?1/48:1/24)*caveCalm());if(!passMonth())break;secPrac();left--;
+      if(atNeck()&&(S.base||0)<10)S.base=Math.min(10,(S.base||0)+(hasT('dao')?2:1)/12);
+      if(((S.m-m0)%12)===0)dunwu();if(S.wake)break}}
+  if(!S.dead)lawProgress(S.m-m0);
+}}
+document.querySelector('.acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S&&/^c\d/.test(b.dataset.a||''))S._lawk=0},true);
+function lawSectionHtml(){
+  if(!S)return '';const st=S.lawStudy,ok5=S.realm>=5;
+  const rows=LAWK.map(k=>{const lv=lawLv(k),held=lawHeld(k),cur=st&&st.k===k,busy=st&&st.k!==k,mx=lv>=3,cost=LAWCOST[lv];
+    const why=!ok5?`需${rn(5)}期`:mx?'已圓滿':busy?`正在${lawStudyName(st.k)}`:!held&&!cur?`需持有一縷${LWC[k][0]}`:!cur&&(S.stones||0)<cost?`需靈石 ${cost}`:'';
+    return `<li><div><b>${LAWN[k]}</b><span class="sub">${LAWLV[lv]}</span><small>${lv?`現在：${LAWD[k](lv)}<br>`:''}${mx?'':`${lv?'下一層':'小成'}：${LAWD[k](lv+1)}<br>`}${cur?`參悟中：${Math.floor((st.p||0)/12)} 年 ${(st.p||0)%12} 個月／十年（已繳靈石）`:mx?'':`需持有${LWC[k][0]}・閉關十年・靈石 ${cost}`}${why&&!cur?`<br><span class="warn">${why}</span>`:''}</small></div>${mx?'':`<button data-m="lawgo" data-id="${k}" ${!why||cur?'':'disabled'}>${cur?'繼續參悟':'閉關參悟'}</button>`}</li>`}).join('');
+  return `<h4>參悟法則</h4><p class="small">${rn(5)}之後，可藉身上的天地靈物參悟法則：每層閉關十年（可分次，時間會累積），開始時一次繳清靈石。同一時間只能參悟一種。衝擊${rn(6)}前，至少要有一道法則「小成」。</p><ul class="items">${rows}</ul>${fuseSectionHtml()}`;
+}
+{const d0=dfModal;dfModal=function(){d0();if(dfTab!=='lw')return;const hh=[...$('card').querySelectorAll('h4')].find(x=>x.textContent==='九霄靈物榜');if(hh)hh.insertAdjacentHTML('beforebegin',lawSectionHtml())}}
+Object.assign(OH,{lawgo:k=>{
+  if(!S||S.dead||S.realm<5||!LAWK.includes(k)||lawLv(k)>=3)return;
+  const st=S.lawStudy;if(st&&st.k!==k)return;
+  if(!st){if(!lawHeld(k))return;const c=LAWCOST[lawLv(k)];if((S.stones||0)<c)return;S.stones-=c;S.lawStudy={k,p:0};log(`開始參悟${LAWN[k]}（${LAWLV[lawLv(k)+1]}），繳靈石 ${c}。`,'dim')}
+  S._lawk=1;closeModal();if(secludeWithDuesCheck(120,false))return;S._lawk=0;if(!S.dead){save();render()}
+}});
+/* 法則真經（道階，適用到煉虛） */
+Object.assign(GF,{
+  fentian:{n:'焚天真解',gr:6,abs:85,qual:40,run:22,cap:40,req:3,el:'火',life:1200,max:6},
+  taixiao:{n:'太霄雷典',gr:6,abs:85,qual:55,run:24,cap:15,req:3,el:'雷',life:1200,max:6},
+  taiyin:{n:'太陰玄冰錄',gr:6,abs:88,qual:38,run:35,cap:20,req:3,el:'寒',life:1200,max:6},
+  youming:{n:'幽冥鎮魂經',gr:6,abs:86,qual:42,run:28,cap:22,req:3,life:1200,max:6},
+  zhoutian:{n:'周天星斗經',gr:6,abs:92,qual:38,run:26,cap:28,req:3,life:1200,max:6}
+});
+GF.daoyi.max=6;
+Object.assign(SKILL,{fentian:['焚天',3.8,'火'],taixiao:['九霄雷獄',3.9,'雷'],taiyin:['玄冰封天',3.7,'寒'],youming:['鎮魂',3.7,''],zhoutian:['星斗大陣',3.7,'']});
+Object.assign(GSP,{fentian:'火之法則效果×1.5',taixiao:'天劫雷傷再−10%',taiyin:'衝煉虛心魔關+5%、心境下降減半',youming:'神識+30%、靈寵忠誠不降',zhoutian:'佈陣成功率+10%、墜星湖奇遇+50%'});
+{const SECT_HEAVEN=['qingyun_heaven','tianjian_heaven','baihua_heaven','xuanfu_heaven','jinwu_heaven','hanyue_heaven','yushou_heaven','qianji_heaven','yunyou_heaven','zhengyi_heaven','xuesha_heaven','shihun_heaven'].filter(id=>GF[id]);
+ const SP={fire:{lingzhi:4},thunder:{leimu:6},ice:{lotus:4},soul:{core3:6},star:{meteor:6}};
+ const DESC={fentian:'以火之法則重煉功基，萬火歸於一焚',taixiao:'雷之法則入經，九霄雷霆為我所御',taiyin:'冰之法則凝心，太陰照影，萬念不侵',youming:'魂之法則鎮神，幽冥之下自有秩序',zhoutian:'星之法則入脈，周天星斗運轉於身'};
+ const mk=(to,from,base)=>{const k=LAW_GF_K[to],need={...base};for(const [a,n] of Object.entries(SP[k]))need[a]=(need[a]||0)+n;
+   EVO.push({to,from,need,realm:5,d:DESC[to],ok:()=>lawLv(k)>=2&&!lawGfOwned(['daoyi',...LAW_GF]),why:()=>`${LAWN[k]}需大成（目前${LAWLV[lawLv(k)]}）${lawGfOwned(['daoyi',...LAW_GF])?'・已選定其他道階功法，不能再修':''}`})};
+ for(const to of LAW_GF){mk(to,['xianlu'],{star:6,fruit:2});mk(to,SECT_HEAVEN,{star:10,fruit:2,lotus:2})}
+ const dy=EVO.find(e=>e.to==='daoyi');if(dy){dy.ok=()=>!lawGfOwned();dy.why=()=>lawGfOwned()?'已選定法則真經，不能再修大道歸一':''}
+}
+/* 煉虛丹藥 */
+const LX_PILLS=[
+  {id:'xuyuan',n:'虛元凝神丹',sell:9000,mat:{star:6,lotus:3,core3:3,fruit:1},xw:300000,icon:'✧',color:'#9fb8ff',pattern:'spiral',ph:[['引虛入爐',60,74],['凝元化液',38,52],['文火溫神',66,80],['收丹歸虛',48,61]]},
+  {id:'poxu',n:'破虛渡厄丹',sell:6000,mat:{star:4,leimu:4,lotus:2,shenxin:1},px:1,icon:'⚡',color:'#f0d070',pattern:'sun',ph:[['引雷入爐',70,84],['鎮心凝魄',35,49],['雷火交融',57,71],['收丹封雷',44,57]]},
+  {id:'wanshou',n:'萬壽玄元丹',sell:7000,mat:{fruit:3,ginseng:6,lotus:2,star:2},life:200,icon:'❀',color:'#8fd6a0',pattern:'petal',ph:[['融果取精',42,56],['紫參養火',58,72],['雪蓮定性',33,47],['玄元收丹',51,64]]}
+];
+for(const p of LX_PILLS){
+  RECIPES.push({id:p.id,t:4,lv:4,realm:5,mat:p.mat});
+  PQB.add(p.id);
+  DKR[p.id]={dur:7,init:55,ph:p.ph,c:p.color,mk:p.icon,pt:p.pattern};
+  for(const g of [1,2,3,4]){
+    const key=pqKey(p.id,g),m=PQM[g],it={n:p.n+(g===2?'':`（${PQN[g]}）`),sell:Math.round(p.sell*m)};
+    if(p.xw){it.xw=Math.round(p.xw*m);it.ok=()=>S.realm>=6;it.no='需煉虛期方能承受藥力';it.d=`煉虛適用。修為+${it.xw}。`}
+    if(p.px){const a=Math.round(10*m),b=Math.round(15*m);it.ok=()=>S.realm===5;it.no='只在化神期、衝擊煉虛之前有用';it.d=`化神適用。下次衝擊煉虛：心魔關+${a}%、天劫雷傷−${b}%（不疊加，取較高者）。`;it.use=()=>{S.pxd={d:Math.max(a,S.pxd?.d||0),t:Math.max(b,S.pxd?.t||0)};return `下次衝擊煉虛：心魔關+${S.pxd.d}%、天劫雷傷−${S.pxd.t}%`}}
+    if(p.life){const v=Math.round(p.life*m);it.ok=()=>S.realm>=5&&(S.wsN||0)<3;it.d=`化神、煉虛適用。壽元+${v}年（每一世最多服三枚）。`;it.use=()=>{S.lifeB=(S.lifeB||0)+v;S.wsN=(S.wsN||0)+1;return `壽元增至${life()}年（本世已服 ${S.wsN}/3 枚）`}}
+    ITEMS[key]=it;
+  }
+}
+ITEMS.wanshou&&[1,2,3,4].forEach(g=>{const it=ITEMS[pqKey('wanshou',g)];Object.defineProperty(it,'no',{get:()=>S&&S.realm<5?'需化神期方能承受藥力':'這一世已服滿三枚，再服無效',configurable:true})});
+
+/* ===== v17.6.1：法則融合、存檔安全、主線提示 ===== */
+const FUSE={
+  'fire+thunder':{n:'天罰真火',d:'戰鬥勝算 +5%、煉器成功率 +5%',b:{fight:5,qi:5}},
+  'fire+ice':{n:'冰火同源',d:'煉丹成功率 +5%、手動控火的穩定區加寬',b:{alch:5,dk:3}},
+  'fire+soul':{n:'煉魂真火',d:'神識 +20%、丹符器成功率 +3%',b:{ss:.2,craft:3}},
+  'fire+star':{n:'星火燎原',d:'佈陣、煉器成功率 +5%',b:{zhen:5,qi:5}},
+  'thunder+ice':{n:'冰雷交徹',d:'戰鬥勝算 +5%、心境下降再減半',b:{fight:5,xj:.5}},
+  'thunder+soul':{n:'雷魂',d:'戰鬥勝算 +8%',b:{fight:8}},
+  'thunder+star':{n:'星落天雷',d:'天劫雷傷再 −15%、對九幽魔物勝算 +5%',b:{trib:15,xie:5}},
+  'ice+soul':{n:'冰魄凝魂',d:'閉關時心境不再下降、心魔每百年自行消散一層',b:{cave0:1,demon:1}},
+  'ice+star':{n:'寒星照影',d:'修煉速度 +5%',b:{rate:5}},
+  'soul+star':{n:'星魂引路',d:'所有地區奇遇機率 +20%',b:{qy:.2}}
+};
+const FUSE_COST=30000;
+function fuseB(k){return S&&S.lawFuse&&FUSE[S.lawFuse]?(FUSE[S.lawFuse].b[k]||0):0}
+function fuseName(fk){return fk.split('+').map(k=>LAWN[k].replace('之法則','')).join('＋')+'之法則'}
+function lawStudyName(k){return String(k).startsWith('fuse:')?`融合${fuseName(k.slice(5))}`:`參悟${LAWN[k]}`}
+function fuseSectionHtml(){
+  if(!S||S.realm<5)return '';const st=S.lawStudy,ok6=S.realm>=6,done=S.lawFuse;
+  const rows=Object.entries(FUSE).map(([fk,F])=>{const [a,b]=fk.split('+'),cur=st&&st.k==='fuse:'+fk,busy=st&&!cur,two=lawLv(a)>=2&&lawLv(b)>=2;
+    const why=done?(done===fk?'':'本世已融合其他法則'):!ok6?`需${rn(6)}期`:busy?`正在${lawStudyName(st.k)}`:!two?`兩道法則都要大成（${LAWN[a].slice(0,1)}：${LAWLV[lawLv(a)]}、${LAWN[b].slice(0,1)}：${LAWLV[lawLv(b)]}）`:!cur&&(S.stones||0)<FUSE_COST?`需靈石 ${FUSE_COST}`:'';
+    return `<li><div><b>${F.n}</b><span class="sub">${LAWN[a].slice(0,1)}＋${LAWN[b].slice(0,1)}</span><small>${F.d}${done===fk?'<br><span class="gold">已融合</span>':cur?`<br>融合中：${Math.floor((st.p||0)/12)} 年 ${(st.p||0)%12} 個月／二十年（已繳靈石）`:''}${why&&!cur&&done!==fk?`<br><span class="warn">${why}</span>`:''}</small></div>${done?'':`<button data-m="fusego" data-id="${fk}" ${!why||cur?'':'disabled'}>${cur?'繼續融合':'閉關融合'}</button>`}</li>`}).join('');
+  return `<h4>法則融合</h4><p class="small">${rn(6)}之後，兩道都已「大成」的法則可以融合：閉關二十年（可分次累積），開始時繳靈石 ${FUSE_COST}。<b>每一世只能融合一組</b>，選了就定；兩道法則原本的效果照留，另外加上融合效果。</p><ul class="items">${rows}</ul>`;
+}
+Object.assign(OH,{fusego:fk=>{
+  if(!S||S.dead||S.realm<6||!FUSE[fk])return;const st=S.lawStudy;
+  if(S.lawFuse)return;if(st&&st.k!=='fuse:'+fk)return;
+  if(!st){const [a,b]=fk.split('+');if(lawLv(a)<2||lawLv(b)<2||(S.stones||0)<FUSE_COST)return;S.stones-=FUSE_COST;S.lawStudy={k:'fuse:'+fk,p:0};log(`開始融合${fuseName(fk)}（${FUSE[fk].n}），繳靈石 ${FUSE_COST}。`,'dim')}
+  S._lawk=1;closeModal();if(secludeWithDuesCheck(240,false))return;S._lawk=0;if(!S.dead){save();render()}
+}});
+{const pm=passMonth;passMonth=function(){const r=pm.apply(this,arguments);
+  if(r&&S&&!S.dead&&fuseB('demon')){S.fuseM=(S.fuseM||0)+1;if(S.fuseM>=1200){S.fuseM=0;if((S.demon||0)>0){S.demon--;log('冰魄凝魂：沉在心底的一層陰影，自己散了。心魔 −1。','gold')}}}
+  return r}}
+/* 存檔安全 */
+function saveMissing(o){const m=[];if(!o||typeof o!=='object')return ['全部'];
+  if(!o.root||typeof o.root.n!=='string')m.push('靈根');if(typeof o.name!=='string')m.push('名字');
+  if(!Number.isFinite(o.realm)||!REALMS[o.realm])m.push('境界');if(!Number.isFinite(o.m))m.push('日期');
+  if(!Number.isFinite(o.age))m.push('年歲');if(!Number.isFinite(o.stage))m.push('小層');if(!Number.isFinite(o.xw))m.push('修為');
+  return m}
+function saveFailTxt(){return `⚠ 尚未儲存：瀏覽器拒絕寫入存檔（可能空間不足或在隱私模式）。${saveOkAt?'上次成功儲存在 '+new Date(saveOkAt).toTimeString().slice(0,5)+'。':''}請先複製下方的存檔碼備份，清出空間後再繼續。`}
+function optLackSt(o){const m=String(o&&o.sub||'').match(/需\s*(\d+)\s*靈石/);return !!(m&&(S.stones||0)<+m[1])}
+/* 心結瓶頸提示 */
+function fateBlockMsg(){const f=S.fate;
+  if(f&&f.id==='cure')return f.aheDead?'【心結瓶頸】你已至金丹中期，阿禾的死化作道心枷鎖，修為再難寸進！請點擊「主線」赴血丹窟，替阿禾討回公道。':f.gumuGot?'【心結瓶頸】你已至金丹中期。蠱母已經到手，阿禾還在玉棺裡等你。請到「百藝・丹房」親手控火煉製九陽續髓丹。':'【心結瓶頸】你已至金丹中期，寒髓蠱的寒意纏上道心，修為再難寸進！請點擊「主線」赴血丹窟奪回蠱母。';
+  return '【心結瓶頸】你已至金丹中期，昔日青石村滿院紅綢的屈辱化作道心枷鎖，修為再難寸進！請點擊「主線」赴青雲台了結恩怨。'}
+/* 閉關按鈕上方：阿禾剩餘時間 */
+function aheLineRender(){const el=$('aheLine');if(!el)return;const f=S&&S.fate;
+  if(!f||f.id!=='cure'||f.done||f.aheDead||f.phase<1||S.dead){el.hidden=true;return}
+  const ym=m=>m<=0?'0 個月':((m>=12?`${Math.floor(m/12)} 年`:'')+(m%12?` ${m%12} 個月`:'')).trim();
+  let h;
+  if(f.sleep){const left=f.coffinUntil-S.m;h=`阿禾在玉棺中沉睡，玉棺還能撐 <b>${ym(left)}</b>`+(left<120?`<br><span class="r">閉關十年會撐過玉棺期限，出關前記得續棺</span>`:'')}
+  else{const s=f.sick|0,af=n=>s-n<=0?'<span class="r">會病逝</span>':(s-n<=12?`<span class="r">剩 ${ym(s-n)}</span>`:`剩 ${ym(s-n)}`);
+    h=`阿禾的病還能撐 <b class="${s<=12?'r':''}">${ym(s)}</b><br>閉關一年後${af(12)}・閉關十年後${af(120)}`}
+  el.innerHTML=h;el.hidden=false}
+/* 主線跳關：將略過的小任務 */
+const FATE_TASKN={
+  revenge:{11:'立足山門',12:'百藝初試',13:'江湖探風',14:'山門歷練',15:'築基前兆',21:'底牌小成',22:'山道暗樁',23:'坊市殘卷',24:'故人重逢',25:'長老暗蹤',31:'金丹底牌',32:'青雲台暗察',33:'戰前問心'},
+  cure:{11:'藥房的門',12:'第一爐藥',13:'蠱的痕跡',14:'紫參之約',15:'寒髓蠱',21:'續棺',22:'誰下的蠱',23:'藥方殘卷',24:'另一個母親',25:'兩味主藥',31:'丹成三品',32:'血丹窟',33:'最後一夜'}
+};
+function fateSkipList(tier){const f=S&&S.fate;if(!f||f.done||!FATE_TASKN[f.id])return [];
+  const lo=tier*10+1,hi=tier===3?33:tier*10+5;let p=f.phase;if(p<lo)p=lo;if(p>hi)return [];
+  const L=[];for(let i=p;i<=hi;i++)L.push(FATE_TASKN[f.id][i]);return L}
+function fateSkipRew(tier){const it={1:'築基丹',2:'降塵丹',3:'清心丹'}[tier];return `每項小任務的完成獎勵（修為約一小層 5%、靈石）、這一階段最後一項的${it}，以及任務中可能拿到的破綻（影響終戰勝算）`}
+function fateSkipBreakNote(){const f=S&&S.fate;if(!f||f.done||(S.realm!==1&&S.realm!==2))return '';
+  if(f.phase<1)return '';const L=fateSkipList(S.realm);if(!L.length)return '';
+  return `<p class="small warn">主線略過提醒：${rn()}期還有 ${L.length} 項小任務沒完成（${L.join('、')}）。突破後會直接進入下一階段，這些任務就略過了，會少拿${fateSkipRew(S.realm)}。</p>`}
+{const fc=fateCheckProgress;fateCheckProgress=function(){const f=S&&S.fate;const had=f&&f.mail;fc.apply(this,arguments);
+  const g=S&&S.fate;if(g&&!had&&g.mail&&(g.mail.key==='rev_final'||g.mail.key==='cur_final')&&!g.mail.skipNoted){const L=fateSkipList(3);if(L.length){g.mail.body+=`\n\n（略過提醒：金丹期還有 ${L.length} 項小任務沒完成——${L.join('、')}。現在進入終章，這些任務就略過了，會少拿${fateSkipRew(3)}。）`;g.mail.skipNoted=1}}}}
+{const fg=fateCurrentGuide;fateCurrentGuide=function(){const g=fg.apply(this,arguments);const f=S&&S.fate;
+  if(g&&f&&!f.done&&S.realm===3&&S.stage===0&&!fateBlocked()){const L=fateSkipList(3);if(L.length)return {...g,txt:g.txt+`（修到金丹中期會直接進入終章，未完成的 ${L.length} 項將略過）`}}
+  return g}}
 const DKS={active:false};
-const dkBoost=r=>clamp(Math.round((alchRate(r)-55)/4),-4,8);
+const dkBoost=r=>clamp(Math.round((alchRate(r)-55)/4),-4,8)+fuseB('dk');
 function dkPhases(id,b){return DKR[id].ph.map(([n,l,h])=>[n,clamp(l-b,0,100),clamp(h+b,0,100)])}
 const dkRank=rt=>rt>=.92?4:rt>=.80?3:rt>=.63?2:rt>=.40?1:0;
 function dkPill(id,g,big){const d=DKR[id];return `<span class="dkpill${big?' big':''}" data-pattern="${d.pt}" data-g="${g||0}" style="--essence:${d.c}">${d.mk}</span>`}
@@ -13410,7 +13619,7 @@ const DEMON_MAX=9;const capDemon=()=>{if(S&&(S.demon||0)>DEMON_MAX)S.demon=DEMON
 
 /* ===== V1.0.32：洞府引靈（靈泉陣眼） ===== */
 const YLN=['修煉室','藥圃','靈獸區'];
-const ylHerb=()=>[2,2,3,3,4,5][S.realm]||2, ylLoy=()=>[4,5,6,8,10,12][S.realm]||4;
+const ylHerb=()=>[2,2,3,3,4,5,6][S.realm]||2, ylLoy=()=>[4,5,6,8,10,12,14][S.realm]||4;
 const ylTxt=i=>[`下次閉關的第一年，修為收益 +10%`,`下次成功收成，多 ${ylHerb()} 株當次採收的靈草`,`下次成功餵養，忠誠多 ${ylLoy()} 點`][i];
 const ylKey=['cult','field','pet'];
 function ylPending(){const y=S.yl||{};return ylKey.map((k,i)=>y[k]?ylTxt(i):null)}
@@ -13496,7 +13705,7 @@ function fmtSlotTime(ts){if(!ts)return '—';const d=new Date(ts),p=x=>String(x)
 function setCurSlot(n){curSlot=clamp(parseInt(n,10)||1,1,SLOT_MAX);try{localStorage.setItem(SLOT_CUR_KEY,String(curSlot))}catch(e){}}
 function writeSlot(n,o){
   const k=clamp(parseInt(n,10)||1,1,SLOT_MAX),raw=JSON.stringify(o);
-  try{localStorage.setItem(slotKey(k),raw);localStorage.setItem(slotMetaKey(k),JSON.stringify(slotMetaFrom(o)));if(k===1)localStorage.setItem(KEY,raw)}catch(e){}
+  try{localStorage.setItem(slotKey(k),raw);localStorage.setItem(slotMetaKey(k),JSON.stringify(slotMetaFrom(o)));if(k===1)localStorage.setItem(KEY,raw);saveFail=0;saveOkAt=Date.now()}catch(e){if(!saveFail)saveFail=Date.now()}
 }
 function readSlotData(n){
   const k=clamp(parseInt(n,10)||1,1,SLOT_MAX);
@@ -13505,7 +13714,7 @@ function readSlotData(n){
     if(!raw&&k===1)raw=localStorage.getItem(KEY);
     if(!raw)return null;
     const o=JSON.parse(raw);
-    return (o&&o.v===1&&Array.isArray(o.log))?o:null;
+    return (o&&o.v===1&&Array.isArray(o.log)&&o.root&&typeof o.root.n==='string')?o:null;
   }catch(e){return null}
 }
 function readSlotMeta(n){
@@ -13557,10 +13766,11 @@ function dec(t){
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return JSON.parse(new TextDecoder().decode(u));
 }
-let svMsg='',imPend=null;
+let svMsg='',imPend=null;var saveFail=0,saveOkAt=0;
 function saveModal(){
   initSlots();
   if(S&&!creating)save();
+  if(saveFail&&!svMsg)svMsg=saveFailTxt();
   const code=S&&!creating?enc(JSON.stringify(gameSnapshot())):'';
   const slotsHtml=Array.from({length:SLOT_MAX},(_,idx)=>{
     const n=idx+1,meta=readSlotMeta(n),isCur=n===curSlot;
@@ -13615,9 +13825,12 @@ Object.assign(OH,{
     if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t.value).then(ok,fb);else fb()},
   imgo:()=>{const raw=($('imTx')?.value||'').trim();if(!raw){svMsg='請先貼上存檔碼。';saveModal();return}
     let o;try{o=dec(raw)}catch(e){o=null}
+    const miss=o?saveMissing(o):['全部'];if(o&&o.v===1&&Array.isArray(o.log)&&miss.length){svMsg=`這串存檔碼可以解開，但內容不完整（缺少：${miss.join('、')}），無法匯入。原本的存檔沒有變動。`;saveModal();return}
     if(!o||o.v!==1||!Array.isArray(o.log)||typeof o.realm!=='number'){svMsg=`這串文字無法解析（收到 ${raw.replace(/\s+/g,'').length} 字），常見原因為手機複製不完整、被通訊軟體截斷或漏掉開頭／結尾。`;saveModal();return}
     imPend=o;modal(`<h3>確認匯入至 ${curSlot} 號槽</h3><p>要匯入的存檔：<b class="gold">${esc(svDesc(o))}</b>${o.dead?'（已坐化）':''}</p><p>${S&&!creating?`${curSlot} 號槽目前的進度（${esc(svDesc(S))}）會被取代，無法復原；其他槽位不受影響。`:`將匯入至 ${curSlot} 號槽並立即開始遊玩。`}</p><div class="row"><button data-m="svopen">取消</button><button class="go" data-m="imok">匯入</button></div>`)},
-  imok:()=>{if(!imPend)return;const o=imPend;imPend=null;loadSave(o);log(`匯入存檔至 ${curSlot} 號槽。`,'dim');save();render()},
+  imok:()=>{if(!imPend)return;const o=imPend;imPend=null;const bak=S&&!creating?JSON.parse(JSON.stringify(gameSnapshot())):readSlotData(curSlot);
+    try{loadSave(o);log(`匯入存檔至 ${curSlot} 號槽。`,'dim');save();render()}
+    catch(e){if(bak){writeSlot(curSlot,bak);try{S=null;start({S:bak})}catch(e2){}}else{try{localStorage.removeItem(slotKey(curSlot));localStorage.removeItem(slotMetaKey(curSlot))}catch(e3){}}svMsg=`匯入失敗：這份存檔載入時出錯（${String(e&&e.message||e).slice(0,60)}）。${bak?'原本的存檔已還原，沒有變動。':''}`;saveModal()}},
   svopen:()=>{if(creating&&$('nmIn'))draft.name=$('nmIn').value;saveModal()},
   svback:()=>{if(creating)creation(inherit,true);else closeModal()}
 });
@@ -13665,8 +13878,8 @@ const XIANTU_STEPS=[
   {id:'xt7',req:4,stage:'元嬰',n:'斬魔成嬰',d:'渡過心魔關，成功晉升元嬰期。',rw:'靈石 +350、上品護身符 ×1',
     ok:()=>S.realm>=4,
     claim:()=>{S.stones+=350;give('hus~3',1);return '靈石 +350、上品護身符 ×1'}},
-  {id:'xt8',req:5,stage:'化神',n:'九霄圓滿',d:'渡劫化神並將根基修至 10/10。',rw:'靈石 +50、稱號「九霄真君」、本世神識 +20',
-    ok:()=>S.realm>=5&&(S.base||0)>=10,
+  {id:'xt8',req:5,stage:'煉虛',n:'九霄圓滿',d:'晉入煉虛並將根基修至 10/10。',rw:'靈石 +50、稱號「九霄真君」、本世神識 +20',
+    ok:()=>S.realm>=6&&(S.base||0)>=10,
     claim:()=>{S.stones+=50;S.ssB=(S.ssB||0)+20;S.flags.xtDone=1;if(!S.title)S.title='九霄真君';return '靈石 +50、神識 +20、解鎖稱號「九霄真君」'}}
 ];
 const JIUYOU_CLUES=[
@@ -13866,6 +14079,7 @@ function render(){
   if(tl.length){const rows=[];for(let i=0;i<tl.length;i+=3)rows.push(`<span class="tl-row">${tl.slice(i,i+3).map(esc).join('・')}</span>`);$('tals').innerHTML=rows.join('')}else{$('tals').textContent='尚未覺醒'}$('tals').className=tl.length?'':'none';
   $('orgSub').textContent=S.flee?'逃亡中':S.jud||S.pendJ?'執法堂':S.org?`${orgN()}・${rankName()}`:S.flags.traitor===1?`散修・${trN()}叛徒`:'散修';
   const st=[];
+  if(saveFail)st.push(`<span class="r">⚠ 尚未儲存：瀏覽器拒絕寫入存檔（可能空間不足或隱私模式），${saveOkAt?'上次成功儲存在 '+new Date(saveOkAt).toTimeString().slice(0,5)+'，':''}之後的進度還沒存下來。請到右上角「存檔」複製存檔碼備份。</span>`);
   if(S.yl?.cult&&!atNeck())st.push('<span class="ylnote">✦ 靈泉引靈：下次閉關第一年修為 +10%（已算進下方閉關數字）</span>');if(hurt())st.push(`<span class="r" style="white-space:nowrap">傷勢未癒：修煉七成、突破−10%（${S.inj}個月）<button type="button" class="healbtn" data-heal="1" style="margin-left:6px;padding:0 8px">療傷</button></span>`);
   $('base').textContent=`${(S.base||0).toFixed(1).replace('.0','')}/10`;
   if(S.realm>=4)st.push(S.ysUsed?'<span>元神出竅已用</span>':'<span class="g">元神：可出竅一次</span>');
@@ -13886,12 +14100,12 @@ function render(){
   $('rate').textContent='+'+(Math.round(rt*10)/10);
   if(atNeck()){$('p1').textContent=$('p12').textContent=$('p120').textContent=$('p600').textContent=$('p1200').textContent=atRealmCap()&&(S.base||0)>=10?'已達境界上限':'打磨根基'}
   else{const yb=S.yl?.cult?rt*.1:0,ys=yb?'✦':'';$('p1').textContent='+'+Math.round(rt+yb)+ys;$('p12').textContent='+'+Math.round((rt+yb)*12)+ys;$('p120').textContent='+'+Math.round(rt*120+yb*12)+ys;$('p600').textContent='+'+Math.round(rt*600+yb*12)+ys;$('p1200').textContent='+'+Math.round(rt*1200+yb*12)+ys}
-  {const lc=$('longCave');if(lc)lc.style.display=(S.realm>=5&&!capDone()&&!S.dead)?'grid':'none';}
+  aheLineRender();{const lc=$('longCave');if(lc)lc.style.display=(S.realm>=5&&!capDone()&&!S.dead)?'grid':'none';}
   {const b1=document.querySelector('.acts button[data-a=c120]');if(b1){b1.firstChild.textContent=capDone()&&!S.dead?'圓滿坐化':'閉關十年';b1.classList.toggle('ready',capDone()&&!S.dead)}if(capDone())$('p120').textContent='多帶一項前世印記'}
   const bb=$('bBreak'),ready=canBreak();
   bb.disabled=!ready||S.dead;bb.classList.toggle('ready',ready&&!S.dead);
   bb.firstChild.textContent=BRK[rk()][S.realm];
-  $('bBreakSub').textContent=atRealmCap()?'已達目前版本的境界上限':ready?(S.realm===3?`心魔關 ${demonChance()}%・${rk()==='ren'?'成嬰':RNM[rk()][4]} ${chance()}%`:S.realm===4?`三道天雷・成功率 ${chance()}%`:`成功率 ${chance()}%`):`尚需修為 ${Math.max(0,Math.ceil(n-S.xw))}`;
+  $('bBreakSub').textContent=atRealmCap()?'已達目前版本的境界上限':ready?(S.realm===3?`心魔關 ${demonChance()}%・${rk()==='ren'?'成嬰':RNM[rk()][4]} ${chance()}%`:S.realm===4?`三道天雷・成功率 ${chance()}%`:S.realm===5?`心魔關 ${demon5()}%・五道天雷・成功率 ${chance()}%`:`成功率 ${chance()}%`):(atNeck()&&S.realm===5&&!lawAny())?'需先參悟一道法則（小成）':`尚需修為 ${Math.max(0,Math.ceil(n-S.xw))}`;
   for(const b of document.querySelectorAll('.acts .grid button'))b.disabled=S.dead&&b.dataset.a!=='reset';
   $('log').innerHTML=S.log.map(x=>`<li class="${x.k}"><time>${esc(x.t)}</time><span>${esc(x.s)}</span></li>`).join('');
 }
@@ -13917,7 +14131,7 @@ function start(d){
   const tideEnded=!S.dead&&settleMo();
   render();
   if(S.dead)deathModal();
-  else if(!blocked()){if(pendingTrib&&Number.isInteger(pendingTrib.n)&&pendingTrib.n>=0&&pendingTrib.n<TRIB.length&&Number.isFinite(pendingTrib.hp)&&Number.isFinite(pendingTrib.mp)){TB=pendingTrib;renderTrib();}else if(pendingTour)restoreTour(pendingTour);else if(S.storyFollow)continueStory();}
+  else if(!blocked()){if(pendingTrib&&Number.isInteger(pendingTrib.n)&&pendingTrib.n>=0&&pendingTrib.n<(S&&S.realm>=5?TRIB5:TRIB).length&&Number.isFinite(pendingTrib.hp)&&Number.isFinite(pendingTrib.mp)){TB=pendingTrib;renderTrib();}else if(pendingTour)restoreTour(pendingTour);else if(S.storyFollow)continueStory();}
   if(tideEnded)save();
 }
 function settleStorySegment(event){
@@ -23193,7 +23407,7 @@ const ARC_NEG={安定:/隱瞞|騙|敷衍|冷嘲|嘲|不理/,迴避:/追問|逼|�
 const arcClean=l=>l.replace(/(不|沒有|沒|別硬|別)(逼|追問|催|多問|問|戳破|理會|強勸)|逼(退|毒|散|出|開)|硬逼/g,'');
 const arcNeg=(sty,l)=>(ARC_NEG[sty]||ARC_NEG['安定']).test(arcClean(l));
 const arcScore=(sty,l)=>{const P=ARC_POS[sty]||ARC_POS['安定'];return (P.test(l)?1:0)-(arcNeg(sty,l)?1:0)};
-const ARC_STC=()=>[20,40,80,150,300,600][S.realm]||600;
+const ARC_STC=()=>[20,40,80,150,300,600,1000][S.realm]||1000;
 const ARC_REQ=[[/回春丹/,'heal'],[/清心丹/,'calm'],[/赤銅/,'copper'],[/星辰砂/,'star'],[/凝露草/,'herb'],[/寒鐵/,'iron'],[/硃砂墨/,'ink'],[/獸皮符紙/,'fz2'],[/一階妖丹/,'core1']];
 function arcReq(l){
   if(/推回|收下|接過|婉拒|不收/.test(l))return null;
@@ -23971,7 +24185,7 @@ function cureMonth(f) {
   }
   f.sick = (f.sick || 0) - 1;
   if (f.sick === 12) log('【主線】溫郎中來信，只有一句話：「阿禾只剩一年了。」', 'red');
-  if (f.sick <= 0) { f.sick = 0; f.aheDead = 1; f.deathPending = 1; }
+  if (f.sick <= 0) { f.sick = 0; f.aheDead = 1; f.deathPending = 1; if (f.mail && f.mail.key === 'cur_feed') f.mail = null; }
 }
 function cureRisk(n) {
   const f = S?.fate;
@@ -23986,13 +24200,15 @@ function cureRisk(n) {
   if (f.sick - n <= 12) return [`閉關結束時，阿禾只剩 ${f.sick - n} 個月`];
   return [];
 }
+function coffinAdd(f) { const base = f.sleep ? Math.max(f.coffinUntil || S.m, S.m) : S.m; return Math.min(S.m + 360, base + COFFIN_M) - base; }
 function cureActions(f) {
   if (f.id !== 'cure' || f.done || f.aheDead || f.phase < 1) return '';
   const it = (id, n, add, lb) => `<button data-m="cure_give" data-id="${id}" ${has(id, n) && f.sick < CURE_CAP ? '' : 'disabled'}><b>送${lb}回青石村</b><small>病勢多撐 ${add} 個月・持有 ${pqCount(id)}</small></button>`;
   if (f.sleep || f.coffinBroke) {
-    return `<h4>續棺</h4><p class="small">每次續棺讓冰魄玉棺多撐 10 年（最多預先續到 30 年後）。</p><div class="pick">
-      <button data-m="cure_coffin" data-id="star" ${has('star') ? '' : 'disabled'}><b>以星辰砂續棺</b><small>用掉星辰砂×1・持有 ${pqCount('star')}</small></button>
-      <button data-m="cure_coffin" data-id="st" ${(S.stones || 0) >= 300 ? '' : 'disabled'}><b>以靈石續棺</b><small>300 靈石・目前 ${S.stones || 0}</small></button></div>`
+    const ca = coffinAdd(f);
+    return `<h4>續棺</h4><p class="small">每次續棺讓冰魄玉棺多撐 10 年（最多預先續到 30 年後）。${ca <= 0 ? '<br><span class="warn">玉棺已續滿 30 年，現在不用再續。</span>' : ca < 120 ? `<br>快到上限了，這次只能再延長 ${ca} 個月。` : ''}</p><div class="pick">
+      <button data-m="cure_coffin" data-id="star" ${has('star') && ca > 0 ? '' : 'disabled'}><b>以星辰砂續棺</b><small>用掉星辰砂×1・持有 ${pqCount('star')}</small></button>
+      <button data-m="cure_coffin" data-id="st" ${(S.stones || 0) >= 300 && ca > 0 ? '' : 'disabled'}><b>以靈石續棺</b><small>300 靈石・目前 ${S.stones || 0}</small></button></div>`
       + (f.coffinBroke ? `<h4>續命</h4><div class="pick">${it('ginseng', 1, 24, '百年紫參')}${it('heal', 2, 12, '回春丹兩顆')}${it('lingzhi', 1, 48, '火靈芝')}</div>` : '');
   }
   return `<h4>續命</h4><p class="small">病勢最多只能壓到 10 年。百年紫參可在坊市買、在靈田種；火靈芝在黑霧山脈與靈田。</p><div class="pick">${it('ginseng', 1, 24, '百年紫參')}${it('heal', 2, 12, '回春丹兩顆')}${it('lingzhi', 1, 48, '火靈芝')}</div>`;
@@ -24010,6 +24226,7 @@ Object.assign(OH, {
   },
   cure_coffin: id => {
     const f = S?.fate; if (!f || f.id !== 'cure' || f.done || f.aheDead || !(f.sleep || f.coffinBroke)) return;
+    if (coffinAdd(f) <= 0) return;
     if (id === 'star') { if (!has('star')) return; take('star'); } else { if ((S.stones || 0) < 300) return; S.stones -= 300; }
     const base = f.sleep ? Math.max(f.coffinUntil || S.m, S.m) : S.m;
     f.coffinUntil = Math.min(S.m + 360, base + COFFIN_M); f.sleep = 1; f.coffinBroke = 0; f.renewCnt = (f.renewCnt || 0) + 1;
@@ -24176,7 +24393,7 @@ function cureCheckProgress(f, dAdv, dCraft, dTask) {
       body: `靈氣第一次穿過經脈的那天，你收到了一封信。\n\n信是阿禾寫的，字歪歪扭扭，有好幾個字不會寫，畫了圈代替：\n「${c.call}，我很好，你別急。溫爺爺說我今年長高了。我每天都有喝藥，藥很苦，但我都喝完了。你在仙山上冷不冷？我把你的棉襖洗了，等你回來穿。」\n\n你把信紙翻過來。背面有一個淡淡的、指頭大小的紅印。\n\n是血。`,
       opts: [
         { t: '把信貼身收好，第二天就去求宗門收留', sub: '心境 +5｜開啟煉氣期 5 項小任務', fn: 'cur_p1_a' },
-        { t: '連夜下山，用身上所有的錢買一株紫參寄回去', sub: '靈石 −30、病勢多撐 6 個月｜開啟煉氣期 5 項小任務', fn: 'cur_p1_b' }
+        { t: '連夜下山，用身上所有的錢買一株紫參寄回去', sub: '需 30 靈石｜病勢多撐 6 個月、開啟煉氣期 5 項小任務', fn: 'cur_p1_b' }
       ]
     };
     return;
@@ -24350,7 +24567,7 @@ function cureResolve(fn, f, needS) {
   switch (fn) {
     case 'cur_p0': f.phase = 1; f.sick = CURE_START; res = '你踏上了青雲山的石階。阿禾的病勢開始倒數：還能撐 6 年。到「主線」可以送續命藥材回鄉。請先閉關引氣入體，踏入煉氣期。'; break;
     case 'cur_p1_a': go(11); XJ_(5); res = '你把信貼身收好，心境 +5。煉氣小任務 1/5 開啟：拜入宗門或書院，完成 10 則任務。'; break;
-    case 'cur_p1_b': go(11); S.stones = Math.max(0, S.stones - 30); sick(6); res = '你把身上所有的錢都換成了一株紫參，托商隊寄了回去。病勢多撐 6 個月。煉氣小任務 1/5 開啟：拜入宗門或書院，完成 10 則任務。'; break;
+    case 'cur_p1_b': if ((S.stones || 0) < 30) return { lackSt: 30 }; go(11); S.stones -= 30; sick(6); res = '你把身上所有的錢都換成了一株紫參，托商隊寄了回去。病勢多撐 6 個月。煉氣小任務 1/5 開啟：拜入宗門或書院，完成 10 則任務。'; break;
     case 'cur_q11_a': go(12); f.flaw++; XJ_(3); res = '「血煞宗。」那三個字你記住了。破綻 +1、心境 +3。下一任務：在「百藝」親手煉製 5 件成品。'; break;
     case 'cur_q11_b': go(12); S.stones += 45; res = '你抄了一整夜的方子，換來 45 靈石。下一任務：在「百藝」親手煉製 5 件成品。'; break;
     case 'cur_q12_a': go(13); sick(6); XJ_(4); res = '第一爐藥寄回了青石村。溫郎中回信說，阿禾吃了以後，第一次睡了個整覺。病勢多撐 6 個月、心境 +4。下一任務：外出歷練或下山遊歷 15 次。'; break;
@@ -24454,6 +24671,7 @@ function cureResolve(fn, f, needS) {
       break;
     }
     case 'cur_feed_go': {
+      if (f.aheDead) { f.mail = null; save(); render(); return { ret: true }; }
       const g = cureBestPill(); if (!g) return { ret: true };
       take(pqKey('jysd', g));
       f.phase = 99; f.done = true; f.nextDailyM = (S.m || 0) + 30; f.ending = g;
@@ -24522,7 +24740,7 @@ function fateStepBonus(key, res) {
   const SMALL = ['rev_q11','rev_q12','rev_q13','rev_q14','rev_q21','rev_q22','rev_q23','rev_q24','rev_q31','rev_q32','cur_q11','cur_q12','cur_q13','cur_q14','cur_q21','cur_q22','cur_q23','cur_q24','cur_q31','cur_q32'];
   const LAST = { rev_q15: 'zjd', rev_q25: 'jcd', rev_q33: 'calm', cur_q15: 'zjd', cur_q25: 'jcd', cur_q33: 'calm' };
   const BIG = { rev_big_2: 'core2', rev_big_3: 'star', cur_big_2: 'core2', cur_big_3: 'star' };
-  const st0 = [40, 40, 120, 300, 300, 300][S.realm] || 300;
+  const st0 = [40, 40, 120, 300, 300, 300, 300][S.realm] || 300;
   let xp = 0, st = 0, it = null;
   if (SMALL.includes(key)) { xp = .05; st = st0; }
   else if (LAST[key]) { xp = .08; st = st0 * 2; it = LAST[key]; }
@@ -24847,7 +25065,7 @@ function openFateModal() {
     mailSelFn = '';
     const m = f.mail;
     const btns = m.opts.map(o =>
-      `<button type="button" class="fate-opt" data-m="mail_select" data-id="${o.fn}" aria-pressed="false"><b>${esc(o.t)}</b><small>${esc(o.sub)}</small></button>`
+      `<button type="button" class="fate-opt" data-m="mail_select" data-id="${o.fn}" aria-pressed="false" ${optLackSt(o) ? 'disabled' : ''}><b>${esc(o.t)}</b><small>${esc(o.sub)}${optLackSt(o) ? `（目前 ${S.stones || 0} 靈石）` : ''}</small></button>`
     ).join('');
     modal(`<h3>${esc(m.title)}</h3>
       <div class="mail-box"><div class="mail-from">${esc(m.from)}</div><div class="mail-body">${esc(m.body)}</div></div>
@@ -24968,6 +25186,7 @@ $('card')?.addEventListener('click', e => {
     });
   } else if (m === 'mail_select') {
     e.stopImmediatePropagation();
+    if (b.disabled) return;
     mailSelFn = b.dataset.id;
     document.querySelectorAll('#card .fate-opt[data-m="mail_select"]').forEach(el => {
       const on = el.dataset.id === mailSelFn;
