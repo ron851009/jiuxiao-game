@@ -158,6 +158,15 @@ html,body{height:auto;min-height:100dvh}
 .rc .stg{font-size:17px;color:var(--gold);margin-top:4px;min-height:1.2em}
 .eqr{font-size:12px;color:var(--dim);letter-spacing:.05em;margin-top:2px}
 .rc .xw{font-size:14px;color:#cfc6b0;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc .hint{font-size:11px;color:#8a8576;opacity:.75;margin-top:3px;letter-spacing:.08em}
+.ring{cursor:pointer}
+.rt-h{color:#8fb8a0!important}
+.rt-list{list-style:none;padding:0;margin:6px 0 12px}
+.rt-list li{padding:8px 4px;border-bottom:1px solid #2a2d29;font-size:16px}
+.rt-list small{font-size:11px;margin-left:8px;color:inherit;opacity:.75}
+.rt-list .rp{color:#6f6b61}.rt-list .rf{color:#a8a397}.rt-list .rcur{color:var(--gold)}.rt-list .rcur b{font-size:17px}
+.rt-list .sts{margin-top:4px;font-size:14px}.rt-list .sp{color:#6f6b61}.rt-list .sc{color:var(--gold);font-weight:700}.rt-list .sf{color:#a8a397}.rt-list .ar{font-style:normal;color:#5d5a52;margin:0 6px}
+.rt-gate li{margin:4px 0;font-size:13.5px}
 .neck{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:14px;color:var(--gold);letter-spacing:.1em}
 </style>
 <section class="scene" aria-label="修為">
@@ -182,7 +191,7 @@ html,body{height:auto;min-height:100dvh}
   </svg>
   <div class="ring">
     <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="84"/><circle id="arc" cx="100" cy="100" r="84" stroke-dasharray="527.8" stroke-dashoffset="527.8"/></svg>
-    <div class="rc"><div class="realm" id="realm">凡人</div><div class="stg" id="stage"></div><div class="eqr" id="eqr" hidden></div><div class="xw" id="xw">0 / 100</div></div>
+    <div class="rc"><div class="realm" id="realm">凡人</div><div class="stg" id="stage"></div><div class="eqr" id="eqr" hidden></div><div class="xw" id="xw">0 / 100</div><div class="hint">點看境界</div></div>
   </div>
   <div class="neck" id="neck" hidden>修為已至瓶頸</div>
 </section>
@@ -494,7 +503,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.5.1：主線任務完成獎勵改為黃字、另起一行顯示（主線紀錄、結果視窗、修仙紀事）；主線未完成的進度數字改為紅字，主畫面主線橫條第二行改為「任務名稱・進度・破綻」，進度不再被截掉；玩法說明補上對手強度與新手保護、執念入道的任務獎勵與破綻作用、人際愛心。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.5.3：點主畫面的境界圓圈可開啟境界表（各境界、目前小層與四道大關提醒），圓圈內加上「點看境界」提示；後期外出歷練順手拾得的散落靈石、下山遊歷的盤纏謝禮調降（化神約為原本的三成五）；天劫身死說明改為「扛不住天雷（護體被打穿）時」；玩法說明同步更新。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -969,6 +978,16 @@ function die(why){
   save();render();deathModal();
 }
 
+function realmTableModal(){
+  const eq=i=>rk()!=='ren'?`<small>相當於人族${REALMS[i].n}</small>`:'';
+  const rows=REALMS.map((x,i)=>{
+    if(i!==S.realm)return `<li class="${i<S.realm?'rp':'rf'}">${rn(i)}${eq(i)}</li>`;
+    const st=x.st.filter(Boolean).map((s,j)=>`<span class="${j<S.stage?'sp':j===S.stage?'sc':'sf'}">${s}</span>`).join('<i class="ar">&gt;</i>');
+    return `<li class="rcur"><b>${rn(i)}</b>${eq(i)}${st?`<div class="sts">${st}</div>`:''}</li>`}).join('');
+  const gate=`<ul class="rt-gate"><li><b>${rn(2)}</b>：解鎖神識，可看出事件的隱藏資訊。</li><li><b>衝${rn(4)}</b>：要過心魔關，目前成功率 <b class="gold">${demonChance()}%</b>（拉高心境、備清心丹、減少心魔）。</li><li><b>${rn(4)}</b>：元神可出竅一次，擋下一次身死。</li><li><b>衝${rn(5)}</b>：須渡三道天雷，<span style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死</span>，宜先備好護身符。</li></ul>`;
+  modal(`<h4 class="rt-h" style="margin-top:0">境界總表</h4><ul class="rt-list">${rows}</ul><h4 class="rt-h">大關</h4>${gate}<div class="row"><button data-m="close">返回</button></div>`);
+}
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.ring');if(!r||!S||S.dead||$('modal').open)return;realmTableModal()});
 function setDialogOpen(id,open){
   const dialog=$(id);
   if(dialog.open===open)return;
@@ -1580,13 +1599,13 @@ function choose(j,force){
     const isExp=AREAS.some(a=>a.id===curArea.id);
     if(isExp&&Math.random()<.20){
       const aIdx=Math.max(0,AREAS.findIndex(a=>a.id===curArea.id));
-      const base=[8,18,55,160,420,1000][S.realm]||1000;
+      const base=[8,18,50,110,200,350][S.realm]||350;
       const amt=Math.max(5,Math.round(base*(.8+aIdx*.18)*(.8+Math.random()*.4)));
       S.stones+=amt;
       const expLines=[`途中順手搜得散落靈石 +${amt}。`,`在林間石縫裡掘出幾塊蒙塵靈石，得靈石 +${amt}。`,`路過前人遺留的殘破行囊，清點出靈石 +${amt}。`,`於溪畔亂石間拾得數枚微光碎晶，折合靈石 +${amt}。`];
       r+='\n'+expLines[Math.floor(Math.random()*expLines.length)];
     }else if(curArea.tour&&Math.random()<.15){
-      const base=[6,14,38,110,280,680][S.realm]||680;
+      const base=[6,14,35,76,133,238][S.realm]||238;
       const amt=Math.max(4,Math.round(base*(.8+Math.random()*.4)));
       S.stones+=amt;
       const tourLines=[`受助的商旅鄉民硬塞給你盤纏謝禮，靈石 +${amt}。`,`臨別時鎮上老掌櫃遞來一小袋碎靈石作謝禮，靈石 +${amt}。`,`茶肆裡有過路客感念你方才出手，暗中留下了靈石 +${amt}。`,`行腳商隊見你氣度不凡，託你順路捎信並奉上酬金，靈石 +${amt}。`];
@@ -1729,12 +1748,12 @@ function danQuality(){
 }
 const goodEcho=()=>((S.flags?.dog||0)>=2||!!S.flags?.discount);
 const demonChance=()=>Math.round(clamp(60+(S.qx?Math.round(10*S.qx):0)+clamp((S.karma||0)*4,-20,20)+(S.xj-50)/2+(S.dh||0)-(S.demon||0)*15+modN('心')*5+(inS('hanyue')?10:0)+(inS('zhengyi')?10:0)+(goodEcho()?5:0)-(S.gf==='xuesha'?10:0)-(isEvil()?10:0)-(S.race==='mo'&&!hasT('kongmo')?5:0)-(bk()==='mo'?5:0),10,95));
-function mortal(p){
+function mortal(p,why='戰死'){
   if(Math.random()>=p)return false;
   if(has('hus')){const g=fuUse('hus');if(!(g===1&&Math.random()<.3)){notes.push('致命一擊落下時，護身符化作一團金光，替你擋了下來。'+(g===3?'心境+5。':''));if(g===3)S.xj=clamp(S.xj+5,0,100);return false}notes.push('下品護身符剛亮起就碎了，沒擋住。')}
   if(bk()==='feng'&&!S.fengUsed){S.fengUsed=1;S.inj=(S.inj||0)+24;notes.push('致命一擊落下時，你體內的鳳血燃了起來。你在火中重生。');return false}
   if(S.realm>=4&&!S.ysUsed){S.ysUsed=1;S.inj=(S.inj||0)+36;S.xw=Math.floor(S.xw*.5);notes.push('肉身被毀！元嬰帶著元神出竅遁走，耗三年重塑肉身，修為折損一半。');return false}
-  die('戰死');return true;
+  die(why);return true;
 }
 const year=()=>Math.floor(S.m/12)+1;
 const lakeOpen=()=>year()%10===0;
@@ -3038,7 +3057,7 @@ function tribAct(a){
   t.log.push(`${s.n}落下。${x}受到${Math.round(d)}點雷傷。`);
   if(t.hp<=0){TB=null;notes=[];
     const ys0=S.ysUsed,fg0=S.fengUsed;
-    if(mortal(.35)){return}
+    if(mortal(.2,'天劫之下')){return}
     const savedByLife=(S.ysUsed&&!ys0)||(S.fengUsed&&!fg0);
     if(!savedByLife){S.xw=Math.floor(S.xw*.5);S.inj=(S.inj||0)+36;}
     S.xj=Math.max(0,S.xj-15);S.fails++;S.rf=(S.rf||0)+1;
@@ -3673,7 +3692,7 @@ const OH={
   omcrisis:()=>{openMasterCrisis();if(!S.dead){save();render()}},
   olec:id=>{lecture(id);if(!S.dead){save();render()}},
   opromo:()=>{promote();save();render()},
-  odabi:()=>{if(!dabiCan())return;if(!passMonth()){return}S.org.dbY=year();S.org.db={r:0,done:0};dabiRound();save();render()},
+  odabi:()=>{if(!dabiCan())return;const dy0=year();if(!passMonth()){return}if(!S.org){log('你已不在門牆之內，這屆大比與你無關了。');save();render();return}S.org.dbY=dy0;S.org.db={r:0,done:0};dabiRound();save();render()},
   dbnext:()=>{if(S.org?.db&&!S.org.db.done){dabiRound();save()}},
   oleave:()=>leaveModal(),
   oquit:()=>{quitOrg();save();render()},
@@ -3971,7 +3990,7 @@ function preBreak(){
   const listHtml=items.length
     ?`<h4>行囊助益丹符</h4><ul class="items">${items.map(x=>`<li><div><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></div><button data-m="btuse" data-id="${x.id}" class="${x.canUseNow?'craft-ready':''}" ${x.canUseNow?'':'disabled'}>${x.btnTxt}</button></li>`).join('')}</ul>`
     :`<p class="small">行囊中目前沒有可提升本次衝關的丹藥或符籙。</p>`;
-  const rateBox=`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>${S.realm===4?'<p class="small">衝擊化神須先渡三道天雷（渡劫成功後破境機率再 +10%）。</p>':''}<p class="small">${chips.join(' ・ ')}</p>`;
+  const rateBox=`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>${S.realm===4?'<p class="small">衝擊化神須先渡三道天雷（渡劫成功後破境機率再 +10%）。</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>':''}<p class="small">${chips.join(' ・ ')}</p>`;
   modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===4?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
   btMsg='';
 }
@@ -5709,12 +5728,13 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>靈石輔修</b>：打開後，閉關時每月耗靈石、修煉 +50% 起（若有聚靈陣，還可額外吃聚靈陣半數加成）。只在閉關時生效。境界越高耗費越多（凡人到化神每月 1／2／6／15／35／70 靈石）。</li>
 <li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，如果這段期間的年貢還沒繳夠，會先跳出提醒，可以先用帳上貢獻預繳幾年再閉關。</li>
 <li><b>瓶頸</b>：修為滿了不會再增加，要按「嘗試突破」。按鈕會顯示成功率。</li>
+<li><b>境界表</b>：點主畫面的境界大圓圈，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神四道大關的提醒（含目前心魔關成功率）。</li>
 <li><b>突破失敗</b>：心境下降，但下次成功率提高（最多累積四次）；大境界失敗有機會進入「半步」，下次再加成。</li>
 <li><b>療傷</b>：受傷時修煉速度只剩七成、突破率 −10%，建議先療傷。主畫面紅字後面會出現「閉關療傷」，自己選閉關多久，系統會算出痊癒時間。專心療傷比平常快一倍（金剛天賦再快一倍，在宗門或書院洞府再快三成），但這段時間不增修為。平常閉關、歷練、遊歷時傷也會逐月自然好轉；回春丹一顆減六個月。</li>
 <li><b>根基</b>（0～10）：卡在瓶頸時繼續閉關別急著跳過，打磨根基能直接提高突破成功率、戰鬥靈力上限，並加快傷勢恢復。</li>
 <li><b>心境</b>：建議維持在 <b>80 以上</b>（修煉 ×1.1）；太低會拖慢修煉、降低突破率與心魔關把握。掉到 50 以下可下山遊歷行善、靜心或服清心丹回復。</li>
 <li><b>神識</b>：由境界、悟性、功法品階、心紋法寶與神魂宗門共同決定。影響歷練中的神識震懾／感應把握、煉丹畫符精細加成（最多 +10%），並在歷練時有機會額外察覺隱蔽靈草。</li>
-<li><b>大境界</b>：衝元嬰要過心魔關（衝關前建議拉滿心境、備妥清心丹，並減少心魔與惡名）；衝擊化神要渡三道天雷，建議至少準備<b>中／上品護身符</b>、<b>本命法寶</b>、<b>回春丹</b>，或配合陣法與神雷類靈物減傷。每道雷可選一種方式應對：<b>運功護體</b>（耗 40 靈力，減傷四成半）、<b>以法寶抵擋</b>（減傷六成，一般法寶耐久 −40，本命法寶不耗耐久但每場限一次）、<b>祭護身符</b>（下品七成機會減傷五成、失手全傷；中品減傷七成；上品減傷九成並心境 +5）、以攻擊符迎擊（減傷四成）、服回春丹先回血再硬抗。</li>
+<li><b>大境界</b>：衝元嬰要過心魔關（衝關前建議拉滿心境、備妥清心丹，並減少心魔與惡名）；衝擊化神要渡三道天雷，建議至少準備<b>中／上品護身符</b>、<b>本命法寶</b>、<b>回春丹</b>，或配合陣法與神雷類靈物減傷。每道雷可選一種方式應對：<b>運功護體</b>（耗 40 靈力，減傷四成半）、<b>以法寶抵擋</b>（減傷六成，一般法寶耐久 −40，本命法寶不耗耐久但每場限一次）、<b>祭護身符</b>（下品七成機會減傷五成、失手全傷；中品減傷七成；上品減傷九成並心境 +5）、以攻擊符迎擊（減傷四成）、服回春丹先回血再硬抗。<b style="color:#e0605a">扛不住天雷（護體被打穿）時有兩成機率身死道消</b>（元神出竅、護身符、鳳血可擋）；沒死則修為散去一半、重傷三年。</li>
 <li><b>頓悟、心境試煉</b>：只有「閉關十年」（含宗門洞府閉關十年）才會頓悟（功法進篇、衝關加成、悟出配方）與遇到出關小事件；閉關一年以上，出關前可能遇到心境試煉。</li>
 <li>常用丹藥：築基丹（衝築基，連服效果遞減）、清心丹（衝關前服用）、降塵丹、定魂丹等，都有適用境界。</li>
 </ul>
@@ -5787,7 +5807,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務。</li>
 </ul>
 <p>每一藝都有等級與經驗條，越熟練成功率越高。研讀典籍可以增加心得、覺醒天賦、找到失傳的配方。</p>
-<p><b>事件也給百藝經驗</b>：歷練、遊歷、宗門任務裡用丹、符、器、陣檢定成功，可得 2 點經驗（耗時一個月以上、補封印、上古大陣等大事 3 點）；文中確實動手煉丹、畫符、鍛造、佈陣的事件也有 1～3 點。失敗不給。事件給的經驗只累積到 35 點（三品門檻）為止，之後要親手煉製才會再進步。百花谷（丹）、玄符閣（符、陣）、千機樓（器）弟子在本行事件多 +1，天衍書院則靠講堂。</p>
+<p><b>事件也給百藝經驗</b>：歷練、遊歷、宗門任務裡用丹、符、器、陣檢定成功，可得 2 點經驗（耗時一個月以上、補封印、上古大陣等大事 3 點）；文中確實動手煉丹、畫符、鍛造、佈陣的事件也有 1～3 點。失敗不給。事件給的經驗只累積到 15 點（二品）為止，之後要親手煉製才會再進步。百花谷（丹）、玄符閣（符、陣）、千機樓（器）弟子在本行事件多 +1，天衍書院則靠講堂。</p>
 <p><b>失敗也有收穫</b>：</p>
 <ul>
 <li><b>靈藥渣</b>：煉丹炸爐（照方煉製或手動控火都算）得 1 份。可在洞府經營拿去餵靈寵（忠誠 +5、經驗 +2，御靈天賦、御獸宗弟子更多），或撒進還沒成熟的靈田，提早一個月成熟。</li>
@@ -6015,7 +6035,7 @@ function TK(sk,a,src){
       else if(/^[FSC] /.test(l))ch.push(tkChoice(l));
       else txt.push(l);
     }
-    const raw=txt.join('\n'),ev={a,sk,w:.3,gen:1,ch:ch.filter(Boolean),c:()=>(inAcad()?'acad':sid0())===sk&&S.realm>=(+meta.r||0),d:+meta.d||1};
+    const raw=txt.join('\n'),ev={a,sk,w:.3,gen:1,ch:ch.filter(Boolean),c:()=>(inAcad()?'acad':sid0())===sk&&S.realm>=(+meta.r||0)&&(meta.mo==null||(meta.mo==='1')===moOn()),d:+meta.d||1};
     if(meta.foe)ev.foe=meta.foe;
     Object.defineProperty(ev,'t',{get:()=>TKB(raw),enumerable:true});
     ev.id='tk_'+sk+'_'+(TKN[sk]=(TKN[sk]||0)+1);
@@ -6376,7 +6396,7 @@ S alch 35|試三十種嫁接方式|第二十七種成功了，新種長得又快
 C 照古法選種|選出了一批好種子，雖然沒什麼新意，但收成穩了。|14
 S wx 30|翻閱古籍找答案|古籍上說，凝露草要和靈蜂共生才長得好。你把蜂巢搬到了藥田邊。|18
 
-@d=4 r=3
+@d=4 r=3 mo=0
 谷令：煉製護谷丹。
 九幽魔潮將至，谷主要煉一爐能讓全谷弟子抵禦魔氣的「護心丹」。丹爐要燒九天九夜，中途不能停。
 S alch 50|擔任主爐|你守了九天九夜的爐火，開爐時丹香飄滿了整座谷。全谷三百名弟子人手一顆。|42|fame+1
@@ -6397,7 +6417,7 @@ S wx 25|編一首認草藥的歌|孩子們唱著你編的歌在田埂上跑。�
 C 帶他們去山上認|孩子們跟著你在山上跑了一個月，認識了三十多種草藥。|14|karma+1
 C 只發一張圖|圖被孩子們拿去疊紙船了。|4
 
-@d=3 r=2
+@d=3 r=2 mo=1
 谷令：送藥給前線。
 北境的魔潮前線缺藥，傷兵每天都在死人。谷中要派人押送一百箱療傷丹藥過去。
 F 1|一路殺過去|半路遇到三波魔兵，你護著藥箱殺到了前線，一箱都沒丟。|32|魔兵太多，你丟了三十箱藥，才勉強殺出一條路。|5|fame+1
@@ -6588,7 +6608,7 @@ S qi 30|雕一座冰月|你雕了一彎冰月，月光照上去時，整座冰�
 S wx 30|雕你心裡最重要的東西|你雕了一座小屋，是你小時候的家。看的人都安靜了。|14|xj+5
 C 隨便雕一塊|你的冰雕被師妹們笑了一個冬天。|6
 
-@d=4 r=3
+@d=4 r=3 mo=1
 宮令：寒毒蔓延。
 北境的一座城被九幽的寒毒侵入，城裡的人一個個凍成了冰雕。寒月宮的功法本就修寒，是唯一能進城的人。
 S gg 40|進城救人|你在冰城裡找到了寒毒的源頭，是一塊九幽寒晶。你把它帶了出來，城裡的人慢慢回暖。|40|karma+2 fame+1
@@ -6835,7 +6855,7 @@ C 一口口刮|你刮了一個月，十根手指都起了繭。|10
 S qi 25|在爐渣裡找寶|你在爐渣裡找到了幾顆沒熔化的赤銅粒。|12|i:copper
 S gg 25|用拳頭把爐渣打碎|你打碎了三十口爐的爐渣，拳頭比爐渣還硬了。|12|xw
 
-@d=4 r=3
+@d=4 r=3 mo=1
 殿令：九幽魔火。
 北境前線傳來消息：九幽魔將放出了魔火，普通的火功擋不住，連水都澆不熄。殿主派你去支援。
 F 2|以火攻火|你的金烏真火燒穿了魔火，魔將被你一拳打退。|40|魔火纏上了你的手臂，你帶傷回殿。|6|fame+1
@@ -6928,7 +6948,7 @@ S wx 30|查衣角的來歷|你發現衣角的紋樣是故意留下的，真正�
 F 0|追到天工坊|你在天工坊外抓到了一個鬼鬼祟祟的人，他手裡拿著千機樓的圖紙。|18|你在天工坊外跟他們的人打了起來。|2
 C 加強樓裡的機關鎖|你給每個門都裝上了新鎖，再也沒丟過東西。|12
 
-@d=3 r=2
+@d=3 r=2 mo=1
 樓令：改良邊關的弩車。
 北境的守軍來信，說弩車射程不夠，魔兵在射程外放火。樓主要你改良弩車的設計。
 S qi 40|重新設計弩臂|新弩車的射程多了一倍，守軍來信說魔兵不敢靠近了。|30|fame+1
@@ -7040,7 +7060,7 @@ S qi 40|做一個自動灌溉的機關|你的機關讓一個凡人老農不用�
 S wx 35|做一個能報時的機關|你的報時機關每個時辰會唱一首歌，大家都覺得很有趣。|24
 C 隨便做一個|你的機關做得很普通，沒什麼人注意。|10
 
-@d=5 r=4
+@d=5 r=4 mo=1
 樓令：補天機關。
 九幽魔潮撕開了北境的天空，裂縫裡不斷湧出魔氣。千機樓要造一座「補天機關」，把裂縫縫上。
 S qi 50|擔任主設計師|你設計的補天機關在北境天空展開，像一張巨網，把裂縫一點點縫上。|50|fame+2
@@ -7804,7 +7824,7 @@ S qi 35|親手煨製|你煨出了十二塊玉符胚，每一塊都溫潤如脂�
 C 照著師兄的方法做|做出了八塊，有四塊裂了。|16|i:fz3
 S fu 35|在泡玉時加一道養靈符|玉符胚吸足了靈氣，畫出來的符威力提高了一成。|26|i:fz3
 
-@d=4 r=3
+@d=4 r=3 mo=0
 閣令：畫護閣大符。
 九幽魔潮將至，閣老要畫一道「千里護閣符」，把整座玄符閣罩起來。這道符要九個人同時下筆，一個人錯一筆，九個人都會被反噬。
 S fu 50|擔任其中一筆|九支筆同時落下，一道金光沖天而起。|42|fame+1
@@ -8263,7 +8283,7 @@ S wx 35|查清真相|你查出是他先動的手，而且是為了搶東西。�
 C 照盟規，不管|他在盟裡躲了三個月，官府最後撤了通緝。你總覺得不對。|14|xj-3
 C 放他走|他逃走了。三年後，他又殺了人。|8|karma-2
 
-@d=3 r=2
+@d=3 r=2 mo=1
 盟帖：組織散修互助。
 九幽魔潮來了，大宗門都忙著守自己的山門。散修們沒有山門可守，只能自己保護自己。
 S wx 35|把散修組織起來|你把三百個散修組織成了十隊，各守一個村鎮。魔潮過去了，散修們從此更信任盟了。|30|fame+2
@@ -8753,7 +8773,7 @@ S fu 40|畫一道祈雨符|你在祭壇上燒了祈雨符，第三天，天上�
 S zhen 40|佈一座引雲陣|陣法從東海引來了雲，下了三天的雨。|28|karma+2
 C 只做祈雨法事|法事做完，一滴雨都沒下。百姓們很失望。|10
 
-@d=4 r=3
+@d=4 r=3 mo=1
 道宮符令：魔潮前線。
 九幽魔潮來了，正一道宮的雷法是剋制魔物最好的功法。宮主派你去北境支援。
 F 2|以雷法破魔|你的雷法在魔群中炸開，魔兵一片片倒下。|40|魔將的魔氣污染了你的雷法，你帶傷撤回。|6|fame+1
@@ -8837,7 +8857,7 @@ const tvTag=fx=>{let s='';let m;if(fx&&(m=fx.match(/pay(\d+)/)))s+=`（${m[1]} �
 const tvSplit=x=>{const o=[];let d=0,cur='';for(const ch of x){if(ch==='«')d++;else if(ch==='»')d--;if(ch==='|'&&d===0){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o};
 let tvLastOk=true;
 /* v17.5：百藝舊事件經驗補齊——事件給的百藝經驗只累積到 35（三品門檻），宗門專長多 +1 */
-const CRAFT_EV_CAP=35,CRAFT_NM={alch:'丹道',tal:'符道',qi:'器道',zhen:'陣道'},CRAFT_ST={alch:'alch',fu:'tal',qi:'qi',zhen:'zhen'};
+const CRAFT_EV_CAP=15,CRAFT_NM={alch:'丹道',tal:'符道',qi:'器道',zhen:'陣道'},CRAFT_ST={alch:'alch',fu:'tal',qi:'qi',zhen:'zhen'};
 const craftXpGet=k=>S[k]?.xp||0;
 function craftEvXp(k,n){
   if(!CRAFT_NM[k]||!S)return '';S[k]??=(k==='zhen'?{xp:0,arr:{}}:k==='tal'?{xp:0,runes:[],known:[],book:0}:{xp:0});if(k==='zhen')S.zhen.arr??={};if(k==='tal'){S.tal.runes??=[];S.tal.known??=[]}const cur=S[k].xp||0;if(cur>=CRAFT_EV_CAP)return '';
@@ -13846,7 +13866,7 @@ function render(){
   if(tl.length){const rows=[];for(let i=0;i<tl.length;i+=3)rows.push(`<span class="tl-row">${tl.slice(i,i+3).map(esc).join('・')}</span>`);$('tals').innerHTML=rows.join('')}else{$('tals').textContent='尚未覺醒'}$('tals').className=tl.length?'':'none';
   $('orgSub').textContent=S.flee?'逃亡中':S.jud||S.pendJ?'執法堂':S.org?`${orgN()}・${rankName()}`:S.flags.traitor===1?`散修・${trN()}叛徒`:'散修';
   const st=[];
-  if(S.yl?.cult&&!atNeck())st.push('<span class="ylnote">✦ 靈泉引靈：下次閉關第一年修為 +10%（已算進下方閉關數字）</span>');if(hurt())st.push(`<span class="r">傷勢未癒：修煉七成、突破−10%（尚需${S.inj}個月）<button type="button" class="healbtn" data-heal="1">閉關療傷</button></span>`);
+  if(S.yl?.cult&&!atNeck())st.push('<span class="ylnote">✦ 靈泉引靈：下次閉關第一年修為 +10%（已算進下方閉關數字）</span>');if(hurt())st.push(`<span class="r" style="white-space:nowrap">傷勢未癒：修煉七成、突破−10%（${S.inj}個月）<button type="button" class="healbtn" data-heal="1" style="margin-left:6px;padding:0 8px">療傷</button></span>`);
   $('base').textContent=`${(S.base||0).toFixed(1).replace('.0','')}/10`;
   if(S.realm>=4)st.push(S.ysUsed?'<span>元神出竅已用</span>':'<span class="g">元神：可出竅一次</span>');
   if(S.gf&&S.gf!=='tuna')st.push(`<span class="g">功法：《${GF[S.gf].n}》${CHN[gfCh()]}</span>`);
