@@ -506,7 +506,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.6.3：化神以後下山遊歷多了 30 則新事件與 11 條新故事（國師、江神交替、陰兵的終點、五十年的信等，化神以後每趟約四成機會遇到）；煉虛以後，學過的法則會帶來專屬的「法則感應」事件（10 則），三族各有一條成聖短線（人族「煉虛之路」、半妖「妖聖」、古魔遺族「魔聖」，結局有專屬稱號）；玩法說明同步更新。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.6.5：九幽界域第二批。深處「幽冥城」與核心「九幽魔殿」開放（要走九幽之門）：8 則深處事件、三族深處事件、3 條主線（幽冥城、界心、九幽之主）；九幽之主平時就打得到但極強，魔潮時較弱；界心毀掉或帶走，牠才殺得死。斬殺九幽之主後可選封門、毀門或取而代之（第四結局「斬主平幽」，收進永久結局圖鑑），取而代之另有「成為九幽之主」短線。九幽裡的戰鬥都算邪屬，雷屬兵器剋制。煉丹紀錄的「回丹房」按鈕改為固定在下方。另修正一個舊存檔可能遇到的錯誤（九幽終局的圓滿資格與九幽行程互相干擾）。玩法說明同步更新。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -1617,8 +1617,9 @@ function choose(j,force){
     else{const gain=Math.max(1,Math.round(rate()*.1));if(!atNeck()){addXw(gain);r+=`\n你將此行見聞化為修行心得。修為+${gain}。`}}
   }
   if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!ev.tnId&&(S.inj||0)<=inj0&&S.xj>=xj0&&!/失敗|負傷|反噬|徒勞|奪/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕|袖手/.test(label)){
-    const isExp=AREAS.some(a=>a.id===curArea.id);
-    if(isExp&&Math.random()<.20){
+    const isExp=AREAS.some(a=>a.id===curArea.id)&&curArea.id!=='jiuyou';
+    if(curArea.id==='jiuyou'&&Math.random()<.20){const n=rnd(1,3);give('mojing',n);r+=`\n路邊的魔物殘骸裡，還有沒散盡的魔晶。得到魔晶×${n}。`}
+    else if(isExp&&Math.random()<.20){
       const aIdx=Math.max(0,AREAS.findIndex(a=>a.id===curArea.id));
       const base=[8,18,50,110,200,350,500][S.realm]||500;
       const amt=Math.max(5,Math.round(base*(.8+aIdx*.18)*(.8+Math.random()*.4)));
@@ -5776,11 +5777,13 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>古修遺跡：高危險，需煉氣後期。</li>
 <li>墜星湖秘境：需築基，每十年開啟一次。</li>
 <li>萬妖嶺：極危險，需金丹。</li>
+<li>九幽界域：需煉虛，並且找到進入九幽的路（見下方說明）。</li>
 </ul>
 <p><b>歷練主線</b>：五地各有 2～3 條連續的冒險故事（百草谷的古藥圃與谷中瘴、黑霧山脈的霧中燈、獵妖隊與廢礦、古修遺跡的守陵人與殘碑、萬妖嶺的妖王之爭、狼孩與雪蓮崖、墜星湖的星階、沉舟與湖心島的同伴）。隔一段時間再去才會往下走；墜星湖的故事常要等到下一次秘境開啟。進度可在「人際 → 人間故人」查看。</p>
 <p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見三階妖王率獸巡山。</p>
 <p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），每趟外出歷練約四成機會遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
 <p><b>煉虛期的法則感應</b>：煉虛以後，學過某道法則（小成以上；少數要大成），就會在各地遇到對應的事件：替人擋天劫、冰封的上古修士、守城的千年亡魂、將熄的地火、缺角的星圖等，獎勵以天地靈物、法則參悟進度、古寶等為主。另外三族各有一條成聖短線：人族「煉虛之路」（接著你金丹時守護凡間或斬斷塵緣的選擇）、半妖「妖聖」、古魔遺族「魔聖」，每段相隔約五十年，結局各有專屬稱號。</p>
+<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門能到更深的地方（之後的版本開放），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和化神的九幽終局互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
 <p><b>寒淵冰蛟蛋</b>：萬妖嶺冰崖的連續故事裡，從黑衣人手中奪回冰蛟的蛋，冰蛟會託付一顆給你帶回洞府孵化（見「洞府經營」）。沒奪回，蛋就沒了。</p>
 <p><b>大比的對手會再遇到</b>：宗門大比交手過的同門勁敵，之後可能在墜星湖秘境與你重逢，邀你聯手退敵、平分寶物。</p>
 <p><b>江湖過客</b>：每個地區有 50 位 NPC，各有個性與心事。多見幾次就會說出心事，幫他們解決會有回報。</p>
@@ -5888,7 +5891,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>十一、任務、人際、道侶</summary><div class="hb">
 <ul>
-<li><b>任務（仙途指引／九幽之謎／支線）</b>：<ul><li><b>仙途指引</b>：依境界設計的 14 階非強制里程碑（每世重置），先做完會自動認定，點領即可拿靈石、丹藥、心得與神識獎勵。其中「拜入宗門或書院」那一步，散修也可以改為完成 3 件支線任務。</li><li><b>九幽之謎</b>：貫穿多世的 4 幕暗線主線，前 3 幕線索<b>依序觸發</b>（達成境界後到對應地點即高優先出現，且進度<b>跨輪迴保留</b>）：<ul><li><b>第一幕【裂隙殘碑】</b>：煉氣期以上，前往黑霧山脈歷練、往北・邊城荒村遊歷，或於九幽魔潮期間探查。</li><li><b>第二幕【上古封印錄】</b>：完成第一幕且築基期以上，前往墜星湖秘境或古修遺跡歷練。</li><li><b>第三幕【界心鑰】</b>：完成第二幕且金丹期以上，前往萬妖嶺、古修遺跡，或於九幽魔潮期間探查。</li><li><b>終局與永久結局圖鑑</b>：集齊三道線索並修至化神期即可開啟「九幽終局」，依條件選擇<b>鎮封九幽・護界飛昇</b>（常駐可選）、<b>吞噬魔源・獨斷萬古</b>（需古魔遺族、邪道或因果 ≤ 0）或<b>攜侶破界・逍遙九霄</b>（需已有存活道侶）。達成的結局與稱號會收錄進<b>永久結局圖鑑</b>（輪迴或重新開始皆永久保存），可在後續幾世換路線收集 3/3 全結局。達成結局時可以當場<b>圓滿坐化・入輪迴</b>（多帶一項前世印記），或<b>留在此世繼續遊歷</b>（這份多帶印記的資格就不保留）。</li></ul></li><li><b>支線任務</b>：列出進行中的人間支線與時限，點進去看怎麼解、去哪解。</li></ul></li>
+<li><b>任務（仙途指引／九幽之謎／支線）</b>：<ul><li><b>仙途指引</b>：依境界設計的 14 階非強制里程碑（每世重置），先做完會自動認定，點領即可拿靈石、丹藥、心得與神識獎勵。其中「拜入宗門或書院」那一步，散修也可以改為完成 3 件支線任務。</li><li><b>九幽之謎</b>：貫穿多世的 4 幕暗線主線，前 3 幕線索<b>依序觸發</b>（達成境界後到對應地點即高優先出現，且進度<b>跨輪迴保留</b>）：<ul><li><b>第一幕【裂隙殘碑】</b>：煉氣期以上，前往黑霧山脈歷練、往北・邊城荒村遊歷，或於九幽魔潮期間探查。</li><li><b>第二幕【上古封印錄】</b>：完成第一幕且築基期以上，前往墜星湖秘境或古修遺跡歷練。</li><li><b>第三幕【界心鑰】</b>：完成第二幕且金丹期以上，前往萬妖嶺、古修遺跡，或於九幽魔潮期間探查。</li><li><b>終局與永久結局圖鑑</b>：集齊三道線索並修至化神期即可開啟「九幽終局」，依條件選擇<b>鎮封九幽・護界飛昇</b>（常駐可選）、<b>吞噬魔源・獨斷萬古</b>（需古魔遺族、邪道或因果 ≤ 0）或<b>攜侶破界・逍遙九霄</b>（需已有存活道侶）。達成的結局與稱號會收錄進<b>永久結局圖鑑</b>（輪迴或重新開始皆永久保存），可在後續幾世換路線收集全部結局（煉虛期在九幽界域斬殺九幽之主，另有第四結局「斬主平幽」）。達成結局時可以當場<b>圓滿坐化・入輪迴</b>（多帶一項前世印記），或<b>留在此世繼續遊歷</b>（這份多帶印記的資格就不保留）。</li></ul></li><li><b>支線任務</b>：列出進行中的人間支線與時限，點進去看怎麼解、去哪解。</li></ul></li>
 <li><b>人際</b>：好感、喜好與贈禮、往事；江湖過客清單；人間故人（遊歷遇見的人和他們後來的故事）。可發展情緣的異性角色，名字旁會顯示愛心。</li>
 <li><b>情緣與道侶</b>：18 位可結緣角色各自擁有獨立劇情線，你的回應會留下記憶並影響後續發展與信任。同一則劇情的選項，最合對方個性的加得最多，普通的加得較少，踩到對方雷點還會扣信任。提到送東西、付靈石的選項，身上要真的有才能選，選了會用掉。劇情走到一定段落，要等關係到「升溫」「交心」，最後幾則要先結為道侶才會繼續，這之前會先走日常相處。關係會經過相識、試探、升溫、交心，才能結為道侶。道侶可雙修加速閉關、並肩作戰；冷落太久對方會離開（一起雙修閉關不算冷落；信任低於 40 雙修就停了，才會開始疏遠），道侶逝去會成為情劫。</li>
 </ul>
@@ -8889,7 +8892,7 @@ function tvFx(fx){
   }
   return o;
 }
-const tvReq=fx=>{if(!fx)return null;const c=[];const m1=fx.match(/pay(\d+)/),m2=fx.match(/need:(\w+)/);if(m1){const v=+m1[1];c.push(()=>S.stones>=v)}if(m2){const id=m2[1];c.push(()=>has(id))}const m3=fx.match(/race:(\w+)/),m4=fx.match(/xjge:(\d+)/),m5=fx.match(/xjlt:(\d+)/);if(m3){const r=m3[1];c.push(()=>S.race===r)}if(m4){const v=+m4[1];c.push(()=>S.xj>=v)}if(m5){const v=+m5[1];c.push(()=>S.xj<v)}const m6=fx.match(/karmage:(-?\d+)/);if(m6){const v=+m6[1];c.push(()=>(S.karma||0)>=v)}return c.length?()=>c.every(f=>f()):null};
+const tvReq=fx=>{if(!fx)return null;const c=[];const m1=fx.match(/pay(\d+)/),m2=fx.match(/need:(\w+)/);if(m1){const v=+m1[1];c.push(()=>S.stones>=v)}if(m2){const id=m2[1];c.push(()=>has(id))}const m3=fx.match(/race:(\w+)/),m4=fx.match(/xjge:(\d+)/),m5=fx.match(/xjlt:(\d+)/);if(m3){const r=m3[1];c.push(()=>S.race===r)}if(m4){const v=+m4[1];c.push(()=>S.xj>=v)}if(m5){const v=+m5[1];c.push(()=>S.xj<v)}const m6=fx.match(/karmage:(-?\d+)/);if(m6){const v=+m6[1];c.push(()=>(S.karma||0)>=v)}const mx=typeof jyReqX==='function'?jyReqX(fx):null;if(mx)c.push(mx);return c.length?()=>c.every(f=>f()):null};
 const tvTag=fx=>{let s='';let m;if(fx&&(m=fx.match(/pay(\d+)/)))s+=`（${m[1]} 靈石）`;if(fx&&(m=fx.match(/need:(\w+)/)))s+=`（用掉${ITEMS[m[1]]?.n||''}）`;return s};
 const tvSplit=x=>{const o=[];let d=0,cur='';for(const ch of x){if(ch==='«')d++;else if(ch==='»')d--;if(ch==='|'&&d===0){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o};
 let tvLastOk=true;
@@ -14329,6 +14332,689 @@ C 投向九幽|你打開了門。|title:九幽魔聖 demon+2
 C 兩不相幫|你轉身走了。|xj+5
 `,{need:0});
 
+/* ===== v17.6.4：九幽界域（第一批：外圍、中層） ===== */
+const JYL={1:'外圍・血原',2:'中層・骨海'};
+function jyCanbeiSealed(){const st=S.tn?.xm_canbei;if(!st||st.s<5)return false;const last=(st.h||[])[st.h.length-1]||'';return !/立了一塊碑/.test(last)}
+function jyOpenWhy(){
+  if(S.flags?.jyMap)return '古修遺跡的殘圖';
+  if((getJy().clues||[]).includes('key'))return '界心鑰';
+  if(S.tn?.xm_canbei?.x&&S.tn.xm_canbei.s>=5)return '殘碑';
+  if(S.tn?.yinbing?.x)return '陰兵的終點';
+  if(S.flags?.slayMo)return '斬殺過九幽魔將';
+  if((S.tn?.rx_mo?.s||0)>=1)return '魔將帶路';
+  return '';
+}
+function jyOpen(){return !!S&&S.realm>=6&&!!jyOpenWhy()}
+function jyGateOk(){return (getJy().clues||[]).includes('key')||jyCanbeiSealed()||(S.tn?.rx_mo?.s||0)>=1}
+function jyL2(){return !!(S.tn?.jy_cunzi?.x||S.tn?.jy_canbei?.x)}
+function jyLayerOk(L){return L===1||(L===2&&jyL2())}
+const jyRaceMul=()=>S.race==='mo'?.5:S.race==='yao'?.8:1;
+function TVJ(L,src){const n0=EVENTS.length;TV('jiuyou',src);for(const e of EVENTS.slice(n0)){e.L=L;const c0=e.c;e.c=()=>S.realm>=6&&jyLayerOk(L)&&(!c0||c0())}}
+function TVJ1(L,src){const n0=EVENTS.length;TVJ(L,src);for(const e of EVENTS.slice(n0)){const id=e.id,c0=e.c;e.c=()=>!S.flags?.['h1_'+id]&&c0();for(const ch of e.ch){const r0=ch.r;ch.r=function(){(S.flags??={})['h1_'+id]=1;return r0.apply(this,arguments)}}}}
+function TNJ(L,id,name,role,src,o={}){const n0=EVENTS.length;TNH('jiuyou',id,name,role,src);const segs=EVENTS.slice(n0);for(const e of segs){e.L=L}
+  const e1=segs.find(e=>e.tnSeg===1);if(e1){const c0=e1.c;e1.c=()=>S.realm>=6&&jyLayerOk(L)&&(!o.cond||o.cond())&&c0()}}
+TNAREA.jiuyou='九幽界域';
+/* 地區 */
+AREAS.push({id:'jiuyou',n:'九幽界域',d:'界域・魔氣侵蝕・九幽之主的地盤',ok:()=>jyOpen(),why:()=>S.realm<6?'需煉虛期':'還不知道進入九幽的路'});
+{const am=areaModal;areaModal=function(){am();if(S&&S.realm<5){const i=AREAS.findIndex(a=>a.id==='jiuyou');const b=$('card').querySelector(`button[data-m="area"][data-i="${i}"]`);if(b)b.remove()}}}
+{const ex0=explore;explore=function(i){const a=AREAS[i];if(a&&a.id==='jiuyou'){S.tpNext=0;if(a.ok())jyEntryModal(i);return}return ex0(i)}}
+let jyOpt={calm:0,hus:0};
+const jyDays=()=>lawLv('star')>=2?60:90;
+function jyEntryModal(i){
+  const tide=moOn(),gate=jyGateOk();
+  if(!has('calm'))jyOpt.calm=0;if(!has('hus'))jyOpt.hus=0;
+  const tg=(k,lb)=>has(k)?`<button data-m="jyt" data-id="${k}" class="${jyOpt[k]?'on':''}">${jyOpt[k]?'已選：':''}${lb}</button>`:'';
+  const opts=[tg('calm','出發前服一枚清心丹（這趟不生心魔）'),tg('hus','帶一張護身符護住心脈（這趟心境下降減半）')].filter(Boolean).join('');
+  modal(`<h3>九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。冰之法則、魂之法則可以減輕。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
+  ${opts?`<div class="seg">${opts}</div>`:''}
+  <div class="pick"><button data-m="jygo" data-id="rift" data-i="${i}"><b>走裂口</b><small>能到：外圍${jyL2()?'、中層':''}・不影響封印</small></button>
+  <button data-m="jygo" data-id="gate" data-i="${i}" ${gate?'':'disabled'}><b>走九幽之門</b><small>${!gate?'還不知道九幽之門怎麼開（需界心鑰、補過殘碑的封印，或魔將帶路）':tide?'魔潮中門已大開：不扣封印，但裡面的魔物更強':'能到更深的地方（第二批開放）・每走一次，下一次魔潮提早 5 年'}</small></button></div>
+  <p class="small">${jyL2()?'':'走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層的路。'}</p>
+  <div class="row"><button data-m="area0">回去</button></div>`);
+}
+function jyGo(gate,i){
+  const area=AREAS[i];if(!area||area.id!=='jiuyou'||!jyOpen())return;
+  if(gate==='gate'&&!jyGateOk())return;
+  touring=false;S.tpNext=0;
+  const started=practiceClock();
+  const pre=[];
+  if(jyOpt.calm&&has('calm')){take('calm');pre.push('calm')}
+  if(jyOpt.hus&&has('hus')){fuUse('hus');pre.push('hus')}
+  jyOpt={calm:0,hus:0};
+  if(gate==='gate'&&!moOn()){tvFx('tide-5');log('你推開九幽之門。封印又鬆了一些，下一次魔潮約提早 5 年。','dim')}
+  if(!passDays(jyDays()))return;
+  S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;
+  practiceGain('field',started,.45);
+  S.jyTrips=(S.jyTrips||0)+1;
+  const ev=jyPick();S.jyTrip={L:ev.L||1,pre,lowXj:S.xj<30};
+  showEvent(area,ev);
+}
+function jyPick(){
+  S.recent??=[];
+  const all=EVENTS.filter(e=>e.a==='jiuyou'&&e.w>0&&okEv(e));
+  const pri=all.filter(e=>e.pri);
+  if(pri.length&&Math.random()<.5)return pri[rnd(0,pri.length-1)];
+  const pool=all.filter(e=>!e.pri);const P=pool.length?pool:all;
+  const wt=e=>e.w*rcPen(e.id);let t=Math.random()*P.reduce((s,e)=>s+wt(e),0);
+  return P.find(e=>(t-=wt(e))<0)||P[0];
+}
+function jyErode(){
+  const P=S.jyTrip;if(!P)return '';S.jyTrip=null;
+  const L=P.L||1;let xd=[0,4,8][L]||4,dp=[0,5,10][L]||5;
+  const rm=jyRaceMul();xd*=rm;dp*=rm;
+  xd*=1-[0,.2,.35,.5][lawLv('ice')];
+  if(lawLv('soul')>=2)dp/=2;
+  if(S.race==='ren'&&(S.jyTrips||0)>5&&S.flags?.jyRen)xd=Math.max(0,xd-1);
+  if(P.pre.includes('hus'))xd/=2;
+  if(P.pre.includes('calm'))dp=0;
+  xd=Math.round(xd);const o=[];
+  if(xd>0){S.xj=clamp(S.xj-xd,0,100);o.push(`心境−${xd}`)}
+  if(dp>0&&Math.random()*100<dp){S.demon=(S.demon||0)+1;o.push('心底多了一道陰影（心魔+1）')}
+  let t=o.length?`九幽的魔氣侵蝕著你（${JYL[L]}）：${o.join('，')}。`:`你護住心神，九幽的魔氣沒能侵入（${JYL[L]}）。`;
+  if(P.lowXj&&Math.random()<.3){wound(6);const g=Math.min(S.xw||0,Math.max(1,Math.round(rate()*12)));S.xw=(S.xw||0)-g;t+=`\n心境太低，魔氣入心：你受了傷，修為−${g}。`}
+  return t;
+}
+{const sr=showResult;showResult=function(r){if(S&&S.jyTrip&&curArea?.id==='jiuyou'){const t=jyErode();if(t)notes.push(t)}return sr(r)}}
+Object.assign(OH,{
+  jyt:k=>{jyOpt[k]=jyOpt[k]?0:1;const i=AREAS.findIndex(a=>a.id==='jiuyou');jyEntryModal(i)},
+  jygo:(id,i)=>{jyGo(id,i);if(!S.dead){save();render()}},
+  area0:()=>areaModal()
+});
+/* 戰鬥加成：九幽中的累積加成、魔潮時魔物更強、古魔「留下來」 */
+{const d0=dragonB;dragonB=function(k){let v=d0(k);if(k==='fight'&&S){if(curArea?.id==='jiuyou'){v+=Math.min(10,S.jyF||0);if(moOn())v-=15}v+=Math.min(9,S.jyMo||0)+(S.flags?.jyYao?3:0)}return v}}
+/* 九幽古寶與鎮幽古劍 */
+const JYANC=[{b:'jia',gr:5,sub:1,el:'寒',mods:['守','土'],n:'幽冥骨甲'},{b:'jie',gr:5,sub:1,el:'',mods:['聚','心'],n:'黑月古戒'},{b:'ding',gr:5,sub:1,el:'火',mods:['聚','土'],n:'魔火丹鼎'}];
+function giveJyAnc(){const L=JYANC.filter(t=>!(S.arts||[]).some(a=>a.jyA===t.n));if(!L.length){give('mojing',10);return '你又找到一件九幽古寶的殘骸，只剩下碎片可用：得到魔晶×10。'}const t=L[rnd(0,L.length-1)];const a=mkArt(t.b,t.gr,t.sub,t.el,t.mods,{n:t.n,anc:1,jyA:t.n});S.arts.push(a);log(`得到九幽古寶「${t.n}」。`,'gold');return `得到九幽古寶「${t.n}」（${artTag(a)}・${effText(a)}）。`}
+function giveZhenyou(){if((S.arts||[]).some(a=>a.zy))return '';const a=mkArt('jian',5,0,'雷',['攻','遁','土'],{n:'鎮幽古劍',anc:1,zy:1});S.arts.push(a);log('得到鎮幽古劍。','gold');return '得到「鎮幽古劍」（仙階下品・雷・攻遁土三紋・不會損壞，可祭煉為本命法寶）。'}
+{const e0=effText;effText=function(a){let t=e0(a);if(a&&a.zy){t=t.replace(/・耐久\d+\/100/,'');t+='・封過九幽之門的劍・不會損壞'}return t}}
+{const w0=wear;wear=function(slot,amt){const a=eqA(slot);if(a&&a.zy)return;return w0(slot,amt)}}
+{const s0=sellArt;sellArt=function(u){const a=(S.arts||[]).find(x=>x.u===u);if(a&&a.zy)return;return s0(u)}}
+/* 事件效果標記 */
+const LAWFB={thunder:['leimu',2],soul:['core3',1],star:['star',2],ice:['lotus',1],fire:['lingzhi',1]};
+{const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
+  for(const t of fx.trim().split(/\s+/)){let m;
+    if((m=t.match(/^lawq:(\w+):(\d+)$/))){if(lawLv(m[1])>=1)rest.push(`lawp:${m[1]}:${m[2]}`);else{give('mojing',4);const fb=LAWFB[m[1]];if(fb)give(fb[0],fb[1]);o+=`你還沒參悟${LAWN[m[1]]||'這道法則'}，感應不深，只帶回了東西：魔晶×4${fb?`、${ITEMS[fb[0]].n}×${fb[1]}`:''}。`}}
+    else if(t==='lawqz'){if(lawLv('star')>=1)rest.push('lawp:star:12');else{give('mojing',4);craftEvXp('zhen',3);o+='得到魔晶×4。'}}
+    else if((m=t.match(/^take:(\w+):(\d+)$/))){take(m[1],+m[2])}
+    else if(t==='jyanc')o+=giveJyAnc();
+    else if(t==='zhenyou')o+=giveZhenyou();
+    else if((m=t.match(/^jyf\+(\d+)$/))){const b=Math.min(10,S.jyF||0);S.jyF=Math.min(10,b+ +m[1]);if(S.jyF>b)o+=`這一世在九幽的戰鬥勝算 +${S.jyF-b}%（累計 +${S.jyF}%，上限 +10%）。`}
+    else if(t==='jymo'){const b=S.jyMo||0;S.jyMo=Math.min(9,b+3);if(S.jyMo>b)o+=`魔力增長：這一世戰鬥勝算 +3%（累計 +${S.jyMo}%，上限 +9%）。`}
+    else if(t==='jyyao'){if(!S.flags.jyYao){S.flags.jyYao=1;o+='妖性甦醒：這一世戰鬥勝算 +3%。'}}
+    else if((m=t.match(/^life-(\d+)$/))){S.lifeB=(S.lifeB||0)-+m[1];o+=`壽元−${+m[1]} 年。`}
+    else if(t==='soularmy40'){S.soulArmy=Math.max(S.soulArmy||0,S.m+480);o+='魂兵重新整編：四十年內，你的戰鬥勝算 +8%。'}
+    else rest.push(t)}
+  return f0(rest.join(' '))+o}}
+/* 事件條件標記 */
+function jyReqX(fx){if(!fx)return null;const c=[];let m;
+  const re=/(lawge:(\w+):(\d+)|nlaw:(\w+)|fl:(\w+)|nfl:(\w+)|tnx:(\w+)|tnf:(\w+):(\w)|ntnf:(\w+):(\w)|jyhx:(\w+)|cbseal|ncbseal|slaymo|has:(\w+)|hasn:(\w+):(\d+))/g;
+  while((m=re.exec(fx))){const k=m[1];
+    if(k.startsWith('lawge:')){const a=m[2],n=+m[3];c.push(()=>lawLv(a)>=n)}
+    else if(k.startsWith('nlaw:')){const a=m[4];c.push(()=>lawLv(a)<1)}
+    else if(k.startsWith('fl:')){const a=m[5];c.push(()=>!!S.flags?.[a])}
+    else if(k.startsWith('nfl:')){const a=m[6];c.push(()=>!S.flags?.[a])}
+    else if(k.startsWith('tnx:')){const a=m[7];c.push(()=>!!S.tn?.[a]?.x)}
+    else if(k.startsWith('tnf:')){const a=m[8],f=m[9];c.push(()=>(S.tn?.[a]?.f||'').includes(f))}
+    else if(k.startsWith('ntnf:')){const a=m[10],f=m[11];c.push(()=>!(S.tn?.[a]?.f||'').includes(f))}
+    else if(k.startsWith('jyhx:')){const a=m[12];c.push(()=>S.hx===a)}
+    else if(k==='cbseal')c.push(()=>jyCanbeiSealed());
+    else if(k==='ncbseal')c.push(()=>!jyCanbeiSealed());
+    else if(k==='slaymo')c.push(()=>!!S.flags?.slayMo);
+    else if(k.startsWith('hasn:')){const a=m[14],n=+m[15];c.push(()=>has(a,n))}
+    else if(k.startsWith('has:')){const a=m[13];c.push(()=>has(a))}
+  }
+  return c.length?()=>c.every(f=>f()):null}
+/* 文字分支 ⟪鍵¦是¦否⟫ */
+{const g1=gx;gx=function(s){if(typeof s==='string'&&S&&s.includes('⟪'))s=s.replace(/⟪((?:fl|cb|slay|clue|tnf|tnx):[^¦⟪⟫]*|cb|slay)¦([^¦⟪⟫]*)¦([^⟪⟫]*)⟫/g,(_,k,a,b)=>{let v=false;
+    if(k==='cb')v=jyCanbeiSealed();else if(k==='slay')v=!!S.flags?.slayMo;
+    else if(k.startsWith('fl:'))v=!!S.flags?.[k.slice(3)];
+    else if(k.startsWith('clue:'))v=(getJy().clues||[]).includes(k.slice(5));
+    else if(k.startsWith('tnx:'))v=!!S.tn?.[k.slice(4)]?.x;
+    else if(k.startsWith('tnf:')){const [,id,f]=k.split(':');v=(S.tn?.[id]?.f||'').includes(f)}
+    return v?a:b});return g1(s)}}
+/* 任務頁：九幽之謎第五幕 */
+{const qm=questModal;questModal=function(tab){qm(tab);if(tab!=='jiuyou'||!S||S.realm<5)return;
+  const row=$('card').querySelector('.row');if(!row)return;
+  const st=id=>S.tn?.[id]?.x?'已了':S.tn?.[id]?.s>0?`第 ${S.tn[id].s} 段`:'未遇';
+  const open=jyOpen();
+  row.insertAdjacentHTML('beforebegin',`<h4>第五幕【九幽界域】</h4><p class="small">${S.realm<6?'煉虛期以後，才能穿過界域進入九幽。':open?`已找到進入九幽的路（${jyOpenWhy()}）。九幽之門：${jyGateOk()?'知道怎麼開':'還不知道怎麼開'}。<br>已開放：外圍${jyL2()?'、中層':''}（深處與九幽魔殿將在之後的版本開放）。<br>外圍主線：回不去的村子 ${st('jy_cunzi')}・殘碑的另一半 ${st('jy_canbei')}<br>中層主線：陰兵歸營 ${st('jy_yinbing')}・魔將的家 ${st('jy_mojiang')}・上古守門人 ${st('jy_shoumen')}`:'還不知道怎麼進入九幽。界心鑰、補過封印的殘碑、陰兵的終點、在魔潮中斬殺魔將，都可能是線索；古修遺跡裡，也許還留著前人的地圖。'}</p>`)}}
+
+/* ===== v17.6.4：九幽界域第一批內容 ===== */
+/* 保底解鎖：古修遺跡的殘圖 */
+{const n0=EVENTS.length;TV('ruin',`
+@r=6 w=3
+石室最深處的壁上，刻著一張殘缺的地圖：一條路從北境荒原一直往下，下面寫著兩個字——「幽門」。
+C 拓下地圖|你把地圖拓了下來。從今以後，你知道怎麼走進九幽了。|flag:jyMap
+C 以神識記下，毀掉石壁|你把地圖記在了識海裡，一掌拍碎了石壁。這條路，不該被別人找到。|flag:jyMap karma+1
+`);for(const e of EVENTS.slice(n0)){const c0=e.c;e.c=()=>c0()&&!S.flags?.jyMap&&!jyOpen()}}
+
+/* 外圍「血原」12 則 */
+TVJ(1,`
+@r=6 w=3
+九幽的天空下起了暗紅的雨。雨落在身上，會往經脈裡滲。
+C 撐起護體硬走|你頂著紅雨走了三天，護體被腐蝕得坑坑洞洞。雨停的地方，地上結了一層紫黑色的晶。|xj-2 i:mojing*3
+C 找地方躲雨（耗時十日）|你躲進一處岩洞，在洞底摸到一具修士的遺骸。他的儲物袋還在。|days10 i:star*2
+
+@r=6 w=3
+十幾個魔兵押著一車黑石往北走，鐵鍊拖在地上嘩啦啦地響。
+F 1|出手|魔兵被你殺散了，車上的黑石是一車還沒煉過的魔晶。|i:mojing*5|魔兵的數量比你想的多。你被圍住，拚死才殺出來。|hurt6
+C 遠遠跟著|你跟了一整天，看見黑石被送進一座冒著黑煙的鍛爐。你記住了路。|flag:jyForge
+C 繞開|你繞了一大圈。|
+
+@r=6 w=2
+路邊插著一排人骨，每一根都指著同一個方向。
+S wx 30|照著人骨指的方向走|人骨把你引到一處上古戰場。滿地斷兵上殘留著雷光，你在那裡坐了很久。|lawq:thunder:12|你走著走著就迷了路，在血原上繞了好幾天。|xj-4
+C 收殮遺骨|你把遺骨一根一根收起來，埋在一塊高地上。|karma+2 xj+3
+
+@r=6 w=2
+你的影子開口說話了，聲音跟你一模一樣。它一件一件地說著你這一生做錯的事。
+S xj 50|聽它說完|你聽完了，沒有反駁。影子沉默了一會兒，散了。你覺得心裡輕了一點。|demon-1|你聽到一半就聽不下去了。影子笑了。|demon+1
+C 一劍斬斷|影子散了，可是你身上留下了一道冷意。|xj-3
+
+@r=6 w=2
+血原上有個戴面具的人在擺攤，賣九幽的東西。他不收靈石，只收魔晶，或者「一年壽元」。
+C 用六塊魔晶換幽冥草|幽冥草是黑色的雪蓮，藥效一樣。|hasn:mojing:6 take:mojing:6 i:lotus*2
+C 用一年壽元換一件古寶|面具人從攤子底下拿出一個黑布包。他收走壽元的時候，你覺得自己老了一點。|life-1 jyanc
+C 不買|面具人也不留你。|
+
+@r=6 w=2
+一名人族修士被鐵鍊吊在枯樹上，還活著。他說他是魔潮那年被擄來的。
+C 救下他|你斬斷鐵鍊。他抓著你的袖子哭了好久，臨走前把一張手繪的骨海地圖塞給你。|karma+3 good jyf+2
+C 問完話再走|他告訴你魔兵巡邏的時間。|jyf+2
+C 不管|你走了。身後的鐵鍊響了很久。|xj-2 ignore
+
+@r=6 w=2
+一群長著骨刺的魔狼圍了上來，眼睛在黑暗裡亮成一圈。
+F 3|殺出去|魔狼群倒了一地。牠們的骨刺裡藏著凝結的魔氣。|i:core3*2 i:mojing*4|魔狼太多了。你殺出一條血路，身上被咬了好幾口。|hurt8
+S realm 40|以威壓逼退|你放開氣勢，魔狼夾著尾巴散了。|xj+2|魔狼不吃這一套，撲了上來。你只好邊打邊退。|hurt5
+
+@r=6 w=2
+九幽沒有太陽，只有一輪不會動的黑月，掛在天上一千年都沒落過。
+C 對著黑月打坐一夜|黑月的光是冷的，照進識海裡，照出了許多你忘了的魂影。|lawq:soul:12 xj-2
+C 不看|你低著頭趕路。|
+
+@r=6 w=2
+一根刻滿上古符文的石柱斷在血原中央。符文的筆法，跟九霄那邊的殘碑一模一樣。
+S zhen 40|拓下符文|你拓下了石柱上的符文，裡面記著一段上古封印的陣理。|lawqz cxp:zhen:3|符文太殘缺，你拓不出完整的一段。|
+C 修復石柱（耗時一個月）|你用星辰砂補上了斷口。石柱重新亮起的時候，北邊九霄的封印也跟著穩了一點。|days30 hasn:star:2 take:star:2 seal3 karma+2
+
+@r=6 w=2
+地底露出一條紫黑色的礦脈，摸上去是溫的。
+C 開採（耗時一個月）|你挖了一個月，礦脈越挖越深。|days30 i:mojing*10
+C 只採表面|你撬下了幾塊。|i:mojing*4
+
+@r=6 w=2
+一隻受傷的小魔物跪在你面前，比手畫腳，求你別殺牠。牠是從魔將的軍隊裡逃出來的。
+C 放走|牠跑了幾步，又回頭，把兩塊魔晶放在地上。|karma+1 i:mojing*2
+C 帶著當嚮導|牠帶你走了一段只有逃兵才知道的路。|jyf+3
+C 殺了|牠沒有反抗。|i:mojing xj-2
+
+@r=6 w=2
+從血原的高處往回看，能看見九霄的天光從裂口漏進來，細得像一根線。
+C 看一會兒|你看了很久。那根線很細，可它一直在那裡。|xj+5
+`);
+
+/* 中層「骨海」10 則 */
+TVJ(2,`
+@r=6 w=3
+骨海是一片由白骨鋪成的海。人走在上面，骨頭會一寸一寸地往下沉。
+S qi 40|造一艘骨筏渡海|你用九幽的鐵木和白骨搭了一艘筏子，一路漂了過去。|xj+2|筏子散了，你掉進骨海，被骨頭刮得渾身是傷。|hurt6
+C 御空飛過|骨海的怨氣往上衝，像無數隻手在拉你。|xj-3
+
+@r=6 w=2
+魔兵在這座鍛爐裡，用人骨鍛造兵器。爐火是黑色的。
+F 3|毀掉鍛爐|鍛爐塌了。下一次魔潮，魔兵手上的兵器會少很多。|i:meteor*3 karma+3 def+1|看守鍛爐的魔兵太多，你沒能靠近。|hurt10
+C 偷走鍛爐的爐心|爐心是一塊燒了上千年的星隕鐵，你把它揣進懷裡就跑。|i:meteor*2 cxp:qi:5
+
+@r=6 w=2
+骨海底下有人在唱歌。唱的是九霄的童謠，你小時候聽過。
+C 循聲找去|是一縷人族女修的殘魂，她在這裡唱了一百年，等一個不會來的人。你送她走了。|karma+2 lawq:soul:12
+C 封住耳朵|你封住耳朵，走了。歌聲在你腦子裡響了好幾天。|
+
+@r=6 w=2
+一名魔將在骨海上狩獵，牠的獵物是一個人族修士。
+F 4|救人|魔將被你打退了。被救的修士說不出話，只是一直磕頭。|i:mojing*8 fame+2 karma+2 good jyanc|你和魔將拚了一招，被震飛了。等你爬起來，那名修士已經沒了。|hurt12
+C 等魔將走了再去收屍|你在骨堆裡找到了他的儲物袋。|i:fruit xj-3
+
+@r=6 w=2
+一座用九霄修士的頭骨堆成的塔，塔頂有一點光。
+C 爬上去|塔頂是一團被困了很久的雷光。你把它帶了下來，爬下來的時候，滿塔的頭骨都在看著你。|lw:thunder demon+1
+C 推倒骨塔|骨塔塌了，頭骨散了一地。你把它們一個一個埋了。|karma+3 xj+4
+
+@r=6 w=2
+兩名魔將為了地盤打得天昏地暗，骨海被牠們掀起了一層又一層的骨浪。
+C 坐山觀虎鬥，最後收拾殘局|兩敗俱傷。你從牠們的戰場上撿了不少東西。|i:mojing*10 i:core3*3
+C 幫其中一方|你出手幫了被壓著打的那一個。牠活下來了，看了你很久，記住了你。|flag:jyHelpMo karma+1
+
+@r=6 w=2
+一團幽藍的魂火飄在骨海上。你的神識一碰到它，就看見了它生前的一生。
+C 收進靈物錄|魂火在你掌心縮成了一團。|lw:soul
+C 送它入輪迴|魂火繞著你轉了一圈，往上飄走了。|karma+2 xj+3
+
+@r=6 w=2
+一陣黑風颳過骨海，所有骨頭同時發出哭聲。
+S xj 60|硬抗|你站在風裡，聽完了所有的哭聲。風停的時候，你反而更穩了。|xj+5|哭聲鑽進了你的心裡。|xj-8
+C 服一枚清心丹|你靜靜地等風過去。|need:calm
+
+@r=6 w=2
+一名魔帥派來的使者斷了腿，躺在路邊。牠說，牠的主人想見你。
+C 聽牠說|使者說，幽冥城裡有一名魔帥，不想再替九幽之主打仗了。|flag:jyTraitor
+C 殺了|使者沒有說完。|i:mojing*3
+
+@r=6 w=2
+骨海的盡頭，是一扇比山還高的石門。門縫裡透出來的黑，比九幽的夜還黑。這是通往深處的路。
+C 摸一摸門|門是冷的。你知道，只有從九幽之門進來，才推得開它。|xj-2 flag:jyDeepDoor
+`);
+
+/* 三族專屬：人族 */
+TVJ1(1,`
+@r=6 w=2 race=ren
+一副刻著九霄某個王朝徽記的盔甲倒在血原上，裡面的人早就沒了。盔甲背後刻著一個姓。⟪tnx:nm_general¦是雷家的盔甲——烽火將軍的先人，也死在了這裡。¦⟫
+C 帶回九霄，交給他的後人|你把盔甲帶了回去。⟪tnx:nm_general¦雷家的後人跪著接過了盔甲。¦你找了很久，才找到那個姓氏的後人。⟫|fame+2 karma+2 xj+4
+
+@r=6 w=2 race=ren
+被擄來的凡人在九幽裡辦了一間村塾，用炭在石板上教孩子寫九霄的字。
+C 留下來教十天書（耗時十日）|孩子們學會了寫「天」字，可他們沒見過天。|days10 xj+6 good
+
+@r=6 w=2 race=ren
+一個被擄來的老人盯著你看了很久：「你……你是青石村的人？」他是你童年玩伴的弟弟，五十年前被魔潮擄走。
+C 聽他說完|他說他在九幽過了五十年，娶了妻，生了孩子，過得還好。他說，替我跟我哥說一聲。|xj+8
+
+@r=6 w=2 race=ren
+人族在九幽受的侵蝕最重。可是每一趟走完，你都更清楚自己為什麼要回去。
+C 想一想九霄|你想起了青石村、清河渡口、邊城。你知道你為什麼要回去。從此你在九幽的心境下降少 1。|flag:jyRen xj+3
+`);
+/* 三族專屬：半妖 */
+TVJ1(1,`
+@r=6 w=2 race=yao
+一支被萬妖嶺放逐的妖族在九幽活了下來，族長是一隻毛色灰白的老狐。
+C 與他們結交|老狐說，九幽的路他們熟。|jyf+5 karma+1
+
+@r=6 w=2 race=yao
+老狐說，很多年前，有一隻白狐從裂口逃回了九霄，懷裡抱著一個孩子。
+C 聽他說完|老狐說不出那隻白狐後來去了哪裡。可是他說，她跑的時候，一直護著懷裡的孩子。|xj+6 karma+1
+
+@r=6 w=2 race=yao
+九幽的魔氣讓你身上的妖性翻湧，血在發燙。
+S xj 50|壓下去|你把妖性壓了回去。|xj+3|妖性壓不住，在心底留下了一道裂痕。|demon+1
+C 順著妖性走|你讓妖性在經脈裡奔了一圈。你覺得自己比任何時候都強。|jyhx:yao jyyao
+
+@r=6 w=2 race=yao
+一個人族修士和一隻妖族在九幽相依為命。兩邊都回不去了。
+C 帶他們回九霄|你帶他們從裂口出去。他們在萬妖嶺和九霄的交界處住了下來。|karma+3 fame+1 good
+`);
+/* 三族專屬：古魔遺族 */
+TVJ1(1,`
+@r=6 w=2 race=mo
+九幽的一處山谷裡，到處都是古魔的墳。墓碑上的魔紋，跟你身上的一模一樣。
+C 祭拜|你在墳前跪了很久。身上的魔紋發燙，像是有人在回應你。|xj+6 aw:kongmo:20
+
+@r=6 w=2 race=mo
+一名古魔遺族的老者攔住你：「留下來吧。這裡才是你的家。」
+C 拒絕|老者嘆了口氣，沒有再攔。|xj+3
+C 在這裡住一陣子|你住了下來。這裡的魔氣讓你很舒服，舒服得讓你有點害怕。|demon+1 jymo
+
+@r=6 w=2 race=mo
+魔兵聞到你身上的魔血，讓出了一條路。
+C 直接走過去|魔兵沒有動。你走過去的時候，牠們低下了頭。|jyf+2
+C 趁機偷襲|你從背後下了手。|i:mojing*6 karma-1
+
+@r=6 w=2 race=mo
+回到九霄的時候，守裂口的修士把你攔了下來：「你在九幽待了這麼久，怎麼還沒變成魔？」
+S xj 50|接受盤查|你讓他們查了三天。他們什麼也沒查出來，放你走了。|fame+1|他們查出了你身上的魔血，看你的眼神變了。|fame-1
+`);
+
+/* 主線故事 */
+TNJ(1,'jy_cunzi','回不去的村子','九幽界域・血原的凡人村',`
+# 1 r=6
+血原深處有一個村子。屋子是用魔獸的骨頭搭的，村口掛著九霄的燈籠。村長說，他們是三次魔潮以前被擄來的，已經三代人了。
+C 留下來看看|村長給你騰了一間骨屋。|
+
+# 2 gap=3
+村裡的孩子沒見過太陽。你跟他們說九霄的天，他們不信。村長私下跟你說，有一半的人想回去，一半的人怕回去。
+C 問想回去的人|他們把名字一個一個報給你。|set:a
+C 問怕回去的人|他們說，九霄早就沒有他們的位置了。|set:b
+
+# 3 gap=3
+一名魔將發現了這個村子，要把它燒了。
+F 3|守村|魔將被你打退了，村子保住了。|set:c|你沒能擋住魔將，村子燒了一半。|hurt12 set:d
+C 立刻帶人撤走|你帶著能走的人先走，來不及帶走所有人。|set:d
+
+# 4 gap=1
+⟦c:村子保住了。村長問你，接下來怎麼辦。¦d:村子燒了一半。剩下的人看著你，等你拿主意。⟧
+C 帶想回去的人回九霄|你帶他們從裂口出去。他們在青石村附近落了腳，第一次看見太陽的時候，孩子們哭了。|karma+5 fame+3 xj+8 flag:jyVillage
+C 全部帶走|你把所有人都帶了出去。怕回去的人裡，後來有幾個又偷偷回了裂口。|karma+6 fame+3 xj-3 flag:jyVillage
+C[c] 幫他們在九幽守住村子|你在村子四周佈下了護村陣。從此你在九幽，有一個可以歇腳的地方。|hasn:star:4 take:star:4 karma+4 xj+6 flag:jyRest
+`,{});
+
+TNJ(1,'jy_canbei','殘碑的另一半','九幽界域・血原中央的石碑',`
+# 1 r=6
+血原中央立著半塊石碑，斷口跟九霄那一半對得上。⟪cb¦你補過的那一半封印，在這一頭也亮著微光。¦這一半的符文在滲血。⟫
+S wx 40|讀碑|你讀出了上古封印的另一半口訣。|set:a|碑文太古老了，你只讀出一部分。|
+C 先記下位置|你記下了石碑的位置。|
+
+# 2 gap=3
+碑下壓著一隻上古魔物的殘骸。殘骸還在動。
+F 4|斬斷殘骸|殘骸碎了。碑下壓著一件古寶。|i:meteor*3 jyanc|殘骸的力量比你想的大，你被震傷了。|hurt10
+S zhen 50|以封印術重新壓住|你把殘骸重新壓了回去。|cxp:zhen:5|封印沒壓住，殘骸掙出了半截。你只好跟它打了一場。|hurt6
+
+# 3 gap=3
+兩半石碑，隔著一道界域，同時亮了起來。
+C 補全封印|你照著兩半的口訣補全了封印。北邊九霄的那一半，也跟著亮了。|seal30 lawqz karma+3
+C 取走碑心|你取走了碑心。碑暗了，九霄那一半也暗了。|lw:star tide-10
+`,{});
+
+TNJ(2,'jy_yinbing','陰兵歸營','九幽界域・骨海邊的營寨',`
+# 1 r=6
+骨海邊有一座營寨，旗子上的字你見過——是陰兵的軍旗。⟪tnf:yinbing:a¦營寨裡有人。站崗的陰兵看見你，舉起了手。¦營寨是空的，只剩一面旗。⟫
+C 進營|你走進營寨。|tnf:yinbing:a set:a
+C 進營|你走進營寨。|ntnf:yinbing:a set:b
+
+# 2 gap=3
+⟪tnf:yinbing:a¦陰兵的將領說，九霄那頭的封印補好了，可是九幽這頭還有一道關。他們人手不夠，守不住了。¦你在空營裡找到一本兵冊，上面是陰兵所有人的名字。⟫
+F[a] 3|留下來守關一個月|關守住了。|days30 seal15|你受了重傷，關只守住了一半。|days30 seal5 hurt10
+C[b] 把兵冊帶回九霄|你把兵冊帶回了邊城，交給了守城的人。|karma+2 xj+5 stop
+
+# 3 gap=1
+關守住了。將領說，他們守了一千年，終於可以休息了。
+C 送他們入輪迴|陰兵一排一排地散了。最後散的是將領，他朝你行了一個軍禮。|karma+5 xj+10 lawq:soul:24
+C 請他們繼續守|將領沉默了一會兒，答應了。|soularmy40 karma-2
+`,{cond:()=>!!S.tn?.yinbing?.x});
+
+TNJ(2,'jy_mojiang','魔將的家','九幽界域・骨海邊的魔物部族',`
+# 1 r=6
+骨海邊有一個魔物部族的營地，裡面有老有小。⟪slay¦一個小魔物指著你喊了一個名字——你在魔潮裡斬過的那名魔將，是牠的父親。¦牠們害怕地看著你。⟫
+C 不出手，走進去|你收起了劍。|
+C 屠營|你殺光了營地裡所有的魔物。|i:mojing*15 karma-6 demon+2 stop
+
+# 2 gap=3
+部族的長老說，魔將都是被九幽之主強徵的。不去打九霄，族人就會被吃掉。⟪fl:jyHelpMo¦你在骨海幫過的那名魔將也在這裡。牠站到了你身邊，替你說話。¦⟫
+C 聽完|你聽完了。|
+
+# 3 gap=1
+長老問你，你要怎麼對待他們。
+C 答應保護部族|長老跪了下來。以後你殺進九幽深處的時候，他們會替你牽制魔衛。|karma+3 flag:jyTribe
+C 叫他們別再去九霄|長老答應了。下一次魔潮，會少一名魔將。|karma+2 def+1
+C 讓他們奉你為主|部族的魔物跪了一地。|race:mo demon+1 flag:jyTribeMo
+`,{});
+
+TNJ(2,'jy_shoumen','上古守門人','九幽界域・骨海中央的石亭',`
+# 1 r=6
+骨海中央有一座石亭，亭裡坐著一個人。他穿著上古的衣服，臉已經被魔氣蝕得看不清。他說：「三千年了，終於有人走到這裡。」⟪clue:scroll¦他看了看你：「你身上有我寫的東西。」¦⟫
+C 坐下來聽他說|他說話很慢，像是很久沒有開口了。|
+
+# 2 gap=3
+他說，當年封門的時候，門要有人從裡面守著才關得上。他留下來了。
+C 問他九幽之主的事|他說，九幽之主的命不在身上，在「界心」。|flag:jyHeart
+
+# 3 gap=3
+他身上的魔氣快壓不住了。他請你替他做最後一件事。
+C 以冰之法則替他封住魔氣|你把魔氣一層一層地封了起來。他又能撐一百年了。|lawge:ice:1 set:a
+C 以魂之法則替他保住神魂|他的神魂離開了被蝕壞的肉身，輕得像一陣風。|lawge:soul:1 set:a
+F 4|他入魔了，你只能斬他|你斬了他。他倒下的時候，笑了。他身邊的劍落在你腳邊。|zhenyou xj-8 stop|他太強了。你退了出來，打算下一趟再來。|hurt12 retry
+
+# 4 gap=1
+他把身邊的劍交給你：「這把劍封過一次門。下一次，交給你了。」
+C 收下|你接過了劍。劍很沉。|zhenyou karma+3 xj+8
+`,{});
+
+/* 回鄉：從九幽回來的人 */
+{const n0=EVENTS.length;TV('home',`
+@r=6 w=3
+青石村附近多了一個新村子。村裡的人說，他們是從九幽回來的。村口掛著一盞燈籠，和你在九幽看見的那盞一模一樣。
+C 進去看看|孩子們追著太陽跑。村長看見你，說：「我們終於習慣天亮了。」|xj+8 karma+1
+`);for(const e of EVENTS.slice(n0)){const c0=e.c;e.c=()=>c0()&&!!S.flags?.jyVillage&&!S.flags?.jyVillage2;for(const ch of e.ch){const r0=ch.r;ch.r=function(){S.flags.jyVillage2=1;return r0.apply(this,arguments)}}}}
+
+/* ===== v17.6.5：九幽界域第二批（深處、九幽魔殿、九幽之主、斬主平幽、成為九幽之主） ===== */
+JYL[3]='深處・幽冥城';JYL[4]='九幽魔殿';
+const jyEnd=()=>S?.flags?.jyEnd||'';
+function jyL3(){return !!S.flags?.jyDeepDoor&&!!(S.tn?.jy_yinbing?.x||S.tn?.jy_mojiang?.x||S.tn?.jy_shoumen?.x)}
+function jyL4(){return !!S.tn?.jy_youming?.x}
+jyLayerOk=function(L){if(L===1)return true;if(L===2)return jyL2();if(L===3)return jyL3();if(L===4)return jyL4();return false};
+{const o0=jyOpen;jyOpen=function(){return jyEnd()!=='break'&&o0()}}
+{const g0=jyGateOk;jyGateOk=function(){if(jyEnd()==='seal')return false;if(jyEnd()==='lord')return true;return g0()}}
+AREAS.find(a=>a.id==='jiuyou').why=()=>jyEnd()==='break'?'九幽之門已毀，再也進不去了':S.realm<6?'需煉虛期':'還不知道進入九幽的路';
+/* 舊版存檔：v17.6.4 的行程狀態搬家（避免和九幽終局的圓滿資格混在一起） */
+function jyMigrate(){if(S&&S.jyPend&&typeof S.jyPend==='object'){S.jyTrip=S.jyPend;delete S.jyPend}}
+{const r0=render;render=function(){jyMigrate();return r0.apply(this,arguments)}}
+/* 走哪個入口，能遇到哪幾層 */
+let jyGateNow='rift';
+{const go0=jyGo;jyGo=function(gate,i){jyGateNow=gate;return go0(gate,i)}}
+jyPick=function(){
+  S.recent??=[];
+  const lays=jyGateNow==='gate'?[1,2,3,4]:[1,2];
+  const all=EVENTS.filter(e=>e.a==='jiuyou'&&e.w>0&&lays.includes(e.L||1)&&okEv(e));
+  const pri=all.filter(e=>e.pri);
+  if(pri.length&&Math.random()<.5){const W=e=>(e.L>=3?2:1);let t=Math.random()*pri.reduce((s,e)=>s+W(e),0);return pri.find(e=>(t-=W(e))<0)||pri[0]}
+  const pool=all.filter(e=>!e.pri);const P=pool.length?pool:all;
+  const wt=e=>e.w*rcPen(e.id)*(e.L===3?1.5:e.L===4?2:1);let t=Math.random()*P.reduce((s,e)=>s+wt(e),0);
+  return P.find(e=>(t-=wt(e))<0)||P[0];
+};
+/* 侵蝕：加上深處、核心 */
+jyErode=function(){
+  const P=S.jyTrip;if(!P||typeof P!=='object')return '';S.jyTrip=null;
+  const L=P.L||1;let xd=[0,4,8,12,16][L]||4,dp=[0,5,10,20,30][L]||5;
+  const rm=jyRaceMul();xd*=rm;dp*=rm;
+  xd*=1-[0,.2,.35,.5][lawLv('ice')];
+  if(lawLv('soul')>=2)dp/=2;
+  if(S.race==='ren'&&S.flags?.jyRen)xd=Math.max(0,xd-1);
+  if(L>=3&&S.flags?.jyInn)xd=Math.max(0,xd-2);
+  const pre=P.pre||[];
+  if(pre.includes('hus'))xd/=2;
+  if(pre.includes('calm'))dp=0;
+  xd=Math.round(xd);const o=[];
+  if(xd>0){S.xj=clamp(S.xj-xd,0,100);o.push(`心境−${xd}`)}
+  if(dp>0&&Math.random()*100<dp){S.demon=(S.demon||0)+1;o.push('心底多了一道陰影（心魔+1）')}
+  let t=o.length?`九幽的魔氣侵蝕著你（${JYL[L]}）：${o.join('，')}。`:`你護住心神，九幽的魔氣沒能侵入（${JYL[L]}）。`;
+  if(P.lowXj&&Math.random()<.3){wound(6);const g=Math.min(S.xw||0,Math.max(1,Math.round(rate()*12)));S.xw=(S.xw||0)-g;t+=`\n心境太低，魔氣入心：你受了傷，修為−${g}。`}
+  return t;
+};
+/* 入口畫面：補上深處、核心的說明 */
+{const em=jyEntryModal;jyEntryModal=function(i){em(i);const b=$('card').querySelector('button[data-m="jygo"][data-id="gate"] small');if(b&&jyGateOk()){const L=['外圍','中層'].slice(0,jyL2()?2:1);if(jyL3())L.push('深處');if(jyL4())L.push('九幽魔殿');b.textContent=`能到：${L.join('、')}${moOn()?'・魔潮中門已大開：不扣封印，但裡面的魔物更強':jyEnd()==='lord'?'・你是九幽之主，走門不扣封印':'・每走一次，下一次魔潮提早 5 年'}`}
+  const g=$('card').querySelector('button[data-m="jygo"][data-id="gate"]');if(g&&!jyGateOk()&&jyEnd()==='seal'){const s=g.querySelector('small');if(s)s.textContent='九幽之門已經被你封上了，只剩裂口能走'}}}
+{const g0=jyGo;jyGo=function(gate,i){if(gate==='gate'&&jyEnd()==='lord'&&!moOn()){const n=S.mo?.next;const r=g0(gate,i);if(S.mo&&Number.isFinite(n)&&!S.mo.on)S.mo.next=n;return r}return g0(gate,i)}}
+/* 戰鬥：九幽之主、幽冥城下毒、界心分身 */
+{const d0=dragonB;dragonB=function(k){let v=d0(k);if(k==='fight'&&S&&curArea?.id==='jiuyou'&&curEv){
+  if(curEv.jyBoss){if(moOn())v+=15;v+=(moOn()?60:0)+(S.flags?.jyHeart2==='d'?15:0)+(S.flags?.jyTribe?5:0)}
+  if(curEv.tnId==='jy_youming'&&S.flags?.jyPoison)v+=5}
+  return v}}
+/* 界心帶走：這一世修煉 +10% */
+{const r0=rate;rate=function(){return r0.apply(this,arguments)*(S&&S.flags?.jyHeart2==='t'?1.1:1)}}
+/* 封門、毀門、成為九幽之主之後：魔潮不再自己來 */
+{const mt=moTick;moTick=function(){if(S&&S.flags?.jyNoTide&&!S.mo?.on){S.mo??={};S.mo.next=S.m+1440;return}return mt.apply(this,arguments)}}
+/* 第四結局 */
+function jyEndAdd(){if(!JIUYOU_ENDINGS.some(e=>e.id==='zhan'))JIUYOU_ENDINGS.push({id:'zhan',n:'斬主平幽',get title(){return JYZ[getJy().zhan]?.[1]||'封幽真君'},cond:'煉虛期在九幽界域斬殺九幽之主（封門、毀門或取而代之）',ok:()=>false,z:1,desc:()=>''})}
+setTimeout(jyEndAdd,0);
+TITLES.push(['封幽真君','斬殺九幽之主後封上九幽之門',()=>(S.tgot||[]).includes('封幽真君')],['斷界之人','斬殺九幽之主後毀掉九幽之門',()=>(S.tgot||[]).includes('斷界之人')],['九幽新主','斬殺九幽之主後取而代之',()=>(S.tgot||[]).includes('九幽新主')]);
+const JYZ={seal:['封門','封幽真君'],break:['毀門','斷界之人'],lord:['取而代之','九幽新主']};
+function jyLordOk(){const dv=JIUYOU_ENDINGS.find(e=>e.id==='devour');return (dv&&dv.ok())||S.flags?.jyHeart2==='t'}
+function jyZhan(k){if(jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.flags.jyNoTide=1;if(k==='lord')S.flags.jyLord=1;
+  if(S.mo&&!S.mo.on)S.mo.next=S.m+1440;
+  const jy=getJy();jy.zhan=k;saveEnding('zhan');
+  S.stones+=2000;S.ssB=(S.ssB||0)+50;S.jyPend=1;
+  (S.tgot??=[]);const tt=JYZ[k][1];if(!S.tgot.includes(tt))S.tgot.push(tt);if(!S.title)S.title=tt;
+  let ex='';if(k==='seal'){S.karma=(S.karma||0)+5;ex='你把願意走的九幽子民帶出了裂口。因果+5。'}if(k==='break'){S.fame=(S.fame||0)+10;ex='名聲+10。'}if(k==='lord'){S.demon=(S.demon||0)+3;ex='心魔+3。'}
+  log(`【斬主平幽】你斬殺了九幽之主，選擇「${JYZ[k][0]}」。獲得靈石 +2000、神識 +50、稱號「${tt}」，並已收錄進永久結局圖鑑。`,'gold');
+  S.jyZhanAsk=1;return `\n【斬主平幽・${JYZ[k][0]}】靈石 +2000、神識 +50、稱號「${tt}」。${ex}${k==='lord'?'\n從此九霄再也不會自己迎來魔潮——要不要發動，由你決定。':'\n這一世，九霄不會再有魔潮。'}`}
+{const sr=showResult;showResult=function(r){jyMigrate();const out=sr(r);if(S&&S.jyZhanAsk){delete S.jyZhanAsk;const body=$('card').innerHTML;
+  modal(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanman">圓滿坐化・入輪迴</button></div>`,'big gold')}return out}}
+/* 新標記 */
+{const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
+  for(const t of fx.trim().split(/\s+/)){let m;
+    if((m=t.match(/^jyzhan:(\w+)$/)))o+=jyZhan(m[1]);
+    else if(t==='jywin'){if(S.flags?.jyHeart2!=='d'&&S.flags?.jyHeart2!=='t'){tnRetry=1;if(!S.flags.jyRepel){S.flags.jyRepel=1;rest.push('seal100','fame+5')}}}
+    else if((m=t.match(/^jyheart:(\w)$/))){S.flags.jyHeart2=m[1];if(m[1]!=='n')S.flags.jyHeartGone=1}
+    else if(t==='jyunlord'){S.flags.jyLord=0;S.flags.jyEnd='seal';S.demon=Math.max(0,(S.demon||0)-2);o+='你不再是九幽之主。九幽之門在你身後關上了。心魔−2。'}
+    else if((m=t.match(/^favbest:(-?\d+)$/))){const id=S.dao?.id&&S.npc?.[S.dao.id]?.alive?S.dao.id:bestNpc();if(id){favAdd(id,+m[1]);o+=`${NPC[id].n}好感${+m[1]>0?'+':''}${+m[1]}。`}}
+    else if(t==='jyanc2'){if(JYANC.every(x=>(S.arts||[]).some(a=>a.jyA===x.n))){give('fruit',2);o+='得到延壽果×2。'}else o+=giveJyAnc()}
+    else if((m=t.match(/^i:mojing\*?(\d*)$/))&&S.flags?.jyLord&&curArea?.id==='jiuyou'){rest.push(`i:mojing*${2*(+(m[1]||1))}`)}
+    else rest.push(t)}
+  return f0(rest.join(' '))+o}}
+{const rq=jyReqX;jyReqX=function(fx){const c0=rq(fx);if(!fx)return c0;const ex=[];if(/jylordok/.test(fx))ex.push(()=>jyLordOk());const mc=fx.match(/clue:(\w+)/);if(mc){const k=mc[1];ex.push(()=>(getJy().clues||[]).includes(k))}if(!ex.length)return c0;return ()=>(!c0||c0())&&ex.every(f=>f())}}
+/* 文字：【故人】換成你最在意的人 */
+{const g1=gx;gx=function(s){if(typeof s==='string'&&S&&s.includes('【故人】')){const id=S.dao?.id&&S.npc?.[S.dao.id]?.alive?S.dao.id:bestNpc();s=s.replace(/【故人】/g,id?NPC[id].n:'一個你很久沒見的故人')}return g1(s)}}
+/* 九幽事件都算「邪」屬：雷屬兵器剋制 */
+function jyEl(){for(const e of EVENTS)if(e.a==='jiuyou')e.el='邪'}
+/* 任務頁第五幕：重寫 */
+{const qm=questModal;questModal=function(tab){jyEndAdd();qm(tab);if(tab!=='jiuyou'||!S||S.realm<6)return;
+  const hs=[...$('card').querySelectorAll('h4')].find(x=>x.textContent.includes('第五幕'));if(!hs)return;const p=hs.nextElementSibling;if(!p)return;
+  const st=id=>S.tn?.[id]?.x?'已了':S.tn?.[id]?.s>0?`第 ${S.tn[id].s} 段`:'未遇';
+  const L=['外圍'];if(jyL2())L.push('中層');if(jyL3())L.push('深處');if(jyL4())L.push('九幽魔殿');
+  const e=jyEnd();
+  if(e)p.innerHTML=`九幽之主已經被你斬殺。你選擇了「${JYZ[e]?.[0]||''}」。${e==='break'?'九幽之門已毀，再也進不去了。':e==='seal'?'九幽之門已封，只剩裂口能走。':'你是新的九幽之主。'}${S.flags?.jyLord?`<br>成為九幽之主：${st('jy_lord')}`:''}`;
+  else if(jyOpen())p.innerHTML=`已找到進入九幽的路（${jyOpenWhy()}）。九幽之門：${jyGateOk()?'知道怎麼開':'還不知道怎麼開'}。<br>已開放：${L.join('、')}${!jyL3()&&jyL2()?'（深處：要摸過骨海盡頭的石門，並走完一條中層主線）':''}${jyL3()&&!jyL4()?'（九幽魔殿：走完「幽冥城」）':''}<br>外圍主線：回不去的村子 ${st('jy_cunzi')}・殘碑的另一半 ${st('jy_canbei')}<br>中層主線：陰兵歸營 ${st('jy_yinbing')}・魔將的家 ${st('jy_mojiang')}・上古守門人 ${st('jy_shoumen')}<br>深處主線：幽冥城 ${st('jy_youming')}・界心 ${st('jy_jiexin')}${S.flags?.jyHeart2?`（${S.flags.jyHeart2==='d'?'已毀':S.flags.jyHeart2==='t'?'在你手上':'沒有碰'}）`:''}<br>九幽之主：${st('jy_boss')}${S.flags?.jyRepel?'（打退過一次，界心還在就殺不死牠）':''}`}}
+
+/* ===== v17.6.5：九幽界域第二批內容 ===== */
+/* 深處「幽冥城」8 則 */
+TVJ(3,`
+@r=6 w=3
+幽冥城的城門有魔衛把守。進城的是一隊押著人族奴隸的魔商，鐵鍊一串一串地拖過城門。
+S wx 40|混在奴隸堆裡進城|你低著頭，跟著隊伍走進了城門。沒有人多看你一眼。|i:mojing*4|一名魔衛扯住了你的鐵鍊，你只好動手，殺出一條路才進了城。|hurt8
+F 2|劫下奴隸隊|魔商跑了。你把奴隸身上的鐵鍊一條一條劈開，送他們往裂口的方向走。|karma+4 fame+2 good|魔衛來得太快，你帶著傷退了出來。|hurt10
+C 大搖大擺走進去|魔衛聞到你身上的魔血，退到了一邊。|race:mo i:mojing*2
+
+@r=6 w=3
+城裡的市集什麼都賣：魂魄、壽元、九霄修士的法寶。
+C 用十五塊魔晶換一件九幽古寶|攤主從黑布底下拿出一件東西。|hasn:mojing:15 take:mojing:15 jyanc2
+C 用十塊魔晶換一份法則真經殘篇|攤主遞給你一卷燒得只剩一半的經文。|hasn:mojing:10 take:mojing:10 gfpx
+S wx 45|偷一件就走|你順走了一枚延壽果，消失在人群裡。|i:fruit|攤主是魔帥的家將。他追了你三條街，你帶著傷甩掉了他。|hurt10
+
+@r=6 w=2
+一座關著上千縷九霄修士殘魂的牢籠。這是九幽之主的「糧倉」。
+F 5|打開魂牢|魂牢的鎖碎了。上千縷殘魂從你身邊飛過，往九霄的方向去了。|karma+6 lawq:soul:24 good|看守魂牢的魔帥比你想的強，你被打了出來。|hurt12
+C 以魂之法則替魂魄開一扇小門|你在魂牢上開了一扇只有魂魄能過的門。|lawge:soul:2 karma+4 xj+6
+C 記下魂牢的位置|你記下了位置。|
+
+@r=6 w=2
+一個半人半魔的孩子在巷子裡追著你，問你九霄的太陽是什麼顏色。
+C 告訴他|你想了很久，說：「是暖的。」|xj+5
+C 給他一團火|你在掌心點了一團火給他。他捏著火光跑了，邊跑邊笑。|lawge:fire:1 xj+8 karma+1
+
+@r=6 w=2
+一名魔帥在大宴上叫人把九霄修士拖出來鬥，席上的魔物笑成一片。
+F 5|上台|你把魔帥的打手一個一個打下台，最後是魔帥本人。|i:mojing*12 fame+2 jyanc|魔帥親自下場，你被打下了台。|hurt12
+S alch 50|在酒裡下毒|魔帥大病了一場。之後你在幽冥城闖關時，牠的人手少了很多。|flag:jyPoison|毒被聞出來了，你被一群魔衛追了出去。|hurt8
+
+@r=6 w=2
+一條黑色的河從幽冥城中間流過，河裡的水是魔氣凝成的。
+C 以冰之法則凍住一段|河水在你掌下凍成了一塊玄冰。|lawge:ice:1 lw:ice
+C 裝一瓶帶回去|你裝了一瓶。瓶子在你手上冷得發燙。|i:mojing*6 xj-2
+
+@r=6 w=2
+一隊魔衛在巷子裡把你堵住。領頭的壓低聲音說：「我們也不想再替他打仗了。」
+C 聽他們說|他們告訴你幽冥城的守衛換班的時間。|jyf+3
+F 2|不信，動手|魔衛倒了一地。|i:mojing*6|魔衛的人比你想的多。|hurt6
+
+@r=6 w=2
+從幽冥城的任何地方抬頭，都看得見山頂上的九幽魔殿。它在看著你。
+S xj 60|和它對視|你沒有移開眼睛。過了很久，是它先暗了下去。|xj+6|你只看了一會兒，就覺得有東西爬進了你的心裡。|demon+1
+`);
+/* 三族（深處） */
+TVJ1(3,`
+@r=6 w=2 race=ren
+幽冥城裡有一家九霄人開的客棧，掌櫃的是三百年前被擄來的帳房先生。他的客棧只收留逃出來的人。
+C 留下靈石|你留下了一袋靈石。掌櫃說，以後你來，有一間房留給你。|pay500 karma+3 flag:jyInn
+
+@r=6 w=2 race=yao
+你在幽冥城的牆上看見一個狐形的火印，跟你娘留下的東西一模一樣。她曾經來過這裡。
+C 摸一摸火印|火印是溫的。⟪fl:yClue¦你想起萬妖嶺那頭白狐說過的話。她來過這裡，然後活著回去了。¦⟫|xj+8
+C 順著火印的方向找|你在城牆的暗角找到一條她留下的小路。|fl:yClue jyf+5
+`);
+TVJ(3,`
+@r=6 w=2 race=mo
+古魔的族人請你坐上族長的位子。他們說，九幽之主走後，古魔需要一個新的王。
+C 拒絕|族人們沉默地退開了。|xj+4
+C 坐上去|你坐上了族長的位子。底下的族人跪了一地。|demon+1 jymo
+`);
+
+/* 主線：幽冥城 */
+TNJ(3,'jy_youming','幽冥城','九幽界域・幽冥城',`
+# 1 r=6
+幽冥城是九幽之主的城。城裡的規矩只有一條：強者吃弱者。你在城裡打聽到，要上魔殿，得先過三名魔帥守的關。⟪fl:jyTraitor¦骨海遇過的那名魔帥使者找到了你：「我的主人想見你。」¦⟫
+C 往關口走|你往第一道關口走去。|set:a
+C 先去見那名魔帥|那名魔帥坐在一間沒有窗的屋子裡。牠說，牠可以替你開一道關。|fl:jyTraitor set:t
+
+# 2 gap=3
+第一道關，守關的是魔帥「血屠」。
+F[!t] 5|闖關|血屠倒下了。|set:b|血屠一刀把你劈下了台階。你養好傷再來。|hurt12 retry
+C[t] 跟著倒戈的魔帥走|倒戈的魔帥替你打開了第一道關。血屠還沒反應過來，你們已經過去了。|set:b
+
+# 3 gap=3
+第二道關和第三道關，一前一後守在台階上。
+F 5|硬闖|兩名魔帥先後倒下。牠們身上，有一件古寶。|jyanc set:c|你過了第二道關，在第三道關倒了下來。|hurt12 retry
+C 以星之法則推演一條繞過關口的路|你在台階外的崖壁上，找到了一條上古修士留下的路。|lawge:star:2 set:c
+C 讓魔將部族替你引開守衛|部族的魔物在山腳下放了一把火，守衛全被引走了。|fl:jyTribe set:c
+
+# 4 gap=1
+你站在魔殿的台階下。台階一共九百九十九級。
+C 繼續往上|你一級一級地往上走。從這裡開始，就是九幽魔殿了。|xj+5
+`,{});
+
+/* 主線：界心 */
+TNJ(3,'jy_jiexin','界心','九幽界域・幽冥城地底',`
+# 1 r=6
+幽冥城地底有一顆巨大的黑色心臟，每跳一下，整個九幽就抖一下。⟪clue:key¦你懷裡的界心鑰燙得像火。¦⟫
+C 靠近|你一步一步往下走。|
+
+# 2 gap=3
+守著界心的，是九幽之主留下的一道分身。
+F 6|斬分身|分身散了，界心就在你面前。|set:a|分身一掌把你打回了地面。你傷得很重。|hurt18 demon+1 retry
+C 用界心鑰轉開封印|你把界心鑰插進界心旁邊的石縫裡，一轉，分身被吸進了鑰匙裡。|clue:key set:a
+
+# 3 gap=1
+界心在你面前跳動。九幽之主的命，就在這裡。
+C 毀掉界心|界心碎了。整個九幽安靜了一瞬，然後所有的魔物都在同一時間抬起了頭。|jyheart:d karma+5
+C 帶走界心|你把界心收進了儲物袋。它在你身上跳著，和你的心跳一起。這一世，你的修煉快了一成。|jyheart:t demon+2
+C 不碰|你看著界心，最後轉身走了。|jyheart:n
+`,{cond:()=>!!S.flags?.jyHeart});
+
+/* 主線：九幽之主 */
+TNJ(4,'jy_boss','九幽之主','九幽界域・九幽魔殿',`
+# 1 r=6
+魔殿裡沒有王座，只有一扇開向外面的窗。九幽之主背對著你，看著窗外的黑月：「你們九霄人，每天都看得到太陽吧。」
+C 聽牠說|牠說，九幽三千年沒有太陽。牠的子民在黑暗裡活著、死去，一代一代地變成了魔。「魔潮不是侵略，」牠說，「是搬家。」|
+C 不聽，直接動手|牠沒有回頭。「好。」|
+
+# 2 gap=1
+九幽之主轉過身來。整座魔殿暗了下去。
+F 8|決戰|⟪fl:jyHeartGone¦九幽之主倒下了。這一次，牠沒有再站起來。¦九幽之主倒下了，然後散成一團黑霧，退回了地底的界心。只要界心還在，牠就殺不死。⟫|jywin|你被打出了九幽，醒來的時候已經在裂口外面了。|hurt24 demon+2 tide-10 retry
+
+# 3 gap=1
+九幽之主躺在地上，看著窗外的黑月。牠問你：「你打算怎麼處置這扇門？」
+C 封門|你封上了九幽之門。走之前，你把願意走的九幽子民，從裂口帶了出去。|jyzhan:seal
+C 毀門|你毀掉了九幽之門。從此九霄與九幽，再也沒有關係了。|jyzhan:break
+C 取而代之|你在窗前站了很久，然後轉過身，面向跪了一地的魔。|jylordok jyzhan:lord
+`,{});
+EVENTS.filter(e=>e.tnId==='jy_boss'&&e.tnSeg===2).forEach(e=>{e.jyBoss=1});
+
+/* 成為九幽之主 */
+TNJ(4,'jy_lord','成為九幽之主','九幽界域・九幽魔殿',`
+# 1 r=6
+三名魔帥不服，起兵叛亂。
+F 5|親手鎮壓|三名魔帥跪在殿前。整個九幽，再也沒有人敢抬頭看你。|set:a|叛軍打進了魔殿，你帶著傷退了出去。|hurt12 retry
+C 讓倒戈過的魔帥去處理|那名魔帥帶著牠的人，一夜之間平了叛亂。|fl:jyTraitor set:a
+
+# 2 gap=3
+九霄認定你成了新的九幽之主。十二宗門聯手，打過了裂口。
+C 迎戰|你打退了十二宗門。九霄從此把你當成了魔。|fame-10 karma-5
+S xj 60|談判|你和十二宗門的掌門在裂口前談了三天。兩界立了約。|fame-2|談判破裂了，你只好迎戰。|fame-10 karma-5
+C 退回九幽，不出來|你關上了魔殿的門，讓十二宗門在外面喊了一個月。|xj-5
+
+# 3 gap=3
+【故人】穿過裂口來找你，問你還回不回去。
+C 「不回去了。」|【故人】看了你很久，轉身走了。|demon+1 favbest:-20
+C 「等我把這裡安頓好。」|【故人】點了點頭：「我等你。」|xj+5
+C 跟他走，放下九幽|你把九幽之主的位子留給了倒戈的魔帥，跟【故人】走出了裂口。|jyunlord stop
+
+# 4 gap=3
+九幽的子民等著你下令：要不要發動魔潮，搬去有太陽的地方。
+C 發動|魔潮淹過了北境三座城。你站在城頭，看著你的子民第一次看見太陽。|i:mojing*50 jyanc karma-10 fame-10
+C 以火之法則替九幽造一個太陽|你在九幽的天上點了一團火，它燒了很久很久。九幽的子民跪了一地，哭了。|lawge:fire:2 karma+10 xj+10
+C 以星之法則替九幽造一個太陽|你把星光一縷一縷引進九幽，在天上凝成了一顆星。它不太亮，但它是九幽的太陽。|lawge:star:2 karma+10 xj+10
+C 壓下來|你下令不准出兵。九幽的子民沒有反抗，可是你聽見了他們的哭聲。|demon+1 xj-5
+`,{cond:()=>!!S.flags?.jyLord});
+jyEl();
+
 const DKS={active:false};
 const dkBoost=r=>clamp(Math.round((alchRate(r)-55)/4),-4,8)+fuseB('dk');
 function dkPhases(id,b){return DKR[id].ph.map(([n,l,h])=>[n,clamp(l-b,0,100),clamp(h+b,0,100)])}
@@ -14471,7 +15157,7 @@ function dkLogModal(){
   <ul class="items">${sum(T.man,'親手控火')}${sum(T.auto,'照方煉製')}</ul>
   <div class="futabs">${[['all','全部'],['man','親手控火'],['auto','照方煉製']].map(([k,v])=>`<button data-m="dklf" data-id="${k}" class="${DKF.f===k?'on':''}">${v}</button>`).join('')}</div>
   ${sh.length?`<ul class="items dklog">${sh.map(row).join('')}</ul>`:'<p class="empty">還沒有紀錄。</p>'}
-  <div class="row"><button class="go" data-m="alch">回丹房</button></div></div>`);
+  </div><div class="row"><button class="go" data-m="alch">回丹房</button></div>`);
 }
 {const am=alchModal;alchModal=function(){am();const p=$('card').querySelector('.items');if(p){const n=(S.dkLog||[]).length;p.insertAdjacentHTML('beforebegin',`<div class="row inline"><button data-m="dklog">煉丹紀錄${n?`（${(S.dkStat?.man.n||0)+(S.dkStat?.auto.n||0)} 爐）`:''}</button></div>`)}}}
 Object.assign(OH,{dklog:()=>dkLogModal(),dklf:id=>{DKF.f=id;dkLogModal()}});
@@ -15086,7 +15772,7 @@ function jiuyouFinaleModal(){
   if(!jyFinaleReady()){questModal('jiuyou');return}
   modal(`<h3>九幽終局</h3>
     <p>北境天穹裂開萬丈黑淵，三道上古線索在你識海共鳴，【界心鑰】綻放出耀眼星輝。九幽之門就在眼前——你已修至化神，這一念，將決定此界三千年的命運。</p>
-    <div class="mq-list">${JIUYOU_ENDINGS.map(e=>{
+    <div class="mq-list">${JIUYOU_ENDINGS.filter(e=>!e.z).map(e=>{
       const ok=e.ok();
       return `<div class="mq-item ${ok?'claim':'done'}">
         <div class="mq-hd"><b>${e.n}</b><span class="mq-st">${ok?'可選擇':'條件未滿'}</span></div>
