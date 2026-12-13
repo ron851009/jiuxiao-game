@@ -506,7 +506,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.6.10：左上角再調整。稱號和「存檔／重新開始」同一排；名字、名聲條和「玩法說明」同一排，三者置中對齊；靈石、日期仍在下一行。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.6.11：操作體驗修正。從子頁按「返回」回到行囊、坊市、陣房、丹房、符房、器房、宗門、宗門任務、任務、人際、外出歷練、遊歷故事、洞府等列表時，會停在原本捲到的位置，展開的分類也不會收起來（例如行囊連續研讀殘卷）。閉關前的年貢提醒可以用貢獻＋靈石預繳，「直接閉關」會說明年底能不能自動補繳。九幽說明裡「深處之後開放」的舊文字改掉。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -843,13 +843,20 @@ function secludeWithDuesCheck(n,fromCave){
     const needContrib=uncovered*q;
     if(uncovered>0&&(S.org.c||0)<needContrib){
       const canPreY=Math.min(uncovered,Math.floor((S.org.c||0)/q));
+      const canStY=Math.min(uncovered,Math.floor(((S.org.c||0)+Math.floor((S.stones||0)/DUES_ST))/q));
+      const stSp=canStY>canPreY?baoSplit(canStY):null;
+      const autoOk=((S.org.c||0)+Math.floor((S.stones||0)/DUES_ST))>=needContrib;
+      const stBurn=S.useStone?n*stoneCost():0;
+      const autoSafe=autoOk&&((S.org.c||0)+Math.floor(Math.max(0,(S.stones||0)-stBurn)/DUES_ST))>=needContrib;
+      const goTxt=autoSafe?'年底會自動用貢獻、靈石補繳':autoOk?`靈石輔修開著，閉關期間會耗掉約 ${stBurn} 靈石，年底可能不夠補繳而被驚醒或記過`:'年貢不足時將被驚醒或記過';
       const durTxt=n===12?'一年':n===120?'十年':n===600?'五十年':n===1200?'百年':(Math.round(n/12)+'年');
       modal(`<h3>年貢提醒</h3>
         <p>你即將閉關<b>${durTxt}</b>，期間將歷經 <b>${decCount}</b> 次宗門年底結算，尚有 <b class="warn">${uncovered} 年</b>未預繳（每年年貢 ${q}，帳上貢獻僅 ${S.org.c||0}）。</p>
         <p class="small">若未繳足年貢，執事堂會先從貢獻帳上代扣、不夠再以靈石補繳（每點貢獻 3 靈石），都不夠才會傳訊驚醒你；連續兩年不足會被降級，外門弟子連續三年不足就會被逐出宗門。</p>
         <div class="pick">
           ${canPreY>0?`<button class="go" data-m="ocavepay" data-id="${n}:${fromCave?1:0}:${canPreY}"><b>先以現有貢獻預繳 ${canPreY} 年並閉關</b><small>花費 ${canPreY*q} 貢獻，降低違約風險</small></button>`:''}
-          <button data-m="ocavego" data-id="${n}:${fromCave?1:0}"><b>直接閉關</b><small>年貢不足時將被驚醒或記過</small></button>
+          ${stSp?`<button class="${canPreY>0?'':'go'}" data-m="ocavepst" data-id="${n}:${fromCave?1:0}:${canStY}"><b>以貢獻＋靈石預繳 ${canStY} 年並閉關</b><small>花費${stSp.uc?` ${stSp.uc} 貢獻＋`:' '}${stSp.us} 靈石（每點貢獻 ${DUES_ST} 靈石）${canStY<uncovered?`；還有 ${uncovered-canStY} 年繳不起，到時仍可能被驚醒`:'，這次閉關不會因年貢被驚醒'}</small></button>`:''}
+          <button data-m="ocavego" data-id="${n}:${fromCave?1:0}"><b>直接閉關</b><small>${goTxt}</small></button>
         </div>
         <div class="row"><button data-m="close">取消，先去處理年貢</button></div>`);
       return true;
@@ -3710,7 +3717,8 @@ const OH={
   pcareb:()=>dfModal(),
   ocavego:id=>{const [n,rep]=id.split(':').map(Number);closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
   ocavepay:id=>{const [n,rep,yrs]=id.split(':').map(Number);if(inSect()&&!S.org.guest&&yrs>0){const q=quota(),cost=q*yrs;if(S.org.c>=cost){S.org.c-=cost;if(S.org.pre&&S.org.preQ!==q){S.org.c+=S.org.pre*S.org.preQ;S.org.pre=0}S.org.pre=(S.org.pre||0)+yrs;S.org.preQ=q;log(`閉關前於執事堂預繳${yrs}年年貢共${cost}。`,'dim');}}closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
-  opay:()=>{payDues();save();render();orgModal()},
+  ocavepst:id=>{const [n,rep,yrs]=id.split(':').map(Number);if(inSect()&&!S.org.guest&&yrs>0){const q=quota();if(S.org.pre&&S.org.preQ!==q)baoRefund();if(baoCan(yrs)){const sp=baoSplit(yrs);S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=(S.org.pre||0)+yrs;S.org.preQ=q;S.org.preSt=(S.org.preSt||0)+sp.sc;log(`閉關前於執事堂預繳${yrs}年年貢共${q*yrs}${sp.us?`（貢獻${sp.uc}、靈石${sp.us}）`:''}。`,'dim')}}closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
+opay:()=>{payDues();save();render();orgModal()},
   oti:id=>{if(!S.org||!UPJ.includes(id)||!has(id))return;take(id);S.org.c+=upVal(id);S.org.earned=(S.org.earned||0)+upVal(id);save();render();turnModal()},
   oshop:()=>shopModal2(),
   obuy:(id,i)=>{obuy(i);save();render();shopModal2()},
@@ -5287,7 +5295,7 @@ Object.assign(FLB,{wen:'紋譜一卷',zhen:'陣譜一卷',qijue:'器訣一卷',d
 /* 研讀：結果另開一頁 */
 let readMsg='';
 {const u0=useItem;useItem=function(id){const it=ITEMS[id];if(!it?.rd)return u0(id);if(!has(id))return;take(id);readMsg=it.use();log(`研讀${it.n}。`,'gold')}}
-{const b0=bagModal;bagModal=function(){if(readMsg){const t=readMsg;readMsg='';if(!bagScroll&&$('card').querySelector('h3')?.textContent==='行囊')bagScroll={c:$('card').scrollTop,d:$('modal').scrollTop};modal(`<h3>研讀心得</h3><p>${esc(t).replace(/\n/g,'<br>')}</p><div class="row"><button class="go" data-m="bagback">返回行囊</button></div>`);return}b0();if(bagScroll){const bs=bagScroll;bagScroll=null;const c=$('card'),dlg=$('modal');c.scrollTop=bs.c;dlg.scrollTop=bs.d;requestAnimationFrame(()=>{c.scrollTop=bs.c;dlg.scrollTop=bs.d})}}}
+{const b0=bagModal;bagModal=function(){if(readMsg){const t=readMsg;readMsg='';if($('card').querySelector('h3')?.textContent==='行囊'){if(!bagScroll)bagScroll={c:$('card').scrollTop,d:$('modal').scrollTop};bagOpenCats.clear();$('card').querySelectorAll('.bag-cats details[open]').forEach(d=>bagOpenCats.add(d.dataset.bag))}modal(`<h3>研讀心得</h3><p>${esc(t).replace(/\n/g,'<br>')}</p><div class="row"><button class="go" data-m="bagback">返回行囊</button></div>`);return}b0();if(bagScroll){const bs=bagScroll;bagScroll=null;const c=$('card'),dlg=$('modal');c.scrollTop=bs.c;dlg.scrollTop=bs.d;requestAnimationFrame(()=>{c.scrollTop=bs.c;dlg.scrollTop=bs.d})}}}
 /* 書肆、貢獻堂 */
 for(const x of [{id:'dj1',p:220,lim:1},{id:'fj1',p:220,lim:1},{id:'qj1',p:220,lim:1},{id:'zj1',p:220,lim:1},{id:'zpu',p:450,lim:1},{id:'canpan',p:150,lim:2}]){QSHOP.push(x);MSHOP.push(x)}
 const SPB={baihua:'dj2',zhengyi:'dj2',xuanfu:'fj2',hanyue:'fj2',jinwu:'qj2',tianjian:'qj2',qianji:'zj2',qingyun:'zj2',yunyou:'zj1',yushou:'dj1',xuesha:'qj1',shihun:'zj1'};
@@ -5755,7 +5763,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>閉關</b>（一月／一年／十年）：最穩定的修為來源，按鈕下方會顯示預計修為。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
 <li><b>每月修為</b>受靈根、悟性、境界、功法、洞府、心境、傷勢影響。受傷時修煉 −30%。歷練、完成任務與耗時百藝可累積長期修煉心得（上限分別 +20%、+15%、+15%），並取得依實際耗時計算的修為；閉關本身也會累積「閉關悟道」心得（每閉關兩年 +1%，上限 +15%）。</li>
 <li><b>靈石輔修</b>：打開後，閉關時每月耗靈石、修煉 +50% 起（若有聚靈陣，還可額外吃聚靈陣半數加成）。只在閉關時生效。境界越高耗費越多（凡人到煉虛每月 1／2／6／15／35／70／140 靈石）。</li>
-<li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，如果這段期間的年貢還沒繳夠，會先跳出提醒，可以先用帳上貢獻預繳幾年再閉關。</li>
+<li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，如果這段期間的年貢還沒繳夠，會先跳出提醒，可以先用帳上貢獻預繳幾年再閉關；貢獻不夠時也可以用貢獻＋靈石預繳（每點貢獻 3 靈石）。直接閉關的話，年底會自動用貢獻、靈石補繳，但開著靈石輔修時，靈石可能先被輔修用掉。</li>
 <li><b>瓶頸</b>：修為滿了不會再增加，要按「嘗試突破」。按鈕會顯示成功率。</li>
 <li><b>境界表</b>：點主畫面的境界大圓圈，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神、化神參悟、衝煉虛等大關的提醒（含目前心魔關成功率）。</li>
 <li><b>突破失敗</b>：心境下降，但下次成功率提高（最多累積四次）；大境界失敗有機會進入「半步」，下次再加成。</li>
@@ -5784,7 +5792,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見三階妖王率獸巡山。</p>
 <p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），每趟外出歷練約四成機會遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
 <p><b>煉虛期的法則感應</b>：煉虛以後，學過某道法則（小成以上；少數要大成），就會在各地遇到對應的事件：替人擋天劫、冰封的上古修士、守城的千年亡魂、將熄的地火、缺角的星圖等，獎勵以天地靈物、法則參悟進度、古寶等為主。另外三族各有一條成聖短線：人族「煉虛之路」（接著你金丹時守護凡間或斬斷塵緣的選擇）、半妖「妖聖」、古魔遺族「魔聖」，每段相隔約五十年，結局各有專屬稱號。</p>
-<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門能到更深的地方（之後的版本開放），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
+<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
 <p><b>寒淵冰蛟蛋</b>：萬妖嶺冰崖的連續故事裡，從黑衣人手中奪回冰蛟的蛋，冰蛟會託付一顆給你帶回洞府孵化（見「洞府經營」）。沒奪回，蛋就沒了。</p>
 <p><b>大比的對手會再遇到</b>：宗門大比交手過的同門勁敵，之後可能在墜星湖秘境與你重逢，邀你聯手退敵、平分寶物。</p>
 <p><b>江湖過客</b>：每個地區有 50 位 NPC，各有個性與心事。多見幾次就會說出心事，幫他們解決會有回報。</p>
@@ -14369,7 +14377,7 @@ function jyEntryModal(i){
   modal(`<h3>九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。冰之法則、魂之法則可以減輕。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
   ${opts?`<div class="seg">${opts}</div>`:''}
   <div class="pick"><button data-m="jygo" data-id="rift" data-i="${i}"><b>走裂口</b><small>能到：外圍${jyL2()?'、中層':''}・不影響封印</small></button>
-  <button data-m="jygo" data-id="gate" data-i="${i}" ${gate?'':'disabled'}><b>走九幽之門</b><small>${!gate?'還不知道九幽之門怎麼開（需界心鑰、補過殘碑的封印，或魔將帶路）':tide?'魔潮中門已大開：不扣封印，但裡面的魔物更強':'能到更深的地方（第二批開放）・每走一次，下一次魔潮提早 5 年'}</small></button></div>
+  <button data-m="jygo" data-id="gate" data-i="${i}" ${gate?'':'disabled'}><b>走九幽之門</b><small>${!gate?'還不知道九幽之門怎麼開（需界心鑰、補過殘碑的封印，或魔將帶路）':tide?'魔潮中門已大開：不扣封印，但裡面的魔物更強':'能到深處與九幽魔殿（走完對應主線後）・每走一次，下一次魔潮提早 5 年'}</small></button></div>
   <p class="small">${jyL2()?'':'走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層的路。'}</p>
   <div class="row"><button data-m="area0">回去</button></div>`);
 }
@@ -14478,7 +14486,7 @@ function jyReqX(fx){if(!fx)return null;const c=[];let m;
   const row=$('card').querySelector('.row');if(!row)return;
   const st=id=>S.tn?.[id]?.x?'已了':S.tn?.[id]?.s>0?`第 ${S.tn[id].s} 段`:'未遇';
   const open=jyOpen();
-  row.insertAdjacentHTML('beforebegin',`<h4>第五幕【九幽界域】</h4><p class="small">${S.realm<6?'煉虛期以後，才能穿過界域進入九幽。':open?`已找到進入九幽的路（${jyOpenWhy()}）。九幽之門：${jyGateOk()?'知道怎麼開':'還不知道怎麼開'}。<br>已開放：外圍${jyL2()?'、中層':''}（深處與九幽魔殿將在之後的版本開放）。<br>外圍主線：回不去的村子 ${st('jy_cunzi')}・殘碑的另一半 ${st('jy_canbei')}<br>中層主線：陰兵歸營 ${st('jy_yinbing')}・魔將的家 ${st('jy_mojiang')}・上古守門人 ${st('jy_shoumen')}`:'還不知道怎麼進入九幽。界心鑰、補過封印的殘碑、陰兵的終點、在魔潮中斬殺魔將，都可能是線索；古修遺跡裡，也許還留著前人的地圖。'}</p>`)}}
+  row.insertAdjacentHTML('beforebegin',`<h4>第五幕【九幽界域】</h4><p class="small">${S.realm<6?'煉虛期以後，才能穿過界域進入九幽。':open?`已找到進入九幽的路（${jyOpenWhy()}）。九幽之門：${jyGateOk()?'知道怎麼開':'還不知道怎麼開'}。<br>已開放：外圍${jyL2()?'、中層':''}。<br>外圍主線：回不去的村子 ${st('jy_cunzi')}・殘碑的另一半 ${st('jy_canbei')}<br>中層主線：陰兵歸營 ${st('jy_yinbing')}・魔將的家 ${st('jy_mojiang')}・上古守門人 ${st('jy_shoumen')}`:'還不知道怎麼進入九幽。界心鑰、補過封印的殘碑、陰兵的終點、在魔潮中斬殺魔將，都可能是線索；古修遺跡裡，也許還留著前人的地圖。'}</p>`)}}
 
 /* ===== v17.6.4：九幽界域第一批內容 ===== */
 /* 保底解鎖：古修遺跡的殘圖 */
@@ -27034,6 +27042,58 @@ $('card')?.addEventListener('click', e => {
     openFateModal();
   }
 }, true);
+
+/* ===== v17.6.11：從子頁返回列表時，回到原本的捲動位置與展開的分類 ===== */
+{
+  const CATS=[['bag',bagOpenCats],['shop',null],['zhen',zhenOpenCats]];
+  const navMem={};let hubCur=null;
+  const curT=()=>{const d=$('modal');return d&&d.open?($('card').querySelector('h3')?.textContent||''):null};
+  const m0=modal;
+  modal=function(){
+    const t=curT(),c=$('card'),dlg=$('modal');
+    let snap=null;
+    if(hubCur&&t!==null&&t===hubCur.t){
+      const cats={};for(const [a] of CATS)cats[a]=[...c.querySelectorAll(`details[data-${a}][open]`)].map(e=>e.dataset[a]);
+      snap={c:c.scrollTop,d:dlg.scrollTop,cats};
+    }
+    const out=m0.apply(this,arguments);
+    if(snap&&curT()!==hubCur.t)navMem[hubCur.k]=snap;
+    return out;
+  };
+  const c0=closeModal;
+  closeModal=function(){hubCur=null;for(const k in navMem)delete navMem[k];return c0.apply(this,arguments)};
+  const wrap=(name,orig)=>{
+    if(typeof orig!=='function')return null;
+    return function(){
+      const k=name==='relDetail'?name+':'+String(arguments[0]):name;
+      const t=curT(),mem=navMem[k];
+      const back=!!(mem&&t!==null);
+      if(back)for(const [a,set] of CATS){if(set&&mem.cats[a]&&mem.cats[a].length){set.clear();mem.cats[a].forEach(x=>set.add(x))}}
+      const out=orig.apply(this,arguments);
+      const nt=curT();
+      if(nt!==null){
+        if(back&&nt!==t){
+          delete navMem[k];
+          const c=$('card'),dlg=$('modal');
+          for(const [a] of CATS)for(const v of (mem.cats[a]||[]))c.querySelectorAll(`details[data-${a}]`).forEach(e=>{if(e.dataset[a]===v)e.open=true});
+          c.scrollTop=mem.c;dlg.scrollTop=mem.d;
+          requestAnimationFrame(()=>{if(curT()===nt){c.scrollTop=mem.c;dlg.scrollTop=mem.d}});
+        }
+        hubCur={k,t:nt};
+      }
+      return out;
+    };
+  };
+  bagModal=wrap('bagModal',bagModal);shopModal=wrap('shopModal',shopModal);zhenModal=wrap('zhenModal',zhenModal);
+  alchModal=wrap('alchModal',alchModal);talModal=wrap('talModal',talModal);qiModal=wrap('qiModal',qiModal);
+  orgModal=wrap('orgModal',orgModal);boardModal=wrap('boardModal',boardModal);questModal=wrap('questModal',questModal);
+  relModal=wrap('relModal',relModal);relDetail=wrap('relDetail',relDetail);areaModal=wrap('areaModal',areaModal);
+  tnList=wrap('tnList',tnList);wnList=wrap('wnList',wnList);dfModal=wrap('dfModal',dfModal);caveModal=wrap('caveModal',caveModal);
+  /* 展開分類時自動捲到該分類：只在玩家親手點開時才做，重新整理畫面或返回列表時不動 */
+  let userTog=null;
+  document.addEventListener('click',e=>{const sm=e.target&&e.target.closest&&e.target.closest('summary');if(sm)userTog=sm.parentElement},true);
+  if(typeof showExpandedSection==='function'){const se0=showExpandedSection;showExpandedSection=function(section){if(!section||section!==userTog)return;userTog=null;return se0.apply(this,arguments)}}
+}
 
 }
 </script>

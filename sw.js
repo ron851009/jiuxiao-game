@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jiuxiao-pwa-v17.6.10';
+const CACHE_NAME = 'jiuxiao-pwa-v17.6.11';
 const CORE_ASSETS = [
   './',
   './index.html',
