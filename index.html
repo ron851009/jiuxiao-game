@@ -122,12 +122,12 @@ html,body{height:auto;min-height:100dvh}
 @media(max-width:380px){.plq .seal{right:2px}}
 /* 名字、名聲、靈石、日期與按鈕同一格線 */
 .top .who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;margin-top:12px;color:var(--dim);font-size:14px;line-height:1.35}
-.top .who #nm{max-width:4.6em;word-break:break-all}
+.top .who #nm{max-width:6.2em;word-break:break-all}.top .who #nm .nt{display:block;white-space:nowrap;margin-left:-.5em}.top .who #nm .nn{display:block}
 .top .who #date,.top .who #stones{white-space:nowrap}
-.top .who #nm{grid-column:1;grid-row:1}
+.top .who #nm{grid-column:1;grid-row:1/3;align-self:center}
 .top .who #ftitle{grid-column:2;grid-row:1;justify-self:start}
-.top .who #stones{grid-column:1;grid-row:2}
-.top .who #date{grid-column:2;grid-row:2;padding-left:9px}
+.top .who #stones{grid-column:1;grid-row:3}
+.top .who #date{grid-column:2/4;grid-row:3;padding-left:9px}
 .top .who .tbr{grid-column:3;grid-row:1;justify-self:stretch;display:flex;gap:6px}
 .top .who .tbr button{flex:1 1 auto}
 .top .who #bHelp{grid-column:3;grid-row:2;justify-self:stretch}
@@ -136,10 +136,10 @@ html,body{height:auto;min-height:100dvh}
 .top .who #bReset:hover{border-color:var(--red);color:#e0735f}
 .top .who #bSave:hover{border-color:var(--gold);color:var(--gold)}
 .card textarea.svt{width:100%;box-sizing:border-box;background:#0f1211;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:16px/1.35 ui-monospace,monospace;word-break:break-all;resize:vertical}
-.top .who .ft{font-size:13px;padding:1px 8px;border:1px solid var(--gold2);border-radius:10px;color:var(--gold);white-space:nowrap}
+.top .who .ft{font-size:12px;padding:1px 6px;border:1px solid var(--gold2);border-radius:10px;color:var(--gold);white-space:nowrap}
 .top .who .ft.evil{border-color:var(--red);color:#e0735f}
 .top .who b{color:var(--gold);font-size:17px;font-weight:700;line-height:1.25}
-@media(max-width:380px){.top .who{font-size:13px;gap:8px 7px}.top .who .ft{font-size:12px;padding:1px 6px}.top .who #date{padding-left:7px}.top .who button{font-size:12px;padding:0 7px}}
+@media(max-width:380px){.top .who{font-size:13px;gap:8px 7px}.top .who .ft{font-size:11px;padding:1px 5px}.top .who #date{padding-left:7px}.top .who button{font-size:12px;padding:0 7px}}
 </style>
 <header class="top">
   <div class="plq"><div class="rule" aria-hidden="true"><i></i>修仙長卷<i></i></div><h1>九霄修仙錄</h1><span class="seal" aria-hidden="true">九霄</span><div class="rule lo" aria-hidden="true"><i></i>◇<i></i></div></div>
@@ -506,7 +506,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.6.8：檢討報告修正。九幽終局改為修至煉虛期才能開啟，和九幽之門同時開放，劇情順序對得上；相關提示、任務說明與玩法說明同步改字。化神巔峰、根基已滿卻還沒有法則時，閉關會提示先收服天地靈物、回洞府參悟法則。執念「商會重債」改寫為之後的版本推出。安裝說明改為可修至煉虛。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.6.9：左上角改版。稱號和名字分成兩行並排切齊；靈石、日期移到下一行，修到幾千年後日期也不會被「玩法說明」按鈕蓋住；名聲框字體縮小一點，窄螢幕不再貼到「存檔」。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -5906,7 +5906,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>天賦</b>：在歷練、遊歷、百藝、行善中覺醒，每種天賦對應一個系統（例如丹心：煉丹成功率 +15%）。在行囊可以查看。「坐忘」（閉關修煉 +10%）要累計閉關滿一百年後，才有機會在「閉關十年」時覺醒。</li>
 <li><b>心魔幻影</b>：因果 −4 以下且築基以上時，在黑霧山脈、古修遺跡歷練可能遇到惡念化成的心魔幻影攔路。斬散它可去掉一層心魔、心境 +3；打輸會受傷、心境大損。</li>
 <li><b>血脈</b>：龍、鳳、雷、玄龜、古魔，特定事件或衝關時可能覺醒，元嬰後可返祖。</li>
-<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前。</li>
+<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前；畫面左上角第一行是稱號，第二行是名字。</li>
 </ul>
 </div></details>
 
@@ -15879,7 +15879,7 @@ Object.assign(OH,{
 function render(){
   if(!S)return;
   const r=R(),n=need(),p=clamp(S.xw/n,0,1);
-  $('nm').textContent=(S.title?`「${S.title}」`:'')+S.name;
+  {const el=$('nm');el.textContent='';if(S.title){const t=document.createElement('span');t.className='nt';t.textContent=`「${S.title}」`;el.appendChild(t)}const nn=document.createElement('span');nn.className='nn';nn.textContent=S.name;el.appendChild(nn)}
   {const t=fameT(),el=$('ftitle');el.textContent=`${t}・名聲 ${S.fame||0}`;el.className='ft'+(t==='惡名昭彰'?' evil':'')}
   $('date').textContent=date(S.m)+xun();
   {const L=questList(),urg=L.some(q=>q.left!==null&&q.left<=2),clN=xtClaimable().length,jyR=jyFinaleReady();$('qcount').textContent=clN?`可領獎(${clN})`:jyR?'終局開啟':L.length?`${L.length}件進行中`:'仙途・九幽';$('qcount').className=(urg||clN||jyR)?'warn':''}renderMqBar();if(typeof fateCheckProgress==='function')fateCheckProgress();if(typeof renderFateBar==='function')renderFateBar();
