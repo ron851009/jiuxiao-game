@@ -1,7 +1,7 @@
 {
   "name": "九霄修仙錄",
   "short_name": "九霄修仙錄",
-  "description": "純文字水墨修仙養成網頁遊戲，從凡人修煉至化神。",
+  "description": "純文字水墨修仙養成網頁遊戲，從凡人修煉至煉虛。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
