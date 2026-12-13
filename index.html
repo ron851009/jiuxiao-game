@@ -122,10 +122,10 @@ html,body{height:auto;min-height:100dvh}
 @media(max-width:380px){.plq .seal{right:2px}}
 /* 名字、名聲、靈石、日期與按鈕同一格線 */
 .top .who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;margin-top:12px;color:var(--dim);font-size:14px;line-height:1.35}
-.top .who #nm{max-width:6.2em;word-break:break-all}.top .who #nm .nt{display:block;white-space:nowrap;margin-left:-.5em}.top .who #nm .nn{display:block}
+.top .who #nm{display:contents}.top .who #nm .nt{grid-column:1;grid-row:1;align-self:center;white-space:nowrap;margin-left:-.5em}.top .who #nm .nn{grid-column:1;grid-row:2;align-self:center;max-width:6.2em;word-break:break-all}
 .top .who #date,.top .who #stones{white-space:nowrap}
-.top .who #nm{grid-column:1;grid-row:1/3;align-self:center}
-.top .who #ftitle{grid-column:2;grid-row:1;justify-self:start}
+
+.top .who #ftitle{grid-column:2;grid-row:2;justify-self:start;align-self:center}
 .top .who #stones{grid-column:1;grid-row:3}
 .top .who #date{grid-column:2/4;grid-row:3;padding-left:9px}
 .top .who .tbr{grid-column:3;grid-row:1;justify-self:stretch;display:flex;gap:6px}
@@ -506,7 +506,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.6.9：左上角改版。稱號和名字分成兩行並排切齊；靈石、日期移到下一行，修到幾千年後日期也不會被「玩法說明」按鈕蓋住；名聲框字體縮小一點，窄螢幕不再貼到「存檔」。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.6.10：左上角再調整。稱號和「存檔／重新開始」同一排；名字、名聲條和「玩法說明」同一排，三者置中對齊；靈石、日期仍在下一行。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -5906,7 +5906,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>天賦</b>：在歷練、遊歷、百藝、行善中覺醒，每種天賦對應一個系統（例如丹心：煉丹成功率 +15%）。在行囊可以查看。「坐忘」（閉關修煉 +10%）要累計閉關滿一百年後，才有機會在「閉關十年」時覺醒。</li>
 <li><b>心魔幻影</b>：因果 −4 以下且築基以上時，在黑霧山脈、古修遺跡歷練可能遇到惡念化成的心魔幻影攔路。斬散它可去掉一層心魔、心境 +3；打輸會受傷、心境大損。</li>
 <li><b>血脈</b>：龍、鳳、雷、玄龜、古魔，特定事件或衝關時可能覺醒，元嬰後可返祖。</li>
-<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前；畫面左上角第一行是稱號，第二行是名字。</li>
+<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前；畫面左上角第一行是稱號（和「存檔」同一排），第二行是名字（和名聲、「玩法說明」同一排）。</li>
 </ul>
 </div></details>
 
