@@ -506,7 +506,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.6.6：修正品質報告找到的問題——匯入存檔會檢查數值範圍（小層、心境、靈石），不合理的存檔碼不會蓋掉原本的槽；心結未解時閉關，修為停滯的月份不再扣輔修靈石，紀事照實際增加的修為寫；九陽續髓丹開爐時不再誤判炸爐、多退一個蠱母；續棺「留下一筆靈石」要真的有 50 靈石；切石與江湖奇遇的心境說明和實際一致；選入道方式前重新整理，會重新打開選擇視窗。小改：靈寵與坐騎顯示託人照料已照料幾年、還剩幾年；閉關前提醒多了靈寵壽元將盡的提醒，閉關療傷一年以上也會提醒；阿禾的事可以在提醒裡直接按「先送藥」；救親第一封家書寫明續命的辦法；九幽之謎不再把九幽終局稱作「最終章」。書生縣令的折扣說明改正：坊市大部分貨品八折，丹鋪的丹藥本來就讓不了價。玩法說明同步更新。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.6.7：三族與靈根平衡（同一批種子模擬數千世後調整）。四靈根、偽靈根「大器晚成」：壽元 +5%／+10%，常出門歷練的低靈根更有機會修上去，純閉關依然很難。古魔遺族：古魔血脈不再重複扣心魔關（原本出身 −5% 加上血脈 −5%），心魔關照說明只扣 5%，天劫雷傷 +10% 不變。半妖：壽元長的優勢不變，但妖血與人族功法不合，修煉 −10%（化形為人後 −5%），整體與人族持平。玩法說明、創角說明同步更新。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -709,7 +709,7 @@ function newChar(name){
 }
 const R=()=>REALMS[S.realm];
 const hasT=k=>(S.talent||[]).includes(k);
-const life=()=>Math.floor(R().life*(bloodB('life')+(S.race==='yao'?.1:0)))+R().life+(S.gg-5)+(S.lifeB||0)+(hasT('life')?Math.floor(R().life*.1):0)+Math.round((GF[S.gf||'tuna']?.life||0)*[0,.5,.75,1][S.gfp?.[S.gf]||1]);
+const life=()=>Math.floor(R().life*(bloodB('life')+(S.race==='yao'?.1:0)))+R().life+(S.gg-5)+(S.lifeB||0)+Math.floor(R().life*rootLifeB())+(hasT('life')?Math.floor(R().life*.1):0)+Math.round((GF[S.gf||'tuna']?.life||0)*[0,.5,.75,1][S.gfp?.[S.gf]||1]);
 const need=()=>R().need[S.stage];
 const RNM={ren:['凡人','煉氣','築基','金丹','元嬰','化神','煉虛'],yao:['凡胎','開靈','鍛骨','凝珠','蛻凡','妖神','妖聖'],mo:['凡軀','引魔','鑄骨','凝煞','鍛魂','魔尊','魔聖']};
 const rk=()=>S?.race==='mo'?'mo':S?.race==='yao'&&S?.hx!=='ren'?'yao':'ren';
@@ -1100,7 +1100,7 @@ function applyMark(c){
   return c;
 }
 const RTAB=[['ren','人族','宗門貢獻+15%；正道一視同仁；金丹以上轉世多帶一項印記','沒有天生的修煉加成','人人如常相待（好感從 0 起）'],
-['yao','半妖','根骨+2、壽元+10%；妖獸常放你一馬，萬妖嶺勝算+5%','悟性−1（修煉略慢）；名聲−1，多數正道宗門門檻較高','正道人物略帶戒心（好感−5，返本歸妖−10）；百花谷花眠、御獸宗阿蠻反而親近（+10）；化形為人後如常'],
+['yao','半妖','根骨+2、壽元+10%；妖獸常放你一馬，萬妖嶺勝算+5%','悟性−1、妖血與人族功法不合（修煉−10%）；名聲−1，多數正道宗門門檻較高','正道人物略帶戒心（好感−5，返本歸妖−10）；百花谷花眠、御獸宗阿蠻反而親近（+10）；化形為人後如常'],
 ['mo','古魔遺族','減傷+10%、勝算+5%，築基後修煉+5%，境界越高魔紋越強','心魔關−5%、天劫雷傷+10%；正道排斥，要靠名聲因果洗白','正道人物提防你（好感−15）；邪教的紅綃、無名視你為同類（+10）；洗白後如常']];
 function introThen(f){
   modal(`<h3>九霄修仙錄</h3><p>你將扮演一個修仙者的一生。<b class="gold">真正的對手是壽元</b>：閉關、歷練、煉丹，每件事都要花時間，年歲到了壽元上限就會坐化。</p><p>目標是在壽元耗盡前一路突破：凡人 → 煉氣 → 築基 → 金丹 → 元嬰 → 化神 → 煉虛。境界越高，壽元越長。</p><p>死後進入輪迴；金丹及以上可隨機繼承一項「前世印記」，未達金丹則不保留天資。無論境界，世界都會接著上一世繼續走。天資可無限次重擲。</p><p class="small">遊戲中隨時可按右上角「玩法說明」查看各項玩法。</p><div class="row"><button class="go" data-m="introok">確定，開始選角色</button></div>`);
@@ -1291,6 +1291,7 @@ function canUse(id){
   if(it.xw&&atNeck())return '修為已至瓶頸，服之無益';
   return '';
 }
+const rootLifeB=()=>S.root?.n==='偽靈根'?.1:S.root?.n==='四靈根'?.05:0;
 const pillRoot=()=>S.root?.n==='偽靈根'?1.35:S.root?.n==='四靈根'?1.2:1;
 const rootC=()=>{const r=ROOTS.find(x=>x.n===S.root?.n);return r?r.c:(S.root?.c||1)};
 function useItem(id){
@@ -1769,7 +1770,7 @@ function danQuality(){
   return sc>=33?3:sc>=18?2:sc>=0?1:0;
 }
 const goodEcho=()=>((S.flags?.dog||0)>=2||!!S.flags?.discount);
-const demonChance=()=>Math.round(clamp(60+(S.qx?Math.round(10*S.qx):0)+clamp((S.karma||0)*4,-20,20)+(S.xj-50)/2+(S.dh||0)+(dragonN()>=3?Math.round(5*dragonMul()):0)-(S.demon||0)*15+modN('心')*5+(inS('hanyue')?10:0)+(inS('zhengyi')?10:0)+(goodEcho()?5:0)-(S.gf==='xuesha'?10:0)-(isEvil()?10:0)-(S.race==='mo'&&!hasT('kongmo')?5:0)-(bk()==='mo'?5:0),10,95));
+const demonChance=()=>Math.round(clamp(60+(S.qx?Math.round(10*S.qx):0)+clamp((S.karma||0)*4,-20,20)+(S.xj-50)/2+(S.dh||0)+(dragonN()>=3?Math.round(5*dragonMul()):0)-(S.demon||0)*15+modN('心')*5+(inS('hanyue')?10:0)+(inS('zhengyi')?10:0)+(goodEcho()?5:0)-(S.gf==='xuesha'?10:0)-(isEvil()?10:0)-(S.race==='mo'&&!hasT('kongmo')?5:0),10,95));
 function mortal(p,why='戰死'){
   if(Math.random()>=p)return false;
   if(has('hus')){const g=fuUse('hus');if(!(g===1&&Math.random()<.3)){notes.push('致命一擊落下時，護身符化作一團金光，替你擋了下來。'+(g===3?'心境+5。':''));if(g===3)S.xj=clamp(S.xj+5,0,100);return false}notes.push('下品護身符剛亮起就碎了，沒擋住。')}
@@ -5016,7 +5017,7 @@ for(const [n,k] of [['帶隊清剿城外的魔物',1],['護送百姓撤離魔潮
 const RACE={ren:['人族','沒有特別的長處，也沒有短處。正道宗門一視同仁。'],yao:['半妖','根骨+2、悟性−1，壽元+10%；妖獸偶爾會放你一馬。但不少人看你的眼神不太一樣（初始名聲−1）。'],mo:['古魔遺族','肉身強橫：減傷+10%、勝算+5%；築基時覺醒古魔血脈。但心魔關更難（−10%），天劫雷傷+20%。']};
 let pickRace='ren';
 /* ---------- 血脈 ---------- */
-const BLOOD={long:['龍血','勝算+8%、壽元+10%',{lotus:2,star:1}],feng:['鳳血','火屬性；死劫時可浴火重生一次',{lingzhi:3,star:1}],lei:['雷血','天劫雷傷−25%、對邪祟勝算+8%',{leimu:4,star:1}],gui:['玄龜血','減傷+10%、壽元+20%',{meteor:3,core3:2}],mo:['古魔血','勝算+10%、減傷+8%；心魔關−5%',{core3:3,mojing:3}]};
+const BLOOD={long:['龍血','勝算+8%、壽元+10%',{lotus:2,star:1}],feng:['鳳血','火屬性；死劫時可浴火重生一次',{lingzhi:3,star:1}],lei:['雷血','天劫雷傷−25%、對邪祟勝算+8%',{leimu:4,star:1}],gui:['玄龜血','減傷+10%、壽元+20%',{meteor:3,core3:2}],mo:['古魔血','勝算+10%、減傷+8%',{core3:3,mojing:3}]};
 const bloodLv=()=>S.blood?.lv||0,bk=()=>S.blood?.k;
 const bloodB=k=>{const l=bloodLv(),b=bk();if(!l)return 0;const v={long:{fight:8,life:.1},feng:{},lei:{trib:25,fight:0},gui:{arm:10,life:.2},mo:{fight:10,arm:8}}[b]||{};return (v[k]||0)*l};
 function awakenBlood(k,why){if(S.blood)return '';S.blood={k,lv:1};const t=`血脈覺醒：${BLOOD[k][0]}！${BLOOD[k][1]}。${why||''}`;log(t,'gold');return t}
@@ -5375,10 +5376,10 @@ Object.assign(OH,{
 Object.assign(TALENTS,{
   xinhuo:{n:'薪火',d:'人族的傳承。金丹以上坐化轉世時，多帶一項前世印記入輪迴。'},
   tongling:{n:'通靈',d:'半妖之血與萬物相通。靈寵忠誠下降減半；妖獸放你一馬的機率+10%。'},
-  kongmo:{n:'控魔',d:'壓得住體內的魔血。心魔關不再因古魔血脈而更難，魔紋也不會在衝關時失控。'}
+  kongmo:{n:'控魔',d:'壓得住體內的魔血。心魔關不再因古魔出身而更難，魔紋也不會在衝關時失控。'}
 });
 RACE.ren[1]='沒有天生的長處，但傳承最強：一生中可能覺醒「薪火」，金丹以上轉世時多帶一項前世印記。正道宗門一視同仁，宗門貢獻+15%。';
-RACE.yao[1]='根骨+2、悟性−1，壽元+10%；妖獸偶爾會放你一馬，在萬妖嶺勝算+5%。初始名聲−1：御獸宗、百花谷待你如常，其他正道宗門要名聲不為負才收。金丹前後，要面對化形的抉擇。';
+RACE.yao[1]='根骨+2、悟性−1，壽元+10%；妖血與人族功法不合，修煉−10%（化形為人後−5%）；妖獸偶爾會放你一馬，在萬妖嶺勝算+5%。初始名聲−1：御獸宗、百花谷待你如常，其他正道宗門要名聲不為負才收。金丹前後，要面對化形的抉擇。';
 RACE.mo[1]='肉身強橫：減傷+10%、勝算+5%；築基時覺醒古魔血脈（之後修煉+5%），每個大境界多一道魔紋，越來越強（未控魔時每道魔紋衝關 −1%）。但心魔關−5%、天劫雷傷+10%；正道宗門有戒心（入門要名聲3或因果5以上，晉升貢獻+20%），正道中人也較冷淡。行善積德、名聲夠高，就能洗白。';
 const moTrust=()=>!!S.flags?.moClear||(S.karma||0)>=10||(S.fame||0)>=8;
 const yaoOut=()=>S.race==='yao'&&S.hx!=='ren';
@@ -5727,7 +5728,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>出身</b>：
 <ul>
 <li>人族：沒有天生長處，宗門貢獻 +15%，可能覺醒「薪火」，金丹以上轉世時多帶一項印記。</li>
-<li>半妖：根骨 +2、悟性 −1、壽元 +10%；妖獸常放你一馬，在萬妖嶺勝算 +5%；正道對你較冷淡；金丹時要選擇化形為人或返本歸妖。</li>
+<li>半妖：根骨 +2、悟性 −1、壽元 +10%；妖獸常放你一馬，在萬妖嶺勝算 +5%。但妖血與人族功法不合，修煉 −10%（化形為人後減為 −5%）；正道對你較冷淡；金丹時要選擇化形為人或返本歸妖。</li>
 <li>古魔遺族：減傷 +10%、勝算 +5%，築基覺醒古魔血脈後修煉 +5%，境界越高魔紋越多越強（沒覺醒「控魔」時，每道魔紋衝關 −1%）；但心魔關 −5%、天劫雷傷 +10%，正道宗門有戒心。可以靠行善、名聲洗白。</li>
 <li>半妖與古魔遺族的境界名稱、突破用語都和人族不同，大圓圈下方會標註「相當於人族…」。</li>
 </ul></li>
@@ -5743,7 +5744,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石，最多預先續到 30 年後；續滿時按鈕會變灰，不會白扣）。閉關按鈕上方會顯示阿禾還能撐多久、閉關一年／十年後剩多少（紅字表示有危險）；閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前也會提醒。九陽續髓丹只能自己煉，不能找人代煉。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品）；丹藥品級決定阿禾醒來後的樣子，九轉時阿禾會覺醒靈根、成為修士。</li>
 </ul></li>
 <li><b>創角擲骰</b>：天資可無限次重擲，滿意了再入山修行。前世印記固定，不受重擲或半妖的對應天資修正影響。</li>
-<li><b>靈根</b>：決定修煉速度。天靈根最快，再來是雙、三、四靈根，偽靈根最慢（不到天靈根的三分之一）。四靈根、偽靈根閉關較易頓悟，服用增加修為的丹藥藥效也較好（四靈根 +20%、偽靈根 +35%）。</li>
+<li><b>靈根</b>：決定修煉速度。天靈根最快，再來是雙、三、四靈根，偽靈根最慢（不到天靈根的三分之一）。四靈根、偽靈根閉關較易頓悟，服用增加修為的丹藥藥效也較好（四靈根 +20%、偽靈根 +35%），而且大器晚成、壽元較長（四靈根 +5%、偽靈根 +10%）。</li>
 <li><b>根骨</b>：影響壽元、戰鬥勝算、逃跑把握、突破。</li>
 <li><b>悟性</b>：影響修煉速度、神識、突破、頓悟，以及丹符器陣成功率，是最萬用的屬性。</li>
 </ul>
@@ -15059,6 +15060,8 @@ function cureWaysTxt(){const g=MSHOP.find(v=>v.id==='ginseng'),gp=g?mprice(g):0,
   const L=[`百年紫參（坊市藥材行約 ${gp} 靈石，也能種在靈田）：多撐 2 年${gp&&st>=gp?'・你現在買得起':''}`,`回春丹兩顆（坊市丹鋪約 ${hp} 靈石）：多撐 1 年${st>=hp?'・你現在買得起':''}`,'火靈芝（黑霧山脈、靈田）：多撐 4 年'];
   return `\n\n——續命的辦法：到「主線」把藥送回青石村。\n${L.map(x=>'・'+x).join('\n')}\n病勢最多能壓到 10 年。`}
 
+/* ===== v17.6.7：半妖修煉人族功法較慢 ===== */
+{const r0=rate;rate=function(){return r0.apply(this,arguments)*(S&&S.race==='yao'?(S.hx==='ren'?.95:.9):1)}}
 const DKS={active:false};
 const dkBoost=r=>clamp(Math.round((alchRate(r)-55)/4),-4,8)+fuseB('dk');
 function dkPhases(id,b){return DKR[id].ph.map(([n,l,h])=>[n,clamp(l-b,0,100),clamp(h+b,0,100)])}
@@ -15374,6 +15377,7 @@ function caveModal(){
   if(hasT('zuowang'))plus.push('天賦「坐忘」：閉關修煉 +10%、頓悟機率提高');
   const pb=practiceBonus();if(pb>=1)plus.push(`修行心得：修煉 +${Math.round(pb)}%`);
   if(S.race==='mo'&&S.realm>=2)plus.push('古魔血脈：修煉 +5%');
+  if(S.race==='yao')plus.push(`<span class="warn">妖血與人族功法不合：修煉 −${S.hx==='ren'?5:10}%</span>`);
   if(S.yl&&S.yl.cult)plus.push('<span class="ylnote">✦ 靈泉引靈：下次閉關的第一年修為 +10%（打磨根基、閉關療傷不算）</span>');
   const ranks=inSect()&&!S.org.guest?`<h4>洞府等級</h4><table style="width:100%;font-size:13px;border-collapse:collapse;margin:6px 0"><tr><th align="left">職位</th><th align="left">洞府</th><th>修煉</th></tr>${SRANK.map((n,i)=>`<tr style="${S.org.r===i?'color:var(--gold)':''}"><td>${n}</td><td>${SCAVEN[i]}</td><td align="center">+${SCAVE[i]+(SECTS[sid0()].cave||0)}%</td></tr>`).join('')}</table><p class="small">晉升職位就能搬進更好的洞府；核心弟子以上，閉關時心境下降減半。</p>`:'';
   const q=inSect()?quota():0;
