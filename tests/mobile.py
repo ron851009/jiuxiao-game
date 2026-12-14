@@ -44,6 +44,13 @@ def run(browser, baseline, width):
             anchor = b'function startBattle(j,fe){'
             assert html.count(anchor) == 1
             html = html.replace(anchor, """
+            // 只固定第一個任務及物品獎勵，接取和結算仍經過遊戲介面。
+            window.prepareTask = title => {
+                const ev = EVENTS.find(e => e.a === orgA() && String(e.t).includes(title));
+                if (!ev || !okEv(ev)) throw Error('找不到任務：' + title);
+                board()[0] = {e: ev.id, d: 1, team: false, st: 0,
+                              rew: [{t: 'i', id: 'honey', n: 2}]};
+            };
             window.prepareCase = mode => {
                 if (mode === 'age') {
                     S.age = life()*12 - 1;
@@ -580,6 +587,148 @@ def run(browser, baseline, width):
         p.reload()
         check(gear(state(p), 'armor') == armor, '重開保留本命甲狀態' if natal else '重開保留一般甲耐久')
         p.close()
+
+    # 宗門與書院分別從相同的合成角色開始，固定人族、零名聲、無天賦。
+    def org_page(seed, task=False):
+        page = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)}, fixture=task)
+        page.locator('[data-a=sect]').tap()
+        return page
+
+    def org_button(action, uid=None):
+        attr = '' if uid is None else f'[data-id="{uid}"]'
+        return p.locator(f'#modal [data-m="{action}"]{attr}')
+
+    def reopen_org():
+        org_button('close').tap()
+        p.locator('[data-a=sect]').tap()
+
+    p = org_page(before)
+    expect(org_button('ojoin', 'qingyun')).to_have_count(0)
+    expect(org_button('ojoin', 'acad')).to_be_disabled()
+    expect(org_button('oexam')).to_be_disabled()
+    check(not state(p).get('org'), '凡人不能入宗、繳費入學或報考')
+    p.close()
+
+    student = {**before, 'realm': 1, 'race': 'ren', 'talent': [], 'fame': 0,
+               'stones': 200, 'bag': {'core2': 1}}
+    for acad in (False, True):
+        label = '天衍書院' if acad else '青雲宗'
+        currency = '院值' if acad else '貢獻'
+        p = org_page(student, task=True)
+        modal = p.locator('#modal')
+        org_button('ojoin', 'acad' if acad else 'qingyun').tap()
+        joined = state(p)
+        if acad:
+            check(joined['org']['t'] == 'acad' and joined['stones'] == 0 and
+                  joined['m'] == before['m'], '繳交 200 靈石入學，不額外耗月')
+        else:
+            check(joined['org']['sid'] == 'qingyun' and joined['org']['r'] == 0 and
+                  joined['stones'] == 200 and joined['m'] == before['m'] + 1,
+                  '煉氣期入青雲宗外門，考核耗一月')
+            disciple = joined
+        reopen_org()
+        expect(org_button('ojoin')).to_have_count(0)
+        if not acad:
+            expect(org_button('opromo')).to_be_disabled()
+        title = '整理一批剛收來的殘卷' if acad else '看守藥園一個月'
+        p.evaluate('title => window.prepareTask(title)', title)
+        org_button('otask').tap()
+        task = modal.locator('[data-m=otk][data-i="0"]')
+        expect(task).to_contain_text(title)
+        task.tap()
+        org_button('ogo').tap()
+        p.evaluate('Math.random = () => 0.8')
+        modal.get_by_text('整理一個月' if acad else '老老實實照看', exact=True).tap()
+        expect(modal).to_contain_text('任務完成')
+        done = state(p)
+        org = done['org']
+        # 人族在青雲宗的貢獻為 round(15 × 1.1 × 1.15)，書院不套用宗門加成。
+        amount = 15 if acad else 19
+        check(org['c'] == org['earned'] == amount and org['completed'] == 1 and
+              org['board']['L'][0]['st'] == 1 and done['bag'] == {'core2': 1, 'honey': 2}
+              and done['m'] == joined['m'] + 1 and done['age'] == joined['age'] + 1,
+              label + '單人任務耗一月，物品、完成次數及' + currency + '正確')
+        org_button('otask').tap()
+        expect(task).to_be_disabled()
+        org_button('org').tap()
+        org_button('oturn').tap()
+        org_button('oti', 'core2').tap()
+        expect(org_button('oti', 'core2')).to_have_count(0)
+        paid = state(p)
+        check(paid['bag'] == {'honey': 2} and paid['org']['c'] == amount + 45
+              and paid['org']['earned'] == amount + 45, label + '上繳一枚二階妖丹換 45 ' + currency)
+        org_button('org').tap()
+        org_button('oshop').tap()
+        item, name, price = ('qi', '聚氣丹', 25) if acad else ('heal', '回春丹', 35)
+        exchange = modal.locator('li').filter(has_text=name).locator('[data-m=obuy]')
+        exchange.tap()
+        left = amount + 45 - price
+        expect(p.locator('#buyPopMsg')).to_contain_text(f'{currency}剩餘 {left}')
+        p.locator('#buyPopOk').tap()
+        if not acad:
+            expect(exchange).to_be_disabled()
+        exchanged = state(p)
+        check(exchanged['org']['c'] == left and exchanged['org']['earned'] == amount + 45
+              and exchanged['bag'] == {'honey': 2, item: 1} and exchanged['m'] == done['m']
+              and exchanged['stones'] == done['stones'], label + '兌換只扣可用' + currency + '，保留累計值')
+        p.reload()
+        restored = state(p)
+        check(restored['org'] == exchanged['org'] and restored['bag'] == exchanged['bag'],
+              label + '重開保留身分、任務和兌換結果')
+        p.locator('[data-a=sect]').tap()
+        org_button('otask').tap()
+        expect(task).to_be_disabled()
+        org_button('org').tap()
+        org_button('oleave').tap()
+        org_button('org').tap()
+        check(state(p)['org'] == restored['org'], label + '取消退出保留身分及餘額')
+        org_button('oleave').tap()
+        org_button('oquit').tap()
+        p.reload()
+        out = state(p)
+        check(not out.get('org') and out['bag'] == restored['bag'] and out['stones'] == restored['stones']
+              and out['fame'] == (0 if acad else -1), label + '退出後清空身分與點數，保留物品及靈石')
+        p.locator('[data-a=sect]').tap()
+        if acad:
+            expect(org_button('ojoin', 'acad')).to_be_disabled()
+            p.evaluate('Math.random = () => 0.1')
+            org_button('oexam').tap()
+            enrolled = state(p)
+            check(enrolled['org']['t'] == 'acad' and enrolled['org']['c'] == 0 and
+                  enrolled['m'] == out['m'] + 1 and enrolled['stones'] == 0,
+                  '退學後無靈石仍可考入書院，舊院值不回復')
+        else:
+            expect(org_button('ojoin', 'qingyun')).to_have_count(0)
+            expect(org_button('ojoin', 'tianjian')).to_be_enabled()
+            check(out['flags']['ban']['qingyun'] == 1, '正式退宗後原宗不再收徒，其他宗門仍可加入')
+        p.close()
+
+    # 用已入門角色的副本分別驗證境界與貢獻門檻。
+    def promotion_page(realm, credit, rank=0):
+        org = {**disciple['org'], 'r': rank, 'c': credit, 'earned': credit}
+        return org_page({**disciple, 'realm': realm, 'org': org, 'bag': {'core1': 1}})
+
+    p = promotion_page(1, 200)
+    expect(org_button('opromo')).to_be_disabled()
+    expect(org_button('opromo')).to_contain_text('築基')
+    p.close()
+    p = promotion_page(2, 199)
+    expect(org_button('opromo')).to_be_disabled()
+    org_button('oturn').tap()
+    org_button('oti', 'core1').tap()
+    org_button('org').tap()
+    org_button('opromo').tap()
+    expect(p.locator('#modal')).to_contain_text('晉為內門弟子')
+    p.reload()
+    promoted = state(p)['org']
+    check(promoted['r'] == 1 and promoted['c'] == 12 and promoted['earned'] == 212,
+          '境界不足或差一點貢獻不能晉升，達標後扣 200 貢獻晉內門並保留累計值')
+    p.close()
+    p = promotion_page(3, 2000, rank=2)
+    org_button('oleave').tap()
+    expect(org_button('oquit')).to_be_disabled()
+    check(state(p)['org']['r'] == 2, '核心弟子不能正式退宗')
+    p.close()
 
     # 從正式版合成存檔建立兩份副本，分別重現衝關成功和失敗。
     near = dict(data)
