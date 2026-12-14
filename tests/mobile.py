@@ -3,7 +3,7 @@ python -m pip install playwright
 python -m playwright install chromium
 python tests/mobile.py --baseline ../main
 baseline 指向正式版檔案目錄。省略時以本版做存讀檔往返測試。
-所有網頁請求均攔截，在全新瀏覽器環境中使用合成角色，無須帳號。
+一般回歸攔截網頁請求，離線驗證僅以本機伺服器提供遊戲。兩者都使用隔離環境與合成角色。
 """
 import argparse
 import json
@@ -811,12 +811,15 @@ def run(browser, baseline, width):
 
 
 if __name__ == '__main__':
+    from phase0 import exercise
+
     parser = argparse.ArgumentParser()
     parser.add_argument('--baseline', type=Path, default=ROOT)
     args = parser.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         try:
+            exercise(browser)
             for width in (360, 390, 430):
                 run(browser, args.baseline, width)
         finally:
