@@ -1,5 +1,6 @@
-"""九霄第 0 階段。以位元組拆合，不改來源，不覆寫既有目錄或輸出檔。"""
+"""九霄第 1 階段。從 src 打包單一 HTML，不改來源，不覆寫既有目錄或輸出檔。"""
 import argparse
+import json
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -10,6 +11,50 @@ HEROES = ('han su lin lu qin lian xu ying huamian mowen guyan helian '
           'yuejian aman fangcun xieqx hongxiao wuming').split()
 ORDER = ['start.part', 'npcs.part', 'middle.part',
          *(f'story-{name}.part' for name in HEROES), 'end.part']
+
+
+# 每區兩次註冊。第二批接續第一批編號，順序影響舊檔與隨機選人。
+FIRST_BATCH = {'valley': 48, 'mist': 40, 'ruin': 34, 'beast': 36, 'lake': 33}
+MARKER = b'/* @jx:passers */\n'
+# da62f7c 的過客 ID 與姓名對照，變動時先驗證舊檔遷移。
+NPC_DIGEST = '70b4153f28b46ee8af565d5dae5ed1ae5486df6a0e76e0dbbd56b628b4756031'
+
+
+def npc_calls(text):
+    rows = {}
+    for line_no, line in enumerate(text.splitlines(), 1):
+        fields = line.split('|')
+        if len(fields) != 11 or not all(x.strip() for x in fields):
+            raise ValueError(f'過客名單第 {line_no} 行欄位有誤')
+        key = fields[0]
+        if key in rows:
+            raise ValueError(f'過客編號重複 {key}')
+        rows[key] = '|'.join(fields[1:])
+
+    keys = [f'{area}{i}' for area in FIRST_BATCH for i in range(50)]
+    if set(rows) != set(keys):
+        raise ValueError(f'過客編號異常 {sorted(set(rows) ^ set(keys))}')
+    people = [(key, rows[key].split('|', 1)[0].strip()) for key in keys]
+    if sha256(json.dumps(people, ensure_ascii=False).encode()).hexdigest() != NPC_DIGEST:
+        raise ValueError('過客編號與舊角色姓名不一致')
+
+    chunks = []
+    for second in (False, True):
+        for area, cut in FIRST_BATCH.items():
+            indices = range(cut, 50) if second else range(cut)
+            payload = '\n'.join(rows[f'{area}{i}'] for i in indices)
+            literal = json.dumps(payload, ensure_ascii=False).replace('<', r'\u003c')
+            chunks.append(f"wnLoad('{area}',{literal});\n")
+    return ''.join(chunks).encode()
+
+
+def pack(source):
+    """只讀取開發來源，無須先有發布檔。"""
+    template = (source / 'game.html.in').read_bytes()
+    if template.count(MARKER) != 1 or re.search(rb'^[ \t]*wnLoad\s*\(', template, re.M):
+        raise ValueError('模板中的過客標記必須唯一，且不得保留內嵌名單')
+    calls = npc_calls((source / 'npcs.txt').read_text(encoding='utf-8'))
+    return template.replace(MARKER, calls)
 
 
 def boundaries(raw):
@@ -51,9 +96,13 @@ def assemble(directory):
 
 def check():
     original = (ROOT / 'index.html').read_bytes()
+    packaged = pack(ROOT / 'src')
+    if packaged != original:
+        raise ValueError('src 打包結果與 index.html 不符，請核對兩者差異')
+    print('PASS 從獨立名單及模板打包，與發布檔逐位元組相同', flush=True)
     with TemporaryDirectory() as tmp:
         folder = Path(tmp) / 'parts'
-        split(original, folder)
+        split(packaged, folder)
         rebuilt = assemble(folder)
     if original != rebuilt:
         raise ValueError('重組前後內容不一致')
@@ -65,6 +114,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
     commands.add_parser('check')
+    commands.add_parser('pack').add_argument('output', type=Path)
     commands.add_parser('split').add_argument('directory', type=Path)
     join = commands.add_parser('join')
     join.add_argument('directory', type=Path)
@@ -75,6 +125,6 @@ if __name__ == '__main__':
     elif args.action == 'split':
         split((ROOT / 'index.html').read_bytes(), args.directory)
     else:
-        result = assemble(args.directory)
+        result = pack(ROOT / 'src') if args.action == 'pack' else assemble(args.directory)
         with args.output.open('xb') as f:
             f.write(result)

@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.parse import urlsplit
 
@@ -17,8 +18,41 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build
 
 KEY = 'jiuxiao_map_rebased_v1'
-# da62f7c 的江湖過客。先核對原角色，勿為了過測而直接更新雜湊值。
-NPC_DIGEST = '70b4153f28b46ee8af565d5dae5ed1ae5486df6a0e76e0dbbd56b628b4756031'
+
+
+def verify_source():
+    source = build.ROOT / 'src'
+    rows = (source / 'npcs.txt').read_text(encoding='utf-8').splitlines()
+    original = build.npc_calls('\n'.join(rows))
+    assert build.npc_calls('\n'.join(reversed(rows))) == original
+    changed = rows.copy()
+    fields = rows[0].split('|')
+    fields[1] += '改名'
+    changed[0] = '|'.join(fields)
+    for bad in (rows[:-1], rows + rows[:1], changed, [rows[0] + '|多餘欄位', *rows[1:]]):
+        try:
+            build.npc_calls('\n'.join(bad))
+        except ValueError:
+            continue
+        raise AssertionError('應阻擋名單缺漏、重複、身分錯置或欄位錯誤')
+    print('PASS 名單倒序不改編號，拒絕缺漏、重複、改名與欄位錯誤', flush=True)
+
+    with TemporaryDirectory() as tmp:
+        isolated = Path(tmp)
+        template = isolated / 'game.html.in'
+        fields = rows[0].split('|')
+        fields[7] = '打包測試用台詞'
+        (isolated / 'npcs.txt').write_text('\n'.join(['|'.join(fields), *rows[1:]]), encoding='utf-8')
+        template.write_bytes(build.MARKER)
+        assert fields[7].encode() in build.pack(isolated)
+        for bad in (b'', build.MARKER * 2, build.MARKER + b'wnLoad();\n'):
+            template.write_bytes(bad)
+            try:
+                build.pack(isolated)
+            except ValueError:
+                continue
+            raise AssertionError('應阻擋模板標記異常與殘留名單')
+    print('PASS 獨立修改台詞可打包，拒絕缺少標記、重複標記及殘留名單', flush=True)
 
 
 def verify_ids(raw):
@@ -28,9 +62,10 @@ def verify_ids(raw):
     people = [(area + str(i), row.split('|')[0].strip())
               for area, rows in areas.items() for i, row in enumerate(rows)]
     digest = sha256(json.dumps(people, ensure_ascii=False).encode()).hexdigest()
-    if digest != NPC_DIGEST:
+    if digest != build.NPC_DIGEST:
         raise ValueError('江湖過客編號與姓名有變動，請先驗證舊檔對應')
     print(f'PASS {len(people)} 位江湖過客編號與姓名符合拆分前基準', flush=True)
+    return people
 
 
 @contextmanager
@@ -80,17 +115,18 @@ def site(rebuilt):
 
 def exercise(browser):
     rebuilt = build.check()
-    verify_ids(rebuilt)
+    verify_source()
+    people = verify_ids(rebuilt)
     with site(rebuilt) as (url, update):
         ctx = browser.new_context(viewport={'width': 390, 'height': 812}, has_touch=True,
                                   is_mobile=True, service_workers='allow')
         try:
-            play(ctx, url, update)
+            play(ctx, url, update, people)
         finally:
             ctx.close()
 
 
-def play(ctx, url, update):
+def play(ctx, url, update, people):
     errors = []
     ctx.set_default_timeout(15000)
     ctx.on('weberror', lambda e: errors.append(str(e.error)))
@@ -118,9 +154,11 @@ def play(ctx, url, update):
     start('拆合甲')
     page.locator('[data-a=c1]').tap()
     seed = slot(1)
-    guest = dict(k=2, q=2, f=17, m=0)
+    guests = {key: dict(k=2, q=i % 3, f=i % 81, m=0)
+              for i, (key, _) in enumerate(people)}
+    guests['valley49'].update(q=2, f=17)
     story = dict(stg=0, tr=50, arc=1, f={'splitEven': 1})
-    first = dict(seed, realm=1, stones=0, wn={'valley49': guest}, flags={**seed['flags'], 'su': 1},
+    first = dict(seed, realm=1, stones=0, wn=guests, wnr=['valley49', 'mist0'], flags={**seed['flags'], 'su': 1},
                  fav={'su': 20}, rom={'su': story})
     mark = dict(k='gg', n='根骨', val=11, extra=dict(k='wx', n='悟性', val=9),
                 name='拆合乙', gen=2)
@@ -153,6 +191,15 @@ def play(ctx, url, update):
 
     page.locator('[data-a=rel]').tap()
     act('wnlist')
+    roster = page.locator('#modal [data-m=wnd]').evaluate_all(
+        '''nodes => nodes.map(b => [b.dataset.id, b.querySelector('b').textContent,
+                                    b.querySelector('small').textContent])''')
+    assert [(key, name) for key, name, _ in roster] == people
+    for key, _, detail in roster:
+        person_state = guests[key]
+        status = ('', '・有心事待幫', '・心事已了')[person_state['q']]
+        assert detail.endswith(f"・好感 {person_state['f']}{status}"), key
+    print('PASS 離線江湖過客名冊 250 位角色及各自的好感與心事正確', flush=True)
     person = page.locator('[data-m=wnd][data-id=valley49]')
     expect(person).to_contain_text('薄荷')
     person.tap()
@@ -172,7 +219,7 @@ def play(ctx, url, update):
     saved = slot(1)
     assert saved['rom']['su']['arc'] == 2 and saved['stones'] == 40
     assert saved['rom']['su']['f']['splitEven'] == saved['rom']['su']['f']['teamedMarket'] == 1
-    assert saved['wn']['valley49'] == guest and slot(2) == second
+    assert saved['wn'] == guests and saved['wnr'] == first['wnr'] and slot(2) == second
     page.reload()
     meet()
     expect(modal).to_contain_text('雨夜破廟的兩把刀')
