@@ -637,8 +637,16 @@ def run(browser, baseline, width):
         expect(task).to_contain_text(title)
         task.tap()
         org_button('ogo').tap()
+        started = state(p)
+        pending = started['pendingTour']
+        check(pending['kind'] == 'org' and pending['task']['i'] == 0 and
+              pending['event'] == started['org']['board']['L'][0]['e'], label + '接取後記住任務與榜位')
+        p.reload()
+        expect(modal).to_contain_text(title)
+        check(state(p).get('pendingTour') == pending and state(p)['m'] == started['m'],
+              label + '重開後保留同一任務，沒有再扣時間')
         p.evaluate('Math.random = () => 0.8')
-        modal.get_by_text('整理一個月' if acad else '老老實實照看', exact=True).tap()
+        modal.locator('[data-m=ch]').filter(has_text='整理一個月' if acad else '老老實實照看').tap()
         expect(modal).to_contain_text('任務完成')
         done = state(p)
         org = done['org']
@@ -648,6 +656,11 @@ def run(browser, baseline, width):
               org['board']['L'][0]['st'] == 1 and done['bag'] == {'core2': 1, 'honey': 2}
               and done['m'] == joined['m'] + 1 and done['age'] == joined['age'] + 1,
               label + '單人任務耗一月，物品、完成次數及' + currency + '正確')
+        p.reload()
+        restored = state(p)
+        check(not restored.get('pendingTour') and all(restored[k] == done[k]
+              for k in ('org', 'bag', 'm', 'age', 'stones')), label + '結算後重開不重複發獎')
+        p.locator('[data-a=sect]').tap()
         org_button('otask').tap()
         expect(task).to_be_disabled()
         org_button('org').tap()
@@ -702,6 +715,36 @@ def run(browser, baseline, width):
             expect(org_button('ojoin', 'tianjian')).to_be_enabled()
             check(out['flags']['ban']['qingyun'] == 1, '正式退宗後原宗不再收徒，其他宗門仍可加入')
         p.close()
+
+    # 在基準版接下專屬委託，把尚未選擇的存檔交給新版。
+    p = open_game(baseline, False, {**data, SLOT: json.dumps(student)}, fixture=True)
+    p.locator('[data-a=sect]').tap()
+    org_button('ojoin', 'acad').tap()
+    reopen_org()
+    p.evaluate("prepareTask('委託：批改功課。')")
+    org_button('otask').tap()
+    p.locator('[data-m=otk][data-i="0"]').tap()
+    org_button('ogo').tap()
+    started = state(p)
+    choices = p.locator('[data-m=ch]').all_text_contents()
+    transfer = p.evaluate('({...localStorage})')
+    p.close()
+    p = open_game(ROOT, True, transfer)
+    check(started['pendingTour']['event'] == 'tk_acad_1' and len(choices) == 3
+          and state(p)['pendingTour'] == started['pendingTour']
+          and p.locator('[data-m=ch]').all_text_contents() == choices,
+          '跨版讀回批改功課委託，保留三個選項和任務進度')
+    p.evaluate('Math.random = () => 0.8')
+    p.locator('[data-m=ch][data-i="1"]').tap()
+    expect(p.locator('#modal')).to_contain_text('任務完成')
+    done = state(p)
+    p.reload()
+    restored = state(p)
+    check(done['org']['c'] == 8 and done['org']['completed'] == 1 and
+          done['bag'] == {'core2': 1, 'honey': 2} and done['m'] == started['m']
+          and not restored.get('pendingTour') and all(restored[k] == done[k]
+          for k in ('org', 'bag', 'm', 'age', 'stones')), '跨版委託只發一次院值、物品，不再耗月')
+    p.close()
 
     # 用已入門角色的副本分別驗證境界與貢獻門檻。
     def promotion_page(realm, credit, rank=0):

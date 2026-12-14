@@ -46,8 +46,11 @@ def verify_source():
         fields[7] = '打包測試用台詞'
         (isolated / 'npcs.txt').write_text('\n'.join(['|'.join(fields), *rows[1:]]), encoding='utf-8')
         stories = copytree(source / 'stories', isolated / 'stories')
+        legacy = copytree(source / 'legacy', isolated / 'legacy')
+        tasks = copytree(source / 'tasks', isolated / 'tasks')
+        legacy_markers = b''.join(build.LEGACY_MARKERS)
         markers = b''.join(build.EVENT_MARKERS)
-        template.write_bytes(build.MARKER + build.STORY_MARKER + markers)
+        template.write_bytes(build.MARKER + build.STORY_MARKER + markers + legacy_markers)
         events = copytree(source / 'events', isolated / 'events')
         assert fields[7].encode() in build.pack(isolated)
 
@@ -61,9 +64,9 @@ def verify_source():
         for marker, other, leftover in [(build.MARKER, build.STORY_MARKER, b'wnLoad();\n'),
                                         (build.STORY_MARKER, build.MARKER, b'CHAR_ARCS.han = [];\n')]:
             for bad in (b'', marker * 2, marker + leftover):
-                template.write_bytes(other + bad + markers)
+                template.write_bytes(other + bad + markers + legacy_markers)
                 reject()
-        base = build.MARKER + build.STORY_MARKER
+        base = build.MARKER + build.STORY_MARKER + legacy_markers
         for bad in (markers + build.EVENT_MARKERS[0], markers.replace(build.EVENT_MARKERS[0], b''),
                     b''.join(reversed(build.EVENT_MARKERS)), markers + b"TV('east',`x`);\n"):
             template.write_bytes(base + bad)
@@ -83,6 +86,38 @@ def verify_source():
         reject()
         extra.unlink()
         print('PASS 攔下事件檔缺漏、重複、錯區、額外檔案及標記錯序', flush=True)
+        header = build.MARKER + build.STORY_MARKER + markers
+        first = build.LEGACY_MARKERS[0]
+        for bad in (legacy_markers + first, legacy_markers.replace(first, b''),
+                    legacy_markers.replace(build.TASK_MARKER, b''), legacy_markers + b'TK();\n',
+                    b''.join(reversed(build.LEGACY_MARKERS))):
+            template.write_bytes(header + bad)
+            reject()
+        template.write_bytes(header + legacy_markers)
+        for path in (legacy / 'quests.js', tasks / 'xuanfu.txt'):
+            raw = path.read_bytes()
+            path.unlink()
+            reject()
+            for bad in (raw + raw, raw + b'</script>\n'):
+                path.write_bytes(bad)
+                reject()
+            path.write_bytes(raw)
+            extra = path.with_name('extra' + path.suffix)
+            extra.write_bytes(raw)
+            reject()
+            extra.unlink()
+        path = tasks / 'xuanfu.txt'
+        raw = path.read_bytes()
+        rows = raw.rstrip(b'\n').split(b'\n\n')
+        # 玄符閣第 27、28 則分屬前後兩批，跨批移動也必須攔截。
+        for changed in (rows[:-1], rows[:26] + [rows[27], rows[26]] + rows[28:]):
+            path.write_bytes(b'\n\n'.join(changed) + b'\n')
+            reject()
+        path.write_bytes(raw.replace(b'@d=', b'@d=${x}', 1))
+        reject()
+        path.write_bytes(raw)
+        assert build.pack(isolated)
+        print('PASS 攔下舊式事件與專屬任務缺漏、重複、跨批改序與模板字元錯誤', flush=True)
         hero = stories / 'han.js'
         original = hero.read_bytes()
         hero.unlink()

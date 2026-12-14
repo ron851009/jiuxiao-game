@@ -118,6 +118,93 @@ def event_scripts(template, directory):
     return EVENT_TOKEN.sub(lambda match: scripts[match[0]], template)
 
 
+# 舊式資料分散在不同作用域。原位展開，保留事件編號、條件包裝與陣列索引。
+LEGACY_NAMES = (
+    'base quests tour beast tour-extra tour-late mining home reputation encounters journeys '
+    'wilderness quest-guide karma sect academy traitor sect-arcs sect-jobs academy-jobs '
+    'trials trials-extra evil-jobs evil materials gender romance masters tide blood past-life '
+    'reunion freed-pets race home-extra mounts echoes high-realm lake-fortune purse '
+    'progression jiuyou-gates'
+).split()
+TASK_MARKER = b'/* @jx:tasks */\n'
+LEGACY_MARKERS = [f'/* @jx:legacy/{name} */\n'.encode() for name in LEGACY_NAMES]
+LEGACY_MARKERS.insert(LEGACY_NAMES.index('lake-fortune'), TASK_MARKER)
+LEGACY_TOKEN = re.compile(rb'^/\* @jx:(?:legacy/[^\n]+|tasks) \*/\n', re.M)
+# 每個組織的編號獨立累加，整體順序也影響抽選。沿用 884380a 的三批註冊。
+TASK_BATCHES = (
+    (('acad', 30), ('baihua', 29), ('hanyue', 28), ('jinwu', 29), ('qianji', 29),
+     ('qingyun', 30), ('shihun', 29), ('tianjian', 30), ('xuanfu', 27), ('xuesha', 30),
+     ('yunyou', 29), ('yushou', 29)),
+    (('xuanfu', 3), ('hanyue', 2), ('zhengyi', 2), ('baihua', 1), ('jinwu', 1),
+     ('yushou', 1), ('qianji', 1), ('yunyou', 1), ('shihun', 1)),
+    (('zhengyi', 28),),
+)
+TASK_DIGEST = 'c08a2fa03d17fcb573849bdb201d7a1dd0e1d92cff8ccc3ce2fdcabc72ec860e'
+LEGACY_DIGEST = 'bbbda27ab2b41c3dbdf181ad374758709c8519ce54c4cc017c60b14d16d29902'
+
+
+def task_calls(directory):
+    keys = {key for batch in TASK_BATCHES for key, _ in batch}
+    actual = {p.stem for p in directory.glob('*.txt')}
+    if actual != keys:
+        raise ValueError(f'專屬任務檔缺漏或未登記 {sorted(actual ^ keys)}')
+    tasks = {}
+    for key in sorted(keys):
+        raw = (directory / f'{key}.txt').read_text(encoding='utf-8')
+        if any(token in raw.lower() for token in ('`', '\\', '${', '</script', '/* @jx:')):
+            raise ValueError(f'{key} 任務含不安全的模板字元')
+        tasks[key] = raw.removesuffix('\n').split('\n\n')
+
+    identities, groups = [], []
+    for index, batch in enumerate(TASK_BATCHES):
+        calls = []
+        for key, count in batch:
+            area = 'acad' if key == 'acad' else 'evil' if key in ('xuesha', 'shihun') else 'sect'
+            selected = tasks[key][:count]
+            del tasks[key][:count]
+            if len(selected) != count:
+                raise ValueError(f'{key} 專屬任務不足')
+            for block in selected:
+                lines = block.splitlines()
+                if (len(lines) != 6 or not lines[0].startswith('@') or not all(map(str.strip, lines))
+                        or not all(c.startswith(('F ', 'S ', 'C ')) for c in lines[3:])):
+                    raise ValueError(f'{key} 任務格式有誤 {block[:40]}')
+                labels = [c.split('|')[:1 if c.startswith('C ') else 2] for c in lines[3:]]
+                identities.append((key, area, lines[1], labels))
+            body = '\n\n'.join(selected)
+            calls.append(f"TK('{key}','{area}',`\n{body}\n`);\n")
+        groups.append(('\n' if index == 0 else '').join(calls))
+    if any(tasks.values()):
+        raise ValueError('有未登記的專屬任務')
+    digest = sha256(json.dumps(identities, ensure_ascii=False).encode()).hexdigest()
+    if digest != TASK_DIGEST:
+        raise ValueError(f'任務標題、選項或順序變動，請先驗證舊檔對應 {digest}')
+    return '\n'.join(groups).encode()
+
+
+def legacy_scripts(template, source):
+    if (LEGACY_TOKEN.findall(template) != LEGACY_MARKERS or
+            re.search(rb'^[ \t]*(?:TK\s*\(|const (?:EVENTS|QDEF|QGUIDE|TRIAL2?|TEV[23]?)\s*=)', template, re.M)):
+        raise ValueError('舊式事件與任務標記異常或模板殘留註冊')
+    directory = source / 'legacy'
+    actual = {p.stem for p in directory.glob('*.js')}
+    if actual != set(LEGACY_NAMES):
+        raise ValueError(f'舊式事件檔缺漏或未登記 {sorted(actual ^ set(LEGACY_NAMES))}')
+    scripts = {TASK_MARKER: task_calls(source / 'tasks')}
+    boundaries = []
+    for name in LEGACY_NAMES:
+        raw = (directory / f'{name}.js').read_bytes()
+        lines = raw.decode('utf-8').splitlines()
+        if not raw.endswith(b'\n') or b'</script' in raw.lower() or b'/* @jx:' in raw:
+            raise ValueError(f'{name}.js 檔案邊界錯誤')
+        boundaries.append((name, lines[0], lines[-1], len(lines)))
+        scripts[f'/* @jx:legacy/{name} */\n'.encode()] = raw
+    digest = sha256(json.dumps(boundaries, ensure_ascii=False).encode()).hexdigest()
+    if digest != LEGACY_DIGEST:
+        raise ValueError(f'舊式事件檔首尾或行數改變，請核對事件清冊 {digest}')
+    return LEGACY_TOKEN.sub(lambda match: scripts[match[0]], template)
+
+
 def pack(source):
     """只讀取開發來源，無須先有發布檔。"""
     template = (source / 'game.html.in').read_bytes()
@@ -125,6 +212,7 @@ def pack(source):
         raise ValueError('模板中的過客標記必須唯一，且不得保留內嵌名單')
     if template.count(STORY_MARKER) != 1 or REGISTRATION.search(template):
         raise ValueError('模板中的劇情標記必須唯一，且不得保留內嵌劇情')
+    template = legacy_scripts(template, source)
     template = event_scripts(template, source / 'events')
     calls = npc_calls((source / 'npcs.txt').read_text(encoding='utf-8'))
     return template.replace(MARKER, calls).replace(STORY_MARKER, story_scripts(source / 'stories'))
@@ -172,7 +260,7 @@ def check():
     packaged = pack(ROOT / 'src')
     if packaged != original:
         raise ValueError('src 打包結果與 index.html 不符，請核對兩者差異')
-    print('PASS 從過客、18 人劇情、事件及模板打包，與發布檔逐位元組相同', flush=True)
+    print('PASS 從過客、18 人劇情、事件、任務及模板打包，與發布檔逐位元組相同', flush=True)
     with TemporaryDirectory() as tmp:
         folder = Path(tmp) / 'parts'
         split(packaged, folder)

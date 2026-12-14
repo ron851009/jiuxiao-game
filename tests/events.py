@@ -19,6 +19,28 @@ window.inventory = () => {
             ([a,list])=>[a,list.map(p=>p.id)])),
         quests: Object.fromEntries(Object.entries(QDEF).map(([k,v])=>[k,[v.n,v.dur]]))};
 };
+window.taskTexts = expected => {
+    const original = S;
+    try {
+        S = structuredClone(S);
+        const tasks = EVENTS.filter(e=>e.id.startsWith('tk_'));
+        if(tasks.length !== Object.keys(expected).length) throw Error('任務總數不符');
+        for(const realm of [1,3,5]){
+            S.realm = realm;
+            for(const e of tasks){
+                S.org = e.sk === 'acad' ? {t:'acad'} : {t:'sect',sid:e.sk,r:0};
+                if(!expected[e.id] || e.t !== TKB(expected[e.id]) || !tTitle(e))
+                    throw Error('任務編號與內容不符 '+e.id);
+                const choices = e.ch.map(c=>typeof c.t==='function'?c.t():c.t);
+                if(choices.length!==3 || choices.some(c=>!c.trim() || /NaN|undefined/.test(c)))
+                    throw Error('任務選項異常 '+e.id);
+            }
+        }
+        return tasks.length;
+    } finally {
+        S = original;
+    }
+};
 const questEvent = finish => EVENTS.find(e=>e.a==='east' &&
     Object.getOwnPropertyDescriptor(e,'t')?.value?.startsWith(finish?'書生還在渡口':'渡口邊，一個窮書生'));
 window.offer = () => [!!questEvent(false).c(),!!questEvent(true).c()];
@@ -174,6 +196,12 @@ def verify_events(browser, mode='test'):
         check(not errors, f'渡口重開無腳本例外 {errors}')
         p.close()
         return
+    expected = {}
+    for path in (HERE.parent / 'src' / 'tasks').glob('*.txt'):
+        for i, block in enumerate(path.read_text(encoding='utf-8').strip().split('\n\n'), 1):
+            expected[f'tk_{path.stem}_{i}'] = '\n'.join(block.splitlines()[1:3])
+    check(p.evaluate('rows=>taskTexts(rows)', expected) == 390,
+          '三種境界下 390 筆專屬任務編號、內文及 1170 個選項均可顯示')
     pending_ids = ['child','scholar','escort','demon','hermit']
     expired = {'child':-1,'scholar':-1,'demon':-1}
     last = [['escort','hermit'],expired,-10,-3,-1]
