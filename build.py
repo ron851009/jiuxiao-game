@@ -1,4 +1,4 @@
-"""九霄第 1 階段。從 src 打包單一 HTML，不改來源，不覆寫既有目錄或輸出檔。"""
+"""九霄第 2 階段。從 src 打包單一 HTML，不改來源，不覆寫既有目錄或輸出檔。"""
 import argparse
 import json
 from hashlib import sha256
@@ -16,6 +16,10 @@ ORDER = ['start.part', 'npcs.part', 'middle.part',
 # 每區兩次註冊。第二批接續第一批編號，順序影響舊檔與隨機選人。
 FIRST_BATCH = {'valley': 48, 'mist': 40, 'ruin': 34, 'beast': 36, 'lake': 33}
 MARKER = b'/* @jx:passers */\n'
+STORY_MARKER = b'/* @jx:stories */\n'
+# 56575d1 的角色代號與每則標題。存檔用陣列索引接續，順序變動必須先審查遷移。
+STORY_DIGEST = '91f9c48467987aa0fa7bc6ada1bb844a19616b3071b760df75f88469341aa609'
+REGISTRATION = re.compile(rb'^[ \t]*CHAR_ARCS\.(\w+)\s*=', re.M)
 # da62f7c 的過客 ID 與姓名對照，變動時先驗證舊檔遷移。
 NPC_DIGEST = '70b4153f28b46ee8af565d5dae5ed1ae5486df6a0e76e0dbbd56b628b4756031'
 
@@ -48,13 +52,34 @@ def npc_calls(text):
     return ''.join(chunks).encode()
 
 
+def story_scripts(directory):
+    expected = {f'{hero}.js' for hero in HEROES}
+    actual = {p.name for p in directory.glob('*.js')}
+    if actual != expected:
+        raise ValueError(f'角色劇情檔案缺漏或未登記 {sorted(actual ^ expected)}')
+    scripts, titles = [], []
+    for hero in HEROES:
+        raw = (directory / f'{hero}.js').read_bytes()
+        if (REGISTRATION.findall(raw) != [hero.encode()] or not raw.endswith(b'];\n')
+                or b'</script' in raw.lower()):
+            raise ValueError(f'{hero}.js 角色代號錯置、重複或檔案邊界錯誤')
+        names = re.findall(r"^    t: '([^'\n]+)',", raw.decode('utf-8'), re.M)
+        titles.extend(f'{hero}:{name}' for name in names)
+        scripts.append(raw)
+    if sha256('\n'.join(titles).encode()).hexdigest() != STORY_DIGEST:
+        raise ValueError('角色劇情標題或順序與舊存檔基準不一致')
+    return b''.join(scripts)
+
+
 def pack(source):
     """只讀取開發來源，無須先有發布檔。"""
     template = (source / 'game.html.in').read_bytes()
     if template.count(MARKER) != 1 or re.search(rb'^[ \t]*wnLoad\s*\(', template, re.M):
         raise ValueError('模板中的過客標記必須唯一，且不得保留內嵌名單')
+    if template.count(STORY_MARKER) != 1 or REGISTRATION.search(template):
+        raise ValueError('模板中的劇情標記必須唯一，且不得保留內嵌劇情')
     calls = npc_calls((source / 'npcs.txt').read_text(encoding='utf-8'))
-    return template.replace(MARKER, calls)
+    return template.replace(MARKER, calls).replace(STORY_MARKER, story_scripts(source / 'stories'))
 
 
 def boundaries(raw):
@@ -99,7 +124,7 @@ def check():
     packaged = pack(ROOT / 'src')
     if packaged != original:
         raise ValueError('src 打包結果與 index.html 不符，請核對兩者差異')
-    print('PASS 從獨立名單及模板打包，與發布檔逐位元組相同', flush=True)
+    print('PASS 從過客、18 人劇情及模板打包，與發布檔逐位元組相同', flush=True)
     with TemporaryDirectory() as tmp:
         folder = Path(tmp) / 'parts'
         split(packaged, folder)

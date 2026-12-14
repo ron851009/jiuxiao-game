@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from shutil import copytree
 from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.parse import urlsplit
@@ -16,6 +17,7 @@ from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build
+from stories import verify_stories
 
 KEY = 'jiuxiao_map_rebased_v1'
 
@@ -43,16 +45,38 @@ def verify_source():
         fields = rows[0].split('|')
         fields[7] = '打包測試用台詞'
         (isolated / 'npcs.txt').write_text('\n'.join(['|'.join(fields), *rows[1:]]), encoding='utf-8')
-        template.write_bytes(build.MARKER)
+        stories = copytree(source / 'stories', isolated / 'stories')
+        template.write_bytes(build.MARKER + build.STORY_MARKER)
         assert fields[7].encode() in build.pack(isolated)
-        for bad in (b'', build.MARKER * 2, build.MARKER + b'wnLoad();\n'):
-            template.write_bytes(bad)
+
+        def reject():
             try:
                 build.pack(isolated)
             except ValueError:
-                continue
-            raise AssertionError('應阻擋模板標記異常與殘留名單')
-    print('PASS 獨立修改台詞可打包，拒絕缺少標記、重複標記及殘留名單', flush=True)
+                return
+            raise AssertionError('未攔下錯誤的模板或劇情來源')
+
+        for marker, other, leftover in [(build.MARKER, build.STORY_MARKER, b'wnLoad();\n'),
+                                        (build.STORY_MARKER, build.MARKER, b'CHAR_ARCS.han = [];\n')]:
+            for bad in (b'', marker * 2, marker + leftover):
+                template.write_bytes(other + bad)
+                reject()
+        template.write_bytes(build.MARKER + build.STORY_MARKER)
+        hero = stories / 'han.js'
+        original = hero.read_bytes()
+        hero.unlink()
+        reject()
+        hero.write_bytes((stories / 'su.js').read_bytes())
+        reject()
+        hero.write_bytes(original + original)
+        reject()
+        hero.write_bytes(original.replace('演武場的借劍'.encode(), b'changed', 1))
+        reject()
+        hero.write_bytes(original)
+        (stories / 'unknown.js').write_bytes(original)
+        reject()
+    print('PASS 獨立修改台詞可打包，拒絕標記異常及殘留註冊', flush=True)
+    print('PASS 攔下缺檔、錯人、重複註冊、標題變動及未登記劇情檔', flush=True)
 
 
 def verify_ids(raw):
@@ -241,8 +265,9 @@ def play(ctx, url, update, people):
     page.reload()
     expect(page.locator('#nm')).to_have_text('拆合丙')
     assert slot(1) == backup and slot(2)['gen'] == 3
-    assert not errors, errors
     print('PASS 第二槽輪迴、重擲、離線重開保留雙印記，第一槽未被覆寫', flush=True)
+    verify_stories(page, seed, KEY)
+    assert not errors, errors
 
 
 if __name__ == '__main__':
