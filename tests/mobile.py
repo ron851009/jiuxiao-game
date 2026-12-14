@@ -913,6 +913,84 @@ def run(browser, baseline, width):
         check(gear(state(p), 'armor') == armor, '重開保留本命甲狀態' if natal else '重開保留一般甲耐久')
         p.close()
 
+    # 坐騎與套裝只使用合成角色。每次重開後再從介面觸發存檔，檢查舊欄位不重複轉換。
+    def mount_menu():
+        p.locator('[data-a=dongfu]').tap()
+        p.locator('[data-m=dft][data-id=mount]').tap()
+
+    seed = {**before, 'realm': 2, 'race': 'ren', 'day': 0, 'stones': 500,
+            'bag': {'iron': 3, 'honey': 1}, 'mount': 'pony', 'talent': [],
+            'mounts': [dict(u='pony', k='horse', loy=35, fed=0, dur=100),
+                       dict(u='boat', k='boat', dur=49, loy=70, fed=0)]}
+    p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+    mount_menu()
+    expect(gear_button('mride', 'boat')).to_be_disabled()
+    gear_button('mfeed', 'pony:honey').tap()
+    fed = state(p)
+    check(fed['bag'] == {'iron': 3} and fed['mounts'][0]['loy'] == 45
+          and fed['mounts'][0]['fed'] == fed['m'], '踏雲駒餵蜜一次，忠誠由 35 回升到 45')
+    gear_button('mrep', 'boat').tap()
+    gear_button('mride', 'boat').tap()
+    p.reload()
+    fixed = state(p)
+    check(fixed['mount'] == 'boat' and fixed['mounts'][1]['dur'] == 100 and
+          fixed['stones'] == 214 and fixed['day'] == 5 and not fixed['bag']
+          and fixed['mounts'][0] == fed['mounts'][0], '流雲梭維修扣三鐵、286 靈石與五日，重開保留騎乘及餵養')
+    p.close()
+
+    legacy = {**before, 'realm': 2, 'ride': 2, 'mounts': [], 'mount': None}
+    p = open_game(ROOT, True, {**data, SLOT: json.dumps(legacy)})
+    mount_menu()
+    gear_button('mride', '').tap()
+    migrated = state(p)
+    check(migrated['ride'] == 0 and [m['k'] for m in migrated['mounts']] == ['horse', 'boat']
+          and not migrated['mount'], '舊版 ride=2 保留踏雲駒與流雲梭，可下來步行')
+    p.reload()
+    mount_menu()
+    boat = migrated['mounts'][1]['u']
+    gear_button('mride', boat).tap()
+    check(state(p)['mounts'] == migrated['mounts'] and state(p)['mount'] == boat,
+          '重開再騎流雲梭，舊坐騎不重複發放')
+    p.close()
+
+    for roll, won in [(0.01, True), (0.999, False)]:
+        seed = {**before, 'realm': 2, 'bag': {'iron': 4, 'copper': 2, 'leimu': 1},
+                'mounts': [], 'mount': None, 'qi': {'xp': 0, 'scrap': 0}, 'talent': []}
+        p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+        p.locator('[data-a=alch]').tap()
+        p.locator('[data-m=tab-qi]').tap()
+        improve('mcraft', 'muyuan', '煉成了' if won else '材料全廢', roll)
+        expect(gear_button('mcraft', 'muyuan')).to_be_disabled()
+        p.reload()
+        made = state(p)
+        check(not made['bag'] and made['qi']['xp'] == 2 and made['m'] == seed['m'] + 1
+              and [m['k'] for m in made['mounts']] == (['muyuan'] if won else [])
+              and made['mount'] == (made['mounts'][0]['u'] if won else None),
+              '機關木鳶煉成後自動騎乘' if won else '機關木鳶失敗仍耗一份材料與一月，保留器道經驗')
+        p.close()
+
+    sword = dict(u='s', b='jian', gr=5, sub=2, el='雷', mods=['攻', '遁'], lv=0,
+                 dur=100, n='青冥劍', xs='qm_jian')
+    plate = dict(sword, u='a', b='jia', n='青冥甲', xs='qm_jia', mods=['守', '土'])
+    pearl = dict(u='d', b='jie', gr=5, sub=2, el='', mods=[], lv=0, dur=100, n='龍珠', dragon='zhu')
+    seed = {**before, 'realm': 4, 'arts': [sword, plate, pearl], 'eq': {'wpn': 's'}}
+    p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+    p.locator('[data-a=art]').tap()
+    expect(p.locator('#modal')).to_contain_text('青冥套裝 1/3')
+    gear_button('eq', 'a').tap()
+    expect(p.locator('#modal')).to_contain_text('青冥套裝 2/3')
+    gear_button('eq', 'd').tap()
+    p.reload()
+    p.locator('[data-a=art]').tap()
+    expect(p.locator('#modal')).to_contain_text('青冥套裝 2/3')
+    gear_button('uneq', 'arm').tap()
+    expect(p.locator('#modal')).to_contain_text('青冥套裝 1/3')
+    loaded = state(p)
+    check(loaded['eq']['acc'] == 'd' and not loaded['eq']['arm'] and
+          loaded['arts'] == [sword, plate, dict(pearl, gr=6, sub=0)],
+          '換裝重算青冥件數，舊龍珠升為道階下品且不重複')
+    p.close()
+
     # 宗門與書院分別從相同的合成角色開始，固定人族、零名聲、無天賦。
     def org_page(seed, task=False):
         page = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)}, fixture=task)

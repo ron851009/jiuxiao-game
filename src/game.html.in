@@ -1166,12 +1166,7 @@ $('card').addEventListener('click',e=>{
   if(m==='npcheal'||m==='npccure'){npcRescue(id,m==='npccure');save();render();relDetail(id.split(':')[0])}
   if(m==='qlist')questModal('side');
 /* @jx:systems/forge-controls */
-  if(m==='rep'){repairArt(id);save();render();const _m=qMsg;qMsg='';qiModal();if(_m)showCraftPop('修復法寶',_m)}
-  if(m==='repScrap'){repairArtScrap(id);save();render();const _m=qMsg;qMsg='';qiModal();if(_m)showCraftPop('碎屑修復法寶',_m)}
-  if(m==='enh'){enhArt(id);save();render();const _m=qMsg;qMsg='';qiModal();if(_m)showCraftPop('強化法寶',_m)}
-  if(m==='eq'){equip(id);save();render();artModal()}
-  if(m==='uneq'){S.eq[id]=null;save();render();artModal()}
-  if(m==='natal'){const a=S.arts.find(x=>x.u===id);if(a&&S.realm>=3&&!S.arts.some(x=>x.natal)){a.natal=1;a.dur=100;log(`以心血祭煉${a.n}，從此成為本命法寶。`,'gold')}save();render();artModal()}
+/* @jx:systems/artifact-controls */
   if(m==='canwu'){canwu();if(!S.dead){save();render();gfModal()}}
   if(m==='evo'){evolve(i);save();render();gfModal()}
   if(m==='gfsw'){if(S.gfs.includes(id)){S.gf=id;log(`改修《${GF[id].n}》。`,'dim')}save();render();gfModal()}
@@ -1622,47 +1617,12 @@ function gfModal(){
   <ul class="items">${stats}</ul>${cw}${evoH}${sw}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
 }
 /* ---- 法寶 ---- */
-const ABASE={jian:{n:'劍',slot:'wpn'},jia:{n:'甲',slot:'arm'},jie:{n:'靈戒',slot:'acc'},ding:{n:'丹鼎',slot:'acc'}};
-const SLOTN={wpn:'武器',arm:'防具',acc:'飾品'};
-const AVAL={jian:[2,4,7,11,16,22,30],jia:[4,8,12,17,23,30,38],jie:[2,4,6,9,12,16,20],ding:[2,4,6,9,12,16,20]};
-const ANAME={jian:{'':'青鋒劍','火':'赤炎劍','寒':'寒霜劍','雷':'驚雷劍'},jia:{'':'玄鐵甲','火':'赤炎甲','寒':'冰魄甲','雷':'雷紋甲'},jie:{'':'聚靈戒','火':'炎心戒','寒':'霜華戒','雷':'雷音戒'},ding:{'':'青銅丹鼎','火':'赤焰丹鼎','寒':'寒玉丹鼎','雷':'紫雷丹鼎'}};
-const MODD={攻:'勝算+4',守:'減傷+6%',聚:'修煉+3%',心:'心魔關+5%',土:'耐久消耗減半',遁:'戰鬥中可遁走'};
-const KE={火:'寒',寒:'火',雷:'邪'};
-const REQR=[0,0,1,2,3,4,4];
-const ORE=g=>g<=1?'iron':g===2?'copper':'meteor';
-function mkArt(b,gr,sub,el='',mods=[],o={}){return {u:Date.now().toString(36)+rnd(1000,9999),b,gr,sub,el,mods,lv:0,dur:100,n:ANAME[b][el||''],...o}}
-const artName=a=>`${a.n}${a.lv?`+${a.lv}`:''}${a.natal?'〔本命法寶〕':''}`;
-const artTag=a=>`${GRADE[a.gr]}階${SUB[a.sub]}品${a.el?'・'+a.el:''}${a.anc?'・古寶':''}${a.dragon?'・龍族秘寶':''}${a.xs&&typeof XS!=='undefined'&&XS[a.xs]?'・'+XSN[XS[a.xs].set]+'套':''}${a.natal?'・本命':''}`;
-const artPow=a=>(!a||a.dur<=0)?0:(a.dragon?1.15:1)*AVAL[a.b][a.gr]*(1+.15*a.sub)*(1+.06*a.lv)*(a.natal?1.3:1)*(a.b==='jian'&&hasT('sword')?1.3:1);
-const eqA=s=>S.eq?.[s]?S.arts.find(a=>a.u===S.eq[s]):null;
-const modN=m=>['wpn','arm','acc'].reduce((n,s)=>{const a=eqA(s);return n+(a&&a.dur>0?a.mods.filter(x=>x===m).length:0)},0);
-function wpnBonus(el){const w=eqA('wpn');let b=artPow(w)+modN('攻')*4;el=el||curEl;if(w&&w.dur>0&&w.b==='jian'&&inS('tianjian'))b+=5;if(w&&w.dur>0&&w.el&&el&&KE[w.el]===el)b+=15;return Math.round(b)}
-const armorRed=()=>Math.min(60,Math.round(artPow(eqA('arm'))+modN('守')*6+petArm()+bloodB('arm')+(S.race==='mo'?10:0)+mwB()));
-const ringRate=()=>{const a=eqA('acc');return Math.round((a?.b==='jie'?artPow(a):0)+modN('聚')*3)};
-const dingB=()=>{const a=eqA('acc');return Math.round(a?.b==='ding'?artPow(a):0)};
-function effText(a){const p=Math.round(artPow(a));const m={jian:`勝算+${p}%`,jia:`減傷${p}%`,jie:`修煉+${p}%`,ding:`丹符器成功率+${p}%`}[a.b];return `${m}${a.mods.length?'・'+a.mods.map(x=>`${x}紋（${MODD[x]}）`).join('、'):''}${a.natal?'':`・耐久${a.dur}/100`}`}
-function wear(slot,amt){const a=eqA(slot);if(!a||a.natal||a.dur<=0)return;if(a.anc||a.mods.includes('土')||inS('qianji'))amt=Math.ceil(amt/2);a.dur=Math.max(0,a.dur-amt);if(a.dur===0)notes.push(`${artName(a)}損毀了，${a.anc?'可惜古寶當世無人能修。':'需到器房修復。'}`)}
-function artModal(){
-  const slots=['wpn','arm','acc'].map(s=>{const a=eqA(s);return `<li><div><b>${SLOTN[s]}：${a?artName(a):'空'}</b><small>${a?`${artTag(a)}・${effText(a)}`:'—'}</small></div>${a?`<button data-m="uneq" data-id="${s}">卸下</button>`:''}</li>`}).join('');
-  const inv=S.arts.filter(a=>!Object.values(S.eq).includes(a.u));
-  const natalOk=S.realm>=3&&!S.arts.some(a=>a.natal);
-  const eqd=['wpn','arm','acc'].map(eqA).filter(Boolean);
-  modal(`<h3>法寶</h3><p class="small">法寶需相應境界才能驅使：玄階需煉氣、地階需築基、天階需金丹、仙階與道階需元嬰。屬性相剋時勝算+15%（火剋寒、寒剋火、雷剋邪祟）。</p>
-  <h4>裝備中</h4><p class="small">裝備合計：勝算+${Math.round(artPow(eqA('wpn'))+modN('攻')*4)}%・減傷 ${Math.round(artPow(eqA('arm'))+modN('守')*6)}%・修煉+${ringRate()}%・丹符器成功率+${dingB()}%<br>心紋 ${modN('心')}・土紋 ${modN('土')}・遁紋 ${modN('遁')}｜強化上限：一般 +10、本命 +20</p><ul class="items">${slots}</ul>
-  ${natalOk&&eqd.length?`<h4>本命法寶</h4><p class="small">金丹修士可將一件法寶祭煉為本命：效果×1.3、永不損耗、強化上限提升到+20。一經祭煉，無法更改。</p><ul class="items">${eqd.map(a=>`<li><div><b>${artName(a)}</b><small>${artTag(a)}</small></div><button data-m="natal" data-id="${a.u}">祭煉</button></li>`).join('')}</ul>`:''}
-  <h4>儲物</h4>${inv.length?`<ul class="items">${inv.map(a=>{const ok=S.realm>=REQR[a.gr];return `<li><div><b>${artName(a)}</b><small>${artTag(a)}・${effText(a)}</small></div>${ok?`<button data-m="eq" data-id="${a.u}">裝備</button>`:`<em>需${REALMS[REQR[a.gr]].n}期</em>`}</li>`}).join('')}</ul>`:'<p class="empty">沒有其他法寶。可在器房煉製、坊市購買，或在遺跡尋得古寶。</p>'}
-  <div class="row"><button class="go" data-m="close">關閉</button></div>`);
-}
-function equip(u){const a=S.arts.find(x=>x.u===u);if(!a||S.realm<REQR[a.gr])return;S.eq[ABASE[a.b].slot]=a.u}
+/* @jx:systems/artifacts */
+/* @jx:systems/equipment-effects */
+/* @jx:systems/equipment-menu */
 /* ---- 煉器 ---- */
 /* @jx:systems/forging */
-function repairArt(u){const a=S.arts.find(x=>x.u===u);if(!a||a.anc||a.dur>=100||!has(ORE(a.gr)))return;take(ORE(a.gr));a.dur=100;qMsg=`${artName(a)}修復如初。`}
-function repairArtScrap(u){const a=S.arts.find(x=>x.u===u);if(!a||a.anc||a.dur>=100||(S.qi.scrap||0)<2)return;S.qi.scrap-=2;a.dur=100;qMsg=`以靈金碎屑×2 將${artName(a)}修復如初。`}
-function enhArt(u){
-  const a=S.arts.find(x=>x.u===u);const cap=a?.natal?20:10;if(!a||a.lv>=cap)return;
-  const o=ORE(a.gr),n=Math.ceil((a.lv+1)/2);if(!has(o,n))return;take(o,n);
-  if(Math.random()*100<Math.min(98,Math.max(20,100-a.lv*8)+(inS('qingyun')&&a.b==='jian'?10:0))){a.lv++;qMsg=`強化成功，${artName(a)}。`}else{const keep=a.natal||inS('qianji');if(!keep)a.dur=Math.max(0,a.dur-10);S.qi.scrap=(S.qi.scrap||0)+1;qMsg=`強化失敗，${a.n}靈光一黯${keep?'':'，耐久−10'}。收集到 1 份靈金碎屑。`}
-}
+/* @jx:systems/artifact-upgrades */
 /* @jx:systems/forge-menu */
 /* ---- 新天賦 ---- */
 Object.assign(TALENTS,{
@@ -1684,13 +1644,7 @@ Object.assign(TALENTS,{
   tag('一具石傀儡守在墓道口',{el:'邪'});
 }
 /* ---- 礦脈與古寶 ---- */
-const ANC=[
-  {b:'jian',gr:3,sub:2,el:'雷',mods:['攻','土'],n:'紫電古劍'},
-  {b:'jia',gr:3,sub:2,el:'',mods:['守','土'],n:'玄龜古甲'},
-  {b:'jie',gr:4,sub:2,el:'',mods:['聚','心'],n:'星紋古戒'},
-  {b:'jian',gr:4,sub:2,el:'寒',mods:['攻','遁'],n:'霜河古劍'}
-];
-function giveAnc(){const t=ANC[rnd(0,ANC.length-1)];const a=mkArt(t.b,t.gr,t.sub,t.el,t.mods,{n:t.n,anc:1});S.arts.push(a);return a}
+/* @jx:systems/ancient-artifacts */
 /* @jx:legacy/mining */
 EVENTS.forEach(e=>{e.id=e.t.slice(0,10)});
 {const ev=EVENTS.find(e=>e.t.startsWith('山洞裡坐著一具金丹修士的遺骸'));if(ev){const o=ev.ch[1].r;ev.ch[1].r=()=>{let r=o();if(Math.random()<.3){const a=giveAnc();r+=`戒中還有一件古寶：「${a.n}」。`}return r}}}
@@ -3332,15 +3286,10 @@ Object.assign(NPC,{
 });
 Object.assign(GIFT,{ying:{like:['iron','heal'],love:['meteor']},huamian:{like:['herb','honey'],love:['lotus']},mowen:{like:['honey','calm'],love:['fruit']}});
 /* ---- 交通工具 ---- */
-Object.assign(ITEMS,{
-  horse:{n:'踏雲駒',d:'坐騎。使用後，外出歷練與下山遊歷的路程耗時減少三成。',buy:1000,sell:300,gr:2,use:()=>{S.ride=Math.max(S.ride||0,1);return '從此出行騎踏雲駒，路上省三成時間'}},
-  boat:{n:'流雲梭',d:'飛行法寶。需築基期。使用後，出行耗時減少三分之二。',buy:7500,sell:2000,gr:3,ok:()=>S.realm>=2,no:'需築基期才能駕馭',use:()=>{S.ride=2;return '從此御梭出行，路上省三分之二時間'}}
-});
-QSHOP.push({id:'horse',p:800},{id:'boat',p:6000});MSHOP.push(QSHOP[QSHOP.length-2],QSHOP[QSHOP.length-1]);
+/* @jx:systems/mount-items */
 const TP_COST=()=>S.zhen?.arr?.chuansong?0:([30,30,80,200,500,1200,2400][S.realm]??2400);
 const tpOwn=()=>!!S.zhen?.arr?.chuansong;
-const travelDays=b=>{if(S.tpNext||tpOwn())return 1;const r=mRed();if(r>0){mWear(b);S.rides=(S.rides||0)+1;if(S.rides>=30&&!hasT('zongheng')&&chk(10))awaken('zongheng',1)}return Math.max(1,Math.round(b*(1-r)))};
-const rideTxt=()=>{if(tpOwn())return '你走洞府的傳送陣出行，一日來回。';if(S.tpNext)return '這次走傳送陣，一日來回。';const c=curMount();if(!c)return '';if(mBroken(c))return `${c.n}耐久不足五成，得先維修，這次只能步行。`;return `你${c.live?'騎著':'駕著'}${c.n}出行，路程減少${Math.round(mRed()*100)}%。`};
+/* @jx:systems/mount-travel */
 function tpBtn(){return tpOwn()?'':`<div class="seg"><button data-m="tpn" class="${S.tpNext?'on':''}">${S.tpNext?'已選：':''}下次走傳送陣（${TP_COST()}靈石・一日來回）</button></div>`}
 /* ---- 代煉、拍賣、黑市 ---- */
 /* @jx:systems/commission */
@@ -4012,74 +3961,16 @@ const isYao=()=>S.race==='yao',isMo=()=>S.race==='mo';
 /* @jx:legacy/home-extra */
 /* 主線事件改為隨機抽 */
 /* ===== V1.0.16：坐騎系統（五條取得管道、餵養、耐久、縱橫、種族連動） ===== */
-Object.assign(TALENTS,{zongheng:{n:'縱橫',d:'坐騎路程再縮短一成；馴服靈獸的把握+15%。'}});
-const MOUNT={
-  horse:{n:'踏雲駒',live:1,red:.3,src:'坊市購買',fx:'路程−30%'},
-  chizong:{n:'赤鬃靈駒',live:1,red:.4,fight:3,src:'萬妖嶺馴服',fx:'路程−40%・勝算+3%'},
-  zhuifeng:{n:'追風豹',live:1,red:.5,fight:5,src:'御獸宗貢獻堂',fx:'路程−50%・勝算+5%'},
-  xuanhe:{n:'墨羽玄鶴',live:1,red:.5,xj:5,src:'遊歷奇遇',fx:'路程−50%・每趟下山遊歷心境+5'},
-  tuo:{n:'行商駝',live:1,red:.35,buy:.95,src:'雲遊散盟貢獻堂',fx:'路程−35%・坊市買價九五折'},
-  muyuan:{n:'機關木鳶',live:0,red:.5,flee:10,src:'千機樓貢獻堂／器房煉製',fx:'路程−50%・逃跑把握+10%'},
-  boat:{n:'流雲梭',live:0,red:.67,src:'坊市購買／器房煉製（需築基）',fx:'路程−2/3'}
-};
-const PRIDE={hawk:.67,snake:.6,wolf:.5,turtle:.45};
-const mInit=()=>{S.mounts??=[];if(S.ride&&!S.mounts.length){const r=S.ride;S.ride=0;addMount('horse',{},1);if(r===2){addMount('boat',{},1);S.mount=S.mounts[1].u}}return S.mounts};
-function addMount(k,o={},quiet){S.mounts??=[];const m={u:'m'+Date.now().toString(36)+rnd(0,999),k,loy:70,fed:S.m,dur:100,...o};S.mounts.push(m);if(!S.mount)S.mount=m.u;if(!quiet)log(`得到坐騎：${MOUNT[k].n}。`,'gold');return `你得到了坐騎「${MOUNT[k].n}」（${MOUNT[k].fx}）。到洞府經營的「坐騎」頁可以切換、餵養${MOUNT[k].live?'':'與維修'}。`}
-const hasMount=k=>(S.mounts||[]).some(m=>m.k===k);
-function curMount(){mInit();if(String(S.mount||'').startsWith('pet:')){const p=(S.pets||[]).find(x=>x.u===S.mount.slice(4));if(p&&p.st>=2&&PRIDE[p.sp]&&p.loy>=70)return {pet:p,k:'pet',live:1,red:PRIDE[p.sp],n:petN(p)};S.mount=null;return null}
-  const m=S.mounts.find(x=>x.u===S.mount);if(!m)return null;const d=MOUNT[m.k];return {...d,m,k:m.k}}
-const mBroken=c=>c&&!c.live&&c.m.dur<50;
-const mWeak=c=>c&&c.live&&!c.pet&&c.m.loy<40;
-function mRed(){const c=curMount();if(!c||mBroken(c)||(c.k==='boat'&&S.realm<2))return 0;let r=c.red*(mWeak(c)?.5:1);if(hasT('zongheng'))r+=.1;return Math.min(.8,r)}
-function mFight(){const c=curMount();if(!c||c.pet||!c.fight)return 0;return Math.round(c.fight*(mWeak(c)?.5:1)*(S.race==='mo'&&c.m.tamed?2:1))}
-const mFlee=()=>{const c=curMount();return c&&!mBroken(c)&&c.flee?c.flee:0};
-const mBuy=()=>{const c=curMount();return c&&c.buy&&!mWeak(c)?c.buy:1};
-function mWear(b){const c=curMount();if(!c||c.live||mBroken(c))return;const w=Math.max(1,Math.round(b/5*(S.race==='ren'||!S.race?.5:1)));c.m.dur=Math.max(0,c.m.dur-w);if(c.m.dur<50)log(`${c.n}耐久剩 ${c.m.dur}%，低於五成，必須維修才能再用。`,'red')}
-function mountTick(){for(const m of (S.mounts||[])){const d=MOUNT[m.k];if(!d.live)continue;if(careOn(m))m.fed=S.m;if(S.m-m.fed>6){m.loy=Math.max(0,m.loy-(S.race==='yao'||hasT('tongling')?1:2))}}
-  const gone=(S.mounts||[]).filter(m=>MOUNT[m.k].live&&m.loy<=0);for(const m of gone){log(`${MOUNT[m.k].n}太久沒人照顧，掙脫韁繩跑了。`,'red');if(S.mount===m.u)S.mount=null}S.mounts=(S.mounts||[]).filter(m=>!gone.includes(m))}
-const tameP=()=>clamp(25+S.gg*3+S.realm*6+(hasT('zongheng')?15:0)+(hasT('yuling')?10:0)+(hasT('tongling')?10:0)+(S.race==='yao'?20:S.race==='mo'?-15:0),5,90);
-/* 取得：坊市（改為加入坐騎欄） */
-ITEMS.horse.d='坐騎（活的，要餵養）。使用後加入坐騎欄：外出歷練與下山遊歷的路程耗時減少三成。';ITEMS.horse.use=()=>addMount('horse');
-ITEMS.boat.d='飛行法寶坐騎。需築基期。使用後加入坐騎欄：出行耗時減少三分之二；會損耗，耐久低於五成要維修。';ITEMS.boat.use=()=>addMount('boat');
-Object.assign(ITEMS,{
-  m_zhuifeng:{n:'追風豹（幼）',d:'御獸宗的坐騎。使用後加入坐騎欄：路程−50%、勝算+5%。活的，要餵養。',gr:3,use:()=>addMount('zhuifeng')},
-  m_muyuan:{n:'機關木鳶',d:'千機樓的機關坐騎。使用後加入坐騎欄：路程−50%、逃跑把握+10%。不用餵養，但會損耗。',gr:3,use:()=>addMount('muyuan')},
-  m_tuo:{n:'行商駝',d:'雲遊散盟的駝獸。使用後加入坐騎欄：路程−35%、坊市買價九五折。活的，要餵養。',gr:2,use:()=>addMount('tuo')}
-});
-/* 取得：宗門貢獻堂 */
-{const ss=sectShop;sectShop=function(sid){const L=ss(sid);if(sid==='yushou')L.unshift({k:'m_zhuifeng',c:800,r:1});if(sid==='qianji')L.unshift({k:'m_muyuan',c:900,r:1});if(sid==='yunyou')L.unshift({k:'m_tuo',c:500,r:0});return L}}
+/* @jx:systems/mount-catalog */
+/* @jx:systems/mounts */
+/* @jx:systems/mount-sources */
 /* 取得：萬妖嶺馴服 */
 /* @jx:legacy/mounts */
 /* 取得：靈寵騎乘、煉器 —— 見坐騎頁與器房 */
-const MCRAFT={boat:{n:'流雲梭',gr:3,need:2,mat:{meteor:2,leimu:2,copper:3}},muyuan:{n:'機關木鳶',gr:2,need:1,mat:{iron:4,copper:2,leimu:1}}};
-let mMsg='';
-function mCraft(k){const r=MCRAFT[k];if(!r||S.realm<r.need||!Object.entries(r.mat).every(([a,n])=>has(a,n)))return;for(const [a,n] of Object.entries(r.mat))take(a,n);if(!passMonth())return;S.qi.xp=(S.qi.xp||0)+2;if(chk(qiRate(r.gr))){mMsg=`${r.n}煉成了。`+addMount(k);}else mMsg=`爐火一亂，${r.n}的骨架裂了，材料全廢。器道經驗+2。`}
-function mRepair(u){const m=(S.mounts||[]).find(x=>x.u===u);if(!m||MOUNT[m.k].live||m.dur>=100)return;const c=mRepCost(m);if(S.stones<c.st||!has('iron',c.iron))return;S.stones-=c.st;take('iron',c.iron);if(!passDays(5))return;m.dur=100;mMsg=`${MOUNT[m.k].n}修好了，耐久回到 100%。`}
-const mRepCost=m=>{const k=(100-m.dur);return {st:Math.round(k*8*(S.race==='ren'||!S.race?.7:1)),iron:Math.max(1,Math.ceil(k/25))}};
-function mFeed(u,it){const m=(S.mounts||[]).find(x=>x.u===u);if(!m||!MOUNT[m.k].live||!has(it))return;take(it);m.loy=Math.min(100,m.loy+({core1:20,core2:30,honey:10,herb:8}[it]||5));m.fed=S.m;mMsg=`${MOUNT[m.k].n}吃得很開心。忠誠 ${m.loy}。`}
+/* @jx:systems/mount-workshop */
 /* 介面：洞府經營・坐騎 */
-function mountTab(){
-  mInit();const c=curMount();
-  const L=S.mounts.map(m=>{const d=MOUNT[m.k],on=S.mount===m.u,brk=!d.live&&m.dur<50;
-    const st=d.live?`忠誠 ${m.loy}${m.loy<40?'（太低，效果減半）':''}${S.m-m.fed>6?'・餓了':''}`:`耐久 ${m.dur}%${brk?'（低於五成，必須維修）':''}`;
-    const feed=d.live?['core1','core2','honey','herb'].filter(k=>has(k)).map(k=>`<button data-m="mfeed" data-id="${m.u}:${k}">餵${ITEMS[k].n}</button>`).join(''):'';
-    const rep=!d.live&&m.dur<100?(()=>{const c=mRepCost(m);return `<button data-m="mrep" data-id="${m.u}" ${S.stones>=c.st&&has('iron',c.iron)?'':'disabled'}>維修（${stNeedHtml(c.st)}・${matItemHtml('iron',c.iron)}・五日）</button>`})():'';
-    return `<li class="mrow"><div><b>${d.n}</b>${on?'<span class="sub">騎乘中</span>':''}<small>${d.fx}・${st}<br>來源：${d.src}${m.tamed?'・親手馴服':''}${d.live?careTxt(m):''}</small></div><div class="mbtns">${on?'':`<button data-m="mride" data-id="${m.u}" ${brk?'disabled':''}>騎乘</button>`}${feed}${rep}${d.live?careBtn(m,'m'):''}</div></li>`}).join('');
-  const P=(S.pets||[]).filter(p=>p.st>=2&&PRIDE[p.sp]);
-  const pl=P.map(p=>{const on=S.mount==='pet:'+p.u;return `<li><div><b>${petN(p)}</b>${on?'<span class="sub">騎乘中</span>':''}<small>靈寵騎乘：路程−${Math.round(PRIDE[p.sp]*100)}%，保留出戰效果。忠誠 ${p.loy}${p.loy<70?'（要 70 以上才肯載你）':''}</small></div>${on?'':`<button data-m="mride" data-id="pet:${p.u}" ${p.loy>=70?'':'disabled'}>騎乘</button>`}</li>`}).join('');
-  return `${mMsg?`<p class="gold">${esc(mMsg)}</p>`:''}<p class="small">${c?`目前騎乘：<b>${c.n}</b>，路程 −${Math.round(mRed()*100)}%${mBroken(c)?'（損壞，無法使用）':''}`:'目前沒有騎乘坐騎，出行步行。'}${hasT('zongheng')?'・縱橫：再縮短一成':''}</p>
-  ${S.mounts.length?`<ul class="items">${L}</ul>`:'<p class="empty">還沒有坐騎。</p>'}${pl?`<h4>靈寵騎乘</h4><ul class="items">${pl}</ul>`:''}
-  ${c?'<div class="row inline"><button data-m="mride" data-id="">下來步行</button></div>':''}
-  <h4>取得坐騎</h4><p class="small">坊市買物（踏雲駒、流雲梭）・萬妖嶺馴服（赤鬃靈駒，把握 ${tameP()}%）・靈寵二次進化後可騎（炎蛟、雷鵬、靈龜、天狼）・宗門貢獻堂（御獸宗追風豹、千機樓機關木鳶、雲遊散盟行商駝）・器房煉製（流雲梭、機關木鳶）・遊歷奇遇（行善多了，邊城或許會遇到墨羽玄鶴）。<br>活的坐騎半年沒餵，忠誠會掉，掉到 0 會跑掉；法寶坐騎每次出行會損耗，耐久低於五成要維修才能再用。</p>`;
-}
-{const d0=dfModal;dfModal=function(){if(dfTab!=='mount')return d0();const tabs=`<div class="tabs" style="flex-wrap:wrap">${[['pet','靈寵'],['field','靈田'],['zhen','陣法'],['lw','靈物錄'],['mount','坐騎']].map(([k,n])=>`<button data-m="dft" data-id="${k}" class="${dfTab===k?'on':''}">${n}</button>`).join('')}</div>`;modal(`<h3>洞府經營</h3>${tabs}${mountTab()}<div class="row"><button class="go" data-m="close">關閉</button></div>`);mMsg=''}}
-Object.assign(OH,{
-  mride:id=>{S.mount=id||null;save();render();dfTab='mount';dfModal()},
-  mfeed:a=>{const [u,k]=a.split(':');mFeed(u,k);save();render();dfTab='mount';dfModal()},
-  mrep:u=>{mRepair(u);if(!S.dead){save();render();dfTab='mount';dfModal()}},
-  mcraft:k=>{mCraft(k);if(!S.dead){save();render();const _m=mMsg;mMsg='';qiModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府器房')showCraftPop('煉製坐騎',_m)}}
-});
-function mCraftHTML(){return `<h4>坐騎法寶</h4><ul class="items">${Object.entries(MCRAFT).map(([k,r])=>{const ok=S.realm>=r.need&&Object.entries(r.mat).every(([a,n])=>has(a,n));return `<li><div><b>${r.n}</b><small>${MOUNT[k].fx}・成功率${qiRate(r.gr)}%・需${['凡人','煉氣','築基'][r.need]}期以上・耗時一個月<br>${matHtml(r.mat)}</small></div><button data-m="mcraft" data-id="${k}" class="${ok?'craft-ready':''}" ${ok?'':'disabled'}>煉製</button></li>`}).join('')}</ul><p class="small">法寶坐騎的維修在洞府經營的「坐騎」頁。</p>`}
+/* @jx:systems/mount-menu */
+/* @jx:systems/mount-controls */
 /* ===== V1.0.19：玩法說明 ===== */
 const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
@@ -4814,21 +4705,7 @@ function TNH(a,id,name,role,src,o={}){const n0=EVENTS.length;TN(a,id,name,role,s
   for(const e of segs){e.hs=1;for(const ch of e.ch){const r0=ch.r;ch.r=function(){tnRetry=0;const out=r0.apply(this,arguments);if(tnRetry){const st=tns(id);st.s=e.tnSeg-1;st.x=0;st.h.pop();st.m=S.m;tnRetry=0}return out}}}
   if(o.need){const e1=segs.find(e=>e.tnSeg===1);if(e1){const c0=e1.c;e1.c=()=>!!S.flags?.['tnok_'+id]&&c0()}}}
 /* 龍族秘寶 */
-const DRG={jian:{b:'jian',n:'龍角戰戟',fx:'對妖獸勝算+5%'},jia:{b:'jia',n:'龍鱗寶甲',fx:'天劫雷傷−10%'},zhu:{b:'jie',n:'龍珠',fx:'戰鬥靈力上限+30、靈寵忠誠不降'}};
-function giveDragon(k){const d=DRG[k];if(!d)return '';if((S.arts||[]).some(a=>a.dragon===k))return '';const a=mkArt(d.b,6,0,'',[],{n:d.n,dragon:k});S.arts.push(a);log(`得到龍族秘寶「${d.n}」。`,'gold');return `得到龍族秘寶「${d.n}」（${d.fx}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
-function dragonEq(k){return !!S?.eq&&['wpn','arm','acc'].some(s=>{const a=eqA(s);return a&&a.dragon===k})}
-function dragonN(){return S?.eq?['wpn','arm','acc'].filter(s=>eqA(s)?.dragon).length:0}
-function dragonMul(){return bk()==='long'?1.5:1}
-function dragonB(k){if(!S||!S.eq)return 0;let v=0;const n=dragonN(),m=dragonMul();
-  if(k==='fight'){if(n>=2)v+=5*m;if(dragonEq('jian')&&curEv&&(curEv.beast||/妖|獸|蛟|狼|熊|蟒|猿|鷹|雕|蛇|狐|豹|龜|鰻|蟹/.test((curEv.foe||'')+(lastFoeK==='b'?'獸':''))))v+=5}
-  if(k==='trib'&&dragonEq('jia'))v+=10;return Math.round(v)}
-{const e0=effText;effText=function(a){let t=e0(a);if(a&&a.dragon){t=t.replace(/・耐久\d+\/100/,'');t+=`・${DRG[a.dragon].fx}・不會損壞`}return t}}
-{const w0=wear;wear=function(slot,amt){const a=eqA(slot);if(a&&a.dragon)return;return w0(slot,amt)}}
-{const s0=sellArt;sellArt=function(u){const a=(S.arts||[]).find(x=>x.u===u);if(a&&a.dragon)return;return s0(u)}}
-{const am=artModal;artModal=function(){am();const have=(S.arts||[]).filter(a=>a.dragon);if(!have.length)return;const n=dragonN(),m=dragonMul();
-  const miss=Object.keys(DRG).filter(k=>!dragonEq(k)).map(k=>DRG[k].n),on=x=>x?'class="gold"':'style="opacity:.5"';
-  const html=`<h4>龍族秘寶・套裝 ${n}/3</h4><p class="small"><span ${on(n>=2)}>兩件：戰鬥勝算 +${Math.round(5*m)}%</span><br><span ${on(n>=3)}>三件「龍威」：妖獸更常放你一馬（+${Math.round(15*m)}%）、心魔關 +${Math.round(5*m)}%</span>${n<3?`<br><span style="opacity:.5">尚缺：${miss.join('、')}</span>`:''}<br>覺醒龍血者套裝效果 ×1.5（目前${bk()==='long'?'已覺醒':'未覺醒'}）<br>龍族秘寶（道階下品）從奇遇取得，偶爾也會出現在黑市或拍賣；不會損壞、不能賣；可以祭煉為本命法寶。</p>`;
-  const h4=[...$('card').querySelectorAll('h4')].find(x=>/本命法寶|儲物/.test(x.textContent));if(h4)h4.insertAdjacentHTML('beforebegin',html)}}
+/* @jx:systems/dragon-artifacts */
 /* @jx:systems/pet-molin */
 /* @jx:systems/pet-adoption */
 /* 法則：大成以上每世最多兩道、玉簡感悟、參悟進度 */
@@ -5063,12 +4940,7 @@ Object.assign(OH,{
 /* 戰鬥加成：九幽中的累積加成、魔潮時魔物更強、古魔「留下來」 */
 {const d0=dragonB;dragonB=function(k){let v=d0(k);if(k==='fight'&&S){if(curArea?.id==='jiuyou'){v+=Math.min(10,S.jyF||0);if(moOn())v-=15}v+=Math.min(9,S.jyMo||0)+(S.flags?.jyYao?3:0)}return v}}
 /* 九幽古寶與鎮幽古劍 */
-const JYANC=[{b:'jia',gr:5,sub:1,el:'寒',mods:['守','土'],n:'幽冥骨甲'},{b:'jie',gr:5,sub:1,el:'',mods:['聚','心'],n:'黑月古戒'},{b:'ding',gr:5,sub:1,el:'火',mods:['聚','土'],n:'魔火丹鼎'}];
-function giveJyAnc(){const L=JYANC.filter(t=>!(S.arts||[]).some(a=>a.jyA===t.n));if(!L.length){give('mojing',10);return '你又找到一件九幽古寶的殘骸，只剩下碎片可用：得到魔晶×10。'}const t=L[rnd(0,L.length-1)];const a=mkArt(t.b,t.gr,t.sub,t.el,t.mods,{n:t.n,anc:1,jyA:t.n});S.arts.push(a);log(`得到九幽古寶「${t.n}」。`,'gold');return `得到九幽古寶「${t.n}」（${artTag(a)}・${effText(a)}）。`}
-function giveZhenyou(){if((S.arts||[]).some(a=>a.zy))return '';const a=mkArt('jian',5,0,'雷',['攻','遁','土'],{n:'鎮幽古劍',anc:1,zy:1});S.arts.push(a);log('得到鎮幽古劍。','gold');return '得到「鎮幽古劍」（仙階下品・雷・攻遁土三紋・不會損壞，可祭煉為本命法寶）。'}
-{const e0=effText;effText=function(a){let t=e0(a);if(a&&a.zy){t=t.replace(/・耐久\d+\/100/,'');t+='・封過九幽之門的劍・不會損壞'}return t}}
-{const w0=wear;wear=function(slot,amt){const a=eqA(slot);if(a&&a.zy)return;return w0(slot,amt)}}
-{const s0=sellArt;sellArt=function(u){const a=(S.arts||[]).find(x=>x.u===u);if(a&&a.zy)return;return s0(u)}}
+/* @jx:systems/abyss-artifacts */
 /* 事件效果標記 */
 const LAWFB={thunder:['leimu',2],soul:['core3',1],star:['star',2],ice:['lotus',1],fire:['lingzhi',1]};
 {const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
@@ -7898,75 +7770,15 @@ function canwuOk(){return !!S&&!!GF[S.gf]&&gfChOk(S.gf,gfCh()+1)}
 function canwuNeedTxt(){return gfChTxt(S.gf,gfCh()+1)}
 
 /* 7. 仙階上品兩套（青冥、玄黃）與龍族秘寶（道階下品） */
-var XSN={qm:'青冥',xh:'玄黃'};
-var XS={
-  qm_jian:{set:'qm',b:'jian',el:'雷',mods:['攻','遁'],n:'青冥劍'},
-  qm_jia:{set:'qm',b:'jia',el:'雷',mods:['守','土'],n:'青冥甲'},
-  qm_jie:{set:'qm',b:'jie',el:'雷',mods:['攻','心'],n:'青冥戒'},
-  qm_ding:{set:'qm',b:'ding',el:'雷',mods:['聚','土'],n:'青冥爐'},
-  xh_jian:{set:'xh',b:'jian',el:'',mods:['攻','聚'],n:'玄黃劍'},
-  xh_jia:{set:'xh',b:'jia',el:'',mods:['守','心'],n:'玄黃甲'},
-  xh_jie:{set:'xh',b:'jie',el:'',mods:['聚','心'],n:'玄黃戒'},
-  xh_ding:{set:'xh',b:'ding',el:'火',mods:['聚','土'],n:'玄黃鼎'}
-};
-var XSFX={qm:['兩件：戰鬥勝算 +5%','三件「劍仙」：天劫雷傷 −10%、鬥技威力 +15%'],xh:['兩件：修煉 +5%','三件「丹仙」：丹符器成功率 +8%、心魔關 +5%']};
-function xsHas(k){if(!S)return false;if(k.startsWith('dr_'))return (S.arts||[]).some(a=>a.dragon===k.slice(3));return (S.arts||[]).some(a=>a.xs===k)}
-function xsName(k){return k.startsWith('dr_')?DRG[k.slice(3)].n:XS[k].n}
-function xsGive(k){
-  if(!S||!(XS[k]||(k.startsWith('dr_')&&DRG[k.slice(3)])))return '';
-  if(xsHas(k)){give('fruit',1);return `你已經有${xsName(k)}了，這一件留不住，只換得延壽果×1。`}
-  if(k.startsWith('dr_'))return giveDragon(k.slice(3));
-  const d=XS[k],a=mkArt(d.b,5,2,d.el,[...d.mods],{n:d.n,xs:k});S.arts.push(a);log(`得到仙寶「${d.n}」。`,'gold');
-  return `得到「${d.n}」（${artTag(a)}・${effText(a)}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
-function xsN(set){if(!S||!S.eq)return 0;return ['wpn','arm','acc'].filter(s=>{const a=eqA(s);return a&&a.xs&&XS[a.xs]?.set===set}).length}
-{const d0=dragonB;dragonB=function(k){let v=d0(k);if(!S||!S.eq)return v;
-  if(k==='fight'&&xsN('qm')>=2)v+=5;
-  if(k==='trib'&&xsN('qm')>=3)v+=10;
-  if(k==='rate'&&xsN('xh')>=2)v+=5;
-  if(k==='craft'&&xsN('xh')>=3)v+=8;
-  return v}}
-{const e0=effText;effText=function(a){let t=e0(a);if(a&&a.xs){t=t.replace(/・耐久\d+\/100/,'');t+='・不會損壞'}return t}}
-{const w0=wear;wear=function(slot,amt){const a=eqA(slot);if(a&&a.xs)return;return w0(slot,amt)}}
-{const s0=sellArt;sellArt=function(u){const a=(S.arts||[]).find(x=>x.u===u);if(a&&a.xs)return;return s0(u)}}
-{const am=artModal;artModal=function(){am();if(!S)return;
-  let html='';
-  for(const set of ['qm','xh']){
-    const own=(S.arts||[]).filter(a=>a.xs&&XS[a.xs]?.set===set);if(!own.length)continue;
-    const n=xsN(set),on=x=>x?'class="gold"':'style="opacity:.5"';
-    const miss=Object.keys(XS).filter(k=>XS[k].set===set&&!xsHas(k)).map(k=>XS[k].n);
-    html+=`<h4>${XSN[set]}套裝 ${n}/3</h4><p class="small"><span ${on(n>=2)}>${XSFX[set][0]}</span><br><span ${on(n>=3)}>${XSFX[set][1]}</span><br>戒指與${set==='qm'?'丹爐':'丹鼎'}共用飾品格，擇一即可。${miss.length?`<br><span style="opacity:.5">尚未取得：${miss.join('、')}</span>`:''}<br>仙寶不會損壞、不能賣；可以祭煉為本命法寶。</p>`;
-  }
-  if(!html)return;
-  const h4=[...$('card').querySelectorAll('h4')].find(x=>/^龍族秘寶|本命法寶|儲物/.test(x.textContent));if(h4)h4.insertAdjacentHTML('beforebegin',html)}}
+/* @jx:systems/immortal-sets */
+/* @jx:systems/set-effects */
 
-/* 龍族秘寶：舊存檔升為道階下品 */
-function xsMigrate(){if(!S||!S.arts)return;for(const a of S.arts){if(a.dragon&&a.gr===5){a.gr=6;a.sub=0}}}
-{const r0=render;render=function(){xsMigrate();if(S&&S.flags?.xhJiaAt&&S.m>=S.flags.xhJiaAt&&!S.dead){delete S.flags.xhJiaAt;const t=xsGive('xh_jia');if(t)log(`洞府門口放著一件舊甲，甲上沾著渡口對岸的泥土。${t}`,'gold')}return r0.apply(this,arguments)}}
-setTimeout(()=>{try{if(S&&(S.arts||[]).some(a=>a.dragon&&a.gr===5)){xsMigrate();save();render()}}catch(e){}},0);
+/* @jx:systems/dragon-migration */
 
-/* 黑市與拍賣：只出現還沒有的那幾件；兩套與龍族秘寶分開判定 */
-function xsPool(dr){return dr?Object.keys(DRG).map(k=>'dr_'+k).filter(k=>!xsHas(k)):Object.keys(XS).filter(k=>!xsHas(k))}
-function xsBlack(){
-  if(!S)return [];
-  if(S.xsBk?.y!==year()){const L=[];
-    for(const dr of [0,1]){const P=xsPool(dr);if(P.length&&chk(8)){const k=P[rnd(0,P.length-1)];L.push({k,p:dr?rnd(80,100)*1000:rnd(50,70)*1000})}}
-    S.xsBk={y:year(),L}}
-  return S.xsBk.L.filter(x=>!xsHas(x.k))}
-function xsTag(k){return k.startsWith('dr_')?'道階下品・龍族秘寶':`仙階上品・${XSN[XS[k].set]}套`}
-function xsBlackRows(){return xsBlack().map(x=>`<li><div><b>${xsName(x.k)}</b><span class="sub">${fmtStones(x.p)} 靈石</span><small>${xsTag(x.k)}・不知從哪裡流出來的寶物，錯過了，下回不知道還有沒有。</small></div><button data-m="xsbk" data-id="${x.k}" ${S.stones>=x.p?'':'disabled'}>買</button></li>`).join('')}
-function xsLotN(l){return `${xsName(l.id)}（${xsTag(l.id)}）`}
-function xsAucAdd(A){if(!S||!A||A.xsy===year())return;A.xsy=year();
-  for(const dr of [0,1]){const P=xsPool(dr);if(P.length&&chk(12)){const id=P[rnd(0,P.length-1)],base=dr?75000:48000;A.L.push({k:'xs',id,n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}}}
+/* @jx:systems/set-market */
 
 /* 事件標記：xs:件、xsgive:件（交出去）、xsret:件（還回來）、xhjia（三年後送到洞府）；條件：famege:N、leiok */
-{const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
-  for(const t of fx.trim().split(/\s+/)){let m;
-    if((m=t.match(/^xs:(\w+)$/)))o+=xsGive(m[1]);
-    else if((m=t.match(/^xsgive:(\w+)$/))){const k=m[1],a=(S.arts||[]).find(x=>x.xs===k);if(a){for(const s of ['wpn','arm','acc'])if(S.eq?.[s]===a.u)S.eq[s]=null;S.arts=S.arts.filter(x=>x!==a);(S.flags??={})['xsgone_'+k]=1;o+=`${a.n}交了出去。`}}
-    else if((m=t.match(/^xsret:(\w+)$/))){const k=m[1];if(S.flags?.['xsgone_'+k]){delete S.flags['xsgone_'+k];o+=xsGive(k)}}
-    else if(t==='xhjia'){(S.flags??={}).xhJiaAt=S.m+36}
-    else rest.push(t)}
-  return f0(rest.join(' '))+o}}
+/* @jx:systems/set-events */
 {const r0=jyReqX;jyReqX=function(fx){const c0=r0(fx);if(!fx)return c0;const ex=[];let m;
   if((m=fx.match(/famege:(-?\d+)/))){const v=+m[1];ex.push(()=>(S.fame||0)>=v)}
   if(/\bleiok\b/.test(fx))ex.push(()=>eqA('wpn')?.el==='雷'||lawLv('thunder')>=1);
