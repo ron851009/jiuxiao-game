@@ -250,6 +250,73 @@ def run(browser, baseline, width):
     inventory(p, 600, {'core3': 1}, '重開後仍限購，靈石和三階妖丹數量正確')
     p.close()
 
+    # 固定角色與拍品，仍由畫面操作交易、扣款和存檔。
+    def service(tab, stones, bag, **extra):
+        seed = {**before, 'stones': stones, 'bag': bag, 'talent': [], 'day': 0, **extra}
+        page = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+        page.locator('[data-a=shop]').tap()
+        page.locator(f'[data-m=stab][data-id={tab}]').tap()
+        return page
+
+    for roll, result in [(0.5, {'qi': 2}), (0.99, {})]:
+        p = service('dai', 36, {'herb': 4})
+        plus = p.locator('[data-m=dqty][data-id="0"][data-i="1"]')
+        plus.tap()
+        expect(plus).to_be_disabled()
+        action = p.locator('[data-m=dai][data-i="0"]')
+        expect(action).to_have_attribute('data-id', '2')
+        p.evaluate('r => { Math.random = () => r }', roll)
+        action.tap()
+        expect(action).to_be_disabled()
+        p.reload()
+        end = state(p)
+        check(end['stones'] == 0 and end['bag'] == result and end['day'] == 20 and end['m'] == before['m'],
+              '批量代煉兩爐' + ('成丹' if result else '失敗') + '重開核對酬勞、材料、成品及耗時')
+        p.close()
+
+    lot = dict(k='i', id='star', n=1, base=100, hid=120, st=0)
+    p = service('auc', 130, {}, auc={'y': 1, 'xsy': 1, 'L': [lot, dict(lot, id='lotus')]})
+    p.locator('[data-m=bid][data-i="1"][data-id="0"]').tap()
+    check(state(p)['stones'] == 130 and not state(p)['bag'], '未得標不扣款、不發物品')
+    p.locator('[data-m=bid][data-i="0"][data-id="1"]').tap()
+    p.reload()
+    p.locator('[data-a=shop]').tap()
+    p.locator('[data-m=stab][data-id=auc]').tap()
+    expect(p.locator('[data-m=bid]')).to_have_count(0)
+    end = state(p)
+    check([x['st'] for x in end['auc']['L']] == [1, -1] and end['bag'] == {'star': 1}
+          and end['stones'] == 0, '得標只入帳一次，重開兩件都不能再次出價')
+    p.close()
+
+    p = service('black', 570, {}, fame=0)
+    p.evaluate('Math.random = () => 0.1')
+    p.locator('[data-m=bkb][data-i="0"]').tap()
+    p.locator('#buyPopOk').tap()
+    end = state(p)
+    check(end['stones'] == 80 and end['bag'] == {'core3': 1} and end['fame'] == -1,
+          '黑市買入三階妖丹後遇巡查，按餘額扣兩成並減一名聲')
+    p.evaluate('Math.random = () => 0.8')
+    p.locator('[data-m=bks][data-id=core3]').tap()
+    p.reload()
+    end = state(p)
+    check(end['stones'] == 470 and not end['bag'] and end['fame'] == -1, '黑市賣出後重開只結算一次')
+    p.close()
+
+    seed = {**before, 'bag': {'dj1': 1, 'fj1': 1}, 'talent': []}
+    p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+    p.locator('[data-a=bag]').tap()
+    p.locator('[data-bag=book] summary').tap()
+    p.evaluate('Math.random = () => 0.99')
+    p.locator('[data-m=use][data-id=dj1]').tap()
+    expect(p.locator('#card')).to_contain_text('丹道經驗+4')
+    p.locator('[data-m=bagback]').tap()
+    expect(p.locator('[data-m=use][data-id=fj1]')).to_be_visible()
+    p.reload()
+    end = state(p)
+    check(end['m'] == before['m'] + 1 and end['alch']['xp'] == before['alch']['xp'] + 4
+          and end['bag'] == {'fj1': 1}, '研讀後返回行囊保留分類，重開只耗一卷一月並保留經驗')
+    p.close()
+
     # 兩套材料分別走成功與失敗。使用一般製作按鈕，未進入手動小遊戲。
     cases = [
         ('alch', '聚氣丹', '[data-m=brew][data-i="0"]', {'herb': 2},

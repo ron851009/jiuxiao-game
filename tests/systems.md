@@ -40,3 +40,23 @@ V17.6.14-test.3 另含下列修正。
 - `spirits.js` 含靈物榜、相遇、收服、煉化、加成與融合。`spirit-record.js` 在事件顯示時記錄已見靈物。法則和其他系統發放靈物的邏輯仍在模板。
 - 手機測試以合成舊檔操作聚靈陣成功與失敗，驗證扣料、靈石、月份、陣圖、經驗及洞府顯示。固定螢火星砂相遇後，實際點選收服、逐月閉關重開，另驗證同類融合成敗與第三縷保留。
 - iPhone 可在「九霄測試」進入「洞府經營」→「陣法」→「前往陣房」→「洞府大陣」，查看聚靈陣。回洞府切換「靈物錄」確認榜單與進度。無須消耗正式版資源。
+
+## 第 4-3 階段｜百藝、物品、行囊與清河坊市
+
+基準為 test 的 `25ec6f3`。打包方式仍是 `python build.py check`，輸出與上一階段逐位元組相同。沿用 V17.6.14-test.4 和原快取。以下檔名均位於 `src/systems/`，副檔名為 .js。
+
+| 功能 | 原始碼位置 |
+| --- | --- |
+| 持有量、品級、扣料、基本物品、進階材料與使用 | inventory、items、advanced-items、item-use |
+| 行囊分類、使用和一般買賣按鈕 | bag、inventory-controls |
+| 一般買賣、年度限購、頁籤和法寶售出 | market、market-menu、market-tabs |
+| 代煉、拍賣、黑市、延伸頁面與數量按鈕 | commission、auction、black-market、market-services、market-controls |
+| 丹方、一般煉丹與丹房 | pill-recipes、pill-menu |
+| 符譜、摸索、一般繪符和符房 | talisman-catalog、talisman-crafting、talisman-menu、talisman-controls |
+| 煉器材料、鍛造和器房 | forging、forge-menu、forge-controls |
+| 典籍與研讀返回、交易及製作提示、事件補經驗、耗時加成 | craft-books、book-access、craft-feedback、craft-event-xp、craft-time |
+
+- 各段仍在原有位置展開。controls 與 market-tabs 包含事件處理片段，請檢查打包後的完整腳本。陣房載入後會更新共用頁籤，耗時計算須保留在各製作函式定義之後。
+- 手動控火、描符、陣法沿用既有檔案。法寶修復與強化、坐騎製作、宗門兌換、任務專用配方及共用事件分派仍在模板，修改跨系統功能時須一起核對。
+- 手機測試沿用一般交易、限購與百藝案例，補驗兩份聚氣丹代煉成敗、拍賣得標與未得標、黑市巡查與出售、丹經研讀返回及重開。測試以合成存檔固定材料、拍品和隨機結果。
+- iPhone 可在「九霄測試」進入「清河坊市」→「代煉」，調整數量未送出前不應扣款。再從「百藝」輪流切換丹房、符房、器房與陣房，確認可正常離開。無須動用正式版進度。
