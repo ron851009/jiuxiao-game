@@ -238,6 +238,85 @@ def run(browser, baseline, width):
     inventory(p, 600, {'core3': 1}, '重開後仍限購，靈石和三階妖丹數量正確')
     p.close()
 
+    # 兩套材料分別走成功與失敗。使用一般製作按鈕，未進入手動小遊戲。
+    cases = [
+        ('alch', '聚氣丹', '[data-m=brew][data-i="0"]', {'herb': 2},
+         {'qi': 1}, '開爐成丹', '炸爐', 'dregs'),
+        ('tal', '火球符', '[data-m=draw][data-id=huo]', {'fz1': 1, 'ink': 1},
+         {'huo': 3}, '符成', '灰燼', 'ash'),
+        ('qi', '青鋒劍', '[data-m=forge]', {'iron': 3, 'core1': 1},
+         {}, '器成', '靈金碎屑', 'scrap'),
+        ('zhen', '困敵陣盤', '[data-m=zcraft][data-id=zp1]', {'fz2': 1, 'ink': 2},
+         {'zp1': 1}, '煉成了', '裂成兩半', None),
+    ]
+    bag = {'honey': 1}
+    for _, _, _, materials, *_ in cases:
+        for item, count in materials.items():
+            bag[item] = bag.get(item, 0) + 2 * count
+    seed = {**before, 'bag': bag, 'day': 0,
+            'tal': {**before['tal'], 'known': ['huo'], 'runes': ['火', '攻', '風']}}
+    p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+    modal = p.locator('#modal')
+    p.locator('[data-a=alch]').tap()
+    for room, name, selector, recipe, output, success, failure, residue in cases:
+        if room != 'alch':
+            modal.locator(f'[data-m=tab-{room}]').tap()
+        if room == 'alch':
+            modal.locator('[data-m=alsel][data-id="0"]').tap()
+        elif room == 'tal':
+            modal.locator('[data-m=fusel][data-id=huo]').tap()
+        elif room == 'qi':
+            modal.locator('[data-m=qb][data-id=jian]').tap()
+            modal.locator('[data-m=qg][data-i="1"]').tap()
+        else:
+            modal.locator('[data-zhen=pan] summary').tap()
+
+        action = modal.locator(selector)
+        for won, roll, message in [(True, 0.2, success), (False, 0.99, failure)]:
+            # 0.2 避免雙丹，0.99 使炸爐不返礦。保留遊戲原有的結算流程。
+            start = state(p)
+            p.evaluate('r => { Math.random = () => r }', roll)
+            action.tap()
+            expect(p.locator('#buyPopMsg')).to_contain_text(message)
+            p.locator('#buyPopOk').tap()
+            end = state(p)
+            label = name + ('成功' if won else '失敗')
+            for item, count in recipe.items():
+                bag[item] -= count
+                if not bag[item]:
+                    del bag[item]
+            if won:
+                bag.update(output)
+            check(end['bag'] == bag and end['stones'] == before['stones'],
+                  label + '，材料、行囊成品及靈石正確')
+            if won and room == 'qi':
+                art = end['arts'][-1]
+                check(end['arts'][:-1] == start['arts'] and art['n'] == name and
+                      art['b'] == 'jian' and art['gr'] == 1 and art['dur'] == 100,
+                      '器成只新增一件一階青鋒劍，耐久全滿')
+            else:
+                check(end['arts'] == start['arts'], label + '，法寶清單不變')
+            months, days = (0, 10) if room == 'zhen' else (1, 0)
+            check(end['m'] == start['m'] + months and end['age'] == start['age'] + months and
+                  end.get('day', 0) == start.get('day', 0) + days and
+                  end[room]['xp'] == start.get(room, {}).get('xp', 0) + (2 if won else 1),
+                  label + '，耗時及百藝經驗正確')
+            if residue:
+                check(end[room].get(residue, 0) == start[room].get(residue, 0) + int(not won),
+                      label + '，副產物數量正確')
+        expect(action).to_be_disabled()
+        check(any(end['bag'].get(k, 0) < n for k, n in recipe.items()),
+              name + '主材料用完不能再製作')
+
+    modal.get_by_text('出陣房', exact=True).tap()
+    expect(modal).not_to_be_visible()
+    p.reload()
+    restored = state(p)
+    check(all(restored[k] == end[k] for k in
+              ('m', 'age', 'day', 'bag', 'stones', 'arts', 'alch', 'tal', 'qi', 'zhen')),
+          '離開百藝重開後保留成品、材料、法寶、經驗及耗時')
+    p.close()
+
     # 從正式版合成存檔建立兩份副本，分別重現衝關成功和失敗。
     near = dict(data)
     near[SLOT] = json.dumps({**before, 'xw': 99})
