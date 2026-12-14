@@ -812,6 +812,7 @@ def run(browser, baseline, width):
 
 if __name__ == '__main__':
     from phase0 import exercise
+    from events import verify_events
 
     parser = argparse.ArgumentParser()
     parser.add_argument('--baseline', type=Path, default=ROOT)
@@ -820,6 +821,7 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         try:
             exercise(browser)
+            verify_events(browser)
             for width in (360, 390, 430):
                 run(browser, args.baseline, width)
         finally:
