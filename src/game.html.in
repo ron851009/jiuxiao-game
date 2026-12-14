@@ -98,7 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
+html.jx-test .foot::before{content:"引靈加成與紀事同步儲存，餵靈藥渣也能使用靈獸區加成。";display:block}
 </style>
 </head>
 <body>
@@ -3839,8 +3840,8 @@ const petB=()=>{const p=actPet();return p&&PETS[p.sp].t==='戰'?Math.round(petPo
 const petArm=()=>{const p=actPet();if(!p)return 0;if(p.sp==='icejiao')return Math.round(petPow(p)*.5);return PETS[p.sp].t==='守'?Math.round(petPow(p)*1.2):0};
 const petQy=()=>{const p=actPet();return p&&PETS[p.sp].t==='緣'?petPow(p)/200:0};
 function adopt(sp,src){S.pets??=[];if(S.pets.length>=3)return '你的洞府已經養了三隻靈寵，養不下了。';const p={u:'p'+Date.now().toString(36),sp,st:0,fm:0,lv:1,exp:0,loy:60,age:0,fed:S.m,act:!S.pets.some(x=>x.act)};S.pets.push(p);log(`收養了一隻${PETS[sp].n}${src?'（'+src+'）':''}。`,'gold');return `你收養了一隻${PETS[sp].n}。（洞府經營・靈寵）`}
-function feed(u,id){const p=S.pets?.find(x=>x.u===u);const v={core1:10,core2:30,core3:90,herb:3,honey:4,ginseng:15}[id];if(!p||!v||!has(id))return;take(id);let e=Math.round(v*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,p.loy+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}吃得很開心。經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;awaken('yuling',.02,true)}
-function feedDregs(u){const p=S.pets?.find(x=>x.u===u);if(!p||(S.alch?.dregs||0)<1)return;S.alch.dregs--;let e=Math.round(2*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,(p.loy||70)+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}舔淨了靈藥渣。忠誠+5、經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`}
+function feed(u,id){const p=S.pets?.find(x=>x.u===u);const v={core1:10,core2:30,core3:90,herb:3,honey:4,ginseng:15}[id];if(!p||!v||!has(id))return;take(id);let e=Math.round(v*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,p.loy+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}吃得很開心。經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;awaken('yuling',.02,true);ylAfterFeed(p)}
+function feedDregs(u){const p=S.pets?.find(x=>x.u===u);if(!p||(S.alch?.dregs||0)<1)return;S.alch.dregs--;let e=Math.round(2*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;const prev=p.loy??70;p.loy=Math.min(100,prev+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}舔淨了靈藥渣。忠誠+${p.loy-prev}、經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;ylAfterFeed(p)}
 function dregField(i){const pl=S.field?.p[i];if(!pl||plotLeft(pl)<=0||(S.alch?.dregs||0)<1)return;S.alch.dregs--;pl.t=(pl.t??S.m)-1;const left=plotLeft(pl);dfMsg=`將靈藥渣撒入第 ${i+1} 塊靈田，${ITEMS[SEEDS[pl.s].o].n}${left?`還剩 ${left} 個月成熟`:'已提前成熟！'}`}
 function evolve2(u,fi){const p=S.pets?.find(x=>x.u===u);if(!p||p.st>=2)return;const need=PETS[p.sp].ev[p.st][p.st===0?fi:p.fm]||PETS[p.sp].ev[p.st][0];if(p.lv<10*(p.st+1)||S.realm<PREALM[p.st+1]||!Object.entries(need).every(([k,n])=>has(k,n)))return;for(const [k,n] of Object.entries(need))take(k,n);if(p.st===0)p.fm=fi;p.st++;p.loy=Math.min(100,p.loy+10);dfMsg=`光芒散去，牠化為了${petN(p)}！壽元大增。`;log(`靈寵進化為${petN(p)}。`,'gold');dfMsg+=awaken('yuling',.3,true)}
 function petTick(){for(const p of S.pets||[]){p.age++;if(careOn(p))p.fed=S.m;if(S.m-p.fed>12&&!inS('yushou'))p.loy=Math.max(0,p.loy-petLoyD());if(p.age>=PLIFE[p.st]*12){S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-8);log(`${petN(p)}壽元已盡，在你懷裡睡去了。心境−8。`,'red')}else if(p.loy<=5){S.pets=S.pets.filter(x=>x!==p);log(`${petN(p)}被你冷落太久，離開了洞府。`,'red')}}}
@@ -5299,40 +5300,7 @@ const LAKEBAN=/村|城|坊市|凡人|士兵|守軍|墳|山坳|山谷|山壁|林�
   ban.forEach(e=>e.lv=[99,99]);try{return pe(area)}finally{ban.forEach((e,i)=>e.lv=sv[i])}}}
 /* @jx:legacy/lake-fortune */
 
-/* ===== V1.0.32：丹藥品級、丹房手動控火 ===== */
-const PQM={1:.75,2:1,3:1.25,4:1.5},PQN={1:'下品',2:'中品',3:'上品',4:'九轉'};
-const pqGrade=k=>{const i=String(k).indexOf('~');return i<0?2:+String(k).slice(i+1)};
-const pqKey=(id,g)=>g===2?id:id+'~'+g;
-const pqBestKey=id=>[4,3,2,1].map(g=>pqKey(id,g)).find(k=>(S.bag[k]||0)>0)||id;
-(function(){
-  for(const b of ['qi','calm','heal','pei','zjd','jcd','nyd','dhd','yyd']){const o=ITEMS[b];if(!o)continue;
-    for(const g of [1,3,4]){const m=PQM[g],k=b+'~'+g,it={...o,n:`${o.n}（${PQN[g]}）`,sell:Math.max(1,Math.round(o.sell*m)),pq:g};delete it.buy;
-      if(o.xw){it.xw=Math.round(o.xw*m);it.d=o.d.replace(/修為\+\d+/,'修為+'+it.xw)}
-      else if(b==='heal'){const mo={1:4,3:8,4:12}[g];it.d=`傷勢減少${mo}個月。`;it.use=()=>{S.inj=Math.max(0,S.inj-mo);return S.inj?`傷勢減輕，尚需${S.inj}個月`:'傷勢痊癒'}}
-      else if(b==='zjd'){const V=[20,10,5].map(v=>Math.round(v*m));it.d=`煉氣修士適用。下次衝擊築基成功率+${V[0]}%；同一次衝關連服，藥效遞減（之後各+${V[1]}%、+${V[2]}%，再之後無效）。`;it.use=()=>{const n=S.zjdN||0,v=V[n]||0;S.zjdN=n+1;S.ins=(S.ins||0)+v;return v?`下次衝關+${v}%${n?'（藥力漸弱）':''}`:'藥力已經飽和，再服也沒有用了'}}
-      else if(b==='jcd'){const v=Math.round(15*m);it.d=`築基修士適用。下次結丹成功率+${v}%，金丹品質提升。`;it.use=()=>{S.ins=(S.ins||0)+v;S.jcd=1;return `下次結丹成功率+${v}%，品質提升`}}
-      else if(b==='dhd'){const v=Math.round(15*m);it.d=`金丹修士適用。衝擊元嬰時心魔關成功率+${v}%。`;it.use=()=>{S.dh=(S.dh||0)+v;return `心魔關+${v}%`}}
-      else if(b==='calm'){it.d=`衝關前服用：突破成功率+${Math.round(8*m)}%、心魔影響減半、走火入魔（反噬）機率大降。背包裡有的話，衝關前會問你要不要服（會挑品級最好的一枚）。`}
-      ITEMS[k]=it}}
-})();
-const DKR={"qi":{"dur":3,"init":48,"ph":[["溫火聚氣",44,66]],"c":"#58b578","mk":"✦","pt":"sprout"},"calm":{"dur":3,"init":38,"ph":[["文火清心",28,46],["收火定息",38,56]],"c":"#67c5ca","mk":"◌","pt":"rings"},"heal":{"dur":4,"init":60,"ph":[["化開藥力",54,73],["回溫養脈",42,59]],"c":"#e88487","mk":"✿","pt":"petal"},"pei":{"dur":4,"init":53,"ph":[["溫養丹胚",46,63],["凝鍊元氣",59,75]],"c":"#ca9a67","mk":"⬡","pt":"grain"},"zjd":{"dur":4,"init":59,"ph":[["猛火融藥",65,81],["文火養丹",36,52]],"c":"#eabb61","mk":"◇","pt":"facet"},"jcd":{"dur":5,"init":62,"ph":[["煉去浮塵",66,82],["冷卻析藥",29,44],["復火凝丹",47,63]],"c":"#bad7ef","mk":"❄","pt":"frost"},"nyd":{"dur":5,"init":58,"ph":[["聚納元靈",53,69],["催火凝核",73,88],["穩住丹氣",55,69]],"c":"#ad83e7","mk":"✵","pt":"spiral"},"dhd":{"dur":5,"init":48,"ph":[["引星定魂",46,61],["壓火鎖魄",27,42],["凝魂封丹",39,53]],"c":"#939de9","mk":"☾","pt":"moon"},"yyd":{"dur":6,"init":57,"ph":[["煉化妖丹",65,80],["文火養嬰",35,51],["回火融星",62,76],["收丹固元",47,60]],"c":"#ed9860","mk":"☀","pt":"sun"}};
-const HEAVEN_PILLS=[
-  {id:'shenxu',n:'太虛養神丹',sell:4800,mat:{star:4,lotus:2,core3:2},xw:85000,icon:'✶',color:'#b899f6',pattern:'spiral',ph:[['引星入爐',58,73],['煉去濁氣',76,89],['文火養神',32,48],['歸元收丹',52,66]]},
-  {id:'shenxin',n:'澄神明心丹',sell:3800,mat:{star:2,lotus:4,honey:4},mind:20,icon:'◈',color:'#6fd7c2',pattern:'rings',ph:[['融雪蓮心',43,58],['收攝心火',26,41],['聚靈留香',57,72],['穩火凝丹',44,57]]},
-  {id:'shenyu',n:'天髓續脈丹',sell:3800,mat:{star:2,core3:4,lingzhi:3},heal:18,icon:'✺',color:'#e589a4',pattern:'petal',ph:[['炸裂妖丹外殼',74,88],['散去餘火',34,48],['淬煉天髓',61,75],['封存藥性',45,58]]}
-];
-for(const p of HEAVEN_PILLS){
-  RECIPES.push({id:p.id,t:4,lv:4,realm:5,mat:p.mat});
-  PQB.add(p.id);
-  DKR[p.id]={dur:7,init:55,ph:p.ph,c:p.color,mk:p.icon,pt:p.pattern};
-  for(const g of [1,2,3,4]){
-    const key=pqKey(p.id,g),m=PQM[g],it={n:p.n+(g===2?'':`（${PQN[g]}）`),sell:Math.round(p.sell*m),ok:()=>S.realm>=5,no:'需化神期方能承受藥力'};
-    if(p.xw){it.xw=Math.round(p.xw*m);it.d=`化神適用。修為+${it.xw}。`}
-    if(p.mind){const v=Math.round(p.mind*m);it.d=`化神適用。心境最多+${v}。`;it.use=()=>{const d=Math.min(v,100-S.xj);S.xj+=d;return `心境+${d}`}}
-    if(p.heal){const v=Math.round(p.heal*m);it.d=`化神適用。傷勢最多減少${v}個月。`;it.use=()=>{const d=Math.min(v,S.inj||0);S.inj=(S.inj||0)-d;return `傷勢減少${d}個月`}}
-    ITEMS[key]=it;
-  }
-}
+/* @jx:systems/pill-grades */
 
 /* ===== v17.6：煉虛、參悟法則、法則真經、煉虛丹藥 ===== */
 const LAWK=['fire','thunder','ice','soul','star'];
@@ -6033,302 +6001,12 @@ function cureWaysTxt(){const g=MSHOP.find(v=>v.id==='ginseng'),gp=g?mprice(g):0,
 
 /* ===== v17.6.7：半妖修煉人族功法較慢 ===== */
 {const r0=rate;rate=function(){return r0.apply(this,arguments)*(S&&S.race==='yao'?(S.hx==='ren'?.95:.9):1)}}
-const DKS={active:false};
-const dkBoost=r=>clamp(Math.round((alchRate(r)-55)/4),-4,8)+fuseB('dk');
-function dkPhases(id,b){return DKR[id].ph.map(([n,l,h])=>[n,clamp(l-b,0,100),clamp(h+b,0,100)])}
-const dkRank=rt=>rt>=.92?4:rt>=.80?3:rt>=.63?2:rt>=.40?1:0;
-function dkPill(id,g,big){const d=DKR[id];return `<span class="dkpill${big?' big':''}" data-pattern="${d.pt}" data-g="${g||0}" style="--essence:${d.c}">${d.mk}</span>`}
-function dkEffShort(id,g){
-  const m=PQM[g];
-  if(id==='qi'||id==='pei'||id==='nyd'||id==='yyd')return `修為 +${Math.round((ITEMS[id].xw||0)*m)}`;
-  if(id==='heal')return `傷勢減 ${{1:4,2:6,3:8,4:12}[g]} 個月`;
-  if(id==='calm')return `衝關突破 +${Math.round(8*m)}%，壓心魔、防反噬`;
-  if(id==='zjd')return `築基 +${Math.round(20*m)}%（連服遞減）`;
-  if(id==='jcd')return `結丹 +${Math.round(15*m)}%，提升金丹品質`;
-  if(id==='dhd')return `元嬰心魔關 +${Math.round(15*m)}%`;
-  return (ITEMS[pqKey(id,g)].d||'').replace(/^[^。]*適用。/,'');
-}
-function dkOpen(i){
-  i=+i;const r=RECIPES[i];if(!r||rLock(r))return alchModal();
-  const id=r.id,b=dkBoost(r),ok=hasMat(r);
-  const ml=matHtml(r.mat);
-  const ef=[1,2,3,4].map(g=>`<li>${dkPill(id,g)}<div><b>${PQN[g]}</b>：${dkEffShort(id,g)}</div></li>`).join('');
-  modal(`<div class="dkx"><h3>手動控火・${ITEMS[id].n}</h3>
-  <p class="small">按住升火、放開降溫，讓白線停在綠區（&lt;40% 炸爐；40/63/80/92% 分別成下／中／上／九轉）。</p>
-  <p class="small">材料：${ml}・耗時一月・綠區${b>0?`加寬 ${b*2}`:b<0?`縮窄 ${-b*2}`:'標準'}（開始即扣料，中途離開照現況結算）。</p>
-  <ul class="dkeff">${ef}</ul>
-  <div class="row"><button data-m="alch">取消</button><button class="go" data-m="dkgo" data-id="${i}" ${ok?'':'disabled'}>${ok?'開始煉丹':'材料不足'}</button></div></div>`);
-}
-let dkStarting=0;
-function dkStart(i){
-  i=+i;const r=RECIPES[i];if(!r||rLock(r)||!hasMat(r)||DKS.active)return;
-  notes=[];for(const [k,n] of Object.entries(r.mat))take(k,n);
-  let pm;dkStarting=1;try{pm=passMonth()}finally{dkStarting=0}if(!pm)return;
-  S.alch.xp+=inS('baihua')?2:1;const b=dkBoost(r);
-  S.brewing={i,id:r.id,b,dur:DKR[r.id].dur,st:0,el:0,lv:alchLv()};save();
-  dkPlay();
-}
-function dkPlay(){
-  const B=S.brewing,d=DKR[B.id],ph=dkPhases(B.id,B.b);
-  modal(`<div class="dkx dkplay" id="dkx"><div class="dkhead"><b>${ITEMS[B.id].n}</b><span id="dkph"></span></div>
-  <div class="dkscene" id="dkscene"><div class="dkstove"><div class="dklid"></div><div class="dkpot">丹</div><div class="dkfire"></div></div><div class="dkpd" id="dkpd"></div></div>
-  <div class="dkstats"><span id="dktmp"></span><span>剩餘 <b id="dktime"></b> 秒・穩定 <b id="dkst"></b> 秒</span></div>
-  <div class="dktrack"><div class="dkband" id="dkband"></div><div class="dkneedle" id="dkneedle"></div></div>
-  <div class="dkscale"><span>低溫</span><span id="dknext"></span><span>高溫</span></div>
-  <button type="button" class="dkfirebtn" id="dkfire">按住升火</button>
-  <div class="row"><button data-m="dkquit">放棄這爐</button></div></div>`);
-  Object.assign(DKS,{active:true,held:false,ptr:null,heat:d.init,el:B.el||0,st:B.st||0,prev:0,lastSave:0,ph,dur:B.dur});
-  const fire=$('dkfire'),root=$('dkx');DKS.root=root;
-  const rel=()=>{DKS.held=false;DKS.ptr=null;fire.classList.remove('held')};
-  fire.addEventListener('pointerdown',e=>{if(!DKS.active||DKS.ptr!==null||e.button!==0)return;e.preventDefault();DKS.ptr=e.pointerId;try{fire.setPointerCapture(e.pointerId)}catch{};DKS.held=true;fire.classList.add('held')});
-  for(const t of ['pointerup','pointercancel','lostpointercapture'])fire.addEventListener(t,e=>{if(e.pointerId===DKS.ptr)rel()});
-  root.addEventListener('contextmenu',e=>e.preventDefault());root.addEventListener('selectstart',e=>e.preventDefault());
-  DKS.kd=e=>{if(!DKS.active||e.code!=='Space')return;e.preventDefault();if(!e.repeat&&DKS.ptr===null){DKS.held=true;fire.classList.add('held')}};
-  DKS.ku=e=>{if(!DKS.active||e.code!=='Space')return;e.preventDefault();if(DKS.ptr===null)rel()};
-  DKS.vis=()=>{rel();DKS.prev=0};DKS.rel=rel;
-  window.addEventListener('keydown',DKS.kd);window.addEventListener('keyup',DKS.ku);window.addEventListener('blur',DKS.vis);document.addEventListener('visibilitychange',DKS.vis);
-  dkDraw();requestAnimationFrame(dkFrame);
-}
-function dkPi(at){const n=DKS.ph.length;return Math.min(n-1,Math.floor(at*n/DKS.dur))}
-function dkDraw(){
-  const p=DKS.ph[dkPi(DKS.el)],pi=dkPi(DKS.el),nx=DKS.ph[pi+1],until=DKS.dur*(pi+1)/DKS.ph.length-DKS.el;
-  $('dkph').textContent=`${p[0]}・${pi+1}/${DKS.ph.length}`;
-  $('dktime').textContent=Math.max(0,DKS.dur-DKS.el).toFixed(1);$('dkst').textContent=DKS.st.toFixed(1);
-  $('dktmp').textContent=DKS.heat<p[1]?'火候偏低':DKS.heat>p[2]?'火候偏高':'火候正好';
-  $('dknext').textContent=nx?`約 ${Math.max(0,Math.ceil(until))} 秒後轉入「${nx[0]}」`:'維持火候直到出爐';
-  const bd=$('dkband');bd.style.left=p[1]+'%';bd.style.width=(p[2]-p[1])+'%';$('dkneedle').style.left=DKS.heat+'%';
-  const sc=$('dkscene');sc.style.setProperty('--glow',DKS.heat/120);sc.style.setProperty('--flame',.42+DKS.heat/125);
-}
-function dkFrame(now){
-  if(!DKS.active)return;
-  if(!DKS.root.isConnected){dkEnd('left');return}
-  if(document.hidden){DKS.prev=0;requestAnimationFrame(dkFrame);return}
-  const dt=DKS.prev?Math.min(.08,(now-DKS.prev)/1000,DKS.dur-DKS.el):0;DKS.prev=now;
-  const p=DKS.ph[dkPi(DKS.el+dt/2)];
-  DKS.heat=Math.min(100,Math.max(0,DKS.heat+dt*(DKS.held?42:-30)));
-  if(DKS.heat>=p[1]&&DKS.heat<=p[2])DKS.st+=dt;
-  DKS.el+=dt;
-  if(now-DKS.lastSave>800&&S.brewing){S.brewing.st=DKS.st;S.brewing.el=DKS.el;save();DKS.lastSave=now}
-  if(DKS.el>=DKS.dur){dkEnd('done');return}
-  dkDraw();requestAnimationFrame(dkFrame);
-}
-function dkCleanup(){DKS.active=false;window.removeEventListener('keydown',DKS.kd);window.removeEventListener('keyup',DKS.ku);window.removeEventListener('blur',DKS.vis);document.removeEventListener('visibilitychange',DKS.vis)}
-/* 結算：依 S.brewing 記下的穩定秒數，沒煉完的時間算失手 */
-function dkSettle(why){
-  const B=S.brewing;if(!B)return null;delete S.brewing;
-  const r=RECIPES[B.i]||RECIPES.find(x=>x.id===B.id),rt=Math.min(1,(B.st||0)/B.dur),g=dkRank(rt),before=alchLv();
-  let t,k;
-  S.alch.xp+=inS('baihua')?2:1;
-  if(g){give(pqKey(B.id,g));(S.cnt??={}).brew=(S.cnt.brew||0)+1;t=`手動控火，穩定率 ${Math.round(rt*100)}%，成丹：${ITEMS[pqKey(B.id,g)].n}。`;k='gold';t+=awaken('alch',.04,true)}
-  else{S.alch.dregs=(S.alch.dregs||0)+1;t=`手動控火，穩定率 ${Math.round(rt*100)}%，火候失控，炸爐了，材料盡毀。收集到 1 份靈藥渣。`;k='red';if(Math.random()<.3){wound(2);t+='你被爐火灼傷。'}}
-  if(alchLv()>before){t+=`丹道精進，晉為${ATITLE[alchLv()]}！`;k='gold'}
-  dkRec({a:'man',id:B.id,ok:!!g,g,n:g?1:0,rt:Math.round(rt*100),hurt:/灼傷/.test(t),why:why||''});
-  log(`煉丹一月：${t}`,k);save();
-  return {id:B.id,i:B.i,g,rt,t};
-}
-function dkEnd(why){
-  if(DKS.active){DKS.rel&&DKS.rel();if(S.brewing){S.brewing.st=DKS.st;S.brewing.el=DKS.el}}
-  dkCleanup();const R=dkSettle(why==='quit'?'quit':why==='left'?'left':'');if(!R)return;render();
-  if(why==='left')return; /* 視窗被別的畫面取代：結果已寫進紀事 */
-  dkResult(R,why==='quit'?'你中途撤了火。':'');
-}
-function dkResult(R,pre){
-  const r=RECIPES[R.i];const again=r&&!rLock(r)&&hasMat(r);
-  modal(`<div class="dkx"><h3>${R.g?'開爐成丹':'炸爐'}</h3><div class="dkscene res" data-g="${R.g}">${R.g?dkPill(R.id,R.g,1):'<div class="dkboom">✕</div>'}</div>
-  <p>${pre?pre+'<br>':''}${esc(R.t)}</p>
-  <div class="row"><button data-m="alch">回丹房</button>${again?`<button class="go" data-m="dkman" data-id="${R.i}">再煉一爐</button>`:''}</div></div>`);
-}
-/* 丹房清單：每張可煉的丹方旁多一個「手動控火」 */
-{const am=alchModal;alchModal=function(){am();$('card').querySelectorAll('button[data-m="brew"]').forEach(btn=>{const w=document.createElement('span');w.className='dkbtns';btn.replaceWith(w);w.append(btn);const m=document.createElement('button');m.dataset.m='dkman';m.dataset.id=btn.dataset.i;m.textContent='手動控火';m.disabled=btn.disabled;if(!btn.disabled)m.className='craft-ready';w.append(m)})}}
-Object.assign(OH,{dkman:id=>dkOpen(id),dkgo:id=>dkStart(id),dkquit:()=>dkEnd('quit'),alch:()=>alchModal()});
-/* 九陽續髓丹：只在奇藥救親奪得蠱母後出現，只能親手控火 */
-const cureRecipeOn=()=>{const f=S?.fate;return !!(f&&f.id==='cure'&&f.gumuGot&&!f.done&&!f.aheDead)};
-{const am2=alchModal;alchModal=function(){if(RECIPES[alSel]?.cure&&!cureRecipeOn())alSel=0;am2();const ci=RECIPES.findIndex(r=>r.cure);if(!cureRecipeOn())$('card').querySelector(`button[data-m="alsel"][data-id="${ci}"]`)?.remove();if(RECIPES[alSel]?.cure){$('card').querySelectorAll('button[data-m="brew"]').forEach(b=>b.remove());const li=$('card').querySelector('.items li small');li&&li.insertAdjacentHTML('beforeend','<br><b class="gold">此丹只能親手控火。</b>')}}}
-{const dr=dkResult;dkResult=function(R,pre){dr(R,pre);if(S?.fate?.id==='cure'&&R&&R.id==='jysd'){fateCheckProgress();save();render()}}}
-/* 重新整理時，若有一爐沒煉完，依記錄結算 */
-{const rd=render;render=function(){const out=rd.apply(this,arguments);if(S&&!S.dead&&S.brewing&&!DKS.active&&!creating){const R=dkSettle('reload');if(R){rd.apply(this,arguments);setTimeout(()=>dkResult(R,'上次煉丹中途中斷了，依當時的火候結算：'),0)}}return out}}
+/* @jx:systems/alchemy */
 
-/* ===== V1.0.35：煉丹紀錄（自己煉、自動煉都記，成敗與品級） ===== */
-const DKLOG_MAX=200;
-function dkRec(e){
-  e.m=S.m;(S.dkLog??=[]).unshift(e);if(S.dkLog.length>DKLOG_MAX)S.dkLog.length=DKLOG_MAX;
-  const T=(S.dkStat??={man:{n:0,ok:0,g:[0,0,0,0,0]},auto:{n:0,ok:0,g:[0,0,0,0,0]}}),x=T[e.a];
-  x.n++;if(e.ok){x.ok++;x.g[e.g]+=e.n}
-}
-{const ob=brew;brew=function(i){
-  const r=RECIPES[i];if(!r||rLock(r)||!hasMat(r))return ob.apply(this,arguments);
-  const c0=S.bag[r.id]||0,m0=S.m;ob.apply(this,arguments);
-  if(S.m===m0)return;
-  const n=Math.max(0,(S.bag[r.id]||0)-c0);
-  dkRec({a:'auto',id:r.id,ok:n>0,g:n>0?2:0,n,hurt:/灼傷/.test(brewMsg||''),why:''});save();
-}}
-const DKF={f:'all'};
-function dkLogModal(){
-  const L=S.dkLog||[],T=S.dkStat||{man:{n:0,ok:0,g:[0,0,0,0,0]},auto:{n:0,ok:0,g:[0,0,0,0,0]}};
-  const sum=(x,lab)=>`<li><div><b>${lab}　${x.n} 爐</b><small>成丹 ${x.ok} 爐・炸爐 ${x.n-x.ok} 爐${x.n?`・成功 ${Math.round(x.ok/x.n*100)}%`:''}${x.ok?`<br>得丹：${[4,3,2,1].filter(g=>x.g[g]).map(g=>`${PQN[g]} ${x.g[g]} 枚`).join('、')}`:''}</small></div></li>`;
-  const sh=L.filter(e=>DKF.f==='all'||e.a===DKF.f);
-  const why={quit:'中途撤火',reload:'中途中斷，重新整理後結算',left:'中途離開'};
-  const row=e=>{const nm=ITEMS[e.id]?.n||e.id,tag=e.a==='man'?'<span class="dktag man">親手控火</span>':'<span class="dktag auto">照方煉製</span>';
-    const res=e.ok?`<b class="gold">成丹・${PQN[e.g]}${nm}${e.n>1?` ×${e.n}（丹成雙）`:''}</b>`:`<b class="red">炸爐・${nm}</b>`;
-    const det=[e.a==='man'?`穩定率 ${e.rt}%`:'',why[e.why]||'',e.hurt?'被爐火灼傷':''].filter(Boolean).join('・');
-    return `<li><div>${tag}${res}<small>${date(e.m)}${det?'・'+det:''}</small></div></li>`};
-  modal(`<div class="dkx"><h3>煉丹紀錄</h3><p class="small">「親手控火」是自己掌控火候，「照方煉製」是按「煉製」照丹方開爐，兩種都會記下。留最近 ${DKLOG_MAX} 爐；總計從這個版本開始累計。</p>
-  <ul class="items">${sum(T.man,'親手控火')}${sum(T.auto,'照方煉製')}</ul>
-  <div class="futabs">${[['all','全部'],['man','親手控火'],['auto','照方煉製']].map(([k,v])=>`<button data-m="dklf" data-id="${k}" class="${DKF.f===k?'on':''}">${v}</button>`).join('')}</div>
-  ${sh.length?`<ul class="items dklog">${sh.map(row).join('')}</ul>`:'<p class="empty">還沒有紀錄。</p>'}
-  </div><div class="row"><button class="go" data-m="alch">回丹房</button></div>`);
-}
-{const am=alchModal;alchModal=function(){am();const p=$('card').querySelector('.items');if(p){const n=(S.dkLog||[]).length;p.insertAdjacentHTML('beforebegin',`<div class="row inline"><button data-m="dklog">煉丹紀錄${n?`（${(S.dkStat?.man.n||0)+(S.dkStat?.auto.n||0)} 爐）`:''}</button></div>`)}}}
-Object.assign(OH,{dklog:()=>dkLogModal(),dklf:id=>{DKF.f=id;dkLogModal()}});
+/* @jx:systems/alchemy-log */
 
-/* ===== V1.0.33：符籙品級、符房「畫符／符譜」、手動描符 ===== */
-const FUD0={
-  fire: {name:'火符',ink:'#b73316',aura:'#ff6d3a',strokes:[
-    [[145,78],[119,118],[91,148],[75,178],[82,214],[101,231]],
-    [[173,57],[182,101],[206,136],[229,172],[236,210],[221,246],[191,270],[154,279],[120,265],[101,231]],
-    [[141,132],[150,174],[132,208],[154,234],[181,209],[177,179]]
-  ]},
-  wind: {name:'神行符',ink:'#196b64',aura:'#9af6d6',strokes:[
-    [[62,117],[102,93],[147,76],[194,73],[225,89],[228,111],[206,128],[182,117]],
-    [[56,176],[100,150],[151,142],[207,147],[248,169],[259,196],[245,219],[216,228],[195,215]],
-    [[69,230],[106,211],[144,210],[174,231],[170,255],[139,275],[110,276]]
-  ]},
-  ward: {name:'守護符',ink:'#4b5b9f',aura:'#c2cfff',strokes:[
-    [[160,68],[108,91],[76,99],[82,164],[98,213],[126,251],[160,277]],
-    [[160,68],[212,91],[244,99],[238,164],[222,213],[194,251],[160,277]],
-    [[160,113],[196,158],[160,209],[124,158],[160,113]],
-    [[160,143],[160,185]]
-  ]}
-};
-const FUX={"fire": {"name": "火球符", "ink": "#b73316", "aura": "#b73316", "effect": "焰輪升騰"}, "earth": {"name": "遁地符", "ink": "#876033", "aura": "#876033", "effect": "土層下沉", "strokes": [[[60, 184], [108, 136], [143, 165], [188, 105], [256, 183]], [[71, 205], [249, 205]], [[116, 229], [160, 271], [207, 229]]]}, "wind": {"name": "神行符", "ink": "#196b64", "aura": "#196b64", "effect": "風旋掠紙"}, "calm": {"name": "清心符", "ink": "#317781", "aura": "#317781", "effect": "蓮波舒展", "strokes": [[[160, 190], [124, 160], [160, 98], [196, 160], [160, 190]], [[157, 199], [103, 190], [73, 136], [110, 147]], [[165, 201], [219, 188], [248, 138], [206, 150]], [[98, 227], [155, 241], [222, 222]]]}, "spark": {"name": "掌心雷符", "ink": "#8251ac", "aura": "#8251ac", "effect": "電弧跳動", "strokes": [[[177, 67], [112, 167], [163, 161], [133, 228], [213, 128], [163, 139]], [[94, 160], [69, 126], [90, 102]], [[191, 226], [225, 198], [244, 156]]]}, "ward": {"name": "護身符", "ink": "#4b5b9f", "aura": "#4b5b9f", "effect": "護罩凝形"}, "breakSeal": {"name": "破禁符", "ink": "#953c50", "aura": "#953c50", "effect": "禁印裂開", "strokes": [[[78, 137], [160, 71], [239, 134]], [[74, 160], [74, 217], [150, 275]], [[241, 160], [239, 221], [177, 266]], [[188, 115], [132, 176], [184, 172], [124, 235]]]}, "storm": {"name": "天雷符", "ink": "#433787", "aura": "#433787", "effect": "天雷直落", "strokes": [[[61, 126], [88, 103], [130, 102], [157, 78], [191, 103], [227, 102], [254, 127]], [[150, 132], [115, 190], [151, 183], [100, 260]], [[206, 133], [167, 206], [198, 196], [160, 278]]]}, "bind": {"name": "封妖符", "ink": "#8d4721", "aura": "#8d4721", "effect": "鎖陣合圍", "strokes": [[[75, 100], [112, 100], [112, 134], [84, 134], [84, 101]], [[239, 102], [207, 102], [207, 136], [236, 136], [236, 103]], [[91, 148], [210, 251]], [[228, 150], [113, 250]], [[111, 204], [162, 167], [211, 204], [162, 246], [111, 204]]]}, "soul": {"name": "定魂符", "ink": "#685384", "aura": "#685384", "effect": "魂光歸位", "strokes": [[[160, 69], [123, 115], [159, 155], [196, 115], [160, 69]], [[91, 158], [105, 207], [144, 236]], [[228, 158], [211, 209], [178, 237]], [[161, 171], [161, 268]], [[116, 273], [158, 285], [206, 272]]]}};
-const FUPOW={"fire": ["戰鬥勝算 +10%", "戰鬥勝算 +15%", "戰鬥勝算 +20%"], "earth": ["70% 機率脫身", "必定脫身一次", "必定脫身一次，心境 +3"], "wind": ["下次遊歷有 70% 機率免耗時間", "下次遊歷免耗時間", "接下來兩次遊歷免耗時間"], "calm": ["心境 +8", "心境 +12", "心境 +16"], "spark": ["戰鬥勝算 +18%", "戰鬥勝算 +25%", "戰鬥勝算 +32%"], "ward": ["70% 機率擋下一次重傷或致命一擊", "必定擋下一次重傷或致命一擊", "必定擋下一次重傷或致命一擊，心境 +5"], "breakSeal": ["70% 機率破禁，失敗仍可能反噬", "必定破禁，免受反噬", "必定破禁，免受反噬，心境 +5"], "storm": ["戰鬥勝算 +30%", "戰鬥勝算 +40%", "戰鬥勝算 +50%"], "bind": ["一般敵人勝算 +50%；強敵勝算 +15%，削去四分之一生命", "一般敵人必勝；強敵勝算 +30%，削去一半生命", "一般敵人必勝；強敵勝算 +40%，削去六成生命"], "soul": ["元嬰心魔關成功率 +10%", "元嬰心魔關成功率 +15%", "元嬰心魔關成功率 +20%"]};
-
-const FUD=(()=>{const d={};for(const k of Object.keys(FUX))d[k]=Object.assign({},FUD0[k]||{},FUX[k]);return d})();
-const FUMAP={huo:'fire',dun:'earth',shx:'wind',qx:'calm',lei:'spark',hus:'ward',pj:'breakSeal',tl:'storm',fy:'bind',dhf:'soul'};
-const FUICON={fire:'焰',earth:'⛰',wind:'彡',calm:'蓮',spark:'ϟ',ward:'盾',breakSeal:'裂',storm:'霆',bind:'鎖',soul:'魂'};
-const FUG3={1:'下品',2:'中品',3:'上品'};
-const FUHOW={huo:'戰鬥前祭出，',lei:'戰鬥前祭出，',tl:'戰鬥前祭出，',fy:'戰鬥前祭出：',dun:'遇到戰鬥時使用：',shx:'下山遊歷自動使用：',qx:'使用後',hus:'自動使用：',pj:'遇到禁制時使用：',dhf:'使用後，'};
-(function(){const AT={huo:[10,15,20],lei:[18,25,32],tl:[30,40,50],fy:[50,100,100]};
-  for(const t of TAL){const o=ITEMS[t.id],pw=FUPOW[FUMAP[t.id]];if(!o||!pw)continue;
-    for(const g of [1,3]){const k=t.id+'~'+g,it={...o,n:`${o.n}（${FUG3[g]}）`,sell:Math.max(1,Math.round(o.sell*(g===1?.7:1.4))),pq:g};delete it.buy;
-      it.d=`${GN[t.g]}・${FUHOW[t.id]||''}${pw[g-1]}。`;
-      if(AT[t.id])it.atk=AT[t.id][g-1];
-      if(t.id==='qx'){const v=[8,12,16][g-1];it.use=()=>{S.xj=clamp(S.xj+v,0,100);return '心境+'+v}}
-      if(t.id==='dhf'){const v=[10,15,20][g-1];it.use=()=>{S.dh=(S.dh||0)+v;return '心魔關+'+v+'%'}}
-      ITEMS[k]=it}}})();
-function fuUse(base){const k=pqBestKey(base);if(!(S.bag[k]>0))return 2;S.bag[k]--;if(S.bag[k]<=0)delete S.bag[k];return pqGrade(k)}
-let FUG=2;
-function pjTry(){const g=fuUse('pj');FUG=g;if(g===1&&Math.random()<.3){wound(3);return '下品破禁符靈力不足，只撕開禁制一角就被反噬，你受了點傷。'}return ''}
-function pjSfx(){if(FUG===3){S.xj=clamp(S.xj+5,0,100);return '心境+5。'}return ''}
-function atkKeys(){const o=[];for(const b of ATKS)for(const g of [3,2,1]){const k=pqKey(b,g);if((S.bag[k]||0)>0)o.push(k)}return o}
-/* ---------- 符房介面 ---------- */
-const FUS={tab:'draw',sel:null,active:false};
-const fuIcon=(id,sz)=>{const d=FUD[FUMAP[id]];return `<i class="fuic${sz?' '+sz:''}" style="--t:${d.ink}">${FUICON[FUMAP[id]]}</i>`};
-const fuBonus=t=>clamp(Math.round((talRate(t)-55)/5),-4,8);
-function fuPaperStatic(id){const d=FUD[FUMAP[id]];let h='';for(const st of d.strokes)for(let i=1;i<st.length;i++)h+=fuSeg(st[i-1],st[i],d.ink+'55',false);return h}
-function fuSeg(a,b,color,guide){const len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);return `<span class="${guide?'fuline guide':'fuline'}" style="left:${a[0]/3.2}%;top:${a[1]/3.6}%;width:${len/3.2}%;transform:translateY(-50%) rotate(${ang}rad);${guide?'':`background:${color}`}"></span>`}
-talModal=function(){
-  const l=talLv(),x=S.tal.xp,nx=TLV[l+1];
-  if(!FUS.sel||!TAL.some(t=>t.id===FUS.sel))FUS.sel=(TAL.find(t=>S.tal.known.includes(t.id))||TAL[0]).id;
-  const head=`<h3>洞府符房</h3>${craftTabs('t')}<p>${TTITLE[l]}・符道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。照符方繪製，每次耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：符方 ${S.tal.known.length} / ${TAL.length}・靈紋 ${S.tal.runes.length} 種${hasT('tal')?'・符骨天賦 +15%':''}</p>`;
-  const sub=`<div class="futabs"><button data-m="futab" data-id="draw" class="${FUS.tab==='draw'?'on':''}">畫符</button><button data-m="futab" data-id="book" class="${FUS.tab==='book'?'on':''}">符譜</button></div>`;
-  let body='';
-  if(FUS.tab==='book'){
-    body=`<p class="small">十種符的階級、靈紋與三種品級的效果。能不能畫，要看你學會了哪些符方。</p><div class="fubook">${TAL.map(t=>{const pw=FUPOW[FUMAP[t.id]],kn=S.tal.known.includes(t.id);return `<article>${fuIcon(t.id)}<div><strong>${ITEMS[t.id].n}</strong><small>${GN[t.g]}・${t.r.join('・')}｜${FUD[FUMAP[t.id]].effect}${kn?'':'・尚未學會'}</small><p>下品　${pw[0]}<br>中品　${pw[1]}<br>上品　${pw[2]}</p></div></article>`}).join('')}</div>`;
-  }else{
-    const t=TAL.find(z=>z.id===FUS.sel),kn=S.tal.known.includes(t.id),lowR=S.realm<GREALM[t.g],pp=GPAPER[t.g],okM=has(pp)&&has('ink'),can=kn&&!lowR&&okM;
-    const strip=`<div class="fustrip">${TAL.map(z=>`<button data-m="fusel" data-id="${z.id}" class="${z.id===FUS.sel?'on':''}${S.tal.known.includes(z.id)&&S.realm>=GREALM[z.g]&&has(GPAPER[z.g])&&has('ink')?'':' dim'}">${fuIcon(z.id)}${ITEMS[z.id].n}</button>`).join('')}</div>`;
-    const why=!kn?'尚未學會這張符方（往東遊歷結識符師，或在符房摸索新符）':lowR?`靈力不足，需${REALMS[GREALM[t.g]].n}期`:!okM?'材料不足':'';
-    const own=[3,2,1].map(g=>pqKey(t.id,g)).filter(k=>S.bag[k]>0).map(k=>`${FUG3[pqGrade(k)]}×${S.bag[k]}`).join('、');
-    body=`${strip}<div class="fusel"><div class="fupaper sm">${fuPaperStatic(t.id)}</div><div class="fuinfo"><b>${fuIcon(t.id,'sm')}${ITEMS[t.id].n}</b><small>${GN[t.g]}・靈紋 ${t.r.join('・')}</small><small>${matItemHtml(pp,1)}・${matItemHtml('ink',1)}・一次成符 ${GYIELD[t.g]} 張・耗時一個月</small>${kn&&!lowR?`<small>繪製成功率 ${talRate(t)}%（中品）</small>`:''}${own?`<small>身上：${own}</small>`:''}${why?`<small class="warn">${why}</small>`:''}</div></div>
-    <div class="row"><button data-m="draw" data-id="${t.id}" class="${can?'craft-ready':''}" ${can?'':'disabled'}>繪製</button><button class="go" data-m="fum" data-id="${t.id}" ${can?'':'disabled'}>手動描符</button></div>`;
-    const runes=S.tal.runes.length?`<div class="runes">${S.tal.runes.map(r=>`<button data-m="rune" data-id="${r}" class="${pickR.includes(r)?'on':''}">${r}</button>`).join('')}</div><p class="small">選三道靈紋試畫（材料：${matItemHtml('fz1',1)}、${matItemHtml('ink',1)}），不耗時間。對上未知的符方就能悟出新符。</p><div class="row inline"><button data-m="tryr" class="${pickR.length===3&&has('fz1')&&has('ink')?'craft-ready':''}" ${pickR.length===3&&has('fz1')&&has('ink')?'':'disabled'}>試畫 ${pickR.join('・')||'—'}</button></div>`:'<p class="empty">你還不懂任何靈紋。可在清河坊市買《符道入門》，或往東遊歷時結識符師。</p>';
-    body+=`<h4>摸索新符（已學靈紋 ${S.tal.runes.length}/${RUNES.length}）</h4>${runes}`;
-  }
-  modal(`<div class="fux">${head}${sub}${body}</div><div class="row craft-exit"><button class="go" data-m="close">出符房</button></div>`);
-  talMsg='';
-  restoreCraftStrip();
-};
-function fuOpen(id){
-  const t=TAL.find(z=>z.id===id);if(!t)return talModal();FUS.sel=id;
-  if(!S.tal.known.includes(id)||S.realm<GREALM[t.g]||!has(GPAPER[t.g])||!has('ink'))return talModal();
-  const b=fuBonus(t),pw=FUPOW[FUMAP[id]];
-  modal(`<div class="fux"><h3>手動描符・${ITEMS[id].n}</h3><p class="small">從金色圓點按下，沿虛線描到菱形終點再抬手。一次只提示一筆，畫對就留下墨跡；漏畫、偏離或太早抬手，只重畫這一筆，但每失手一次筆跡扣 4 分。也可以重畫整張（已扣的分不退）。</p>
-  <p class="small">筆跡平均 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分符紙燃成灰燼。${b>0?`你的符道造詣讓成績 +${b} 分。`:b<0?`符道尚淺（或帶傷），成績 ${b} 分。`:''}</p>
-  <ul class="dkeff"><li>${fuIcon(id,'sm')}<b>下品</b>：${pw[0]}</li><li>${fuIcon(id,'sm')}<b>中品</b>：${pw[1]}</li><li>${fuIcon(id,'sm')}<b>上品</b>：${pw[2]}</li></ul>
-  <p class="small">耗${ITEMS[GPAPER[t.g]].n}與硃砂墨各一、一個月，一次成符 ${GYIELD[t.g]} 張。按下「開始」就扣材料；中途離開或重新整理，以已畫的筆數結算。</p>
-  <div class="row"><button data-m="tal">取消</button><button class="go" data-m="fugo" data-id="${id}">開始描符</button></div></div>`);
-}
-function fuStart(id){
-  const t=TAL.find(z=>z.id===id);if(!t||FUS.active||!S.tal.known.includes(id)||S.realm<GREALM[t.g]||!has(GPAPER[t.g])||!has('ink'))return;
-  notes=[];take(GPAPER[t.g]);take('ink');
-  if(!passMonth())return;
-  S.tal.xp+=inS('xuanfu')?2:1;S.drawing={id,sc:[],pen:0,b:fuBonus(t)};save();fuPlay();
-}
-function fuPlay(){
-  const D=S.drawing,d=FUD[FUMAP[D.id]];
-  modal(`<div class="fux fuplay" id="fux"><div class="fuhead"><b>${fuIcon(D.id,'sm')}${ITEMS[D.id].n}</b><span id="fuprog"></span></div>
-  <div class="fupaper" id="fupaper"><div class="fuboard" id="fuboard" aria-label="符紙。依金色起點描到菱形終點。"></div></div>
-  <p id="fumsg" class="fumsg">依序描完每一筆即可成符。</p>
-  <div class="row"><button data-m="fuquit">放棄這張</button><button data-m="furedo">重畫整張</button></div></div>`);
-  Object.assign(FUS,{active:true,ptr:null,trail:[],live:null,d});
-  const board=$('fuboard'),root=$('fux');
-  root.addEventListener('contextmenu',e=>e.preventDefault());root.addEventListener('selectstart',e=>e.preventDefault());root.addEventListener('dragstart',e=>e.preventDefault());
-  const loc=e=>{const r=board.getBoundingClientRect();return [(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*360/r.height]};
-  const begin=e=>{const g=d.strokes[D.sc.length];if(FUS.ptr!==null||e.button!==0||!g)return;e.preventDefault();const p=loc(e);
-    if(Math.hypot(p[0]-g[0][0],p[1]-g[0][1])>25){$('fumsg').textContent='這一筆要從金色圓點開始。';return}
-    FUS.ptr=e.pointerId;FUS.trail=[p];try{board.setPointerCapture(e.pointerId)}catch{};fuRender()};
-  const move=e=>{if(e.pointerId!==FUS.ptr)return;const p=loc(e),l=FUS.trail[FUS.trail.length-1];if(FUS.trail.length>=300||Math.hypot(p[0]-l[0],p[1]-l[1])<2)return;FUS.live.insertAdjacentHTML('beforeend',fuSeg(l,p,'#683b25',false));FUS.trail.push(p)};
-  const end=e=>{if(e.pointerId!==FUS.ptr)return;FUS.trail.push(loc(e));const g=d.strokes[D.sc.length];const sc=fuScore(FUS.trail,g);FUS.ptr=null;FUS.trail=[];
-    if(sc===null){D.pen++;$('fumsg').textContent='這一筆再試一次。順著虛線描到菱形再抬手。（筆跡 −4）'}
-    else{D.sc.push(sc);if(D.sc.length===d.strokes.length){save();fuEnd('done');return}$('fumsg').textContent='這一筆完成，從新的金色圓點繼續。'}
-    save();fuRender()};
-  const cancel=e=>{if(e.pointerId!==FUS.ptr)return;FUS.ptr=null;FUS.trail=[];fuRender()};
-  if(window.PointerEvent){board.addEventListener('pointerdown',begin);board.addEventListener('pointermove',move);board.addEventListener('pointerup',end);board.addEventListener('pointercancel',cancel);board.addEventListener('lostpointercapture',cancel)}
-  else{const tw=h=>ev=>{const f=ev.changedTouches[0];if(!f)return;ev.preventDefault();h({pointerId:f.identifier,button:0,clientX:f.clientX,clientY:f.clientY,preventDefault(){}})};
-    board.addEventListener('touchstart',tw(begin),{passive:false});board.addEventListener('touchmove',tw(move),{passive:false});board.addEventListener('touchend',tw(end),{passive:false});board.addEventListener('touchcancel',()=>{FUS.ptr=null;FUS.trail=[];fuRender()})}
-  fuRender();
-}
-function fuRender(){
-  const D=S.drawing,d=FUS.d,board=$('fuboard');if(!D||!board)return;const g=d.strokes[D.sc.length];let h='';
-  for(let s=0;s<D.sc.length;s++){const st=d.strokes[s];for(let i=1;i<st.length;i++)h+=fuSeg(st[i-1],st[i],g?'#623720':d.ink,false)}
-  if(g){for(let i=1;i<g.length;i++)h+=fuSeg(g[i-1],g[i],'',true);const a=g[0],z=g[g.length-1];h+=`<span class="fupt start" style="left:${a[0]/3.2}%;top:${a[1]/3.6}%"></span><span class="fupt end" style="left:${z[0]/3.2}%;top:${z[1]/3.6}%"></span>`}
-  h+='<div class="fulive"></div>';board.innerHTML=h;FUS.live=board.querySelector('.fulive');
-  $('fuprog').textContent=g?`第 ${D.sc.length+1}／${d.strokes.length} 筆${D.pen?`・失手 ${D.pen}`:''}`:'完成';
-}
-function fuScore(input,guide){
-  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-  const samp=(pts,sp)=>{const o=[pts[0]];for(let i=1;i<pts.length;i++){const c=Math.max(1,Math.ceil(dist(pts[i-1],pts[i])/sp));for(let j=1;j<=c;j++)o.push(lerp(pts[i-1],pts[i],j/c))}return o};
-  if(input.length<2||dist(input[0],guide[0])>25||dist(input[input.length-1],guide[guide.length-1])>29)return null;
-  const tr=samp(input,5),cp=samp(guide,11);let cur=0,err=0;
-  for(const p of tr){if(cur<cp.length&&dist(p,cp[cur])<=24)cur++;err+=Math.min(...cp.map(q=>dist(p,q)))}
-  const mean=err/tr.length,cov=cur/cp.length;if(cov<.9||mean>20)return null;
-  return Math.max(0,Math.round(100-mean*3-(1-cov)*100));
-}
-/* 結算：沒畫完的筆算 0 分 */
-function fuSettle(){
-  const D=S.drawing;if(!D)return null;delete S.drawing;
-  const t=TAL.find(z=>z.id===D.id),n=FUD[FUMAP[D.id]].strokes.length,avg=(D.sc||[]).reduce((a,b)=>a+b,0)/n;
-  const score=Math.round(avg-4*(D.pen||0)+(D.b||0)),g=score>=90?3:score>=75?2:score>=55?1:0,before=talLv();
-  let m,k;
-  S.tal.xp+=inS('xuanfu')?2:1;
-  if(g){give(pqKey(D.id,g),GYIELD[t.g]);(S.cnt??={}).draw=(S.cnt.draw||0)+1;m=`手動描符，筆跡 ${score} 分，成符：${ITEMS[pqKey(D.id,g)].n} ${GYIELD[t.g]} 張。`;k='gold';m+=awaken('tal',.03,true)}
-  else{S.tal.ash=(S.tal.ash||0)+1;m=`手動描符，筆跡 ${score} 分，靈力在紙上散了，符紙燃成灰燼。收集到 1 份廢符灰燼。`;k='red'}
-  if(talLv()>before){m+=`符道精進，晉為${TTITLE[talLv()]}！`;k='gold'}
-  log(`畫符一月：${m}`,k);save();
-  return {id:D.id,g,score,m,done:(D.sc||[]).length===n};
-}
-function fuEnd(why){FUS.active=false;const R=fuSettle();if(!R)return;render();fuResult(R,why==='quit'?'你放下了筆。':'')}
-function fuResult(R,pre){
-  const t=TAL.find(z=>z.id===R.id),d=FUD[FUMAP[R.id]],again=S.tal.known.includes(R.id)&&S.realm>=GREALM[t.g]&&has(GPAPER[t.g])&&has('ink');
-  let ink='';for(const st of d.strokes)for(let i=1;i<st.length;i++)ink+=fuSeg(st[i-1],st[i],R.g?d.ink:'#5a4a3c',false);
-  modal(`<div class="fux"><h3>${R.g?'成符':'符紙燃成灰燼'}</h3><div class="fupaper res ${R.g?'':'burnt'}" ${R.g?`data-complete="${FUMAP[R.id]}" style="--aura:${d.aura}"`:''}><div class="fuboard">${ink}</div></div>
-  <p>${pre?pre+'<br>':''}${esc(R.m)}${R.g?`<br><span class="gold">成符效果：${FUPOW[FUMAP[R.id]][R.g-1]}</span>`:''}</p>
-  <div class="row"><button data-m="tal">回符房</button>${again?`<button class="go" data-m="fum" data-id="${R.id}">再畫一張</button>`:''}</div></div>`);
-}
-Object.assign(OH,{futab:id=>{FUS.tab=id;talModal()},fusel:id=>{FUS.sel=id;talModal()},fum:id=>fuOpen(id),fugo:id=>fuStart(id),fuquit:()=>fuEnd('quit'),furedo:()=>{if(S.drawing){S.drawing.sc=[];save();$('fumsg').textContent='重新起筆。已扣的分不退。';fuRender()}},tal:()=>talModal()});
-/* 重新整理時，若有一張符沒畫完，依記錄結算 */
-{const rd=render;render=function(){const out=rd.apply(this,arguments);if(S&&!S.dead&&S.drawing&&!FUS.active&&!creating){const R=fuSettle();if(R){rd.apply(this,arguments);setTimeout(()=>fuResult(R,'上次畫符中途中斷了，依已畫的筆數結算：'),0)}}return out}}
+/* @jx:systems/talisman-grades */
+/* @jx:systems/tracing */
 
 /* ===== V1.0.29：宗門頁改為「宗門介紹」「洞府閉關」兩個按鈕 ===== */
 function sectIntro(){
@@ -6415,83 +6093,7 @@ const DEMON_MAX=9;const capDemon=()=>{if(S&&(S.demon||0)>DEMON_MAX)S.demon=DEMON
 {const ok=e=>e.target&&e.target.closest&&e.target.closest('input,textarea,[contenteditable]');
  for(const ev of ['contextmenu','selectstart','dragstart'])document.addEventListener(ev,e=>{if(!ok(e))e.preventDefault()},{capture:true});}
 
-/* ===== V1.0.32：洞府引靈（靈泉陣眼） ===== */
-const YLN=['修煉室','藥圃','靈獸區'];
-const ylHerb=()=>[2,2,3,3,4,5,6][S.realm]||2, ylLoy=()=>[4,5,6,8,10,12,14][S.realm]||4;
-const ylTxt=i=>[`下次閉關的第一年，修為收益 +10%`,`下次成功收成，多 ${ylHerb()} 株當次採收的靈草`,`下次成功餵養，忠誠多 ${ylLoy()} 點`][i];
-const ylKey=['cult','field','pet'];
-function ylPending(){const y=S.yl||{};return ylKey.map((k,i)=>y[k]?ylTxt(i):null)}
-const YLS={playing:false};
-const ylDoneYear=()=>S.yl?.y===year();
-function ylBlock(){const P=ylPending().map((t,i)=>t?`<li>${YLN[i]}：${t}</li>`:'').join(''),done=ylDoneYear();
-  return `<div class="ylblk"><b>靈泉陣眼</b><small>引靈泉之氣入三處設施。每處引滿兩股，就給那處一次加成（每年限引靈一次，每次耗時一個月；同類只留一份）。</small>${P?`<ul class="ylpend">${P}</ul>`:'<small>目前沒有待使用的加成。</small>'}<button class="yl-action" data-m="ylopen" ${done?'disabled':''}>${done?'今年已引靈':'開始引靈'}</button></div>`}
-{const dm=dfModal;dfModal=function(){dm();const c=$('card'),tabs=c.querySelector('.tabs');if(!tabs)return;tabs.insertAdjacentHTML('beforebegin',ylBlock());
-  const y=S.yl||{};tabs.querySelectorAll('button[data-m="dft"]').forEach(b=>{if((b.dataset.id==='pet'&&y.pet)||(b.dataset.id==='field'&&y.field))b.insertAdjacentHTML('beforeend','<span class="ylstar">✦</span>')});
-  if(dfTab==='pet'&&y.pet)c.querySelector('.tabs').insertAdjacentHTML('afterend',`<p class="small ylnote">✦ 引靈加成待使用：${ylTxt(2)}。</p>`);
-  if(dfTab==='field'&&y.field)c.querySelector('.tabs').insertAdjacentHTML('afterend',`<p class="small ylnote">✦ 引靈加成待使用：${ylTxt(1)}。</p>`)}}
-function ylOpen(){
-  modal(`<div class="ylx" id="ylx"><h3>洞府・引靈</h3><p class="small">點陣眼切換流向，在靈珠抵達陣眼前接好路線。每股靈氣送到指定設施才算數，每處要各引兩股才有加成。</p>
-  <div class="ylpanel"><div class="ylbar"><b id="yltg">準備引靈</b><span id="yltm">24 秒</span></div>
-  <div class="ylboard"><canvas id="ylmap" width="720" height="330"></canvas><span class="ylmark">靈泉</span>
-  <button type="button" class="ylgate" id="ylg0" style="left:29%;top:50%"></button><button type="button" class="ylgate" id="ylg1" style="left:55%;top:25%"></button><button type="button" class="ylgate" id="ylg2" style="left:55%;top:75%"></button>
-  ${YLN.map((n,i)=>`<div class="ylroom" id="ylr${i}" style="top:${[15,50,85][i]}%">${n}<strong>0</strong></div>`).join('')}</div>
-  <div class="ylfoot"><span id="ylmsg">把六股靈氣送到指定設施。</span><button type="button" class="yl-action" id="ylstart">開始引靈</button></div></div>
-  <div id="ylres"></div>
-  <div class="row"><button data-m="ylback">回洞府</button></div></div>`);
-  const nodes={spring:[.15,.5],center:[.29,.5],upper:[.55,.25],lower:[.55,.75],room0:[.80,.15],room1:[.80,.50],room2:[.80,.85]};
-  const dest=[[0,1],[1,2]],routes=[['center','upper','lower'],['upper','room0','room1'],['lower','room1','room2']];
-  const dur=24,tot=6,per=dur/tot,legs=[1,1.05,1.05],ctx=$('ylmap').getContext('2d'),root=$('ylx');
-  const G=[0,1,2].map(i=>$('ylg'+i)),Rm=[0,1,2].map(i=>$('ylr'+i));
-  Object.assign(YLS,{sw:[0,0,1],tg:[],dl:[0,0,0],pulse:null,el:0,prev:null,playing:false,idx:0,score:0,root});
-  const pt=n=>[nodes[n][0]*720,nodes[n][1]*330];
-  const line=(a,b,br)=>{ctx.beginPath();ctx.moveTo(...pt(a));ctx.lineTo(...pt(b));ctx.lineCap='round';ctx.lineWidth=br?5:3;ctx.strokeStyle=br?'#a1d5b6':'#3d6365';ctx.stroke()};
-  const draw=()=>{ctx.clearRect(0,0,720,330);const g=ctx.createRadialGradient(255,155,20,330,165,400);g.addColorStop(0,'#254750');g.addColorStop(1,'#132229');ctx.fillStyle=g;ctx.fillRect(0,0,720,330);
-    line('spring','center',true);routes.forEach(([f,u,d],i)=>{line(f,u,YLS.sw[i]===0);line(f,d,YLS.sw[i]===1)});
-    const p=YLS.pulse;if(!p)return;const br=p.branch===0?'upper':'lower';const path=[['spring','center'],['center',br],[br,'room'+p.room]][p.leg];
-    const a=pt(path[0]),b=pt(path[1]),st=legs.slice(0,p.leg).reduce((s,v)=>s+v,0),t=Math.min(1,Math.max(0,(YLS.el-p.i*per-st)/legs[p.leg]));
-    ctx.save();ctx.shadowBlur=23;ctx.shadowColor='#bdff8e';ctx.fillStyle='#ebffd0';ctx.beginPath();ctx.arc(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,8,0,Math.PI*2);ctx.fill();ctx.restore()};
-  const ui=()=>{const ch=[['上陣眼','下陣眼'],['修煉室','藥圃'],['藥圃','靈獸區']];
-    G.forEach((g,i)=>{g.textContent=YLS.sw[i]?'↘':'↗';g.setAttribute('aria-label',`陣眼 ${i+1}，流向${ch[i][YLS.sw[i]]}，點擊切換`)});
-    const cur=YLS.playing?YLS.tg[YLS.idx]:null;Rm.forEach((r,i)=>{r.toggleAttribute('data-target',i===cur);r.querySelector('strong').textContent=YLS.dl[i]});
-    $('yltg').textContent=YLS.playing?(YLS.idx<tot?`第 ${YLS.idx+1} 股 → ${YLN[cur]}`:'引靈即將結束'):YLS.tg.length?`引靈結束・${YLS.score}/${tot}`:'準備引靈';
-    $('yltm').textContent=(YLS.tg.length?Math.max(0,dur-YLS.el).toFixed(1):dur)+' 秒';draw()};
-  const upd=()=>{const p=YLS.pulse,l=YLS.el-p.i*per;
-    if(p.leg===0&&l>=legs[0]){p.branch=YLS.sw[0];p.leg=1}
-    if(p.leg===1&&l>=legs[0]+legs[1]){p.room=dest[p.branch][YLS.sw[p.branch+1]];p.leg=2}
-    if(p.leg===2&&l>=legs[0]+legs[1]+legs[2]){if(p.room===YLS.tg[p.i]){YLS.dl[p.room]++;YLS.score++;$('ylmsg').textContent=`已聚靈・${YLN[p.room]}　${YLS.score}/${tot}`}else $('ylmsg').textContent=`走錯路・靈氣流向${YLN[p.room]}　${YLS.score}/${tot}`;YLS.pulse=null;YLS.idx++}};
-  const tick=now=>{if(!YLS.playing)return;if(!root.isConnected){YLS.playing=false;return}
-    if(document.hidden){YLS.prev=null;requestAnimationFrame(tick);return}
-    if(YLS.prev!==null)YLS.el=Math.min(dur,YLS.el+Math.min(.08,(now-YLS.prev)/1000));YLS.prev=now;
-    if(!YLS.pulse&&YLS.idx<tot&&YLS.el>=YLS.idx*per)YLS.pulse={i:YLS.idx,leg:0,branch:null,room:null};
-    if(YLS.pulse)upd();
-    if(YLS.el>=dur){YLS.playing=false;$('ylstart').disabled=true;$('ylstart').textContent='今年已完成引靈';$('ylmsg').textContent=YLS.score===tot?'六股全中，三處設施各聚兩股靈氣。':`本輪成功引導 ${YLS.score} 股靈氣。`;ylFinish()}
-    ui();if(YLS.playing)requestAnimationFrame(tick)};
-  G.forEach((g,i)=>g.addEventListener('click',()=>{YLS.sw[i]=1-YLS.sw[i];ui()}));
-  if(ylDoneYear()){$('ylstart').disabled=true;$('ylstart').textContent='今年已引靈';$('ylmsg').textContent='靈泉今年已引過一次，明年元月再來。'}
-  $('ylstart').addEventListener('click',()=>{if(YLS.playing||ylDoneYear())return;if(!passMonth())return;(S.yl??={}).y=year();save();render();$('ylres').innerHTML='';
-    const L=[0,0,1,1,2,2];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
-    Object.assign(YLS,{tg:L,dl:[0,0,0],score:0,idx:0,el:0,prev:null,playing:true,pulse:{i:0,leg:0,branch:null,room:null}});
-    $('ylstart').disabled=true;$('ylstart').textContent='引靈中';$('ylmsg').textContent='先看目標，再點陣眼轉向。';ui();requestAnimationFrame(tick)});
-  for(const t of ['selectstart','contextmenu','dragstart'])root.addEventListener(t,e=>e.preventDefault());
-  if(!YLS.visBound){document.addEventListener('visibilitychange',()=>{YLS.prev=null});YLS.visBound=1}
-  ui();
-}
-/* 結算：每處各自判定，引滿兩股才給；同類只留一份 */
-function ylFinish(){S.yl??={};const out=[];
-  YLS.dl.forEach((n,i)=>{if(n>=2){const had=!!S.yl[ylKey[i]];S.yl[ylKey[i]]=1;out.push(`<li class="ok">${YLN[i]}：${ylTxt(i)}${had?'（原本已有一份，不重複疊加）':''}</li>`)}else out.push(`<li>${YLN[i]}：${n}/2 股，未獲得加成</li>`)});
-  save();$('ylres').innerHTML=`<h4>本輪加成</h4><ul class="steps">${out.join('')}</ul>`;
-  if(out.some(x=>x.includes('class="ok"')))log('洞府引靈：'+YLS.dl.map((n,i)=>n>=2?YLN[i]:null).filter(Boolean).join('、')+'得到加成。','dim')}
-Object.assign(OH,{ylopen:()=>ylOpen(),ylback:()=>{YLS.playing=false;dfModal()}});
-/* 修煉室：下次閉關的第一年 +10%（打磨根基、閉關療傷不算，也不消耗） */
-let YLA=null;
-{const rt=rate;rate=function(){const r=rt.apply(this,arguments);if(YLA&&YLA.left>0&&secluding){YLA.left--;YLA.used++;YLA.extra+=r*.1;return r*1.1}return r}}
-{const sc=secludeCore;secludeCore=function(n){if(!(S.yl&&S.yl.cult)||atNeck())return sc(n);YLA={left:12,used:0,extra:0};try{return sc(n)}finally{const u=YLA.used,ex=YLA.extra;YLA=null;if(u>0){delete S.yl.cult;log(`靈泉之氣助你修行：這次閉關前 ${u} 個月修為收益 +10%，多得 ${Math.round(ex)} 修為。`,'gold')}}}}
-/* 藥圃：下次成功收成多幾株 */
-{const hv=harvest;harvest=function(i){const pl=S.field?.p[i];const ready=pl&&plotLeft(pl)<=0;const before={...S.bag};hv(i);
-  if(ready&&S.yl?.field&&!S.field.p[i]){const got=Object.keys(S.bag).find(k=>(S.bag[k]||0)>(before[k]||0)&&!String(k).startsWith('sd_'))||SEEDS[pl.s].o;const n=ylHerb();give(got,n);delete S.yl.field;dfMsg=(dfMsg||'')+`靈泉之氣滋養靈田，多收 ${n} 株${ITEMS[got].n}。`}}}
-/* 靈獸區：下次成功餵養多加忠誠 */
-{const fd=feed;feed=function(u,id){const p=S.pets?.find(x=>x.u===u);const fed0=p?p.fed:null,c0=S.bag[id]||0;fd(u,id);
-  if(p&&S.yl?.pet&&(S.bag[id]||0)<c0){const n=ylLoy();p.loy=Math.min(100,p.loy+n);delete S.yl.pet;dfMsg=(dfMsg||'')+`靈泉之氣讓牠格外親近你，忠誠再+${n}。`}}}
+/* @jx:systems/spring */
 
 /* ===== V16.5：本機多角色存檔槽（5 個獨立槽位，向下相容舊單一存檔與存檔碼） ===== */
 const SLOT_MAX=5,SLOT_CUR_KEY=KEY+'_slot_cur';

@@ -48,9 +48,11 @@ def verify_source():
         stories = copytree(source / 'stories', isolated / 'stories')
         legacy = copytree(source / 'legacy', isolated / 'legacy')
         tasks = copytree(source / 'tasks', isolated / 'tasks')
+        systems = copytree(source / 'systems', isolated / 'systems')
+        sys_markers = b''.join(build.SYSTEM_MARKERS)
         legacy_markers = b''.join(build.LEGACY_MARKERS)
         markers = b''.join(build.EVENT_MARKERS)
-        template.write_bytes(build.MARKER + build.STORY_MARKER + markers + legacy_markers)
+        template.write_bytes(sys_markers + build.MARKER + build.STORY_MARKER + markers + legacy_markers)
         events = copytree(source / 'events', isolated / 'events')
         assert fields[7].encode() in build.pack(isolated)
 
@@ -64,14 +66,14 @@ def verify_source():
         for marker, other, leftover in [(build.MARKER, build.STORY_MARKER, b'wnLoad();\n'),
                                         (build.STORY_MARKER, build.MARKER, b'CHAR_ARCS.han = [];\n')]:
             for bad in (b'', marker * 2, marker + leftover):
-                template.write_bytes(other + bad + markers + legacy_markers)
+                template.write_bytes(sys_markers + other + bad + markers + legacy_markers)
                 reject()
         base = build.MARKER + build.STORY_MARKER + legacy_markers
         for bad in (markers + build.EVENT_MARKERS[0], markers.replace(build.EVENT_MARKERS[0], b''),
                     b''.join(reversed(build.EVENT_MARKERS)), markers + b"TV('east',`x`);\n"):
-            template.write_bytes(base + bad)
+            template.write_bytes(sys_markers + base + bad)
             reject()
-        template.write_bytes(base + markers)
+        template.write_bytes(sys_markers + base + markers)
         tour = events / 'tour-east.js'
         content = tour.read_bytes()
         tour.unlink()
@@ -91,9 +93,9 @@ def verify_source():
         for bad in (legacy_markers + first, legacy_markers.replace(first, b''),
                     legacy_markers.replace(build.TASK_MARKER, b''), legacy_markers + b'TK();\n',
                     b''.join(reversed(build.LEGACY_MARKERS))):
-            template.write_bytes(header + bad)
+            template.write_bytes(sys_markers + header + bad)
             reject()
-        template.write_bytes(header + legacy_markers)
+        template.write_bytes(sys_markers + header + legacy_markers)
         for path in (legacy / 'quests.js', tasks / 'xuanfu.txt'):
             raw = path.read_bytes()
             path.unlink()
@@ -118,6 +120,27 @@ def verify_source():
         path.write_bytes(raw)
         assert build.pack(isolated)
         print('PASS 攔下舊式事件與專屬任務缺漏、重複、跨批改序與模板字元錯誤', flush=True)
+        rest = header + legacy_markers
+        for bad in (sys_markers.replace(build.SYSTEM_MARKERS[0], b''), sys_markers * 2,
+                    b''.join(reversed(build.SYSTEM_MARKERS)), sys_markers + b'const DKS={};\n'):
+            template.write_bytes(bad + rest)
+            reject()
+        template.write_bytes(sys_markers + rest)
+        spring = systems / 'spring.js'
+        raw = spring.read_bytes()
+        spring.unlink()
+        reject()
+        for bad in (raw + raw, (systems / 'alchemy.js').read_bytes(), raw + b'</script>\n',
+                    raw + build.TASK_MARKER):
+            spring.write_bytes(bad)
+            reject()
+        spring.write_bytes(raw)
+        extra = systems / 'unexpected.js'
+        extra.write_bytes(raw)
+        reject()
+        extra.unlink()
+        assert build.pack(isolated)
+        print('PASS 攔下系統缺漏、重複、錯序、誤放、額外檔案及非法標記', flush=True)
         hero = stories / 'han.js'
         original = hero.read_bytes()
         hero.unlink()
@@ -155,7 +178,7 @@ def site(rebuilt):
              for name in ('manifest.json', 'icon-192.png', 'icon-512.png', 'index.html', 'sw.js')}
     worker = files['/sw.js']
     files['/sw.js'] = re.sub(rb"const CACHE_NAME = [^;]+;",
-                             b"const CACHE_NAME = 'jiuxiao-pwa-phase0-old';", worker, count=1)
+                             b"const CACHE_NAME = 'jiuxiao-pwa-v0-phase0-old';", worker, count=1)
     assert files['/sw.js'] != worker
     types = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
              '.png': 'image/png', '.json': 'application/manifest+json'}
@@ -176,6 +199,9 @@ def site(rebuilt):
             self.send_header('Content-Type', types[Path(path).suffix])
             self.send_header('Content-Length', str(len(data)))
             self.send_header('Cache-Control', 'no-store')
+            # 本機測試不連外抓字型，仍等待頁面完整載入與實際的快取切換。
+            if path == '/index.html':
+                self.send_header('Content-Security-Policy', "style-src 'self' 'unsafe-inline'; font-src 'self'")
             self.end_headers()
             self.wfile.write(data)
 
@@ -229,7 +255,7 @@ def play(ctx, url, update, people):
     page = ctx.new_page()
     page.goto(url)
     page.wait_for_function('!!navigator.serviceWorker.controller')
-    assert 'jiuxiao-pwa-phase0-old' in page.evaluate('caches.keys()')
+    assert 'jiuxiao-pwa-v0-phase0-old' in page.evaluate('caches.keys()')
     act('introok')
     start('拆合甲')
     page.locator('[data-a=c1]').tap()
@@ -250,6 +276,11 @@ def play(ctx, url, update, people):
         localStorage.setItem(key+'_slot_cur','1');
         localStorage.removeItem(key+'_slot_meta_1');
     }""", [KEY, first, second])
+    page.evaluate("""async () => {
+        const other = await caches.open('unrelated-sentinel');
+        await other.put('./index.html', new Response('other'));
+        window.oldWorker = navigator.serviceWorker.controller;
+    }""")
     update()
     page.evaluate('''async () => {
         const reg = await navigator.serviceWorker.ready;
@@ -257,9 +288,14 @@ def play(ctx, url, update, people):
     }''')
     page.wait_for_function("""async () => {
         const keys = await caches.keys();
-        return keys.some(k=>k.startsWith('jiuxiao-pwa-v')) && !keys.includes('jiuxiao-pwa-phase0-old')
-            && !!(await caches.match('./index.html'));
+        const active = navigator.serviceWorker.controller;
+        const name = keys.find(k=>k.startsWith('jiuxiao-pwa-v') && k !== 'jiuxiao-pwa-v0-phase0-old');
+        return active && active !== window.oldWorker && active.state === 'activated'
+            && name && !keys.includes('jiuxiao-pwa-v0-phase0-old')
+            && !!(await caches.match('./index.html', {cacheName: name}));
     }""")
+    assert 'unrelated-sentinel' in page.evaluate('caches.keys()')
+    print('PASS 快取升級保留其他應用程式的快取', flush=True)
     page.close()
     ctx.set_offline(True)
     page = ctx.new_page()

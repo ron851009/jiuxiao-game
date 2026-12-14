@@ -98,7 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
+html.jx-test .foot::before{content:"引靈加成與紀事同步儲存，餵靈藥渣也能使用靈獸區加成。";display:block}
 </style>
 </head>
 <body>
@@ -4690,8 +4691,8 @@ const petB=()=>{const p=actPet();return p&&PETS[p.sp].t==='戰'?Math.round(petPo
 const petArm=()=>{const p=actPet();if(!p)return 0;if(p.sp==='icejiao')return Math.round(petPow(p)*.5);return PETS[p.sp].t==='守'?Math.round(petPow(p)*1.2):0};
 const petQy=()=>{const p=actPet();return p&&PETS[p.sp].t==='緣'?petPow(p)/200:0};
 function adopt(sp,src){S.pets??=[];if(S.pets.length>=3)return '你的洞府已經養了三隻靈寵，養不下了。';const p={u:'p'+Date.now().toString(36),sp,st:0,fm:0,lv:1,exp:0,loy:60,age:0,fed:S.m,act:!S.pets.some(x=>x.act)};S.pets.push(p);log(`收養了一隻${PETS[sp].n}${src?'（'+src+'）':''}。`,'gold');return `你收養了一隻${PETS[sp].n}。（洞府經營・靈寵）`}
-function feed(u,id){const p=S.pets?.find(x=>x.u===u);const v={core1:10,core2:30,core3:90,herb:3,honey:4,ginseng:15}[id];if(!p||!v||!has(id))return;take(id);let e=Math.round(v*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,p.loy+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}吃得很開心。經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;awaken('yuling',.02,true)}
-function feedDregs(u){const p=S.pets?.find(x=>x.u===u);if(!p||(S.alch?.dregs||0)<1)return;S.alch.dregs--;let e=Math.round(2*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,(p.loy||70)+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}舔淨了靈藥渣。忠誠+5、經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`}
+function feed(u,id){const p=S.pets?.find(x=>x.u===u);const v={core1:10,core2:30,core3:90,herb:3,honey:4,ginseng:15}[id];if(!p||!v||!has(id))return;take(id);let e=Math.round(v*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,p.loy+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}吃得很開心。經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;awaken('yuling',.02,true);ylAfterFeed(p)}
+function feedDregs(u){const p=S.pets?.find(x=>x.u===u);if(!p||(S.alch?.dregs||0)<1)return;S.alch.dregs--;let e=Math.round(2*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;const prev=p.loy??70;p.loy=Math.min(100,prev+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}舔淨了靈藥渣。忠誠+${p.loy-prev}、經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;ylAfterFeed(p)}
 function dregField(i){const pl=S.field?.p[i];if(!pl||plotLeft(pl)<=0||(S.alch?.dregs||0)<1)return;S.alch.dregs--;pl.t=(pl.t??S.m)-1;const left=plotLeft(pl);dfMsg=`將靈藥渣撒入第 ${i+1} 塊靈田，${ITEMS[SEEDS[pl.s].o].n}${left?`還剩 ${left} 個月成熟`:'已提前成熟！'}`}
 function evolve2(u,fi){const p=S.pets?.find(x=>x.u===u);if(!p||p.st>=2)return;const need=PETS[p.sp].ev[p.st][p.st===0?fi:p.fm]||PETS[p.sp].ev[p.st][0];if(p.lv<10*(p.st+1)||S.realm<PREALM[p.st+1]||!Object.entries(need).every(([k,n])=>has(k,n)))return;for(const [k,n] of Object.entries(need))take(k,n);if(p.st===0)p.fm=fi;p.st++;p.loy=Math.min(100,p.loy+10);dfMsg=`光芒散去，牠化為了${petN(p)}！壽元大增。`;log(`靈寵進化為${petN(p)}。`,'gold');dfMsg+=awaken('yuling',.3,true)}
 function petTick(){for(const p of S.pets||[]){p.age++;if(careOn(p))p.fed=S.m;if(S.m-p.fed>12&&!inS('yushou'))p.loy=Math.max(0,p.loy-petLoyD());if(p.age>=PLIFE[p.st]*12){S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-8);log(`${petN(p)}壽元已盡，在你懷裡睡去了。心境−8。`,'red')}else if(p.loy<=5){S.pets=S.pets.filter(x=>x!==p);log(`${petN(p)}被你冷落太久，離開了洞府。`,'red')}}}
@@ -15530,8 +15531,11 @@ function ylOpen(){
 /* 結算：每處各自判定，引滿兩股才給；同類只留一份 */
 function ylFinish(){S.yl??={};const out=[];
   YLS.dl.forEach((n,i)=>{if(n>=2){const had=!!S.yl[ylKey[i]];S.yl[ylKey[i]]=1;out.push(`<li class="ok">${YLN[i]}：${ylTxt(i)}${had?'（原本已有一份，不重複疊加）':''}</li>`)}else out.push(`<li>${YLN[i]}：${n}/2 股，未獲得加成</li>`)});
-  save();$('ylres').innerHTML=`<h4>本輪加成</h4><ul class="steps">${out.join('')}</ul>`;
-  if(out.some(x=>x.includes('class="ok"')))log('洞府引靈：'+YLS.dl.map((n,i)=>n>=2?YLN[i]:null).filter(Boolean).join('、')+'得到加成。','dim')}
+  const earned=YLN.filter((_,i)=>YLS.dl[i]>=2);
+  if(earned.length)log('洞府引靈：'+earned.join('、')+'得到加成。','dim');
+  save();render();
+  $('ylres').innerHTML=`<h4>本輪加成</h4><ul class="steps">${out.join('')}</ul>`;
+}
 Object.assign(OH,{ylopen:()=>ylOpen(),ylback:()=>{YLS.playing=false;dfModal()}});
 /* 修煉室：下次閉關的第一年 +10%（打磨根基、閉關療傷不算，也不消耗） */
 let YLA=null;
@@ -15541,8 +15545,13 @@ let YLA=null;
 {const hv=harvest;harvest=function(i){const pl=S.field?.p[i];const ready=pl&&plotLeft(pl)<=0;const before={...S.bag};hv(i);
   if(ready&&S.yl?.field&&!S.field.p[i]){const got=Object.keys(S.bag).find(k=>(S.bag[k]||0)>(before[k]||0)&&!String(k).startsWith('sd_'))||SEEDS[pl.s].o;const n=ylHerb();give(got,n);delete S.yl.field;dfMsg=(dfMsg||'')+`靈泉之氣滋養靈田，多收 ${n} 株${ITEMS[got].n}。`}}}
 /* 靈獸區：下次成功餵養多加忠誠 */
-{const fd=feed;feed=function(u,id){const p=S.pets?.find(x=>x.u===u);const fed0=p?p.fed:null,c0=S.bag[id]||0;fd(u,id);
-  if(p&&S.yl?.pet&&(S.bag[id]||0)<c0){const n=ylLoy();p.loy=Math.min(100,p.loy+n);delete S.yl.pet;dfMsg=(dfMsg||'')+`靈泉之氣讓牠格外親近你，忠誠再+${n}。`}}}
+function ylAfterFeed(p){
+  if(!S.yl?.pet)return;
+  const n=Math.min(ylLoy(),100-p.loy);
+  p.loy+=n;
+  delete S.yl.pet;
+  dfMsg+=n>0?`靈泉之氣讓牠格外親近你，忠誠再+${n}。`:'靈泉之氣已使用，忠誠已滿。';
+}
 
 /* ===== V16.5：本機多角色存檔槽（5 個獨立槽位，向下相容舊單一存檔與存檔碼） ===== */
 const SLOT_MAX=5,SLOT_CUR_KEY=KEY+'_slot_cur';

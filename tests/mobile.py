@@ -441,6 +441,108 @@ def run(browser, baseline, width):
     manual_game(pill=True)
     manual_game(pill=False)
 
+    # 只接管引靈的動畫時間。讀取設施名稱及陣眼方向，從按鈕送出每股靈氣。
+    def spring_start(month, loyalty=60):
+        pet = dict(u='pw', sp='wolf', st=0, fm=0, lv=1, exp=0, loy=loyalty, age=0, fed=month, act=True)
+        seed = {**before, 'm': month, 'age': 192 + month, 'talent': [], 'pets': [pet],
+                'bag': {'honey': 2}, 'alch': {**before['alch'], 'dregs': 1},
+                'field': {'n': 2, 'p': [{'s': 'sd_herb', 't': month - 2} for _ in range(2)]}}
+        p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+        p.locator('[data-a=dongfu]').tap()
+        p.locator('[data-m=ylopen]').tap()
+        p.evaluate("""() => {
+            const raf = window.requestAnimationFrame.bind(window);
+            let next, now = 100;
+            window.requestAnimationFrame = fn => {
+                if (fn.name !== 'tick') return raf(fn);
+                next = fn;
+                return 1;
+            };
+            window.flow = count => {
+                for(let i=0; i<count; i++){
+                    const frame = next;
+                    next = null;
+                    frame(now);
+                    now += 50;
+                }
+            };
+            Math.random = () => 0.8;
+        }""")
+        p.locator('#ylstart').tap()
+        check(state(p)['m'] == month + 1 and state(p)['age'] == 193 + month,
+              '引靈開始只消耗一個月')
+        return p
+
+    def route_spring(p, miss=()):
+        p.evaluate('flow(1)')
+        rooms = ['修煉室', '藥圃', '靈獸區']
+        for i in range(6):
+            target = rooms.index(p.locator('#yltg').inner_text().split('→ ')[1])
+            dest = (target + 1) % 3 if i in miss else target
+            for gate, direction in [(0, '下陣眼' if dest == 2 else '上陣眼'),
+                                    (2 if dest == 2 else 1, rooms[dest])]:
+                switch = p.locator(f'#ylg{gate}')
+                if direction not in switch.get_attribute('aria-label'):
+                    switch.tap()
+            p.evaluate('flow(80)')
+        expect(p.locator('#yltg')).to_contain_text(f'{6-len(miss)}/6')
+
+    p = spring_start(2)
+    route_spring(p)
+    won = state(p)
+    check(won['yl'] == {'y': 1, 'cult': 1, 'field': 1, 'pet': 1}, '六股全中，三處各獲一次加成')
+    p.reload()
+    check(state(p)['yl'] == won['yl'] and sum('洞府引靈' in x['s'] for x in state(p)['log']) == 1,
+          '引靈結束立即重開保留加成與一筆紀事')
+    p.locator('[data-a=dongfu]').tap()
+    expect(p.locator('[data-m=ylopen]')).to_be_disabled()
+    p.locator('[data-m=dft][data-id=pet]').tap()
+    p.locator('[data-m=pdreg]').tap()
+    fed = state(p)
+    check(fed['alch']['dregs'] == 0 and fed['pets'][0]['loy'] == 69 and not fed['yl'].get('pet'),
+          '靈藥渣餵養忠誠 60 加 5 再加 4，消耗靈獸區加成')
+    p.locator('[data-m=pfeed]').tap()
+    check(state(p)['pets'][0]['loy'] == 74, '再次餵養只加 5')
+    p.locator('[data-m=dft][data-id=field]').tap()
+    p.evaluate('Math.random = () => 0.8')
+    for i in range(2):
+        p.locator(f'[data-m=fharv][data-i="{i}"]').tap()
+        check(state(p)['bag']['herb'] == (6 if i == 0 else 10), f'靈田第 {i+1} 次收成累計數量正確')
+    p.reload()
+    check(state(p)['yl'] == {'y': 1, 'cult': 1}, '重開只剩修煉室加成')
+    p.locator('[data-a=c1]').tap()
+    p.reload()
+    check(state(p)['yl'] == {'y': 1} and state(p)['m'] == 4, '閉關一月後修煉室加成消耗一次')
+    p.close()
+
+    p = spring_start(2, loyalty=93)
+    route_spring(p, miss=(0,))
+    check(state(p)['yl'] == {'y': 1, 'field': 1, 'pet': 1}, '修煉室只送一股未獲加成，其餘兩處保留')
+    p.locator('[data-m=ylback]').tap()
+    p.locator('[data-m=dft][data-id=pet]').tap()
+    p.locator('[data-m=pfeed]').tap()
+    expect(p.locator('#modal')).to_contain_text('忠誠再+2')
+    p.reload()
+    check(state(p)['pets'][0]['loy'] == 100 and state(p)['yl'] == {'y': 1, 'field': 1},
+          '正常餵養僅加到上限，提示符合實際加成，重開不重複')
+    p.close()
+
+    p = spring_start(2)
+    p.reload()
+    check(state(p)['yl'] == {'y': 1} and not any('洞府引靈' in x['s'] for x in state(p)['log']),
+          '引靈中斷重開保留本年度次數紀錄，未完成不發獎')
+    p.close()
+
+    seed = {**before, 'pets': [dict(u='zero', sp='wolf', st=0, fm=0, lv=1, exp=0,
+                                     loy=0, age=0, fed=1, act=True)],
+            'alch': {**before['alch'], 'dregs': 1}}
+    p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+    p.locator('[data-a=dongfu]').tap()
+    p.locator('[data-m=dft][data-id=pet]').tap()
+    p.locator('[data-m=pdreg]').tap()
+    check(state(p)['pets'][0]['loy'] == 5, '舊檔忠誠零值餵藥渣只加 5')
+    p.close()
+
     # 聚靈戒和丹鼎共用飾品格。以不同識別碼核對換裝、售出和重開結果。
     def gear_page(realm):
         ring = dict(u='ring', b='jie', gr=1, sub=0, el='', mods=[], lv=9, dur=5, n='聚靈戒')

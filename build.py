@@ -1,4 +1,4 @@
-"""九霄第 3 階段。從 src 打包單一 HTML，不改來源，不覆寫既有目錄或輸出檔。"""
+"""九霄第 4 階段。從 src 打包單一 HTML，不改來源，不覆寫既有目錄或輸出檔。"""
 import argparse
 import json
 from hashlib import sha256
@@ -205,6 +205,39 @@ def legacy_scripts(template, source):
     return LEGACY_TOKEN.sub(lambda match: scripts[match[0]], template)
 
 
+# 系統仍在原作用域初始化，保留對既有函式加掛處理的順序。
+SYSTEM_ANCHORS = {
+    'pill-grades': b'const PQM=',
+    'alchemy': b'const DKS=',
+    'alchemy-log': b'const DKLOG_MAX=',
+    'talisman-grades': b'const FUD0=',
+    'tracing': b'const FUS=',
+    'spring': b'const YLN=',
+}
+SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]
+SYSTEM_TOKEN = re.compile(rb'^/\* @jx:systems/[^\n]+ \*/\n', re.M)
+
+
+def system_scripts(template, directory):
+    if SYSTEM_TOKEN.findall(template) != SYSTEM_MARKERS:
+        raise ValueError('系統標記缺漏、重複或錯序')
+    actual = {p.stem for p in directory.glob('*.js')}
+    if actual != set(SYSTEM_ANCHORS):
+        raise ValueError(f'系統檔缺漏或未登記 {sorted(actual ^ set(SYSTEM_ANCHORS))}')
+    scripts = {}
+    for name, marker in zip(SYSTEM_ANCHORS, SYSTEM_MARKERS):
+        raw = (directory / f'{name}.js').read_bytes()
+        raw.decode('utf-8')
+        if (not raw.endswith(b'\n') or b'</script' in raw.lower() or b'/* @jx:' in raw
+                or raw.count(SYSTEM_ANCHORS[name]) != 1):
+            raise ValueError(f'{name}.js 系統宣告或檔案邊界錯誤')
+        scripts[marker] = raw
+    packed = SYSTEM_TOKEN.sub(lambda match: scripts[match[0]], template)
+    if any(packed.count(anchor) != 1 for anchor in SYSTEM_ANCHORS.values()):
+        raise ValueError('系統宣告重複或模板殘留程式')
+    return packed
+
+
 def pack(source):
     """只讀取開發來源，無須先有發布檔。"""
     template = (source / 'game.html.in').read_bytes()
@@ -212,6 +245,7 @@ def pack(source):
         raise ValueError('模板中的過客標記必須唯一，且不得保留內嵌名單')
     if template.count(STORY_MARKER) != 1 or REGISTRATION.search(template):
         raise ValueError('模板中的劇情標記必須唯一，且不得保留內嵌劇情')
+    template = system_scripts(template, source / 'systems')
     template = legacy_scripts(template, source)
     template = event_scripts(template, source / 'events')
     calls = npc_calls((source / 'npcs.txt').read_text(encoding='utf-8'))
@@ -260,7 +294,7 @@ def check():
     packaged = pack(ROOT / 'src')
     if packaged != original:
         raise ValueError('src 打包結果與 index.html 不符，請核對兩者差異')
-    print('PASS 從過客、18 人劇情、事件、任務及模板打包，與發布檔逐位元組相同', flush=True)
+    print('PASS 從過客、18 人劇情、事件、任務、系統及模板打包，與發布檔逐位元組相同', flush=True)
     with TemporaryDirectory() as tmp:
         folder = Path(tmp) / 'parts'
         split(packaged, folder)
