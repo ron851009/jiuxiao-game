@@ -31,14 +31,34 @@ def run(browser, baseline, width):
     errors = []
     print(f'--- {width}px ---', flush=True)
 
-    def open_game(root, test, data=None):
+    def open_game(root, test, data=None, fixture=False):
         page = browser.new_page(viewport={'width': width, 'height': 812},
                                 has_touch=True, is_mobile=True, service_workers='block')
         page.set_default_timeout(5000)
+        page.set_default_navigation_timeout(30000)
         page.on('pageerror', lambda error: errors.append(str(error)))
         url = ('https://jiuxiao-test.pages.dev/' if test else
                'https://ron851009.github.io/jiuxiao-game/')
         html = (root / 'index.html').read_bytes()
+        if fixture:
+            anchor = b'function startBattle(j,fe){'
+            assert html.count(anchor) == 1
+            html = html.replace(anchor, """
+            window.prepareCase = mode => {
+                if (mode === 'age') {
+                    S.age = life()*12 - 1;
+                    return S.age + 1;
+                }
+                curArea = AREAS.find(a => a.id === 'mist');
+                curEv = EVENTS.find(e => e.a === 'mist' && String(e.t).includes('三頭妖狼'));
+                if (!curEv || !curArea) throw Error('找不到妖狼事件');
+                startBattle(0, {e:3});
+                BT.intent.k = 'atk';
+                if (mode === 'win') BT.ehp = 1;
+                if (mode === 'loss') BT.hp = 1;
+                Math.random = () => mode === 'escape' ? 0.999 : 0.5;
+            };
+            """.encode() + anchor)
         page.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html; charset=utf-8')
                    if r.request.url == url else r.abort())
         page.add_init_script("""let seed=42;
@@ -181,6 +201,46 @@ def run(browser, baseline, width):
               restored.get('inj', 0) == result.get('inj', 0),
               '重開保留衝關結果和角色進度')
         p.close()
+
+    # 僅在攔截的測試頁設定角色與戰況，實際按鈕、傷害和結算沿用遊戲邏輯。
+    for mode, message in [('win', '斬殺妖狼'), ('loss', '負傷突圍'), ('escape', '抽身而退')]:
+        p = open_game(ROOT, True, data, fixture=True)
+        p.evaluate('mode => window.prepareCase(mode)', mode)
+        flee = p.locator('[data-m=ba][data-id=flee]')
+        if mode == 'escape':
+            flee.tap()
+            expect(p.locator('#modal')).to_contain_text('被攔了下來')
+            expect(flee).to_be_enabled()
+            check(p.locator('[data-m=ba][data-id=quick]').count() == 0, '逃跑失敗後進入下一回合')
+            p.evaluate('Math.random = () => 0.01')
+            flee.tap()
+        else:
+            p.locator('[data-m=ba][data-id=atk]').tap()
+        expect(p.locator('#modal')).to_contain_text(message)
+        expect(flee).not_to_be_visible()
+        result = state(p)
+        gains = result['stones'] - before['stones']
+        cores = result['bag'].get('core1', 0) - before['bag'].get('core1', 0)
+        injury = result.get('inj', 0)
+        if mode == 'win':
+            check(10 <= gains <= 30 and cores in (2, 3) and not injury, '妖狼戰勝取得靈石和妖丹')
+        else:
+            check(gains == cores == 0 and not result.get('dead') and
+                  (injury > 0 if mode == 'loss' else injury == 0), message + '，無戰利品且傷勢正確')
+        p.reload()
+        restored = state(p)
+        check(all(restored.get(k) == result.get(k) for k in ('stones', 'bag', 'inj', 'dead')),
+              message + '，重開保留結算')
+        p.close()
+
+    p = open_game(ROOT, True, data, fixture=True)
+    limit = p.evaluate("window.prepareCase('age')")
+    p.locator('[data-a=c1]').tap()
+    expect(p.locator('#modal')).to_contain_text('坐化')
+    check(state(p)['dead'] and state(p)['age'] == limit, '壽元耗盡當月坐化')
+    p.reload()
+    check(state(p)['dead'] and state(p)['age'] == limit, '重開保留坐化狀態')
+    p.close()
     check(not errors, f'無未捕捉腳本錯誤 {errors}')
 
 
