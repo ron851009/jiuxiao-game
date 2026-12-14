@@ -434,6 +434,153 @@ def run(browser, baseline, width):
     manual_game(pill=True)
     manual_game(pill=False)
 
+    # 聚靈戒和丹鼎共用飾品格。以不同識別碼核對換裝、售出和重開結果。
+    def gear_page(realm):
+        ring = dict(u='ring', b='jie', gr=1, sub=0, el='', mods=[], lv=9, dur=5, n='聚靈戒')
+        furnace = dict(ring, u='pot', b='ding', lv=0, dur=60, n='青銅丹鼎')
+        armor = dict(ring, u='armor', b='jia', gr=2, lv=0, dur=100, n='玄鐵甲')
+        seed = {**before, 'realm': realm, 'arts': [ring, furnace, armor], 'eq': {},
+                'bag': {'iron': 120}, 'qi': {'xp': 0, 'scrap': 1}}
+        return open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+
+    def gear(s, uid):
+        item, = (a for a in s['arts'] if a['u'] == uid)
+        return item
+
+    def gear_button(action, uid):
+        return p.locator(f'#modal [data-m="{action}"][data-id="{uid}"]')
+
+    def gear_menu(action):
+        p.locator('#modal [data-m=close]').tap()
+        p.locator(f'[data-a={action}]').tap()
+        if action == 'alch':
+            p.locator('[data-m=tab-qi]').tap()
+        elif action == 'shop':
+            gear_button('stab', 'sell').tap()
+
+    def improve(action, uid, message, roll=0.5):
+        p.evaluate('r => { Math.random = () => r }', roll)
+        gear_button(action, uid).tap()
+        expect(p.locator('#buyPopMsg')).to_contain_text(message)
+        p.locator('#buyPopOk').tap()
+        return state(p)
+
+    def reload_gear(label):
+        settled = state(p)
+        p.reload()
+        expect(p.locator('#modal')).not_to_be_visible()
+        restored = state(p)
+        check(all(restored[k] == settled[k] for k in
+                  ('arts', 'eq', 'qi', 'bag', 'stones', 'age', 'm')), label)
+
+    p = gear_page(0)
+    p.locator('[data-a=art]').tap()
+    modal = p.locator('#modal')
+    expect(modal).to_contain_text('需煉氣期')
+    expect(gear_button('eq', 'armor')).to_have_count(0)
+    gear_button('eq', 'ring').tap()
+    expect(modal.locator('[data-m=natal]')).to_have_count(0)
+    expect(modal).to_contain_text('修煉+6%・丹符器成功率+0%')
+    check(state(p)['eq']['acc'] == 'ring', '凡人可戴靈戒，未達境界不能穿玄階甲或祭煉本命')
+    gear_button('eq', 'pot').tap()
+    expect(modal).to_contain_text('修煉+0%・丹符器成功率+4%')
+    check(state(p)['eq']['acc'] == 'pot' and len(state(p)['arts']) == 3,
+          '丹鼎替換靈戒，加成不疊加且法寶不遺失')
+    gear_button('eq', 'ring').tap()
+    gear_menu('alch')
+    failed = improve('enh', 'ring', '強化失敗', 0.99)
+    check(gear(failed, 'ring')['dur'] == 0 and gear(failed, 'ring')['lv'] == 9
+          and failed['bag']['iron'] == 115 and failed['qi']['scrap'] == 2,
+          '強化失敗扣五塊寒鐵、增加一份碎屑，耐久最低為零')
+    gear_menu('art')
+    expect(modal).to_contain_text('修煉+0%・丹符器成功率+0%')
+    gear_menu('alch')
+    fixed = improve('rep', 'ring', '修復如初')
+    check(gear(fixed, 'ring')['dur'] == 100 and fixed['bag']['iron'] == 114
+          and fixed['qi']['scrap'] == 2, '損毀後加成消失，用一塊寒鐵修復至滿耐久')
+    fixed = improve('repScrap', 'pot', '修復如初')
+    check(gear(fixed, 'pot')['dur'] == 100 and fixed['bag']['iron'] == 114
+          and fixed['qi']['scrap'] == 0, '碎屑修復只消耗兩份碎屑')
+    capped = improve('enh', 'ring', '強化成功', 0.01)
+    expect(gear_button('enh', 'ring')).to_be_disabled()
+    check(gear(capped, 'ring')['lv'] == 10 and capped['bag']['iron'] == 109,
+          '一般法寶升至 +10 後即使材料充足也不能再強化')
+    reload_gear('重開保留裝備、強化等級及修復結果')
+    p.locator('[data-a=art]').tap()
+    expect(modal).to_contain_text('修煉+6%・丹符器成功率+0%')
+    gear_menu('shop')
+    expect(gear_button('sellart', 'ring')).to_have_count(0)
+    gear_button('sellart', 'pot').tap()
+    expect(gear_button('sellart', 'pot')).to_have_count(0)
+    sold = state(p)
+    check(sold['arts'] == [a for a in capped['arts'] if a['u'] != 'pot'] and
+          sold['stones'] == capped['stones'] + 80 and sold['eq'] == capped['eq'],
+          '裝備中的靈戒不列入收購，只賣出丹鼎並入帳 80 靈石')
+    gear_menu('art')
+    gear_button('uneq', 'acc').tap()
+    gear_menu('shop')
+    expect(gear_button('sellart', 'ring')).to_be_enabled()
+    check(not state(p)['eq'].get('acc'), '一般靈戒卸下後可出售')
+    reload_gear('重開保留卸下、出售和靈石入帳結果')
+    p.close()
+
+    p = gear_page(3)
+    p.locator('[data-a=art]').tap()
+    gear_button('eq', 'ring').tap()
+    gear_button('eq', 'armor').tap()
+    expect(gear_button('natal', 'armor')).to_be_enabled()
+    armored = p.evaluate('({...localStorage})')
+    gear_button('natal', 'ring').tap()
+    expect(p.locator('#modal [data-m=natal]')).to_have_count(0)
+    expect(p.locator('#modal')).to_contain_text('修煉+8%')
+    bound = state(p)
+    check(gear(bound, 'ring')['natal'] and gear(bound, 'ring')['dur'] == 100
+          and sum(bool(a.get('natal')) for a in bound['arts']) == 1,
+          '金丹祭煉恢復耐久並提高加成，不能再祭煉第二件')
+    gear_menu('alch')
+    failed = improve('enh', 'ring', '強化失敗', 0.99)
+    check(gear(failed, 'ring') == gear(bound, 'ring') and failed['bag']['iron'] == 115
+          and failed['qi']['scrap'] == 2, '本命法寶強化失敗扣材料但不損耐久')
+    iron = 115
+    for level in range(10, 21):
+        upgraded = improve('enh', 'ring', '強化成功', 0.01)
+        iron -= (level + 1) // 2
+        if gear(upgraded, 'ring')['lv'] != level or upgraded['bag']['iron'] != iron:
+            raise AssertionError(f'本命法寶強化至 +{level} 的等級或扣料錯誤')
+    expect(gear_button('enh', 'ring')).to_be_disabled()
+    check(iron >= 11 and gear(upgraded, 'ring')['dur'] == 100,
+          '本命法寶逐級扣料至 +20 後停止強化')
+    gear_menu('art')
+    gear_button('uneq', 'acc').tap()
+    expect(p.locator('#modal [data-m=natal]')).to_have_count(0)
+    gear_menu('shop')
+    expect(gear_button('sellart', 'ring')).to_have_count(0)
+    expect(gear_button('sellart', 'armor')).to_have_count(0)
+    expect(gear_button('sellart', 'pot')).to_be_enabled()
+    check(not state(p)['eq'].get('acc') and gear(state(p), 'ring')['natal'],
+          '卸下本命法寶仍不能賣，已穿戴的甲也不能賣')
+    reload_gear('重開保留本命身分、+20 強化和卸下狀態')
+    p.close()
+
+    # 同一金丹角色在同一事件受傷，只有第二份副本把甲祭煉為本命。
+    for natal in (False, True):
+        p = open_game(ROOT, True, armored, fixture=True)
+        if natal:
+            p.locator('[data-a=art]').tap()
+            gear_button('natal', 'armor').tap()
+            p.locator('#modal [data-m=close]').tap()
+        p.evaluate("window.prepareCase('loss')")
+        p.locator('[data-m=ba][data-id=atk]').tap()
+        expect(p.locator('#modal')).to_contain_text('負傷突圍')
+        result = state(p)
+        armor = gear(result, 'armor')
+        check(result['inj'] > 0 and result['eq']['arm'] == 'armor'
+              and bool(armor.get('natal')) == natal and armor['dur'] == (100 if natal else 96),
+              '本命甲受傷後耐久不減' if natal else '一般甲受傷後按固定亂數損耗四點耐久')
+        p.reload()
+        check(gear(state(p), 'armor') == armor, '重開保留本命甲狀態' if natal else '重開保留一般甲耐久')
+        p.close()
+
     # 從正式版合成存檔建立兩份副本，分別重現衝關成功和失敗。
     near = dict(data)
     near[SLOT] = json.dumps({**before, 'xw': 99})
