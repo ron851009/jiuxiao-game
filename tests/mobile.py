@@ -1,0 +1,120 @@
+"""九霄修仙錄手機回歸測試。從儲存庫根目錄執行
+python -m pip install playwright
+python -m playwright install chromium
+python tests/mobile.py --baseline ../main
+baseline 指向正式版檔案目錄。省略時以本版做存讀檔往返測試。
+所有網頁請求均攔截，在全新瀏覽器環境中使用合成角色，無須帳號。
+"""
+import argparse
+import os
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+SLOT = 'jiuxiao_map_rebased_v1_slot_1'
+NAME = '回歸甲'
+
+
+def check(condition, label):
+    if not condition:
+        raise AssertionError(label)
+    print('PASS', label, flush=True)
+
+
+def state(page):
+    return page.evaluate('k => JSON.parse(localStorage.getItem(k))', SLOT)
+
+
+def run(browser, baseline, width):
+    errors = []
+    print(f'--- {width}px ---', flush=True)
+
+    def open_game(root, test, data=None):
+        page = browser.new_page(viewport={'width': width, 'height': 812},
+                                has_touch=True, is_mobile=True, service_workers='block')
+        page.set_default_timeout(5000)
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        url = ('https://jiuxiao-test.pages.dev/' if test else
+               'https://ron851009.github.io/jiuxiao-game/')
+        html = (root / 'index.html').read_bytes()
+        page.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html; charset=utf-8')
+                   if r.request.url == url else r.abort())
+        page.add_init_script("""let seed=42;
+            Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);""")
+        if data:
+            page.route(url + 'seed', lambda r: r.fulfill(body='<html></html>', content_type='text/html'))
+            page.goto(url + 'seed')
+            page.evaluate('d => {for(const [k,v] of Object.entries(d)) localStorage.setItem(k,v)}', data)
+        page.goto(url)
+        expect(page.locator('.plq h1')).to_have_text('九霄修仙錄')
+        badge = page.locator('.plq .rule').first.evaluate("e=>getComputedStyle(e,'::after').content")
+        check(('測試版' in badge) == test, '測試站標示' if test else '正式站隱藏標示')
+        return page
+
+    def create(page):
+        page.locator('[data-m=introok]').tap()
+        page.fill('#nmIn', NAME)
+        for _ in range(10):
+            page.locator('#rerollBtn').tap()
+        expect(page.locator('#rerollBtn')).to_be_enabled()
+        page.locator('[data-m=begin]').tap()
+        page.locator('[data-m=mode_select][data-id=free]').tap()
+        page.locator('[data-m=mode_confirm]').tap()
+        expect(page.locator('#modal')).not_to_be_visible()
+        s = state(page)
+        check(s['name'] == NAME and s['m'] == 0 and s['age'] == 192 and s['stones'] == 20,
+              '重擲十次後自由問道開局及初始值')
+
+    old = open_game(baseline, False)
+    create(old)
+    old.locator('[data-a=c1]').tap()
+    before = state(old)
+    check(before['m'] == 1 and before['xw'] > 0, '基準版閉關一月並寫入第一槽')
+    data = old.evaluate('({...localStorage})')
+    old.close()
+    fresh = open_game(ROOT, True)
+    create(fresh)
+    fresh.close()
+    p = open_game(ROOT, True, data)
+    modal = p.locator('#modal')
+    expect(modal).not_to_be_visible()
+    expect(p.get_by_text(NAME, exact=True).first).to_be_visible()
+    check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), '手機首頁無水平溢出')
+    for action, title, close in [('explore', '百草谷', '回洞府'), ('tour', '邊城荒村', '留在洞府')]:
+        p.locator(f'[data-a={action}]').tap()
+        expect(modal).to_contain_text(title)
+        modal.get_by_text(close, exact=True).tap()
+        expect(modal).not_to_be_visible()
+        check(state(p)['m'] == 1, title + '選單返回不耗月')
+    p.locator('[data-a=alch]').tap()
+    expect(modal.locator('[data-m=alsel]').first).to_be_visible()
+    modal.locator('[data-m=tab-tal]').tap()
+    expect(modal.locator('[data-m=fusel]').first).to_be_visible()
+    modal.get_by_text('出符房', exact=True).tap()
+    expect(modal).not_to_be_visible()
+    check(True, '丹房選丹、符房選符介面可見且能離開')
+    p.locator('[data-a=c1]').tap()
+    after = state(p)
+    check(after['m'] == 2 and after['xw'] > before['xw'] and
+          all(after[k] == before[k] for k in ('name','root','gg','wx','stones')),
+          '載入基準角色並接續閉關，屬性及靈石保留')
+    p.reload()
+    expect(modal).not_to_be_visible()
+    p.locator('[data-a=c1]').tap()
+    check(state(p)['m'] == 3 and state(p)['xw'] > after['xw'], '重開後接續第三個月')
+    p.close()
+    check(not errors, f'無未捕捉腳本錯誤 {errors}')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--baseline', type=Path, default=ROOT)
+    args = parser.parse_args()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+        try:
+            for width in (360, 390, 430):
+                run(browser, args.baseline, width)
+        finally:
+            browser.close()
