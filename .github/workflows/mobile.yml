@@ -1,0 +1,44 @@
+name: 九霄修仙錄手機回歸測試
+on:
+  push:
+    branches: [test]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  mobile:
+    name: 手機開局與跨版存檔
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 取得正式版基準
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || 'main' }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 安裝測試瀏覽器
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
+      - name: 驗證三種手機寬度
+        run: |
+          echo "正式版基準 $(git -C baseline rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          python tests/mobile.py --baseline baseline | tee mobile.log
+        shell: bash
+      - name: 顯示測試摘要
+        if: always()
+        run: |
+          if test -f mobile.log; then
+            echo '### 手機回歸檢查紀錄' >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(PASS |--- )' mobile.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          fi
