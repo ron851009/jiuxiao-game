@@ -317,6 +317,123 @@ def run(browser, baseline, width):
           '離開百藝重開後保留成品、材料、法寶、經驗及耗時')
     p.close()
 
+    # 每項各做三次，只用合成存檔與頁面按鈕。測試時鐘只接管控火動畫，
+    # 以固定 50ms 步長避免主機快慢左右火候，不寫入進度或結算結果。
+    def manual_game(pill):
+        room, pending, residue = (('alch', 'brewing', 'dregs') if pill else
+                                  ('tal', 'drawing', 'ash'))
+        label = '手動控火' if pill else '手動描符'
+        materials = {'herb': 2} if pill else {'fz1': 1, 'ink': 1}
+        bag = {'honey': 1, **{k: 3 * n for k, n in materials.items()}}
+        seed = {**before, 'bag': bag, 'wx': 10,
+                'tal': {**before['tal'], 'known': ['huo'], 'runes': ['火', '攻', '風']}}
+        p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+        modal = p.locator('#modal')
+        for mode in ('放棄', '中斷重載', '完成'):
+            title = f'{label}（{mode}）'
+            start = state(p)
+            p.locator('[data-a=alch]').tap()
+            if pill:
+                modal.locator('[data-m=alsel][data-id="0"]').tap()
+                p.evaluate("""() => {
+                    const raf = window.requestAnimationFrame.bind(window);
+                    window.requestAnimationFrame = fn => {
+                        if (fn.name !== 'dkFrame') return raf(fn);
+                        window.tickFire = fn;
+                        return 1;
+                    };
+                }""")
+            else:
+                modal.locator('[data-m=tab-tal]').tap()
+                modal.locator('[data-m=fusel][data-id=huo]').tap()
+            open_btn = modal.locator('[data-m=dkman][data-id="0"]' if pill else
+                                     '[data-m=fum][data-id=huo]')
+            open_btn.tap()
+            if mode == '放棄':
+                modal.get_by_text('取消', exact=True).tap()
+                check(state(p) == start, label + '開始前取消不改存檔')
+                open_btn.tap()
+            modal.locator('[data-m=dkgo]' if pill else '[data-m=fugo]').tap()
+            for item, cost in materials.items():
+                bag[item] -= cost
+                if not bag[item]:
+                    del bag[item]
+            active = state(p)
+            check(active[pending]['id'] == ('qi' if pill else 'huo') and active['bag'] == bag
+                  and active['m'] == start['m'] + 1 and active['age'] == start['age'] + 1
+                  and active[room]['xp'] == start[room]['xp'] + 1, title + '開始時只扣一份材料及一個月')
+            if pill:
+                # 循著畫面的溫度指針按下與鬆開，讓遊戲自行累積穩定時間。
+                p.locator('#dkfire').evaluate("""(fire, frames) => {
+                    for (let i = 0; i <= frames && fire.isConnected; i++) {
+                        const heat = parseFloat(document.querySelector('#dkneedle').style.left);
+                        const down = heat < 55;
+                        if (down !== fire.classList.contains('held')) {
+                            fire.dispatchEvent(new PointerEvent(down ? 'pointerdown' : 'pointerup',
+                                {pointerId: 7, pointerType: 'touch', button: 0, bubbles: true}));
+                        }
+                        window.tickFire(1000 + i * 50);
+                    }
+                }""", {'放棄': 6, '中斷重載': 36, '完成': 62}[mode])
+                if mode == '中斷重載':
+                    saved = state(p)['brewing']
+                    check(0.40 <= saved['st'] / saved['dur'] < 0.63, '重整前已保存部分穩定秒數')
+            else:
+                # 逐筆沿畫面虛線移動至菱形終點，交給遊戲評分。
+                strokes = {'放棄': 1, '中斷重載': 2, '完成': 3}[mode]
+                for _ in range(strokes):
+                    p.locator('#fuboard').evaluate("""board => {
+                        const rect = board.getBoundingClientRect();
+                        const path = [...board.querySelectorAll('.fuline.guide, .fupt.end')];
+                        if (path.length < 2) throw Error('沒有描符路徑');
+                        const send = (type, el) => board.dispatchEvent(new PointerEvent(type, {
+                            pointerId: 8, pointerType: 'touch', button: 0, bubbles: true,
+                            clientX: rect.left + rect.width * parseFloat(el.style.left) / 100,
+                            clientY: rect.top + rect.height * parseFloat(el.style.top) / 100
+                        }));
+                        send('pointerdown', path[0]);
+                        for (const el of path.slice(1)) send('pointermove', el);
+                        send('pointerup', path.at(-1));
+                    }""")
+                if mode != '完成':
+                    check(len(state(p)['drawing']['sc']) == strokes, title + '保留已完成筆數')
+
+            if mode == '放棄':
+                modal.locator('[data-m=dkquit]' if pill else '[data-m=fuquit]').tap()
+                expect(modal).to_contain_text('中途撤了火' if pill else '放下了筆')
+            elif mode == '中斷重載':
+                p.reload()
+                expect(modal).to_contain_text('中途中斷')
+            won = mode != '放棄'
+            if pill:
+                expect(modal.locator('h3')).to_have_text('開爐成丹' if won else '炸爐')
+                if won:
+                    bag['qi~4' if mode == '完成' else 'qi~1'] = 1
+            else:
+                expect(modal.locator('h3')).to_have_text('成符' if won else '符紙燃成灰燼')
+                if won:
+                    bag['huo~3' if mode == '完成' else 'huo~1'] = 3
+            end = state(p)
+            check(pending not in end and end['bag'] == bag and end['stones'] == start['stones']
+                  and end[room].get(residue, 0) == start[room].get(residue, 0) + int(not won)
+                  and end[room]['xp'] == active[room]['xp'] + 1
+                  and end['m'] == active['m'] and end['age'] == active['age'],
+                  title + '成品、殘渣、經驗與耗時結算正確')
+            if pill:
+                check(len(end['dkLog']) == len(start.get('dkLog', [])) + 1 and
+                      end['dkLog'][0]['why'] == {'放棄': 'quit', '中斷重載': 'reload', '完成': ''}[mode],
+                      title + '只新增一次煉丹紀錄')
+            p.reload()
+            expect(modal).not_to_be_visible()
+            restored = state(p)
+            check(pending not in restored and all(restored.get(k) == end.get(k) for k in
+                  ('bag', 'm', 'age', 'stones', room, 'cnt', 'dkLog', 'dkStat')),
+                  title + '再重開不重複扣料、發獎或結算')
+        p.close()
+
+    manual_game(pill=True)
+    manual_game(pill=False)
+
     # 從正式版合成存檔建立兩份副本，分別重現衝關成功和失敗。
     near = dict(data)
     near[SLOT] = json.dumps({**before, 'xw': 99})
