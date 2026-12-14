@@ -77,3 +77,21 @@ V17.6.14-test.3 另含下列修正。
 - 龍族、九幽與仙階套裝會依序擴充法寶效果、耐久與交易判斷。請以打包後的腳本驗證，避免單獨載入片段。
 - 手機回歸沿用穿戴、修復、強化與本命案例，新增餵蜜、維修流雲梭、舊版 ride 轉換、機關木鳶成敗、青冥件數與舊龍珠升階。使用合成存檔檢查重開結果。
 - iPhone 在「九霄測試」開啟「洞府經營」→「坐騎」，有坐騎時可切換騎乘與步行並重開確認。另從「百藝」→「器房」查看坐騎配方，再開「法寶」檢查裝備欄。無需使用正式存檔。
+
+## 第 4-5 階段｜宗門、書院與任務
+
+以下名稱對應 `src/systems/` 下的 JavaScript 檔。既有任務文本仍在 `src/tasks/`，支線、仙途及早期事件資料仍在 `src/legacy/`。
+
+| 功能 | 檔案 |
+| --- | --- |
+| 宗門靈根、門派與功法、入門條件、師承 | sect-roots、sect-catalog、sect-manuals、sect-entry、sect-cards、sect-race、sect-mentor、org-entry |
+| 身分、升遷、書院講堂、院試、大比 | org-ranks、org-study、academy-formation、org-contest |
+| 年貢、閉關提醒、報備與預繳 | org-year、org-dues、sect-dues-warning、sect-dues-controls、sect-prepayment |
+| 上繳、兌換、靈獸蛋與兌換提示 | org-exchange、org-manuals、sect-pet-shop、org-exchange-feedback |
+| 宗門與書院頁面、退宗退學、叛逃與執法堂 | org-base-menu、org-menu、org-cave-menu、org-entry-controls、org-controls、org-exit、sect-flight、sect-judgment、sect-interrupts |
+| 委託、任務榜、組隊、接取與結算 | org-events、org-job-templates、task-choices、task-registration、task-board、task-team、task-rewards、task-settlement、task-controls |
+| 支線期限與詳情、仙途進度、九幽任務頁 | side-quests、side-quest-menu、quest-progress、quest-menu、quest-bar、quest-controls、quest-abyss-intro、quest-abyss-update、quest-finale |
+
+- 依模板原位展開。早期頁面與後續覆寫保留原順序，調整實際操作時一併檢查 org-menu、task-controls 和 task-registration。部分控制程式是共用按鈕表的片段。戰鬥、角色關係、過月、存檔與其他任務觸發點仍共用遊戲狀態。
+- 沿用宗門與書院加入、任務中途跨版讀取、上繳、兌換、離開與升遷測試。另用合成角色驗證陣道與器道講堂、院試兩種結果及當年限制、仙途領獎、支線詳情與期限。
+- iPhone 開「九霄測試」→「任務」→「支線」，有支線時開啟詳情再返回。從「宗門・書院」查看入口，已入學的角色可查看講堂與院試。單純查看不需要退出、重開角色或覆蓋存檔。

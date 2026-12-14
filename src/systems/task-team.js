@@ -1,0 +1,30 @@
+function roster(){
+  const R=[];
+  if(inQy()){if(S.flags.qin)R.push(['qin','秦霜']);if(S.flags.han)R.push(['han','韓烈']);if(S.flags.lu)R.push(['lu','陸行舟'])}
+  if(inAcad()&&S.flags.xu)R.push(['xu','許知意']);
+  const G=inAcad()?['同窗沈硯','同窗白芷','同窗陶然']:isEvil()?['血衣使者','黑袍護法','鬼面執事']:['師兄趙衡','師姐溫素','師弟方明'];
+  G.forEach((n,i)=>R.push(['g'+i,n]));
+  return R.filter(([id])=>!NPC[id]?.dead());
+}
+const mateB=id=>NPC[id]?10+Math.round(Math.max(0,favGet(id))/10):8;
+function taskDetail(i){
+  const t=board()[i];if(!t||t.st)return boardModal();
+  const event=EVENTS.find(e=>e.id===t.e);if(event?.sk)t.d=event.d||1;
+  const ev=EVENTS.find(e=>e.id===t.e),L=lvl()+DLV[t.d]+(ev.d?0:0);
+  teamSel=teamSel.filter(id=>roster().some(([available])=>available===id));
+  const tb=teamSel.reduce((s,id)=>s+mateB(id),0),n=teamSel.length,sh=t.team?(1+.5*n)/(n+1):1;
+  const est=Math.round(25*tier()*tCm(t));
+  modal(`<h3>${DIFF[t.d]}${t.team?'・組隊':''}任務</h3><p>${esc(gx(ev.t)).replace(/\n/g,'<br>')}</p>
+  <h4>任務資訊</h4><ul class="steps">
+    <li>發布：${inAcad()?'天衍書院講師':isEvil()?`${sectN()}刑堂`:`${sectN()}任務堂執事`}</li>
+    <li>耗時：一個月</li>
+    <li>建議：${REALMS[Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2)))].n}期以上・若要動手，對手強度約比你${DLV[t.d]>0?`高 ${DLV[t.d]} 個小層級`:DLV[t.d]<0?'弱一些':'相當'}</li>
+    <li>${orgCur()}：約 ${est}${t.team?`（全隊共得，你分得約 ${Math.round(est*sh)}）`:''}</li>
+    <li>完成獎勵：${t.rew.map(rewLb).join('、')}</li>
+    <li>途中可能：額外的丹藥、功法、丹方、符譜、紋譜、器訣、陣譜、殘缺的陣盤、典籍或修為</li>
+    <li>失敗：負傷並記為失敗；中級以上任務仍可得貢獻、靈石與歷練修為補償</li>
+  </ul>
+  ${t.team?`<h4>組隊（最多三人）</h4><p class="small">隊友會讓勝算提高；${orgCur()}依人數分成，但組隊任務的總獎勵比單人多。也可以不組隊，獨吞全部，但要自己扛。</p><div class="seg team-seg">${roster().map(([id,nm])=>`<button data-m="otm" data-id="${id}" class="${teamSel.includes(id)?'on':''}">${nm}</button>`).join('')}</div><p class="small">目前隊友 ${n} 人・勝算+${tb}%・你分得 ${Math.round(sh*100)}%</p>`:''}
+  <div class="row"><button data-m="otask">返回清單</button><button class="go" data-m="ogo" data-i="${i}">接下任務</button></div>`);
+  S._ti=i;
+}

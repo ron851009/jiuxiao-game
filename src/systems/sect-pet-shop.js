@@ -1,0 +1,1 @@
+{const ss=sectShop;sectShop=function(sid){const L=ss(sid);if(sid==='yushou')L.unshift({k:'petegg',c:900,r:0});if(sid==='qianji'||sid==='xuanfu')L.unshift({k:'zp1',c:80,r:0});if(sid==='baihua')L.unshift({k:'sd_gin',c:40,r:0},{k:'sd_lz',c:120,r:1});return L}}

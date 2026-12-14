@@ -1176,6 +1176,60 @@ def run(browser, baseline, width):
     check(state(p)['org']['r'] == 2, '核心弟子不能正式退宗')
     p.close()
 
+    # 在校院試和入學考各有自己的年度限制。固定悟性與亂數，先聽講再考試。
+    for subject, roll, reward, result in [('zhen', 0.3, 30, '榜上有名'), ('qi', 0.99, 3, '落榜')]:
+        seed = dict(student, wx=6, zhen={'xp': 1, 'arr': {}}, qi={'xp': 1, 'scrap': 0},
+                    org={'t': 'acad', 'm0': 0, 'c': 0, 'best': 0})
+        p = org_page(seed)
+        p.evaluate('Math.random = () => 0.8')
+        org_button('olec', subject).tap()
+        learned = state(p)
+        check(learned[subject]['xp'] == 3 and learned['org']['c'] == 5
+              and learned['m'] == seed['m'] + 1, ('陣道' if subject == 'zhen' else '器道') + '聽講一月，經驗加二、院值加五')
+        reopen_org()
+        p.evaluate('r => {Math.random = () => r}', roll)
+        org_button('oexam').tap()
+        expect(p.locator('#modal')).to_contain_text(result)
+        p.reload()
+        p.locator('[data-a=sect]').tap()
+        expect(org_button('oexam')).to_be_disabled()
+        exam = state(p)
+        check(exam['org']['c'] == exam['org']['earned'] == 5 + reward and
+              exam['m'] == learned['m'] + 1 and exam['org']['exY'] == 1
+              and exam['stones'] == seed['stones'], f'院試{result}增加 {reward} 院值，重開當年不能重考')
+        p.close()
+
+    # 將即將到期的支線與不限期支線放在同一槽，檢查切換頁籤、領獎及期限邊界。
+    due = before['m'] + 1
+    escort = dict(id='escort', step=0, due=0)
+    seed = dict(student, quests=[dict(id='scholar', step=0, due=due), escort], qdone={})
+    p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+    p.locator('[data-a=quest]').tap()
+    org_button('xtclaim', 'xt1').tap()
+    check(state(p)['stones'] == seed['stones'] + 80 and state(p)['flags']['xt']['xt1'] == 1,
+          '領取引氣入體獎勵，靈石增加 80')
+    p.reload()
+    p.locator('[data-a=quest]').tap()
+    org_button('mqtab', 'guide').tap()
+    expect(org_button('xtclaim', 'xt1')).to_have_count(0)
+    org_button('mqtab', 'side').tap()
+    org_button('qd', 'scholar').tap()
+    expect(p.locator('#modal')).to_contain_text('書生求藥')
+    org_button('qlist').tap()
+    expect(org_button('qd', 'escort')).to_contain_text('無期限')
+    org_button('close').tap()
+    p.locator('[data-a=c1]').tap()
+    last = state(p)
+    check(last['m'] == due and last['quests'] == seed['quests'] and last['fame'] == 0
+          and last['stones'] == seed['stones'] + 80, '支線詳情可返回，期限當月仍有效，重開未重發仙途獎勵')
+    p.locator('[data-a=c1]').tap()
+    p.reload()
+    expired = state(p)
+    check(expired['m'] == due + 1 and expired['quests'] == [escort] and
+          expired['qdone']['scholar'] == -1 and expired['fame'] == -1,
+          '書生求藥逾期扣一名聲，重開保留不限期護送任務')
+    p.close()
+
     # 從正式版合成存檔建立兩份副本，分別重現衝關成功和失敗。
     near = dict(data)
     near[SLOT] = json.dumps({**before, 'xw': 99})
