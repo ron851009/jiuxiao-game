@@ -6,6 +6,7 @@ baseline 指向正式版檔案目錄。省略時以本版做存讀檔往返測�
 所有網頁請求均攔截，在全新瀏覽器環境中使用合成角色，無須帳號。
 """
 import argparse
+import json
 import os
 from pathlib import Path
 
@@ -142,6 +143,44 @@ def run(browser, baseline, width):
     check(progress(second()) == progress(other) and state(p)['m'] == 4,
           '切回第二槽重開仍保留各自進度')
     p.close()
+
+    # 從正式版合成存檔建立兩份副本，分別重現衝關成功和失敗。
+    near = dict(data)
+    near[SLOT] = json.dumps({**before, 'xw': 99})
+    for roll, success in [(0.04, True), (0.99, False)]:
+        p = open_game(ROOT, True, near)
+        button = p.locator('#bBreak')
+        expect(button).to_be_disabled()
+        check(state(p)['xw'] == 99 and state(p)['realm'] == 0, '差一點修為時不能突破')
+        p.locator('[data-a=c1]').tap()
+        ready = state(p)
+        expect(button).to_be_enabled()
+        check(ready['xw'] == 100 and ready['m'] == before['m'] + 1 and
+              ready['age'] == before['age'] + 1, '閉關一月到達凡人瓶頸')
+        button.tap()
+        p.locator('#modal [data-m=close]').tap()
+        check(progress(state(p)) == progress(ready) and state(p)['realm'] == 0,
+              '稍後再衝不消耗月份、修為或靈石')
+        button.tap()
+        p.evaluate('roll => {Math.random = () => roll}', roll)
+        p.locator('[data-m=btgo]').tap()
+        result = state(p)
+        check(result['m'] == ready['m'] + 1 and result['age'] == ready['age'] + 1,
+              '衝關只消耗一個月')
+        if success:
+            check(result['realm'] == 1 and result['stage'] == 0 and result['xw'] == 0
+                  and result['rf'] == 0, '成功進入煉氣初期，修為與連敗歸零')
+        else:
+            expect(p.locator('#modal')).to_contain_text('衝關失敗')
+            check(result['realm'] == 0 and result['xw'] == 70 and result['inj'] > 0
+                  and result['fails'] == ready['fails'] + 1, '失敗保留七成修為並記錄受傷')
+        p.reload()
+        restored = state(p)
+        check(progress(restored) == progress(result) and
+              all(restored[k] == result[k] for k in ('realm', 'stage', 'fails')) and
+              restored.get('inj', 0) == result.get('inj', 0),
+              '重開保留衝關結果和角色進度')
+        p.close()
     check(not errors, f'無未捕捉腳本錯誤 {errors}')
 
 
