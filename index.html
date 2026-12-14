@@ -509,7 +509,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.6.13：託人照料改成每隻各自託付、續託、取消（也能全部一起託付），靈寵頁、坐騎頁每隻都有「託人照料」按鈕；閉關前提醒可以只託付會受影響的那幾隻，或逐隻挑選。靈寵進化、功法進化、血脈返祖、親手控火、坐騎維修、靈田開墾缺少的材料與條件改成紅字，並寫出持有幾個。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot">V17.6.14：託人照料取消時改按實際付的靈石退回（進化後續託再取消，不會再多退）；說明寫明寒淵冰蛟、墨麟等稀有靈寵加倍；開局半妖說明補上「前期較慢，化神之後渡劫較穩」。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -814,8 +814,8 @@ const careOn=o=>(o?.careUntil||0)>S.m;
 const careRateP=p=>[10,25,50][p.st||0]*(PETS[p.sp]?.rare?2:1);
 function careTargets(){const L=[];for(const p of S.pets||[]){if(inS('yushou'))continue;L.push({o:p,kind:'pet',n:petN(p),rate:careRateP(p)})}for(const m of S.mounts||[]){if(MOUNT[m.k]?.live)L.push({o:m,kind:'mount',n:MOUNT[m.k].n,rate:25})}return L}
 const careCost=y=>careTargets().reduce((s,t)=>s+t.rate*y,0);
-function careBuy(y){const c=careCost(y);if(!c||(S.stones||0)<c)return false;S.stones-=c;for(const t of careTargets()){t.o.careUntil=Math.max(t.o.careUntil||0,S.m)+y*12;t.o.careRate=t.rate}log(`託靈獸師照料靈寵與坐騎 ${y} 年，花費 ${c} 靈石。`,'dim');return true}
-function careCancel(){let r=0;for(const o of [...(S.pets||[]),...(S.mounts||[])]){if(!careOn(o))continue;r+=Math.floor((o.careUntil-S.m)/12)*(o.careRate||0);o.careUntil=S.m}S.stones=(S.stones||0)+r;log(`取消託人照料，退回 ${r} 靈石（不足一年的部分不退）。`,'dim');return r}
+function careBuy(y){const c=careCost(y);if(!c||(S.stones||0)<c)return false;S.stones-=c;for(const t of careTargets())careAdd(t.o,t.rate,y);log(`託靈獸師照料靈寵與坐騎 ${y} 年，花費 ${c} 靈石。`,'dim');return true}
+function careCancel(){let r=0;for(const o of [...(S.pets||[]),...(S.mounts||[])]){if(!careOn(o))continue;r+=careRefundOf(o);o.careUntil=S.m;o.careVal=0}S.stones=(S.stones||0)+r;log(`取消託人照料，退回 ${r} 靈石（不足一年的部分不退）。`,'dim');return r}
 function careRisk(n){const R=[],end=S.m+n;
   if(!inS('yushou'))for(const p of S.pets||[]){const fed=careOn(p)?p.careUntil:p.fed,mo=Math.max(0,end-Math.max(S.m,fed+12));if(!mo)continue;const nl=Math.max(0,p.loy-mo*petLoyD());
     if(nl<=5)R.push(`${petN(p)}：會被冷落太久而離開洞府`);else if(nl<30&&p.loy>=30)R.push(`${petN(p)}：忠誠降到 ${nl}，戰力減半`);else if(p.st>=2&&PRIDE[p.sp]&&p.loy>=70&&nl<70)R.push(`${petN(p)}：忠誠降到 ${nl}，不肯再讓你騎`);else if(p.loy-nl>=10)R.push(`${petN(p)}：忠誠從 ${p.loy} 降到 ${nl}`)}
@@ -832,10 +832,10 @@ function careGate(n,rep){
   return false;
 }
 function careModal(){const T=careTargets(),any=[...(S.pets||[]),...(S.mounts||[])].some(careOn);
-  const refund=[...(S.pets||[]),...(S.mounts||[])].filter(careOn).reduce((s,o)=>s+Math.floor((o.careUntil-S.m)/12)*(o.careRate||0),0);
+  const refund=[...(S.pets||[]),...(S.mounts||[])].filter(careOn).reduce((s,o)=>s+careRefundOf(o),0);
   modal(`<h3>託人照料</h3><p>請靈獸師代為餵養靈寵與活的坐騎。託付期間忠誠不會下降，但也不會上升，想提高忠誠還是要親手餵。</p>
   ${T.length?`<ul class="items">${T.map(t=>`<li><div><b>${esc(t.n)}</b><small>${t.kind==='pet'?'靈寵':'坐騎'}・忠誠 ${t.o.loy}・每年 ${t.rate} 靈石・${careOn(t.o)?careTxt(t.o).replace(/^<br>/,''):'未託付'}</small></div></li>`).join('')}</ul>`:`<p class="small">目前沒有需要照料的靈寵或活坐騎${inS('yushou')?'（御獸宗弟子的靈寵本來就不會疏遠）':''}。</p>`}
-  <p class="small">每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟加倍）；活坐騎 25 靈石。之後新收養的靈寵或坐騎不在這次託付內。目前靈石 ${S.stones||0}。</p>
+  <p class="small">每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟、墨麟等稀有靈寵加倍）；活坐騎 25 靈石。之後新收養的靈寵或坐騎不在這次託付內。目前靈石 ${S.stones||0}。</p>
   ${T.length?`<div class="pick">${CARE_YRS.map(y=>{const c=careCost(y);return `<button data-m="pcarey" data-id="${y}" ${(S.stones||0)>=c?'':'disabled'}><b>託付 ${y} 年</b><small>共 ${c} 靈石</small></button>`}).join('')}${any?`<button data-m="pcarex"><b>取消託付</b><small>退回 ${refund} 靈石（不足一年的部分不退）</small></button>`:''}</div>`:''}
   <div class="row"><button class="go" data-m="pcareb">返回</button></div>`)}
 function secludeWithDuesCheck(n,fromCave){
@@ -1111,7 +1111,7 @@ function applyMark(c){
   return c;
 }
 const RTAB=[['ren','人族','宗門貢獻+15%；正道一視同仁；金丹以上轉世多帶一項印記','沒有天生的修煉加成','人人如常相待（好感從 0 起）'],
-['yao','半妖','根骨+2、壽元+10%；妖獸常放你一馬，萬妖嶺勝算+5%','悟性−1、妖血與人族功法不合（修煉−10%）；名聲−1，多數正道宗門門檻較高','正道人物略帶戒心（好感−5，返本歸妖−10）；百花谷花眠、御獸宗阿蠻反而親近（+10）；化形為人後如常'],
+['yao','半妖','根骨+2、壽元+10%；妖獸常放你一馬，萬妖嶺勝算+5%','悟性−1、妖血與人族功法不合（修煉−10%），前期較慢，化神之後渡劫較穩；名聲−1，多數正道宗門門檻較高','正道人物略帶戒心（好感−5，返本歸妖−10）；百花谷花眠、御獸宗阿蠻反而親近（+10）；化形為人後如常'],
 ['mo','古魔遺族','減傷+10%、勝算+5%，築基後修煉+5%，境界越高魔紋越強','心魔關−5%、天劫雷傷+10%；正道排斥，要靠名聲因果洗白','正道人物提防你（好感−15）；邪教的紅綃、無名視你為同類（+10）；洗白後如常']];
 function introThen(f){
   modal(`<h3>九霄修仙錄</h3><p>你將扮演一個修仙者的一生。<b class="gold">真正的對手是壽元</b>：閉關、歷練、煉丹，每件事都要花時間，年歲到了壽元上限就會坐化。</p><p>目標是在壽元耗盡前一路突破：凡人 → 煉氣 → 築基 → 金丹 → 元嬰 → 化神 → 煉虛。境界越高，壽元越長。</p><p>死後進入輪迴；金丹及以上可隨機繼承一項「前世印記」，未達金丹則不保留天資。無論境界，世界都會接著上一世繼續走。天資可無限次重擲。</p><p class="small">遊戲中隨時可按右上角「玩法說明」查看各項玩法。</p><div class="row"><button class="go" data-m="introok">確定，開始選角色</button></div>`);
@@ -5392,7 +5392,7 @@ Object.assign(TALENTS,{
   kongmo:{n:'控魔',d:'壓得住體內的魔血。心魔關不再因古魔出身而更難，魔紋也不會在衝關時失控。'}
 });
 RACE.ren[1]='沒有天生的長處，但傳承最強：一生中可能覺醒「薪火」，金丹以上轉世時多帶一項前世印記。正道宗門一視同仁，宗門貢獻+15%。';
-RACE.yao[1]='根骨+2、悟性−1，壽元+10%；妖血與人族功法不合，修煉−10%（化形為人後−5%）；妖獸偶爾會放你一馬，在萬妖嶺勝算+5%。初始名聲−1：御獸宗、百花谷待你如常，其他正道宗門要名聲不為負才收。金丹前後，要面對化形的抉擇。';
+RACE.yao[1]='根骨+2、悟性−1，壽元+10%；妖血與人族功法不合，修煉−10%（化形為人後−5%），前期較慢，化神之後渡劫較穩；妖獸偶爾會放你一馬，在萬妖嶺勝算+5%。初始名聲−1：御獸宗、百花谷待你如常，其他正道宗門要名聲不為負才收。金丹前後，要面對化形的抉擇。';
 RACE.mo[1]='肉身強橫：減傷+10%、勝算+5%；築基時覺醒古魔血脈（之後修煉+5%），每個大境界多一道魔紋，越來越強（未控魔時每道魔紋衝關 −1%）。但心魔關−5%、天劫雷傷+10%；正道宗門有戒心（入門要名聲3或因果5以上，晉升貢獻+20%），正道中人也較冷淡。行善積德、名聲夠高，就能洗白。';
 const moTrust=()=>!!S.flags?.moClear||(S.karma||0)>=10||(S.fame||0)>=8;
 const yaoOut=()=>S.race==='yao'&&S.hx!=='ren';
@@ -5742,7 +5742,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>出身</b>：
 <ul>
 <li>人族：沒有天生長處，宗門貢獻 +15%，可能覺醒「薪火」，金丹以上轉世時多帶一項印記。</li>
-<li>半妖：根骨 +2、悟性 −1、壽元 +10%；妖獸常放你一馬，在萬妖嶺勝算 +5%。但妖血與人族功法不合，修煉 −10%（化形為人後減為 −5%）；正道對你較冷淡；金丹時要選擇化形為人或返本歸妖。</li>
+<li>半妖：根骨 +2、悟性 −1、壽元 +10%；妖獸常放你一馬，在萬妖嶺勝算 +5%。但妖血與人族功法不合，修煉 −10%（化形為人後減為 −5%），前期較慢，化神之後渡劫較穩；正道對你較冷淡；金丹時要選擇化形為人或返本歸妖。</li>
 <li>古魔遺族：減傷 +10%、勝算 +5%，築基覺醒古魔血脈後修煉 +5%，境界越高魔紋越多越強（沒覺醒「控魔」時，每道魔紋衝關 −1%）；但心魔關 −5%、天劫雷傷 +10%，正道宗門有戒心。可以靠行善、名聲洗白。</li>
 <li>半妖與古魔遺族的境界名稱、突破用語都和人族不同，大圓圈下方會標註「相當於人族…」。</li>
 </ul></li>
@@ -5893,7 +5893,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>十、洞府經營</summary><div class="hb">
 <ul>
 <li><b>靈寵</b>：餵養、出戰助攻、兩次進化；可放生。最多養三隻；養滿時收養或孵蛋，會跳出放生選單，選一隻放生（會再確認一次）就能收下，不放生的話蛋會留在行囊。<b>墨麟</b>：化神期萬妖嶺「被捕的幼崽」放走幼崽才會得到，和寒淵冰蛟一樣稀有，對九幽魔物勝算再 +5%，二次進化後可以騎。<b>忠誠</b>：超過一年沒餵，之後每月下降（御獸宗弟子不會）；低於 30 戰力減半，降到 5 以下會離開。</li>
-<li><b>託人照料</b>：在靈寵頁或坐騎頁花靈石請靈獸師代為餵養靈寵和活的坐騎，期間忠誠不會下降（也不會上升）。每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟加倍），活坐騎 25 靈石；可一次託 1～100 年，取消時退回剩下整年的靈石。每隻各自託付、續託、取消（託人照料頁每隻一列；靈寵頁、坐騎頁每隻也有「託人照料」按鈕），也可以全部一起託付。閉關一年以上（包括閉關療傷）時，如果靈寵或坐騎會因此掉忠誠、跑掉，或靈寵壽元將盡會在閉關期間老死，會先跳出提醒：可以只託付會受影響的那幾隻再閉關、到託人照料頁逐隻挑選，或直接閉關。託付中的靈寵與坐騎會顯示已照料幾年、還剩幾年。</li>
+<li><b>託人照料</b>：在靈寵頁或坐騎頁花靈石請靈獸師代為餵養靈寵和活的坐騎，期間忠誠不會下降（也不會上升）。每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟、墨麟等稀有靈寵加倍），活坐騎 25 靈石；可一次託 1～100 年，取消時按實際付的靈石退回剩下整年的部分（進化後續託，舊的年數仍按當初的價錢算）。每隻各自託付、續託、取消（託人照料頁每隻一列；靈寵頁、坐騎頁每隻也有「託人照料」按鈕），也可以全部一起託付。閉關一年以上（包括閉關療傷）時，如果靈寵或坐騎會因此掉忠誠、跑掉，或靈寵壽元將盡會在閉關期間老死，會先跳出提醒：可以只託付會受影響的那幾隻再閉關、到託人照料頁逐隻挑選，或直接閉關。託付中的靈寵與坐騎會顯示已照料幾年、還剩幾年。</li>
 <li><b>寒淵冰蛟</b>：奇遇限定的頂級靈寵，只能從萬妖嶺冰崖奇遇得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
@@ -27283,7 +27283,10 @@ var careOpen=null,careCtx=null;
 function careKey(o){const i=(S.pets||[]).indexOf(o);return i>=0?'p:'+i:'m:'+(S.mounts||[]).indexOf(o)}
 function careFind(key){const [t,i]=String(key).split(':');const L=t==='p'?(S.pets||[]):(S.mounts||[]);return L[+i]}
 function careBtn(o,t){if(t==='p'&&inS('yushou'))return '';return `<button data-m="pcare1" data-id="${careKey(o)}">${careOn(o)?'照料中・續託':'託人照料'}</button>`}
-function careRefundOf(o){return careOn(o)?Math.floor((o.careUntil-S.m)/12)*(o.careRate||0):0}
+/* V17.6.14：退款按實際付的靈石。careVal＝這段託付實際付的（含之前沒用完的部分），careP0＝這段開始的月份 */
+function careBaseRate(o){return (S.pets||[]).includes(o)?10*(PETS[o.sp]?.rare?2:1):25}
+function careNorm(o){if(careOn(o)&&(o.careVal==null||o.careP0==null||o.careP0>=o.careUntil)){o.careP0=S.m;o.careVal=(o.careUntil-S.m)/12*careBaseRate(o)}}
+function careRefundOf(o){if(!careOn(o))return 0;careNorm(o);const ry=Math.floor((o.careUntil-S.m)/12),den=o.careUntil-o.careP0;return den>0?Math.max(0,Math.floor(o.careVal*ry*12/den+1e-6)):0}
 /* 閉關期間會受影響（可以靠託付避免）的靈寵與坐騎 */
 function careRiskObj(n){const A=[],end=S.m+n,T=careTargets();const rt=o=>T.find(t=>t.o===o);
   if(!inS('yushou'))for(const p of S.pets||[]){const fed=careOn(p)?p.careUntil:p.fed,mo=Math.max(0,end-Math.max(S.m,fed+12));if(!mo)continue;const nl=Math.max(0,p.loy-mo*petLoyD());
@@ -27293,10 +27296,10 @@ function careRiskObj(n){const A=[],end=S.m+n,T=careTargets();const rt=o=>T.find(
   return A}
 function careOnlyTxt(A){return `${A.length<careTargets().length?'只託付':'託付'}這 ${A.length} 隻`}
 function careNames(A){return A.map(t=>esc(t.n)).join('、')}
-function careAdd(o,rate,y){const was=careOn(o);o.careUntil=Math.max(o.careUntil||0,S.m)+y*12;o.careRate=rate;if(!was||o.careStart==null)o.careStart=S.m}
+function careAdd(o,rate,y){const was=careOn(o);let rv=0;if(was){careNorm(o);const den=o.careUntil-o.careP0;rv=den>0?o.careVal*(o.careUntil-S.m)/den:0}o.careVal=rv+rate*y;o.careP0=S.m;o.careUntil=Math.max(o.careUntil||0,S.m)+y*12;o.careRate=rate;if(!was||o.careStart==null)o.careStart=S.m}
 function careBuyOne(key,y){const o=careFind(key),t=o&&careTargets().find(x=>x.o===o);if(!t)return false;const c=t.rate*y;if(!c||(S.stones||0)<c)return false;const was=careOn(o);S.stones-=c;careAdd(o,t.rate,y);log(`${was?'續託':'託'}靈獸師照料${t.n} ${y} 年，花費 ${c} 靈石。`,'dim');return true}
 function careBuyRisk(n,y){const A=careRiskObj(n),c=A.reduce((s,t)=>s+t.rate*y,0);if(!c||(S.stones||0)<c)return false;S.stones-=c;for(const t of A)careAdd(t.o,t.rate,y);log(`託靈獸師照料${A.map(t=>t.n).join('、')} ${y} 年，花費 ${c} 靈石。`,'dim');return true}
-function careCancelOne(key){const o=careFind(key);if(!o||!careOn(o))return 0;const r=careRefundOf(o);S.stones=(S.stones||0)+r;o.careUntil=S.m;const t=careTargets().find(x=>x.o===o);log(`取消託人照料${t?t.n:''}，退回 ${r} 靈石（不足一年的部分不退）。`,'dim');return r}
+function careCancelOne(key){const o=careFind(key);if(!o||!careOn(o))return 0;const r=careRefundOf(o);S.stones=(S.stones||0)+r;o.careUntil=S.m;o.careVal=0;const t=careTargets().find(x=>x.o===o);log(`取消託人照料${t?t.n:''}，退回 ${r} 靈石（不足一年的部分不退）。`,'dim');return r}
 careModal=function(){const T=careTargets(),ON=[...(S.pets||[]),...(S.mounts||[])].filter(careOn);
   const refund=ON.reduce((s,o)=>s+careRefundOf(o),0),off=T.filter(t=>!careOn(t.o)).length;
   const rows=T.map(t=>{const k=careKey(t.o),on=careOn(t.o),op=careOpen===k;
@@ -27308,7 +27311,7 @@ careModal=function(){const T=careTargets(),ON=[...(S.pets||[]),...(S.mounts||[])
   ${T.length?`<ul class="items">${rows}</ul>
   <h4>全部一起託付</h4><p class="small">${off?`還沒託付的 ${off} 隻一起託付（已託付的會接著續）`:'全部都已託付，按下會每隻接著往後續'}。目前靈石 ${S.stones||0}。</p>
   <div class="pick">${CARE_YRS.map(y=>{const c=careCost(y);return `<button data-m="pcarey" data-id="${y}" ${(S.stones||0)>=c?'':'disabled'}><b>全部託付 ${y} 年</b><small>共 ${c} 靈石</small></button>`}).join('')}${ON.length>1?`<button data-m="pcarex"><b>全部取消</b><small>退回 ${refund} 靈石（不足一年的部分不退）</small></button>`:''}</div>`:`<p class="small">目前沒有需要照料的靈寵或活坐騎${inS('yushou')?'（御獸宗弟子的靈寵本來就不會疏遠）':''}。</p>`}
-  <p class="small">每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟加倍）；活坐騎 25 靈石。之後新收養的靈寵或坐騎不在託付內。</p>
+  <p class="small">每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟、墨麟等稀有靈寵加倍）；活坐騎 25 靈石。之後新收養的靈寵或坐騎不在託付內。</p>
   ${foot}`)};
 function careRedraw(keepKey){const c=$('card'),dlg=$('modal'),st=c?c.scrollTop:0,sd=dlg?dlg.scrollTop:0;careModal();const c2=$('card');
   if(keepKey){const li=c2.querySelector(`li[data-ck="${keepKey}"]`);if(li){li.scrollIntoView({block:'nearest'});return}}
