@@ -93,7 +93,14 @@ body{min-height:100dvh;touch-action:manipulation}
 html,body{height:auto;min-height:100dvh}
 .wrap{max-width:440px;padding:var(--safe-top) max(12px,var(--safe-r)) calc(36px + var(--safe-bot)) max(12px,var(--safe-l))}
 .mini .in{max-width:440px;padding:calc(6px + var(--safe-top)) max(12px,var(--safe-r)) 8px max(12px,var(--safe-l))}
-</style></head>
+</style><script>
+if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) document.documentElement.classList.add('jx-test');
+</script>
+<style>
+html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
+html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
+</style>
+</head>
 <body>
 <style>
 .mini{position:fixed;top:0;left:0;right:0;z-index:5;background:rgba(13,15,14,.96);border-bottom:1px solid var(--line);transform:translateY(-110%);transition:transform .25s ease}
@@ -509,7 +516,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot">V17.6.14：託人照料取消時改按實際付的靈石退回（進化後續託再取消，不會再多退）；說明寫明寒淵冰蛟、墨麟等稀有靈寵加倍；開局半妖說明補上「前期較慢，化神之後渡劫較穩」。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.14</span>：託人照料取消時改按實際付的靈石退回（進化後續託再取消，不會再多退）；說明寫明寒淵冰蛟、墨麟等稀有靈寵加倍；開局半妖說明補上「前期較慢，化神之後渡劫較穩」。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
