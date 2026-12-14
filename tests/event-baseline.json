@@ -22,11 +22,11 @@
   "events": 2590,
   "choices": 6419,
   "duplicates": {},
-  "missing": 1,
+  "missing": 0,
   "stories": 114,
   "segments": 432,
   "tasks": 390,
   "guests": 250,
   "trials": 17,
-  "digest": "7cd718f65a1d65b26f867b4062c9cdfa849a7106f455c01ba2c10dac6cbe1231"
+  "digest": "3e76c90c2f5ecf4aaf4be813fee8767b73f87ba0d650ec1906737ad16c9519b6"
 }

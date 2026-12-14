@@ -46,7 +46,9 @@ def verify_source():
         fields[7] = '打包測試用台詞'
         (isolated / 'npcs.txt').write_text('\n'.join(['|'.join(fields), *rows[1:]]), encoding='utf-8')
         stories = copytree(source / 'stories', isolated / 'stories')
-        template.write_bytes(build.MARKER + build.STORY_MARKER)
+        markers = b''.join(build.EVENT_MARKERS)
+        template.write_bytes(build.MARKER + build.STORY_MARKER + markers)
+        events = copytree(source / 'events', isolated / 'events')
         assert fields[7].encode() in build.pack(isolated)
 
         def reject():
@@ -59,9 +61,28 @@ def verify_source():
         for marker, other, leftover in [(build.MARKER, build.STORY_MARKER, b'wnLoad();\n'),
                                         (build.STORY_MARKER, build.MARKER, b'CHAR_ARCS.han = [];\n')]:
             for bad in (b'', marker * 2, marker + leftover):
-                template.write_bytes(other + bad)
+                template.write_bytes(other + bad + markers)
                 reject()
-        template.write_bytes(build.MARKER + build.STORY_MARKER)
+        base = build.MARKER + build.STORY_MARKER
+        for bad in (markers + build.EVENT_MARKERS[0], markers.replace(build.EVENT_MARKERS[0], b''),
+                    b''.join(reversed(build.EVENT_MARKERS)), markers + b"TV('east',`x`);\n"):
+            template.write_bytes(base + bad)
+            reject()
+        template.write_bytes(base + markers)
+        tour = events / 'tour-east.js'
+        content = tour.read_bytes()
+        tour.unlink()
+        reject()
+        for bad in (content + content, (events / 'tour-north.js').read_bytes(),
+                    content.replace(b"TV('east'", b"TV('north'", 1), content + b'</script>'):
+            tour.write_bytes(bad)
+            reject()
+        tour.write_bytes(content)
+        extra = events / 'unknown.js'
+        extra.write_bytes(content)
+        reject()
+        extra.unlink()
+        print('PASS 攔下事件檔缺漏、重複、錯區、額外檔案及標記錯序', flush=True)
         hero = stories / 'han.js'
         original = hero.read_bytes()
         hero.unlink()

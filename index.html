@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
 </style>
 </head>
 <body>
@@ -13374,7 +13374,7 @@ function fadeInit(){if(fadeDone||!S)return;fadeDone=1;
     if(k==='out'){const c0=e.c;e.c=()=>S.realm<5&&(!c0||c0())}
     else{const d=Object.getOwnPropertyDescriptor(e,'w');if(d&&d.configurable&&'value' in d){const w0=d.value;Object.defineProperty(e,'w',{get:()=>S&&S.realm>=5?w0*.3:w0,configurable:true,enumerable:true})}}}
   for(const id of ['hn_ershen','hn_tiedan','hn_kong','hn_xinger','hn_nainai','hn_zushu','hn_wangmazi']){const e=EVENTS.find(x=>x.tnId===id&&x.tnSeg===1);if(e){const c0=e.c;e.c=()=>S.realm<5&&c0()}}}
-EVENTS.push({a:'east',w:2,c:()=>S.realm>=5,t:'渡口人多。你看見一個瘦小的身影撞了一個商人一下，商人腰間的錢袋就不見了。\n那身影正往巷子裡鑽。',ch:[
+EVENTS.push({id:'jx_1uooinq',a:'east',w:2,c:()=>S.realm>=5,t:'渡口人多。你看見一個瘦小的身影撞了一個商人一下，商人腰間的錢袋就不見了。\n那身影正往巷子裡鑽。',ch:[
   {t:'追上去',r:()=>{S.karma=(S.karma||0)+1;return '你三步就追上了他。是個十來歲的孩子，瘦得皮包骨，死死抱著錢袋不放，渾身都在抖。\n你把錢袋還給了商人，又從自己身上摸出兩塊靈石塞給那孩子：「去買點吃的。」'}},
   {t:'算了',r:()=>'你沒有動。那孩子大概比商人更需要它。'}]});
 {const pe=pickEvent;pickEvent=function(area){fadeInit();if(S.realm>=5&&Math.random()<.4){const H=EVENTS.filter(e=>e.hs&&inArea(e,area)&&e.w>0&&okEv(e));if(H.length){const W=e=>e.w*rcPen(e.id);let t=Math.random()*H.reduce((s,e)=>s+W(e),0);return H.find(e=>(t-=W(e))<0)||H[0]}}return pe(area)}}

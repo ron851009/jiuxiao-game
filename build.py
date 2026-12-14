@@ -1,4 +1,4 @@
-"""九霄第 2 階段。從 src 打包單一 HTML，不改來源，不覆寫既有目錄或輸出檔。"""
+"""九霄第 3 階段。從 src 打包單一 HTML，不改來源，不覆寫既有目錄或輸出檔。"""
 import argparse
 import json
 from hashlib import sha256
@@ -71,6 +71,53 @@ def story_scripts(directory):
     return b''.join(scripts)
 
 
+# TV 編號依註冊順序產生。每個標記留在原先作用域，不能把檔案按名稱排序後串接。
+EVENT_NAMES = (
+    'tour-east tour-villages tour-races tour-north tour-yao '
+    'story-east story-wilds story-home story-north '
+    'advanced-wilds advanced-wilds-stories advanced-tours advanced-tour-stories '
+    'laws ascension jiuyou-outer jiuyou-outer-stories jiuyou-deep jiuyou-deep-stories '
+    'jiuyou-lord relic-stories relic-events'
+).split()
+EVENT_MARKERS = [f'/* @jx:events/{name} */\n'.encode() for name in EVENT_NAMES]
+EVENT_TOKEN = re.compile(rb'^/\* @jx:events/[^\n]+ \*/\n', re.M)
+EVENT_CALL = re.compile(r"^(T(?:V(?:J1|[HLJX])?|N[HJ]?))\(([^\n\x60]*)\x60\n([^\x60]+)^\x60([^\n]*)\);\n", re.M)
+EVENT_DIGEST = '33592dfac233bcdc834229f2bba704cdba369929449b9e68a4525120138da17a'
+
+
+def event_scripts(template, directory):
+    if (EVENT_TOKEN.findall(template) != EVENT_MARKERS or
+            re.search(rb'^[ \t]*T[VN]\w*\s*\(', template, re.M)):
+        raise ValueError('事件標記缺漏、重複、錯序或模板殘留註冊')
+    expected = {name + '.js' for name in EVENT_NAMES}
+    actual = {p.name for p in directory.glob('*.js')}
+    if actual != expected:
+        raise ValueError(f'事件檔案缺漏或未登記 {sorted(actual ^ expected)}')
+    scripts, identities = {}, []
+    for name, marker in zip(EVENT_NAMES, EVENT_MARKERS):
+        raw = (directory / (name + '.js')).read_bytes()
+        text = raw.decode('utf-8')
+        calls = list(EVENT_CALL.finditer(text))
+        rest = re.sub(r'^/\*[^\n]*\*/$', '', EVENT_CALL.sub('', text), flags=re.M)
+        if not calls or rest.strip() or '</script' in text.lower() or '${' in text:
+            raise ValueError(f'{name}.js 事件格式或檔案邊界錯誤')
+        for call in calls:
+            kind, head, body, options = call.groups()
+            # 動態內文不會出現在瀏覽器清冊。額外核對每件事的開頭、段號與選項順序。
+            parts = re.split(r'^#\s*', body, flags=re.M) if kind.startswith('TN') else re.split(r'\n\s*\n', body)
+            signatures = []
+            for part in filter(str.strip, parts):
+                lines = part.strip().splitlines()
+                choices = [l.split('|', 1)[0] for l in lines if re.match(r'^[CSF](?:\[.*?\])? ', l)]
+                signatures.append((lines[:2] if lines[0].startswith('@') or kind.startswith('TN') else lines[:1], choices))
+            identities.append((name, kind, head, options, signatures))
+        scripts[marker] = raw
+    digest = sha256(json.dumps(identities, ensure_ascii=False).encode()).hexdigest()
+    if digest != EVENT_DIGEST:
+        raise ValueError(f'事件身分或順序變動，請先驗證舊檔對應 {digest}')
+    return EVENT_TOKEN.sub(lambda match: scripts[match[0]], template)
+
+
 def pack(source):
     """只讀取開發來源，無須先有發布檔。"""
     template = (source / 'game.html.in').read_bytes()
@@ -78,6 +125,7 @@ def pack(source):
         raise ValueError('模板中的過客標記必須唯一，且不得保留內嵌名單')
     if template.count(STORY_MARKER) != 1 or REGISTRATION.search(template):
         raise ValueError('模板中的劇情標記必須唯一，且不得保留內嵌劇情')
+    template = event_scripts(template, source / 'events')
     calls = npc_calls((source / 'npcs.txt').read_text(encoding='utf-8'))
     return template.replace(MARKER, calls).replace(STORY_MARKER, story_scripts(source / 'stories'))
 
@@ -124,7 +172,7 @@ def check():
     packaged = pack(ROOT / 'src')
     if packaged != original:
         raise ValueError('src 打包結果與 index.html 不符，請核對兩者差異')
-    print('PASS 從過客、18 人劇情及模板打包，與發布檔逐位元組相同', flush=True)
+    print('PASS 從過客、18 人劇情、事件及模板打包，與發布檔逐位元組相同', flush=True)
     with TemporaryDirectory() as tmp:
         folder = Path(tmp) / 'parts'
         split(packaged, folder)

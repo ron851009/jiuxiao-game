@@ -32,6 +32,15 @@ window.draw = finish => {
     };
     return ev.id;
 };
+window.storyDraw = id => {
+    const ev=EVENTS.find(e=>e.id===id);
+    if (id==='tn_em_salt_2') {
+        S.realm=1;
+        S.m=S.tn.em_salt.m+ev.tnGap;
+    }
+    if(!ev.c() || ev.a!=='east') throw Error('事件不符合觸發條件 '+id);
+    pickEvent=()=>ev;
+};
 window.purse = () => {
     S.realm=5;
     pickEvent=()=>EVENTS.find(e=>e.a==='east' &&
@@ -66,6 +75,55 @@ def summary(data):
                 digest=hashlib.sha256(json.dumps(data, separators=(',', ':')).encode()).hexdigest())
 
 
+def verify_story(p, state, tap):
+    for seg, choice, label, flags in [(1, 1, '替小秦交了過江錢', 'b'), (2, 0, '一口回絕', 'bd')]:
+        event = f'tn_em_salt_{seg}'
+        p.evaluate('id=>storyDraw(id)', event)
+        tap('[data-a=tour]')
+        tap('[data-m=tourgo][data-i="0"]')
+        saved = state()
+        p.reload()
+        button = f'[data-m=ch][data-i="{choice}"]'
+        check(saved['pendingTour']['event'] == event and label in p.locator(button).text_content(),
+              f'渡口鹽幫第 {seg} 段重開後仍可選「{label}」')
+        tap(button)
+        result = state()
+        story = result['tn']['em_salt']
+        check(story['s'] == seg and story['f'] == flags and len(story['h']) == seg
+              and not result.get('pendingTour'), f'渡口鹽幫第 {seg} 段旗標和歷史正確')
+        p.reload()
+        check(state()['tn']['em_salt'] == story, f'渡口鹽幫第 {seg} 段重開不重複推進')
+
+
+def verify_purse(p, state, tap):
+    p.evaluate('purse()')
+    tap('[data-a=tour]')
+    tap('[data-m=tourgo][data-i="0"]')
+    saved = state()
+    pending = saved['pendingTour']
+    choices = ['追上去', '算了']
+    check(pending['event'] == 'jx_1uooinq' and pending['kind'] == 'tour'
+          and pending['area'] == 'east' and p.locator('[data-m=ch]').all_text_contents() == choices,
+          '渡口錢袋沿用舊存檔編號與選項順序')
+    for i, label in enumerate(choices):
+        if i:
+            # 用同一份未選存檔測另一個選項，只寫入隔離的瀏覽器。
+            p.evaluate("v=>localStorage.setItem('jiuxiao_map_rebased_v1_slot_1',JSON.stringify(v))", saved)
+        p.reload()
+        check(p.locator('[data-m=ch]').all_text_contents() == choices
+              and state().get('pendingTour') == pending, f'重開保留錢袋事件與行程，可選「{label}」')
+        tap(f'[data-m=ch][data-i="{i}"]')
+        result = state()
+        check(result.get('karma', 0) == saved.get('karma', 0) + (1 if i == 0 else 0)
+              and not result.get('pendingTour'), f'「{label}」因果正確並清除待選狀態')
+        p.reload()
+        restored = state()
+        check(not restored.get('pendingTour') and not p.locator('[data-m=ch]').count()
+              and all(restored.get(k) == result.get(k)
+                      for k in ('karma','stones','bag','m','age','log','xj','quests')),
+              f'「{label}」重開不重複結算')
+
+
 def verify_events(browser, mode='test'):
     p = browser.new_page(viewport={'width':390,'height':812}, is_mobile=True,
                          has_touch=True, service_workers='block')
@@ -95,8 +153,9 @@ def verify_events(browser, mode='test'):
     segments = Counter((r[4],r[5]) for r in data['events'] if r[4])
     check(segments == Counter((k,n) for k,v in data['stories'].items()
                               for n in range(1,v['segs']+1)), '連續劇情段號完整且不重複')
-    check(not stats['duplicates'] and all(r[0] or (r[1]=='east' and r[-1].startswith('渡口人多。你看見'))
-          for r in data['events']), '已登記事件編號唯一，未登記例外限渡口錢袋事件')
+    check(not stats['duplicates'] and all(r[0] for r in data['events']),
+          '所有事件啟動時都有唯一編號')
+
     def tap(selector):
         p.locator(selector).tap()
 
@@ -109,16 +168,10 @@ def verify_events(browser, mode='test'):
     tap('[data-m=mode_select][data-id=free]')
     tap('[data-m=mode_confirm]')
     tap('[data-a=c1]')
+    # 舊版直到出現選項才生成這個編號，讀檔時必須已能找到它。
     if mode == 'purse':
-        p.evaluate('purse()')
-        tap('[data-a=tour]')
-        tap('[data-m=tourgo][data-i="0"]')
-        pending = state()['pendingTour']
-        print('渡口事件', pending['event'], p.locator('[data-m=ch]').all_text_contents())
-        p.reload()
-        check(not errors, f'重開無腳本例外 {errors}')
-        check('追上去' in p.locator('[data-m=ch]').all_text_contents()
-              and state().get('pendingTour') == pending, '偷錢袋事件中斷後應能恢復')
+        verify_purse(p, state, tap)
+        check(not errors, f'渡口重開無腳本例外 {errors}')
         p.close()
         return
     pending_ids = ['child','scholar','escort','demon','hermit']
@@ -155,6 +208,8 @@ def verify_events(browser, mode='test'):
         check(not state().get('pendingTour') and all(state().get(k)==after.get(k) for k in
               ('quests','qdone','flags','bag','fame','karma','fav','stones','m','age'))
               and not p.locator('[data-m=ch]').count(), label+'結算後重開沒有重複扣款或發獎')
+    verify_story(p, state, tap)
+    verify_purse(p, state, tap)
     check(not errors, f'事件流程無腳本例外 {errors}')
     p.close()
 
