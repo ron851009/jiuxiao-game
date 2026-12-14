@@ -103,6 +103,44 @@ def run(browser, baseline, width):
     expect(modal).not_to_be_visible()
     p.locator('[data-a=c1]').tap()
     check(state(p)['m'] == 3 and state(p)['xw'] > after['xw'], '重開後接續第三個月')
+    # 讓第二槽從不同月份開始，避免只驗證畫面上的名字。
+    first = state(p)
+    second_key = SLOT[:-1] + '2'
+    def second():
+        return p.evaluate('k => JSON.parse(localStorage.getItem(k))', second_key)
+
+    def progress(s):
+        return {k: s[k] for k in ('name', 'm', 'age', 'stones', 'xw', 'root', 'gg', 'wx')}
+
+    p.locator('#bSave').tap()
+    modal.locator('[data-m=slnew][data-i="2"]').tap()
+    p.fill('#nmIn', '回歸乙')
+    p.locator('[data-m=begin]').tap()
+    p.locator('[data-m=mode_select][data-id=free]').tap()
+    p.locator('[data-m=mode_confirm]').tap()
+    p.locator('[data-a=c1]').tap()
+    other = second()
+    check(other['name'] == '回歸乙' and other['m'] == 1 and
+          progress(state(p)) == progress(first), '第二槽開局與閉關不覆蓋第一槽')
+    p.reload()
+    expect(p.locator('#nm')).to_have_text('回歸乙')
+    p.locator('#bSave').tap()
+    modal.locator('#imTx').fill('JXXL1:invalid')
+    modal.locator('[data-m=imgo]').tap()
+    expect(modal).to_contain_text('無法解析')
+    check(progress(second()) == progress(other) and progress(state(p)) == progress(first),
+          '拒絕無效存檔碼並保留兩槽進度')
+    modal.locator('[data-m=slsw][data-i="1"]').tap()
+    expect(p.locator('#nm')).to_have_text(NAME)
+    p.locator('[data-a=c1]').tap()
+    check(state(p)['m'] == 4 and state(p)['xw'] > first['xw'] and
+          progress(second()) == progress(other), '切回第一槽接續第四個月，第二槽不變')
+    p.locator('#bSave').tap()
+    modal.locator('[data-m=slsw][data-i="2"]').tap()
+    p.reload()
+    expect(p.locator('#nm')).to_have_text('回歸乙')
+    check(progress(second()) == progress(other) and state(p)['m'] == 4,
+          '切回第二槽重開仍保留各自進度')
     p.close()
     check(not errors, f'無未捕捉腳本錯誤 {errors}')
 
