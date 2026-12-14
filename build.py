@@ -207,12 +207,23 @@ def legacy_scripts(template, source):
 
 # 系統仍在原作用域初始化，保留對既有函式加掛處理的順序。
 SYSTEM_ANCHORS = {
+    'estate-talents': b'  yuling:{',
     'pets': b'const PETS=',
     'field-dregs': b'function dregField(',
     'pet-growth': b'function evolve2(',
+    'estate-items': b'  sd_herb:{',
     'fields': b'const SEEDS=',
+    'formations': b'const ZLV=',
+    'spirits': b'const LWC=',
+    'estate-menu': b'function dfModal(',
+    'spirit-record': b'if(ev.lw)',
+    'estate-actions': b'  lwfuse:()=>',
     'pet-release': b'function petFree(',
     'pet-release-menu': b'  pfreeok:u=>',
+    'formation-plans': b'const ZTU=',
+    'formation-workshop': b'function zhenModal(',
+    'estate-formations': b"if(dfTab!=='zhen')",
+    'formation-actions': b'  zcraft:id=>',
     'pill-grades': b'const PQM=',
     'pet-loyalty': b'function petLoyD(',
     'pet-molin': b'PETS.molin=',

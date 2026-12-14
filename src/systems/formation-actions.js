@@ -1,0 +1,8 @@
+  'tab-zhen':()=>zhenModal(),
+  zbuild:id=>{buildZ(id);if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('佈置大陣',_m)}},
+  zcraft:id=>{craftPan(id);if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('煉製陣盤',_m)}},
+  zfix:()=>{fixPan();if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('修復陣盤',_m)}},
+  zfixash:()=>{fixPanAsh();if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('灰燼修復陣盤',_m)}},
+  szlearn:()=>{szLearn();save();render();const _m=zMsg;zMsg='';zhenModal();if(_m)showCraftPop('宗門陣圖',_m)},
+  szbuild:()=>{szBuild();if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('佈置鎮宗大陣',_m)}},
+  zwork:()=>{zWork();if(!S.dead){save();render();const _m=zMsg;zMsg='';zhenModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府陣房')showCraftPop('承接陣務',_m)}},

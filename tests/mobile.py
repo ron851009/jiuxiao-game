@@ -45,6 +45,11 @@ def run(browser, baseline, width):
             assert html.count(anchor) == 1
             html = html.replace(anchor, """
             // 只固定第一個任務及物品獎勵，接取和結算仍經過遊戲介面。
+            window.prepareSpirit = () => {
+                const ev = EVENTS.find(e => e.id === 'lw_yinghuo');
+                if (!ev || !ev.c()) throw Error('螢火星砂無法出現');
+                showEvent(AREAS.find(a => a.id === ev.a), ev);
+            };
             window.prepareTask = title => {
                 const ev = EVENTS.find(e => e.a === orgA() && String(e.t).includes(title));
                 if (!ev || !okEv(ev)) throw Error('找不到任務：' + title);
@@ -632,6 +637,67 @@ def run(browser, baseline, width):
     check(picked['bag'] == {'herb': 4} and not any(picked['field']['p'])
           and picked['stones'] == 0 and picked['alch']['dregs'] == 0, '重開可收成熟靈田，再重開不重複發獎')
     p.close()
+
+    # 洞府陣法頁只是入口。用缺少 tu 的舊檔從陣房實際佈陣。
+    for won, roll in [(True, 0.2), (False, 0.99)]:
+        p = estate([], {'iron': 3}, realm=0, stones=300, zhen={'xp': 0, 'arr': {}})
+        p.locator('[data-m=dft][data-id=zhen]').tap()
+        p.locator('[data-m=tab-zhen]').tap()
+        p.locator('[data-zhen=arr] summary').tap()
+        p.evaluate('r => { Math.random = () => r }', roll)
+        p.locator('[data-m=zbuild][data-id=juling]').tap()
+        expect(p.locator('#buyPopMsg')).to_contain_text('聚靈陣佈成' if won else '崩散')
+        p.locator('#buyPopOk').tap()
+        p.reload()
+        end = state(p)
+        check(end['stones'] == 0 and not end['bag'] and end['m'] == before['m'] + 1
+              and end['zhen']['xp'] == (3 if won else 2) and 'juling' in end['zhen']['tu']
+              and end['zhen']['arr'] == ({'juling': 1} if won else {}),
+              '聚靈陣' + ('成功' if won else '失敗') + '扣料、耗時、經驗及舊檔陣圖正確')
+        p.locator('[data-a=dongfu]').tap()
+        p.locator('[data-m=dft][data-id=zhen]').tap()
+        expect(p.locator('#card li').filter(has_text='聚靈陣')).to_contain_text(
+            '閉關修煉+12%' if won else '尚未佈下')
+        p.close()
+
+    # 固定相遇，實際操作收服與閉關。未煉化的靈物不得參與融合。
+    seed = {**before, 'talent': [], 'lw': [], 'lwSeen': []}
+    p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)}, fixture=True)
+    p.evaluate('prepareSpirit()')
+    p.evaluate('Math.random = () => 0.01')
+    p.locator('[data-m=ch]').filter(has_text='強行收服').tap()
+    p.reload()
+    sand = dict(id='yinghuo', r=24, c='star', p=0, need=2)
+    check(state(p)['lw'] == [sand] and 'yinghuo' in state(p)['lwSeen'], '收服螢火星砂並記入靈物榜')
+    for month in (1, 2):
+        p.evaluate('Math.random = () => 0.8')
+        p.locator('[data-a=c1]').tap()
+        p.reload()
+        check(state(p)['lw'] == [dict(sand, p=month)], f'閉關第 {month} 月重開後保留煉化進度')
+        p.locator('[data-a=dongfu]').tap()
+        p.locator('[data-m=dft][data-id=lw]').tap()
+        expect(p.locator('[data-m=lwsel]')).to_have_count(int(month == 2))
+        p.locator('#card [data-m=close]').tap()
+    p.close()
+
+    strong = dict(id='beidou', c='star', r=12, p=26, need=26)
+    ice = dict(id='shuangling', c='ice', r=23, p=4, need=4)
+    for won, roll in [(True, 0.8), (False, 0.1)]:
+        p = estate([], {}, lw=[strong, dict(sand, p=2), ice])
+        p.locator('[data-m=dft][data-id=lw]').tap()
+        for i in (0, 1):
+            p.locator(f'[data-m=lwsel][data-i="{i}"]').tap()
+        p.evaluate('r => { Math.random = () => r }', roll)
+        p.locator('[data-m=lwfuse]').tap()
+        p.reload()
+        spirits = state(p)['lw']
+        if won:
+            check(len(spirits) == 2 and spirits[0] == ice and spirits[1]['id'].startswith('fx')
+                  and spirits[1] == dict(id=spirits[1]['id'], n='北斗星砂', r=9, c='star', p=0, need=32),
+                  '同類融合成功須重新煉化，其他靈物不變')
+        else:
+            check(spirits == [ice, strong], '融合失敗只損失較弱的一縷，重開保留其他靈物')
+        p.close()
 
     # 聚靈戒和丹鼎共用飾品格。以不同識別碼核對換裝、售出和重開結果。
     def gear_page(realm):
