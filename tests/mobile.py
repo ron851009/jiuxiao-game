@@ -543,6 +543,96 @@ def run(browser, baseline, width):
     check(state(p)['pets'][0]['loy'] == 5, '舊檔忠誠零值餵藥渣只加 5')
     p.close()
 
+    def estate(pets, bag, **overrides):
+        seed = {**before, 'realm': 3, 'talent': [], 'pets': pets, 'bag': bag, **overrides}
+        p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+        p.locator('[data-a=dongfu]').tap()
+        return p
+
+    snake = dict(u='s', sp='snake', st=0, fm=0, lv=20, exp=0, loy=60, age=0, fed=1, act=True)
+    # 透過三條青蛇分支檢查顯示與實際扣料，不指定內部進化結果。
+    recipes = [('lingzhi', 2, 'lingzhi', 2, '焚天炎蛟'),
+               ('lotus', 1, 'lotus', 2, '寒霜冰龍'),
+               ('core2', 3, 'star', 1, '九幽冥龍')]
+    names = ['火靈芝', '千年雪蓮', '星辰砂']
+    for branch, (start_item, cost, end_item, count, form) in enumerate(recipes):
+        bag = {start_item: cost, 'core3': 2}
+        bag[end_item] = bag.get(end_item, 0) + count
+        p = estate([snake], bag)
+        p.evaluate('Math.random = () => 0.99')
+        expect(p.locator('[data-m=pevo]')).to_have_count(3)
+        p.locator(f'[data-m=pevo][data-id="s:{branch}"]').tap()
+        first = state(p)
+        check(first['pets'][0]['fm'] == branch and first['pets'][0]['st'] == 1
+              and first['bag'] == {end_item: count, 'core3': 2}, form + '路線首次進化扣料正確')
+        p.reload()
+        p.locator('[data-a=dongfu]').tap()
+        detail = p.locator('#modal .items li small').first.inner_text()
+        check([name for name in names if name in detail] == [names[branch]]
+              and '三階妖丹2/2' in detail, form + '重開只顯示選定形態所需材料')
+        p.evaluate('Math.random = () => 0.99')
+        p.locator('[data-m=pevo]').tap()
+        expect(p.locator('#modal .items li b').first).to_have_text(form)
+        expect(p.locator('[data-m=pevo]')).to_have_count(0)
+        p.reload()
+        end = state(p)
+        check(end['pets'][0] == dict(snake, st=2, fm=branch, loy=80)
+              and not end['bag'], form + '第二次進化扣料與忠誠正確，重開保留結果')
+        p.close()
+
+    p = estate([dict(snake, st=1, fm=1)], {'lingzhi': 2, 'core3': 2})
+    p.locator('[data-m=pevo]').tap()
+    check(state(p)['pets'][0]['st'] == 1 and state(p)['bag'] == {'lingzhi': 2, 'core3': 2},
+          '玄冰蛇不能使用其他路線的材料進化，也不扣料')
+    p.close()
+
+    pets = [snake, dict(snake, u='a', sp='wolf', act=False), dict(snake, u='b', sp='fox', act=False)]
+    p = estate(pets, {'iceegg': 1}, karma=2, xj=70, freed=[])
+    p.locator('[data-m=padopt][data-id=iceegg]').tap()
+    p.locator('[data-m=padsel][data-id=a]').tap()
+    p.locator('[data-m=padback]').tap()
+    p.locator('[data-m=padno]').tap()
+    unchanged = state(p)
+    check(unchanged['pets'] == pets and unchanged['bag']['iceegg'] == 1 and not unchanged['freed']
+          and unchanged['karma'] == 2 and unchanged['xj'] == 70, '滿欄取消孵化保留原寵、蛋與因果')
+    p.locator('[data-m=padopt][data-id=iceegg]').tap()
+    p.locator('[data-m=padsel][data-id=a]').tap()
+    p.locator('[data-m=padok]').tap()
+    p.locator('[data-m=padpet]').tap()
+    uid = state(p)['pets'][-1]['u']
+    p.locator(f'[data-m=pact][data-id="{uid}"]').tap()
+    p.reload()
+    replaced = state(p)
+    check([x['sp'] for x in replaced['pets']] == ['snake', 'fox', 'icejiao']
+          and [x['u'] for x in replaced['pets'] if x['act']] == [uid] and not replaced['bag']
+          and [x['sp'] for x in replaced['freed']] == ['wolf'] and replaced['karma'] == 3
+          and replaced['xj'] == 66 and not replaced.get('padPend'), '放生指定狼崽後孵化冰蛟，重開只扣一次且僅冰蛟出戰')
+    p.close()
+
+    p = estate([], {'sd_herb': 1}, realm=0, stones=500, field={'n': 2, 'p': []},
+               alch={**before['alch'], 'dregs': 3})
+    p.locator('[data-m=dft][data-id=field]').tap()
+    p.locator('[data-m=fexp]').tap()
+    expect(p.locator('[data-m=fexp]')).to_be_disabled()
+    p.locator('[data-m=fplant][data-id="2:sd_herb"]').tap()
+    check(state(p)['stones'] == 0 and not state(p)['bag'] and state(p)['field']['n'] == 3,
+          '開墾第三塊靈田花 500 靈石，種植只消耗一顆種子')
+    for left in (2, 1, 0):
+        expect(p.locator('[data-m=fharv]')).to_be_disabled()
+        p.locator('[data-m=fdreg]').tap()
+        check(state(p)['alch']['dregs'] == left and state(p)['m'] == before['m'],
+              f'催熟一次只扣一份藥渣，剩 {left} 份且不推進月份')
+    p.reload()
+    p.locator('[data-a=dongfu]').tap()
+    p.locator('[data-m=dft][data-id=field]').tap()
+    p.evaluate('Math.random = () => 0.99')
+    p.locator('[data-m=fharv][data-i="2"]').tap()
+    p.reload()
+    picked = state(p)
+    check(picked['bag'] == {'herb': 4} and not any(picked['field']['p'])
+          and picked['stones'] == 0 and picked['alch']['dregs'] == 0, '重開可收成熟靈田，再重開不重複發獎')
+    p.close()
+
     # 聚靈戒和丹鼎共用飾品格。以不同識別碼核對換裝、售出和重開結果。
     def gear_page(realm):
         ring = dict(u='ring', b='jie', gr=1, sub=0, el='', mods=[], lv=9, dur=5, n='聚靈戒')

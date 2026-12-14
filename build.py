@@ -207,7 +207,16 @@ def legacy_scripts(template, source):
 
 # 系統仍在原作用域初始化，保留對既有函式加掛處理的順序。
 SYSTEM_ANCHORS = {
+    'pets': b'const PETS=',
+    'field-dregs': b'function dregField(',
+    'pet-growth': b'function evolve2(',
+    'fields': b'const SEEDS=',
+    'pet-release': b'function petFree(',
+    'pet-release-menu': b'  pfreeok:u=>',
     'pill-grades': b'const PQM=',
+    'pet-loyalty': b'function petLoyD(',
+    'pet-molin': b'PETS.molin=',
+    'pet-adoption': b'function adoptOrAsk(',
     'alchemy': b'const DKS=',
     'alchemy-log': b'const DKLOG_MAX=',
     'talisman-grades': b'const FUD0=',

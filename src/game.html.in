@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
-html.jx-test .foot::before{content:"引靈加成與紀事同步儲存，餵靈藥渣也能使用靈獸區加成。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.4";color:#ffab52}
+html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
 <body>
@@ -3823,28 +3823,9 @@ Object.assign(TALENTS,{
   zhenxin:{n:'陣心',d:'佈陣成功率+15%，陣法效果提高兩成半。'},
   naling:{n:'納靈',d:'收服天地靈物的把握+15%，煉化時間減半。'}
 });
-/* ---------- 靈寵 ---------- */
-const PETS={
-  snake:{n:'青蛇',t:'戰',f:[['青蛇'],['赤炎蛇','玄冰蛇','幽冥蛇'],['焚天炎蛟','寒霜冰龍','九幽冥龍']],ev:[[{lingzhi:2},{lotus:1},{core2:3}],[{lingzhi:2,core3:2},{lotus:2,core3:2},{star:1,core3:2}]]},
-  fox:{n:'雪狐',t:'緣',f:[['雪狐'],['靈狐'],['九尾天狐']],ev:[[{honey:3,ginseng:1}],[{star:1,lotus:1}]]},
-  hawk:{n:'雷鷹',t:'戰',f:[['雷鷹'],['紫電雷鷹'],['九天雷鵬']],ev:[[{leimu:2}],[{leimu:3,core3:2}]]},
-  turtle:{n:'石龜',t:'守',f:[['石龜'],['玄甲龜'],['玄武靈龜']],ev:[[{iron:4,core2:1}],[{meteor:2,core3:1}]]},
-  wolf:{n:'狼崽',t:'戰',f:[['狼崽'],['嘯月狼'],['天狼']],ev:[[{core2:2}],[{core3:2,star:1}]]},
-  icejiao:{n:'寒淵冰蛟',t:'戰',rare:1,f:[['幼年冰蛟'],['玄霜冰蛟'],['九霄冰龍']],ev:[[{lotus:1,core2:2}],[{lotus:2,core3:2,star:1}]]}
-};
-const PLIFE=[40,150,600],PREALM=[0,2,3];
-const petN=p=>PETS[p.sp].f[p.st][p.fm||0];
-const actPet=()=>(S.pets||[]).find(p=>p.act);
-const petPow=p=>!p?0:(p.lv*.6+p.st*6)*(PETS[p.sp]?.rare?1.5:1)*(hasT('yuling')?1.5:1)*(inS('yushou')?1.25:1)*(p.loy<30?.5:1);
-const petB=()=>{const p=actPet();return p&&PETS[p.sp].t==='戰'?Math.round(petPow(p)):p?Math.round(petPow(p)/3):0};
-const petArm=()=>{const p=actPet();if(!p)return 0;if(p.sp==='icejiao')return Math.round(petPow(p)*.5);return PETS[p.sp].t==='守'?Math.round(petPow(p)*1.2):0};
-const petQy=()=>{const p=actPet();return p&&PETS[p.sp].t==='緣'?petPow(p)/200:0};
-function adopt(sp,src){S.pets??=[];if(S.pets.length>=3)return '你的洞府已經養了三隻靈寵，養不下了。';const p={u:'p'+Date.now().toString(36),sp,st:0,fm:0,lv:1,exp:0,loy:60,age:0,fed:S.m,act:!S.pets.some(x=>x.act)};S.pets.push(p);log(`收養了一隻${PETS[sp].n}${src?'（'+src+'）':''}。`,'gold');return `你收養了一隻${PETS[sp].n}。（洞府經營・靈寵）`}
-function feed(u,id){const p=S.pets?.find(x=>x.u===u);const v={core1:10,core2:30,core3:90,herb:3,honey:4,ginseng:15}[id];if(!p||!v||!has(id))return;take(id);let e=Math.round(v*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,p.loy+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}吃得很開心。經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;awaken('yuling',.02,true);ylAfterFeed(p)}
-function feedDregs(u){const p=S.pets?.find(x=>x.u===u);if(!p||(S.alch?.dregs||0)<1)return;S.alch.dregs--;let e=Math.round(2*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;const prev=p.loy??70;p.loy=Math.min(100,prev+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}舔淨了靈藥渣。忠誠+${p.loy-prev}、經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;ylAfterFeed(p)}
-function dregField(i){const pl=S.field?.p[i];if(!pl||plotLeft(pl)<=0||(S.alch?.dregs||0)<1)return;S.alch.dregs--;pl.t=(pl.t??S.m)-1;const left=plotLeft(pl);dfMsg=`將靈藥渣撒入第 ${i+1} 塊靈田，${ITEMS[SEEDS[pl.s].o].n}${left?`還剩 ${left} 個月成熟`:'已提前成熟！'}`}
-function evolve2(u,fi){const p=S.pets?.find(x=>x.u===u);if(!p||p.st>=2)return;const need=PETS[p.sp].ev[p.st][p.st===0?fi:p.fm]||PETS[p.sp].ev[p.st][0];if(p.lv<10*(p.st+1)||S.realm<PREALM[p.st+1]||!Object.entries(need).every(([k,n])=>has(k,n)))return;for(const [k,n] of Object.entries(need))take(k,n);if(p.st===0)p.fm=fi;p.st++;p.loy=Math.min(100,p.loy+10);dfMsg=`光芒散去，牠化為了${petN(p)}！壽元大增。`;log(`靈寵進化為${petN(p)}。`,'gold');dfMsg+=awaken('yuling',.3,true)}
-function petTick(){for(const p of S.pets||[]){p.age++;if(careOn(p))p.fed=S.m;if(S.m-p.fed>12&&!inS('yushou'))p.loy=Math.max(0,p.loy-petLoyD());if(p.age>=PLIFE[p.st]*12){S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-8);log(`${petN(p)}壽元已盡，在你懷裡睡去了。心境−8。`,'red')}else if(p.loy<=5){S.pets=S.pets.filter(x=>x!==p);log(`${petN(p)}被你冷落太久，離開了洞府。`,'red')}}}
+/* @jx:systems/pets */
+/* @jx:systems/field-dregs */
+/* @jx:systems/pet-growth */
 /* ---------- 靈田 ---------- */
 Object.assign(ITEMS,{
   sd_herb:{n:'凝露草種',d:'種在靈田。三個月成熟，收凝露草。',buy:18,sell:5,gr:0,how:'種在靈田'},
@@ -3856,14 +3837,7 @@ Object.assign(ITEMS,{
   zp1:{n:'困敵陣盤',d:'可攜帶的陣盤。戰鬥前祭出，勝算+20%。',sell:120,gr:2,atk:20,how:'遇戰鬥時祭出'}
 });
 ATKS.push('zp1');
-const SEEDS={sd_herb:{m:3,o:'herb',n:4},sd_gin:{m:12,o:'ginseng',n:2},sd_lz:{m:24,o:'lingzhi',n:2},sd_lotus:{m:36,o:'lotus',n:2}};
-const MUT={herb:'ginseng',ginseng:'lingzhi',lingzhi:'lotus',lotus:'star'};
-MSHOP.push({id:'sd_herb',p:15},{id:'sd_gin',p:90},{id:'sd_lz',p:180,lim:3},{id:'sd_lotus',p:480,lim:2},{id:'petegg',p:3000,lim:1});
-const PLOTC=[0,0,500,1500,4000,10000];
-const growMul=()=>1+(hasT('chunfeng')?.3:0)+(inS('baihua')?.3:0)+zhenB('yangling')/100;
-const plotLeft=pl=>Math.max(0,Math.ceil(SEEDS[pl.s].m/growMul()-(S.m-pl.t)));
-function plant(i,s){S.field??={n:2,p:[]};if(i>=S.field.n||S.field.p[i]||!has(s))return;take(s);S.field.p[i]={s,t:S.m};dfMsg=`種下了${ITEMS[s].n}。`}
-function harvest(i){const pl=S.field?.p[i];if(!pl||plotLeft(pl)>0)return;const o=SEEDS[pl.s];let id=o.o,n=o.n,x='';if(chk(10+(hasT('chunfeng')?10:0)+(inS('baihua')?5:0))){if(chk(50)){n*=2;x='變異了！收成翻倍。'}else{id=MUT[id];n=1;x=`變異了！長成了${ITEMS[id].n}。`}}give(id,n);if(chk(40))give(pl.s);S.field.p[i]=null;dfMsg=`收成：${ITEMS[id].n}×${n}。${x}`;awaken('chunfeng',.04,true)}
+/* @jx:systems/fields */
 /* ---------- 陣法 ---------- */
 const ZLV=[0,5,15,35,70],ZT=['陣道學徒','一品陣師','二品陣師','三品陣師','四品陣師'];
 const zhenLv=()=>{const x=S.zhen?.xp||0;let l=0;ZLV.forEach((v,i)=>{if(x>=v)l=i});return l};
@@ -3913,8 +3887,8 @@ function dfModal(){
     b=`<p class="small">靈寵有壽元、忠誠與等級。餵妖丹升級，等級與境界夠了可以進化，進化後壽元大增。出戰中的靈寵會在戰鬥中助你一臂之力。最多養三隻。${(S.alch?.dregs||0)>0?`｜靈藥渣 ${S.alch.dregs} 份`:''}${inS('yushou')?'<br>御獸宗弟子：餵養經驗多五成，靈寵不會因冷落而疏遠。':''}</p>
     <div class="pick"><button data-m="pcare"><b>託人照料</b><small>${(()=>{const L=[...(S.pets||[]),...(S.mounts||[])].filter(careOn);return L.length?`已託付 ${L.length} 隻，最早到九霄曆 ${Math.floor(Math.min(...L.map(o=>o.careUntil))/12)+1} 年`:'閉關前花靈石請人餵養，忠誠不會下降'})()}</small></button></div>
     ${S.flags.petEgg||has('petegg')||has('iceegg')?`<div class="pick">${S.flags.petEgg?'<button data-m="padopt" data-id="wolf"><b>收養阿蠻送的狼崽</b></button>':''}${has('petegg')?'<button data-m="padopt" data-id="egg"><b>孵化靈獸蛋</b></button>':''}${has('iceegg')?'<button data-m="padopt" data-id="iceegg"><b>孵化寒淵冰蛟蛋（奇遇限定靈寵）</b></button>':''}</div>`:''}
-    ${P.length?`<ul class="items">${P.map(p=>{const s=PETS[p.sp],need=p.st<2?PETS[p.sp].ev[p.st]:null;return `<li><div><b>${petN(p)}</b><span class="sub">${p.lv}級${p.act?'・出戰中':''}</span><small>${s.t==='戰'?'戰鬥型':s.t==='守'?'守護型':'機緣型'}・忠誠 ${p.loy}・壽 ${Math.floor(p.age/12)}/${PLIFE[p.st]} 年・經驗 ${p.exp}/${p.lv*20}${careTxt(p)}<br>效果：${p.sp==='molin'?`勝算+${Math.round(petPow(p))}%、對九幽魔物勝算再+5%（奇遇限定）${p.st<2?'<br>二次進化為「九霄天麟」後可騎乘（路程縮短 2/3，忠誠 70 以上）':''}`:p.sp==='icejiao'?`勝算+${Math.round(petPow(p))}%、寒氣護體減傷+${Math.round(petPow(p)*.5)}%（奇遇限定）`:s.t==='戰'?`勝算+${Math.round(petPow(p))}%`:s.t==='守'?`減傷+${Math.round(petPow(p)*1.2)}%`:`奇遇機率+${(petPow(p)/2).toFixed(1)}%`}${p.st<2?`<br>進化：需${nmiss(p.lv<10*(p.st+1),`等級 ${p.lv}/${10*(p.st+1)}`)}、${nmiss(S.realm<PREALM[p.st+1],REALMS[PREALM[p.st+1]].n+'期')}、${need.map((n,fi)=>`${p.st===0&&need.length>1?PETS[p.sp].f[1][fi]+'：':''}${matHtml(n)}`).join('；')}`:''}</small>
-      <span class="seg">${['core1','core2','core3','herb','honey'].filter(k=>has(k)).map(k=>`<button data-m="pfeed" data-id="${p.u}:${k}">餵${ITEMS[k].n}</button>`).join('')}${(S.alch?.dregs||0)>0?`<button data-m="pdreg" data-id="${p.u}">餵藥渣</button>`:''}${p.act?'':`<button data-m="pact" data-id="${p.u}">出戰</button>`}<button data-m="pfree" data-id="${p.u}">放生</button>${p.st<2?need.map((n,fi)=>(p.st===0||fi===0)?`<button data-m="pevo" data-id="${p.u}:${fi}">進化${p.st===0&&need.length>1?'為'+PETS[p.sp].f[1][fi]:''}</button>`:'').join(''):''}${careBtn(p,'p')}</span></div></li>`}).join('')}</ul>`:'<p class="empty">還沒有靈寵。歷練時可能遇到受傷的幼獸；坊市與御獸宗偶爾有靈獸蛋。</p>'}`;
+    ${P.length?`<ul class="items">${P.map(p=>{const s=PETS[p.sp],need=petEvolutionOptions(p);return `<li><div><b>${petN(p)}</b><span class="sub">${p.lv}級${p.act?'・出戰中':''}</span><small>${s.t==='戰'?'戰鬥型':s.t==='守'?'守護型':'機緣型'}・忠誠 ${p.loy}・壽 ${Math.floor(p.age/12)}/${PLIFE[p.st]} 年・經驗 ${p.exp}/${p.lv*20}${careTxt(p)}<br>效果：${p.sp==='molin'?`勝算+${Math.round(petPow(p))}%、對九幽魔物勝算再+5%（奇遇限定）${p.st<2?'<br>二次進化為「九霄天麟」後可騎乘（路程縮短 2/3，忠誠 70 以上）':''}`:p.sp==='icejiao'?`勝算+${Math.round(petPow(p))}%、寒氣護體減傷+${Math.round(petPow(p)*.5)}%（奇遇限定）`:s.t==='戰'?`勝算+${Math.round(petPow(p))}%`:s.t==='守'?`減傷+${Math.round(petPow(p)*1.2)}%`:`奇遇機率+${(petPow(p)/2).toFixed(1)}%`}${p.st<2?`<br>進化：需${nmiss(p.lv<10*(p.st+1),`等級 ${p.lv}/${10*(p.st+1)}`)}、${nmiss(S.realm<PREALM[p.st+1],REALMS[PREALM[p.st+1]].n+'期')}、${need.map((n,fi)=>`${p.st===0&&need.length>1?PETS[p.sp].f[1][fi]+'：':''}${matHtml(n)}`).join('；')}`:''}</small>
+      <span class="seg">${['core1','core2','core3','herb','honey'].filter(k=>has(k)).map(k=>`<button data-m="pfeed" data-id="${p.u}:${k}">餵${ITEMS[k].n}</button>`).join('')}${(S.alch?.dregs||0)>0?`<button data-m="pdreg" data-id="${p.u}">餵藥渣</button>`:''}${p.act?'':`<button data-m="pact" data-id="${p.u}">出戰</button>`}<button data-m="pfree" data-id="${p.u}">放生</button>${p.st<2?need.map((n,fi)=>`<button data-m="pevo" data-id="${p.u}:${fi}">進化${p.st===0&&need.length>1?'為'+PETS[p.sp].f[1][fi]:''}</button>`).join(''):''}${careBtn(p,'p')}</span></div></li>`}).join('')}</ul>`:'<p class="empty">還沒有靈寵。歷練時可能遇到受傷的幼獸；坊市與御獸宗偶爾有靈獸蛋。</p>'}`;
   }else if(dfTab==='field'){
     S.field??={n:2,p:[]};const F=S.field,seeds=Object.keys(SEEDS).filter(k=>has(k));
     b=`<p class="small">靈田只會隨時間生長，不必照顧。種子在坊市藥材行買得到，收成時有機會留下種子；偶爾會變異。生長速度 ×${growMul().toFixed(2)}${(S.alch?.dregs||0)>0?`｜靈藥渣 ${S.alch.dregs} 份`:''}。</p><ul class="items">${Array.from({length:F.n},(_,i)=>{const pl=F.p[i];if(!pl)return `<li><div><b>第 ${i+1} 塊靈田</b><span class="sub">空著</span><small>${seeds.length?'選一種種子種下':'身上沒有種子'}</small></div><span class="seg">${seeds.map(s=>`<button data-m="fplant" data-id="${i}:${s}">${ITEMS[s].n.replace('種','')}</button>`).join('')}</span></li>`;const l=plotLeft(pl);return `<li><div><b>第 ${i+1} 塊靈田</b><span class="sub">${ITEMS[SEEDS[pl.s].o].n}</span><small>${l?`還要 ${l} 個月`:'可以收成了'}</small></div><span class="btns">${l&&(S.alch?.dregs||0)>0?`<button data-m="fdreg" data-i="${i}">藥渣催熟</button>`:''}<button data-m="fharv" data-i="${i}" ${l?'disabled':''}>收成</button></span></li>`}).join('')}</ul>${F.n<6?`<div class="row inline"><button data-m="fexp" ${S.stones>=PLOTC[F.n]?'':'disabled'}>開墾第 ${F.n+1} 塊（${stNeedHtml(PLOTC[F.n])}）</button></div>`:''}`;
@@ -4321,23 +4295,9 @@ function daoYear(){if(!S.dao)return;const r=romOf(S.dao.id);if(secluding&&dualB(
 Object.assign(OH,{romm:id=>{romMeet(id);if(!S.dead){save();render()}},romc:(id,i)=>{romChoose(i);save();render()},romp:id=>{propose(id);if(!S.dead){save();render()}}});
 TITLES.push(['道侶同心','結為道侶',()=>!!S.dao]);
 
-/* ===== V1.0.2：靈寵放生 ===== */
-let pFreeAsk=null;
-function petFree(u){
-  const p=(S.pets||[]).find(x=>x.u===u);if(!p)return;
-  const n=petN(p),loss=p.loy>=80?8:p.loy>=50?4:1,yrs=Math.floor(p.age/12);
-  S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-loss);S.karma=(S.karma||0)+1;
-  (S.freed??=[]).push({sp:p.sp,st:p.st,fm:p.fm||0,n,m:S.m,loy:p.loy});
-  const t=p.loy>=80?`你帶${n}走到後山最深處，解開了契約。牠不肯走，一直蹭你的手。你轉過身，等了很久，再回頭時，牠已經不見了。`:p.loy>=50?`你帶${n}到山林邊，解開了契約。牠回頭看了你幾眼，才慢慢走進林子裡。`:`你解開了契約。${n}嗅了嗅風，頭也不回地鑽進了山林。`;
-  log(`放生了${n}（相伴${yrs}年）。`,'dim');
-  dfMsg=`${t}\n（心境−${loss}、因果+1。洞府空出了一個位置。）`;
-}
+/* @jx:systems/pet-release */
 /* @jx:legacy/freed-pets */
-Object.assign(OH,{
-  pfree:u=>{pFreeAsk=u;const p=(S.pets||[]).find(x=>x.u===u);if(!p)return;const loss=p.loy>=80?8:p.loy>=50?4:1;modal(`<h3>放生${petN(p)}</h3><p>${petN(p)}已經陪了你 ${Math.floor(p.age/12)} 年，忠誠 ${p.loy}。放生後契約解除，牠會回到山林，不會再回來當你的靈寵。</p><p class="small">心境−${loss}、因果+1。忠誠 50 以上的靈寵，多年後可能在歷練中回來報恩。</p><div class="row"><button data-m="pfreeok" data-id="${u}">放生</button><button class="go" data-m="pfreeno">再想想</button></div>`)},
-  pfreeok:u=>{petFree(u);save();render();dfTab='pet';dfModal()},
-  pfreeno:()=>{dfTab='pet';dfModal()}
-});
+/* @jx:systems/pet-release-menu */
 
 /* ===== V1.0.3：陣道百藝（洞府大陣、戰鬥陣盤、宗門陣法）、典籍與失傳之學 ===== */
 const ZTU={juling:'聚靈陣',yangling:'養靈陣',hushan:'護山陣',mizong:'迷蹤陣',chuansong:'傳送陣',zp1:'困敵陣盤',zp2:'殺陣陣盤',zp3:'守陣陣盤',zp4:'隱匿陣盤',zp5:'破禁陣盤'};
@@ -5326,7 +5286,7 @@ function lawB(k){if(!S)return 0;let v=fuseB(k)+dragonB(k);
 function demon5(){return Math.round(clamp(demonChance()-10+[0,5,10,15][lawLv('ice')]+(S.gf==='taiyin'?5:0)+(S.pxd?.d||0),10,95))}
 function xjLossMul(){return S?(lawLv('ice')>=1||S.gf==='taiyin'?.5:1)*(1-fuseB('xj')):1}
 function soulSsMul(){return S?1+[0,.2,.4,.8][lawLv('soul')]+(S.gf==='youming'?.3:0)+fuseB('ss'):1}
-function petLoyD(){return S.gf==='youming'?0:(hasT('tongling')||lawLv('soul')>=1)?1:2}
+/* @jx:systems/pet-loyalty */
 function starZB(){return [0,5,10,15][lawLv('star')]+(S.gf==='zhoutian'?10:0)}
 function lakeQyMul(){return 1+[0,.25,.5,1][lawLv('star')]+(S.gf==='zhoutian'?.5:0)}
 function lawHeld(k){return (S.lw||[]).some(x=>(x.c||lwOf(x.id)?.c)===k)}
@@ -5502,38 +5462,8 @@ function dragonB(k){if(!S||!S.eq)return 0;let v=0;const n=dragonN(),m=dragonMul(
   const miss=Object.keys(DRG).filter(k=>!dragonEq(k)).map(k=>DRG[k].n),on=x=>x?'class="gold"':'style="opacity:.5"';
   const html=`<h4>龍族秘寶・套裝 ${n}/3</h4><p class="small"><span ${on(n>=2)}>兩件：戰鬥勝算 +${Math.round(5*m)}%</span><br><span ${on(n>=3)}>三件「龍威」：妖獸更常放你一馬（+${Math.round(15*m)}%）、心魔關 +${Math.round(5*m)}%</span>${n<3?`<br><span style="opacity:.5">尚缺：${miss.join('、')}</span>`:''}<br>覺醒龍血者套裝效果 ×1.5（目前${bk()==='long'?'已覺醒':'未覺醒'}）<br>龍族秘寶（道階下品）從奇遇取得，偶爾也會出現在黑市或拍賣；不會損壞、不能賣；可以祭煉為本命法寶。</p>`;
   const h4=[...$('card').querySelectorAll('h4')].find(x=>/本命法寶|儲物/.test(x.textContent));if(h4)h4.insertAdjacentHTML('beforebegin',html)}}
-/* 墨麟 */
-PETS.molin={n:'墨麟',t:'戰',rare:1,f:[['墨麟幼崽'],['玄雷麟'],['九霄天麟']],ev:[[{leimu:4,core2:2}],[{leimu:4,core3:2,star:1}]]};
-PRIDE.molin=.67;
-{const f0=fuseB;fuseB=function(k){return f0(k)+(k==='xie'&&S&&actPet()?.sp==='molin'?5:0)}}
-{const p0=petLoyD;petLoyD=function(){return dragonEq('zhu')?0:p0()}}
-/* 靈寵已滿：放生選單 */
-const PADN=sp=>sp==='?'?'靈獸蛋':PETS[sp]?.f[0][0]||'';
-function adoptOrAsk(sp,src,ctx){if((S.pets||[]).length<3)return adopt(sp,src);S.padPend={sp,src,ctx};return ''}
-function padListHtml(){return `<ul class="items">${(S.pets||[]).map(p=>`<li><div><b>${petN(p)}</b><span class="sub">${p.lv}級</span><small>${PETS[p.sp].t==='戰'?'戰鬥型':PETS[p.sp].t==='守'?'守護型':'機緣型'}・忠誠 ${p.loy}・壽 ${Math.floor(p.age/12)}/${PLIFE[p.st]} 年</small></div><button data-m="padsel" data-id="${p.u}">放生</button></li>`).join('')}</ul>`}
-function padTitle(P){return P.ctx==='ev'?`${PADN(P.sp)}想跟著你`:P.ctx==='wolf'?'收養阿蠻送的狼崽':P.sp==='icejiao'?'孵化寒淵冰蛟蛋':'孵化靈獸蛋'}
-function padAsk(P){return P.ctx==='ev'?`你的洞府已經養了三隻靈寵。要放生其中一隻，讓${PADN(P.sp)}留下嗎？`:`${P.sp==='icejiao'?'蛋殼上的霜紋亮了起來，裡面的小傢伙等不及了。':P.ctx==='wolf'?'狼崽在洞府外嗚嗚地叫。':'蛋殼裂開了一條縫。'}你的洞府已經養了三隻靈寵，要放生其中一隻嗎？`}
-function padNoLb(P){return P.ctx==='ev'?`讓${PADN(P.sp)}離開`:P.ctx==='wolf'?'先不收養':'先不孵'}
-function padPromptModal(){const P=S.padPend;if(!P){closeModal();return}if((S.pets||[]).length<3){padFinish();return}modal(`<h3>${padTitle(P)}</h3><p class="small">${padAsk(P)}</p>${padListHtml()}<div class="row"><button class="go" data-m="padno">${padNoLb(P)}</button></div>`)}
-function padFinish(){const P=S.padPend;if(!P)return;let t='';
-  if(P.ctx==='ev')t=adopt(P.sp,P.src);
-  else if(P.ctx==='wolf'&&S.flags.petEgg){S.flags.petEgg--;t=adopt('wolf','阿蠻送的')}
-  else if(P.ctx==='iceegg'&&has('iceegg')){take('iceegg');t='寒霧四散，蛋殼裂開了……'+adopt('icejiao','萬妖嶺冰崖奇遇')}
-  else if(P.ctx==='egg'&&has('petegg')){take('petegg');const sp=['snake','fox','hawk','turtle','wolf'][rnd(0,4)];t='蛋殼裂開了……'+adopt(sp,'靈獸蛋')}
-  S.padPend=null;save();render();
-  modal(`<h3>${padTitle(P)}</h3><p>${esc(t)}</p><div class="row"><button class="go" data-m="${P.ctx==='ev'?'close':'padpet'}">${P.ctx==='ev'?'關閉':'回到靈寵'}</button></div>`)}
-{const sr=showResult;showResult=function(){const out=sr.apply(this,arguments);const P=S&&S.padPend;if(P&&P.ctx==='ev'&&!P.shown){P.shown=1;const card=$('card'),row=card.querySelector('.row');const h=`<h4>${padTitle(P)}</h4><p class="small">${padAsk(P)}</p>${padListHtml()}<div class="row"><button data-m="padno">${padNoLb(P)}</button></div>`;row?row.insertAdjacentHTML('beforebegin',h):card.insertAdjacentHTML('beforeend',h)}return out}}
-{const po=OH.padopt;OH.padopt=id=>{if((S.pets||[]).length>=3&&((id==='wolf'&&S.flags.petEgg)||(id==='egg'&&has('petegg'))||(id==='iceegg'&&has('iceegg')))){S.padPend={sp:id==='iceegg'?'icejiao':id==='wolf'?'wolf':'?',src:'',ctx:id};padPromptModal();return}po(id)}}
-Object.assign(OH,{
-  padsel:u=>{const P=S.padPend,p=(S.pets||[]).find(x=>x.u===u);if(!P||!p)return;const loss=p.loy>=80?8:p.loy>=50?4:1;
-    const keep=P.ctx==='ev'?`${PADN(P.sp)}會留下來，成為你的靈寵。`:P.ctx==='wolf'?'狼崽會住進洞府。':P.sp==='icejiao'?'冰蛟蛋會立刻孵化。':'靈獸蛋會立刻孵化。';
-    modal(`<h3>放生${petN(p)}</h3><p>${petN(p)}已經陪了你 ${Math.floor(p.age/12)} 年，忠誠 ${p.loy}。放生後契約解除，牠會回到山林，不會再回來當你的靈寵。</p><p class="small">心境−${loss}、因果+1。忠誠 50 以上的靈寵，多年後可能在歷練中回來報恩。</p><p class="small"><span class="gold">放生後，${keep}</span></p><div class="row"><button data-m="padok" data-id="${u}">確定放生</button><button class="go" data-m="padback">再想想</button></div>`)},
-  padok:u=>{if(!S.padPend)return;petFree(u);padFinish()},
-  padback:()=>padPromptModal(),
-  padno:()=>{const P=S.padPend;S.padPend=null;save();if(P&&P.ctx==='ev'){modal(`<h3>${padTitle(P)}</h3><p>你朝牠揮了揮手。牠站了很久，最後轉身鑽進了林子。</p><div class="row"><button class="go" data-m="close">關閉</button></div>`)}else{dfTab='pet';dfModal()}},
-  padpet:()=>{dfTab='pet';dfModal()}
-});
-{const d0=dfModal;dfModal=function(){d0();if(dfTab==='pet'&&S.padPend&&S.padPend.ctx==='ev'){const p=$('card').querySelector('p.small');p&&p.insertAdjacentHTML('afterend',`<div class="pick"><button data-m="padback"><b>${padTitle(S.padPend)}</b><small>洞府已滿，選擇要不要放生一隻</small></button></div>`)}}}
+/* @jx:systems/pet-molin */
+/* @jx:systems/pet-adoption */
 /* 法則：大成以上每世最多兩道、玉簡感悟、參悟進度 */
 function lawCapped(k){return lawLv(k)===1&&LAWK.filter(x=>x!==k&&lawLv(x)>=2).length>=2}
 const lawHi=()=>LAWK.filter(x=>lawLv(x)>=2).map(x=>LAWN[x].slice(0,1));
