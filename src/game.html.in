@@ -683,7 +683,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 <script>
 {
 /* @jx:systems/realm-catalog */
-const ROOTS=[{n:'天靈根',k:1,c:2.5,w:2},{n:'雙靈根',k:2,c:1.6,w:10},{n:'三靈根',k:3,c:1,w:35},{n:'四靈根',k:4,c:.8,w:33},{n:'偽靈根',k:5,c:.7,w:20}];
+/* @jx:systems/character-roots */
 const SEASON=['洞外落了一場大雪。','山下桃花開了又謝。','有雀鳥在洞口築了巢。','聽聞清河坊市新開了一家丹鋪。','夜半風雷大作，你心神不動。','一隻山貓在洞外徘徊數日後離去。','石壁滲出的泉水結了薄冰。'];
 const TOUR=[
   ['山道旁拾得一株凝露草，服下後靈氣充盈。',s=>({xw:40*(s.realm+1)})],
@@ -703,15 +703,7 @@ const CN='〇一二三四五六七八九';
 const cnNum=n=>n<=10?(n===10?'十':CN[n]):n<20?'十'+CN[n%10]:String(n);
 const date=m=>`九霄曆${Math.floor(m/12)+1}年${cnNum(m%12+1)}月`;
 
-function rollRoot(){
-  let t=Math.random()*100,r=ROOTS[4];
-  for(const x of ROOTS){if((t-=x.w)<0){r=x;break}}
-  const pool=[...'金木水火土'];for(let i=pool.length-1;i>0;i--){const j=rnd(0,i);[pool[i],pool[j]]=[pool[j],pool[i]]}const els=pool.slice(0,r.k).join('');
-  return {n:r.n,c:r.c,els};
-}
-function newChar(name){
-  return {v:1,name:name||'無名',root:rollRoot(),gg:rnd(1,5)+rnd(0,5),wx:rnd(1,5)+rnd(0,5),xj:70,realm:0,stage:0,xw:0,m:0,age:16*12,fails:0,dead:false,log:[],stones:20,bag:{},flags:{},lifeB:0,karma:0,quests:[],qdone:{},fame:0,alch:{xp:0},rf:0,tal:{xp:0,runes:[],known:[],book:0},talent:[],gf:'tuna',gfs:['tuna'],gfp:{tuna:1},arts:[],eq:{},qi:{xp:0},fav:{},giftCD:{}};
-}
+/* @jx:systems/character-roll */
 const R=()=>REALMS[S.realm];
 const hasT=k=>(S.talent||[]).includes(k);
 /* @jx:systems/realm-gates */
@@ -803,24 +795,8 @@ function wander(){
   if(f.inj)fx.push(`傷勢加重，尚需${S.inj}個月痊癒`);
   big(o.k==='red'?'fail':o.k==='gold'?'win':'',o.big,`${txt}（${fx.join('，')}）`);
 }
-const MARKS=[['root','靈根'],['gg','根骨'],['wx','悟性']];
-function markText(k){return k==='root'?`${S.root.n}（${S.root.els}）`:String(S[k])}
-function makeMark(){
-  const meta={name:S.name,gen:S.gen||1};
-  if(S.realm<3)return meta;
-  const [k,n]=MARKS[rnd(0,2)];const m={...meta,k,n,val:k==='root'?{...S.root}:S[k]};const xn=(hasT('xinhuo')?1:0)+(S.yuanman?1:0);if(xn){const L=MARKS.filter(x=>x[0]!==k);for(let i=L.length-1;i>0;i--){const j=rnd(0,i);[L[i],L[j]]=[L[j],L[i]]}const mk=([k2,n2])=>({k:k2,n:n2,val:k2==='root'?{...S.root}:S[k2]});m.extra=mk(L[0]);if(xn>=2)m.extra2=mk(L[1])}return m;
-}
-function normalizeMark(){
-  if(S.realm<3){S.mark={name:S.name,gen:S.gen||1};return}
-  if(!MARKS.some(([k])=>k===S.mark?.k)||S.mark.val==null)S.mark=makeMark();
-  else{const {k,n,val,extra,extra2}=S.mark;S.mark={k,n,val,name:S.name,gen:S.gen||1};if(extra&&MARKS.some(([x])=>x===extra.k)&&extra.val!=null)S.mark.extra=extra;if(extra2&&MARKS.some(([x])=>x===extra2.k)&&extra2.val!=null)S.mark.extra2=extra2}
-}
-function die(why){
-  S.dead=true;
-  S.mark=makeMark();
-  log(why==='圓滿坐化'?'修行圓滿，於洞府中含笑坐化，一點真靈遁入輪迴。':why==='壽元耗盡'?`${why}，坐化於洞府之中。`:`${why}，身死道消。`,why==='圓滿坐化'?'gold':'red');
-  save();render();deathModal();
-}
+/* @jx:systems/rebirth-marks */
+/* @jx:systems/character-death */
 
 /* @jx:systems/realm-menu */
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.ring');if(!r||!S||S.dead||$('modal').open)return;realmTableModal()});
@@ -871,82 +847,20 @@ function gx(s){if(S?.sex!=='f'||typeof s!=='string')return s;for(const [a,b] of 
 function big(kind,title,text){
   modal(`<h3>${esc(title)}</h3><p>${esc(gx(text))}</p><div class="row"><button class="go" data-m="close">繼續</button></div>`,'big '+kind);
 }
-function deathModal(){
-  const st=R().st[S.stage];
-  normalizeMark();save();
-  const mk=S.mark;
-  modal(`<h3>坐化</h3><p>${esc(S.name)}，享年${Math.floor(S.age/12)}歲，止步${rn()}${st}。</p><p>一生衝關失敗${S.fails}次，最後的紀事寫於${date(S.m)}。</p><p class="mark">${mk.k?`一點真靈不滅，此世的<b>${mk.n}</b>將隨你入輪迴：<b>${esc(markText(mk.k))}</b>${mk.extra?`；${S.yuanman?'修行圓滿':'薪火相傳'}，<b>${mk.extra.n}（${mk.extra.k==='root'?mk.extra.val.n:mk.extra.val}）</b>${mk.extra2?`與<b>${mk.extra2.n}（${mk.extra2.k==='root'?mk.extra2.val.n:mk.extra2.val}）</b>`:''}也一併帶走`:''}`:"此世未達金丹，不保留天資印記。世界仍會延續，你可再踏仙途。"}</p><div class="row"><button class="go" data-m="reborn">再入輪迴</button></div>`,'big fail');
-}
-let inherit=null,creating=false,pickSex='m',rollCount=0;
-const MAX_ROLLS=Infinity;
-function draftSnapshot(){return {creating:true,mark:inherit,draft,rollCount,pickSex,pickRace,pendW};}
-function persistDraft(){if(creating)try{const n=$('nmIn');if(n)draft.name=n.value;localStorage.setItem(DRAFT_KEY,JSON.stringify(draftSnapshot()))}catch(e){}}
-function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
-function restoreDraft(d){
-  if(!d?.creating||!d.draft?.root||!Number.isInteger(d.rollCount)||d.rollCount<1||d.rollCount>MAX_ROLLS)return false;
-  draft=d.draft;rollCount=d.rollCount;pickSex=d.pickSex==='f'?'f':'m';pickRace=RACE[d.pickRace]?d.pickRace:'ren';pendW=d.pendW||null;
-  creation(d.mark,true);return true;
-}
-function applyMark(c){
-  if(!inherit)return c;
-  if(MARKS.some(([k])=>k===inherit.k))c[inherit.k]=inherit.k==='root'?{...inherit.val}:inherit.val;
-  if(inherit.extra&&MARKS.some(([k])=>k===inherit.extra.k))c[inherit.extra.k]=inherit.extra.k==='root'?{...inherit.extra.val}:inherit.extra.val;
-  if(inherit.extra2&&MARKS.some(([k])=>k===inherit.extra2.k))c[inherit.extra2.k]=inherit.extra2.k==='root'?{...inherit.extra2.val}:inherit.extra2.val;
-  c.gen=inherit.gen+1;
-  return c;
-}
-const RTAB=[['ren','人族','宗門貢獻+15%；正道一視同仁；金丹以上轉世多帶一項印記','沒有天生的修煉加成','人人如常相待（好感從 0 起）'],
-['yao','半妖','根骨+2、壽元+10%；妖獸常放你一馬，萬妖嶺勝算+5%','悟性−1、妖血與人族功法不合（修煉−10%），前期較慢，化神之後渡劫較穩；名聲−1，多數正道宗門門檻較高','正道人物略帶戒心（好感−5，返本歸妖−10）；百花谷花眠、御獸宗阿蠻反而親近（+10）；化形為人後如常'],
-['mo','古魔遺族','減傷+10%、勝算+5%，築基後修煉+5%，境界越高魔紋越強','心魔關−5%、天劫雷傷+10%；正道排斥，要靠名聲因果洗白','正道人物提防你（好感−15）；邪教的紅綃、無名視你為同類（+10）；洗白後如常']];
-function introThen(f){
-  modal(`<h3>九霄修仙錄</h3><p>你將扮演一個修仙者的一生。<b class="gold">真正的對手是壽元</b>：閉關、歷練、煉丹，每件事都要花時間，年歲到了壽元上限就會坐化。</p><p>目標是在壽元耗盡前一路突破：凡人 → 煉氣 → 築基 → 金丹 → 元嬰 → 化神 → 煉虛。境界越高，壽元越長。</p><p>死後進入輪迴；金丹及以上可隨機繼承一項「前世印記」，未達金丹則不保留天資。無論境界，世界都會接著上一世繼續走。天資可無限次重擲。</p><p class="small">遊戲中隨時可按右上角「玩法說明」查看各項玩法。</p><div class="row"><button class="go" data-m="introok">確定，開始選角色</button></div>`);
-  introNext=f}
-let introNext=null;
-function creation(mark,keep=false){
-  inherit=mark||null;creating=true;
-  if(!keep){pickSex='m';pickRace='ren';rollCount=1;draft=applyMark(newChar(''));draft.sex=pickSex;draft.race='ren'}S=draft;render();
-  modal(`<h3>${inherit?'再入輪迴':'踏入仙途'}</h3><p id="crIntro">${crIntro()}</p>
-  <label>男角或女角（兩者會遇到不同的人與故事）</label><div class="seg" id="sexSeg"><button data-m="sex" data-id="m" class="${pickSex==='m'?'on':''}">男角</button><button data-m="sex" data-id="f" class="${pickSex==='f'?'on':''}">女角</button></div>
-  <label id="raceLabel">出身</label>
-  <div class="seg" id="raceSeg" role="group" aria-labelledby="raceLabel">
-    ${Object.entries(RACE).map(([k,[n]])=>`<button type="button" data-m="race" data-id="${k}" class="${k===pickRace?'on':''}" aria-pressed="${k===pickRace}" aria-expanded="false" aria-controls="race-info-${k}">${n}</button>`).join('')}
-  </div>
-  ${RTAB.map(([k,n,g,b,im])=>`<div class="race-info" id="race-info-${k}" hidden><b>${n}</b><span class="g">優：${g}</span><span class="bd">劣：${b}</span><span class="im">印象：${im}</span></div>`).join('')}
-  <label for="nmIn">姓名</label><input id="nmIn" maxlength="8" placeholder="無名" autocomplete="off" value="${esc(keep?(draft.name==='無名'?'':draft.name):'')}">
-  <dl class="roll" id="roll"></dl>
-  <div class="roll-meta"><p id="rollD" class="small" aria-live="polite"></p><button type="button" class="info-btn" id="rollTipBtn" data-m="rolltip" aria-label="天資挑選建議" title="天資挑選建議">i</button></div>
-  <div class="row"><button id="rerollBtn" data-m="reroll">重擲天資</button><button class="go" data-m="begin">入山修行</button></div>
-  <div class="row inline"><button data-m="svopen">已有存檔？匯入</button><button type="button" onclick="helpOpen()">玩法說明</button></div>`,'create');
-  showRoll();$('nmIn').addEventListener('input',persistDraft);persistDraft();
-}
-const crIntro=()=>inherit?`第${cnNum(draft.gen)}世。${inherit.k?`前世的${(L=>L.length>1?L.slice(0,-1).join('、')+'與'+L[L.length-1]:L[0])([inherit.n,inherit.extra?.n,inherit.extra2?.n].filter(Boolean))}已注定，其餘天資可重新擲骰。`:'前世未達金丹，本世天資重新生成。'}`:`青石村${pickSex==='f'?'少女':'少年'}，年方十六。天資可無限次重擲。`;
-function pickSexFn(id){if(!creating||!['m','f'].includes(id))return;pickSex=id;draft.sex=id;for(const b of document.querySelectorAll('#sexSeg button'))b.classList.toggle('on',b.dataset.id===id);$('crIntro').textContent=crIntro();persistDraft()}
-function setRaceInfo(button,expanded){
-  button.setAttribute('aria-expanded',String(expanded));
-  $(button.getAttribute('aria-controls')).hidden=!expanded;
-}
-document.addEventListener('click',e=>{
-  const expanded=$('raceSeg')?.querySelector('[aria-expanded="true"]');
-  if(expanded&&!e.target.closest('#raceSeg button, .race-info'))setRaceInfo(expanded,false);
-});
-function showRoll(){
-  const rb=$('rerollBtn');if(rb)rb.disabled=false;const rd=$('rollD');if(rd)rd.textContent=`已擲 ${rollCount} 次・可無限重擲`;
-  const ik=k=>inherit&&(inherit.k===k||inherit.extra?.k===k||inherit.extra2?.k===k);const t=k=>ik(k)?'<span class="els">前世</span>':'';
-  $('roll').innerHTML=`<div><dt>靈根</dt><dd>${draft.root.n}<span class="els">${draft.root.els}${ik('root')?'・前世':''}</span></dd></div><div><dt>根骨</dt><dd>${draft.gg}${t('gg')}</dd></div><div><dt>悟性</dt><dd>${draft.wx}${t('wx')}</dd></div>`;
-}
-function confirmReset(){
-  modal(`<h3>重新開始</h3><p>此世修為與紀事將全部消散，也不會留下前世印記，無法復原。</p><div class="row"><button data-m="close">再想想</button><button class="go" data-m="new">確定重來</button></div>`);
-}
+/* @jx:systems/death-menu */
+/* @jx:systems/character-draft */
+/* @jx:systems/rebirth-inherit */
+/* @jx:systems/character-intro */
+/* @jx:systems/character-menu */
+/* @jx:systems/character-preview */
+/* @jx:systems/character-reset */
 
 $('card').addEventListener('click',e=>{
   const m=e.target.closest('button')?.dataset.m;if(!m)return;
   if(m==='close'){closeModal();render();return}
   if(m==='rolltip'){const ov=$('rollTipOv');if(ov)ov.hidden=false;return}
   if(m==='heal'||m==='wander'){m==='heal'?heal():wander();if(!S.dead){save();render()}}
-  if(m==='reroll'){if(!creating||rollCount>=MAX_ROLLS)return;rollCount++;const n=$('nmIn').value;draft=applyMark(newChar(n));draft.sex=pickSex;draft.race=pickRace;S=draft;showRoll();render();persistDraft()}
-  if(m==='introok'){const f=introNext;introNext=null;if(f)f();return}
-  if(m==='new'){pendW=null;closeModal();creation()}
-  if(m==='reborn'){const mk=S.mark;pendW=worldSnap();closeModal();creation(mk)}
+/* @jx:systems/rebirth-controls */
   const {id,i:rawIndex,travel}=e.target.closest('button').dataset,i=+rawIndex;
   if(travel!==undefined&&(m==='area'||m==='tourgo')){
     const destination=(m==='area'?AREAS:TOURS)[i];
@@ -976,17 +890,9 @@ $('card').addEventListener('click',e=>{
 /* @jx:systems/battle-controls */
 /* @jx:systems/tribulation-controls */
 /* @jx:systems/inventory-controls */
-  if(m==='begin'){
-    if(!creating)return;draft.name=$('nmIn').value.trim()||'無名';draft.sex=pickSex;S=draft;creating=false;
-    if(inherit)log(`你常夢見一座洞府，夢裡的自己白髮蒼蒼，名叫${inherit.name||'某人'}。${inherit.k?`醒來時，${inherit.n}之中似有舊識。`:'醒來時，只留下些許模糊的記憶。'}`,'dim');
-    const inhKeys=new Set([inherit?.k,inherit?.extra?.k,inherit?.extra2?.k].filter(Boolean));S.race=pickRace;if(S.race==='yao'){if(!inhKeys.has('gg'))S.gg=Math.min(12,S.gg+2);if(!inhKeys.has('wx'))S.wx=Math.max(1,S.wx-1);S.fame=-1}
-    log(`${S.name}，${S.sex==='f'?'女':'男'}，${RACE[S.race][0]}，年方十六，身具${S.root.n}（${S.root.els}），自青石村入山修行。`,'gold');
-    applyWorld();if(S.world)S.world.t0=S.m+24;
-    S.needMode=1;save();clearDraft();render();openModePick();
-  }
+/* @jx:systems/character-begin */
 });
-$('card').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nmIn')e.target.closest('.card').querySelector('[data-m=begin]').click()});
-$('bReset').addEventListener('click',()=>{if(S&&!creating)confirmReset()});
+/* @jx:systems/character-shortcuts */
 document.querySelector('.acts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!S||S.dead)return;
   const a=b.dataset.a;
@@ -1897,9 +1803,7 @@ function moTick(){
 }
 /* @jx:legacy/tide */
 {const o0=odds;}
-/* ---------- 種族 ---------- */
-const RACE={ren:['人族','沒有特別的長處，也沒有短處。正道宗門一視同仁。'],yao:['半妖','根骨+2、悟性−1，壽元+10%；妖獸偶爾會放你一馬。但不少人看你的眼神不太一樣（初始名聲−1）。'],mo:['古魔遺族','肉身強橫：減傷+10%、勝算+5%；築基時覺醒古魔血脈。但心魔關−5%、天劫雷傷+10%。']};
-let pickRace='ren';
+/* @jx:systems/character-races */
 /* ---------- 血脈 ---------- */
 const BLOOD={long:['龍血','勝算+8%、壽元+10%',{lotus:2,star:1}],feng:['鳳血','火屬性；死劫時可浴火重生一次',{lingzhi:3,star:1}],lei:['雷血','天劫雷傷−25%、對邪祟勝算+8%',{leimu:4,star:1}],gui:['玄龜血','減傷+10%、壽元+20%',{meteor:3,core3:2}],mo:['古魔血','勝算+10%、減傷+8%',{core3:3,mojing:3}]};
 const bloodLv=()=>S.blood?.lv||0,bk=()=>S.blood?.k;
@@ -1907,41 +1811,12 @@ const bloodB=k=>{const l=bloodLv(),b=bk();if(!l)return 0;const v={long:{fight:8,
 function awakenBlood(k,why){if(S.blood)return '';S.blood={k,lv:1};const t=`血脈覺醒：${BLOOD[k][0]}！${BLOOD[k][1]}。${why||''}`;log(t,'gold');return t}
 /* @jx:legacy/blood */
 function bloodUp(){if(!S.blood||S.blood.lv>=2||S.realm<4)return;const need=BLOOD[S.blood.k][2];if(!Object.entries(need).every(([k,n])=>has(k,n)))return;for(const [k,n] of Object.entries(need))take(k,n);S.blood.lv=2;dfMsg=`血脈返祖！${BLOOD[S.blood.k][0]}的力量翻倍。`;log(dfMsg,'gold')}
-/* ---------- 輪迴後世界延續 ---------- */
-let pendW=null;
-function worldSnap(){
-  npcInit();
-  const st={};for(const id of ['ginseng','lingzhi','lotus','star','meteor','core3','fruit','nyd','yyd'])if(S.bag[id])st[id]=Math.ceil(S.bag[id]/2);
-  const art=[...(S.arts||[])].sort((a,b)=>artPow(b)-artPow(a))[0];
-  const pet=[...(S.pets||[])].sort((a,b)=>b.st-a.st||b.lv-a.lv)[0];
-  const fav={};for(const [k,v] of Object.entries(S.fav||{}))if(v>=60)fav[k]=v;
-  const jy=S.world?.jy?{act:Math.min(3,S.world.jy.act||0),clues:[...(S.world.jy.clues||[])],ending:null}:{act:0,clues:[],ending:null};
-  const endings=[...(S.world?.endings||[])];
-  return {npc:S.npc,m:S.m,news:S.news,mo:S.mo,jy,endings,lives:[...(S.world?.lives||[]),{name:S.name,gen:S.gen||1,realm:S.realm,stash:st,art,gf:S.gf,gfp:S.gfp?.[S.gf]||1,pet,fav,dao:S.dao?.id,sex:S.sex}]};
-}
-function applyWorld(){
-  if(!pendW)return;const W=pendW;pendW=null;
-  const gap=rnd(10,40);S.m=W.m+gap*12;S.npc=W.npc||{};S.news=W.news||[];S.mo=W.mo;S.world={lives:W.lives,jy:W.jy||{act:0,clues:[],ending:null},endings:W.endings||[]};
-  if(S.mo)moTick();
-  for(let i=0;i<gap;i++)npcYear(true);
-  const dead=Object.entries(S.npc).filter(([id,n])=>!n.alive).map(([id])=>NPC[id]?.n).filter(Boolean);
-  log(`距離前世坐化，已經過了${gap}年。${dead.length?`你前世認識的人裡，${dead.slice(0,4).join('、')}${dead.length>4?'等人':''}已經不在了。`:''}`,'dim');
-}
-const prevLife=()=>S.world?.lives?.[S.world.lives.length-1];
+/* @jx:systems/rebirth-snapshot */
+/* @jx:systems/rebirth-world */
 /* @jx:legacy/past-life */
 /* ---------- 掛鉤 ---------- */
 Object.assign(OH,{
-  race:id=>{
-    if(!creating||!RACE[id])return;
-    pickRace=id;draft.race=id;
-    for(const button of $('raceSeg').querySelectorAll('button')){
-      const selected=button.dataset.id===id;
-      button.classList.toggle('on',selected);
-      button.setAttribute('aria-pressed',String(selected));
-      setRaceInfo(button,selected&&button.getAttribute('aria-expanded')==='false');
-    }
-    persistDraft();
-  },
+/* @jx:systems/character-race-select */
   bup:()=>{bloodUp();save();render();bagModal()}
 });
 {const bm=bagModal;bagModal=function(){bm();const row=$('card').querySelector('.row');const B=S.blood,need=B&&B.lv<2?BLOOD[B.k][2]:null;row&&row.insertAdjacentHTML('beforebegin',`<h4>出身與血脈</h4><p class="small">九霄曆元年入山，時年十六（年歲＝九霄曆年數＋15）。<br>出身：${RACE[S.race||'ren'][0]}——${RACE[S.race||'ren'][1]}<br>血脈：${B?`${BLOOD[B.k][0]}${B.lv>=2?'（返祖）':'（覺醒）'}——${BLOOD[B.k][1]}${B.lv>=2?'，效果翻倍':''}`:'尚未覺醒。墜星湖的龍骨、萬妖嶺的火羽、古戰場的天雷、遺跡的玄龜，或衝擊金丹、元嬰時，都可能喚醒沉睡的血脈。'}</p>${need?`<p class="small">返祖：需${nmiss(S.realm<4,'元嬰期')}、${matHtml(need)}</p><div class="row inline"><button data-m="bup" ${S.realm>=4&&Object.entries(need).every(([k,n])=>has(k,n))?'':'disabled'}>血脈返祖</button></div>`:''}`)}}
@@ -3107,8 +2982,7 @@ jyEl();
 /* 02 心結卡住時：主畫面預估顯示停滯 */
 {const r0=render;render=function(){const out=r0.apply(this,arguments);try{if(S&&!S.dead&&typeof fateBlocked==='function'&&fateBlocked()&&!atNeck()&&S.xw>=Math.floor(need()*.9)){for(const k of ['p1','p12','p120','p600','p1200']){const e=$(k);if(e)e.textContent='心結未解・修為停滯'}}}catch(e){}return out}}
 /* 07 選模式前重新整理：重新打開選擇視窗 */
-{const r0=render;render=function(){if(S&&S.fate&&S.needMode)delete S.needMode;return r0.apply(this,arguments)}}
-{const st0=start;start=function(d){const out=st0.apply(this,arguments);setTimeout(()=>{try{if(S&&S.needMode&&!S.fate&&!S.dead&&!creating)openModePick()}catch(e){}},0);return out}}
+/* @jx:systems/mode-resume */
 /* 託人照料：記下開始時間、顯示已照料與剩餘年數 */
 const careMo=n=>{n=Math.max(0,Math.round(n));const y=Math.floor(n/12),m=n%12;return y?`${y} 年${m?m+' 個月':''}`:`${m} 個月`};
 function careTxt(o){if(!careOn(o))return '';return `<br><span class="g">託人照料中：${o.careStart!=null?`已照料 ${careMo(S.m-o.careStart)}、`:''}還剩 ${careMo(o.careUntil-S.m)}（到九霄曆 ${Math.floor(o.careUntil/12)+1} 年）</span>`}
@@ -3755,8 +3629,7 @@ function getFateDefs() {
   };
 }
 
-let modeSel = '';
-let fateSelId = '';
+/* @jx:systems/mode-selection */
 let mailSelFn = '';
 
 function craftScore() {
@@ -5128,44 +5001,7 @@ function resolveFateMail(fnName) {
   blurModalFocus();
 }
 
-function openModePick() {
-  modeSel = '';
-  fateSelId = '';
-  modal(`<h3>選擇入道方式</h3>
-    <p style="font-size:13.5px;color:var(--dim);margin:0 0 6px">踏入仙途之前，先點選你這一世的模式，再按「確定」：</p>
-    <div class="fate-mode-grid">
-      <button type="button" class="fate-mode-btn" data-m="mode_select" data-id="fate" aria-pressed="false">
-        <b>執念入道</b>
-        <small>背負開局執念，煉氣、築基、金丹穿插紮實主線小任務與大境界大任務，並須於金丹中期了結心結。</small>
-      </button>
-      <button type="button" class="fate-mode-btn" data-m="mode_select" data-id="free" aria-pressed="false">
-        <b>自由問道</b>
-        <small>不背負開局執念與主線指引，直接進入原本高自由度的沙盒修仙模式。</small>
-      </button>
-    </div>
-    <div class="row">
-      <button type="button" class="go" id="modeConfirmBtn" data-m="mode_confirm" disabled>確定</button>
-    </div>`);
-  blurModalFocus();
-}
-
-function openFatePick() {
-  const defs = getFateDefs();
-  const keys = ['revenge', 'cure', 'debt'];
-  const cards = keys.map(id => {
-    const d = defs[id];
-    const isSel = fateSelId === id;
-    return `<button type="button" class="fate-opt${isSel ? ' sel' : ''}" data-m="fate_select" data-id="${id}" aria-pressed="${isSel}" ${d.ready ? '' : 'disabled'}><b>${d.n}</b><small>${d.desc}</small></button>`;
-  }).join('');
-  modal(`<h3>執念入道・擇定本世執念</h3>
-    <p style="font-size:13px;color:var(--dim);margin:0 0 8px">點選執念細看內容，確認後按「確定」進入遊戲：</p>
-    <div class="fate-opts">${cards}</div>
-    <div class="row">
-      <button type="button" data-m="mode_back">返回</button>
-      <button type="button" class="go" id="fateConfirmBtn" data-m="fate_confirm" ${fateSelId ? '' : 'disabled'}>確定，執此念入道</button>
-    </div>`);
-  blurModalFocus();
-}
+/* @jx:systems/mode-menu */
 
 function openFateModal() {
   if (!S) return;
@@ -5247,75 +5083,7 @@ function renderFateBar() {
 }
 
 $('fateBar')?.addEventListener('click', openFateModal);
-$('card')?.addEventListener('click', e => {
-  const b = e.target.closest('button[data-m]');
-  if (!b) return;
-  const m = b.dataset.m;
-  if (m === 'mode_select') {
-    e.stopImmediatePropagation();
-    modeSel = b.dataset.id;
-    document.querySelectorAll('#card .fate-mode-btn[data-m="mode_select"]').forEach(el => {
-      const on = el.dataset.id === modeSel;
-      el.classList.toggle('sel', on);
-      el.setAttribute('aria-pressed', String(on));
-    });
-    const ok = $('modeConfirmBtn');
-    if (ok) ok.disabled = !modeSel;
-  } else if (m === 'mode_confirm') {
-    e.stopImmediatePropagation();
-    if (!modeSel) return;
-    if (modeSel === 'fate') {
-      fateSelId = '';
-      openFatePick();
-    } else {
-      fadeCloseModal(() => {
-        S.fate = { id: 'free', done: true, mail: null, hist: [], nextDailyM: 9999999 };
-        save(); render();
-      });
-    }
-  } else if (m === 'mode_back') {
-    e.stopImmediatePropagation();
-    openModePick();
-  } else if (m === 'fate_select') {
-    e.stopImmediatePropagation();
-    if (b.disabled) return;
-    fateSelId = b.dataset.id;
-    document.querySelectorAll('#card .fate-opt[data-m="fate_select"]').forEach(el => {
-      const on = el.dataset.id === fateSelId;
-      el.classList.toggle('sel', on);
-      el.setAttribute('aria-pressed', String(on));
-    });
-    const ok = $('fateConfirmBtn');
-    if (ok) ok.disabled = !fateSelId;
-  } else if (m === 'fate_confirm') {
-    e.stopImmediatePropagation();
-    if (!fateSelId) return;
-    const chosen = fateSelId;
-    fadeCloseModal(() => {
-      initFate(chosen);
-    });
-  } else if (m === 'mail_select') {
-    e.stopImmediatePropagation();
-    if (b.disabled) return;
-    mailSelFn = b.dataset.id;
-    document.querySelectorAll('#card .fate-opt[data-m="mail_select"]').forEach(el => {
-      const on = el.dataset.id === mailSelFn;
-      el.classList.toggle('sel', on);
-      el.setAttribute('aria-pressed', String(on));
-    });
-    const ok = $('mailConfirmBtn');
-    if (ok) ok.disabled = !mailSelFn;
-  } else if (m === 'mail_confirm') {
-    e.stopImmediatePropagation();
-    if (!mailSelFn) return;
-    const fn = mailSelFn;
-    mailSelFn = '';
-    resolveFateMail(fn);
-  } else if (m === 'fate_mail') {
-    e.stopImmediatePropagation();
-    openFateModal();
-  }
-}, true);
+/* @jx:systems/mode-controls */
 
 /* ===== v17.6.11：從子頁返回列表時，回到原本的捲動位置與展開的分類 ===== */
 {

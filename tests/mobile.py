@@ -114,6 +114,53 @@ def run(browser, baseline, width):
     check(before['m'] == 1 and before['xw'] > 0, '基準版閉關一月並寫入第一槽')
     data = old.evaluate('({...localStorage})')
     old.close()
+    # 使用合成角色實際坐化，檢查印記生成與轉世草稿。
+    for realm, count in [(2, 0), (3, 1), (6, 3)]:
+        parent = {**before, 'realm': realm, 'gg': 8, 'wx': 7, 'gen': 2, 'talent': []}
+        if realm == 6:
+            parent.update(stage=3, xw=2800000, base=10, talent=['xinhuo'])
+        p = open_game(ROOT, True, {**data, SLOT: json.dumps(parent)}, fixture=True)
+        if realm == 6:
+            p.locator('[data-a=c120]').tap()
+            p.locator('[data-m=yuanman]').tap()
+        else:
+            p.evaluate("prepareCase('age')")
+            p.locator('[data-a=c1]').tap()
+        expect(p.locator('[data-m=reborn]')).to_be_visible()
+        end = state(p)
+        mark = end['mark']
+        marks = [m for m in (mark, mark.get('extra'), mark.get('extra2')) if m and 'k' in m]
+        check(end['dead'] and len(marks) == len({m['k'] for m in marks}) == count and
+              all(m['val'] == parent[m['k']] for m in marks), f'境界 {realm} 坐化留下 {count} 項不同印記')
+        p.reload()
+        expect(p.locator('[data-m=reborn]')).to_be_visible()
+        check(state(p)['mark'] == mark, '重開坐化畫面不重抽印記')
+        if count == 3:
+            p.locator('[data-m=reborn]').tap()
+            p.locator('[data-m=sex][data-id=f]').tap()
+            p.locator('[data-m=race][data-id=yao]').tap()
+            p.fill('#nmIn', '續緣')
+            p.locator('#rerollBtn').tap()
+            p.reload()
+            expect(p.locator('#nmIn')).to_have_value('續緣')
+            expect(p.locator('[data-m=race][data-id=yao]')).to_have_attribute('aria-pressed', 'true')
+            p.locator('[data-m=begin]').tap()
+            expect(p.locator('#modeConfirmBtn')).to_be_disabled()
+            p.reload()
+            p.locator('[data-m=mode_select][data-id=free]').tap()
+            p.locator('#modeConfirmBtn').tap()
+            expect(p.locator('#modal')).not_to_be_visible()
+            p.reload()
+            child = state(p)
+            check(child['gen'] == 3 and child['sex'] == 'f' and child['race'] == 'yao' and
+                  all(child[k] == parent[k] for k in ('root', 'gg', 'wx')),
+                  '轉世半妖保留三印記，重擲與重開未重複調整根骨悟性')
+            gap = child['m'] - end['m']
+            check(child['world']['lives'][-1]['name'] == parent['name'] and
+                  120 <= gap <= 480 and gap % 12 == 0 and child['fate']['id'] == 'free',
+                  '前世紀錄延續，世界推進十至四十年，保留自由問道')
+        p.close()
+
     fresh = open_game(ROOT, True)
     create(fresh)
     fresh.close()

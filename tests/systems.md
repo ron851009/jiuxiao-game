@@ -139,3 +139,17 @@ V17.6.14-test.3 另含下列修正。
 - 各段在原位置打包。高境界資料仍在低境界之後追加，九幽、種族與心魔上限仍依原順序套用。過月、照料、法則、死亡與存讀檔沿用共用流程。
 - 手機模擬涵蓋凡人閉關及衝關成敗、化神巔峰法則門檻、三雷及五雷成功與失敗存活。比對經過月份、晉階、護身符消耗、傷勢，以及結算後重開。未驗證渡劫中途關閉。
 - iPhone 使用「九霄測試」的測試角色 → 閉關至瓶頸 → 點衝關 → 稍後再衝，確認時間及修為不變。再次衝關，結算後重開比對境界、修為與傷勢。
+
+## 第 4-9 階段｜開局與輪迴
+
+| 範圍 | src/systems 下的檔案（省略 .js） |
+| --- | --- |
+| 初始天資與出身 | character-roots、character-roll、character-races、character-race-select |
+| 建角畫面與草稿 | character-intro、character-menu、character-preview、character-draft、character-reset、character-shortcuts、character-begin |
+| 坐化、重擲與印記 | character-death、death-menu、rebirth-marks、rebirth-inherit、rebirth-controls |
+| 前世紀錄及世界推進 | rebirth-snapshot、rebirth-world |
+| 開局模式與共用天命按鈕 | mode-selection、mode-menu、mode-controls、mode-resume |
+
+- 保留原位打包及共用事件順序，模式與天命來信共用同一個監聽器。建角草稿沿用原鍵，存檔槽管理和天命任務結算仍由原流程負責。
+- 手機模擬以合成角色坐化，檢查築基、金丹、薪火加圓滿的印記數及重開一致性。三印記轉世選半妖，重擲後重開草稿，進入模式選擇再重開，確認天資、前世紀錄、世界年份與自由問道。另由 phase0 檢查第二槽雙印記、離線重開與第一槽隔離。
+- iPhone 開「九霄測試」，僅在空白槽建角。選出身、輸入姓名、重擲再重開，確認草稿保留。進入模式選擇時重開，應能繼續選擇。無須重置或讓既有角色坐化。
