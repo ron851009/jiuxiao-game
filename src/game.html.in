@@ -2300,58 +2300,8 @@ function stableEventId(e){let h=2166136261;const t=String(e.a||e.n||'event')+'|'
 {const seen=new Set();for(const e of EVENTS){const old=e.id;let id=old||stableEventId(e);if(seen.has(id)){const base=stableEventId(e);id=base;let n=1;while(seen.has(id))id=base+'_'+(++n)}e.id=id;seen.add(id)}}
 /* @jx:systems/craft-time */
 
-function gameSnapshot(){
-  if(!S||S.dead)return S;
-  if(TB&&Number.isInteger(TB.n)&&TB.n>=0&&TB.n<tribL().length)return {...S,pendingTrib:TB};
-  if(!curArea||!curEv)return S;
-  if(curArea.trial)return {...S,pendingTour:{kind:'trial',areaN:curArea.n,event:curEv.id,cgSt,battle:BT}};
-  if(curArea.dabi)return {...S,pendingTour:{kind:'dabi',areaN:curArea.n,battle:BT}};
-  if(curArea.org){
-    const task=curTask?{i:curTask.i,started:curTask.started,d:curTask.d,lv:curTask.lv,cm:curTask.cm,tb:curTask.tb,team:curTask.team,mates:curTask.mates}:null;
-    return {...S,pendingTour:{kind:'org',areaN:curArea.n,event:curEv.id,task,battle:BT}};
-  }
-  const isTour=!!(touring&&curArea.tour);
-  const pendingTour={kind:isTour?'tour':'area',area:curArea.id,areaN:curArea.n,tour:isTour,event:curEv.id,days:isTour?tripDays:0,clock0:isTour?tripClock0:0,mind:isTour?tripXj:S.xj,battle:BT};
-  return {...S,pendingTour};
-}
-function restoreTour(pending){
-  if(!pending)return;
-  const restoreEvOrBattle=(ev,battle)=>{
-    if(battle&&Number.isInteger(battle.j)&&ev.ch[battle.j]&&Array.isArray(battle.log)&&battle.intent){BT=battle;renderBattle()}
-    else renderEvent();
-  };
-  if(pending.kind==='trial'){
-    const ev=TRIAL.find(e=>e.id===pending.event);
-    if(!ev)return;
-    cgSt=pending.cgSt||null;
-    curArea={n:pending.areaN||'閉關・心境試煉',trial:1};
-    curEv=ev;curEl='';touring=false;
-    restoreEvOrBattle(ev,pending.battle);return;
-  }
-  if(pending.kind==='dabi'){
-    if(!S.org?.db||S.org.db.done)return;
-    dabiRound();
-    if(pending.battle&&curEv)restoreEvOrBattle(curEv,pending.battle);
-    return;
-  }
-  if(pending.kind==='org'){
-    const ev=EVENTS.find(e=>e.id===pending.event);
-    if(!S.org||!ev||!eventCastAlive(ev))return;
-    curTask=pending.task?{...pending.task,entry:S.org?.board?.L?.[pending.task.i]}:null;
-    curArea={id:'org',n:pending.areaN||sectN(),org:1};
-    curEv=ev;curEl=ev.beast?.el||ev.el||'';touring=false;
-    restoreEvOrBattle(ev,pending.battle);return;
-  }
-  const isTour=pending.kind?pending.kind==='tour':(pending.tour!==undefined?!!pending.tour:true);
-  const baseArea=(isTour?TOURS:AREAS).find(a=>a.id===pending.area),ev=baseArea&&typeof pending.event==='string'&&pending.event.startsWith('wn:')?wnEvent(baseArea,pending.event.slice(3)):EVENTS.find(e=>e.id===pending.event);
-  if(!baseArea||!ev||!eventCastAlive(ev))return;
-  if(isTour&&(!Number.isFinite(pending.days)||!Number.isFinite(pending.mind)))return;
-  curArea=pending.areaN?{...baseArea,n:pending.areaN}:baseArea;
-  curEv=ev;curEl=ev.beast?.el||ev.el||'';
-  touring=isTour;
-  if(isTour){tripDays=pending.days;tripClock0=pending.clock0??(practiceClock()-pending.days);tripXj=pending.mind}
-  restoreEvOrBattle(ev,pending.battle);
-}
+/* @jx:systems/save-snapshot */
+/* @jx:systems/save-resume-tour */
 /* ===== V1.0.24：遊歷主線 6 條 30 段、人間故人 60 位（每人 3～5 段）；V1.0.25：外出歷練主線 13 條 56 段 ===== */
 /* ===== V1.0.24：遊歷主線 6 條 30 段、人間故人 60 位（每人 3～5 段）；V1.0.25：外出歷練主線 13 條 56 段 ===== */
 /* @jx:systems/acquaintance-stories */
@@ -2513,13 +2463,7 @@ Object.assign(OH,{fusego:fk=>{
 {const pm=passMonth;passMonth=function(){const r=pm.apply(this,arguments);
   if(r&&S&&!S.dead&&fuseB('demon')){S.fuseM=(S.fuseM||0)+1;if(S.fuseM>=1200){S.fuseM=0;if((S.demon||0)>0){S.demon--;log('冰魄凝魂：沉在心底的一層陰影，自己散了。心魔 −1。','gold')}}}
   return r}}
-/* 存檔安全 */
-function saveMissing(o){const m=[];if(!o||typeof o!=='object')return ['全部'];
-  if(!o.root||typeof o.root.n!=='string')m.push('靈根');if(typeof o.name!=='string')m.push('名字');
-  if(!Number.isFinite(o.realm)||!REALMS[o.realm])m.push('境界');if(!Number.isFinite(o.m))m.push('日期');
-  if(!Number.isFinite(o.age))m.push('年歲');if(!Number.isFinite(o.stage))m.push('小層');if(!Number.isFinite(o.xw))m.push('修為');
-  return m}
-function saveFailTxt(){return `⚠ 尚未儲存：瀏覽器拒絕寫入存檔（可能空間不足或在隱私模式）。${saveOkAt?'上次成功儲存在 '+new Date(saveOkAt).toTimeString().slice(0,5)+'。':''}請先複製下方的存檔碼備份，清出空間後再繼續。`}
+/* @jx:systems/save-validation */
 function optLackSt(o){const m=String(o&&o.sub||'').match(/需\s*(\d+)\s*靈石/);return !!(m&&(S.stones||0)<+m[1])}
 /* 心結瓶頸提示 */
 function fateBlockMsg(){const f=S.fate;
@@ -2968,17 +2912,7 @@ jyEl();
 
 /* ===== v17.6.6：品質報告修正與小改 ===== */
 /* 01 匯入存檔：檢查數值範圍（舊檔先補預設值） */
-{const sm=saveMissing;saveMissing=function(o){const m=sm(o);if(!o||typeof o!=='object'||m.length)return m;
-  if(o.xj===undefined)o.xj=50;if(o.stones===undefined)o.stones=20;
-  const R0=REALMS[o.realm];
-  if(!Number.isInteger(o.realm)||o.realm<0)m.push('境界（數值不合理）');
-  else if(!Number.isInteger(o.stage)||o.stage<0||o.stage>=(R0?.st?.length||4))m.push('小層（超出範圍）');
-  if(!Number.isFinite(o.xj)||o.xj<0||o.xj>100)m.push('心境（應在 0～100）');
-  if(!Number.isFinite(o.stones)||o.stones<0)m.push('靈石（不可為負）');
-  if(o.xw<0)m.push('修為（不可為負）');
-  if(o.age<0||o.m<0)m.push('年歲或日期（不可為負）');
-  for(const k of ['karma','fame','demon','inj','gg','wx'])if(o[k]!==undefined&&!Number.isFinite(o[k]))m.push(`${k}（不是數字）`);
-  return m}}
+/* @jx:systems/save-ranges */
 /* 02 心結卡住時：主畫面預估顯示停滯 */
 {const r0=render;render=function(){const out=r0.apply(this,arguments);try{if(S&&!S.dead&&typeof fateBlocked==='function'&&fateBlocked()&&!atNeck()&&S.xw>=Math.floor(need()*.9)){for(const k of ['p1','p12','p120','p600','p1200']){const e=$(k);if(e)e.textContent='心結未解・修為停滯'}}}catch(e){}return out}}
 /* 07 選模式前重新整理：重新打開選擇視窗 */
@@ -3068,144 +3002,16 @@ const DEMON_MAX=9;const capDemon=()=>{if(S&&(S.demon||0)>DEMON_MAX)S.demon=DEMON
 
 /* @jx:systems/spring */
 
-/* ===== V16.5：本機多角色存檔槽（5 個獨立槽位，向下相容舊單一存檔與存檔碼） ===== */
-const SLOT_MAX=5,SLOT_CUR_KEY=KEY+'_slot_cur';
-const slotKey=n=>`${KEY}_slot_${n}`,slotMetaKey=n=>`${KEY}_slot_meta_${n}`;
-let curSlot=1,slotsReady=false;
-const slotOrgLabel=o=>o?.org?.t==='sect'?(SECTS[o.org.sid]?.n||'青雲宗'):o?.org?.t==='acad'?'天衍書院':'散修';
-const slotMetaFrom=o=>({name:o.name||'無名',realm:o.realm||0,stage:o.stage||0,org:slotOrgLabel(o),age:Math.floor((o.age||192)/12),gen:o.gen||1,dead:!!o.dead,m:o.m||0,ts:Date.now()});
-function fmtSlotTime(ts){if(!ts)return '—';const d=new Date(ts),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`}
-function setCurSlot(n){curSlot=clamp(parseInt(n,10)||1,1,SLOT_MAX);try{localStorage.setItem(SLOT_CUR_KEY,String(curSlot))}catch(e){}}
-function writeSlot(n,o){
-  const k=clamp(parseInt(n,10)||1,1,SLOT_MAX),raw=JSON.stringify(o);
-  try{localStorage.setItem(slotKey(k),raw);localStorage.setItem(slotMetaKey(k),JSON.stringify(slotMetaFrom(o)));if(k===1)localStorage.setItem(KEY,raw);saveFail=0;saveOkAt=Date.now()}catch(e){if(!saveFail)saveFail=Date.now()}
-}
-function readSlotData(n){
-  const k=clamp(parseInt(n,10)||1,1,SLOT_MAX);
-  try{
-    let raw=localStorage.getItem(slotKey(k));
-    if(!raw&&k===1)raw=localStorage.getItem(KEY);
-    if(!raw)return null;
-    const o=JSON.parse(raw);
-    return (o&&o.v===1&&Array.isArray(o.log)&&o.root&&typeof o.root.n==='string')?o:null;
-  }catch(e){return null}
-}
-function readSlotMeta(n){
-  const k=clamp(parseInt(n,10)||1,1,SLOT_MAX);
-  try{
-    const m=localStorage.getItem(slotMetaKey(k));
-    if(m){const o=JSON.parse(m);if(o&&typeof o.realm==='number')return o}
-  }catch(e){}
-  const d=readSlotData(k);
-  if(!d)return null;
-  const meta=slotMetaFrom(d);
-  try{localStorage.setItem(slotMetaKey(k),JSON.stringify(meta))}catch(e){}
-  return meta;
-}
-function initSlots(){
-  if(slotsReady)return;
-  slotsReady=true;
-  try{
-    const savedCur=parseInt(localStorage.getItem(SLOT_CUR_KEY),10);
-    if(savedCur>=1&&savedCur<=SLOT_MAX)curSlot=savedCur;
-    const leg=localStorage.getItem(KEY);
-    if(leg&&!localStorage.getItem(slotKey(1))){
-      const o=JSON.parse(leg);
-      if(o&&o.v===1&&Array.isArray(o.log)){
-        localStorage.setItem(slotKey(1),leg);
-        localStorage.setItem(slotMetaKey(1),JSON.stringify(slotMetaFrom(o)));
-      }
-    }
-  }catch(e){}
-}
-function save(){initSlots();if(!S)return;writeSlot(curSlot,gameSnapshot())}
-/* ===== V1.0.11：存檔——瀏覽器存檔＋匯出匯入（已移除 Claude 雲端存檔） ===== */
-const LS=(()=>{try{const k='__jx_t';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}})();
-const svDesc=o=>`${o.name||'無名'}・第${o.gen||1}世・${(REALMS[o.realm]||REALMS[0]).n}・${date(o.m||0)}`;
-function loadSave(o){
-  initSlots();closeModal();creating=false;inherit=null;pendW=null;clearDraft();S=null;
-  writeSlot(curSlot,o);
-  start({S:o});
-}
-function enc(s){const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return 'JXXL1:'+btoa(x)}
-function dec(t){
-  let s=(t||'').replace(/[\u200B-\u200D\uFEFF\s]+/g,'');
-  const m=s.match(/JXXL1[:：]/i);
-  if(m)s=s.slice(m.index+m[0].length);
-  s=s.replace(/-/g,'+').replace(/_/g,'/').replace(/[^A-Za-z0-9+/=]/g,'');
-  if(s.length%4)s=s.padEnd(s.length+(4-s.length%4),'=');
-  const bin=atob(s);
-  const u=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-  return JSON.parse(new TextDecoder().decode(u));
-}
-let svMsg='',imPend=null;var saveFail=0,saveOkAt=0;
-function saveModal(){
-  initSlots();
-  if(S&&!creating)save();
-  if(saveFail&&!svMsg)svMsg=saveFailTxt();
-  const code=S&&!creating?enc(JSON.stringify(gameSnapshot())):'';
-  const slotsHtml=Array.from({length:SLOT_MAX},(_,idx)=>{
-    const n=idx+1,meta=readSlotMeta(n),isCur=n===curSlot;
-    if(meta){
-      const r=REALMS[meta.realm]||REALMS[0],st=r.st?.[meta.stage]?'・'+r.st[meta.stage]:'';
-      const act=isCur&&!creating?`<button data-m="sldel" data-i="${n}">刪除</button>`:`<span class="btns"><button data-m="slsw" data-i="${n}">${isCur?'載入':'切換'}</button><button data-m="sldel" data-i="${n}">刪除</button></span>`;
-      return `<li><div><b>${n} 號槽・${esc(meta.name)}</b>${(isCur||meta.dead)?`<span class="sub">${[isCur?'使用中':'',meta.dead?'已坐化':''].filter(Boolean).join('・')}</span>`:''}<small>${r.n}${st}・${esc(meta.org)}・${meta.age}歲・第${meta.gen}世<br>存檔：${fmtSlotTime(meta.ts)}</small></div>${act}</li>`;
-    }
-    return `<li><div><b>${n} 號槽・空白槽位</b>${isCur?'<span class="sub">使用中</span>':''}<small>尚未建立角色，可在此開新局體驗其他流派。</small></div><button data-m="slnew" data-i="${n}">開新局</button></li>`;
-  }).join('');
-  modal(`<h3>存檔</h3>${svMsg?`<p class="gold">${esc(svMsg)}</p>`:''}
-  <p class="small">${LS?'進度會自動存在這個瀏覽器的角色槽位裡，可一鍵切換多開；換手機或清除瀏覽資料時，請用下方存檔碼備份。':'<span class="r">這個瀏覽器不讓遊戲在本機存檔，重新整理就會清空。請常用下面的匯出備份。</span>'}</p>
-  <h4>角色存檔槽（目前：${curSlot} 號槽）</h4><ul class="items">${slotsHtml}</ul>
-  <h4>匯出 ${curSlot} 號槽存檔${code?`（共 ${code.length} 字）`:''}</h4>${code?`<p class="small">把這串文字複製下來，存到備忘錄或傳給自己，就是一份備份。</p><textarea id="exTx" class="svt" rows="4" readonly>${code}</textarea><div class="row inline"><button data-m="excopy">複製</button></div>`:'<p class="empty">目前槽位還沒有進行中的存檔。</p>'}
-  <h4>匯入存檔至 ${curSlot} 號槽</h4><p class="small">貼上之前匯出的文字，將覆蓋目前選中的 ${curSlot} 號槽（不影響其他槽位）。</p><textarea id="imTx" class="svt" rows="4" placeholder="JXXL1:……"></textarea><div class="row inline"><button data-m="imgo">檢查並匯入</button></div>
-  <div class="row"><button class="go" data-m="svback">${creating?'返回創角':'關閉'}</button></div>`);
-  svMsg='';
-}
+/* @jx:systems/slot-layout */
+/* @jx:systems/slot-storage */
+/* @jx:systems/slot-metadata */
+/* @jx:systems/slot-migration */
+/* @jx:systems/save-load */
+/* @jx:systems/save-codec */
+/* @jx:systems/save-menu */
 Object.assign(OH,{
-  slsw:(id,n)=>{
-    initSlots();const k=clamp(n||1,1,SLOT_MAX);
-    if(S&&!creating)save();
-    const o=readSlotData(k);
-    if(!o){svMsg=`${k} 號槽目前沒有存檔。`;saveModal();return}
-    setCurSlot(k);loadSave(o);
-  },
-  slnew:(id,n)=>{
-    initSlots();const k=clamp(n||1,1,SLOT_MAX);
-    if(S&&!creating)save();
-    setCurSlot(k);clearDraft();closeModal();creating=false;inherit=null;pendW=null;S=null;creation();
-  },
-  sldel:(id,n)=>{
-    initSlots();const k=clamp(n||1,1,SLOT_MAX),meta=readSlotMeta(k);
-    if(!meta){svMsg=`${k} 號槽已經是空的。`;saveModal();return}
-    const r=REALMS[meta.realm]||REALMS[0];
-    modal(`<h3>確認刪除 ${k} 號槽</h3><p>即將刪除：<b class="gold">${esc(meta.name)}</b>（${r.n}・${esc(meta.org)}・${meta.age}歲・第${meta.gen}世）</p><p class="small warn">刪除後無法復原；如需保留請先回上一頁複製存檔碼。</p><div class="row"><button data-m="svopen">取消</button><button class="go" data-m="sldelok" data-i="${k}">確認刪除</button></div>`);
-  },
-  sldelok:(id,n)=>{
-    initSlots();const k=clamp(n||1,1,SLOT_MAX);
-    try{localStorage.removeItem(slotKey(k));localStorage.removeItem(slotMetaKey(k));if(k===1)localStorage.removeItem(KEY)}catch(e){}
-    if(k===curSlot){
-      let nextSlot=0;
-      for(let s=1;s<=SLOT_MAX;s++){if(readSlotData(s)){nextSlot=s;break}}
-      if(nextSlot){
-        setCurSlot(nextSlot);const o=readSlotData(nextSlot);loadSave(o);return;
-      }
-      setCurSlot(1);clearDraft();closeModal();creating=false;inherit=null;pendW=null;S=null;creation();return;
-    }
-    svMsg=`已刪除 ${k} 號槽存檔。`;saveModal();
-  },
-  excopy:()=>{const t=$('exTx');if(!t)return;const ok=()=>{svMsg=`已複製到剪貼簿（共 ${t.value.length} 字）。`;saveModal()};const fail=()=>{t.focus();t.select();try{t.setSelectionRange(0,t.value.length)}catch(e){}svMsg='此瀏覽器不允許自動複製：已幫你全選文字框，請直接按「拷貝／複製」。';saveModal()};const fb=()=>{t.focus();t.select();try{t.setSelectionRange(0,t.value.length)}catch(e){}try{if(document.execCommand('copy'))ok();else fail()}catch(e){fail()}};
-    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t.value).then(ok,fb);else fb()},
-  imgo:()=>{const raw=($('imTx')?.value||'').trim();if(!raw){svMsg='請先貼上存檔碼。';saveModal();return}
-    let o;try{o=dec(raw)}catch(e){o=null}
-    const miss=o?saveMissing(o):['全部'];if(o&&o.v===1&&Array.isArray(o.log)&&miss.length){svMsg=`這串存檔碼可以解開，但內容不完整或數值不合理（${miss.join('、')}），無法匯入。原本的存檔沒有變動。`;saveModal();return}
-    if(!o||o.v!==1||!Array.isArray(o.log)||typeof o.realm!=='number'){svMsg=`這串文字無法解析（收到 ${raw.replace(/\s+/g,'').length} 字），常見原因為手機複製不完整、被通訊軟體截斷或漏掉開頭／結尾。`;saveModal();return}
-    imPend=o;modal(`<h3>確認匯入至 ${curSlot} 號槽</h3><p>要匯入的存檔：<b class="gold">${esc(svDesc(o))}</b>${o.dead?'（已坐化）':''}</p><p>${S&&!creating?`${curSlot} 號槽目前的進度（${esc(svDesc(S))}）會被取代，無法復原；其他槽位不受影響。`:`將匯入至 ${curSlot} 號槽並立即開始遊玩。`}</p><div class="row"><button data-m="svopen">取消</button><button class="go" data-m="imok">匯入</button></div>`)},
-  imok:()=>{if(!imPend)return;const o=imPend;imPend=null;const bak=S&&!creating?JSON.parse(JSON.stringify(gameSnapshot())):readSlotData(curSlot);
-    try{loadSave(o);log(`匯入存檔至 ${curSlot} 號槽。`,'dim');save();render()}
-    catch(e){if(bak){writeSlot(curSlot,bak);try{S=null;start({S:bak})}catch(e2){}}else{try{localStorage.removeItem(slotKey(curSlot));localStorage.removeItem(slotMetaKey(curSlot))}catch(e3){}}svMsg=`匯入失敗：這份存檔載入時出錯（${String(e&&e.message||e).slice(0,60)}）。${bak?'原本的存檔已還原，沒有變動。':''}`;saveModal()}},
-  svopen:()=>{if(creating&&$('nmIn'))draft.name=$('nmIn').value;saveModal()},
-  svback:()=>{if(creating)creation(inherit,true);else closeModal()}
+/* @jx:systems/slot-actions */
+/* @jx:systems/save-transfer */
 });
 $('bSave').addEventListener('click',()=>saveModal());
 
@@ -3306,29 +3112,7 @@ function render(){
 }
 
 {const mini=$('mini'),topEl=document.querySelector('.top');const getY=()=>Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body.scrollTop||0);const upd=()=>mini.classList.toggle('show',getY()>12||(topEl?topEl.getBoundingClientRect().top<-12:false));window.addEventListener('scroll',upd,{passive:true});document.addEventListener('scroll',upd,{passive:true});document.body?.addEventListener('scroll',upd,{passive:true});if('IntersectionObserver' in window&&topEl){new IntersectionObserver(es=>{if(es[0])mini.classList.toggle('show',!es[0].isIntersecting||getY()>12)},{threshold:0}).observe(topEl)}upd()}
-function start(d){
-  if(restoreDraft(d))return;
-  if(d&&d.creating){creation(d.mark);return}
-  if(!(d&&d.S)){try{const j=localStorage.getItem(DRAFT_KEY);if(j&&restoreDraft(JSON.parse(j)))return}catch(e){}}
-  initSlots();
-  if(d&&d.S&&Array.isArray(d.S.log))S=d.S;
-  else{S=readSlotData(curSlot);if(!S){for(let k=1;k<=SLOT_MAX;k++){const o=readSlotData(k);if(o){setCurSlot(k);S=o;break}}}}
-  if(!S||S.v!==1){S=null;introThen(()=>creation());return}
-  const pendingTrib=S.pendingTrib;delete S.pendingTrib;
-  const pendingTour=S.pendingTour;delete S.pendingTour;settleDog();
-  curEv=curArea=BT=TB=curTask=cgSt=null;curEl='';touring=false;notes=[];
-  delete S.challenge;if(S.title==='逆天改命')delete S.title;if(S.dead)normalizeMark();
-  S.stones??=20;S.sex??='m';if(S.org?.t==='sect')S.org.sid??='qingyun';S.flags??={};if(S.flags.expelled||S.flags.leftSect){(S.flags.ban??={}).qingyun=1;delete S.flags.expelled;delete S.flags.leftSect}if(S.flags.traitor)S.flags.trSect??='qingyun';S.bag??={};S.flags??={};S.lifeB??=0;S.karma??=0;S.quests??=[];S.qdone??={};S.fame??=0;S.alch??={xp:0};S.tal??={xp:0,runes:[],known:[],book:0};S.talent??=[];S.gf??='tuna';S.gfs??=['tuna'];S.gfp??={tuna:1};S.arts??=[];S.eq??={};S.qi??={xp:0};
-  if(!S.fav){S.fav={};for(const [id,p] of Object.entries(NPC))if(p.met())S.fav[id]=p.base()}S.giftCD??={};
-  if(S.gongfa){learnGf(S.gongfa.n==='星衍訣'?'xingyan':'guiyuan',3);S.gf=S.gongfa.n==='星衍訣'?'xingyan':'guiyuan';delete S.gongfa}
-  const rr=ROOTS.find(x=>x.n===S.root.n);if(rr)S.root.c=rr.c;
-  S.recent=(S.recent||[]).filter(x=>typeof x==='string');if(S.org?.board?.L?.some(t=>!EVENTS.some(e=>e.id===t.e)))delete S.org.board;
-  const tideEnded=!S.dead&&settleMo();
-  render();
-  if(S.dead)deathModal();
-  else if(!blocked()){if(pendingTrib&&Number.isInteger(pendingTrib.n)&&pendingTrib.n>=0&&pendingTrib.n<(S&&S.realm>=5?TRIB5:TRIB).length&&Number.isFinite(pendingTrib.hp)&&Number.isFinite(pendingTrib.mp)){TB=pendingTrib;renderTrib();}else if(pendingTour)restoreTour(pendingTour);else if(S.storyFollow)continueStory();}
-  if(tideEnded)save();
-}
+/* @jx:systems/save-start */
 function settleStorySegment(event){
   const id=event.tnId, state=tns(id);
   if(state.x){
@@ -3505,8 +3289,7 @@ if (NPC.han && !NPC.han.tip) {
 /* @jx:systems/arc-menu */
 /* === CHAR_ARCS_ENGINE_END === */
 
-window.claude?.hot?.snapshot?.(()=>creating?draftSnapshot():{S:gameSnapshot()});
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+/* @jx:systems/save-bootstrap */
 
 /* ===== V17.4：執念入道正式版（悔婚雪恥・零括號備註・五段一頁序章 × 紮實小任務 × 防重複隨機奇遇） ===== */
 function fateCast() {

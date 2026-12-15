@@ -6,6 +6,7 @@ baseline 指向正式版檔案目錄。省略時以本版做存讀檔往返測�
 一般回歸攔截網頁請求，離線驗證僅以本機伺服器提供遊戲。兩者都使用隔離環境與合成角色。
 """
 import argparse
+import base64
 import json
 import os
 from pathlib import Path
@@ -229,6 +230,70 @@ def run(browser, baseline, width):
     expect(p.locator('#nm')).to_have_text('回歸乙')
     check(progress(second()) == progress(other) and state(p)['m'] == 4,
           '切回第二槽重開仍保留各自進度')
+    p.close()
+
+    # 從只有舊版單槽鍵的環境啟動，經遊戲介面匯出、取消、拒絕及還原。
+    legacy = SLOT.removesuffix('_slot_1')
+    seed = {**before, 'stones': 0, 'xj': 0, 'dead': False, 'name': '舊檔甲'}
+    p = open_game(ROOT, True, {legacy: json.dumps(seed), second_key: json.dumps(other)})
+    modal = p.locator('#modal')
+    expect(p.locator('#nm')).to_have_text('舊檔甲')
+    check(state(p) == seed and second() == other, '舊單槽遷移到第一槽，不覆蓋第二槽')
+    p.locator('#bSave').tap()
+    code = modal.locator('#exTx').input_value()
+    exported = json.loads(base64.b64decode(code.removeprefix('JXXL1:')))
+    check(code.startswith('JXXL1:') and exported['stones'] == exported['xj'] == 0
+          and exported['dead'] is False, '匯出保留零靈石、零心境與存活狀態')
+    modal.locator('[data-m=svback]').tap()
+    p.locator('[data-a=c1]').tap()
+    p.locator('#bSave').tap()
+    backup = state(p)
+
+    def submit_code(value):
+        modal.locator('#imTx').fill(value)
+        modal.locator('[data-m=imgo]').tap()
+
+    submit_code(code)
+    modal.locator('[data-m=svopen]').tap()
+    check(state(p) == backup and second() == other, '取消匯入後兩槽完整保留')
+    for patch, message in [({'stones': -1}, '靈石（不可為負）'), ({'recent': {}}, '匯入失敗')]:
+        invalid = json.dumps({**exported, **patch}).encode()
+        submit_code('JXXL1:' + base64.b64encode(invalid).decode())
+        if 'recent' in patch:
+            # 可解碼且通過數值檢查，但載入時 recent 並非陣列。
+            modal.locator('[data-m=imok]').tap()
+        expect(modal).to_contain_text(message)
+        check(state(p) == backup and second() == other, message + '後兩槽完整保留')
+    p.reload()
+    check(state(p) == backup and second() == other, '匯入失敗重開後仍為原進度')
+    p.locator('#bSave').tap()
+    submit_code(code.replace('JXXL1:', 'JXXL1：\n'))
+    modal.locator('[data-m=imok]').tap()
+    expect(modal).not_to_be_visible()
+    p.reload()
+    check(progress(state(p)) == progress(seed) and state(p)['xj'] == 0 and
+          second() == other and backup['m'] == seed['m'] + 1, '匯入手機換行與全形冒號存檔碼，只還原第一槽')
+    p.close()
+
+    # 只拒絕測試頁寫入第一槽，確認警示及恢復寫入後的重試。
+    p = open_game(ROOT, True, data)
+    p.evaluate('''key => {
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function(k, v) {
+            if (k === key) throw new DOMException('full', 'QuotaExceededError');
+            return write.call(this, k, v);
+        };
+        window.resumeWrites = () => { Storage.prototype.setItem = write; };
+    }''', SLOT)
+    p.locator('[data-a=c1]').tap()
+    p.locator('#bSave').tap()
+    expect(p.locator('#modal')).to_contain_text('尚未儲存')
+    check(state(p) == before, '儲存空間不足時保留原存檔並顯示警示')
+    p.evaluate('resumeWrites()')
+    p.locator('[data-m=svback]').tap()
+    p.locator('#bSave').tap()
+    p.reload()
+    check(state(p)['m'] == before['m'] + 1, '恢復寫入後重新存檔可接續進度')
     p.close()
 
     # 用基準存檔的副本操作實際坊市。無交易天賦時回春丹受轉售價下限影響，
@@ -1404,6 +1469,13 @@ def run(browser, baseline, width):
                 p.evaluate('Math.random = () => 0.99')
             for i in range(strikes if win else (2 if realm == 4 else 4)):
                 expect(modal.locator('.intent')).to_contain_text('第' + '一二三四五'[i] + '道天雷')
+                if win and i == 1:
+                    pending = state(p)['pendingTrib']
+                    p.reload()
+                    expect(modal.locator('.intent')).to_contain_text('第二道天雷')
+                    check(pending['n'] == 1 and state(p)['pendingTrib'] == pending,
+                          f'{strikes}雷重開保留第一道雷後的血量、靈力與回合')
+                    p.evaluate('Math.random = () => 0.04')
                 if win and i == 3:
                     expect(modal.locator('[data-id=guard]')).to_be_disabled()
                 action = ('guard' if i < 3 else 'hus') if win else 'raw'
