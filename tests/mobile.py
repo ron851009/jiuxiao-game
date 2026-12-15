@@ -742,6 +742,50 @@ def run(browser, baseline, width):
         return p
 
     snake = dict(u='s', sp='snake', st=0, fm=0, lv=20, exp=0, loy=60, age=0, fed=1, act=True)
+    # 未滿欄走原領養流程，滿欄才進入後加的替換介面。
+    p = estate([snake], {'iceegg': 1})
+    p.locator('[data-m=padopt][data-id=iceegg]').tap()
+    p.reload()
+    adopted = state(p)
+    check([pet['sp'] for pet in adopted['pets']] == ['snake', 'icejiao'] and
+          not adopted['bag'].get('iceegg') and not adopted.get('padPend'),
+          '未滿欄只孵化一次，保留原寵且無待替換狀態')
+    p.close()
+
+    wolf = dict(snake, u='a', sp='wolf', act=False)
+    p = estate([snake, wolf], {}, stones=200)
+    p.locator('[data-m=pcare]').tap()
+    p.locator('[data-m=pcarey][data-id="1"]').tap()
+    paid = state(p)
+    check(paid['stones'] == 180 and all(o['careUntil'] == paid['m'] + 12 for o in paid['pets']),
+          '兩隻幼寵託付一年各扣十靈石')
+    p.locator('[data-m=pcarex]').tap()
+    expect(p.locator('[data-m=pcarex]')).to_have_count(0)
+    p.reload()
+    refunded = state(p)
+    check(refunded['stones'] == 200 and all(o['careUntil'] == refunded['m'] and
+          o['careVal'] == 0 for o in refunded['pets']), '全部取消只退款一次，重開後無託付餘額')
+    p.close()
+
+    # 同時有一隻疏於餵養和一隻仍在託付期的靈寵。
+    for heal in (False, True):
+        pets = [dict(snake, fed=1, loy=30), dict(wolf, careUntil=84, careVal=50, careP0=24)]
+        seed = {**before, 'pets': pets, 'm': 24, 'stones': 200, 'talent': [], 'inj': 36 if heal else 0}
+        p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+        if heal:
+            p.locator('#status [data-heal]').tap()
+            p.locator('[data-m=healgo][data-id="12"]').tap()
+        else:
+            p.locator('[data-a=c12]').tap()
+        action = 'hcare' if heal else 'ocare'
+        p.locator(f'[data-m="{action}"]').tap()
+        p.reload()
+        saved = state(p)
+        check(saved['m'] == 36 and saved['stones'] == 190 and
+              [o['careUntil'] for o in saved['pets']] == [36, 84] and
+              (not heal or saved['inj'] == 12), ('療傷' if heal else '閉關') + '只託付有風險的寵物，不重扣或續託其他寵物')
+        p.close()
+
     # 透過三條青蛇分支檢查顯示與實際扣料，不指定內部進化結果。
     recipes = [('lingzhi', 2, 'lingzhi', 2, '焚天炎蛟'),
                ('lotus', 1, 'lotus', 2, '寒霜冰龍'),
@@ -1183,6 +1227,31 @@ def run(browser, baseline, width):
     def reopen_org():
         org_button('close').tap()
         p.locator('[data-a=sect]').tap()
+
+    # 青雲宗外門年貢 15，以 30 貢獻及 360 靈石預繳十年。
+    member = {**before, 'realm': 2, 'stones': 400, 'race': 'ren',
+              'org': {'t': 'sect', 'sid': 'qingyun', 'r': 0, 'c': 30, 'earned': 30}}
+    p = org_page(member)
+    org_button('ocavem').tap()
+    org_button('obao').tap()
+    org_button('obaob').tap()
+    expect(p.locator('#card h3')).to_have_text('洞府閉關')
+    check(state(p)['stones'] == 400 and state(p)['org']['c'] == 30, '報備返回洞府，不扣費')
+    org_button('obao').tap()
+    org_button('obaoy', '10').tap()
+    paid = state(p)
+    check(paid['org']['pre'] == 10 and paid['org']['preSt'] == 120 and
+          paid['org']['c'] == 0 and paid['stones'] == 40, '十年預繳先扣貢獻，再以靈石補足')
+    p.reload()
+    p.locator('[data-a=sect]').tap()
+    org_button('ocavem').tap()
+    org_button('obao').tap()
+    org_button('obaox').tap()
+    p.reload()
+    refund = state(p)
+    check(refund['stones'] == 400 and refund['org']['c'] == refund['org']['earned'] == 30 and
+          refund['org']['pre'] == refund['org']['preSt'] == 0, '取消預繳按原幣別退還，不增加累計貢獻')
+    p.close()
 
     p = org_page(before)
     expect(org_button('ojoin', 'qingyun')).to_have_count(0)

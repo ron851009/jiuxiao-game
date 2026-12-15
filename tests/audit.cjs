@@ -114,6 +114,30 @@ function scan(html, baseline = false) {
   return scripts;
 }
 const scripts = scan(html);
+// 每一對依原有登記順序列出可辨識的程式片段。同檔內互換也應要求複查。
+function checkOverrides(table) {
+  const expected = {
+    ocare: ['careBuy(y)', 'careBuyRisk(n,y)'],
+    hcare: ['careBuy(y)', 'careBuyRisk(n,y)'],
+    pcare: ['()=>careModal()', 'careCtx=null'],
+    pcarey: ['careModal()', 'careRedraw()'],
+    pcarex: ['careModal()', 'careRedraw()'],
+    padopt: ["adopt('icejiao'", 'po(id)'],
+    zbuild: ['dfModal()', 'zhenModal()'],
+    obuy: ['obuy(i);save()', 'shopList()[i]'],
+    obaob: ['orgModal()', 'caveModal()']
+  };
+  const repeated = Object.keys(table).filter(key => table[key].length > 1).sort();
+  assert.deepEqual(repeated, Object.keys(expected).sort(), 'OH 重複清單改變，請檢查按鈕及更新驗收紀錄');
+  for (const key of repeated) {
+    assert.equal(table[key].length, 2, key + ' 登記次數改變');
+    expected[key].forEach((token, i) => {
+      assert(table[key][i].includes(token), key + ' 第 ' + (i + 1) + ' 次登記內容或順序改變');
+    });
+  }
+  return repeated;
+}
+const reviewedOverrides = checkOverrides(sources);
 const changedHandlers = [];
 if (process.argv[2]) {
   const current = {...sources};
@@ -126,4 +150,4 @@ if (process.argv[2]) {
 const links = Object.fromEntries([...edges].sort(([a], [b]) => a.localeCompare(b, 'en'))
   .map(([key, names]) => [key, [...names].sort()]));
 console.log(JSON.stringify({files: files.length, scripts, duplicates, external: [...external].sort(),
-  changedHandlers: process.argv[2] ? changedHandlers : null, handlers, declarations, links}, null, 2));
+  reviewedOverrides, changedHandlers: process.argv[2] ? changedHandlers : null, handlers, declarations, links}, null, 2));
