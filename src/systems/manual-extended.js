@@ -1,0 +1,29 @@
+Object.assign(GF,{
+  yunbu:{n:'雲步訣',gr:1,abs:5,qual:6,run:2,cap:0,req:0},
+  qingyunxin:{n:'青雲心法',gr:1,abs:12,qual:2,run:4,cap:2,req:0},
+  panshi:{n:'磐石功',gr:1,abs:6,qual:5,run:2,cap:0,req:0,life:10},
+  liuyun:{n:'流雲掌經',gr:2,abs:18,qual:10,run:4,cap:2,req:1},
+  zixiao:{n:'紫霄雷訣',gr:2,abs:20,qual:14,run:2,cap:0,req:1,el:'雷'},
+  hantan:{n:'寒潭冰心訣',gr:2,abs:22,qual:6,run:8,cap:2,req:1,el:'寒'},
+  zhenyue:{n:'鎮岳霸體',gr:2,abs:14,qual:14,run:3,cap:0,req:1,life:30},
+  wanjian:{n:'青雲萬劍訣',gr:3,abs:35,qual:22,run:6,cap:2,req:2},
+  jiuxiao:{n:'九霄神雷訣',gr:3,abs:34,qual:24,run:4,cap:0,req:2,el:'雷'},
+  taiqing:{n:'太清歸一經',gr:3,abs:42,qual:8,run:14,cap:8,req:2},
+  mingxin:{n:'明心訣',gr:1,abs:8,qual:0,run:6,cap:6,req:0},
+  baicao:{n:'百草經',gr:1,abs:8,qual:0,run:2,cap:12,req:0},
+  fuyin:{n:'符印真解',gr:2,abs:15,qual:4,run:4,cap:18,req:1},
+  qianji:{n:'千機鍛訣',gr:2,abs:15,qual:6,run:3,cap:18,req:1,el:'火'},
+  guanxing:{n:'觀星訣',gr:2,abs:25,qual:4,run:10,cap:4,req:1},
+  dayan:{n:'天衍大衍經',gr:3,abs:38,qual:8,run:14,cap:18,req:2}
+});
+Object.assign(SKILL,{yunbu:['流雲步',1.6,''],qingyunxin:['青雲指',1.7,''],panshi:['磐石拳',1.7,''],liuyun:['流雲掌',1.9,''],zixiao:['紫霄雷掌',2.0,'雷'],hantan:['寒潭凝冰',1.8,'寒'],zhenyue:['鎮岳崩山',2.0,''],wanjian:['萬劍歸宗',2.4,''],jiuxiao:['九霄神雷',2.4,'雷'],taiqing:['太清一氣',2.2,''],mingxin:['明心照影',1.6,''],baicao:['百草纏',1.6,'木'],fuyin:['符印爆',1.8,''],qianji:['千機刃',1.9,'火'],guanxing:['星落如雨',2.0,''],dayan:['大衍天機',2.3,'']});
+EVO.push(
+  {to:'qingyun',from:['qingyunxin'],need:{iron:5},realm:2,d:'以寒鐵淬煉劍意，心法化為劍典'},
+  {to:'zhenyue',from:['panshi'],need:{core2:2},realm:2,d:'以二階妖丹的血氣錘煉肉身'},
+  {to:'liuyun',from:['yunbu'],need:{core2:1},realm:2,d:'步法入掌，身隨意走'},
+  {to:'wanjian',from:['qingyun'],need:{meteor:2},realm:3,d:'以星隕鐵鑄萬劍之意'},
+  {to:'jiuxiao',from:['zixiao'],need:{leimu:2},realm:3,d:'以雷擊木引九霄雷意入體'},
+  {to:'tianyan',from:['baicao','mingxin'],need:{ginseng:3},realm:2,d:'由一藝通百藝，推演天衍'},
+  {to:'guanxing',from:['mingxin'],need:{star:1},realm:2,d:'以星辰砂觀星定心'},
+  {to:'dayan',from:['tianyan'],need:{star:2},realm:3,d:'大衍之數，推演萬象'}
+);

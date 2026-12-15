@@ -1,0 +1,3 @@
+function gfAdv(id){id=id||S.gf;const ch=S.gfp?.[id]||1;if(id&&id!=='tuna'&&GF[id]&&ch<3&&(id!==S.gf||canwuOk())){S.gfp[id]=ch+1;return `你以此印證《${GF[id].n}》，豁然貫通，進入${CHN[ch+1]}。`}S.ins=(S.ins||0)+5;return '你把其中的道理記在心裡。下次衝關+5%。'}
+function gfGain(id){S.gfs??=['tuna'];S.gfp??={};if(id==='?'){const L=FIELD_GF.filter(x=>GF[x]&&!S.gfs.includes(x)&&GF[x].gr<=Math.max(1,S.realm));if(!L.length)return gfAdv();id=L[rnd(0,L.length-1)]}if(!GF[id])return '';if(S.gfs.includes(id))return gfAdv(id);learnGf(id);return `得到${GRADE[GF[id].gr]}階功法《${GF[id].n}》，可在功法頁改修。`}
+function fxGf(t){let m;if((m=t.match(/^gf:([\w?]+)$/)))return gfGain(m[1]);if(t==='gfp')return gfAdv();if((m=t.match(/^aw:(\w+):(\d+)$/))){const a=awaken(m[1],+m[2]/100,true);return a?a+'。':''}return null}

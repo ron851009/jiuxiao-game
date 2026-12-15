@@ -296,6 +296,35 @@ def run(browser, baseline, width):
     check(state(p)['m'] == before['m'] + 1, '恢復寫入後重新存檔可接續進度')
     p.close()
 
+    # 歸元吐納訣中篇需煉氣，下篇需築基後期。固定亂數分別走成功和失敗。
+    for realm, stage, chapter, roll in [(0, 0, 1, None), (1, 0, 1, .99),
+                                        (2, 1, 2, None), (2, 2, 2, .1)]:
+        seed = dict(before, realm=realm, stage=stage, gf='guiyuan', gfs=['tuna', 'guiyuan'],
+                    gfp={'guiyuan': chapter}, bag={'lingzhi': 1}, mtb=5, wx=6)
+        p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+        p.locator('[data-a=gf]').tap()
+        study = p.locator('[data-m=canwu]')
+        if roll is None:
+            check(study.is_disabled(), f'功法第{chapter+1}篇未達門檻')
+        else:
+            p.evaluate('r => { Math.random = () => r }', roll)
+            study.tap()
+            result = state(p)
+            check(result['m'] == seed['m'] + 6 and result['age'] == seed['age'] + 6
+                  and result['mtb'] == 0 and result['gfp']['guiyuan'] == (3 if roll == .1 else 1),
+                  f'參悟半年並清除加成，亂數 {roll}')
+            if roll == .1:
+                p.locator('[data-m=evo][data-i="0"]').tap()
+                evolved = state(p)
+                check(evolved['gf'] == 'chiyang' and evolved['gfp']['chiyang'] == 1
+                      and not evolved['bag'].get('lingzhi'), '全篇進化赤陽歸元訣並扣一株火靈芝')
+                p.locator('[data-m=gfsw][data-id=guiyuan]').tap()
+                p.reload()
+                restored = state(p)
+                check(restored['gf'] == 'guiyuan' and restored['gfp']['guiyuan'] == 3
+                      and 'chiyang' in restored['gfs'], '改修重開保留全篇與新功法')
+        p.close()
+
     # 用基準存檔的副本操作實際坊市。無交易天賦時回春丹受轉售價下限影響，
     # 單價為 max(90, round(60 * 1.2 * 1.3) + 1) = 95。
     def market_page(stones):

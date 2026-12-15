@@ -875,9 +875,7 @@ $('card').addEventListener('click',e=>{
   if(m==='qlist')questModal('side');
 /* @jx:systems/forge-controls */
 /* @jx:systems/artifact-controls */
-  if(m==='canwu'){canwu();if(!S.dead){save();render();gfModal()}}
-  if(m==='evo'){evolve(i);save();render();gfModal()}
-  if(m==='gfsw'){if(S.gfs.includes(id)){S.gf=id;log(`改修《${GF[id].n}》。`,'dim')}save();render();gfModal()}
+/* @jx:systems/manual-controls */
 /* @jx:systems/talisman-controls */
   if(m==='arm'){S.armed=S.armed===id?null:id;renderEvent();if(curEv)save()}
   if(m==='dunch'){useDun();save();render()}
@@ -1242,55 +1240,9 @@ function fmtStones(n){return String(Math.max(0,Math.floor(n||0)))}
 const stoneCost=()=>[1,2,6,15,35,70,140][S.realm]??140;
 let curEl='';
 /* ---- 功法 ---- */
-const GF={
-  tuna:{n:'基礎吐納術',gr:0,abs:0,qual:0,run:0,cap:0,req:0},
-  qingyuan:{n:'青元功',gr:1,abs:10,qual:2,run:2,cap:2,req:0},
-  guiyuan:{n:'歸元吐納訣',gr:1,abs:15,qual:0,run:3,cap:3,req:0},
-  chiyang:{n:'赤陽歸元訣',gr:2,abs:25,qual:10,run:3,cap:5,req:1,el:'火'},
-  qingmu:{n:'青木歸元訣',gr:2,abs:30,qual:0,run:5,cap:5,req:1,el:'木',life:20},
-  xuanming:{n:'玄冥歸元訣',gr:2,abs:25,qual:5,run:8,cap:2,req:1,el:'寒'},
-  xingyan:{n:'星衍訣',gr:2,abs:30,qual:5,run:5,cap:5,req:2},
-  wanxiang:{n:'萬象混元道經',gr:3,abs:45,qual:15,run:10,cap:10,req:3}
-};
-const GFK=[['abs','吸收','修煉速度'],['qual','質量','戰鬥勝算'],['run','運轉','突破成功率'],['cap','容量','丹符器成功率']];
-const EVO=[
-  {to:'chiyang',from:['guiyuan'],need:{lingzhi:1},realm:1,d:'以火靈芝的火性淬煉經脈，走烈陽一路'},
-  {to:'qingmu',from:['guiyuan'],need:{ginseng:3},realm:1,d:'以百年紫參的生機溫養經脈，壽元+20年'},
-  {to:'xuanming',from:['guiyuan'],need:{lotus:1},realm:1,d:'以千年雪蓮的寒氣洗練經脈，偏重運轉'},
-  {to:'wanxiang',from:['chiyang','qingmu','xuanming','xingyan'],need:{star:2},realm:3,d:'融匯所學，萬法歸一'}
-];
-const gfCh=()=>S.gfp?.[S.gf]||1;
-const gfStat=k=>{const g=GF[S.gf||'tuna'];return Math.round((g[k]||0)*[0,.5,.75,1][gfCh()]*(S.realm>gfMaxR(S.gf||'tuna')?.5:1))+(k==='abs'&&hasT('tuna')?5:0)};
-function learnGf(id,ch=1){S.gfs??=['tuna'];S.gfp??={};if(!S.gfs.includes(id))S.gfs.push(id);S.gfp[id]=Math.max(S.gfp[id]||0,ch);if(!S.gf||S.gf==='tuna')S.gf=id}
-const canwuNeed=()=>GF[S.gf].req+gfCh();
-const canwuRate=()=>Math.round(Math.min(.95,.4+S.wx*.05+(hasT('tuna')?.2:0)+(S.mtb||0)/100)*100);
-function canwu(){
-  if(S.gf==='tuna'||gfCh()>=3||!canwuOk())return;
-  for(let i=0;i<6;i++)if(!passMonth())return;
-  const cwOk=Math.random()*100<canwuRate();S.mtb=0;
-  if(cwOk){S.gfp[S.gf]++;log(`閉關參悟半年，《${GF[S.gf].n}》${CHN[gfCh()]}大成。`,'gold');awaken('tuna',.2,true)}
-  else log(`閉關參悟《${GF[S.gf].n}》半年，始終不得其門。`,'dim');
-}
-function evolve(i){
-  const e=EVO[i];if(!e.from.includes(S.gf)||gfCh()<3||S.realm<e.realm||(e.ok&&!e.ok())||!Object.entries(e.need).every(([k,n])=>has(k,n)))return;
-  for(const [k,n] of Object.entries(e.need))take(k,n);
-  const from=GF[S.gf].n;learnGf(e.to,1);S.gf=e.to;
-  log(`功法進化：${e.d}，《${from}》化為${GRADE[GF[e.to].gr]}階《${GF[e.to].n}》上篇，可修至${REALMS[gfMaxR(e.to)].n}期。`,'gold');
-}
-function gfModal(){
-  const g=GF[S.gf],ch=gfCh();
-  const stats=GFK.map(([k,n,d])=>`<li><div><b>${n} ${gfStat(k)?(gfStat(k)>0?'+':'')+gfStat(k)+'%':'—'}</b><small>${d}</small></div></li>`).join('');
-  let cw='';
-  if(S.gf==='tuna')cw='<p class="small">基礎吐納術沒有篇章可參悟。可在百草谷、遊歷或坊市取得更好的功法。</p>';
-  else if(ch>=3)cw='<p class="small">此功已全篇大成。</p>';
-  else cw=`<div class="row inline"><button data-m="canwu" ${canwuOk()?'':'disabled'}>參悟${CHN[ch+1]}（半年・把握${canwuRate()}%）</button></div>${!canwuOk()?`<p class="small">需${canwuNeedTxt()}方能參悟${CHN[ch+1]}。</p>`:''}`;
-  const evo=EVO.map((e,i)=>({e,i})).filter(x=>x.e.from.includes(S.gf)&&!S.gfs.includes(x.e.to));
-  const evoH=evo.length?`<h4>功法進化</h4><ul class="items">${evo.map(({e,i})=>{const ok=ch>=3&&S.realm>=e.realm&&(!e.ok||e.ok())&&Object.entries(e.need).every(([k,n])=>has(k,n));return `<li><div><b>${GRADE[GF[e.to].gr]}階《${GF[e.to].n}》</b><small>${e.d}。需${nmiss(ch<3,'全篇大成')}、${nmiss(S.realm<e.realm,REALMS[e.realm].n+'期')}、${matHtml(e.need)}${e.why?'・'+e.why():''}</small></div><button data-m="evo" data-i="${i}" ${ok?'':'disabled'}>進化</button></li>`}).join('')}</ul>`:'';
-  const others=S.gfs.filter(id=>id!==S.gf);
-  const sw=others.length?`<h4>已學功法</h4><ul class="items">${others.map(id=>`<li><div><b>${GRADE[GF[id].gr]}階《${GF[id].n}》</b><span class="sub">${CHN[S.gfp[id]||1]||'—'}</span><small>${gfInfo(id)}</small></div><button data-m="gfsw" data-id="${id}">改修</button></li>`).join('')}</ul>`:'';
-  modal(`<h3>功法</h3><p>主修：<b class="gold">${GRADE[g.gr]}階《${g.n}》</b>${S.gf==='tuna'?'':`・${CHN[ch]}${g.el?`・${g.el}屬性`:''}`}</p><p class="small">${gfInfo(S.gf)}</p>${S.realm>gfMaxR(S.gf)?`<p class="warn">你的境界已超過此功上限（${REALMS[gfMaxR(S.gf)].n}期），效果減半。該換更高階的功法了。</p>`:''}<p class="small">篇章越深，四項數值越完整：上篇五成、中篇七成半、下篇十成。</p><p>戰鬥鬥技：<b class="gold">「${(SKILL[S.gf]||SKILL.tuna)[0]}」</b>・威力${(SKILL[S.gf]||SKILL.tuna)[1]}倍${SKD[S.gf]?'・'+SKD[S.gf]:''}</p>
-  <ul class="items">${stats}</ul>${cw}${evoH}${sw}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
-}
+/* @jx:systems/manual-catalog */
+/* @jx:systems/manual-practice */
+/* @jx:systems/manual-menu */
 /* ---- 法寶 ---- */
 /* @jx:systems/artifacts */
 /* @jx:systems/equipment-effects */
@@ -1362,7 +1314,7 @@ const fameT=()=>{const f=S.fame||0;return (FAME.find(([a,b])=>f>=a&&f<=b)||FAME[
 const fameShop=()=>((S.fame||0)<=-5?1.2:(S.fame||0)>=15?.9:(S.fame||0)>=8?.95:1)*(S.flags?.moScar>S.m?(S.flags.moScarR||1.2):1);
 const qRew=n=>Math.round(n*((S.fame||0)>=8?1.5:1));
 const FAMED={惡名昭彰:'坊市漲價兩成，正道修士會上門討伐，魔道散修會來拉攏。',無名之輩:'沒有特別影響。',小有名氣:'遊歷時更常有人上門求助。',一方俠士:'支線獎勵提高五成，坊市九五折，並保有「小有名氣」的效果。',名動一方:'宗門會來招攬，也會有人慕名挑戰；並保有以上所有好處。'};
-GF.xuesha={n:'血煞功',gr:2,abs:35,qual:12,run:-5,cap:0,req:1,el:'血'};
+/* @jx:systems/manual-blood */
 /* @jx:legacy/reputation */
 EVENTS.forEach(e=>{e.id=e.t.slice(0,10)});
 
@@ -1494,45 +1446,8 @@ const OH={
 /* @jx:systems/sect-interrupts */
 
 /* ===== V0.8.3：功法擴充、功法上限、宗門任務與書院委託各一百則 ===== */
-Object.assign(GF,{
-  yunbu:{n:'雲步訣',gr:1,abs:5,qual:6,run:2,cap:0,req:0},
-  qingyunxin:{n:'青雲心法',gr:1,abs:12,qual:2,run:4,cap:2,req:0},
-  panshi:{n:'磐石功',gr:1,abs:6,qual:5,run:2,cap:0,req:0,life:10},
-  liuyun:{n:'流雲掌經',gr:2,abs:18,qual:10,run:4,cap:2,req:1},
-  zixiao:{n:'紫霄雷訣',gr:2,abs:20,qual:14,run:2,cap:0,req:1,el:'雷'},
-  hantan:{n:'寒潭冰心訣',gr:2,abs:22,qual:6,run:8,cap:2,req:1,el:'寒'},
-  zhenyue:{n:'鎮岳霸體',gr:2,abs:14,qual:14,run:3,cap:0,req:1,life:30},
-  wanjian:{n:'青雲萬劍訣',gr:3,abs:35,qual:22,run:6,cap:2,req:2},
-  jiuxiao:{n:'九霄神雷訣',gr:3,abs:34,qual:24,run:4,cap:0,req:2,el:'雷'},
-  taiqing:{n:'太清歸一經',gr:3,abs:42,qual:8,run:14,cap:8,req:2},
-  mingxin:{n:'明心訣',gr:1,abs:8,qual:0,run:6,cap:6,req:0},
-  baicao:{n:'百草經',gr:1,abs:8,qual:0,run:2,cap:12,req:0},
-  fuyin:{n:'符印真解',gr:2,abs:15,qual:4,run:4,cap:18,req:1},
-  qianji:{n:'千機鍛訣',gr:2,abs:15,qual:6,run:3,cap:18,req:1,el:'火'},
-  guanxing:{n:'觀星訣',gr:2,abs:25,qual:4,run:10,cap:4,req:1},
-  dayan:{n:'天衍大衍經',gr:3,abs:38,qual:8,run:14,cap:18,req:2}
-});
-Object.assign(SKILL,{yunbu:['流雲步',1.6,''],qingyunxin:['青雲指',1.7,''],panshi:['磐石拳',1.7,''],liuyun:['流雲掌',1.9,''],zixiao:['紫霄雷掌',2.0,'雷'],hantan:['寒潭凝冰',1.8,'寒'],zhenyue:['鎮岳崩山',2.0,''],wanjian:['萬劍歸宗',2.4,''],jiuxiao:['九霄神雷',2.4,'雷'],taiqing:['太清一氣',2.2,''],mingxin:['明心照影',1.6,''],baicao:['百草纏',1.6,'木'],fuyin:['符印爆',1.8,''],qianji:['千機刃',1.9,'火'],guanxing:['星落如雨',2.0,''],dayan:['大衍天機',2.3,'']});
-EVO.push(
-  {to:'qingyun',from:['qingyunxin'],need:{iron:5},realm:2,d:'以寒鐵淬煉劍意，心法化為劍典'},
-  {to:'zhenyue',from:['panshi'],need:{core2:2},realm:2,d:'以二階妖丹的血氣錘煉肉身'},
-  {to:'liuyun',from:['yunbu'],need:{core2:1},realm:2,d:'步法入掌，身隨意走'},
-  {to:'wanjian',from:['qingyun'],need:{meteor:2},realm:3,d:'以星隕鐵鑄萬劍之意'},
-  {to:'jiuxiao',from:['zixiao'],need:{leimu:2},realm:3,d:'以雷擊木引九霄雷意入體'},
-  {to:'tianyan',from:['baicao','mingxin'],need:{ginseng:3},realm:2,d:'由一藝通百藝，推演天衍'},
-  {to:'guanxing',from:['mingxin'],need:{star:1},realm:2,d:'以星辰砂觀星定心'},
-  {to:'dayan',from:['tianyan'],need:{star:2},realm:3,d:'大衍之數，推演萬象'}
-);
-const gfMaxR=id=>GF[id]?.max??[1,2,3,4,5,5,5][GF[id]?.gr||0];
-const GSP={xuesha:'運轉逆行：心魔關成功率−10%',qingmu:'命中後回復生命',xuanming:'寒氣削弱敵人攻擊'};
-function gfInfo(id){
-  const g=GF[id],sk=SKILL[id]||SKILL.tuna;
-  const use=`${GFK.map(([k,n])=>`${n}${g[k]>=0?'+':''}${g[k]}%`).join('・')}（全篇）${g.el?`・${g.el}屬性`:''}${g.life?`・壽元+${g.life}年`:''}・鬥技「${sk[0]}」威力${sk[1]}倍${GSP[id]?'・'+GSP[id]:''}`;
-  const es=EVO.filter(e=>e.from.includes(id));
-  const evo=es.length?'可進化為'+es.map(e=>`${GRADE[GF[e.to].gr]}階《${GF[e.to].n}》（可修至${REALMS[gfMaxR(e.to)].n}期，分上中下篇；需全篇大成、${REALMS[e.realm].n}期、${Object.entries(e.need).map(([k,n])=>`${ITEMS[k].n}×${n}`).join('、')}）`).join('，或'):'不可進化';
-  const mx=gfMaxR(id),lim=id==='tuna'?`沒有篇章；可修至${REALMS[mx].n}期，超過後效果減半`:`上中下三篇，中篇需${gfChTxt(id,2)}、下篇需${gfChTxt(id,3)}才能參悟；可修至${REALMS[mx].n}期，境界超過後效果減半`;
-  return `功用：${use}<br>進化：${evo}<br>上限：${lim}`;
-}
+/* @jx:systems/manual-extended */
+/* @jx:systems/manual-info */
 /* ---- 貢獻堂、院值殿的功法 ---- */
 /* @jx:systems/org-manuals */
 /* ---- 任務模板 ---- */
@@ -1621,23 +1536,7 @@ function trialPick(){if(S.qingjie&&Math.random()<.5){const q=TRIAL.find(e=>e.id=
 /* @jx:systems/breakthrough-items */
 /* @jx:systems/breakthrough-menu */
 /* @jx:systems/breakthrough-actions */
-Object.assign(GF,{
-  tianxu:{n:'太虛九霄經',gr:4,abs:55,qual:20,run:16,cap:10,req:3},
-  jianzang:{n:'萬劍朝宗錄',gr:4,abs:45,qual:34,run:8,cap:2,req:3},
-  leizu:{n:'雷祖真解',gr:4,abs:44,qual:36,run:6,cap:0,req:3,el:'雷'},
-  qiankun:{n:'乾坤造化經',gr:4,abs:48,qual:10,run:14,cap:26,req:3},
-  xianlu:{n:'九霄仙籙',gr:5,abs:70,qual:30,run:20,cap:15,req:3,life:300},
-  daoyi:{n:'大道歸一',gr:6,abs:90,qual:42,run:26,cap:22,req:3,life:800}
-});
-Object.assign(SKILL,{tianxu:['太虛無極',2.6,''],jianzang:['萬劍朝宗',2.9,''],leizu:['雷祖法相',2.9,'雷'],qiankun:['乾坤一擲',2.5,''],xianlu:['仙籙天書',3.2,''],daoyi:['大道無形',3.6,'']});
-EVO.push(
-  {to:'tianxu',from:['wanxiang','taiqing'],need:{star:3,meteor:3},realm:4,d:'太虛無極，九霄為宗'},
-  {to:'jianzang',from:['wanjian'],need:{meteor:4,core3:2},realm:4,d:'萬劍歸宗之後，再求萬劍朝宗'},
-  {to:'leizu',from:['jiuxiao'],need:{leimu:4,star:1},realm:4,d:'以雷擊木與星辰砂重鑄雷意，直溯雷祖'},
-  {to:'qiankun',from:['dayan'],need:{star:3,lotus:2},realm:4,d:'大衍推盡，乾坤自成'},
-  {to:'xianlu',from:['tianxu','jianzang','leizu','qiankun'],need:{star:5,fruit:1},realm:5,d:'天階大成，叩問仙門'},
-  {to:'daoyi',from:['xianlu'],need:{star:8,fruit:3,lotus:3},realm:5,d:'仙籙之後，萬法歸於一道'}
-);
+/* @jx:systems/manual-upper */
 SSHOP.push({gf:'qingyun_heaven',c:7000,r:4},{gf:'tianxu',c:20000,r:4});
 ASHOP.push({gf:'qiankun',c:18000});
 /* ---- 稱呼：〔〕記號依性別替換（新內容用） ---- */
@@ -2226,9 +2125,7 @@ $('card').addEventListener('toggle',e=>{
 /* ===== V1.0.22：下山遊歷一般事件 300 則、半妖與古魔遺族專屬各 50 則 ===== */
 const TVB=s=>TKB(s.replace(/«([^«»]*)»/g,(_,x)=>{const a=x.split('|');return a[{ren:0,yao:1,mo:2}[rk()]]??a[0]}));
 /* V1.0.39：事件給功法／參悟功法／覺醒天賦的效果標記 gf:編號（gf:? 隨機機緣功法）、gfp、aw:天賦:機率 */
-function gfAdv(id){id=id||S.gf;const ch=S.gfp?.[id]||1;if(id&&id!=='tuna'&&GF[id]&&ch<3&&(id!==S.gf||canwuOk())){S.gfp[id]=ch+1;return `你以此印證《${GF[id].n}》，豁然貫通，進入${CHN[ch+1]}。`}S.ins=(S.ins||0)+5;return '你把其中的道理記在心裡。下次衝關+5%。'}
-function gfGain(id){S.gfs??=['tuna'];S.gfp??={};if(id==='?'){const L=FIELD_GF.filter(x=>GF[x]&&!S.gfs.includes(x)&&GF[x].gr<=Math.max(1,S.realm));if(!L.length)return gfAdv();id=L[rnd(0,L.length-1)]}if(!GF[id])return '';if(S.gfs.includes(id))return gfAdv(id);learnGf(id);return `得到${GRADE[GF[id].gr]}階功法《${GF[id].n}》，可在功法頁改修。`}
-function fxGf(t){let m;if((m=t.match(/^gf:([\w?]+)$/)))return gfGain(m[1]);if(t==='gfp')return gfAdv();if((m=t.match(/^aw:(\w+):(\d+)$/))){const a=awaken(m[1],+m[2]/100,true);return a?a+'。':''}return null}
+/* @jx:systems/manual-rewards */
 function tvFx(fx){
   if(!fx)return '';let o='';
   for(const t of fx.trim().split(/\s+/)){
@@ -2392,24 +2289,7 @@ Object.assign(OH,{lawgo:k=>{
   S._lawk=1;closeModal();if(secludeWithDuesCheck(Math.max(1,120-(S.lawStudy?.p||0)),false))return;S._lawk=0;if(!S.dead){save();render()}
 }});
 /* 法則真經（道階，適用到煉虛） */
-Object.assign(GF,{
-  fentian:{n:'焚天真解',gr:6,abs:85,qual:40,run:22,cap:40,req:3,el:'火',life:1200,max:6},
-  taixiao:{n:'太霄雷典',gr:6,abs:85,qual:55,run:24,cap:15,req:3,el:'雷',life:1200,max:6},
-  taiyin:{n:'太陰玄冰錄',gr:6,abs:88,qual:38,run:35,cap:20,req:3,el:'寒',life:1200,max:6},
-  youming:{n:'幽冥鎮魂經',gr:6,abs:86,qual:42,run:28,cap:22,req:3,life:1200,max:6},
-  zhoutian:{n:'周天星斗經',gr:6,abs:92,qual:38,run:26,cap:28,req:3,life:1200,max:6}
-});
-GF.daoyi.max=6;
-Object.assign(SKILL,{fentian:['焚天',3.8,'火'],taixiao:['九霄雷獄',3.9,'雷'],taiyin:['玄冰封天',3.7,'寒'],youming:['鎮魂',3.7,''],zhoutian:['星斗大陣',3.7,'']});
-Object.assign(GSP,{fentian:'火之法則效果×1.5',taixiao:'天劫雷傷再−10%',taiyin:'衝煉虛心魔關+5%、心境下降減半',youming:'神識+30%、靈寵忠誠不降',zhoutian:'佈陣成功率+10%、墜星湖奇遇+50%'});
-{const SECT_HEAVEN=['qingyun_heaven','tianjian_heaven','baihua_heaven','xuanfu_heaven','jinwu_heaven','hanyue_heaven','yushou_heaven','qianji_heaven','yunyou_heaven','zhengyi_heaven','xuesha_heaven','shihun_heaven'].filter(id=>GF[id]);
- const SP={fire:{lingzhi:4},thunder:{leimu:6},ice:{lotus:4},soul:{core3:6},star:{meteor:6}};
- const DESC={fentian:'以火之法則重煉功基，萬火歸於一焚',taixiao:'雷之法則入經，九霄雷霆為我所御',taiyin:'冰之法則凝心，太陰照影，萬念不侵',youming:'魂之法則鎮神，幽冥之下自有秩序',zhoutian:'星之法則入脈，周天星斗運轉於身'};
- const mk=(to,from,base)=>{const k=LAW_GF_K[to],need={...base};for(const [a,n] of Object.entries(SP[k]))need[a]=(need[a]||0)+n;
-   EVO.push({to,from,need,realm:5,d:DESC[to],ok:()=>lawLv(k)>=2&&!lawGfOwned(['daoyi',...LAW_GF]),why:()=>`${LAWN[k]}需大成（目前${LAWLV[lawLv(k)]}）${lawGfOwned(['daoyi',...LAW_GF])?'・已選定其他道階功法，不能再修':''}`})};
- for(const to of LAW_GF){mk(to,['xianlu'],{star:6,fruit:2});mk(to,SECT_HEAVEN,{star:10,fruit:2,lotus:2})}
- const dy=EVO.find(e=>e.to==='daoyi');if(dy){dy.ok=()=>!lawGfOwned();dy.why=()=>lawGfOwned()?'已選定法則真經，不能再修大道歸一':''}
-}
+/* @jx:systems/manual-law */
 /* 煉虛丹藥 */
 const LX_PILLS=[
   {id:'xuyuan',n:'虛元凝神丹',sell:9000,mat:{star:6,lotus:3,core3:3,fruit:1},xw:300000,icon:'✧',color:'#9fb8ff',pattern:'spiral',ph:[['引虛入爐',60,74],['凝元化液',38,52],['文火溫神',66,80],['收丹歸虛',48,61]]},
@@ -4929,14 +4809,7 @@ function lwXieB(){let v=0;for(const x of (typeof lwDone==='function'?lwDone():[]
 {const f0=fuseB;fuseB=function(k){return f0(k)+(k==='xie'&&S?lwXieB():0)}}
 
 /* 6. 功法篇章依境界解鎖：中篇＝可修至境界的前一個大境界（只差一個境界的、道階：可修至境界初期）；下篇＝可修至境界後期 */
-function gfChNeed(id,ch){const g=GF[id];if(!g)return {r:0,st:0};const mx=gfMaxR(id);
-  if(ch<=1)return {r:g.req||0,st:0};
-  if(ch===2){const late=g.gr>=6||(g.req||0)>=mx-1;return {r:late?mx:mx-1,st:0}}
-  return {r:mx,st:2}}
-function gfChOk(id,ch){const n=gfChNeed(id,ch);return S.realm>n.r||(S.realm===n.r&&(n.st===0||(S.stage||0)>=n.st))}
-function gfChTxt(id,ch){const n=gfChNeed(id,ch);return `${REALMS[n.r].n}${n.st?'後期':'期'}`}
-function canwuOk(){return !!S&&!!GF[S.gf]&&gfChOk(S.gf,gfCh()+1)}
-function canwuNeedTxt(){return gfChTxt(S.gf,gfCh()+1)}
+/* @jx:systems/manual-requirements */
 
 /* 7. 仙階上品兩套（青冥、玄黃）與龍族秘寶（道階下品） */
 /* @jx:systems/immortal-sets */

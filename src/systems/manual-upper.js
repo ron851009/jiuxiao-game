@@ -1,0 +1,17 @@
+Object.assign(GF,{
+  tianxu:{n:'太虛九霄經',gr:4,abs:55,qual:20,run:16,cap:10,req:3},
+  jianzang:{n:'萬劍朝宗錄',gr:4,abs:45,qual:34,run:8,cap:2,req:3},
+  leizu:{n:'雷祖真解',gr:4,abs:44,qual:36,run:6,cap:0,req:3,el:'雷'},
+  qiankun:{n:'乾坤造化經',gr:4,abs:48,qual:10,run:14,cap:26,req:3},
+  xianlu:{n:'九霄仙籙',gr:5,abs:70,qual:30,run:20,cap:15,req:3,life:300},
+  daoyi:{n:'大道歸一',gr:6,abs:90,qual:42,run:26,cap:22,req:3,life:800}
+});
+Object.assign(SKILL,{tianxu:['太虛無極',2.6,''],jianzang:['萬劍朝宗',2.9,''],leizu:['雷祖法相',2.9,'雷'],qiankun:['乾坤一擲',2.5,''],xianlu:['仙籙天書',3.2,''],daoyi:['大道無形',3.6,'']});
+EVO.push(
+  {to:'tianxu',from:['wanxiang','taiqing'],need:{star:3,meteor:3},realm:4,d:'太虛無極，九霄為宗'},
+  {to:'jianzang',from:['wanjian'],need:{meteor:4,core3:2},realm:4,d:'萬劍歸宗之後，再求萬劍朝宗'},
+  {to:'leizu',from:['jiuxiao'],need:{leimu:4,star:1},realm:4,d:'以雷擊木與星辰砂重鑄雷意，直溯雷祖'},
+  {to:'qiankun',from:['dayan'],need:{star:3,lotus:2},realm:4,d:'大衍推盡，乾坤自成'},
+  {to:'xianlu',from:['tianxu','jianzang','leizu','qiankun'],need:{star:5,fruit:1},realm:5,d:'天階大成，叩問仙門'},
+  {to:'daoyi',from:['xianlu'],need:{star:8,fruit:3,lotus:3},realm:5,d:'仙籙之後，萬法歸於一道'}
+);
