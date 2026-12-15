@@ -1,0 +1,16 @@
+Object.assign(NPC,{
+  lu:{n:'陸行舟',met:()=>!!S.flags.lu,romance:()=>true,role:()=>'青雲宗大師兄',dead:()=>false,where:'青雲宗（任務堂）',base:()=>0,
+    log:()=>[S.flags.lu>=1&&'他拎著酒罈，拉你去喝酒',S.flags.lu>=2&&'一起修補護山大陣',S.flags.lu>=3&&'雷火燒了藥園，他想替你扛罪',S.flags.lu>=4&&'主峰日出，他說想去看一次海'].filter(Boolean),
+    tip:'爽朗愛笑、凡事替師弟妹扛下的大師兄，笑容底下藏著從不說的事。陪他喝酒、一起出任務、在他替你扛罪時站出來，最能走進他心裡。喜歡靈蜂蜜、回春丹，最愛延壽果。他一直想下山看一次海。'},
+  shen:{n:'沈清崖',met:()=>S.flags.shen===1,romance:()=>false,role:()=>'青雲宗元嬰長老・你的師父',dead:()=>false,where:'青雲宗',base:()=>20,
+    log:()=>['看過你的任務紀錄，收你入門',S.flags.traitor&&'你叛出了師門'].filter(Boolean),tip:''},
+  qin:{n:'秦霜',met:()=>!!S.flags.qin,romance:()=>true,role:()=>'青雲宗弟子',dead:()=>false,where:'青雲宗（任務堂）',base:()=>0,
+    log:()=>[S.flags.qin>=1&&'奉命帶你熟悉宗門',S.flags.qin>=2&&'一起去斬赤鱗妖蟒',S.flags.qin>=3&&'她中了妖毒，你守在她床前',S.flags.qin>=4&&'在後山崖邊，她說起了弟弟'].filter(Boolean),
+    tip:'外冷內熱的劍修，最看重同門之義。並肩出任務、在她受傷時守著她，最能加深情誼。喜歡清心丹、寒鐵，最愛千年雪蓮。她的心結在後山的崖邊。'},
+  han:{n:'韓烈',met:()=>!!S.flags.han,romance:()=>false,role:()=>'青雲宗內門弟子',dead:()=>false,where:'青雲宗（任務堂、大比）',base:()=>0,
+    log:()=>[S.flags.han&&'在演武場攔住你要切磋',S.flags.han2&&(favGet('han')>=20?'你替他洗清了偷藥的冤屈':'他被誣偷藥時，你沒有出聲')].filter(Boolean),tip:''},
+  xu:{n:'許知意',met:()=>!!S.flags.xu,romance:()=>true,role:()=>'天衍書院學子',dead:()=>false,where:'天衍書院（委託）',base:()=>0,
+    log:()=>[S.flags.xu>=1&&'講堂上，她把筆記推給你看',S.flags.xu>=2&&'院試前夜一起溫書到天亮',S.flags.xu>=3&&'陪她畫完那張燒了手的符',S.flags.xu>=4&&'在藏書閣頂樓一起看星'].filter(Boolean),
+    tip:'書卷氣很重、心思細膩的姑娘，敬重肯下苦功的人。一起溫書、陪她準備院試最能拉近距離。喜歡硃砂墨、黃符紙、靈蜂蜜，最愛玉符胚。她一直想知道，結業之後你要去哪裡。'}
+});
+Object.assign(GIFT,{lu:{like:['honey','heal'],love:['fruit']},shen:{like:['calm','nyd'],love:['star']},qin:{like:['calm','iron'],love:['lotus']},han:{like:['core2','heal'],love:['core3']},xu:{like:['ink','fz1','honey'],love:['fz3']}});

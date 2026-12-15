@@ -1117,10 +1117,7 @@ $('card').addEventListener('click',e=>{
   if(m==='area'){explore(i);if(!S.dead){save();render()}}
   if(m==='tab-alch')alchModal();
   if(m==='qd')questDetail(id);
-  if(m==='rd')relDetail(id);
-  if(m==='rlist')relModal();
-  if(m==='gift'){giveGift(id);save();render();relDetail(id.split(':')[0])}
-  if(m==='npcheal'||m==='npccure'){npcRescue(id,m==='npccure');save();render();relDetail(id.split(':')[0])}
+/* @jx:systems/relation-controls */
   if(m==='qlist')questModal('side');
 /* @jx:systems/forge-controls */
 /* @jx:systems/artifact-controls */
@@ -2127,96 +2124,10 @@ Object.assign(TALENTS,{
 }
 
 /* ===== V0.7.5：好感系統 ===== */
-const NPC={
-  lin:{n:'林玄風',met:()=>!!S.flags.lin,romance:()=>true,
-    role:()=>S.flags.lin?.s==='robbed'&&S.flags.lin2?'已故':S.flags.lin2?'金丹修士':S.flags.linDone?'築基修士':'煉氣散修',
-    dead:()=>S.flags.lin?.s==='robbed'&&!!S.flags.lin2,where:'黑霧山脈初遇；之後他會自己找上門',
-    base:()=>({saved:30,robbed:-50,left:0}[S.flags.lin?.s]??0)+(S.flags.lin?.s==='saved'&&S.flags.linDone?20:0),
-    log:()=>[S.flags.lin&&{saved:'在黑霧山脈救了重傷的他',robbed:'在黑霧山脈搶了他的儲物袋',left:'在黑霧山脈與他擦肩而過'}[S.flags.lin.s],S.flags.linDone&&(S.flags.lin.s==='saved'?'五年後他回來報恩':'五年後他回來尋仇'),S.flags.lin2&&(S.flags.lin.s==='saved'?'他結丹後特地來賀':'他臨終前想見你一面')].filter(Boolean),
-    tip:'重恩義、有傲骨的劍修。一切從黑霧山脈的那一救開始：救他，他會記你一輩子；搶他，幾乎無法挽回。喜歡療傷和突破用的丹藥，最珍惜的是延壽果。'},
-  su:{n:'蘇晚晴',met:()=>!!S.flags.su,romance:()=>true,
-    role:()=>S.flags.su?.fate==='dead'&&S.flags.su.d?'已故・死於古修遺跡':S.flags.su2?'晚晴閣閣主':'散修',
-    dead:()=>S.flags.su?.fate==='dead'&&!!S.flags.su.d,where:'黑霧山脈、古修遺跡；八年後會傳訊找你',
-    base:()=>(S.flags.su?.fate!=='none'?20:5)+(S.flags.su?.ok?20:0)+(S.flags.su2?15:0),
-    log:()=>[S.flags.su&&(S.flags.su.fate==='none'?'婉拒了她聯手獵蟒的邀請':'與她聯手獵殺黑風蟒'),S.flags.su?.ok&&'與她同探遺跡深處的洞府',S.flags.su?.fate==='dead'&&S.flags.su.d&&'在坊市聽到她的死訊',S.flags.su2&&'她開了晚晴閣，請你喝茶'].filter(Boolean),
-    tip:'敢冒險、愛笑的女散修，欣賞能並肩作戰的人，討厭見死不救。聯手獵蟒、同探洞府最能加深情誼；喜歡攻擊符與千年雪蓮，最愛墜星湖的星辰砂。注意：她的命運在初遇時就已注定，有三成多的機會早逝。'},
-  lian:{n:'小蓮',met:()=>S.flags.oldman?.q!==undefined,romance:()=>!!S.flags.lian2&&S.flags.oldman?.q===2,
-    role:()=>S.flags.lian2?(S.flags.oldman?.q===2?'清河丹師':'已嫁人生子'):'採藥人家的孫女',
-    dead:()=>false,where:'百草谷（歷練）',
-    base:()=>({1:10,2:50,'-1':-20,'-2':-60,'-3':0}[S.flags.oldman?.q]??0)+(S.flags.lian2?15:0),
-    log:()=>[S.flags.oldman?.q!==undefined&&'她來求你替爺爺找火靈芝',S.flags.oldman?.q===2&&'你把火靈芝交給了她，爺爺康復了',S.flags.oldman?.q===-1&&'你拒絕了她的請求',S.flags.oldman?.q===-2&&'你把火靈芝留給了自己，爺爺過世了',S.flags.oldman?.q===-3&&'你沒能及時趕回，爺爺過世了',S.flags.lian2&&(S.flags.oldman?.q===2?'她成了丹師，教你丹道':'她帶著孩子和你一起上墳')].filter(Boolean),
-    tip:'敬重行醫濟世、說話算話的人。救活爺爺是一切的關鍵；長大成為丹師後，才會把你放在心上。喜歡凝露草、靈蜂蜜、百年紫參，最愛火靈芝。若爺爺因你而死，好感極難回升。'},
-  mo:{n:'墨老',met:()=>S.flags.mo&&S.flags.mo.s!==-1,romance:()=>false,
-    role:()=>S.flags.mo?.s===4?'已故':'符師',dead:()=>S.flags.mo?.s===4,where:'下山遊歷・往東（渡口）',
-    base:()=>[0,15,20,45,65][S.flags.mo?.s]??0,
-    log:()=>[S.flags.mo?.s>=1&&'在渡口看他畫符，學了八道靈紋',S.flags.mo?.s>=3&&'替他取來雷擊木，學了二階符方',S.flags.mo?.s===4&&'他臨終前把畢生符方傳給你'].filter(Boolean),
-    tip:''},
-  dog:{n:'王二狗',met:()=>!!S.flags.dog,romance:()=>false,
-    role:()=>({1:'青石村的農家少年',2:'成家立業',3:'含飴弄孫',4:'臥病在床',5:'已故'})[S.flags.dog]||'青石村的農夫',dead:()=>S.flags.dog===5||(S.flags.dog===4&&S.age>=S.flags.dogEnd),where:'下山遊歷・回鄉',
-    base:()=>(S.flags.dog||0)*10,
-    log:()=>[(S.flags.dogBeforeDeath??S.flags.dog)>=1&&'一起在村口放了一天牛',(S.flags.dogBeforeDeath??S.flags.dog)>=2&&'喝了他的喜酒',(S.flags.dogBeforeDeath??S.flags.dog)>=3&&'他抱著孫子，問你怎麼都不會老',S.flags.dogVisited&&'他病重時，你回去看他',S.flags.dog===5&&'你回村祭拜他'].filter(Boolean),
-    tip:''},
-  oldman:{n:'採藥老人',met:()=>!!S.flags.oldman,romance:()=>false,
-    role:()=>[-2,-3].includes(S.flags.oldman?.q)?'已故':'採藥老人',dead:()=>[-2,-3].includes(S.flags.oldman?.q),where:'百草谷',
-    base:()=>S.flags.oldman?.h?20:-10,
-    log:()=>[S.flags.oldman&&(S.flags.oldman.h?'在山徑上背扭傷的他回村':'在山徑上對他視而不見'),S.flags.oldman?.q===2&&'你帶回火靈芝救了他，他把祖傳藥圃交給你'].filter(Boolean),tip:''},
-  scholar:{n:'書生',met:()=>!!(qOn('scholar')||S.qdone?.scholar),romance:()=>false,
-    role:()=>S.flags.discount?'清河縣令':'窮書生',dead:()=>false,where:'下山遊歷・往東（渡口）',
-    base:()=>({1:50,'-1':-10}[S.qdone?.scholar]??10),
-    log:()=>[(qOn('scholar')||S.qdone?.scholar)&&'他跪在藥鋪前求紫參救母',S.qdone?.scholar===1&&'你送來紫參，救了他的母親',S.qdone?.scholar===-1&&'你沒有幫他',S.flags.discount&&'他當上縣令，關照坊市'].filter(Boolean),tip:''},
-  hermit:{n:'邋遢老頭',met:()=>!!(qOn('hermit')||S.qdone?.hermit),romance:()=>false,
-    role:()=>S.qdone?.hermit===1?'傳功後遠去的隱士':S.qdone?.hermit===-1?'不知所蹤':'山中隱士',dead:()=>false,where:'下山遊歷（任何方向）',
-    base:()=>({1:45,'-1':-10}[S.qdone?.hermit]??5),
-    log:()=>[(qOn('hermit')||S.qdone?.hermit)&&'他攔住你，要考你三道題',S.qdone?.hermit===1&&'三題全過，他傳你《歸元吐納訣》',S.qdone?.hermit===-1&&'你答錯了，他再也沒出現'].filter(Boolean),tip:''}
-};
-const GIFT={lin:{like:['heal','zjd','pei'],love:['fruit']},su:{like:['huo','lei','lotus'],love:['star']},lian:{like:['herb','honey','ginseng'],love:['lingzhi']},mo:{like:['ink','fz2'],love:['fz3','leimu']},dog:{like:['honey','calm'],love:['fruit']},oldman:{like:['herb','ginseng'],love:['lingzhi']},scholar:{like:['fbook','gfqy'],love:['ginseng']},hermit:{like:['calm','qx'],love:['star']}};
-const favGet=id=>Math.max(-100,Math.min(100,(S.fav?.[id]??0)+raceFav(id)));
-function favAdd(id,n){S.fav??={};S.fav[id]=Math.max(-100,Math.min(100,(S.fav[id]??0)+n))}
-const npcSex=id=>(typeof SEX!=='undefined'&&SEX[id])||NPC[id]?.sex||'m';
-const isSameSex=id=>!!id&&npcSex(id)===(S.sex||'m');
-const favBar=(v,big,id)=>`<div class="tr fv${big?' big':''}"><b class="mid"></b><i style="left:${v>=0?50:50+v/2}%;width:${Math.abs(v)/2}%" class="${v<0?'neg':(id&&isSameSex(id)?'same':'')}"></i></div>`;
-const favTier=v=>v<=-50?'仇深似海':v<=-20?'心存芥蒂':v<10?'點頭之交':v<30?'相識':v<60?'友好':v<85?'知己':'生死之交';
-const loveStage=v=>v<30?'萍水相逢，還談不上什麼':v<60?'對你頗有好感，常常想起你':v<85?'心有所屬，只差一個契機':'情根深種（結為道侶將於 V1.0 開放）';
-function relModal(){
-  const L=Object.entries(NPC).filter(([id,p])=>p.met());
-  modal(`<h3>人際</h3><p class="small">點人物查看詳情、喜好與攻略。好感範圍 −100 到 100：進度條以中線為 0，往右為好感（異性粉色、同性藍色），往左紅色是惡感。</p>${L.length?`<div class="pick">${L.map(([id,p])=>{const v=favGet(id);return `<button data-m="rd" data-id="${id}"><b>${p.n}${S.dao?.id===id||(p.romance()&&!p.dead()&&npcSex(id)&&!isSameSex(id))?' <span class="heart">♡</span>':''}${p.dead()?' <span class="small">（已故）</span>':''}</b><small>${p.role()}・好感 ${v}・${favTier(v)}</small>${favBar(v,0,id)}</button>`}).join('')}</div>`:'<p class="empty">還沒有結識任何人。歷練和遊歷中，會遇到許多人。</p>'}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
-}
-function relDetail(id){
-  const p=NPC[id];if(!p)return relModal();
-  const v=favGet(id),g=GIFT[id],cd=(S.giftCD?.[id]??-99)+6-S.m;
-  const owned=[...g.love,...g.like].filter(k=>has(k));
-  modal(`<h3>${p.n}</h3><p class="small">${p.role()}・常見於：${p.where}</p>
-  <h4>好感</h4><p><b class="gold">${v}・${favTier(v)}</b></p>${favBar(v,1,id)}
-  <h4>喜好</h4><p>喜歡：${g.like.map(k=>ITEMS[k].n).join('、')}<br>最愛：${g.love.map(k=>ITEMS[k].n).join('、')}</p>
-  ${p.dead()?'':`<h4>贈禮</h4>${cd>0?`<p class="small">剛送過禮，${cd}個月後才能再送。</p>`:owned.length?`<ul class="items">${owned.map(k=>`<li><div><b>${ITEMS[k].n}</b><span class="sub">持有 ×${pqCount(k)}</span><small>${g.love.includes(k)?'最愛・好感+15':'喜歡・好感+8'}</small></div><button data-m="gift" data-id="${id}:${k}">贈送</button></li>`).join('')}</ul>`:'<p class="small">身上沒有對方喜歡的東西。</p>'}`}
-  <h4>往事</h4>${p.log().length?`<ol class="steps">${p.log().map(x=>`<li>${x}</li>`).join('')}</ol>`:'<p class="small">—</p>'}
-  ${p.romance()?`<h4>情緣攻略${S.dao?.id===id?' <span class="heart">♡</span>':''}</h4><p>目前：${p.dead()?'斯人已逝。':loveStage(v)}</p><p class="small">${p.tip}</p>`:''}
-  <div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
-}
-function giveGift(arg){
-  const [id,k]=arg.split(':');const g=GIFT[id];if(!g||!has(k)||NPC[id].dead()||(S.giftCD?.[id]??-99)+6>S.m)return;
-  take(k);const n=g.love.includes(k)?15:8;favAdd(id,n);S.giftCD??={};S.giftCD[id]=S.m;
-  log(`托人將${ITEMS[k].n}送給${NPC[id].n}。好感+${n}。`,'dim');
-}
-{
-  const pf=(start,idx,fn)=>{const ev=EVENTS.find(e=>e.t.startsWith(start));const c=ev&&ev.ch[idx];if(!c)return;const o=c.r;c.r=()=>{const r=o();if(!S.dead)fn(r);return r}};
-  const byL=(start,lab,fn)=>{const ev=EVENTS.find(e=>e.t.startsWith(start));if(!ev)return;ev.ch.forEach((c,i)=>{if(typeof c.t==='string'&&c.t.includes(lab))pf(start,i,fn)})};
-  byL('林間血跡未乾','以丹藥相救',()=>favAdd('lin',30));byL('林間血跡未乾','以自身靈力',()=>favAdd('lin',30));byL('林間血跡未乾','取其儲物袋',()=>favAdd('lin',-50));
-  pf('「恩公留步！」',0,()=>favAdd('lin',20));pf('「當年那個儲物袋',0,()=>favAdd('lin',-10));pf('「當年那個儲物袋',1,()=>favAdd('lin',20));
-  pf('林玄風也結了丹',0,()=>favAdd('lin',10));pf('一名年輕修士找到你：「家師林玄風',0,()=>favAdd('lin',40));
-  pf('一名女散修叫住你',0,()=>favAdd('su',20));pf('一名女散修叫住你',1,()=>favAdd('su',5));
-  pf('蘇晚晴的傳訊符',0,()=>favAdd('su',20));pf('蘇晚晴的傳訊符',1,()=>favAdd('su',-5));pf('蘇晚晴開了一座',0,()=>favAdd('su',15));
-  pf('山徑上，一位採藥老人',0,()=>favAdd('oldman',20));pf('山徑上，一位採藥老人',1,()=>favAdd('oldman',-10));
-  pf('一個小姑娘找到你：「我叫小蓮',0,()=>favAdd('lian',10));pf('一個小姑娘找到你：「我叫小蓮',1,()=>favAdd('lian',-20));
-  pf('你帶著火靈芝回到村裡',0,()=>{favAdd('lian',40);favAdd('oldman',20)});pf('你帶著火靈芝回到村裡',1,()=>favAdd('lian',-60));
-  pf('小蓮披著麻衣',0,()=>favAdd('lian',-10));pf('小蓮長大了',0,()=>favAdd('lian',15));pf('小蓮已嫁人生子',0,()=>favAdd('lian',15));
-  pf('渡口邊，一個邋遢老頭蹲在地上畫符',0,()=>favAdd('mo',15));pf('墨老又蹲在渡口',0,()=>favAdd('mo',5));pf('墨老接過雷擊木',0,()=>favAdd('mo',25));pf('一隻紙鶴落在你掌心',0,()=>favAdd('mo',20));
-  pf('村口大樹下，兒時玩伴王二狗',0,()=>favAdd('dog',10));pf('王二狗要成親了',0,()=>favAdd('dog',15));pf('王二狗要成親了',1,()=>favAdd('dog',5));
-  pf('王二狗抱著孫子',0,()=>favAdd('dog',10));pf('阿秀託人捎信',0,()=>favAdd('dog',15));pf('阿秀託人捎信',1,()=>favAdd('dog',30));
-  pf('渡口邊，一個窮書生',0,()=>favAdd('scholar',10));pf('渡口邊，一個窮書生',1,()=>favAdd('scholar',-10));pf('書生還在渡口等你',0,()=>favAdd('scholar',40));pf('渡口新來的縣令',0,()=>favAdd('scholar',10));
-  pf('山道旁，一個邋遢老頭攔住你',0,()=>favAdd('hermit',5));
-  {const ev=EVENTS.find(e=>e.t.startsWith('邋遢老頭又出現了'));if(ev){const o=ev.ch[0].r;ev.ch[0].r=()=>{const b=qOn('hermit')?.step??0;const r=o();if(qOn('hermit')&&(qOn('hermit').step>b))favAdd('hermit',10);else if(S.qdone?.hermit===1)favAdd('hermit',15);else if(S.qdone?.hermit===-1)favAdd('hermit',-10);return r}}}
-}
+/* @jx:systems/npc-catalog */
+/* @jx:systems/affinity */
+/* @jx:systems/relation-menu */
+/* @jx:systems/affinity-events */
 
 /* ===== V0.8：宗門、書院、逃亡、執法堂 ===== */
 /* @jx:systems/org-ranks */
@@ -2245,22 +2156,7 @@ EVENTS.forEach(e=>{e.id=e.t.slice(0,10)});
 /* @jx:legacy/sect-arcs */
 EVENTS.forEach(e=>{e.id=e.t.slice(0,10)});
 /* ---- 人際 ---- */
-Object.assign(NPC,{
-  lu:{n:'陸行舟',met:()=>!!S.flags.lu,romance:()=>true,role:()=>'青雲宗大師兄',dead:()=>false,where:'青雲宗（任務堂）',base:()=>0,
-    log:()=>[S.flags.lu>=1&&'他拎著酒罈，拉你去喝酒',S.flags.lu>=2&&'一起修補護山大陣',S.flags.lu>=3&&'雷火燒了藥園，他想替你扛罪',S.flags.lu>=4&&'主峰日出，他說想去看一次海'].filter(Boolean),
-    tip:'爽朗愛笑、凡事替師弟妹扛下的大師兄，笑容底下藏著從不說的事。陪他喝酒、一起出任務、在他替你扛罪時站出來，最能走進他心裡。喜歡靈蜂蜜、回春丹，最愛延壽果。他一直想下山看一次海。'},
-  shen:{n:'沈清崖',met:()=>S.flags.shen===1,romance:()=>false,role:()=>'青雲宗元嬰長老・你的師父',dead:()=>false,where:'青雲宗',base:()=>20,
-    log:()=>['看過你的任務紀錄，收你入門',S.flags.traitor&&'你叛出了師門'].filter(Boolean),tip:''},
-  qin:{n:'秦霜',met:()=>!!S.flags.qin,romance:()=>true,role:()=>'青雲宗弟子',dead:()=>false,where:'青雲宗（任務堂）',base:()=>0,
-    log:()=>[S.flags.qin>=1&&'奉命帶你熟悉宗門',S.flags.qin>=2&&'一起去斬赤鱗妖蟒',S.flags.qin>=3&&'她中了妖毒，你守在她床前',S.flags.qin>=4&&'在後山崖邊，她說起了弟弟'].filter(Boolean),
-    tip:'外冷內熱的劍修，最看重同門之義。並肩出任務、在她受傷時守著她，最能加深情誼。喜歡清心丹、寒鐵，最愛千年雪蓮。她的心結在後山的崖邊。'},
-  han:{n:'韓烈',met:()=>!!S.flags.han,romance:()=>false,role:()=>'青雲宗內門弟子',dead:()=>false,where:'青雲宗（任務堂、大比）',base:()=>0,
-    log:()=>[S.flags.han&&'在演武場攔住你要切磋',S.flags.han2&&(favGet('han')>=20?'你替他洗清了偷藥的冤屈':'他被誣偷藥時，你沒有出聲')].filter(Boolean),tip:''},
-  xu:{n:'許知意',met:()=>!!S.flags.xu,romance:()=>true,role:()=>'天衍書院學子',dead:()=>false,where:'天衍書院（委託）',base:()=>0,
-    log:()=>[S.flags.xu>=1&&'講堂上，她把筆記推給你看',S.flags.xu>=2&&'院試前夜一起溫書到天亮',S.flags.xu>=3&&'陪她畫完那張燒了手的符',S.flags.xu>=4&&'在藏書閣頂樓一起看星'].filter(Boolean),
-    tip:'書卷氣很重、心思細膩的姑娘，敬重肯下苦功的人。一起溫書、陪她準備院試最能拉近距離。喜歡硃砂墨、黃符紙、靈蜂蜜，最愛玉符胚。她一直想知道，結業之後你要去哪裡。'}
-});
-Object.assign(GIFT,{lu:{like:['honey','heal'],love:['fruit']},shen:{like:['calm','nyd'],love:['star']},qin:{like:['calm','iron'],love:['lotus']},han:{like:['core2','heal'],love:['core3']},xu:{like:['ink','fz1','honey'],love:['fz3']}});
+/* @jx:systems/sect-contacts */
 /* ---- 點擊 ---- */
 const OH={
   sex:id=>pickSexFn(id),
@@ -2572,12 +2468,7 @@ const pickT=(P,d)=>{const c=(d-1)/3*(P.length-1),rec=S?(S.rd??=[]):[];let id;
 /* @jx:legacy/gender */
 /* ---- 新情緣對象 ---- */
 /* @jx:legacy/romance */
-Object.assign(NPC,{
-  ying:{n:'應無塵',met:()=>!!S.flags.ying,romance:()=>true,role:()=>'天劍門劍修',dead:()=>false,where:'黑霧山脈、古修遺跡',base:()=>0,log:()=>[S.flags.ying>=1&&'在黑霧中替你斬下妖狼',S.flags.ying>=2&&'在劍塚前說起師父',S.flags.ying>=3&&'你救了重傷的他'].filter(Boolean),tip:'寡言冷淡的劍修，嘴上趕人，心裡記恩。陪他、救他最能打動他。喜歡寒鐵、回春丹，最愛星隕鐵。'},
-  huamian:{n:'花眠',met:()=>!!S.flags.huamian,romance:()=>true,role:()=>'百花谷丹修',dead:()=>false,where:'百草谷',base:()=>0,log:()=>[S.flags.huamian>=1&&'在花海裡替你看傷',S.flags.huamian>=2&&'月圓夜一起等靈草開花',S.flags.huamian>=3&&'她炸了替你煉的丹爐'].filter(Boolean),tip:'溫柔又有點迷糊的丹修，喜歡陪伴勝過禮物。陪她採藥、煉丹最能拉近距離。喜歡凝露草、靈蜂蜜，最愛千年雪蓮。'},
-  mowen:{n:'莫問',met:()=>!!S.flags.mowen,romance:()=>true,role:()=>'雲遊浪子',dead:()=>false,where:'下山遊歷（任何方向）',base:()=>0,log:()=>[S.flags.mowen>=1&&'在路邊酒攤一起喝酒',S.flags.mowen>=2&&'他被人追著跑，撞進你懷裡',S.flags.mowen>=3&&'他帶你去看自己的墳'].filter(Boolean),tip:'玩世不恭的浪子，藏著很重的過去。講義氣、懂分寸的人才能走近他。喜歡靈蜂蜜、清心丹，最愛延壽果。'}
-});
-Object.assign(GIFT,{ying:{like:['iron','heal'],love:['meteor']},huamian:{like:['herb','honey'],love:['lotus']},mowen:{like:['honey','calm'],love:['fruit']}});
+/* @jx:systems/travel-contacts */
 /* ---- 交通工具 ---- */
 /* @jx:systems/mount-items */
 const TP_COST=()=>S.zhen?.arr?.chuansong?0:([30,30,80,200,500,1200,2400][S.realm]??2400);
@@ -2609,53 +2500,14 @@ Object.assign(OH,{
 
 function useTp(){if(S.tpNext){if(S.stones>=TP_COST())S.stones-=TP_COST();else S.tpNext=0}}
 /* ===== V1.0a：各宗門師父與同門 ===== */
-const SNPC={
-  tianjian:{m:['lingjue','凌絕','天劍門劍主'],p:'ying'},
-  baihua:{m:['huapo','花婆婆','百花谷谷主'],p:'huamian'},
-  xuanfu:{m:['fuqian','符千秋','玄符閣閣主'],p:'guyan'},
-  jinwu:{m:['lieyang','烈陽真人','金烏殿殿主'],p:'helian'},
-  hanyue:{m:['lengshuang','冷霜月','寒月宮宮主'],p:'yuejian'},
-  yushou:{m:['xiongda','熊大山','御獸宗長老'],p:'aman'},
-  qianji:{m:['qitian','齊天工','千機樓樓主'],p:'fangcun'},
-  yunyou:{m:['laojiu','老酒鬼','雲遊散盟盟主'],p:'mowen'},
-  zhengyi:{m:['xuanzhen','玄真道長','正一道宮宮主'],p:'xieqx'},
-  xuesha:{m:['tuqian','屠千秋','血煞宗長老'],p:'hongxiao'},
-  shihun:{m:['guishi','鬼師','噬魂教護法'],p:'wuming'}
-};
+/* @jx:systems/mentor-catalog */
 /* @jx:systems/sect-mentor */
 /* 拜師事件 */
-for(const [sid,o] of Object.entries(SNPC)){
-  const [id,nm,role]=o.m,ev=SECTS[sid].evil;
-  EVENTS.push({a:ev?'evil':'sect',w:0,pri:1,c:()=>inS(sid)&&!S.org.guest&&S.org.r>=1&&mentorReady()&&S.flags['m_'+sid]===undefined&&aliveNpc(id),t:ev?`${role}${nm}把你叫進一間點滿血燭的石室：「我缺一個徒弟。入我門下，教中沒人敢動你；不入，你自己掂量。」`:`${role}${nm}看過你這些年的任務紀錄，把你叫到跟前：「你可願入我門下？」`,ch:[
-    {t:'拜師',r:()=>{S.flags['m_'+sid]=1;favAdd(id,20);if(ev)S.karma--;return `你行了拜師禮。${nm}點點頭：「往後有不懂的，來問我。」（宗門頁可以請師父指點）`}},
-    {t:'婉拒',r:()=>{S.flags['m_'+sid]=0;if(ev){favAdd(id,-20);wound(3);return `${nm}冷笑一聲，一掌把你拍出了石室。`}return `${nm}也不勉強。`}}]});
-  NPC[id]={n:nm,met:()=>S.flags['m_'+sid]===1,romance:()=>false,role:()=>`${role}・你的師父`,dead:()=>false,where:SECTS[sid].n,base:()=>20,log:()=>['收你為徒'],tip:''};
-  GIFT[id]={like:['calm','nyd'],love:['star']};
-}
+/* @jx:systems/mentor-meet */
 /* 同門：新人物 */
-const PEER={
-  guyan:{n:'顧言',sex:'m',sid:'xuanfu',role:'玄符閣弟子',style:'焦慮',tip:'心思細、怕被討厭的符修，總覺得自己畫得不夠好。持續的肯定與陪伴最能讓他安心；忽冷忽熱會讓他退縮。喜歡硃砂墨、獸皮符紙，最愛玉符胚。',like:['ink','fz2'],love:['fz3']},
-  helian:{n:'赫連驕',sex:'f',sid:'jinwu',role:'金烏殿弟子',style:'迴避',tip:'驕傲火爆、從不示弱的火修。尊重她的空間、在她撐不住時默默在旁，比甜言蜜語有用；逼她示弱只會被推開。喜歡赤銅、火靈芝，最愛三階妖丹。',like:['copper','lingzhi'],love:['core3']},
-  yuejian:{n:'月見清',sex:'m',sid:'hanyue',role:'寒月宮弟子',style:'迴避',tip:'清冷寡言的冰修，習慣一個人扛。不追問、不催促，等他自己開口；他願意說的時候，認真聽。喜歡清心丹、千年雪蓮，最愛星辰砂。',like:['calm','lotus'],love:['star']},
-  aman:{n:'阿蠻',sex:'f',sid:'yushou',role:'御獸宗弟子',style:'安定',tip:'直率熱情、跟靈獸比跟人熟的姑娘。真誠對待她和她的靈獸就好，她不玩心機。喜歡一階妖丹、靈蜂蜜，最愛二階妖丹。',like:['core1','honey'],love:['core2']},
-  fangcun:{n:'方寸',sex:'m',sid:'qianji',role:'千機樓弟子',style:'矛盾',tip:'寡言的機關師，想靠近又怕受傷，常把心事做成機關。耐心、說話算話，讓他相信你不會走。喜歡寒鐵、赤銅，最愛星隕鐵。',like:['iron','copper'],love:['meteor']},
-  xieqx:{n:'謝清虛',sex:'m',sid:'zhengyi',role:'正一道宮弟子',style:'安定',tip:'溫和堅定的道士，相信善有善報。與他同行善事、坦誠相待，他會給你同樣的坦誠。喜歡清心丹、雷擊木，最愛星辰砂。',like:['calm','leimu'],love:['star']},
-  hongxiao:{n:'紅綃',sex:'f',sid:'xuesha',role:'血煞宗弟子',style:'矛盾',tip:'被擄進血煞宗長大的姑娘，嘴上狠，心裡一直想逃。不要騙她；她開口求你的時候，是她最勇敢的時候。喜歡回春丹、靈蜂蜜，最愛延壽果。',like:['heal','honey'],love:['fruit']},
-  wuming:{n:'無名',sex:'m',sid:'shihun',role:'噬魂教弟子',style:'迴避',tip:'名字和記憶都被教中奪走的青年。陪他找回過去，不要替他決定他是誰。喜歡清心丹、星辰砂，最愛定魂丹。',like:['calm','star'],love:['dhd']}
-};
-for(const [id,p] of Object.entries(PEER)){
-  NPC[id]={n:p.n,met:()=>!!S.flags[id],romance:()=>true,role:()=>p.role,dead:()=>false,where:SECTS[p.sid].n,base:()=>0,log:()=>(S.flags[id+'L']||[]),tip:p.tip,sex:p.sex};
-  GIFT[id]={like:p.like,love:p.love};
-}
-const pl=(id,t)=>{(S.flags[id+'L']??=[]).push(t)};
-const SE=(sid,o)=>EVENTS.push({a:SECTS[sid].evil?'evil':'sect',...o});
-const st=(id,n)=>(S.flags[id]||0)===n;
+/* @jx:systems/sect-peers */
 /* @jx:legacy/masters */
-{const w=(id,L)=>{const o=NPC[id].log;NPC[id].log=()=>[...o(),...L()]};w('ying',()=>[S.flags.yingS&&'天劍門裡，他教你劍法'].filter(Boolean));w('huamian',()=>[S.flags.huamianS&&'一起看百年一開的花樹'].filter(Boolean));w('mowen',()=>[S.flags.mowenS&&'酒會上，他告訴你真名'].filter(Boolean))}
-/* 組隊名單與投奔 */
-{const r0=roster;roster=function(){const R=r0(),p=SNPC[sid0()]?.p;if(inSect()&&p&&S.flags[p]&&!NPC[p].dead()&&!R.some(x=>x[0]===p))R.unshift([p,NPC[p].n]);return R}}
-{const f0=friendHelp;friendHelp=function(){if(S.flags.hongxiao>=2&&favGet('hongxiao')>=40&&S.flags.trSect==='xuesha'&&aliveNpc('hongxiao'))return ['hongxiao','紅綃','紅綃早就等在山下的密林裡。她帶你走了一條只有她知道的血道，一路上一句話也沒說，只是緊緊抓著你的袖子。'];return f0()}}
-EVENTS.forEach((e,i)=>{if(!e.id)e.id='y'+i});
+/* @jx:systems/peer-support */
 
 /* ===== V1.0b：洞府經營——靈寵、靈田、陣法、天地靈物錄 ===== */
 /* @jx:systems/estate-talents */
@@ -2687,179 +2539,14 @@ for(const e of EVENTS)if(/^(一道劍光落在你面前|三名白衣修士攔住
 {const se2=showEvent;showEvent=function(area,ev){if(ev.hunt&&chk(zhenB('hushan'))){curArea=area;curEv=null;notes=[];showResult('有人來找麻煩，卻被你洞府的護山大陣擋在了外頭，只能悻悻離去。');return}se2(area,ev)}}
 /* ===== V1.0c：活的世界——NPC 自主成長、輪迴延續、九幽魔潮、種族與血脈 ===== */
 /* ---------- NPC 自主成長 ---------- */
-const NSIM={lin:[1,28,.6],su:[1,26,.55],lian:[0,14,.4],qin:[2,40,.6],han:[2,44,.5],lu:[3,85,.65],xu:[1,20,.6],ying:[3,120,.7],huamian:[2,80,.5],mowen:[2,95,.45],guyan:[1,22,.55],helian:[2,35,.6],yuejian:[2,70,.6],aman:[1,19,.5],fangcun:[2,50,.5],xieqx:[2,45,.55],hongxiao:[1,20,.5],wuming:[2,40,.5],shen:[4,900,.4],lingjue:[4,800,.4],huapo:[4,1100,.3],fuqian:[4,700,.4],lieyang:[4,600,.4],lengshuang:[4,900,.4],xiongda:[4,480,.4],qitian:[4,650,.4],laojiu:[4,520,.35],xuanzhen:[4,850,.4],tuqian:[4,700,.4],guishi:[4,1000,.4]};
-const NLIFE=[80,120,250,600,1500,5000];
-function npcInit(){S.npc??={};for(const [id,[rl,age,tal]] of Object.entries(NSIM)){if(!S.npc[id]&&NPC[id]?.met())S.npc[id]={rl,age,tal,alive:1,st:0,inj:0}}}
-function news(t,id,m=S.m){
-  const entries=S.news??=[];
-  const next=entries.findIndex(entry=>entry.m<=m);
-  entries.splice(next<0?entries.length:next,0,{m,t,id});
-  if(entries.length>40)entries.length=40;
-}
-function npcRescue(arg,isCure){
-  const [id,k]=arg.split(':'),n=S.npc?.[id];
-  if(!n||!n.alive||!has(k))return;
-  if(isCure){if(n.st!==2||!['fruit','lotus','shenyu'].includes(k))return}
-  else{if(n.st!==1||!['heal','shenyu'].includes(k))return}
-  take(k);n.st=0;n.inj=0;
-  const fv=isCure?30:(k==='shenyu'?25:18),km=isCure||k==='shenyu'?2:1;
-  favAdd(id,fv);S.karma=(S.karma||0)+km;goodDeed();
-  const nm=NPC[id]?.n||id;
-  news(`你送去${ITEMS[k].n}，${isCure?'助其重續道基':'助其療傷痊癒'}。`,id);
-  log(`你托人將${ITEMS[k].n}送給${nm}，${isCure?'修復了其受損的道基':'治好了對方的重傷'}。好感+${fv}、功德+${km}。`,'gold');
-}
+/* @jx:systems/npc-rescue */
 
 /* ---------- V16.3：師尊死劫與十二宗專屬救援機制 ---------- */
-const MASTER_CRISIS={
-  qingyun:{title:'劍心舊傷引動心魔',foe:'心魔劍影',item:'dhd',ally:'執法長老',el:'邪',evil:0,
-    desc:'青雲主峰傳來急訊：師尊沈清崖閉關時劍心舊傷復發，引動心魔反噬，已被困在劍塚深處！執法長老正勉力以護山陣壓制外圍，卻急需心志堅定之人入陣破去心魔劍影，或攜定魂丹穩住其神魂。'},
-  tianjian:{title:'孤身赴約陷入仇家劍陣',foe:'仇家劍陣陣主',item:'meteor',ally:'劍堂長老',el:'',evil:0,
-    desc:'天劍門急報：劍主凌絕為護門下弟子，孤身赴約卻中了仇家埋伏的十方絕劍陣！劍堂長老已帶隊在外圍牽制敵方主將，急需你強攻破開陣眼，或以星隕鐵重鑄破陣劍器。'},
-  baihua:{title:'試毒煉丹奇毒反噬',foe:'護蓮冰蛟',item:'lotus',ally:'藥堂長老',el:'寒',evil:0,
-    desc:'百花谷傳出噩耗：花婆婆為煉解毒神丹親自試藥，不料奇毒反噬，氣息奄奄！谷中長老說唯有千年雪蓮能以寒壓毒，或請出隱世怪丹師莫三爐以毒攻毒。'},
-  xuanfu:{title:'補天大陣反噬受困符界',foe:'符界煞靈',item:'fz3',ally:'符堂長老',el:'邪',evil:0,
-    desc:'玄符閣急召：閣主符千秋修補護閣大陣時遭遇陣紋逆衝，元神被捲入符界裂縫！符堂長老正穩住入口，急需你入裂縫斬除符界煞靈，或獻上玉符胚重刻封陣主符。'},
-  jinwu:{title:'火山地脈暴走火毒攻心',foe:'地脈炎靈',item:'lotus',ally:'火堂長老',el:'火',evil:0,
-    desc:'金烏殿地脈震盪：烈陽真人強行鎮壓火山靈眼，反遭地火真毒攻心！火堂長老正在殿外阻截湧出的地脈炎靈，急需你斬滅炎靈核心，或取千年雪蓮替師尊壓制陽火。'},
-  hanyue:{title:'太陰寒氣逆行冰封神魂',foe:'玄冰魔影',item:'lingzhi',ally:'寒月長老',el:'寒',evil:0,
-    desc:'寒月宮冰雪封峰：宮主冷霜月運功時太陰寒氣逆行，整座冰殿寒霧瀰漫，神魂瀕臨冰封！寒月長老無法久留寒心，急需你斬碎冰殿中的玄冰魔影，或以火靈芝替她溫脈化冰。'},
-  yushou:{title:'本命古獸發狂反噬',foe:'發狂古獸',item:'core3',ally:'馴獸長老',el:'',evil:0,
-    desc:'御獸宗獸園大亂：熊大山長老的本命古獸受魔氣驚擾發狂反噬，若斬殺古獸則師尊同亡！馴獸長老正結陣牽制，急需你聯手鎮壓古獸狂性，或以三階妖丹安撫其血脈。'},
-  qianji:{title:'古傀核心失控反噬',foe:'失控古傀',item:'meteor',ally:'機關長老',el:'',evil:0,
-    desc:'千機樓警鐘長鳴：樓主齊天工修復上古戰傀時核心失控暴走，將他死死困於地宮！機關長老正封鎖外廊，急需你衝入地宮擊毀暴走核心，或以星隕鐵強行替換核心構件。'},
-  yunyou:{title:'遭舊敵設局封靈被擒',foe:'截殺頭目',item:'star',ally:'散盟故交',el:'',evil:0,
-    desc:'雲遊散盟傳來密信：盟主老酒鬼飲酒時遭昔年宿敵下封靈散暗算，被押往荒谷！散盟故交已探明暗哨位置，急需你夜襲劫營，或以星辰砂打通黑市門路贖回師尊。'},
-  zhengyi:{title:'鎮壓魔口遭魔氣侵蝕',foe:'裂口魔煞',item:'leimu',ally:'掌雷長老',el:'邪',evil:0,
-    desc:'正一道宮鐘鳴三聲：宮主玄真道長獨守魔氣裂口三晝夜，遭魔煞入體、道台搖搖欲墜！掌雷長老正以雷陣護住道宮，急需你誅殺裂口魔煞，或以雷擊木替師尊淨化魔氣。'},
-  xuesha:{title:'血海反噬遭正道聯軍圍剿',foe:'正道圍剿先鋒',item:'core3',ally:null,el:'',evil:1,
-    desc:'血煞宗血雲壓頂：長老屠千秋功法反噬之際，正道聯軍趁機殺上分壇！教中長老各懷鬼胎全數袖手旁觀，沒人肯免費出力——你要麼獨自血戰突圍，要麼砸下重金收買教眾，或獻三階妖丹助他穩住血海。'},
-  shihun:{title:'萬魂幡反噬遭厲鬼拖入魂海',foe:'噬主厲鬼',item:'dhd',ally:null,el:'邪',evil:1,
-    desc:'噬魂教陰風怒號：鬼師祭煉萬魂幡時反遭噬主厲鬼拖入魂海，神魂隨時潰散！教中無人敢近魂海一步，此戰極度兇險且會侵蝕神魂心境，唯有硬斬厲鬼、或獻定魂丹方有一線生機。'}
-};
-function startMasterCrisis(id,quiet){
-  const n=S.npc?.[id];if(!n||!n.alive||n.crisis)return false;
-  const sid=sid0(),cfg=MASTER_CRISIS[sid]||MASTER_CRISIS.qingyun,nm=NPC[id]?.n||id;
-  n.crisis={sid,dl:S.m+18,started:S.m};
-  news(`【危殆】${nm}遭遇死劫（${cfg.title}），命懸一線！`,id);
-  if(!quiet){
-    log(`【緊急】師尊${nm}遭遇死劫（${cfg.title}）！請於 18 個月內前往宗門頁救援，否則師尊恐將隕落。`,'red');
-    S.wake=1;
-  }
-  return true;
-}
-function checkMasterCrisis(){
-  if(!S.npc)return;
-  for(const [id,n] of Object.entries(S.npc)){
-    if(n.alive&&n.crisis&&S.m>=n.crisis.dl){
-      masterCrisisFail(id,'逾期未救');
-    }
-  }
-}
-function masterCrisisWin(id,note){
-  const n=S.npc?.[id];if(!n)return '';
-  const sid=n.crisis?.sid||sid0(),cfg=MASTER_CRISIS[sid]||MASTER_CRISIS.qingyun,nm=NPC[id]?.n||id;
-  n.crisis=null;n.crisisCD=S.m+360;n.st=1;n.inj=3;
-  favAdd(id,30);S.ins=(S.ins||0)+6;
-  let extra='';
-  if(cfg.evil){extra=gain(220);S.fame=(S.fame||0)+1;extra+='名聲+1。'}
-  else{S.karma=(S.karma||0)+3;goodDeed();extra=gain(150)+'功德+3。'}
-  news(`你在危急關頭救下了${nm}，師徒情誼更深一層。`,id);
-  log(`【救師成功】你救下了師尊${nm}！師尊暫轉重傷休養（可至人際頁送丹加速痊癒），好感+30、師恩難忘（下次衝關+6%）。`,'gold');
-  return `${note}\n師尊${nm}脫離死劫，暫轉為重傷休養（可至人際頁送丹相救）。好感+30，師恩難忘（下次衝關+6%）。${extra}`;
-}
-function masterCrisisFail(id,reason){
-  const n=S.npc?.[id];if(!n||!n.alive)return '';
-  const sid=n.crisis?.sid||sid0(),nm=NPC[id]?.n||id,hiFav=favGet(id)>=40;
-  n.crisis=null;n.alive=0;n.st=0;n.inj=0;
-  let leg='';
-  if(hiFav){
-    const mat=SECTS[sid]?.mat?.[1]||'star';
-    give(mat,1);S.ins=(S.ins||0)+5;
-    leg=`臨終前，${nm}將畢生感悟渡入你神識，並留下${ITEMS[mat].n}×1（下次衝關+5%）。`;
-  }
-  news(`${nm}未能熬過死劫（${reason}），隕落了。`,id);
-  log(`【噩耗】師尊${nm}未能熬過死劫（${reason}），就此隕落。${leg}`,'red');
-  npcDeath(id);
-  return `師尊${nm}終究未能熬過此劫，在你眼前化光散去。「為師……只能陪你走到這裡了。」${leg}`;
-}
-function openMasterCrisis(){
-  const mc=masterCrisis();if(!mc)return orgModal();
-  const id=masterId(),nm=NPC[id]?.n||'師尊',cfg=MASTER_CRISIS[mc.sid]||MASTER_CRISIS.qingyun;
-  const leftM=Math.max(1,mc.dl-S.m),itemN=ITEMS[cfg.item]?.n||cfg.item;
-  const moRate=Math.round(clamp(35+alchLv()*10+(S.wx||5)*3+(S.stones>=500?15:0)-(cfg.evil?15:0),25,92));
-  const itemRate=Math.round(clamp((cfg.evil?70:90)+alchLv()*3,50,98));
-  const ch=[];
-  if(cfg.evil){
-    ch.push({t:()=>`獨自殺入重圍（邪宗死戰・勝算${odds(lvl()+2,cfg.el)}%）`,r:()=>{
-      if(!passMonth())return '';
-      if(fight(lvl()+2,cfg.el))return masterCrisisWin(id,`你硬生生從絕境中殺出一條血路，將${cfg.foe}斬於當場！`);
-      wound(10);if(mc.sid==='shihun'){S.demon=(S.demon||0)+1;S.xj=Math.max(0,S.xj-10)}
-      return `你力戰不敵，重傷退走。${mc.sid==='shihun'?'魂海怨氣侵入道心（心魔+1、心境−10）。':''}\n`+masterCrisisFail(id,'救援戰敗');
-    }});
-    if(S.stones>=800){
-      ch.push({t:()=>`砸800靈石收買教眾開路（勝算${odds(lvl()+1,cfg.el)}%）`,r:()=>{
-        if(!passMonth())return '';S.stones-=800;
-        if(fight(lvl()+1,cfg.el))return masterCrisisWin(id,`重賞之下必有勇夫，教眾替你擋住外圍殺招，你趁勢擊潰${cfg.foe}！`);
-        wound(8);return `收買來的教眾見勢不妙一哄而散，你孤掌難鳴。\n`+masterCrisisFail(id,'救援戰敗');
-      }});
-    }
-  }else{
-    ch.push({t:()=>`與${cfg.ally}聯手破局（勝算${odds(lvl()+1,cfg.el)}%）`,r:()=>{
-      if(!passMonth())return '';
-      if(fight(lvl()+1,cfg.el))return masterCrisisWin(id,`你與${cfg.ally}前後夾擊，順利擊潰${cfg.foe}，保住了師尊性命！`);
-      wound(8);return `你與${cfg.ally}終究不敵${cfg.foe}，被迫重傷退回。\n`+masterCrisisFail(id,'救援戰敗');
-    }});
-  }
-  if(has(cfg.item)){
-    ch.push({t:`獻上${itemN}急救（把握${itemRate}%）`,r:()=>{
-      if(!passMonth())return '';take(cfg.item);
-      if(chk(itemRate))return masterCrisisWin(id,`${itemN}的靈力及時穩住了師尊氣機，硬生生將他從鬼門關拉了回來！`);
-      return `${itemN}藥力雖猛，卻仍慢了一步，沒能壓住反噬。\n`+masterCrisisFail(id,'靈藥難救');
-    }});
-  }
-  ch.push({t:`耗時一月求見怪丹師「莫三爐」（把握${moRate}%${S.stones>=500?'・花500靈石':''}）`,r:()=>{
-    if(!passMonth())return '';const paid=S.stones>=500;if(paid)S.stones-=500;
-    if(chk(moRate))return masterCrisisWin(id,`脾氣古怪的散修丹師莫三爐見你${paid?'出手闊綽又':''}誠意十足，破例開爐煉出一枚續命奇丹，總算穩住了師尊生機！`);
-    return `莫三爐冷哼一聲閉門不見，等你空手趕回時已錯過最佳時機。\n`+masterCrisisFail(id,'求醫未果');
-  }});
-  ch.push({t:'燃燒三成修為、負重傷強行渡氣續命（必定保住師尊・重傷12月・心境−10）',r:()=>{
-    if(!passMonth())return '';
-    S.xw=Math.floor((S.xw||0)*.7);S.inj=(S.inj||0)+12;S.xj=Math.max(0,S.xj-10);
-    return masterCrisisWin(id,`你明知代價慘重，仍毫不猶豫燃燒三成本源修為強行渡氣，硬生生替師尊續住了最後一口生機！你經脈受創（傷勢+12個月、修為散失三成、心境−10）。`);
-  }});
-  ch.push({t:'暫且退回籌備物資（限期內可再來）',r:()=>`你決定先去籌備${itemN}或提升實力再來救援（尚餘 ${leftM} 個月）。`});
-  ch.push({t:'依師尊臨危之意，棄師保宗（放棄救援）',r:()=>masterCrisisFail(id,'遵師遺願')});
-  showEvent({id:'org',n:`【緊急】師尊死劫・${nm}`,org:1},{noDun:1,foe:cfg.foe,el:cfg.el,t:`${cfg.desc}\n（限期尚餘 ${leftM} 個月・本宗對應靈藥：${itemN}）`,ch});
-}
-function npcYear(quiet){
-  npcInit();
-  const moRisk=moOn()?2.4:1,curM=hasMaster()?masterId():null;
-  for(const [id,n] of Object.entries(S.npc)){
-    if(!n.alive)continue;const nm=NPC[id]?.n||id,isCurM=id===curM;n.age++;n.st=n.st||0;n.inj=n.inj||0;
-    if(n.crisis){if(S.m>=n.crisis.dl)masterCrisisFail(id,'逾期未救');continue}
-    if(n.st===1){n.inj--;if(n.inj<=0){n.st=0;n.inj=0;if(!quiet)news(`${nm}的傷勢漸漸痊癒了。`,id)}}
-    if(n.age>NLIFE[n.rl]){n.alive=0;n.st=0;n.inj=0;news(`${nm}壽元已盡，坐化了。`,id);if(!quiet)log(`【故人】${nm}壽元已盡，坐化了。`,'red');npcDeath(id);continue}
-    if(isCurM&&!quiet&&S.m>=(n.crisisCD||0)&&Math.random()<.018*moRisk){startMasterCrisis(id,quiet);continue}
-    if(n.st===0&&n.rl<5){
-      if(Math.random()<n.tal*.06/(n.rl+1)){n.rl++;if(!quiet){news(`${nm}突破到了${REALMS[n.rl].n}期。`,id);log(`【故人】${nm}突破到了${REALMS[n.rl].n}期。`,'gold');if(favGet(id)>=50&&S.dead!==true){const g=['ginseng','core2','core3','star'][Math.min(3,n.rl-1)];give(g);news(`${nm}托人給你捎來一份賀禮：${ITEMS[g].n}。`,id)}}}
-      else if(n.rl>=1&&Math.random()<.015*moRisk){
-        if(Math.random()<.12){n.st=2;n.inj=0;news(`${nm}衝關反噬，道基受損，修為停滯。`,id);if(!quiet)log(`【故人】${nm}衝關反噬，道基受損，若無靈藥恐難再進境。`,'red')}
-        else{n.st=1;n.inj=rnd(2,5);news(`${nm}${moOn()?'在魔潮中力戰負傷':'歷練遇險，身受重傷'}。`,id);if(!quiet)log(`【故人】${nm}${moOn()?'在魔潮中力戰負傷':'在外遇險身受重傷'}，可至人際頁送丹相救。`,'red')}
-      }
-    }
-    if(n.st===1&&!isCurM&&Math.random()<.04*moRisk){
-      if(Math.random()<.5){n.st=2;n.inj=0;news(`${nm}舊傷惡化，道基受損，從此難以進境。`,id);if(!quiet)log(`【故人】${nm}舊傷惡化，道基受損。`,'red')}
-      else{n.alive=0;n.st=0;n.inj=0;news(`${nm}傷重不治，隕落了。`,id);if(!quiet)log(`【故人】${nm}傷重不治，隕落了。`,'red');npcDeath(id);continue}
-    }
-    if(!isCurM&&Math.random()<.0035*moRisk){n.alive=0;n.st=0;n.inj=0;news(`${nm}${moOn()?'在九幽魔潮中戰死隕落了':'在一場爭鬥中隕落了'}。`,id);if(!quiet)log(`【故人】${nm}${moOn()?'在九幽魔潮中戰死隕落了':'在一場爭鬥中隕落了'}。`,'red');npcDeath(id);continue}
-    if(!quiet&&n.st===0&&Math.random()<.035)news([`${nm}收了一個徒弟。`,`${nm}在秘境裡得了一件寶物。`,`${nm}閉了一次長關。`,`聽說${nm}最近在四處遊歷。`,`${nm}和人結了仇，打了一場。`][rnd(0,4)],id);
-  }
-}
-function npcDeath(id){if(S.dao?.id===id)daoLoss(id,'death')}
-const npcSt=id=>S.npc?.[id];
-for(const id of Object.keys(NSIM)){if(!NPC[id])continue;const d0=NPC[id].dead,r0=NPC[id].role;NPC[id].dead=()=>d0()||S.npc?.[id]?.alive===0;NPC[id].role=()=>{const n=S.npc?.[id];return r0()+(n?(n.alive?`・${REALMS[n.rl].n}期${n.crisis?'・劫難危殆':n.st===1?'・重傷':n.st===2?'・道基受損':''}`:'・已故'):'')}}
-{const rd=relDetail;relDetail=function(id){rd(id);const row=$('card').querySelector('.row');const n=S.npc?.[id];if(row&&n&&n.alive&&(n.st===1||n.st===2)){const isC=n.st===2,ks=(isC?['fruit','lotus','shenyu']:['heal','shenyu']).filter(k=>has(k));const desc=isC?'對方道基受損，難以自行破境。可贈延壽果、千年雪蓮或天髓續脈丹助其重續道基。':`對方身受重傷，尚需約${n.inj||1}年休養，期間恐有性命之憂。可贈回春丹或天髓續脈丹助其療傷。`;const body=ks.length?`<ul class="items">${ks.map(k=>`<li><div><b>${ITEMS[k].n}</b><span class="sub">持有 ×${pqCount(k)}</span><small>${isC?'修復道基・好感+30・功德+2':(k==='shenyu'?'立即痊癒・好感+25・功德+2':'立即痊癒・好感+18・功德+1')}</small></div><button data-m="${isC?'npccure':'npcheal'}" data-id="${id}:${k}">${isC?'送藥修復':'送丹相救'}</button></li>`).join('')}</ul>`:`<p class="small">身上目前沒有${isC?'延壽果、千年雪蓮或天髓續脈丹':'回春丹或天髓續脈丹'}。</p>`;row.insertAdjacentHTML('beforebegin',`<h4>${isC?'送藥修復（道基受損）':'送丹相救（重傷）'}</h4><p class="small">${desc}</p>${body}`)}const L=(S.news||[]).filter(x=>x.id===id).slice(0,3);if(L.length&&row){row.insertAdjacentHTML('beforebegin',`<h4>近況</h4><ul class="steps">${L.map(x=>`<li>${date(x.m)}：${esc(x.t)}</li>`).join('')}</ul>`)}}}
-{const cg=chuguan;chuguan=function(st){cg(st);if(cgQuiet){cgQuiet=0;return}const L=(S.news||[]).filter(x=>x.m>=st.m).slice(0,6);if(L.length){const row=$('card').querySelector('.row');row&&row.insertAdjacentHTML('beforebegin',`<h4>故人近況</h4><ul class="steps">${L.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`)}}}
+/* @jx:systems/mentor-crises */
+/* @jx:systems/mentor-rescue */
+/* @jx:systems/mentor-rescue-menu */
+/* @jx:systems/npc-life */
+/* @jx:systems/npc-news */
 /* ---------- 九幽魔潮 ---------- */
 Object.assign(ITEMS,{mojing:{n:'魔晶',d:'魔物體內的結晶，魔氣森森。可在坊市出售，或上繳宗門換貢獻。',sell:120,gr:3}});
 UPJ.push('mojing');
@@ -2946,105 +2633,16 @@ Object.assign(OH,{
 
 TITLES.push(['斬魔','擊敗九幽魔將',()=>!!S.flags.slayMo],['血脈返祖','血脈返祖',()=>bloodLv()>=2]);
 /* ===== V1.0d：道侶系統（依 Gottman 情感邀請與四騎士、依附類型、Knapp 關係階段設計） ===== */
-Object.assign(TALENTS,{qingshen:{n:'情深',d:'道侶在世時，戰鬥勝算+10%；道侶出事時，心境受創加倍。'}});
-const STY={lin:'安定',su:'迴避',lian:'焦慮',qin:'迴避',lu:'矛盾',xu:'焦慮',ying:'迴避',huamian:'安定',mowen:'矛盾',han:'迴避'};
-for(const [id,p] of Object.entries(PEER))STY[id]=p.style;
-const SEX={lin:'m',su:'f',lian:'f',qin:'f',lu:'m',xu:'f',ying:'m',huamian:'f',mowen:'m',han:'m',shen:'m',mo:'m',dog:'m',oldman:'m',scholar:'m',hermit:'m',lingjue:'m',huapo:'f',fuqian:'m',lieyang:'m',lengshuang:'f',xiongda:'m',qitian:'m',laojiu:'m',xuanzhen:'m',tuqian:'m',guishi:'m'};
-for(const [id,p] of Object.entries(PEER))SEX[id]=p.sex;
-const STYD={安定:'坦誠、直接，願意靠近也給你空間。真誠回應就好。',焦慮:'很在意你的回應，怕被丟下。穩定、說到做到、主動讓對方安心最重要；忽冷忽熱最傷人。',迴避:'需要自己的空間，靠太近會退。不追問、不逼迫，在對方需要時默默在旁。',矛盾:'想靠近又怕受傷，會忽然退開。耐心、一致，讓對方相信你不會走。'};
-const STG=['相識','試探','升溫','交心','結為道侶'];
-const romOf=id=>(S.rom??={})[id]??={stg:0,tr:50};
-const prn=id=>SEX[id]==='f'?'她':'他';
-const romOk=id=>NPC[id]&&NPC[id].romance()&&NPC[id].met()&&!NPC[id].dead();
-const daoOk=()=>S.dao&&NPC[S.dao.id]&&!NPC[S.dao.id].dead();
+/* @jx:systems/romance-styles */
 /* 情感邀請：轉向、忽略、反駁 */
-const BIDS=[
-  n=>`${n}指著天邊的晚霞，輕聲說：「你看。」`,
-  n=>`${n}遞來一碗還冒著熱氣的湯：「我煮的，你嚐嚐？」`,
-  n=>`${n}在你打坐時坐到旁邊，欲言又止：「……今天遇到一件怪事。」`,
-  n=>`${n}拿著一本舊書湊過來：「這段我看不懂，你幫我看看？」`,
-  n=>`${n}突然笑出聲：「我想起我們第一次見面的樣子了。」`,
-  n=>`${n}受了點輕傷，卻什麼都沒說，只是比平常安靜。`,
-  n=>`${n}把一片落葉放在你的手心：「送你。」`,
-  n=>`${n}問你：「你修仙這麼多年，有沒有後悔過？」`,
-  n=>`${n}在你出關時等在洞府外，手裡拎著一壺酒。`,
-  n=>`${n}說：「我昨晚夢見你了。」`
-];
-const CONF=[
-  ['閉關太久',n=>`你這次閉關太久，${n}在洞府外等了好幾個月。見面時，${n}沒有笑。`],
-  ['吃醋',n=>`${n}聽說你最近常和別人一起出任務，語氣有點冷：「你們很熟啊？」`],
-  ['冒險',n=>`你為了一株靈藥差點死在妖獸嘴裡。${n}知道後，臉色很難看。`],
-  ['理念',n=>`你們為了「該不該插手凡人的事」吵了起來，${n}覺得你太冷漠。`],
-  ['隱瞞',n=>`你發現${n}一直瞞著你一件事——${n}的舊傷復發了，卻一個字都沒提。`],
-  ['陪伴',(n,p)=>`${n}希望你多陪陪${p}，你卻還想著下一次閉關。`],
-  ['誤會',n=>`有人在${n}面前說了你的閒話。${n}來問你，語氣裡全是懷疑。`],
-  ['立場',n=>`宗門之間起了衝突，你們剛好站在不同的一邊。`]
-];
-function romAdj(id,d){const r=romOf(id);r.tr=clamp(r.tr+d,0,100);return d}
-function romNext(id){const r=romOf(id),f=favGet(id),T=[[30,55],[50,60],[70,70]];if(r.stg<3){const [ff,tt]=T[r.stg];if(f>=ff&&r.tr>=tt){r.stg++;return `\n（你們的關係進入「${STG[r.stg]}」。${['開始願意聊些自己的事了。','見不到面時，會想起對方。','你們開始分享彼此最深的心事。'][r.stg-1]}）`}}if(r.tr<=15&&r.stg>=1){r.stg--;favAdd(id,-10);return `\n（你們之間疏遠了。關係退回「${STG[r.stg]}」。）`}return ''}
-let romEv=null;
-function romMeet(id){
-  if(!romOk(id))return;if(!passDays(10))return;
-  const r=romOf(id),n=NPC[id].n,p=prn(id),sty=STY[id]||'安定';r.last=S.m;
-  const conflict=r.stg>=2&&chk(35+(r.tr<40?20:0));
-  if(!conflict){
-    const t=BIDS[rnd(0,BIDS.length-1)](n);
-    const sp={安定:['跟'+p+'分享你自己最近的事',6,'你們聊了很久。'+p+'聽得很認真，也說了很多。'],焦慮:['主動告訴'+p+'：「我很高興你在。」',9,p+'愣了一下，然後笑得很安心。'],迴避:['陪在旁邊，不多說話',8,'你們就這樣安靜地坐著。走的時候，'+p+'說：「這樣很好。」'],矛盾:['認真回應，並答應下次也會在',8,p+'看了你很久：「說好了。」']}[sty];
-    romEv={id,t,ch:[
-      ['停下手上的事，認真回應（轉向）',()=>{const d=romAdj(id,sty==='焦慮'?9:6);favAdd(id,3);return `你轉向${p}，認真地接住了這一下。${p}的眼睛亮了。（信任+${d}）`}],
-      [sp[0],()=>{const d=romAdj(id,sp[1]);favAdd(id,3);return `${sp[2]}（信任+${d}）`}],
-      ['「嗯」了一聲，繼續想自己的事（忽略）',()=>{const d=romAdj(id,sty==='焦慮'?-10:sty==='迴避'?-3:-6);return `${p}等了一會兒，沒再說什麼。研究說，被忽略比被拒絕更傷人——${p}之後找你的次數，少了。（信任${d}）`}],
-      ['嫌'+p+'打擾你修煉（反駁）',()=>{const d=romAdj(id,-9);favAdd(id,-4);return `${p}的笑容僵住了：「抱歉。」（信任${d}）`}]
-    ]};
-  }else{
-    const [k,tf]=CONF[rnd(0,CONF.length-1)],t=tf(n,p);
-    const R={安定:[6,-8,-15,-5,-6,8,4],焦慮:[7,-10,-16,-6,-12,9,-3],迴避:[5,-6,-15,-4,-3,5,7],矛盾:[6,-10,-16,-6,-9,7,2]}[sty];
-    romEv={id,t:t+`\n（這是一次爭執。怎麼開口，比誰對誰錯更重要。）`,ch:[
-      ['溫和開口：說出你的感受和需要，不怪'+p,()=>{const d=romAdj(id,R[0]);return `「我覺得……我需要……」你說得很慢。${p}的肩膀鬆了下來，也說了${p}的。（信任+${d}）`}],
-      ['「你總是這樣！」（批評）',()=>{const d=romAdj(id,R[1]);favAdd(id,-3);return `「總是」兩個字一出口，${p}的臉就沉了。（信任${d}）`}],
-      ['冷笑一聲：「你懂什麼。」（輕蔑）',()=>{const d=romAdj(id,R[2]);favAdd(id,-8);return `${p}看著你，像看一個陌生人。輕蔑是最傷感情的那一種。（信任${d}）`}],
-      ['「這又不是我的錯。」（辯解）',()=>{const d=romAdj(id,R[3]);return `你們各說各的，誰也沒聽進去。（信任${d}）`}],
-      ['不說話，轉身閉關（冷戰）',()=>{const d=romAdj(id,R[4]);return `${sty==='迴避'?p+'也沒有追來。你們就這樣冷了好幾天。':p+'在門外站了很久。'}（信任${d}）`}],
-      ['先道歉，伸手牽'+p+'（修補）',()=>{const d=romAdj(id,romOf(id).tr>=40?R[5]:2);return romOf(id).tr>=40?`${p}甩了一下，沒甩開，然後握緊了。（信任+${d}）`:`${p}沒有接。修補要有底子，你們之間的信任還不夠。（信任+${d}）`}],
-      ['「我們都先冷靜，晚上再好好談。」（暫停）',()=>{const d=romAdj(id,R[6]);return sty==='焦慮'?`${p}怕你一走就不回來了，整個下午都坐立難安。好在晚上你真的回來了。（信任${d>=0?'+':''}${d}）`:`晚上你們再談時，都平靜多了。（信任+${d}）`}]
-    ]};
-  }
-  romModal();
-}
-function romModal(){const e=romEv;if(!e)return;modal(`<h3>與${NPC[e.id].n}相處</h3><p>${esc(gx(e.t)).replace(/\n/g,'<br>')}</p><div class="pick">${e.ch.map((c,i)=>`<button data-m="romc" data-i="${i}" ${c[2]&&!arcReqOk(c[2])?'disabled':''}><b>${esc(gx(c[0]))}</b></button>`).join('')}</div>`)}
-function romChoose(i){const e=romEv;if(!e)return;if(e.ch[i]?.[2]&&!arcReqOk(e.ch[i][2]))return;romEv=null;let t=e.ch[i][1]();t+=romNext(e.id);if(S.dao?.id===e.id&&romOf(e.id).tr<=0)t+=daoLoss(e.id,'leave');log(`與${NPC[e.id].n}相處：${t.split('\n')[0].slice(0,40)}`,'dim');modal(`<h3>與${NPC[e.id].n}相處</h3><p>${esc(t).replace(/\n/g,'<br>')}</p><div class="row"><button data-m="rd" data-id="${e.id}">回到${NPC[e.id].n}</button><button class="go" data-m="close">關閉</button></div>`)}
+/* @jx:systems/romance-dialogue */
+/* @jx:systems/romance */
 /* 結為道侶 */
-function propose(id){
-  const r=romOf(id),n=NPC[id].n,p=prn(id),sty=STY[id]||'安定';
-  if(!romOk(id)||S.dao||r.stg<3||favGet(id)<85||r.tr<70)return;
-  if(r.wait&&S.m<r.wait){modal(`<h3>${n}</h3><p>${p}說過需要時間。你答應過不催。</p><p class="small">還要等 ${r.wait-S.m} 個月。</p><div class="row"><button class="go" data-m="rd" data-id="${id}">返回</button></div>`);return}
-  if(!passDays(10))return;
-  let t,ok=false;
-  if(sty==='迴避'&&!r.waited){r.waited=1;r.wait=S.m+12;t=`你說出口的那一刻，${p}退了一步。「我……需要想一想。」\n你沒有逼問。${p}看著你，像是鬆了一口氣。（一年後再問${p}吧）`}
-  else if(sty==='矛盾'&&!r.waited){r.waited=1;r.wait=S.m+6;romAdj(id,-5);t=`${p}先是笑了，然後忽然說：「不行。我會害了你。」轉身就走。\n半夜，${p}又回來了，站在門口什麼也沒說。（給${p}一點時間，半年後再問）`}
-  else{ok=true;t={安定:`${p}笑了，好像早就在等這句話：「好。」`,焦慮:`${p}的眼淚一下就掉了下來：「你是認真的？……你不會後悔？」你點頭。${p}抱住你，抱得很緊。`,迴避:`這一次，${p}沒有退。${p}伸出手，握住了你的手：「好。」`,矛盾:`${p}沉默了很久，終於說：「這次，我不跑了。」`}[sty]}
-  if(ok){S.dao={id,m:S.m};r.stg=4;romAdj(id,10);favAdd(id,10);const aw=awaken('qingshen',.5,true);log(`與${n}結為道侶。`,'gold');t+=`\n\n你們在山巔立下誓約，結為道侶。從此一同閉關可以雙修，戰鬥時${p}會並肩作戰。${aw}`}
-  modal(`<h3>${ok?'結為道侶':n}</h3><p>${esc(gx(t)).replace(/\n/g,'<br>')}</p><div class="row"><button class="go" data-m="${ok?'close':'rd'}" data-id="${id}">${ok?'繼續':'返回'}</button></div>`,ok?'big win':'');
-}
-function daoLoss(id,why){
-  if(S.dao?.id!==id)return '';const n=NPC[id].n,g=hasT('qingshen')?2:1;
-  S.dao=null;if(why!=='death'){const r=romOf(id);r.stg=1;r.tr=20;favAdd(id,-30)}S.demon=(S.demon||0)+(why==='death'?2:1);S.xj=Math.max(0,S.xj-15*g);S.qingjie={id,n,why};
-  const t=why==='death'?`${n}走了。你抱著${prn(id)}，直到身體變冷。這是你的情劫。（心魔+2，心境−${15*g}）`:`${n}留下一封信走了：「我們都累了。」你們和離了。這也是一場情劫。（心魔+1，心境−${15*g}）`;
-  log(t,'red');return '\n'+t;
-}
-/* 雙修、並肩作戰、冷落 */
-const dualB=()=>daoOk()&&romOf(S.dao.id).tr>=40?8+(npcSt(S.dao.id)?.rl||1)*3+Math.floor(romOf(S.dao.id).tr/10):0;
-function daoYear(){if(!S.dao)return;const r=romOf(S.dao.id);if(secluding&&dualB()>0)r.last=S.m;/* V1.0.28：雙修閉關算相處 */if(S.m-(r.last||S.dao.m)>36){romAdj(S.dao.id,-5);if(r.tr<=0){daoLoss(S.dao.id,'leave');return}else if(r.tr<30)news(`${NPC[S.dao.id].n}最近很少笑了。你們已經很久沒好好相處了。`,S.dao.id)}const n=npcSt(S.dao.id);if(n&&n.alive&&n.age>NLIFE[n.rl]-20)news(`${NPC[S.dao.id].n}的壽元不多了。如果${prn(S.dao.id)}的境界跟不上你，你們終究會在壽元上分開。`,S.dao.id)}
+/* @jx:systems/partners */
 /* 情劫：閉關心境試煉 */
 /* @jx:legacy/reunion */
 /* 介面 */
-{const rd=relDetail;relDetail=function(id){rd(id);if(!NPC[id]?.romance()||!NPC[id].met())return;const r=romOf(id),f=favGet(id),sty=STY[id]||'安定',dead=NPC[id].dead(),isDao=S.dao?.id===id;const row=$('card').querySelector('.row');if(!row)return;
-  const can=!dead&&!S.dao&&r.stg>=3&&f>=85&&r.tr>=70;
-  row.insertAdjacentHTML('beforebegin',`<h4>情緣${isDao?' <span class="heart">♡</span>':''}</h4><p>關係：<b class="gold">${STG[r.stg]}</b>・信任 ${r.tr}${isDao?'・<b class="gold">你的道侶</b>':''}</p>${favBar(r.tr*2-100,0,id)}${r.stg>=1?`<p class="small">${prn(id)}看起來是「${sty}」的人：${STYD[sty]}</p>`:'<p class="small">再相處一陣子，你會更懂'+prn(id)+'。</p>'}
-  <p class="small">每次相處十日。${prn(id)}會向你發出情感邀請，你可以轉向、忽略或反駁；關係深了也會有爭執，怎麼開口比誰對誰錯重要。好感 85、信任 70、關係到「交心」，就能求結為道侶。${isDao?`<br>雙修：一同閉關修煉+${dualB()}%。戰鬥時${prn(id)}會並肩作戰。太久不相處，信任會慢慢流失。`:''}</p>
-  ${dead?'':`<div class="row inline"><button data-m="romm" data-id="${id}">相處（十日）</button>${!isDao&&!S.dao?`<button data-m="romp" data-id="${id}" ${can?'':'disabled'}>求結為道侶</button>`:''}</div>`}`)}}
-Object.assign(OH,{romm:id=>{romMeet(id);if(!S.dead){save();render()}},romc:(id,i)=>{romChoose(i);save();render()},romp:id=>{propose(id);if(!S.dead){save();render()}}});
-TITLES.push(['道侶同心','結為道侶',()=>!!S.dao]);
+/* @jx:systems/romance-menu */
 
 /* @jx:systems/pet-release */
 /* @jx:legacy/freed-pets */
@@ -3097,12 +2695,7 @@ const YFR=['yushou','baihua'];
 /* 種族地位：宗門 */
 /* @jx:systems/sect-race */
 /* 種族地位：人 */
-const RIGHT=['lin','su','qin','lu','xu','shen','han','ying','mowen','guyan','helian','yuejian','fangcun','xieqx'];
-function raceFav(id){
-  if(S.race==='mo'&&!moTrust()){if(RIGHT.includes(id))return -15;if(['hongxiao','wuming'].includes(id))return 10}
-  if(yaoOut()){if(['huamian','aman'].includes(id))return 10;if(RIGHT.includes(id))return S.hx==='yao'?-10:-5}
-  return 0;
-}
+/* @jx:systems/race-affinity */
 /* 魔紋 */
 const mwB=()=>S.race==='mo'?(S.mw||0)*3:0;
 /* 專屬故事線 */
@@ -3119,78 +2712,9 @@ const RV=(a,c,t,ch,x={})=>EVENTS.push({a,w:0,pri:1,c,t,ch,...x});
   if(x.length)st.insertAdjacentHTML('beforeend',x.join(''))}}
 
 /* ===== V1.0.14：江湖過客（五地各 50 位 NPC）與加強防重複 ===== */
-const WP={
-  hao:{n:'豪爽',tr:.85,cheat:0,rv:1,chat:p=>`${p.n}拍著你的肩膀大笑，硬是塞了一壺酒給你。`,again:p=>`老遠就扯開嗓子喊你，${p.he}大步走過來，像見到多年的兄弟。`,thank:p=>`${p.n}把東西往你懷裡一推：「跟我客氣什麼！」`},
-  qian:{n:'吝嗇',tr:1.25,cheat:0,rv:2,chat:p=>`${p.n}一邊跟你說話，一邊把錢袋往懷裡攏了攏。`,again:p=>`看見你，下意識按住了腰間的錢袋，才擠出一個笑。`,thank:p=>`${p.n}猶豫了很久，才捨得把東西拿出來：「就、就這一次啊。」`},
-  qie:{n:'膽小',tr:1,cheat:0,rv:2,chat:p=>`${p.n}說話時一直左顧右盼，聽見風吹草動就縮一下。`,again:p=>`先是嚇了一跳，認出是你，才拍著胸口鬆了一口氣。`,thank:p=>`${p.n}紅著眼睛，對你鞠了好幾個躬。`},
-  ao:{n:'傲慢',tr:1.1,cheat:0,rv:2,fame:2,chat:p=>`${p.n}抬著下巴跟你說話，倒也說了幾句有用的。`,again:p=>`瞥了你一眼，「哼」了一聲，卻沒有走開。`,thank:p=>`${p.n}別過頭去：「本${p.self}不欠人情。拿去。」`},
-  wen:{n:'溫柔',tr:.95,cheat:0,rv:1,chat:p=>`${p.n}聽你說話時很專注，臨走前還替你理了理被樹枝刮破的衣角。`,again:p=>`輕輕朝你笑了笑，問你這陣子有沒有受傷。`,thank:p=>`${p.n}握著你的手，好一會兒才說：「謝謝你。真的。」`,heal:1},
-  jiao:{n:'狡黠',tr:.9,cheat:.3,rv:1,chat:p=>`${p.n}跟你天南地北地聊，句句客氣，卻一句真心話也沒有。`,again:p=>`眼珠子一轉，熱絡地湊了上來。`,thank:p=>`${p.n}笑嘻嘻地把東西遞給你：「這回可沒騙你。」`},
-  han:{n:'憨直',tr:1,cheat:0,rv:1,chat:p=>`${p.n}說話直來直往，問什麼答什麼，有時候答得你都不好意思。`,again:p=>`咧開嘴朝你揮手，露出一口白牙。`,thank:p=>`${p.n}撓撓頭：「俺也不會說話，這個你收下。」`},
-  gu:{n:'孤僻',tr:1.05,cheat:0,rv:3,chat:p=>`${p.n}很少開口。你說了很久，${p.he}只回了幾個字，卻都說在點子上。`,again:p=>`遠遠看了你一眼，沒有打招呼，卻也沒有避開。`,thank:p=>`${p.n}把東西放在石頭上就轉身走了，走出幾步，又回頭點了點頭。`},
-  hua:{n:'話多',tr:1,cheat:.05,rv:1,chat:p=>`${p.n}一開口就停不下來，從山裡的妖獸說到坊市的物價。你聽得頭昏，倒也記下了不少門道。`,again:p=>`還沒走近就開始說話，連你上回穿什麼都記得。`,thank:p=>`${p.n}這次反常地安靜，把東西塞給你，只說了一句：「你是好人。」`},
-  yi:{n:'多疑',tr:1.1,cheat:0,rv:3,chat:p=>`${p.n}盯著你看了半天，問了好幾遍你是哪個門派的。`,again:p=>`還是那副提防的樣子，不過這次先開口打了招呼。`,thank:p=>`${p.n}終於卸下了防備：「我欠你一回。這個，給你。」`},
-  re:{n:'熱血',tr:1,cheat:0,rv:1,chat:p=>`${p.n}聽說你也是修士，眼睛都亮了，非要跟你比劃兩下。`,again:p=>`一見面就擺開架勢：「來，看看你這陣子有沒有長進！」`,thank:p=>`${p.n}重重抱拳：「好兄弟！以後有事，喊一聲！」`},
-  tan:{n:'淡泊',tr:1,cheat:0,rv:1,chat:p=>`${p.n}說話慢條斯理，你跟${p.he}坐了一會兒，心裡也跟著靜了下來。`,again:p=>`正在發呆，看見你，像看見一片飄過的雲，笑了笑。`,thank:p=>`${p.n}把東西給你，說：「本來就不是我的，給了有用的人罷了。」`,calm:1}
-};
-const WN={};
-function wnLoad(area,txt){const o=(WN[area]||[]).length;WN[area]=(WN[area]||[]).concat(txt.trim().split('\n').map((l,j)=>{const i=o+j;const [n,sx,role,look,k,desc,say,q,qd,like]=l.split('|').map(s=>s.trim());const [qt,a1,a2]=q.split(':');return {id:area+i,area,n,f:sx==='f',role,look,k,desc,say,qt,a1,a2,qd,like,he:sx==='f'?'她':'他',self:sx==='f'?'姑娘':'大爺'}}))}
-const wnS=id=>(S.wn??={})[id]??={k:0,f:0,q:0,m:-99};
-const wnFind=id=>{for(const a in WN){const x=WN[a].find(p=>p.id===id);if(x)return x}return null};
-function wnChoose(area){
-  const L=WN[area.id];if(!L)return null;const rec=(S.wnr??=[]);
-  const pend=L.filter(p=>{const s=S.wn?.[p.id];return s&&s.k>0&&s.q<2&&S.m-s.m>=2&&!rec.includes(p.id)});
-  const unmet=L.filter(p=>!S.wn?.[p.id]?.k&&!rec.includes(p.id));
-  const old=L.filter(p=>S.wn?.[p.id]?.k&&!rec.includes(p.id)&&S.m-S.wn[p.id].m>=6);
-  const r=Math.random();
-  const pool=pend.length&&r<.45?pend:unmet.length&&r<.9?unmet:old.length?old:unmet.length?unmet:pend;
-  return pool.length?pool[rnd(0,pool.length-1)]:null;
-}
-const wnPrice=p=>Math.round((15+S.realm*25)*WP[p.k].tr);
-const wnGoods=p=>({valley:['herb','honey','ginseng','calm'],mist:['core1','iron','heal','dun'],ruin:['fz1','ink','pj','copper'],beast:['core1','core2','honey','hus'],lake:['star','meteor','herb','qi']}[p.area]||['herb'])[p.id.length%4];
-function wnDone(p,s){
-  s.q=2;s.f+=20;S.wnDone=(S.wnDone||0)+1;let x=WP[p.k].thank(p)+'\n'+fieldReward();
-  if(p.k==='hao'){const st=60+S.realm*80;S.stones+=st;x+=`\n${p.he}還硬塞了 ${st} 塊靈石給你。`}
-  if(WP[p.k].heal&&S.inj>0){S.inj=Math.max(0,S.inj-4);x+=`\n${p.he}替你上了藥，傷勢減輕了些。`}
-  if(WP[p.k].calm){S.xj=clamp(S.xj+8,0,100);x+='\n心境+8。'}
-  if(p.k==='re'&&chk(40))x+='\n'+awaken('war',.15,true);
-  S.karma=(S.karma||0)+1;return x;
-}
-function wnHelp(p,s){
-  const item=p.qt==='I'?p.a1:null,n=+(p.a2||1);
-  if(p.qt==='I')return {t:`把${ITEMS[item].n}×${n}給${p.n}`,c:()=>has(item,n),r:()=>{take(item,n);return wnDone(p,s)}};
-  if(p.qt==='F'){const e=()=>lvl()+(+p.a1)-1;return {t:()=>`替${p.he}對付${p.a2}（勝算${odds(e())}%）`,r:()=>{if(fight(e()))return `你打退了${p.a2}。\n`+wnDone(p,s);wound(5+3*(+p.a1));s.f+=3;return `${p.a2}太難纏，你負傷退了下來。${p.n}很過意不去。`}}}
-  if(p.qt==='T')return {t:`留下來幫${p.he}（${p.a1}日）`,r:()=>{if(!passDays(+p.a1))return '';return wnDone(p,s)}};
-  if(p.qt==='S')return {t:`借${p.he} ${+p.a1*(S.realm+1)} 靈石`,c:()=>S.stones>=+p.a1*(S.realm+1),r:()=>{const v=+p.a1*(S.realm+1);S.stones-=v;s.loan=v;s.q=1.5;s.f+=8;return `${p.n}接過靈石，${p.k==='jiao'?'笑得眼睛都瞇了起來':'千恩萬謝'}：「下回一定還你！」`}};
-  return {t:`陪${p.he}說說話（看心境）`,r:()=>{if(chk(S.xj*.6+S.wx*4))return `你們聊到很晚。${p.he}終於把憋在心裡的話說了出來。\n`+wnDone(p,s);s.f+=3;return '你說了很多，卻好像沒說進心裡去。下回再試試吧。'}};
-}
-function wnEvent(area,fixedId){
-  const p=fixedId?(WN[area.id]||[]).find(x=>x.id===fixedId):wnChoose(area);if(!p)return null;const s=wnS(p.id),P=WP[p.k];
-  const meet=()=>{s.k++;s.m=S.m;S.wnr=[p.id,...(S.wnr||[]).filter(x=>x!==p.id)].slice(0,10)};
-  const like=ITEMS[p.like];
-  const giftC={t:`送${p.he}${like?.n||'禮物'}`,c:()=>like&&has(p.like),r:()=>{meet();take(p.like);s.f+=12;return `${p.n}${p.k==='ao'?'嘴上說「勉強收下」，嘴角卻翹了起來':p.k==='gu'?'接過去，什麼也沒說，卻把它小心收進了懷裡':'眼睛一亮：「你怎麼知道我喜歡這個！」'}（好感+12）`}};
-  const goods=wnGoods(p),price=wnPrice(p);
-  const tradeC={t:`向${p.he}買${ITEMS[goods].n}（${price}靈石）`,c:()=>S.stones>=price,r:()=>{meet();S.stones-=price;if(Math.random()<P.cheat){s.f-=5;return `回去一看，${p.n}給的是個空殼子。你被騙了。（好感−5）`}give(goods);s.f+=2;return `${p.n}把${ITEMS[goods].n}交給你。${p.k==='qian'?'收錢時，數了三遍。':p.k==='hao'?'還多送了你一把零碎靈草。':''}`}};
-  const chatC={t:'上前攀談',r:()=>{meet();if(P.fame&&(S.fame||0)<P.fame&&s.k<=1){return `${p.n}上下打量你一眼：「無名小輩，也配跟本${p.self}說話？」轉身就走了。（名聲到 ${P.fame} 以上，${p.he}才肯理你）`}s.f+=5;S.xj=clamp(S.xj+2,0,100);return P.chat(p)+'（好感+5、心境+2）'}};
-  const ev={id:'wn:'+p.id,a:area.id,w:0,wn:p.id,ch:[]};
-  if(!s.k){
-    ev.t=`${p.look}。\n這人是${p.n}，${p.role}。${p.desc}\n「${p.say}」`;
-    ev.ch=[chatC,tradeC,{t:'點頭而過',r:()=>{meet();return `你朝${p.he}點了點頭，各走各的路。`}}];
-  }else if(s.q===1.5){
-    ev.t=`${p.n}（${p.role}）${P.again(p)}`;
-    ev.ch=[{t:`問起那筆靈石`,r:()=>{meet();const v=s.loan||0;s.loan=0;if(p.k==='jiao'&&Math.random()<.5){s.q=2;s.f-=15;return `${p.n}一聽，臉色一變，說還有急事，一溜煙跑了。那筆靈石，大概是要不回來了。`}const back=Math.round(v*1.5);S.stones+=back;return `${p.n}把靈石還給你，還多了一些：共 ${back} 塊。\n`+wnDone(p,s)}}];
-  }else if(s.q===2){
-    ev.t=`${p.n}（${p.role}）${P.again(p)}\n你們已經算是老相識了。`;
-    ev.ch=[{t:'敘敘舊',r:()=>{meet();s.f+=3;S.xj=clamp(S.xj+4,0,100);const g=chk(25)?'\n臨別時，'+p.he+'又送了你一點東西：'+gv(goods,1):'';return P.chat(p)+'（心境+4）'+g}},giftC,{t:'打個招呼就走',r:()=>{meet();return `${p.n}朝你揮了揮手。`}}];
-  }else{
-    ev.t=`${p.n}（${p.role}）${P.again(p)}`;
-    const canAsk=s.k>=(P.rv||1)&&(!P.fame||(S.fame||0)>=P.fame||s.f>=15);
-    if(s.q===0&&canAsk){ev.t+=`\n${p.he}看起來有心事。`;ev.ch.push({t:'問問怎麼了',r:()=>{meet();s.q=1;return `${p.n}嘆了口氣：「${p.qd}」\n（下次遇到${p.he}，可以幫這個忙）`}})}
-    if(s.q===1){ev.t+=`\n${p.he}還在為那件事發愁：${p.qd}`;const h=wnHelp(p,s);ev.ch.push({...h,r:()=>{meet();return h.r()}})}
-    ev.ch.push(chatC,giftC,tradeC);
-  }
-  return ev;
-}
+/* @jx:systems/passer-catalog */
+/* @jx:systems/passer-help */
+/* @jx:systems/passer-encounter */
 /* 防重複：記住最近 30 則、材料故事比例上限、避免連續材料故事 */
 {const pe=pickEvent;pickEvent=function(area){
   const pri=EVENTS.filter(e=>e.pri&&(e.a==='*'||e.a==='any'||inArea(e,area))&&okEv(e)&&!(e.foe==='九幽魔將'&&S.recent?.[0]===e.id));
@@ -3207,21 +2731,7 @@ let matF=1;
 }}
 /* @jx:passers */
 /* 人際：江湖過客 */
-{const rm=relModal;relModal=function(){rm();const n=Object.values(S.wn||{}).filter(s=>s.k>0).length;const row=$('card').querySelector('.row');row&&row.insertAdjacentHTML('beforebegin',`<h4>江湖過客</h4><p class="small">外出歷練時萍水相逢的人，各有各的脾氣與心事。已結識 ${n} 位，幫過 ${S.wnDone||0} 位。</p><div class="row inline"><button data-m="wnlist">查看江湖過客</button></div>`)}}
-const AREAN={valley:'百草谷',mist:'黑霧山脈',ruin:'古修遺跡',beast:'萬妖嶺',lake:'墜星湖秘境'};
-const wnSt=s=>s.q===2?'心事已了':s.q===1.5?'借了你靈石':s.q===1?'有心事待幫':'';
-function wnList(){
-  const g=Object.keys(AREAN).map(a=>{const L=(WN[a]||[]).filter(p=>S.wn?.[p.id]?.k);return L.length?`<h4>${AREAN[a]}（${L.length}/${WN[a].length}）</h4><div class="pick">${L.map(p=>{const s=S.wn[p.id];return `<button data-m="wnd" data-id="${p.id}"><b>${esc(p.n)}</b><small>${esc(p.role)}・${WP[p.k].n}・好感 ${s.f}${wnSt(s)?'・'+wnSt(s):''}</small></button>`}).join('')}</div>`:''}).join('');
-  modal(`<h3>江湖過客</h3>${g||'<p class="empty">還沒結識任何人。外出歷練時，會遇到形形色色的人。</p>'}<div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
-}
-function wnDetail(id){
-  const p=wnFind(id),s=S.wn?.[id];if(!p||!s)return wnList();
-  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${AREAN[p.area]}・${WP[p.k].n}</p><p>${esc(p.look)}。${esc(p.desc)}</p><p class="gold">「${esc(p.say)}」</p>
-  <p class="small">相遇 ${s.k} 次・好感 ${s.f}${s.k>=2?`・喜歡：${ITEMS[p.like]?.n||'—'}`:''}</p>
-  ${s.q>=1?`<h4>心事</h4><p class="small">${esc(p.qd)}${s.q===2?'（已了）':''}</p>`:''}
-  <div class="row"><button data-m="wnlist">返回</button><button class="go" data-m="close">關閉</button></div>`);
-}
-Object.assign(OH,{wnlist:()=>wnList(),wnd:id=>wnDetail(id)});
+/* @jx:systems/passer-menu */
 /* ===== V1.0.15：回鄉・青石村依種族不同 ===== */
 const HV=(c,t,ch,w=2)=>EVENTS.push({a:'home',w,c,t,ch,id:'hv'+t.slice(0,8)});
 const isYao=()=>S.race==='yao',isMo=()=>S.race==='mo';
@@ -3654,52 +3164,9 @@ function restoreTour(pending){
 }
 /* ===== V1.0.24：遊歷主線 6 條 30 段、人間故人 60 位（每人 3～5 段）；V1.0.25：外出歷練主線 13 條 56 段 ===== */
 /* ===== V1.0.24：遊歷主線 6 條 30 段、人間故人 60 位（每人 3～5 段）；V1.0.25：外出歷練主線 13 條 56 段 ===== */
-const TNP={};
-const tns=id=>(S.tn??={})[id]??={s:0,m:-999,f:'',x:0,h:[]};
-const TNB=(s,id)=>TVB(s.replace(/⟦([^⟦⟧]*)⟧/g,(_,x)=>{const f=tns(id).f;let def='';for(const part of x.split('¦')){const i=part.indexOf(':');const k=part.slice(0,i),v=part.slice(i+1);if(k==='*'){def=v;continue}if(k[0]==='!'?![...k.slice(1)].some(c=>f.includes(c)):k.split('').every(c=>f.includes(c)))return v}return def}));
-const tnSplit=x=>{const o=[];let d=0,cur='';for(const ch of x){if(ch==='«'||ch==='⟦')d++;else if(ch==='»'||ch==='⟧')d--;if(ch==='|'&&d===0){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o};
-function tnChoice(line,id,n,last){
-  const m=line.match(/^([CSF])(\[([^\]]*)\])? (.*)$/);if(!m)return null;
-  const k=m[1],req=m[3]||'',p=tnSplit(m[4]);
-  const okF=(k==='C'?p[2]:p[3])||'',failF=(k==='C'?'':p[5])||'';
-  const okSets=[...okF.matchAll(/set:(\w+)/g)].flatMap(x=>[...x[1]]),failSets=[...failF.matchAll(/set:(\w+)/g)].flatMap(x=>[...x[1]]);
-  const okStop=/\bstop\b/.test(okF),failStop=/\bstop\b/.test(failF);
-  const clean=s=>s==null?s:s.replace(/\s*(set:\w+|stop)\b/g,'').trim();
-  const P=p.map(clean);const base=tvChoice(k+' '+P.join('|'));if(!base)return null;
-  const T=base.t,R=base.r,C=base.c;
-  base.t=()=>TNB(typeof T==='function'?T():T,id);
-  base.r=()=>{const st=tns(id);tvLastOk=true;let out=R();out=TNB(out,id);if(!S.dead){const useSets=tvLastOk?okSets:failSets,useStop=tvLastOk?okStop:failStop;for(const c of useSets)if(!st.f.includes(c))st.f+=c;if(useStop||last)st.x=1;st.s=n;st.m=S.m;st.h.push(out.split('\n')[0].slice(0,60))}return out};
-  base.c=()=>{const f=tns(id).f;if(req){for(const q of req.split(',')){if(q[0]==='!'?f.includes(q[1]):!f.includes(q))return false}}return C?C():true};
-  return base;
-}
-function TN(a,id,name,role,src,o={}){
-  TNP[id]={a,n:name,role,main:!!o.main,segs:0};
-  const segs=src.trim().split(/^#\s*/m).filter(x=>x.trim());
-  segs.forEach((blk,idx)=>{
-    const L=blk.trim().split('\n').map(x=>x.trim()).filter(Boolean);const head=L.shift();const meta={};
-    for(const kv of head.split(/\s+/).slice(1)){const [x,y]=kv.split('=');meta[x]=y??1}
-    const n=idx+1,last=idx===segs.length-1;const txt=[],ch=[];
-    for(const l of L){if(/^[CSF](\[[^\]]*\])? /.test(l))ch.push(tnChoice(l,id,n,last));else txt.push(l)}
-    const raw=txt.join('\n'),gap=+(meta.gap??(o.main?12:8)),rmin=+(meta.r||0),race=meta.race||o.race;
-    const ev={a,w:+(meta.w||(o.main?3:n>1?4:2.5)),ch:ch.filter(Boolean),tv:1,tnId:id,tnSeg:n,tnGap:gap,pri:o.main?1:0,
-      c:()=>{const st=tns(id);return !st.x&&st.s===n-1&&(S.storyFollow?.id===id||(S.m-st.m)>=gap)&&S.realm>=rmin&&(!race||S.race===race)}};
-    Object.defineProperty(ev,'t',{get:()=>TNB(raw,id),enumerable:true});
-    ev.id='tn_'+id+'_'+n;EVENTS.push(ev);TNP[id].segs=n;
-  });
-}
+/* @jx:systems/acquaintance-stories */
 /* 人際：人間故人 */
-const TOURN={east:'清河渡口',north:'邊城荒村',home:'回鄉・青石村'};
-const TNAREA={...TOURN,valley:'百草谷',mist:'黑霧山脈',ruin:'古修遺跡',beast:'萬妖嶺',lake:'墜星湖秘境'};
-{const rm=relModal;relModal=function(){rm();const met=Object.keys(TNP).filter(k=>!TNP[k].main&&S.tn?.[k]?.s>0).length;const row=$('card').querySelector('.row');row&&row.insertAdjacentHTML('beforebegin',`<h4>人間故人</h4><p class="small">下山遊歷時一再相逢的人，每人都有自己的一段人生。已結識 ${met} 位。</p><div class="row inline"><button data-m="tnlist">查看人間故人</button></div>`)}}
-function tnList(){
-  const g=Object.keys(TOURN).map(a=>{const L=Object.entries(TNP).filter(([k,p])=>p.a===a&&!p.main&&S.tn?.[k]?.s>0);return L.length?`<h4>${TOURN[a]}（${L.length}）</h4><div class="pick">${L.map(([k,p])=>{const s=S.tn[k];return `<button data-m="tnd" data-id="${k}"><b>${esc(p.n)}</b><small>${esc(p.role)}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段`}</small></button>`}).join('')}</div>`:''}).join('');
-  const mlist=(t,f)=>{const M=Object.entries(TNP).filter(([k,p])=>p.main&&f(p.a)&&S.tn?.[k]?.s>0);return M.length?`<h4>${t}（${M.length}）</h4><div class="pick">${M.map(([k,p])=>{const s=S.tn[k];return `<button data-m="tnd" data-id="${k}"><b>${esc(p.n)}</b><small>${TNAREA[p.a]}・${s.x?'已完結':`第 ${s.s}/${p.segs} 段`}</small></button>`}).join('')}</div>`:''};
-  const mh=mlist('歷練主線',a=>!TOURN[a])+mlist('遊歷主線',a=>!!TOURN[a]);
-  modal(`<h3>人間故人</h3>${mh}${g||(mh?'':'<p class="empty">還沒有故人。下山遊歷時，會遇到一些一再重逢的人。</p>')}<div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
-}
-function tnDetail(k){const p=TNP[k],s=S.tn?.[k];if(!p||!s)return tnList();
-  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
-Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
+/* @jx:systems/acquaintance-menu */
 
 /* @jx:events/story-east */
 
@@ -4824,85 +4291,9 @@ for(const [sid,content] of Object.entries(SECT_CALLS)){
   });
 }
 
-const PERSONAL_STORIES={
-  lin:['儲物袋','林玄風在當年遇險的林口放了一盞燈，想讓晚歸的人看得見山路。','陪他把燈掛高一些','問他還記不記得逃出山林的那條路','你們約好輪流照看那盞燈。'],
-  su:['洞府鑰匙','蘇晚晴將洞府的第二把鑰匙放在桌上，說她開洞府後一直只有自己回家。','接過鑰匙，約好回來前留信','請她親手教你如何打開院門','後來她回來時，屋裡常有一壺留給她的熱茶。'],
-  qin:['未寄出的劍帖','秦霜拿出一張寫了幾遍的劍帖。上面沒有招式，只有一句問你什麼時候回來。','當面寫一張回帖','陪她在劍坪走完今日的路','她把兩張帖子疊好，藏進護腕。'],
-  lu:['未走的遠路','陸行舟把一張磨破的山路圖攤在膝頭。他原本想一個人走完，今天卻多備了一副行囊。','在地圖上一起挑第一站','問他這些年哪一站最想去','你們在圖角寫下兩個人的名字。'],
-  han:['練劍日誌','韓烈把一本記滿敗績的練劍日誌交給你，頭一回問起你怎麼走過低谷。','寫下自己一次最難忘的敗仗','陪他重走當初敗給你的那套招式','他替你空出下一頁，說哪天再一起寫。'],
-  xu:['空白書頁','許知意替你留下書案靠窗的一席，還在你沒讀完的書裡夾了一張空白紙。','在紙上寫下想和她完成的事','把書翻到她劃線的那一頁一起讀','散學後，兩人仍在窗前坐了好一陣。'],
-  ying:['空出的劍架','應無塵把劍架挪開半尺，露出一處空位。他說這裡以前從沒放過別人的劍。','把劍放上去，和他並坐','請他挑明早切磋的時辰','天亮時，兩把劍都沾了同一扇窗透進來的露氣。'],
-  huamian:['留給來年春天','花眠收起兩包花種，想選一處你每次出關都看得見的地方種下。','把一包種在自己的洞府外','陪她為每包種子寫上花期','花開時，你們都記得那晚分種子的約定。'],
-  mowen:['寫下真名','莫問取出一冊新行記，猶豫著要用真名還是筆名，問你想怎麼稱呼他。','用他自己選的名字落款','在扉頁記下一起去過的第一個渡口','他把第一冊行記交給你保管。'],
-  guyan:['成對的符紙','顧言畫了兩張傳訊符，第一句傳訊寫了又撕，最後才敢拿來給你。','先寫下自己的第一句話','請他用這張符約下一次見面','你們的傳訊符此後常亮著。'],
-  helian:['夜火餘溫','赫連驕把兩副練拳護腕攤在石階上，問你下次受傷時，她能不能來替你上藥。','把護腕繫好，請她也記得找你','教她用護腕遮住自己以前的傷疤','你們說好換藥時誰都別逞強。'],
-  yuejian:['冰湖雙影','月見清掃開湖面一段積雪，冰面映出兩個人。他想把這天記作自己的新生辰。','取一片薄冰作兩人的生辰記號','問他想怎麼過往後每一個生辰','隔年你再到湖邊，已有兩盞燈亮著。'],
-  aman:['狼鈴歸家','阿蠻替長大的幼狼編好一根鈴繩，留著另一根等你決定掛在哪裡。','把另一根繫在兩人常走的小路口','陪她和幼狼一起回到最初相遇的地方','風把兩處鈴聲送得很遠。'],
-  fangcun:['會開的門','方寸做了一扇從屋內外都能打開的木門。他說以前只會做鎖，這次想試試門。','請他一起裝到常見面的屋子','請他示範卡住時怎麼從另一邊推開','你們往後見面時，都能聽見他親手削的木鉸鏈輕響。'],
-  xieqx:['兩件蓑衣','謝清虛卸下道袍，悄悄在山下施粥。看見你來，他把原先收好的第二件蓑衣抖開。','穿上，一起把剩下的粥送完','問他收攤後想留下在哪裡歇腳','雨停後，你們順著石階一同往回走。'],
-  hongxiao:['另一條路','紅綃手裡有兩張離山的路引，連落腳的地方也找好了。她問你自己想去哪裡。','陪她先看落腳的地方','說出自己想過的日子，再問她的','你們把兩張路引各收好一張，另外留了重逢的日期。'],
-  wuming:['兩份名冊','無名找回一張舊名冊，指著名字旁的空格問，要是往後搬走了還能不能重寫。','陪他寫下現在想住的地方','在空格裡先留下能找到你的地址','此後他每次出門，都會在你的地址旁畫一道小記號。']
-};
-function relationKind(id){
-  const p=NPC[id];
-  if(!p?.met()||p.dead())return '';
-  const sex=SEX[id]||'m';
-  return sex===(S.sex||'m')?'same':'different';
-}
-function relationship(id){
-  if(NPC[id].dead())return '已故';
-  if(S.dao?.id===id)return '伴侶';
-  if(S.relationships?.[id])return S.relationships[id].kind;
-  const f=favGet(id);
-  if(f<0)return '疏遠';
-  return f>=35?(relationKind(id)==='same'?'朋友':'熟識'):'相識';
-}
-function setRelationship(id,kind){
-  const type=relationKind(id);
-  if(!type)return;
-  const kin=(S.sex||'m')==='f'?'姊妹':'兄弟';
-  const allowed=type==='same'?{朋友:30,[kin]:65,知己:45}:{知己:45};
-  if(!Object.hasOwn(allowed,kind)||favGet(id)<allowed[kind]||S.dao?.id===id)return;
-  (S.relationships??={})[id]={kind,m:S.m};
-  save();relDetail(id);
-}
-const baseRelDetail=relDetail;
-relDetail=function(id){
-  baseRelDetail(id);
-  if(!NPC[id]?.met())return;
-  const type=relationKind(id),kind=relationship(id),row=$('card').querySelector('.row');
-  const kin=(S.sex||'m')==='f'?'姊妹':'兄弟';
-  const pairs=type==='same'?[['朋友',30],['知己',45],[kin,65]]:type==='different'?[['知己',45]]:[];
-  const actions=pairs.map(([name,need])=>`<button data-m="relkind" data-id="${id}:${name}" ${kind!==name&&favGet(id)>=need&&S.dao?.id!==id?'':'disabled'}>結為${name}（好感 ${need}）</button>`).join('');
-  row?.insertAdjacentHTML('beforebegin',`<h4>目前關係</h4><p>${kind}${S.relationships?.[id]&&kind!=='已故'?`・${date(S.relationships[id].m)}確認`:''}</p><div class="seg">${actions}</div>`);
-};
-function personalMeet(id){
-  const r=romOf(id);
-  const data=PERSONAL_STORIES[id];
-  if(!data||r.personalDone||favGet(id)<35||!romOk(id))return false;
-  if(!passDays(10)||NPC[id].dead())return true;
-  r.last=S.m;
-  const [title,scene,first,second,end]=data;
-  romEv={id,t:`${title}\\n${scene}`.replace('\\n','\n'),ch:[
-    [first,()=>{r.personalDone=1;romAdj(id,10);favAdd(id,8);return end+'（信任+10、好感+8）'}],
-    [second,()=>{r.personalDone=1;romAdj(id,8);favAdd(id,6);return end+'（信任+8、好感+6）'}],
-    ['坦白自己還沒想好，與對方約個時間再談',()=>{romAdj(id,3);return '對方答應了，等你願意再提起這件事。（信任+3）'}]
-  ]};
-  romModal();
-  return true;
-}
-NPC.han.romance=()=>true;
-const ordinaryMeet=romMeet;
-romMeet=function(id){
-  if(!romOk(id)&&S.dao?.id!==id)return;
-  if(!personalMeet(id))ordinaryMeet(id);
-};
-const ordinaryPropose=propose;
-propose=function(id){if(romOk(id))ordinaryPropose(id)};
-Object.assign(OH,{
-  storynext:()=>continueStory(),
-  relkind:value=>{const [id,kind]=value.split(':');setRelationship(id,kind)}
-});
+/* @jx:systems/personal-stories */
+/* @jx:systems/relationships */
+/* @jx:systems/personal-meeting */
 
 Object.assign(OH,{alsel:id=>{alSel=+id;alchModal()}});
 
@@ -4922,124 +4313,10 @@ if (NPC.han && !NPC.han.tip) {
 /* @jx:stories */
 
 /* v17.5：專屬劇情接回情緣節奏——階段關卡、依個性區分選項、送物要真的有 */
-const ARC_POS={安定:/坦白|直說|直言|真誠|一起|並肩|笑|大方|爽快|實話|老實/,迴避:/安靜|默默|不多問|不追問|不催|空間|先離開|轉身|點頭|靜靜|不打擾|留字條|不說破|退到|門邊|不戳破/,焦慮:/陪|守|留下|不走|一直|告訴|承諾|保證|記得|握|抱|說出|回應|放心|在這裡/,矛盾:/等|耐心|不逼|慢慢|穩|一如既往|不急|時間|靜候/};
-const ARC_NEG={安定:/隱瞞|騙|敷衍|冷嘲|嘲|不理/,迴避:/追問|逼|催|當眾|大聲|非要|硬要|問個清楚/,焦慮:/轉身離開|先走|冷淡|晚點|不回|避嫌|留字條|改天|一走了之/,矛盾:/逼|追問|非要|催/};
-const arcClean=l=>l.replace(/(不|沒有|沒|別硬|別)(逼|追問|催|多問|問|戳破|理會|強勸)|逼(退|毒|散|出|開)|硬逼/g,'');
-const arcNeg=(sty,l)=>(ARC_NEG[sty]||ARC_NEG['安定']).test(arcClean(l));
-const arcScore=(sty,l)=>{const P=ARC_POS[sty]||ARC_POS['安定'];return (P.test(l)?1:0)-(arcNeg(sty,l)?1:0)};
-const ARC_STC=()=>[20,40,80,150,300,600,1000][S.realm]||1000;
-const ARC_REQ=[[/回春丹/,'heal'],[/清心丹/,'calm'],[/赤銅/,'copper'],[/星辰砂/,'star'],[/凝露草/,'herb'],[/寒鐵/,'iron'],[/硃砂墨/,'ink'],[/獸皮符紙/,'fz2'],[/一階妖丹/,'core1']];
-function arcReq(l){
-  if(/推回|收下|接過|婉拒|不收/.test(l))return null;
-  if(/拿出一袋靈石|掏出靈石|散碎靈石|補齊差額|靈石補齊|靈石與妖丹全數分給/.test(l))return {st:ARC_STC()};
-  if(!/取出|遞|送|拿出|掏出|放下|贈|奉上|塞|餵|服|丟給|敷|碾|化水|點在/.test(l))return null;
-  for(const [re,id] of ARC_REQ)if(re.test(l)&&ITEMS[id])return {it:id};
-  return null;
-}
-const arcReqOk=q=>!q||(q.it?has(q.it):(S.stones||0)>=q.st);
-const arcReqTag=q=>!q?'':q.it?`（用掉${ITEMS[q.it].n}）`:`（${q.st} 靈石）`;
-function arcGate(id){const arc=CHAR_ARCS[id];if(!arc)return '';const r=romOf(id),idx=r.arc||0,L=arc.length;if(idx>=L||S.dao?.id===id)return '';const st=r.stg||0;if(idx>=L-Math.round(L/6))return '結為道侶';if(idx>=Math.round(L*2/3)&&st<3)return '交心';if(idx>=Math.round(L/3)&&st<2)return '升溫';return ''}
-function arcMeet(id) {
-  const arc = CHAR_ARCS[id];
-  if (!arc || !arc.length) return false;
-  if ((!romOk(id) && S.dao?.id !== id) || NPC[id]?.dead?.()) return false;
-  const r = romOf(id);
-  const idx = r.arc || 0;
-  if (idx >= arc.length) return false;
-  if (arcGate(id)) return false;
-  if (!passDays(10) || NPC[id].dead()) return true;
-  r.last = S.m;
-  r.f ??= {};
-  const ep = arc[idx];
-  const ctx = {
-    isDao: S.dao?.id === id,
-    f: r.f,
-    fav: favGet(id),
-    stg: r.stg,
-    inQy: typeof inQy === 'function' ? inQy() : false
-  };
-  const sceneText = typeof ep.s === 'function' ? ep.s(r, ctx) : ep.s;
-  const header = `【第 ${idx + 1} / ${arc.length} 則・${ep.t}】`;
-  const sty = STY[id] || '安定', scs = ep.ch.map(c => arcScore(sty, c.l)), scMax = Math.max(...scs), scMin = Math.min(...scs);
-  romEv = {
-    id,
-    t: `${header}\n\n${sceneText}`,
-    ch: ep.ch.map((c, k) => { const req = arcReq(c.l), tier = scs[k] === scMax ? 'full' : (scs[k] === scMin && scMin < scMax && arcNeg(sty, c.l)) ? 'bad' : 'mid'; return [
-      c.l + arcReqTag(req),
-      () => {
-        if (req && req.it) take(req.it); else if (req && req.st) S.stones = Math.max(0, (S.stones || 0) - req.st);
-        const res = { ...(c.r(r, ctx) || {}) };
-        if (tier === 'mid') { if (res.tr > 0) res.tr = clamp(Math.round(res.tr * .45), 3, 5); if (res.fv > 0) res.fv = clamp(Math.round(res.fv * .45), 3, 5); }
-        else if (tier === 'bad') { res.tr = -3; res.fv = 0; }
-        r.arc = idx + 1;
-        r.personalDone = 1;
-        if (res.set && typeof res.set === 'object') Object.assign(r.f, res.set);
-        const notes = [];
-        if (res.tr) {
-          const d = romAdj(id, res.tr);
-          notes.push(`信任${d >= 0 ? '+' : ''}${d}`);
-        }
-        if (res.fv) {
-          favAdd(id, res.fv);
-          notes.push(`好感${res.fv >= 0 ? '+' : ''}${res.fv}`);
-        }
-        if (res.xj) {
-          S.xj = clamp((S.xj ?? 50) + res.xj, 0, 100);
-          notes.push(`心境${res.xj >= 0 ? '+' : ''}${res.xj}`);
-        }
-        if (res.xw) {
-          if (res.xw > 0 && !atNeck()) {
-            addXw(res.xw);
-            notes.push(`修為+${res.xw}`);
-          } else if (res.xw < 0) {
-            S.xw = Math.max(0, (S.xw || 0) + res.xw);
-            notes.push(`修為${res.xw}`);
-          }
-        }
-        if (res.st) {
-          S.stones = Math.max(0, (S.stones || 0) + res.st);
-          notes.push(`靈石${res.st >= 0 ? '+' : ''}${res.st}`);
-        }
-        if (res.km) {
-          S.karma = (S.karma || 0) + res.km;
-          notes.push(`因果${res.km >= 0 ? '+' : ''}${res.km}`);
-        }
-        if (res.it && ITEMS[res.it[0]]) {
-          const cnt = res.it[1] || 1;
-          give(res.it[0], cnt);
-          notes.push(`獲得${ITEMS[res.it[0]].n}×${cnt}`);
-        }
-        const suffix = notes.length ? `\n（${notes.join('、')}）` : '';
-        return gx(res.t || '') + suffix;
-      },
-      req
-    ]; })
-  };
-  romModal();
-  return true;
-}
+/* @jx:systems/arc-requirements */
+/* @jx:systems/arc-meeting */
 
-const prevRomMeetForArcs = romMeet;
-romMeet = function(id) {
-  if (!romOk(id) && S.dao?.id !== id) return;
-  if (arcMeet(id)) return;
-  prevRomMeetForArcs(id);
-};
-
-const prevRelDetailForArcs = relDetail;
-relDetail = function(id) {
-  prevRelDetailForArcs(id);
-  const arc = CHAR_ARCS[id];
-  if (!arc || !NPC[id]?.met?.()) return;
-  const r = romOf(id);
-  const done = Math.min(r.arc || 0, arc.length);
-  const row = $('card')?.querySelector('.row');
-  if (!row) return;
-  row.insertAdjacentHTML(
-    'beforebegin',
-    `<p class="small">專屬劇情：已歷 <b class="gold">${done} / ${arc.length}</b> 則${done >= arc.length ? '（全篇圓滿）' : arcGate(id) ? `（關係到「${arcGate(id)}」後才會有下一則，先好好相處）` : '（點「相處」推進下一則）'}</p>`
-  );
-};
+/* @jx:systems/arc-menu */
 /* === CHAR_ARCS_ENGINE_END === */
 
 window.claude?.hot?.snapshot?.(()=>creating?draftSnapshot():{S:gameSnapshot()});

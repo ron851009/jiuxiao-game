@@ -991,6 +991,65 @@ def run(browser, baseline, width):
           '換裝重算青冥件數，舊龍珠升為道階下品且不重複')
     p.close()
 
+    # 用同一份合成角色驗證送禮、關係門檻與救援，避免操作玩家的存檔。
+    def contact_page(favor, items, injury=0, sex='m', **extra):
+        lin = dict(rl=1, age=28, tal=0.6, alive=1, st=injury, inj=3 if injury else 0)
+        seed = dict(before, sex=sex, race='ren', flags={**before['flags'], 'lin': {'s': 'saved'}},
+                    npc={'lin': lin}, fav={'lin': favor}, bag=items, karma=0, **extra)
+        return open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+
+    def visit_lin():
+        p.locator('[data-a=rel]').tap()
+        gear_button('rd', 'lin').tap()
+        expect(p.locator('#modal')).to_contain_text('林玄風')
+
+    p = contact_page(30, {'fruit': 2})
+    visit_lin()
+    expect(gear_button('relkind', 'lin:知己')).to_be_disabled()
+    gear_button('gift', 'lin:fruit').tap()
+    sent = state(p)
+    check(sent['bag'] == {'fruit': 1} and sent['fav']['lin'] == 45 and
+          sent['giftCD']['lin'] == sent['m'], '贈送一顆延壽果，好感由 30 升至知己門檻 45')
+    gear_button('relkind', 'lin:知己').tap()
+    p.locator('#modal [data-m=rlist]').tap()
+    gear_button('rd', 'lin').tap()
+    expect(gear_button('relkind', 'lin:知己')).to_be_disabled()
+    p.reload()
+    visit_lin()
+    expect(p.locator('#modal [data-m=gift]')).to_have_count(0)
+    expect(gear_button('relkind', 'lin:兄弟')).to_be_disabled()
+    saved = state(p)
+    check(saved['relationships']['lin'] == {'kind': '知己', 'm': sent['m']} and
+          saved['bag'] == sent['bag'] and saved['giftCD'] == sent['giftCD'],
+          '返回人際並重開保留知己與送禮冷卻，未重扣物品')
+    p.close()
+
+    p = contact_page(95, {'fruit': 1}, sex='f', m=7, age=199, giftCD={'lin': 1})
+    visit_lin()
+    expect(gear_button('relkind', 'lin:兄弟')).to_have_count(0)
+    expect(gear_button('relkind', 'lin:知己')).to_be_enabled()
+    gear_button('gift', 'lin:fruit').tap()
+    capped = state(p)
+    check(capped['fav']['lin'] == 100 and capped['giftCD']['lin'] == 7 and not capped['bag'],
+          '滿六個月可再次贈禮，好感最高 100')
+    p.close()
+
+    for injury, action, item, favor, karma in [(1, 'npcheal', 'heal', 18, 1),
+                                               (2, 'npccure', 'fruit', 30, 2)]:
+        p = contact_page(0, {item: 2}, injury)
+        visit_lin()
+        gear_button(action, 'lin:' + item).tap()
+        p.reload()
+        visit_lin()
+        expect(p.locator('#modal [data-m=npcheal], #modal [data-m=npccure]')).to_have_count(0)
+        healed = state(p)
+        lin = healed['npc']['lin']
+        check(lin['st'] == lin['inj'] == 0 and healed['fav']['lin'] == favor and
+              healed['karma'] == karma and healed['bag'] == {item: 1}
+              and not healed.get('giftCD', {}).get('lin'),
+              ('療傷' if injury == 1 else '修復道基') + '重開後只耗一份藥物，保留好感及功德，不占贈禮次數')
+        p.close()
+
     # 宗門與書院分別從相同的合成角色開始，固定人族、零名聲、無天賦。
     def org_page(seed, task=False):
         page = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)}, fixture=task)

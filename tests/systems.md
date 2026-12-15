@@ -95,3 +95,20 @@ V17.6.14-test.3 另含下列修正。
 - 依模板原位展開。早期頁面與後續覆寫保留原順序，調整實際操作時一併檢查 org-menu、task-controls 和 task-registration。部分控制程式是共用按鈕表的片段。戰鬥、角色關係、過月、存檔與其他任務觸發點仍共用遊戲狀態。
 - 沿用宗門與書院加入、任務中途跨版讀取、上繳、兌換、離開與升遷測試。另用合成角色驗證陣道與器道講堂、院試兩種結果及當年限制、仙途領獎、支線詳情與期限。
 - iPhone 開「九霄測試」→「任務」→「支線」，有支線時開啟詳情再返回。從「宗門・書院」查看入口，已入學的角色可查看講堂與院試。單純查看不需要退出、重開角色或覆蓋存檔。
+
+## 第 4-6 階段｜人際與人物關係
+
+下表對應 `src/systems/` 的 JavaScript 檔。250 位江湖過客的名單沿用 `src/npcs.txt`，18 位角色的劇情資料沿用 `src/stories/`。人物代號、選項順序及舊存檔欄位維持原樣。
+
+| 功能 | 檔案 |
+| --- | --- |
+| 人物名冊、好感與贈禮、人物詳情、關係確認 | npc-catalog、affinity、affinity-events、race-affinity、relation-menu、relation-controls、relationships |
+| 宗門與遊歷人物、師徒、同門互助 | sect-contacts、travel-contacts、mentor-catalog、mentor-meet、sect-peers、peer-support |
+| 人物成長與近況、送藥、師尊死劫 | npc-life、npc-news、npc-rescue、mentor-crises、mentor-rescue、mentor-rescue-menu |
+| 情緣、邀請與道侶 | romance-styles、romance-dialogue、romance、partners、romance-menu |
+| 江湖過客與人間故人 | passer-catalog、passer-help、passer-encounter、passer-menu、acquaintance-stories、acquaintance-menu |
+| 個人故事、專屬劇情條件及進度 | personal-stories、personal-meeting、arc-requirements、arc-meeting、arc-menu |
+
+- 依模板原位打包，人物詳情、相遇與情緣會依序擴充。保留原有註冊順序及共用狀態。過月、戰鬥、任務、事件及讀檔仍會呼叫人物功能。
+- 行動版以合成角色驗證贈禮冷卻、好感上限、知己與兄弟門檻、返回名冊、送丹療傷和修復道基。另沿用過客與角色劇情的離線重開測試。
+- iPhone 開「九霄測試」→「人際」→「查看江湖過客」→「返回人際」，再查看「人間故人」。未結識人物時可直接返回。已有熟人時可點姓名檢查關係及贈禮選項，不必實際送禮。
