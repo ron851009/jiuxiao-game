@@ -66,6 +66,14 @@ def run(browser, baseline, width):
                 if (!curEv || !curArea) throw Error('找不到妖狼事件');
                 startBattle(0, {e:3});
                 BT.intent.k = 'atk';
+                if (mode === 'rounds') {
+                    BT.hp = 40;
+                    BT.mp = 30;
+                    Math.random = () => 0.01;
+                    renderBattle();
+                    save();
+                    return;
+                }
                 if (mode === 'win') BT.ehp = 1;
                 if (mode === 'loss') BT.hp = 1;
                 Math.random = () => mode === 'escape' ? 0.999 : 0.5;
@@ -1326,6 +1334,47 @@ def run(browser, baseline, width):
               restored.get('inj', 0) == result.get('inj', 0),
               '重開保留衝關結果和角色進度')
         p.close()
+
+    # 基準版戰中存檔轉入測試版，再從實際按鈕接續回合。
+    def battle_button(action):
+        return p.locator(f'#modal [data-m="ba"][data-id="{action}"]')
+
+    supplies = {**before, 'bag': {'zp1': 1, 'heal': 2, 'zp4': 1}}
+    p = open_game(baseline, False, {**data, SLOT: json.dumps(supplies)}, fixture=True)
+    p.evaluate("prepareCase('rounds')")
+    battle_button('skill').tap()
+    check(state(p)['pendingTour']['battle']['mp'] == 8, '施展招式消耗靈力並回氣')
+    expect(battle_button('skill')).to_be_disabled()
+    battle_button('def').tap()
+    check(state(p)['pendingTour']['battle']['mp'] == 36, '防禦回氣後可再施招')
+    expect(battle_button('skill')).to_be_enabled()
+    battle_button('z:zp1').tap()
+    pending = state(p)['pendingTour']
+    check(pending['battle']['turn'] == 3 and pending['battle']['stun'] == 1 and
+          'zp1' not in state(p)['bag'], '困敵陣盤扣除一次，剩一回合')
+    transfer = p.evaluate('({...localStorage})')
+    p.close()
+    p = open_game(ROOT, True, transfer)
+    expect(battle_button('pill')).to_be_visible()
+    check(state(p)['pendingTour'] == pending and battle_button('quick').count() == 0,
+          '跨版接續原戰況，無法重新速戰')
+    battle_button('pill').tap()
+    result = state(p)
+    battle = result['pendingTour']['battle']
+    check(battle['hp'] == 75 and battle['stun'] == 0 and result['bag']['heal'] == 1,
+          '服丹回血並結束困敵，未重複扣藥')
+    battle_button('z:zp4').tap()
+    p.reload()
+    expect(battle_button('flee')).to_be_visible()
+    check(state(p)['pendingTour']['battle']['yin'] == 2, '重開保留隱匿陣剩餘回合')
+    p.evaluate('Math.random = () => 0.999')
+    battle_button('flee').tap()
+    expect(p.locator('#modal')).to_contain_text('抽身而退')
+    p.reload()
+    result = state(p)
+    check(not result.get('pendingTour') and result['bag'] == {'heal': 1} and
+          result['stones'] == before['stones'], '隱匿撤退後重開，戰鬥已清除且耗材不回補')
+    p.close()
 
     # 僅在攔截的測試頁設定角色與戰況，實際按鈕、傷害和結算沿用遊戲邏輯。
     for mode, message in [('win', '斬殺妖狼'), ('loss', '負傷突圍'), ('escape', '抽身而退')]:

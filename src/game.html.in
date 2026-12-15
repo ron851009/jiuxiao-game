@@ -1133,7 +1133,7 @@ $('card').addEventListener('click',e=>{
   if(m==='tourgo'){tourGo(i);if(!S.dead){save();render()}}
   if(m==='area2'){const ai=AREAS.findIndex(a=>a.id===curArea?.id);if(ai>=0){explore(ai);if(!S.dead){save();render()}}}
   if(m==='ch'){choose(i);if(!S.dead){save();render()}}
-  if(m==='ba'){battleAct(id);if(!S.dead){save();render()}}
+/* @jx:systems/battle-controls */
   if(m==='tb'){tribAct(id);if(!S.dead){save();render()}}
 /* @jx:systems/inventory-controls */
   if(m==='begin'){
@@ -1177,20 +1177,8 @@ const LUCK=30,LCAP=70;
 /* 加成後最多到 LCAP%；原本就高於 LCAP 的維持原值，不削弱 */
 const lk=p=>Math.max(p,Math.min(p+LUCK,LCAP));
 /* @jx:systems/inventory */
-function wound(n){
-  if(quickF&&n>1){n=Math.ceil(n/2);notes.push('你見勢不對，及早抽身，傷得不算重。')}
-  if(n>=12&&has('hus')){const g=fuUse('hus');if(g===1&&Math.random()<.3)notes.push('下品護身符剛亮起就碎了，沒擋住。');else{notes.push('護身符碎裂，替你擋下了大半傷勢。'+(g===3?'心境+5。':''));n=Math.round(n/4);if(g===3)S.xj=clamp(S.xj+5,0,100)}}
-  {const red=armorRed();if(red>0&&n>0){n=Math.max(1,Math.round(n*(1-red/100)));wear('arm',rnd(2,5))}}
-  const was=hurt();S.inj=(S.inj||0)+n;if(n>=12)awaken('iron',.05);
-  if((n>=12||S.inj>24)&&Math.random()<(was?.45:.3)){const l=Math.floor(S.xw*.2);S.xw-=l;if(l>0)notes.push(`重傷之下，修為散失${l}。`)}
-}
-const lvl=()=>S.realm===0?1:2+(S.realm-1)*4+S.stage+(S.realm>=3?(S.dan??1)-1:0);
-const scaleOn=()=>curArea&&!curArea.org&&!curArea.flee&&!curArea.jud&&!curArea.dabi&&!curArea.trial;
-let quickF=0;
-const isBoss=e=>!!curEv?.dabiBoss||e>=12||e-lvl()>=3||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||''));
-const odds=(e,el)=>(scaleOn()&&e<lvl()&&(e<lvl()-1&&(lastScaled=1),e=lvl()),scaleOn()&&S.realm<=1&&e>lvl()+1&&!(curEv?.dabiBoss||e>=12||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||'')))&&(e=lvl()+1),curArea?.org&&!curArea.dabi&&curTask&&(e+=curTask.lv),lastOdds={e,el},pqBase(S.armed)==='fy'&&pqGrade(S.armed)>=2&&!isBoss(e)&&!curArea?.dabi)?100:Math.round(clamp(50+(lvl()-e)*15+(S.gg-5)*2-(hurt()?10:0)+(hasT('war')?10:0)+(S.armed?(pqBase(S.armed)==='fy'&&isBoss(e)?[0,15,30,40][pqGrade(S.armed)]:ITEMS[S.armed].atk):0)+wpnBonus(el)+gfStat('qual')+(curArea?.org&&curTask?curTask.tb||0:0)+lwB('fight')+petB()+mFight()+bloodB('fight')+szB('fight')+(el==='邪'?szB('xie'):0)+(S.race==='mo'?5:0)+mwB()+(S.race==='yao'&&S.hx==='yao'?8:0)+(S.race==='yao'&&curArea?.id==='beast'?5:0)+(typeof daoOk==='function'&&daoOk()?5+(hasT('qingshen')?10:0):0)+(el==='邪'?fuseB('xie')+(hasT('pomo')?15:0)+(bk()==='lei'?8*bloodLv():0):0),5,95));
-let lastScaled=0,lastFoeK=null;
-const fight=(e,el)=>{let ok;lastScaled=0;if(forcedFight!==null){ok=forcedFight;forcedFight=null;odds(e,el)}else ok=Math.random()*100<odds(e,el);if(ok&&lastScaled&&(lastFoeK?lastFoeK==='b':!!curEv?.beast)&&Math.random()<.6){const id=['core1','core1','core2','core2','core3','core3','core3'][S.realm];give(id);notes.push(`這頭妖獸修為不俗，你從牠身上取得${ITEMS[id].n}。`)}if(ok){(S.cnt??={}).kills=(S.cnt.kills||0)+1;awaken('war',.02);if(eqA('wpn'))awaken('sword',.02)}wear('wpn',rnd(1,4));if(S.armed){take(S.armed);notes.push(`${ITEMS[S.armed].n}化為飛灰。`);S.armed=null}return ok};
+/* @jx:systems/battle-injury */
+/* @jx:systems/battle-odds */
 /* @jx:systems/items */
 const rootLifeB=()=>S.root?.n==='偽靈根'?.1:S.root?.n==='四靈根'?.05:0;
 const pillRoot=()=>S.root?.n==='偽靈根'?1.35:S.root?.n==='四靈根'?1.2:1;
@@ -1689,369 +1677,16 @@ EVENTS.push(...KEV);
 EVENTS.forEach(e=>{e.id=e.t.slice(0,10)});
 
 /* ===== V0.7：回合制戰鬥、鬥技流派、天劫、化神 ===== */
-let BT=null,TB=null,forcedFight=null,lastOdds=null,curFe={};
-const SKILL={tuna:['靈氣彈',1.6,''],qingyuan:['青元劍氣',1.7,''],guiyuan:['歸元掌',1.8,''],chiyang:['赤陽焚天掌',2.1,'火'],qingmu:['青木纏絲',1.7,'木'],xuanming:['玄冥寒罡',1.8,'寒'],xingyan:['星落',2.0,''],wanxiang:['萬象歸一',2.4,''],xuesha:['血煞斬',2.2,'血']};
-const SKD={qingmu:'命中後回復10點生命',xuanming:'寒氣使敵人本回合攻擊減弱三成',xuesha:'吸取敵人氣血，回復10點生命',chiyang:'火屬性，剋寒屬性敵人',wanxiang:'萬法歸一，威力最強'};
-const skill=()=>SKILL[S.gf||'tuna']||SKILL.tuna;
-const INTS=[{k:'atk',w:50,d:'作勢撲擊'},{k:'charge',w:20,d:'正在蓄力——下一回合將發動重擊！'},{k:'guard',w:15,d:'縮身防守，本回合受到的傷害減半'},{k:'rage',w:15,d:'雙目赤紅，狂暴撲來'}];
-function nextIntent(){
-  const K=fk();if(BT.charge){BT.intent={k:'smash',d:K.smash};return}
-  let t=Math.random()*100;const x=INTS.find(x=>(t-=x.w)<0)||INTS[0];BT.intent={...x,d:K.ints[INTS.indexOf(x)]};
-}
+/* @jx:systems/battle-skills */
+/* @jx:systems/battle-intent */
 /* V1.0.39：戰鬥對象名稱與類型（人、群、獸、魂、器、物、境）。沒有明寫對手的戰鬥，依選項與事件查表；查不到再依文字推斷 */
-const FOEFIX=`力戰|星紋玄龜|星紋玄龜|b
-強破禁制||禁制|o
-與殘魂相搏||魔修殘魂|s
-逆流而上，斬殺妖獸||妖潮|g
-陪他一起去||魂幡護法|p
-登城死守三天||攻城的魔物|g
-出手擋住亂兵||亂兵|g
-守夜抓出真兇||偷雞的黃鼠狼妖|b
-砸了他的法壇||遊方道士|p
-深入靈脈源頭||守脈妖獸|b
-抓住那本書||亂飛的禁書|c
-深入山谷||千年彩蝶|b
-切磋||青雲宗弟子|p
-擊退守廟的妖物||千年蛇妖|b
-深入黑霧山脈||妖獸|b
-比武||北院首席|p
-循著腳印追||偷參的散修|p
-斬蛇取蓮||守蓮冰蛇|b
-對方動手，你出手||萬毒谷弟子|g
-追上去抓||靈猴|b
-在丹方送出谷之前截住||送信的人|p
-斬花妖||牡丹花妖|b
-一路殺過去||魔兵|g
-闖入萬妖嶺深處||萬妖嶺瘴氣|e
-出陣迎戰||元嬰邪修|p
-設局引他上鉤||採花賊|p
-對方蠻橫，你出手||金烏殿弟子|p
-正面迎戰||冰原狼群|g
-古屍屍變，出手鎮壓||冰中古屍|s
-斬殺放毒的魔將||放毒的魔將|p
-路上遇到劫匪||劫匪|g
-出手把兩人分開||鬥毆的師兄|g
-以火破冰||寒月宮弟子|p
-用拳頭打||赤焰狼王|b
-擊退覬覦遺卵的散修||覬覦遺卵的散修|g
-擋住半路打劫的人||劫道的散修|g
-趕走偷吃雀蛋的蛇妖||蛇妖|b
-擊退守在刀旁的冰原狼||冰原狼|g
-以火攻火||九幽魔將|p
-拿著盾讓師兄打||試盾的師兄|p
-追上去拆核心||失控的機關虎|c
-擊退來搶的散修||搶隕鐵的散修|g
-硬闖||機關傀儡|c
-追到天工坊||天工坊的人|p
-傀儡啟動了，迎戰||滅城傀儡|c
-毀掉傀儡||鬼手的傀儡|c
-在裂縫前守護機關||魔將|g
-沿著灰毛追下去||灰背鼠妖|b
-他趁你分神想逃，你出手把他制住||違規弟子|p
-力戰|護送靈石車隊|劫匪|g
-循著腳印追下山||盜書的散修|p
-順著靈氣下到地底||穿山甲妖|b
-去客棧住一晚||採補邪修|p
-上台應戰||天劍門劍修|p
-驚動了守在戰場的劍魂||古劍魂|s
-守在藏經閣外等他再來||潛入的邪修|p
-直接上門拿人||冒名的前長老|p
-擋住趁機偷襲的外敵||散修元嬰|p
-一具具打倒||失控的屍傀|c
-在施法時毀掉魂燈||噬魂教主|p
-在交易時搶走法器||鬼市商人|g
-與正道聯手毀掉魂瓶||守瓶的教眾|g
-追捕小偷||偷魂瓶的人|p
-毀掉封印裡的殘魂||噬魂老祖殘魂|s
-率眾攻打||分觀道士|g
-對方弟子攔路挑釁，拔劍||流雲劍派弟子|g
-接劍||老劍客|p
-在下山的路上截住他||盜劍賊|p
-找出刨墳的野獸||穿山妖|b
-全力出手|寒月宮與天劍門|寒月宮劍侍|p
-教訓他們一頓||地痞|g
-殺進礦脈||冰蠍群|g
-追到南疆|孤鴻|孤鴻|p
-用劍斬散||鬼火|s
-一人一劍守山門||魔道巨擘|p
-與劍靈一戰||守塚劍靈|s
-守住西門||妖潮|g
-殺進白骨嶺||血煞宗弟子|g
-找出作祟的東西||鼠妖|b
-進入鏡中斬邪靈||鏡中邪靈|s
-一路護送|送符給邊關|馬賊|g
-順藤摸瓜找到窩點||偽符窩點的人|g
-下井看看||井底怨靈|s
-一路護送，擋住礦洞裡衝出的東西||石妖群|g
-硬破符陣||困人符|o
-追上去||盜符的叛徒|p
-斬殭屍、破陰符||殭屍|s
-直接剃狼毛||灰狼|b
-蒙面在血祭時突襲宗主||血煞宗主|p
-追殺||叛逃的弟子|p
-殺上青竹門||青竹門弟子|g
-蒙面劫走長老||血煞宗守衛|g
-蒙面在村口攔人||血煞宗同門|g
-獵妖||二階妖獸|b
-強攻據點||正一道宮道士|g
-鎮壓||暴動的血奴|g
-押送途中擊退正道||劫人的正道修士|g
-在血祭時暗中出手||血煞宗主|p
-搶正道商隊的藥||商隊護衛|g
-全力出手|同門相殘|同門|p
-半夜殺了使者||九幽使者|p
-一路護送|商隊護衛|馬賊|g
-深入萬妖嶺||妖狼群|g
-從另一頭挖進去||塌陷的石殿|d
-跟蹤青雲宗的採買||青雲宗弟子|g
-帶頭衝在前面||守湖妖獸|b
-直接找那幾個弟子算帳||青雲宗內門弟子|g
-闖過古墓的機關||古墓機關|t
-直接搜他的身||出千的散修|p
-去北境找人||魔物|g
-跟蹤騙子||騙子|p
-搶先進入洞府||爭寶的修士|g
-帶一隊人守最危險的村子||魔兵|g
-鎮壓鬧事的人||鬧事的散修|g
-跟鐵角牛較勁||鐵角牛|b
-堵住下山的路||偷獵者|g
-跟著獸群深入||遷徙的獸群|g
-攔住散修，搶回蛋||偷蛋的散修|g
-打服牠||猿王|b
-守住防線||獸潮|g
-追上火狼||火狼|b
-擊退來偷蛟珠的散修||偷蛟珠的散修|p
-殘魂暴走，出手鎮壓||上古獸魂|s
-找到那隻野鵰||野鵰|b
-直接搶人||獵戶|g
-斬殺魔修||魔修|g
-擋住狼群||冰原狼群|g
-追上砍木的人||盜木的散修|g
-趕走火鼠||火鼠群|g
-直接斬鬼||女鬼|s
-拆廟除妖||狐仙|b
-殺進去||血煞宗弟子|g
-強行驅逐||附身的邪祟|s
-斬蛇妖||蛇妖|b
-直接抓惡鬼||惡鬼|s
-斬殺爬起來的屍骨||爬起的屍骨|s
-殺進噬魂教的分壇||噬魂教徒|g
-以雷法破魔||魔兵|g
-殺進去救人||血煞宗弟子|g
-追到南疆|弒師|弒師的逆徒|p
-打退打手||賭坊打手|g
-上去接十招||獨臂老鏢師|p
-出手奪下兩人的刀||決鬥的年輕人|g
-追到蘆葦蕩||水匪|g
-搶下籠子||賣狐的漢子|p
-跳上船抓人||逃犯|p
-教訓他|稅官|稅官與衙役|g
-下江查看|江裡有龍|成精的老鱉|b
-教訓染坊的打手||染坊打手|g
-教訓他|華服|華服公子的家丁|g
-隨行護送||劫匪|g
-把兩人分開||吵架的散修|g
-嚇退饑民||饑民|g
-下江查看|漩渦|江底的蛟|b
-直接拿下||冒牌長老|p
-教訓閒漢||閒漢|g
-抓住郎中||黑心郎中|p
-去抓野豬||野豬|b
-嚇唬他||賭鬼丈夫|p
-夜裡守著||吸人精氣的魔修|p
-守在村裡等他們||強盜|g
-擋住追兵||追兵|g
-教訓他們||嘴碎的散修|g
-拿下他||九幽使者|p
-追蹤魔氣||魔修|p
-突圍||正一道宮道士|g
-殺了他們||九幽魔修|g
-殺退魔兵||九幽魔兵|g
-殺了牠||魔狼|b
-跟他打||九幽魔將|p
-上山除熊||魔熊|b
-殺退狼群||狼群|g
-進墓查看||千年殭屍|s
-替她追回羊||雪豹|b
-剿滅馬賊||馬賊|g
-去北邊的村子除妖||狼妖|b
-進墓||將軍殘魂|s
-去救人||熊妖|b
-去部落探探||胡騎|g
-驅散沙漠中的沙妖||沙妖|g
-替官府看管他||被關押的修士|p
-攔住陰兵||陰兵|s
-上雪山||白熊雪妖|b
-闖入胡人部落||胡人巫師|p
-殺退強盜||強盜|g
-制住鬧事的人||鬧事的兵|g
-殺退妖物||狼妖群|g
-上山除虎||老虎|b
-破開洞府的禁制||守護傀儡|c
-清除魔化的人||魔化的人|g
-先發制人||獵妖師|p
-砸了妖市||妖市打手|g
-搶下牠||漁夫|g
-上台把她帶走||雜耍班主|p
-打退狼群||狼妖群|g
-妖族扣下了你，你打了出來||妖族部落|g
-救她||村民|g
-替小秦出頭||鹽幫|g
-連夜上船救人||鹽幫打手|g
-在堤上攔住他們||金丹修士|p
-逼廟祝說實話||廟祝|p
-斬殺黑鱗蛟||黑鱗蛟|b
-在渡口與黑鱗蛟決一死戰||黑鱗蛟|b
-拔劍擋在柳三娘身前||鐵劍門的漢子|p
-去找扒手幫的頭子||扒手幫頭子|p
-讓獨眼魯親手報仇，你只替他擋住狼群||狼群|g
-救下獨眼魯||獨耳狼|b
-擋在醫館門口||鬧事的人群|g
-一路護送|常勝|劫匪|g
-擋住追來的蠱師||蠱師的人|g
-把他從賭桌上拖下來||孫二|p
-去賭坊要人||賭坊打手|g
-守著他，等滅口的人再來||滅口的人|p
-闖進陳家帶人||陳家家丁|g
-趕走那些人||碼頭工人|g
-替她擋住砸館的人||砸館的人|p
-擋住那群人||婦人丈夫的兄弟|g
-擋在傀儡前面||金線幫|g
-毀掉丹爐||莫三爐|p
-斬開蜃殼||巨蜃|b
-先殺狼王||狼王|b
-和他拚了||笑面|p
-直接動手||屠剛|p
-趁機取牠的妖丹||老妖王|b
-跟赤蟒一戰||赤蟒|b
-攔住上山的獵妖師||獵妖師|g
-救下平安||獵妖師|g
-搶先摘雪蓮||冰蛟|b
-攔住黑衣人||黑衣人|p
-陪小渡下湖||水蛇|b
-擋住盜墓賊||盜墓賊|g
-斬殺殘魂||陵墓主人的殘魂|s
-有人在暗中跟著你||黑袍人|p
-殺出去||黑袍人|g
-進入封印，與凶獸一戰||封印中的凶獸|b
-徹底斬殺凶獸||封印中的凶獸|b
-先逼陳家的人去救人||陳家家主|p
-跟陳家正面對決||陳家家主|p
-去她家||杏兒的丈夫|p
-陪他上山||黑熊|b
-把他從馬上拉下來||趙小寶|p
-潛入北山||巡山的妖狼|g
-在城頭斬殺狼妖王||狼妖王|b
-試著超度他們||鬼將霍無疆|s
-守烽火台的屍兵||屍兵|g
-斬斷招魂幡||噬魂教長老|p
-先制住最激動的兩個人||起衝突的兩方|g
-拿下血手屠||血手屠|p
-把他抓回邊城||狼娃|p
-出手相助||那夥陌生人|g
-擋住那夥人||那夥陌生人|g
-守在烽火台前||胡騎|g
-力戰|邊城守將聽說|妖獸|g`.split('\n').map(l=>l.split('|'));
-const FK={
-  p:{open:'擋在你面前',hp:'生命',pn:'他',ints:['出手攻來','正在運勁蓄力——下一回合將全力一擊！','擺出守勢，本回合受到的傷害減半','殺紅了眼，全力搶攻'],smash:'運勁完成，全力一擊即將落下！',hit:'反擊',big:'的全力一擊',rage:'全力搶攻',dodge:n=>`被${n}閃了開去`,miss:'的攻擊落空了',flee:n=>`${n}沒有追上來`},
-  g:{open:'圍了上來',hp:'戰力',pn:'他們',ints:['一擁而上','正在合圍——下一回合將同時出手！','結陣自守，本回合受到的傷害減半','群起而攻，聲勢洶洶'],smash:'合圍已成，眾人同時出手！',hit:'圍攻',big:'的合擊',rage:'群起猛攻',dodge:n=>`被${n}躲了開去`,miss:'的圍攻被你避開了',flee:n=>`${n}沒有追上來`},
-  b:{open:'擋在你面前',hp:'生命',pn:'牠',ints:['作勢撲擊','正在蓄力——下一回合將發動重擊！','縮身防守，本回合受到的傷害減半','雙目赤紅，狂暴撲來'],smash:'蓄力完成，重擊即將落下！',hit:'反擊',big:'的重擊',rage:'狂暴撲擊',dodge:n=>`被${n}閃了開去`,miss:'的攻擊落空了',flee:n=>`${n}沒有追上來`},
-  s:{open:'現身在你面前',hp:'魂力',pn:'它',ints:['陰風撲面而來','怨氣凝聚——下一回合將猛然爆發！','身形化作虛影，本回合受到的傷害減半','厲嘯著撲來'],smash:'怨氣凝聚完成，即將爆發！',hit:'的陰氣襲來',big:'的怨氣爆發',rage:'厲嘯撲擊',dodge:n=>`穿過了${n}的虛影`,miss:'的陰氣被你避開了',flee:n=>`${n}沒有追上來`},
-  c:{open:'擋在你面前',hp:'完好',pn:'它',ints:['揮臂砸來','核心光芒大盛——下一回合將全力轟擊！','收攏護甲，本回合受到的傷害減半','失控狂轟'],smash:'核心光芒已滿，全力轟擊即將落下！',hit:'砸來',big:'的全力轟擊',rage:'失控狂轟',dodge:n=>`被${n}的護甲擋開`,miss:'的轟擊落空了',flee:n=>`${n}沒有追上來`},
-  o:{open:'橫在你面前',hp:'靈光',pn:'它',ints:['靈光流轉，隨時可能反震','光芒大盛——下一回合將猛烈反震！','光芒收斂，本回合受到的傷害減半','劇烈震盪，反噬而來'],smash:'光芒已滿，猛烈反震即將爆發！',hit:'反震',big:'的猛烈反震',rage:'的反噬',dodge:n=>`沒能撼動${n}`,miss:'的反震被你避開了',flee:()=>'你抽身退開，脫離了險地'},
-  t:{open:'擋住了去路',hp:'機括',pn:'它',ints:['機括聲響，暗器隨時會射出','機括轉動——下一回合將萬箭齊發！','機括卡住，本回合受到的傷害減半','機關全開，暗器亂射'],smash:'機括已滿，萬箭即將齊發！',hit:'射出暗器',big:'萬箭齊發',rage:'機關全開',dodge:n=>`沒能破壞${n}`,miss:'的暗器落空了',flee:()=>'你退出了機關的範圍'},
-  d:{open:'擋住了去路',hp:'穩固',pn:'它',ints:['搖搖欲墜','裂縫越來越大——下一回合將崩塌落下！','暫時穩住，本回合受到的傷害減半','轟然崩落'],smash:'已到極限，即將崩塌！',hit:'落石砸下',big:'整片崩塌',rage:'轟然崩落',dodge:n=>`沒能撼動${n}`,miss:'的落石被你避開了',flee:()=>'你退到了安全的地方'},
-  e:{open:'擋住了去路',hp:'勢頭',pn:'它',ints:['翻湧而來','越來越濃——下一回合將猛然襲來！','暫時減弱，本回合受到的傷害減半','狂湧而至'],smash:'已積到極點，即將猛然襲來！',hit:'侵襲',big:'的猛烈侵襲',rage:'狂湧而至',dodge:n=>`驅不散${n}`,miss:'被你避開了',flee:()=>'你抽身退出，脫離了險地'}
-};
-const foeKind=n=>/洞府機關|古墓機關|機關$/.test(n)?'t':/石殿/.test(n)?'d':/禁制|劍陣|陣$|封印|困人符|丹爐/.test(n)?'o':/傀儡|屍傀|機關|殘甲|石化的|禁書/.test(n)?'c':/殘魂|殘念|陰魂|鬼|怨靈|邪靈|劍靈|劍魂|獸魂|陰兵|祟|殭屍|屍王|妖靈/.test(n)?'s':/樹人/.test(n)?'b':/群$|們$|潮$|兵$|眾$|夥$|胡騎|饑民|村民|漁夫|獵戶|打手|家丁|鹽幫|馬賊|水匪|強盜|劫匪|地痞|閒漢/.test(n)?'g':/修|師|弟子|匪|賊|犯|漢子|人$|長老|教主|執事|追兵|士$|少年|師妹|師姐|師兄|師弟|同門|同窗|學長|亞軍|第一|門生|林玄風|韓烈|赫連驕|目標|護衛|劫修|獵手|牙子|魔將|使者|宗主|供奉|捕快|天才/.test(n)?'p':/瘴氣$/.test(n)?'e':'b';
-function foeInfo(ev,fe){
-  if(ev?.foe||ev?.beast?.n){let n=ev.foe||ev.beast.n;if(n==='目標'){const m=String(ev.t||'').match(/除掉(.{2,14}?)。/);if(m)n=m[1]}return {n,k:ev.beast&&!ev.foe?(/群$/.test(n)?'g':'b'):foeKind(n)}}
-  const lb=String(fe?.t||'').replace(/（勝算.*$/,'').slice(0,30);let tx='';try{tx=String(ev?.t||'')}catch(e){}
-  const h=FOEFIX.find(r=>r[0]===lb&&(!r[1]||tx.includes(r[1])));if(h)return {n:h[2],k:h[3]};
-  const m=lb.match(/(?:對付|擊退|打退|斬殺|制服|拿下|殺退|趕走|教訓)(.{2,10})$/);if(m)return {n:m[1],k:foeKind(m[1])};
-  if(/禁制|劍陣/.test(lb))return {n:'禁制',k:'o'};if(/妖潮/.test(lb))return {n:'妖潮',k:'g'};if(/殘魂/.test(lb))return {n:'魔修殘魂',k:'s'};if(/厲鬼|妖物|怨靈/.test(tx))return {n:'邪祟',k:'s'};
-  return {n:'對手',k:'p'};
-}
-const fk=()=>FK[BT?.kind]||FK[BT?foeKind(BT.name):'p']||FK.p;
-const fleeRate=b=>b?.yin>0?100:Math.round(clamp(30+S.gg*4+(b.p-.5)*40+mFlee(),10,90));
-function syncJudBT(){if(curEv?.jud&&S.jud&&BT)S.jud.bt=JSON.parse(JSON.stringify(BT));}
-function startBattle(j,fe){quickF=0;
-  const ev=curEv,p=odds(fe.e,fe.el)/100;
-  const fi=foeInfo(ev,fe),name=fi.n;lastFoeK=fi.k;
-  const mmp=100+Math.round((S.base||0)*5)+(dragonEq('zhu')?30:0);
-  let hp0=100,mp0=mmp;
-  if(curEv?.dabi&&S.org?.db?.r>0&&S.org.db.hp!=null){hp0=Math.min(100,Math.round(S.org.db.hp+(100-S.org.db.hp)*.5));mp0=Math.min(mmp,Math.round(S.org.db.mp+(mmp-S.org.db.mp)*.5))}
-  const emhp=curEv?.dabiBoss?125:100;
-  BT={j,p,name,kind:fi.k,boss:isBoss(fe.e),mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,log:[`${name}${FK[fi.k].open}。這一戰的勝算約${Math.round(p*100)}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
-  nextIntent();renderBattle();syncJudBT();save();
-}
-const bv=()=>{const r=Math.random();return r<.12?0:r<.24?1.8:.5+Math.random()},bpr=()=>{const p=Math.min(.97,Math.max(.03,BT.p));return p/(1-p)};
-const pdmg=()=>17*Math.pow(bpr(),.2)*bv();
-const edmg=()=>40*Math.pow(bpr(),-.2)*bv()*(1-armorRed()/200);
-function bar(v,c){return `<div class="tr bt"><i style="width:${Math.max(0,Math.min(100,v))}%" class="${c}"></i></div>`}
-function renderBattle(){
-  const b=BT,[sn,sm,sel]=skill(),flee=fleeRate(b);
-  const atks=atkKeys().filter(id=>!(curEv?.dabi&&pqBase(id)==='fy'));
-  modal(`<h3>${b.name}</h3>
-  <div class="bstat"><div><span>你・生命 ${Math.round(b.hp)}</span>${bar(b.hp,'hp')}<span>靈力 ${Math.round(b.mp)}${b.mmp>100?` / ${b.mmp}`:''}</span>${bar(b.mp/(b.mmp||100)*100,'mp')}</div><div><span>${b.name}${b.boss?'（強敵）':''}・${fk().hp} ${Math.round(b.ehp)}</span>${bar(b.ehp/(b.emhp||100)*100,'eh')}</div></div>
-  <p class="intent ${b.intent.k==='charge'||b.intent.k==='smash'?'warn':''}">${b.stun>0?`${b.name}被陣光鎮住（還有${b.stun}回合）`:b.name+b.intent.d}</p>${[b.sha>0&&`殺陣${b.sha}`,b.shou>0&&`守陣${b.shou}`,b.yin>0&&`隱匿${b.yin}`].filter(Boolean).length?`<p class="small gold">陣法運轉中：${[b.sha>0&&`殺陣${b.sha}回合`,b.shou>0&&`守陣${b.shou}回合`,b.yin>0&&`隱匿${b.yin}回合`].filter(Boolean).join('、')}</p>`:''}
-  <div class="blog">${b.log.slice(-4).map(x=>`<p>${esc(x)}</p>`).join('')}</div>
-  <div class="bgrid">
-    <button data-m="ba" data-id="atk"><b>攻擊</b><small>不耗靈力</small></button>
-    <button data-m="ba" data-id="skill" ${b.mp>=30?'':'disabled'}><b>${sn}</b><small>耗30靈力${sel&&KE[sel]===b.el?'・屬性相剋':''}</small></button>
-    ${actPet()&&!b.petUsed?`<button data-m="ba" data-id="pet"><b>${petN(actPet())}出擊</b><small>每戰一次</small></button>`:''}
-    <button data-m="ba" data-id="def"><b>防禦</b><small>減傷六成・回20靈力</small></button>
-    ${atks.map(id=>`<button data-m="ba" data-id="t:${id}"><b>祭${ITEMS[id].n}</b><small>剩${S.bag[id]}張</small></button>`).join('')}
-    ${PANS.filter(id=>has(id)&&(id!=='zp5'||b.name.includes('禁制'))).map(id=>`<button data-m="ba" data-id="z:${id}"><b>佈${{zp1:'困敵陣',zp2:'殺陣',zp3:'守陣',zp4:'隱匿陣',zp5:'破禁陣'}[id]}</b><small>剩${S.bag[id]}面</small></button>`).join('')}
-    ${has('heal')?`<button data-m="ba" data-id="pill"><b>服回春丹</b><small>回復${Math.round(35*PQM[pqGrade(pqBestKey('heal'))])}生命</small></button>`:''}
-    ${!curEv?.noDun&&has('dun')?`<button data-m="ba" data-id="dun"><b>遁地符</b><small>${pqGrade(pqBestKey('dun'))===1?'下品・七成脫身':'必定脫身'}</small></button>`:''}
-    ${!curEv?.noDun?`<button data-m="ba" data-id="flee"><b>逃跑</b><small>成功率${flee}%</small></button>`:(curEv?.dabi?`<button data-m="ba" data-id="yield"><b>認輸</b><small>退出本屆大比・不耗符籙</small></button>`:'')}
-    ${!(b.turn>0)?`<button data-m="ba" data-id="quick"><b>速戰速決</b><small>勝算+5%・敗了傷勢減半</small></button>`:''}
-  </div>`);
-}
-function battleAct(a){
-  const b=BT;if(!b)return;
-  const [sn,sm,sel]=skill();let dmg=0;b.def=false;b.weak=1;
-  if(a==='quick'){if(b.turn>0)return;const won=Math.random()<Math.min(.95,b.p+.05);if(!won&&S.flags?.craneFreed&&!S.flags.craneSaved&&['beast','lake'].includes(curArea?.id)&&!curEv?.noDun){S.flags.craneSaved=1;endBattle('fled','生死一線之際，雲端忽然傳來一聲清越鶴鳴——當年你在邊城荒灘放生的墨羽玄鶴俯衝而下，振翅捲起罡風替你逼退強敵，載著你無傷脫離險境！');return}quickF=1;endBattle(won);return}
-  if(a==='yield'){if(!curEv?.dabi)return;endBattle('fled','你拱手認輸，退下擂台。');return}
-  if(a==='dun'){if(curEv?.noDun)return;const g=fuUse('dun');if(g===1&&Math.random()<.3){b.turn=(b.turn||0)+1;b.log.push('下品遁地符靈力不足，你沒能遁走。');renderBattle();save();return}if(g===3)S.xj=clamp(S.xj+3,0,100);endBattle('fled','你捏碎遁地符，身形沒入地下。');return}
-  if(a==='flee'){if(curEv?.noDun)return;const f=fleeRate(b);if(b.yin>0||Math.random()*100<f){endBattle('fled',`你抓住空隙抽身而退，${fk().flee(b.name)}。`);return}b.log.push('你想逃，卻被攔了下來！')}
-  else if(a==='atk'){dmg=pdmg();b.log.push(dmg?`你出手攻擊，${dmg>30?'正中要害，':''}造成${Math.round(dmg)}點傷害。`:`你出手攻擊，${fk().dodge(b.name)}。`)}
-  else if(a==='skill'){if(b.mp<30)return;b.mp-=30;b.used=true;dmg=pdmg()*sm*(sel&&KE[sel]===b.el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1);
-    let x='';if(S.gf==='qingmu'||S.gf==='xuesha'){b.hp=Math.min(100,b.hp+10);x='，回復10點生命'}if(S.gf==='xuanming'){b.weak=.7;x=`，寒氣侵入${b.name}${['o','c','e','t','d'].includes(b.kind)?'':(b.kind==='s'?'的魂體':'經脈')}`}
-    b.log.push(dmg?`你施展「${sn}」，造成${Math.round(dmg)}點傷害${x}。`:`你施展「${sn}」，卻${fk().dodge(b.name)}${x}。`)}
-  else if(a==='pet'){const p=actPet();if(!p||b.petUsed)return;b.petUsed=1;dmg=pdmg()*(1+p.st*.5+p.lv*.05)*(hasT('yuling')?1.3:1);b.log.push(dmg?`${petN(p)}撲了上去，造成${Math.round(dmg)}點傷害。`:`${petN(p)}撲了上去，卻撲了個空。`)}
-  else if(a==='def'){b.def=true;b.mp=Math.min(b.mmp||100,b.mp+20);b.log.push('你運功護體，嚴陣以待。')}
-  else if(a==='pill'){if(!has('heal'))return;const qk=pqBestKey('heal'),hv=Math.round(35*PQM[pqGrade(qk)]);S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];b.hp=Math.min(100,b.hp+hv);b.log.push(`你服下${ITEMS[qk].n}，回復${hv}點生命。`);}
-  else if(a.startsWith('z:')){const id=a.slice(2);if(!has(id))return;take(id);
-    if(id==='zp1'){b.stun=2;b.log.push(`你擲出困敵陣盤，陣光一閃，${b.name}被鎮在原地。`)}
-    else if(id==='zp2'){b.sha=4;b.log.push('殺陣展開，陣中劍氣縱橫。')}
-    else if(id==='zp3'){b.shou=3;b.log.push('守陣升起，一層光幕擋在你身前。')}
-    else if(id==='zp4'){b.yin=3;b.log.push('隱匿陣展開，你的身形在陣中忽明忽暗。')}
-    else if(id==='zp5'){b.ehp=0;b.log.push('破禁陣盤落地，禁制的陣紋一圈圈熄滅。')}}
-  else if(a.startsWith('t:')){const id=a.slice(2);if(!(S.bag[id]>0))return;S.bag[id]--;if(S.bag[id]<=0)delete S.bag[id];if(pqBase(id)==='fy'){const g=pqGrade(id);if(b.boss){b.ehp=Math.max(1,b.ehp-[0,25,50,60][g]);b.log.push(`你祭出${ITEMS[id].n}，金光鎖住了${b.name}——${fk().pn}太強了，封不住，卻也元氣大傷。`)}else if(g>=2){b.ehp=0;b.log.push(`你祭出${ITEMS[id].n}，金光封住了${b.name}！`)}else{b.ehp=Math.max(1,b.ehp-60);b.log.push(`你祭出${ITEMS[id].n}，金光只鎖住了${b.name}半身，${fk().pn}掙扎著還沒倒下。`)}}else{dmg=pdmg()*(1+ITEMS[id].atk/25);b.log.push(`你祭出${ITEMS[id].n}，造成${Math.round(dmg)}點傷害。`)}}
-  if(b.intent.k==='guard'&&dmg&&!(b.stun>0)){dmg*=.5;b.log[b.log.length-1]+=`（${b.name}${fk().ints[2].split('，')[0]}，傷害減半）`}
-  b.ehp-=dmg;
-  if(b.sha>0&&b.ehp>0){b.sha--;const sd=pdmg()*.5;b.ehp-=sd;b.log.push(`殺陣運轉，劍氣絞向${b.name}，造成${Math.round(sd)}點傷害。`)}
-  if(b.ehp<=0){if(b.used&&Math.random()<.1)awaken('fight',1,true);endBattle(true);return}
-  let ed=0;const k=b.stun>0?'stun':b.intent.k;if(k==='stun'){b.stun--;b.log.push(`${b.name}被陣光鎮住，動彈不得。`)}
-  if(k==='atk')ed=edmg();else if(k==='rage')ed=edmg()*1.5;else if(k==='smash')ed=edmg()*2.3;
-  if(k==='charge')b.charge=1;if(k==='smash')b.charge=0;
-  ed*=(b.def?.4:1)*b.weak*(b.shou>0?.4:1);if(ed&&b.yin>0&&chk(50)){ed=0;b.log.push(`${b.name}${fk().miss}——隱匿陣扭曲了你的身形。`)}
-  if(ed){b.hp-=ed;const K=fk();b.log.push(`${b.name}${k==='smash'?K.big:k==='rage'?K.rage:K.hit}，你受到${Math.round(ed)}點傷害。`)}
-  else if(k==='charge')b.log.push(`${b.name}${fk().ints[1].split('——')[0]}。`);
-  else if((k==='atk'||k==='rage'||k==='smash')&&!(b.yin>0))b.log.push(`${b.name}${fk().miss}。`);
-  if(b.hp<=0&&S.flags?.craneFreed&&!S.flags.craneSaved&&['beast','lake'].includes(curArea?.id)&&!curEv?.noDun){S.flags.craneSaved=1;endBattle('fled','生死一線之際，雲端忽然傳來一聲清越鶴鳴——當年你在邊城荒灘放生的墨羽玄鶴俯衝而下，振翅捲起罡風替你逼退強敵，載著你無傷脫離險境！');return}
-  if(b.hp<=0){endBattle(false);return}
-  if(b.shou>0)b.shou--;if(b.yin>0)b.yin--;
-  b.turn=(b.turn||0)+1;b.mp=Math.min(b.mmp||100,b.mp+8);nextIntent();renderBattle();syncJudBT();save();
-}
-function endBattle(out,txt){
-  const j=BT.j,bhp=BT.hp,bmp=BT.mp;BT=null;if(S.jud?.bt)delete S.jud.bt;
-  if(out==='fled'){lastFoeK=null;const ev0=curEv;curEv=null;S.armed=null;notes=[];if(ev0?.jud)txt+=judEscape();if(curTask)txt+=taskEnd(0);if(ev0?.dabi)txt+=dabiEnd();showResult(txt);return}
-  if(out===true&&curEv?.dabi&&S.org?.db){S.org.db.hp=Math.max(1,Math.round(bhp));S.org.db.mp=Math.max(0,Math.round(bmp))}
-  forcedFight=out;choose(j,true);forcedFight=null;
-}
+/* @jx:systems/foe-catalog */
+/* @jx:systems/foe-identity */
+/* @jx:systems/battle-start */
+/* @jx:systems/battle-damage */
+/* @jx:systems/battle-menu */
+/* @jx:systems/battle-turn */
+/* @jx:systems/battle-result */
 /* ---- 天劫 ---- */
 const TRIB=[{n:'第一道天雷',d:42},{n:'第二道天雷',d:62},{n:'第三道天雷・紫霄神雷',d:92}];
 const TRIB5=[{n:'第一道天雷',d:40},{n:'第二道天雷',d:50},{n:'第三道天雷',d:62},{n:'第四道天雷・紫霄神雷',d:76},{n:'第五道天雷・虛空滅雷',d:92}];
@@ -2107,21 +1742,7 @@ Object.assign(TALENTS,{
 {const ev=EVENTS.find(e=>e.t.startsWith('雷雨夜，一道閃電劈在'));if(ev){const o=ev.ch[0].r;ev.ch[0].r=()=>{const r=o();if(!/焦黑/.test(r))awaken('lei',.3);return r}}}
 
 /* ===== V0.7.2：戰鬥對手名稱 ===== */
-{
-  const FOE={
-    '一群毒蜂把一位採藥少女':'毒蜂群','藥王谷舊址的廢墟裡':'千年樹人','三名散修在分一株百年紫參':'爭參的散修','一夥邪修在山谷裡煉製屍傀':'煉屍邪修',
-    '一位築基邪修盯上了':'築基邪修','一具巡邏的木傀儡':'木傀儡','一群怨靈在墓室裡':'怨靈','三具青銅傀儡守著':'青銅傀儡','墓主的陰魂從棺中坐起':'墓主陰魂',
-    '你觸動了古修的護山大陣':'護山劍陣','一位被封印千年的魔修殘魂':'魔修殘魂','一頭幼年星鯨在淺灘擱淺':'取鯨晶的修士','兩名修士為一塊星隕鐵':'行兇的修士',
-    '一位金丹散修攔住你':'金丹散修','湖心浮起一座星辰祭壇':'守壇傀儡','一群人類修士在圍獵':'圍獵的修士','一名妖族獵手把你當成了獵物':'妖族獵手',
-    '妖族長老會派出了三名':'化形大妖','三名劫修攔住去路':'劫修','殘破禁制後，一座石台':'禁制','一具石傀儡守在墓道口':'石傀儡',
-    '一名女散修叫住你':'黑風蟒','鏢車行至半途':'劫修','邊城守將聽說有修士路過':'來犯的妖獸','你摸進村後山洞':'洞中妖物',
-    '一座寶箱半埋在湖岸':'爭寶的散修','邊城的城門半掩':'攻城的妖狼','山坳裡傳來呼救聲':'妖狼','三名白衣修士攔住你的去路':'白衣修士',
-    '一名背劍的年輕修士':'背劍修士','一個村子被妖狐迷惑':'妖狐','一支商隊被馬賊劫了':'馬賊','一名滿臉風霜的漢子':'尋仇的漢子',
-    '一團黑霧在你面前凝聚成人形':'厲鬼','「當年那個儲物袋':'林玄風','蘇晚晴的傳訊符飛到你手中':'洞府機關','天劫雷雲在萬妖嶺上空':'渡劫妖王',
-    '一場妖潮正從北面湧來':'妖潮','遺跡最深處，一座完整的洞府':'洞府禁制','三頭妖狼從林中包抄':'狼群','一頭二階妖狼王':'妖狼王'
-  };
-  for(const e of EVENTS){for(const [k,v] of Object.entries(FOE))if(e.t.startsWith(k)){e.foe=v;break}}
-}
+/* @jx:systems/foe-names */
 
 /* ===== V0.7.5：好感系統 ===== */
 /* @jx:systems/npc-catalog */
@@ -3603,7 +3224,7 @@ Object.assign(OH,{
   area0:()=>areaModal()
 });
 /* 戰鬥加成：九幽中的累積加成、魔潮時魔物更強、古魔「留下來」 */
-{const d0=dragonB;dragonB=function(k){let v=d0(k);if(k==='fight'&&S){if(curArea?.id==='jiuyou'){v+=Math.min(10,S.jyF||0);if(moOn())v-=15}v+=Math.min(9,S.jyMo||0)+(S.flags?.jyYao?3:0)}return v}}
+/* @jx:systems/abyss-combat */
 /* 九幽古寶與鎮幽古劍 */
 /* @jx:systems/abyss-artifacts */
 /* 事件效果標記 */
@@ -3723,10 +3344,7 @@ jyErode=function(){
   const g=$('card').querySelector('button[data-m="jygo"][data-id="gate"]');if(g&&!jyGateOk()&&jyEnd()==='seal'){const s=g.querySelector('small');if(s)s.textContent='九幽之門已經被你封上了，只剩裂口能走'}}}
 {const g0=jyGo;jyGo=function(gate,i){if(gate==='gate'&&jyEnd()==='lord'&&!moOn()){const n=S.mo?.next;const r=g0(gate,i);if(S.mo&&Number.isFinite(n)&&!S.mo.on)S.mo.next=n;return r}return g0(gate,i)}}
 /* 戰鬥：九幽之主、幽冥城下毒、界心分身 */
-{const d0=dragonB;dragonB=function(k){let v=d0(k);if(k==='fight'&&S&&curArea?.id==='jiuyou'&&curEv){
-  if(curEv.jyBoss){if(moOn())v+=15;v+=(moOn()?60:0)+(S.flags?.jyHeart2==='d'?15:0)+(S.flags?.jyTribe?5:0)}
-  if(curEv.tnId==='jy_youming'&&S.flags?.jyPoison)v+=5}
-  return v}}
+/* @jx:systems/abyss-boss-combat */
 /* 界心帶走：這一世修煉 +10% */
 {const r0=rate;rate=function(){return r0.apply(this,arguments)*(S&&S.flags?.jyHeart2==='t'?1.1:1)}}
 /* 封門、毀門、成為九幽之主之後：魔潮不再自己來 */
