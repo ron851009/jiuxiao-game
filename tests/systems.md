@@ -125,3 +125,17 @@ V17.6.14-test.3 另含下列修正。
 - 維持原位打包與加成套用順序。共用事件選擇、戰後獎勵、渡劫與存讀檔仍由原流程銜接。
 - 手機模擬用基準版合成角色施招、防禦、使用困敵陣盤，再轉入測試版接續服丹、啟動隱匿陣、重開及撤退。檢查回氣、陣效、耗材、戰況清除與靈石，沿用妖狼勝敗及逃跑測試。
 - iPhone 使用「九霄測試」的測試角色 → 外出歷練 → 遇敵後手動防禦 → 記下戰況 → 關閉再開啟測試版。確認接續同一場戰鬥，結束後再重開，確認沒有重複結算。
+
+## 第 4-8 階段｜修練、突破與渡劫
+
+| 範圍 | src/systems 下的檔案（省略 .js） |
+| --- | --- |
+| 境界資料、壽元、瓶頸與境界表 | realm-catalog、realm-gates、realm-upper、realm-menu |
+| 修練加成、速度、突破率與修為進度 | cultivation-modifiers、practice-bonus、practice-growth、cultivation-rates、cultivation-gain、abyss-cultivation、race-cultivation |
+| 閉關、打磨根基及療傷 | seclusion、seclusion-core、seclusion-controls、seclusion-heal |
+| 衝關準備、金丹品質、心魔與結算 | breakthrough-controls、breakthrough-items、breakthrough-menu、breakthrough-actions、core-quality、breakthrough-demon、breakthrough-limit、breakthrough |
+| 天雷、護體及渡劫結果 | tribulation、tribulation-menu、tribulation-controls、tribulation-turn |
+
+- 各段在原位置打包。高境界資料仍在低境界之後追加，九幽、種族與心魔上限仍依原順序套用。過月、照料、法則、死亡與存讀檔沿用共用流程。
+- 手機模擬涵蓋凡人閉關及衝關成敗、化神巔峰法則門檻、三雷及五雷成功與失敗存活。比對經過月份、晉階、護身符消耗、傷勢，以及結算後重開。未驗證渡劫中途關閉。
+- iPhone 使用「九霄測試」的測試角色 → 閉關至瓶頸 → 點衝關 → 稍後再衝，確認時間及修為不變。再次衝關，結算後重開比對境界、修為與傷勢。

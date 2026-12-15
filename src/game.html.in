@@ -682,13 +682,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 
 <script>
 {
-const REALMS=[
-  {n:'凡人',st:[''],need:[100],life:80,g:1},
-  {n:'煉氣',st:['初期','中期','後期','巔峰'],need:[300,600,1000,1500],life:120,g:1},
-  {n:'築基',st:['初期','中期','後期','巔峰'],need:[3000,5000,8000,12000],life:250,g:2.4},
-  {n:'金丹',st:['初期','中期','後期','巔峰'],need:[15000,22000,32000,45000],life:600,g:4.5},
-  {n:'元嬰',st:['初期','中期','後期','巔峰'],need:[60000,90000,120000,150000],life:1500,g:7.5}
-];
+/* @jx:systems/realm-catalog */
 const ROOTS=[{n:'天靈根',k:1,c:2.5,w:2},{n:'雙靈根',k:2,c:1.6,w:10},{n:'三靈根',k:3,c:1,w:35},{n:'四靈根',k:4,c:.8,w:33},{n:'偽靈根',k:5,c:.7,w:20}];
 const SEASON=['洞外落了一場大雪。','山下桃花開了又謝。','有雀鳥在洞口築了巢。','聽聞清河坊市新開了一家丹鋪。','夜半風雷大作，你心神不動。','一隻山貓在洞外徘徊數日後離去。','石壁滲出的泉水結了薄冰。'];
 const TOUR=[
@@ -720,35 +714,15 @@ function newChar(name){
 }
 const R=()=>REALMS[S.realm];
 const hasT=k=>(S.talent||[]).includes(k);
-const life=()=>Math.floor(R().life*(bloodB('life')+(S.race==='yao'?.1:0)))+R().life+(S.gg-5)+(S.lifeB||0)+Math.floor(R().life*rootLifeB())+(hasT('life')?Math.floor(R().life*.1):0)+Math.round((GF[S.gf||'tuna']?.life||0)*[0,.5,.75,1][S.gfp?.[S.gf]||1]);
-const need=()=>R().need[S.stage];
-const RNM={ren:['凡人','煉氣','築基','金丹','元嬰','化神','煉虛'],yao:['凡胎','開靈','鍛骨','凝珠','蛻凡','妖神','妖聖'],mo:['凡軀','引魔','鑄骨','凝煞','鍛魂','魔尊','魔聖']};
-const rk=()=>S?.race==='mo'?'mo':S?.race==='yao'&&S?.hx!=='ren'?'yao':'ren';
-const BRK={ren:['引氣入體','衝擊築基','凝結金丹','碎丹成嬰','渡劫化神','煉神返虛','境界圓滿'],yao:['啟靈開智','淬血鍛骨','凝煉妖珠','褪殼蛻凡','歷劫登神','化神成聖','境界圓滿'],mo:['引魔入體','鑄煉魔骨','聚煞凝核','煉煞鍛魂','渡劫稱尊','凝魔成聖','境界圓滿']};
-const rn=(i=S.realm)=>RNM[rk()][i]||REALMS[i]?.n||'';
-const lastStage=()=>S.stage===R().st.length-1;
-const atNeck=()=>lastStage()&&S.xw>=need();
-const canBreak=()=>atNeck()&&S.realm<REALMS.length-1&&(S.realm!==5||lawAny());
-const atRealmCap=()=>S.realm===REALMS.length-1&&atNeck();
-const capDone=()=>atRealmCap()&&(S.base||0)>=10;
-const xjMod=()=>S.xj>=80?1.1:S.xj>=50?1:S.xj>=30?.8:.6;
-const hurt=()=>(S.inj||0)>0;
-const wxMod=()=>1+(S.wx-5)*.04;
+/* @jx:systems/realm-gates */
+/* @jx:systems/cultivation-modifiers */
 const shenshi=()=>{if(!S)return 0;const base=[8,25,65,160,380,900,1800][S.realm]||1800;const gfB=(GF[S.gf]?.gr||0)*10*[0,.5,.75,1][S.gfp?.[S.gf]||1];const modB=(typeof modN==='function'?modN('心')*12:0);const sectM=(typeof inS==='function'?(inS('shihun')?1.2:(inS('hanyue')||inS('zhengyi'))?1.1:1):1);const raw=(base+(S.wx||5)*3+gfB+modB+(S.ssB||0))*sectM*(typeof soulSsMul==='function'?soulSsMul():1)*(hasT('dao')?1.1:1)*(hurt()?.85:1);return Math.max(1,Math.round(raw))};
 const ssCraftB=()=>Math.min(10,Math.floor(shenshi()/40));
-const practiceBonus=()=>{const p=S.practice||{};return Math.min(20,(p.field||0)/12)+Math.min(15,(p.task||0)/12)+Math.min(15,(p.craft||0)/12)+Math.min(15,(p.sec||0)/24)};
+/* @jx:systems/practice-bonus */
 const fkDecay=()=>{for(const k of ['karma','fame']){const v=S[k]||0;if(v>10)S[k]=v-Math.max(1,Math.floor((v-10)*.1));else if(v<-10)S[k]=v+Math.max(1,Math.floor((-10-v)*.1))}};
-const practiceClock=()=>S.m*30+(S.day||0);
-const secPrac=()=>{const p=S.practice??={};p.sec=Math.min(360,(p.sec||0)+1)};
-function practiceGain(kind,start,factor){const days=Math.max(0,practiceClock()-start);if(S.dead||!days)return;const p=S.practice??={};p[kind]=Math.min({field:240,task:180,craft:180}[kind]||0,(p[kind]||0)+days/30);const n=Math.round(rate()*days/30*factor);if(n>0&&!atNeck()){addXw(n);log(`${{field:'行走悟道',task:'任務磨礪',craft:'百藝養道'}[kind]}，修為+${n}。`,'dim')}}
-const gfTierMod=()=>{if(S.realm<2)return 1;const gap=(S.realm-1)-(GF[S.gf||'tuna']?.gr||0);return gap<=0?1:gap===1?.8:.65};
+/* @jx:systems/practice-growth */
 /* @jx:systems/sect-roots */
-let rate=st=>BASE*rootC()*wxMod()*R().g*gfTierMod()*xjMod()*(hurt()?.7:1)*((S.guilt||0)>0?.85:1)*(1+(gfStat('abs')+ringRate()+caveB()+sectRootB()+((st||secluding)&&S.useStone&&S.stones>=stoneCost()?50+Math.round(zhenB('juling')*.5):0))/100)*(S.realm>=3?DANM[S.dan??1]:1)*(secluding&&hasT('zuowang')?1.1:1)*(1+(lwB('rate')+zhenB('juling')+(secluding?dualB():0))/100)*(1+practiceBonus()/100)*(S.race==='mo'&&S.realm>=2?1.05:1);
-function chance(){
-  const x=(S.xj-50)/2;
-  const c=S.realm===0?70+S.wx*2+x:S.realm===1?25+S.wx*2+S.gg*1.5+x:S.realm===2?15+S.wx*2+S.gg+x:10+S.wx*2+S.gg+x+[-10,0,10,25][S.dan??1];
-  return Math.round(clamp(c+Math.min(S.rf??S.fails,4)*8+Math.min(S.base||0,10)+Math.min(S.ins||0,40)+(S._trib?10:0)-(hurt()?10:0)-Math.min(S.demon||0,3)*12*(S.qx?.5:1)+(S.qx?Math.round(8*S.qx):0)+(hasT('dao')&&S.realm>0?5:0)+(S.half?15:0)+gfStat('run')+lwB('break')+(inS('hanyue')?5:0)-(S.race==='mo'&&!hasT('kongmo')?(S.mw||0):0),5,95));
-}
+/* @jx:systems/cultivation-rates */
 const WANDER=[
   {k:'gold',big:'大徹大悟',fx:{xj:30,ins:15,heal:1},t:['行至江畔，見大河奔流不回，忽然明白自己差的不是靈力，是放下。胸中鬱結一掃而空，舊傷竟也隨之癒合。','山寺老僧只問了一句「你急什麼」。你在寺外坐了三天三夜，起身時道心通明，經脈中的暗傷不藥而癒。']},
   {k:'gold',big:'心有所感',fx:{xj:18,ins:6},t:['夜觀星河流轉，隱約摸到上次衝關時靈氣逆行的關竅。','看樵夫劈柴，一斧一斧順著木紋走。你若有所思：靈氣運轉，也該順其紋理。','聽漁翁說「網收得太急，魚就跑了」，你默然良久。']},
@@ -765,41 +739,11 @@ function wanderPick(){
 function cleanPunct(s){if(typeof s!=='string'||!s)return s;return s.replace(/。{2,}/g,'。').replace(/，{2,}/g,'，').replace(/、{2,}/g,'、').replace(/；{2,}/g,'；').replace(/：{2,}/g,'：').replace(/([！？：；，、])。/g,'$1').replace(/。([，、！？])/g,'$1');}
 function log(s,k=''){s=cleanPunct(s);S.log.unshift({t:date(S.m),s,k});if(S.log.length>150)S.log.length=150}
 
-function addXw(n){
-  if(typeof fateBlocked==='function'&&fateBlocked()){
-    const cap=Math.floor(need()*.9);
-    if(S.xw>=cap){
-      if(!S.fate.blockNotified){S.fate.blockNotified=1;log(fateBlockMsg(),'red')}
-      return false;
-    }
-    S.xw=Math.min(cap,S.xw+n);
-    return false;
-  }
-  S.xw+=n;
-  while(S.xw>=need()&&!lastStage()){
-    S.xw-=need();S.stage++;
-    log(`修為精進，晉入${rn()}${R().st[S.stage]}。`,'gold');
-    if(typeof fateBlocked==='function'&&fateBlocked()){
-      S.xw=Math.min(S.xw,Math.floor(need()*.9));
-      if(!S.fate.blockNotified){S.fate.blockNotified=1;log(fateBlockMsg(),'red')}
-      return false;
-    }
-  }
-  if(atNeck()){S.xw=need();return true}
-  return false;
-}
+/* @jx:systems/cultivation-gain */
 const aliveNpc=id=>!id||!(typeof NPC!=="undefined"&&NPC[id]?.dead?.());
 function passMonth(){S.m++;S.age++;settleDog();if(typeof checkMasterCrisis==="function")checkMasterCrisis();if(typeof fateTick==="function")fateTick();if(S.inj>0)S.inj=Math.max(0,S.inj-(hasT('iron')?2:1)-(inS('jinwu')?1:0)-((S.base||0)>=1&&Math.random()<(S.base||0)/20?1:0));if(S.guilt>0)S.guilt--;if(S.quests?.length)checkQuests();if(S.m%12===0&&S.org)orgYear();if(S.org)orgMonth();petTick();moTick();mountTick();if(S.m%12===0){npcYear();daoYear();fkDecay()}if(secluding)lwTick();if(S.age>=life()*12){die('壽元耗盡');return false}return true}
 
-let DW=[],secluding=false,secYrs=0,secLong=false;
-function seclude(n){
-  const st={m:S.m,y:year(),L0:S.log[0],inj:S.inj||0,repeat:caveRepeat?n:0};
-  DW=[];secYrs=0;secluding=true;secLong=n>=120;st.long=secLong;
-  try{secludeCore(n)}finally{secluding=false}
-  if(S.dead)return;
-  if(S.wake){st.woke=S.wake;S.wake=0;chuguan(st);return}
-  if(S.m-st.m>=12){const y=(S.m-st.m)/12;if(Math.random()<Math.min(.5,.1+y*.04)){cgSt=st;showEvent({n:'閉關・心境試煉',trial:1},trialPick());save();return}chuguan(st)}else if(st.repeat&&S.org)chuguan(st);
-}
+/* @jx:systems/seclusion */
 let cgSt=null,caveRepeat=false;
 /* ===== 託人照料（靈寵、活坐騎） ===== */
 const CARE_YRS=[1,10,30,50,100];
@@ -832,37 +776,7 @@ function careModal(){const T=careTargets(),any=[...(S.pets||[]),...(S.mounts||[]
   ${T.length?`<div class="pick">${CARE_YRS.map(y=>{const c=careCost(y);return `<button data-m="pcarey" data-id="${y}" ${(S.stones||0)>=c?'':'disabled'}><b>託付 ${y} 年</b><small>共 ${c} 靈石</small></button>`}).join('')}${any?`<button data-m="pcarex"><b>取消託付</b><small>退回 ${refund} 靈石（不足一年的部分不退）</small></button>`:''}</div>`:''}
   <div class="row"><button class="go" data-m="pcareb">返回</button></div>`)}
 /* @jx:systems/sect-dues-warning */
-function secludeCore(n){
-  if(atNeck()){
-    if((S.base||0)>=10){
-      log(atRealmCap()?'已達目前版本的境界上限，根基也已滿。這次閉關不會推進時間。':(S.realm===5&&typeof lawAny==='function'&&!lawAny())?'根基已穩固至極，再閉關也無益。化神突破需先參悟一道法則（小成）：先到各地收服天地靈物，再回洞府參悟。這次閉關不會推進時間。':'根基已穩固至極，再閉關也無益。當設法突破。','dim');
-      return;
-    }
-    const sp=hasT('dao')?2:1,m=Math.min(n,Math.ceil((10-(S.base||0))*12/sp));
-    let actual=0;
-    for(let i=0;i<m;i++){if(S.xj>20)S.xj=Math.max(20,S.xj-(hasT('calm')?1/48:1/24)*caveCalm());if(!passMonth())return;actual++;secPrac();if(i%12===11)dunwu();if(S.wake)break}
-    S.base=Math.min(10,(S.base||0)+actual*sp/12);
-    const hint=atRealmCap()?'已達目前版本的境界上限。':`根基越穩，衝關越有把握${S.realm===2?'，金丹品質也越好':''}。`;
-    log(`閉關打磨根基${actual>=12?Math.floor(actual/12)+'年':''}${actual%12?(actual%12)+'個月':''}，根基${S.base.toFixed(1)}/10。${hint}`);
-    return;
-  }
-  let done=0,got=0,neck=false;
-  for(let i=0;i<n;i++){
-    const g=rate(),st0=S.stage,xw0=S.xw;
-    neck=addXw(g);done++;const gain=S.stage===st0?S.xw-xw0:R().need.slice(st0,S.stage).reduce((a,b)=>a+b,0)-xw0+S.xw;got+=Math.max(0,gain);
-    if(S.useStone&&gain>0){if(S.stones>=stoneCost()){S.stones-=stoneCost();S.flags.usedStone=1}else{S.useStone=false;log('靈石耗盡，停止輔修。','dim')}}
-    if(S.xj>20)S.xj=Math.max(20,S.xj-(hasT('calm')?1/48:1/24)*caveCalm());
-    if(!passMonth())return;
-    secPrac();
-    if(done%12===0)dunwu();
-    if(S.wake)break;
-    if(done%12===0&&Math.random()<.22)log(SEASON[rnd(0,SEASON.length-1)],'dim');
-    if(neck)break;
-  }
-  const dur=done>=12?`${Math.floor(done/12)}年${done%12?(done%12)+'個月':''}`:`${done}個月`;
-  log(`閉關${dur}，修為增長${Math.round(got)}。${typeof fateBlocked==='function'&&fateBlocked()&&S.xw>=Math.floor(need()*.9)?'心結未解，修為停在九成；停滯的月份沒有扣輔修靈石。':''}`);
-  if(neck)log(`修為已至${rn()}${R().st[S.stage]}瓶頸，提前出關。`,'gold');
-}
+/* @jx:systems/seclusion-core */
 function tour(){
   let neck=false;const yy=inS('yunyou');
   for(let i=0;i<6;i++){neck=addXw(rate()*(yy?.42:.3));if(!passMonth())return}
@@ -873,74 +787,8 @@ function tour(){
   log(`下山遊歷半年。${txt}`);if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;
   if(neck&&!S.dead)log('修為已至瓶頸。','gold');
 }
-function breakThrough(){
-  if(!canBreak())return;
-  if(S.realm===4&&!S._trib){if(!passMonth())return;startTrib();return}
-  if(S.realm===5&&!S._trib){
-    if(!lawAny())return;
-    if(!passMonth())return;
-    const dc=demon5();S.dh=0;const pxd=S.pxd;S.pxd=null;
-    if(Math.random()*100>=dc){
-      const rf0=S.rf||0,lossR=Math.min(.3,.15+rf0*.05),addInj=12+Math.min(rf0,3)*4,ge=goodEcho(),xjLoss=Math.round((ge?8:20)*xjLossMul());
-      S.xw=Math.floor(S.xw*(1-lossR));S.xj=Math.max(0,S.xj-xjLoss);S.fails++;S.rf=rf0+1;S.inj=(S.inj||0)+addInj;S.ins=0;S.qx=0;
-      log(`衝擊${rn(6)}時心魔叢生，神魂震盪！修為散失${Math.round(lossR*100)}%，經脈重創（傷勢+${addInj}個月），心境−${xjLoss}。`,'red');
-      modal(`<h3>心魔難破</h3><p>虛空之前，你一次次回到那些放不下的人與事。等你醒來，已經過去一個月，修為散失${Math.round(lossR*100)}%，傷勢加重（累積${S.inj}個月），心境−${xjLoss}。</p><p>心境越高、心魔越少，這一關越好過；冰之法則、《太陰玄冰錄》與破虛渡厄丹也能護住道心。</p><p>接下來，你打算——</p>
-      <div class="pick"><button data-m="heal"><b>閉關療傷</b><small>專心療傷，傷好得比平常快；自己選閉關多久</small></button>
-      <button data-m="wander"><b>失意下山</b><small>半年・或有所悟，或遇凶險</small></button></div>`,'big fail');
-      return;
-    }
-    log(S.demon?`心魔關已過。斬去心魔${S.demon}顆，道心澄明。`:'心魔關已過，道心澄明。','gold');S.demon=0;
-    S.tribPx=pxd?.t||0;
-    startTrib();return;
-  }
-  const fromTrib=S._trib;
-  if(!fromTrib&&!passMonth())return;
-  if(S.realm===3){
-    const dc=demonChance();S.dh=0;
-    if(Math.random()*100>=dc){
-      const rf0=S.rf||0,lossR=Math.min(.3,.15+rf0*.05),addInj=12+Math.min(rf0,3)*4,ge=goodEcho(),xjLoss=ge?8:20;
-      S.xw=Math.floor(S.xw*(1-lossR));S.xj=Math.max(0,S.xj-xjLoss);S.fails++;S.rf=rf0+1;S.inj=(S.inj||0)+addInj;S.ins=0;S.zjdN=0;S.qx=0;
-      log(`衝擊元嬰時心魔叢生，神魂震盪！修為散失${Math.round(lossR*100)}%，經脈重創（傷勢+${addInj}個月），${ge?'紅塵善念護心，心境僅−8':'心境−20'}。`,'red');
-      modal(`<h3>心魔難破</h3><p>幻境中，你一次次回到那些做過的選擇。${ge?'危急之際，昔日人間的善緣化作一縷暖光穩住了你的道心，免去心境崩潰。':''}等你醒來，已經過去一個月，修為散失${Math.round(lossR*100)}%，傷勢加重（累積${S.inj}個月），心境−${xjLoss}。</p><p>行善積德、下山遊歷調養心境，心魔就弱；定魂丹亦能護住神魂，切莫帶傷強衝。</p><p>接下來，你打算——</p>
-      <div class="pick"><button data-m="heal"><b>閉關療傷</b><small>專心療傷，傷好得比平常快；自己選閉關多久</small></button>
-      <button data-m="wander"><b>失意下山</b><small>半年・或有所悟，或遇凶險</small></button></div>`,'big fail');
-      return;
-    }
-    log((goodEcho()?'紅塵善念映照道心，':'')+(S.demon?`心魔關已過。斬去心魔${S.demon}顆，道心澄明。`:'心魔關已過。'),'gold');S.demon=0;
-  }
-  const ch=chance(),from=rn(),ok=Math.random()*100<ch;S._trib=0;S.tribPx=0;S.qx0=S.qx;S.qx=0;
-  S.ins=0;S.zjdN=0;
-  if(ok){
-    const q=S.realm===2?danQuality():null;
-    S.realm++;S.stage=0;S.xw=0;S.xj=Math.min(100,S.xj+5);S.rf=0;S.base=0;S.jcd=0;S.half=0;
-    let extra='';
-    if(q!==null){S.dan=q;extra=q===3?'丹成九轉，金光沖霄！':`結成${DAN[q]}金丹。`}
-    if(S.realm===4)extra='元嬰初成，從此可元神出竅，肉身被毀也有一線生機。';
-    if(S.realm===6)extra='神返虛空，法則加身。';
-    log(`衝關成功，由${from}晉入${rn()}${R().st[0]}。${extra}壽元增至${life()}年。`,'gold');
-    if(S.race==='mo'&&S.realm>=2)S.mw=Math.max(S.mw||0,Math.min(3,S.realm-1));
-    if(S.race==='mo'&&S.realm===2&&!S.blood)awakenBlood('mo','古魔遺族的血脈在築基時甦醒。');else if(!S.blood&&S.realm>=3&&chk(5))awakenBlood(['long','feng','lei','gui'][rnd(0,3)],'衝關時，沉睡的血脈被喚醒了。');
-    big('win',`晉入${rn()}`,`${from}之軀已成過往。${extra}壽元增至${life()}年。`);
-  }else{
-    const rf0=S.rf||0,xwBefore=S.xw;
-    S.xw=Math.floor(need()*.7);S.xj=Math.max(0,S.xj-8);S.fails++;S.rf=rf0+1;S.inj=S.realm>=3?(S.inj||0)+12+Math.min(rf0,3)*3:Math.max(S.inj||0,12);
-    let halfHit=false;
-    if(!S.half&&S.realm>0&&Math.random()<.35){S.half=1;halfHit=true;S.xw=Math.floor(need()*.9);log(`雖未功成，卻已半步踏入${REALMS[S.realm+1].n}。下次衝關+15%。`,'gold')}
-    if(S.demon>0){notes=[];const dx=S.qx0?5:10;S.xj=Math.max(0,S.xj-dx);if(S.realm>=3){S.xw=Math.floor(S.xw*.9);notes.push('心魔反噬，修為再損一成。')}if(Math.random()<(S.qx0?.05:.25))backlash();log(`心魔趁衝關時作祟，你在幻境裡看見那些袖手旁觀的時刻。心境再−${dx}。${notes.join('')}`,'red');notes=[]}
-    const lostXw=Math.max(0,xwBefore-S.xw);
-    const lossTxt=halfHit?(S.demon>0&&S.realm>=3?`雖半步踏入下境，仍遭心魔反噬，修為折損 ${lostXw}`:`因半步踏入下境，修為僅損一成（−${lostXw}）`):`修為折損 ${lostXw}`;
-    log(`衝關失敗，經脈受創。${lossTxt}，心境受損。`,'red');
-    modal(`<h3>衝關失敗</h3><p>靈氣逆衝，經脈受創，${lossTxt}。屢敗之中亦有所悟，下次衝關把握更大。</p>${S.demon?'<p class="warn">衝關時心魔作祟，心境再受重創。行善積德，或可化解心魔。</p>':''}<p>接下來，你打算——</p>
-    <div class="pick"><button data-m="heal"><b>閉關療傷</b><small>專心療傷，傷好得比平常快；自己選閉關多久</small></button>
-    <button data-m="wander"><b>失意下山</b><small>半年・或有所悟，或遇凶險</small></button></div>`,'big fail');
-  }
-}
-function heal(){
-  for(let i=0;i<11;i++)if(!passMonth())return;
-  S.inj=0;S.xj=Math.min(100,S.xj+3);
-  log('閉關療傷一年，傷勢痊癒。','dim');awaken('iron',.1,true);
-  closeModal();
-}
+/* @jx:systems/breakthrough */
+/* @jx:systems/seclusion-heal */
 function wander(){
   for(let i=0;i<6;i++){addXw(rate()*.3);if(!passMonth())return}
   const o=wanderPick(),f=o.fx,txt=o.t[rnd(0,o.t.length-1)];
@@ -974,15 +822,7 @@ function die(why){
   save();render();deathModal();
 }
 
-function realmTableModal(){
-  const eq=i=>rk()!=='ren'?`<small>相當於人族${REALMS[i].n}</small>`:'';
-  const rows=REALMS.map((x,i)=>{
-    if(i!==S.realm)return `<li class="${i<S.realm?'rp':'rf'}">${rn(i)}${eq(i)}</li>`;
-    const st=x.st.filter(Boolean).map((s,j)=>`<span class="${j<S.stage?'sp':j===S.stage?'sc':'sf'}">${s}</span>`).join('<i class="ar">&gt;</i>');
-    return `<li class="rcur"><b>${rn(i)}</b>${eq(i)}${st?`<div class="sts">${st}</div>`:''}</li>`}).join('');
-  const gate=`<ul class="rt-gate"><li><b>${rn(2)}</b>：解鎖神識，可看出事件的隱藏資訊。</li><li><b>衝${rn(4)}</b>：要過心魔關，目前成功率 <b class="gold">${demonChance()}%</b>（拉高心境、備清心丹、減少心魔）。</li><li><b>${rn(4)}</b>：元神可出竅一次，擋下一次身死。</li><li><b>衝${rn(5)}</b>：須渡三道天雷，<span style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死</span>，宜先備好護身符。</li><li><b>${rn(5)}</b>：可藉天地靈物參悟法則（洞府經營・靈物錄）。</li><li><b>衝${rn(6)}</b>：先要有一道法則小成，再過心魔關（目前 <b class="gold">${demon5()}%</b>），最後渡五道天雷，<span style="color:#e0605a">一樣兩成機率身死</span>。</li></ul>`;
-  modal(`<h4 class="rt-h" style="margin-top:0">境界總表</h4><ul class="rt-list">${rows}</ul><h4 class="rt-h">大關</h4>${gate}<div class="row"><button data-m="close">返回</button></div>`);
-}
+/* @jx:systems/realm-menu */
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.ring');if(!r||!S||S.dead||$('modal').open)return;realmTableModal()});
 function setDialogOpen(id,open){
   const dialog=$(id);
@@ -1134,7 +974,7 @@ $('card').addEventListener('click',e=>{
   if(m==='area2'){const ai=AREAS.findIndex(a=>a.id===curArea?.id);if(ai>=0){explore(ai);if(!S.dead){save();render()}}}
   if(m==='ch'){choose(i);if(!S.dead){save();render()}}
 /* @jx:systems/battle-controls */
-  if(m==='tb'){tribAct(id);if(!S.dead){save();render()}}
+/* @jx:systems/tribulation-controls */
 /* @jx:systems/inventory-controls */
   if(m==='begin'){
     if(!creating)return;draft.name=$('nmIn').value.trim()||'無名';draft.sex=pickSex;S=draft;creating=false;
@@ -1153,7 +993,7 @@ document.querySelector('.acts').addEventListener('click',e=>{
   if(blocked())return;
   if(b.id==='mqBar'){questModal(b.dataset.tab||'guide');return}
   if(b.id==='bStone'){S.useStone=!S.useStone;save();render();return}
-  if(b.id==='bBreak'){preBreak();if(!S.dead){save();render()}return}
+/* @jx:systems/breakthrough-controls */
   else if(a==='reset'){confirmReset();return}
   else if(a==='tour'){tourModal();return}
   else if(a==='explore'){areaModal();return}
@@ -1166,8 +1006,7 @@ document.querySelector('.acts').addEventListener('click',e=>{
   else if(a==='alch'){alchModal();return}
   else if(a==='gf'){gfModal();return}
   else if(a==='art'){artModal();return}
-  else if(a==='c120'&&capDone()){modal(`<h3>圓滿坐化</h3><p>你已修至此界的盡頭，根基也已圓滿。再閉關，也不會有寸進。</p><p>選擇在此坐化，此世將就此結束，一點真靈帶著<b class="gold">比平常多一項的前世印記</b>遁入輪迴，世界照常延續。</p><p class="small">不急的話，也可以繼續歷練、經營，直到壽元耗盡。</p><div class="row"><button data-m="close">再看看人間</button><button class="go" data-m="yuanman">圓滿坐化</button></div>`);return}
-  else if(a&&a[0]==='c'){if(secludeWithDuesCheck(+a.slice(1),false))return;}
+/* @jx:systems/seclusion-controls */
   if(!S.dead){save();render()}
 });
 
@@ -1370,13 +1209,7 @@ function karmaDesc(){const k=S.karma||0,q=Math.round(kQy()*1000)/10,d=kDanger();
 /* @jx:systems/market-menu */
 
 /* ===== V0.4：金丹、元嬰、煉丹、萬妖嶺、墜星湖 ===== */
-const DAN=['下品','中品','上品','九轉'],DANM=[.9,1,1.15,1.4];
-function danQuality(){
-  const sc=Math.max(0,S.xj-60)/4+(S.wx-5)*2+(S.gg-5)*1.5+Math.min(S.base||0,10)+(S.jcd?6:0)+rnd(-10,10);
-  return sc>=33?3:sc>=18?2:sc>=0?1:0;
-}
-const goodEcho=()=>((S.flags?.dog||0)>=2||!!S.flags?.discount);
-const demonChance=()=>Math.round(clamp(60+(S.qx?Math.round(10*S.qx):0)+clamp((S.karma||0)*4,-20,20)+(S.xj-50)/2+(S.dh||0)+(dragonN()>=3?Math.round(5*dragonMul()):0)+(xsN('xh')>=3?5:0)-(S.demon||0)*15+modN('心')*5+(inS('hanyue')?10:0)+(inS('zhengyi')?10:0)+(goodEcho()?5:0)-(S.gf==='xuesha'?10:0)-(isEvil()?10:0)-(S.race==='mo'&&!hasT('kongmo')?5:0),10,95));
+/* @jx:systems/core-quality */
 function mortal(p,why='戰死'){
   if(Math.random()>=p)return false;
   if(has('hus')){const g=fuUse('hus');if(!(g===1&&Math.random()<.3)){notes.push('致命一擊落下時，護身符化作一團金光，替你擋了下來。'+(g===3?'心境+5。':''));if(g===3)S.xj=clamp(S.xj+5,0,100);return false}notes.push('下品護身符剛亮起就碎了，沒擋住。')}
@@ -1687,54 +1520,10 @@ EVENTS.forEach(e=>{e.id=e.t.slice(0,10)});
 /* @jx:systems/battle-menu */
 /* @jx:systems/battle-turn */
 /* @jx:systems/battle-result */
-/* ---- 天劫 ---- */
-const TRIB=[{n:'第一道天雷',d:42},{n:'第二道天雷',d:62},{n:'第三道天雷・紫霄神雷',d:92}];
-const TRIB5=[{n:'第一道天雷',d:40},{n:'第二道天雷',d:50},{n:'第三道天雷',d:62},{n:'第四道天雷・紫霄神雷',d:76},{n:'第五道天雷・虛空滅雷',d:92}];
-function tribL(){return S&&S.realm>=5?TRIB5:TRIB}
-const tribMaxHp=()=>100+(S.gg-5)*6+(inS('jinwu')?15:0)+(S.realm>=5?80:0);
-function startTrib(){TB={n:0,hp:tribMaxHp(),mp:100,log:[S.realm>=5?'虛空裂開一線，雷光自裂縫深處翻湧而出。煉虛天劫，來了。':'烏雲壓頂，雷光在雲層裡翻滾。化神天劫，來了。']};renderTrib();save()}
-function renderTrib(){
-  const t=TB,s=tribL()[t.n],wa=['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&!(a.natal&&t.natalUsed)),usedNatal=!wa&&t.natalUsed?['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&a.natal):null,est=Math.round(s.d*(hasT('lei')?.7:1)*Math.max(.3,1-(lwB('trib')+bloodB('trib'))/100)*(inS('zhengyi')?.85:1)*(S.race==='mo'?1.1:1)*(1-(S.tribPx||0)/100)),healV=has('heal')?Math.round(35*PQM[pqGrade(pqBestKey('heal'))]):35;
-  modal(`<h3>${S.realm>=5?'煉虛天劫':'化神天劫'}</h3>
-  <div class="bstat"><div><span>肉身 ${Math.round(t.hp)}</span>${bar(t.hp/tribMaxHp()*100,'hp')}<span>靈力 ${Math.round(t.mp)}</span>${bar(t.mp,'mp')}</div><div><span>雷劫 ${t.n+1} / ${tribL().length}</span>${bar((t.n)/tribL().length*100,'eh')}</div></div>
-  <p class="intent warn">${s.n}正在雲中醞釀，威力約${est}。</p>
-  <div class="blog">${t.log.slice(-4).map(x=>`<p>${esc(x)}</p>`).join('')}</div>
-  <div class="bgrid">
-    <button data-m="tb" data-id="raw"><b>以肉身硬抗</b><small>承受全部雷力</small></button>
-    <button data-m="tb" data-id="guard" ${t.mp>=40?'':'disabled'}><b>運功護體</b><small>耗40靈力・減傷四成半</small></button>
-    ${wa?`<button data-m="tb" data-id="art"><b>以${wa.n}抵擋</b><small>減傷六成・${wa.natal?'本命法寶不耗耐久（每場限一次）':'耐久−'+(inS('qianji')?20:40)}</small></button>`:usedNatal?`<button data-m="tb" data-id="art" disabled><b>以${usedNatal.n}抵擋</b><small>本命法寶本場已抵擋過</small></button>`:''}
-    ${has('hus')?`<button data-m="tb" data-id="hus"><b>祭護身符</b><small>${pqGrade(pqBestKey('hus'))===1?'下品・七成減傷五成，失手全傷':pqGrade(pqBestKey('hus'))===3?'上品・減傷九成並心境+5':'中品・減傷七成'}</small></button>`:''}
-    ${atkKeys().slice(0,1).map(id=>`<button data-m="tb" data-id="t:${id}"><b>以${ITEMS[id].n}迎擊</b><small>減傷四成</small></button>`).join('')}
-    ${has('heal')?`<button data-m="tb" data-id="pill"><b>服回春丹</b><small>先回復${healV}（上限內），再硬抗</small></button>`:''}
-  </div>`);
-}
-function tribAct(a){
-  const t=TB;if(!t)return;const s=tribL()[t.n];let d=(1-(S.tribPx||0)/100)*s.d*(hasT('lei')?.7:1)*Math.max(.3,1-(lwB('trib')+bloodB('trib'))/100)*(inS('zhengyi')?.85:1)*(S.race==='mo'?1.1:1)*(.9+Math.random()*.2),x='';
-  if(a==='guard'){if(t.mp<40)return;t.mp-=40;d*=.55;x='你運轉功法，靈光護住全身。'}
-  else if(a==='art'){const w=['wpn','arm'].map(eqA).find(q=>q&&q.dur>0&&!(q.natal&&t.natalUsed));if(!w)return;d*=.4;if(w.natal)t.natalUsed=1;else w.dur=Math.max(0,w.dur-(inS('qianji')?20:40));x=`${w.n}迎上雷光，嗡嗡作響。`+(w.natal?'（本命法寶本場已抵擋一次）':'')}
-  else if(a==='hus'){const g=fuUse('hus');if(g===1&&Math.random()<.3){x='下品護身符剛亮起就碎了，雷光照樣劈了下來。'}else{const mul=g===3?.1:g===2?.3:.5;d*=mul;x=`護身符化作金光，替你卸去了${g===3?'九成':g===2?'七成':'五成'}雷力。`+(g===3?'心境+5。':'');if(g===3)S.xj=clamp(S.xj+5,0,100)}}
-  else if(a.startsWith('t:')){take(a.slice(2));d*=.6;x=`你祭出${ITEMS[a.slice(2)].n}，與雷光撞在一起。`}
-  else if(a==='pill'){if(!has('heal'))return;const qk=pqBestKey('heal'),hv=Math.round(35*PQM[pqGrade(qk)]);S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];t.hp=Math.min(tribMaxHp(),t.hp+hv);x=`你服下${ITEMS[qk].n}（回復${hv}），咬牙迎雷。`}
-  else x='你挺直腰桿，以肉身硬接天雷。';
-  t.hp-=d;t.mp=Math.min(100,t.mp+10);
-  t.log.push(`${s.n}落下。${x}受到${Math.round(d)}點雷傷。`);
-  if(t.hp<=0){TB=null;notes=[];
-    const ys0=S.ysUsed,fg0=S.fengUsed;
-    if(mortal(.2,'天劫之下')){return}
-    const savedByLife=(S.ysUsed&&!ys0)||(S.fengUsed&&!fg0);
-    if(!savedByLife){S.xw=Math.floor(S.xw*.5);S.inj=(S.inj||0)+36;}
-    S.xj=Math.max(0,S.xj-15);S.fails++;S.rf=(S.rf||0)+1;
-    const extra=notes.join('');notes=[];
-    const msg=savedByLife?`渡劫失敗，天雷劈碎護體靈光！${extra}`:`渡劫失敗，被天雷劈得肉身殘破。修為散去一半，重傷三年。${extra}`;
-    log(msg,'red');
-    big('fail','渡劫失敗',savedByLife?`天雷劈碎了你的護體靈光，生死一線間保住了性命，但心境大損。${extra}`:`天雷劈碎了你的護體靈光。你撿回一條命，但修為散去一半，重傷三年，心境大損。${extra}`);save();render();return;
-  }
-  t.n++;
-  if(t.n>=tribL().length){TB=null;S._trib=1;const aw=awaken('lei',.5,true);log(`${tribL().length===5?'五':'三'}道天雷盡數扛下，雷光洗過的經脈晶瑩剔透（渡劫加成+10%）。`,'gold');if(aw&&!S.dead)log(aw,'gold');breakThrough();save();render();return}
-  renderTrib();save();
-}
-REALMS.push({n:'化神',st:['初期','中期','後期','巔峰'],need:[300000,450000,600000,800000],life:5000,g:9.5});
-REALMS.push({n:'煉虛',st:['初期','中期','後期','巔峰'],need:[1200000,1600000,2100000,2800000],life:12000,g:18});
+/* @jx:systems/tribulation */
+/* @jx:systems/tribulation-menu */
+/* @jx:systems/tribulation-turn */
+/* @jx:systems/realm-upper */
 Object.assign(TALENTS,{
   fight:{n:'鬥心',d:'鬥技傷害提高三成。'},
   lei:{n:'雷體',d:'天劫雷傷減少三成。'}
@@ -1923,104 +1712,9 @@ function trialPick(){if(S.qingjie&&Math.random()<.5){const q=TRIAL.find(e=>e.id=
 
 /* ===== V0.9a：自動繳貢獻與提醒、清心丹、洞府修煉、天階以上功法、稱呼、心境試煉 ===== */
 /* @jx:systems/org-dues */
-let btMsg='';
-function btPrepItems(){
-  const list=[];
-  const addRow=(id,title,desc,btnTxt,canUseNow,tag='')=>list.push({id,title,desc,btnTxt,canUseNow,tag});
-  // 1. 清心丹（全境界通用）
-  if(S.qx||has('calm')){
-    const qk=pqBestKey('calm'),m=PQM[pqGrade(qk)],cnt=pqCount('calm');
-    if(S.qx)addRow('calm','清心丹',`已服用（突破 +${Math.round(8*S.qx)}%${S.realm===3?`、心魔關 +${Math.round(10*S.qx)}%`:''}、心魔影響減半、反噬大降）`,'已服用',false);
-    else addRow('calm',`${ITEMS[qk].n} ×${cnt}`,`突破成功率 +${Math.round(8*m)}%${S.realm===3?`、心魔關 +${Math.round(10*m)}%`:''}、心魔影響減半、反噬大降`,'服用',true);
-  }
-  // 2. 築基丹（煉氣衝築基）
-  if(S.realm===1&&has('zjd')){
-    const qk=pqBestKey('zjd'),m=PQM[pqGrade(qk)],cnt=pqCount('zjd'),n=S.zjdN||0;
-    const rawV=[20,10,5].map(v=>Math.round(v*m))[n]||0,rem=Math.max(0,40-(S.ins||0));
-    if(rawV<=0)addRow('zjd',`${ITEMS[qk].n} ×${cnt}`,'本次衝關已服滿 3 顆，藥力飽和（再服無效）','已飽和',false);
-    else if(rem<=0)addRow('zjd',`${ITEMS[qk].n} ×${cnt}`,'心有所悟已達上限 40%，無需再服','已達上限',false);
-    else addRow('zjd',`${ITEMS[qk].n} ×${cnt}`,`本次服用突破 +${Math.min(rawV,rem)}%${n?`（第 ${n+1} 顆，藥力遞減）`:''}${rawV>rem?'（受 40% 上限限制）':''}`,'服用',true);
-  }
-  // 3. 降塵丹（築基衝金丹）
-  if(S.realm===2&&has('jcd')){
-    const qk=pqBestKey('jcd'),m=PQM[pqGrade(qk)],cnt=pqCount('jcd'),v=Math.round(15*m),rem=Math.max(0,40-(S.ins||0));
-    if(rem<=0&&S.jcd)addRow('jcd',`${ITEMS[qk].n} ×${cnt}`,'心有所悟已達上限 40% 且金丹品質加成已生效','已達上限',false);
-    else addRow('jcd',`${ITEMS[qk].n} ×${cnt}`,`結丹成功率 +${Math.min(v,rem)}%${!S.jcd?'、金丹品質提升':'（品質加成已生效）'}`,'服用',true);
-  }
-  // 4. 定魂丹 & 定魂符（金丹衝元嬰・心魔關）
-  if(S.realm===3&&has('dhd')){
-    const qk=pqBestKey('dhd'),m=PQM[pqGrade(qk)],cnt=pqCount('dhd'),v=Math.round(15*m),dc=demonChance();
-    if(dc>=95)addRow('dhd',`${ITEMS[qk].n} ×${cnt}`,'心魔關成功率已達上限 95%，無需再服','已達上限',false);
-    else addRow('dhd',`${ITEMS[qk].n} ×${cnt}`,`衝擊元嬰心魔關成功率 +${v}%`,'服用',true);
-  }
-  if(S.realm===3&&has('dhf')){
-    const qk=pqBestKey('dhf'),g=pqGrade(qk),cnt=pqCount('dhf'),v=[10,15,20][g-1]||15,dc=demonChance();
-    if(dc>=95)addRow('dhf',`${ITEMS[qk].n} ×${cnt}`,'心魔關成功率已達上限 95%，無需再祭','已達上限',false);
-    else addRow('dhf',`${ITEMS[qk].n} ×${cnt}`,`衝擊元嬰心魔關成功率 +${v}%`,'祭用',true);
-  }
-  // 5. 帶傷時提示回春丹（傷勢會扣突破率 -10%）
-  if(hurt()&&has('heal')){
-    const qk=pqBestKey('heal'),mo={1:4,2:6,3:8,4:12}[pqGrade(qk)]||6,cnt=pqCount('heal');
-    addRow('heal',`${ITEMS[qk].n} ×${cnt}`,`傷勢減少 ${mo} 個月（尚需 ${S.inj} 個月；傷癒可免突破 −10%）`,'服用',true);
-  }
-  // 6. 心境未滿 100 時提示心境補給（每 +2 心境 → 突破率 +1%）
-  const xjR=Math.round(S.xj);
-  if(xjR<100){
-    if(has('qx')){
-      const qk=pqBestKey('qx'),v=[8,12,16][pqGrade(qk)-1]||12,cnt=pqCount('qx');
-      addRow('qx',`${ITEMS[qk].n} ×${cnt}`,`心境 +${Math.min(v,100-xjR)}（目前 ${xjR}/100，提升突破成功率）`,'使用',true);
-    }
-    if(has('honey')){
-      const cnt=S.bag.honey||0;
-      addRow('honey',`靈蜂蜜 ×${cnt}`,`心境 +${Math.min(8,100-xjR)}（目前 ${xjR}/100，提升突破成功率）`,'服用',true);
-    }
-  }
-  return list;
-}
-function preBreak(){
-  if(!canBreak())return;
-  const nextR=rn(S.realm+1)||'下境',ch=chance(),dc=S.realm===3?demonChance():S.realm===5?demon5():null;
-  const chips=[`心境 ${Math.round(S.xj)}/100`];
-  if(hurt())chips.push(`<span class="warn">帶傷（突破 −10%）</span>`);
-  if((S.ins||0)>0)chips.push(`心有所悟 +${Math.min(S.ins,40)}%${S.ins>=40?'（上限）':''}`);
-  if(S.qx)chips.push(`清心丹生效`);
-  if(S.realm===2&&S.jcd)chips.push(`降塵丹生效（金丹品質↑）`);
-  if(S.realm===3&&(S.dh||0)>0)chips.push(`定魂護體 +${S.dh}%`);
-  const items=btPrepItems();
-  const listHtml=items.length
-    ?`<h4>行囊助益丹符</h4><ul class="items">${items.map(x=>`<li><div><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></div><button data-m="btuse" data-id="${x.id}" class="${x.canUseNow?'craft-ready':''}" ${x.canUseNow?'':'disabled'}>${x.btnTxt}</button></li>`).join('')}</ul>`
-    :`<p class="small">行囊中目前沒有可提升本次衝關的丹藥或符籙。</p>`;
-  const rateBox=`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>${S.realm===4?'<p class="small">衝擊化神須先渡三道天雷（渡劫成功後破境機率再 +10%）。</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>':''}${S.realm===5?`<p class="small">衝擊${rn(6)}須先過心魔關（比元嬰更難 10%），再渡五道天雷（渡劫成功後破境機率再 +10%）。${S.pxd?'<br>破虛渡厄丹生效中：心魔關 +'+S.pxd.d+'%、天劫雷傷 −'+S.pxd.t+'%。':''}</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>`:''}<p class="small">${chips.join(' ・ ')}</p>`;
-  const skipN=fateSkipBreakNote();
-  modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${skipN}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===4||S.realm===5?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
-  btMsg='';
-}
-Object.assign(OH,{
-  btuse:id=>{
-    if(!canBreak())return;
-    const ch0=chance(),dc0=S.realm===3?demonChance():null;
-    let res='',nm='';
-    if(id==='calm'){
-      if(!has('calm')||S.qx)return;
-      const qk=pqBestKey('calm');nm=ITEMS[qk].n;
-      S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];
-      S.qx=PQM[pqGrade(qk)];res='心神澄明';
-    }else if(['zjd','jcd','dhd','dhf','heal','qx','honey'].includes(id)){
-      if(!has(id))return;
-      const qk=id==='honey'?'honey':pqBestKey(id);const it=ITEMS[qk];if(!it?.use)return;
-      nm=it.n;S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];
-      res=it.use()||'';
-    }else return;
-    const ch1=chance(),dc1=S.realm===3?demonChance():null;
-    const diff=[];
-    if(ch1!==ch0)diff.push(`突破 ${ch0}% → ${ch1}%`);
-    if(dc0!==null&&dc1!==dc0)diff.push(`心魔關 ${dc0}% → ${dc1}%`);
-    btMsg=cleanPunct(`已使用${nm}${res?'：'+res:''}${diff.length?`（${diff.join('，')}）`:''}。`);
-    log(`衝關前使用${nm}${diff.length?`（${diff.join('，')}）`:''}。`,'dim');
-    save();render();preBreak();
-  },
-  btgo:()=>{btMsg='';closeModal();breakThrough();if(!S.dead){save();render()}}
-});
+/* @jx:systems/breakthrough-items */
+/* @jx:systems/breakthrough-menu */
+/* @jx:systems/breakthrough-actions */
 Object.assign(GF,{
   tianxu:{n:'太虛九霄經',gr:4,abs:55,qual:20,run:16,cap:10,req:3},
   jianzang:{n:'萬劍朝宗錄',gr:4,abs:45,qual:34,run:8,cap:2,req:3},
@@ -2827,7 +2521,7 @@ function lawB(k){if(!S)return 0;let v=fuseB(k)+dragonB(k);
   if(k==='fight')v+=[0,3,6,10][lawLv('thunder')];
   if(k==='trib')v+=[0,10,20,30][lawLv('thunder')]+(S.gf==='taixiao'?10:0);
   return v}
-function demon5(){return Math.round(clamp(demonChance()-10+[0,5,10,15][lawLv('ice')]+(S.gf==='taiyin'?5:0)+(S.pxd?.d||0),10,95))}
+/* @jx:systems/breakthrough-demon */
 function xjLossMul(){return S?(lawLv('ice')>=1||S.gf==='taiyin'?.5:1)*(1-fuseB('xj')):1}
 function soulSsMul(){return S?1+[0,.2,.4,.8][lawLv('soul')]+(S.gf==='youming'?.3:0)+fuseB('ss'):1}
 /* @jx:systems/pet-loyalty */
@@ -3346,7 +3040,7 @@ jyErode=function(){
 /* 戰鬥：九幽之主、幽冥城下毒、界心分身 */
 /* @jx:systems/abyss-boss-combat */
 /* 界心帶走：這一世修煉 +10% */
-{const r0=rate;rate=function(){return r0.apply(this,arguments)*(S&&S.flags?.jyHeart2==='t'?1.1:1)}}
+/* @jx:systems/abyss-cultivation */
 /* 封門、毀門、成為九幽之主之後：魔潮不再自己來 */
 {const mt=moTick;moTick=function(){if(S&&S.flags?.jyNoTide&&!S.mo?.on){S.mo??={};S.mo.next=S.m+1440;return}return mt.apply(this,arguments)}}
 /* 第四結局 */
@@ -3442,7 +3136,7 @@ function cureWaysTxt(){const g=MSHOP.find(v=>v.id==='ginseng'),gp=g?mprice(g):0,
   return `\n\n——續命的辦法：到「主線」把藥送回青石村。\n${L.map(x=>'・'+x).join('\n')}\n病勢最多能壓到 10 年。`}
 
 /* ===== v17.6.7：半妖修煉人族功法較慢 ===== */
-{const r0=rate;rate=function(){return r0.apply(this,arguments)*(S&&S.race==='yao'?(S.hx==='ren'?.95:.9):1)}}
+/* @jx:systems/race-cultivation */
 /* @jx:systems/alchemy */
 
 /* @jx:systems/alchemy-log */
@@ -3493,7 +3187,7 @@ const DEMON_MAX=9;const capDemon=()=>{if(S&&(S.demon||0)>DEMON_MAX)S.demon=DEMON
 {const pm=passMonth;passMonth=function(){capDemon();const r=pm();capDemon();return r}}
 {const rd=render;render=function(){capDemon();return rd.apply(this,arguments)}}
 {const ch=choose;choose=function(){const r=ch.apply(this,arguments);capDemon();return r}}
-{const bt=breakThrough;breakThrough=function(){capDemon();const r=bt.apply(this,arguments);capDemon();return r}}
+/* @jx:systems/breakthrough-limit */
 /* V1.0.34：全遊戲防長按選取（輸入框、存檔碼除外） */
 {const ok=e=>e.target&&e.target.closest&&e.target.closest('input,textarea,[contenteditable]');
  for(const ev of ['contextmenu','selectstart','dragstart'])document.addEventListener(ev,e=>{if(!ok(e))e.preventDefault()},{capture:true});}

@@ -1335,6 +1335,50 @@ def run(browser, baseline, width):
               '重開保留衝關結果和角色進度')
         p.close()
 
+    # 用合成存檔走正式按鈕，驗證渡劫門檻、成功及落雷失敗。
+    for realm, threshold, strikes in [(4, 150000, 3), (5, 800000, 5)]:
+        peak = {**before, 'realm': realm, 'stage': 3, 'xw': threshold, 'gg': 5,
+                'talent': ['lei'], 'bag': {'hus': 2}, 'law': {}, 'xj': 90}
+        if realm == 5:
+            p = open_game(ROOT, True, {**data, SLOT: json.dumps(peak)})
+            expect(p.locator('#bBreak')).to_be_disabled()
+            check(state(p)['m'] == before['m'], '化神巔峰未悟法則不能衝關')
+            p.close()
+            peak['law'] = {'ice': 1}
+        for win in (True, False):
+            case = peak if win else {**peak, 'talent': []}
+            p = open_game(ROOT, True, {**data, SLOT: json.dumps(case)})
+            p.locator('#bBreak').tap()
+            p.evaluate('Math.random = () => 0.04')
+            p.locator('[data-m=btgo]').tap()
+            modal = p.locator('#modal')
+            expect(modal).to_contain_text('化神天劫' if realm == 4 else '煉虛天劫')
+            if not win:
+                p.evaluate('Math.random = () => 0.99')
+            for i in range(strikes if win else (2 if realm == 4 else 4)):
+                expect(modal.locator('.intent')).to_contain_text('第' + '一二三四五'[i] + '道天雷')
+                if win and i == 3:
+                    expect(modal.locator('[data-id=guard]')).to_be_disabled()
+                action = ('guard' if i < 3 else 'hus') if win else 'raw'
+                modal.locator(f'[data-m=tb][data-id="{action}"]').tap()
+            result = state(p)
+            label = f'{strikes}雷' + ('成功' if win else '失敗')
+            check(result['m'] == before['m'] + 1 and result['age'] == before['age'] + 1,
+                  label + '只經過一個月')
+            if win:
+                check(result['realm'] == realm + 1 and result['stage'] == result['xw'] == 0
+                      and result['bag'].get('hus', 0) == 5 - strikes, label + '晉階與護身符消耗正確')
+            else:
+                expect(modal).to_contain_text('渡劫失敗')
+                check(result['realm'] == realm and result['xw'] == threshold // 2 and
+                      result['inj'] == 36 and not result.get('dead'), label + '存活、修為減半、重傷三年')
+            p.reload()
+            restored = state(p)
+            check(all(restored.get(k) == result.get(k) for k in
+                      ('realm', 'stage', 'xw', 'inj', 'bag', 'm', 'age', 'rf', 'fails')),
+                  label + '重開後保留結算')
+            p.close()
+
     # 基準版戰中存檔轉入測試版，再從實際按鈕接續回合。
     def battle_button(action):
         return p.locator(f'#modal [data-m="ba"][data-id="{action}"]')
