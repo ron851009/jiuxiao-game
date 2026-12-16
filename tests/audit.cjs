@@ -149,5 +149,15 @@ if (process.argv[2]) {
 }
 const links = Object.fromEntries([...edges].sort(([a], [b]) => a.localeCompare(b, 'en'))
   .map(([key, names]) => [key, [...names].sort()]));
-console.log(JSON.stringify({files: files.length, scripts, duplicates, external: [...external].sort(),
+const inventory = {bySource: {}, links: edges.size, templateUsers: 0, stateUsers: 0};
+for (const file of files) {
+  const group = file.split('/')[0];
+  inventory.bySource[group] = (inventory.bySource[group] || 0) + 1;
+}
+for (const [pair, names] of edges) {
+  if (!pair.endsWith(' -> game.html.in')) continue;
+  inventory.templateUsers++;
+  if (names.has('S')) inventory.stateUsers++;
+}
+console.log(JSON.stringify({files: files.length, scripts, inventory, duplicates, external: [...external].sort(),
   reviewedOverrides, changedHandlers: process.argv[2] ? changedHandlers : null, handlers, declarations, links}, null, 2));

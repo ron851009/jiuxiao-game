@@ -115,6 +115,42 @@ def run(browser, baseline, width):
     check(before['m'] == 1 and before['xw'] > 0, '基準版閉關一月並寫入第一槽')
     data = old.evaluate('({...localStorage})')
     old.close()
+    # 在隔離的正式版副本走完前兩段，再把合成存檔帶到測試版。
+    for route, prefix in [('revenge', 'rev'), ('cure', 'cur')]:
+        story = open_game(baseline, False)
+        story.locator('[data-m=introok]').tap()
+        story.fill('#nmIn', NAME)
+        story.locator('[data-m=begin]').tap()
+        story.locator('[data-m=mode_select][data-id=fate]').tap()
+        story.locator('[data-m=mode_confirm]').tap()
+        story.locator(f'[data-m=fate_select][data-id={route}]').tap()
+        story.locator('[data-m=fate_confirm]').tap()
+        for step in range(1, 6):
+            if step == 3:
+                snapshot = story.evaluate('({...localStorage})')
+                pending = state(story)['fate']
+                story.close()
+                story = open_game(ROOT, True, snapshot)
+                check(state(story)['fate'] == pending and pending['mail']['key'] == f'{prefix}_s3', f'{route} 跨版保留序章選擇及未讀信')
+                story.locator('#fateBar').tap()
+            option = story.locator('[data-m=mail_select]').first
+            expect(option).to_be_visible()
+            f = state(story)['fate']
+            check(f['id'] == route and f['mail']['key'] == f'{prefix}_s{step}',
+                  f'{route} 序章第 {step} 段')
+            option.tap()
+            story.locator('[data-m=mail_confirm]').tap()
+        story.reload()
+        f = state(story)['fate']
+        check(f['phase'] == 1 and not f.get('mail') and len(f['hist']) == 1,
+              f'{route} 序章重開只結算一次')
+        story.locator('[data-a=c1]').tap()
+        story.reload()
+        after = state(story)
+        check(after['m'] == 1 and after['fate']['id'] == route and
+              (route != 'cure' or after['fate']['sick'] == 71), f'{route} 過月及病勢倒數')
+        story.close()
+
     # 使用合成角色實際坐化，檢查印記生成與轉世草稿。
     for realm, count in [(2, 0), (3, 1), (6, 3)]:
         parent = {**before, 'realm': realm, 'gg': 8, 'wx': 7, 'gen': 2, 'talent': []}
