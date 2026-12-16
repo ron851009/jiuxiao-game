@@ -1,0 +1,32 @@
+{
+  "areas": {
+    "valley": 123,
+    "mist": 121,
+    "ruin": 126,
+    "*": 19,
+    "home": 339,
+    "east": 334,
+    "north": 326,
+    "tour": 9,
+    "beast": 123,
+    "lake": 117,
+    "any": 24,
+    "qiyu": 10,
+    "sect": 556,
+    "acad": 139,
+    "trial": 17,
+    "evil": 128,
+    "qiyu_lake": 3,
+    "jiuyou": 76
+  },
+  "events": 2590,
+  "choices": 6419,
+  "duplicates": {},
+  "missing": 0,
+  "stories": 114,
+  "segments": 432,
+  "tasks": 390,
+  "guests": 250,
+  "trials": 17,
+  "digest": "3e76c90c2f5ecf4aaf4be813fee8767b73f87ba0d650ec1906737ad16c9519b6"
+}

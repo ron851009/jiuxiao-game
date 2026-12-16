@@ -1,0 +1,11 @@
+Object.assign(TALENTS,{qingshen:{n:'情深',d:'道侶在世時，戰鬥勝算+10%；道侶出事時，心境受創加倍。'}});
+const STY={lin:'安定',su:'迴避',lian:'焦慮',qin:'迴避',lu:'矛盾',xu:'焦慮',ying:'迴避',huamian:'安定',mowen:'矛盾',han:'迴避'};
+for(const [id,p] of Object.entries(PEER))STY[id]=p.style;
+const SEX={lin:'m',su:'f',lian:'f',qin:'f',lu:'m',xu:'f',ying:'m',huamian:'f',mowen:'m',han:'m',shen:'m',mo:'m',dog:'m',oldman:'m',scholar:'m',hermit:'m',lingjue:'m',huapo:'f',fuqian:'m',lieyang:'m',lengshuang:'f',xiongda:'m',qitian:'m',laojiu:'m',xuanzhen:'m',tuqian:'m',guishi:'m'};
+for(const [id,p] of Object.entries(PEER))SEX[id]=p.sex;
+const STYD={安定:'坦誠、直接，願意靠近也給你空間。真誠回應就好。',焦慮:'很在意你的回應，怕被丟下。穩定、說到做到、主動讓對方安心最重要；忽冷忽熱最傷人。',迴避:'需要自己的空間，靠太近會退。不追問、不逼迫，在對方需要時默默在旁。',矛盾:'想靠近又怕受傷，會忽然退開。耐心、一致，讓對方相信你不會走。'};
+const STG=['相識','試探','升溫','交心','結為道侶'];
+const romOf=id=>(S.rom??={})[id]??={stg:0,tr:50};
+const prn=id=>SEX[id]==='f'?'她':'他';
+const romOk=id=>NPC[id]&&NPC[id].romance()&&NPC[id].met()&&!NPC[id].dead();
+const daoOk=()=>S.dao&&NPC[S.dao.id]&&!NPC[S.dao.id].dead();

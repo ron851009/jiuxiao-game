@@ -1,0 +1,8 @@
+index.html text eol=lf
+src/game.html.in text eol=lf
+src/npcs.txt text eol=lf
+src/stories/*.js text eol=lf
+src/events/*.js text eol=lf
+src/legacy/*.js text eol=lf
+src/tasks/*.txt text eol=lf
+src/systems/*.js text eol=lf

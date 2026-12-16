@@ -1,0 +1,5 @@
+  org:()=>orgModal(),
+  ojoin:id=>{if(id==='acad'){if(S.realm<1||S.stones<acadFee())return;S.stones-=acadFee();joinAcad()}else if(id==='guest'){if(!S.flags.sectInvite||S.flags.traitor)return;joinSect(1)}else if(sectOk())joinSect(0);save();render()},
+  oexam:()=>{if(S.org){acadExam()}else{if(S.realm<1||S.flags.acadTry===year())return;if(!passMonth())return;S.flags.acadTry=year();if(Math.random()*100<acadExamP())joinAcad();else{log('天衍書院入學院試落榜。','dim');big('fail','落榜','院試放榜，榜上沒有你的名字。明年可以再考。')}}if(!S.dead){save();render()}},
+  otask:()=>{orgTask();if(!S.dead){save();render()}},
+  oturn:()=>turnModal(),

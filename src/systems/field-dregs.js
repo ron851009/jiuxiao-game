@@ -1,0 +1,1 @@
+function dregField(i){const pl=S.field?.p[i];if(!pl||plotLeft(pl)<=0||(S.alch?.dregs||0)<1)return;S.alch.dregs--;pl.t=(pl.t??S.m)-1;const left=plotLeft(pl);dfMsg=`將靈藥渣撒入第 ${i+1} 塊靈田，${ITEMS[SEEDS[pl.s].o].n}${left?`還剩 ${left} 個月成熟`:'已提前成熟！'}`}

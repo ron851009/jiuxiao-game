@@ -1,0 +1,33 @@
+const TNP={};
+const tns=id=>(S.tn??={})[id]??={s:0,m:-999,f:'',x:0,h:[]};
+const TNB=(s,id)=>TVB(s.replace(/⟦([^⟦⟧]*)⟧/g,(_,x)=>{const f=tns(id).f;let def='';for(const part of x.split('¦')){const i=part.indexOf(':');const k=part.slice(0,i),v=part.slice(i+1);if(k==='*'){def=v;continue}if(k[0]==='!'?![...k.slice(1)].some(c=>f.includes(c)):k.split('').every(c=>f.includes(c)))return v}return def}));
+const tnSplit=x=>{const o=[];let d=0,cur='';for(const ch of x){if(ch==='«'||ch==='⟦')d++;else if(ch==='»'||ch==='⟧')d--;if(ch==='|'&&d===0){o.push(cur);cur=''}else cur+=ch}o.push(cur);return o};
+function tnChoice(line,id,n,last){
+  const m=line.match(/^([CSF])(\[([^\]]*)\])? (.*)$/);if(!m)return null;
+  const k=m[1],req=m[3]||'',p=tnSplit(m[4]);
+  const okF=(k==='C'?p[2]:p[3])||'',failF=(k==='C'?'':p[5])||'';
+  const okSets=[...okF.matchAll(/set:(\w+)/g)].flatMap(x=>[...x[1]]),failSets=[...failF.matchAll(/set:(\w+)/g)].flatMap(x=>[...x[1]]);
+  const okStop=/\bstop\b/.test(okF),failStop=/\bstop\b/.test(failF);
+  const clean=s=>s==null?s:s.replace(/\s*(set:\w+|stop)\b/g,'').trim();
+  const P=p.map(clean);const base=tvChoice(k+' '+P.join('|'));if(!base)return null;
+  const T=base.t,R=base.r,C=base.c;
+  base.t=()=>TNB(typeof T==='function'?T():T,id);
+  base.r=()=>{const st=tns(id);tvLastOk=true;let out=R();out=TNB(out,id);if(!S.dead){const useSets=tvLastOk?okSets:failSets,useStop=tvLastOk?okStop:failStop;for(const c of useSets)if(!st.f.includes(c))st.f+=c;if(useStop||last)st.x=1;st.s=n;st.m=S.m;st.h.push(out.split('\n')[0].slice(0,60))}return out};
+  base.c=()=>{const f=tns(id).f;if(req){for(const q of req.split(',')){if(q[0]==='!'?f.includes(q[1]):!f.includes(q))return false}}return C?C():true};
+  return base;
+}
+function TN(a,id,name,role,src,o={}){
+  TNP[id]={a,n:name,role,main:!!o.main,segs:0};
+  const segs=src.trim().split(/^#\s*/m).filter(x=>x.trim());
+  segs.forEach((blk,idx)=>{
+    const L=blk.trim().split('\n').map(x=>x.trim()).filter(Boolean);const head=L.shift();const meta={};
+    for(const kv of head.split(/\s+/).slice(1)){const [x,y]=kv.split('=');meta[x]=y??1}
+    const n=idx+1,last=idx===segs.length-1;const txt=[],ch=[];
+    for(const l of L){if(/^[CSF](\[[^\]]*\])? /.test(l))ch.push(tnChoice(l,id,n,last));else txt.push(l)}
+    const raw=txt.join('\n'),gap=+(meta.gap??(o.main?12:8)),rmin=+(meta.r||0),race=meta.race||o.race;
+    const ev={a,w:+(meta.w||(o.main?3:n>1?4:2.5)),ch:ch.filter(Boolean),tv:1,tnId:id,tnSeg:n,tnGap:gap,pri:o.main?1:0,
+      c:()=>{const st=tns(id);return !st.x&&st.s===n-1&&(S.storyFollow?.id===id||(S.m-st.m)>=gap)&&S.realm>=rmin&&(!race||S.race===race)}};
+    Object.defineProperty(ev,'t',{get:()=>TNB(raw,id),enumerable:true});
+    ev.id='tn_'+id+'_'+n;EVENTS.push(ev);TNP[id].segs=n;
+  });
+}

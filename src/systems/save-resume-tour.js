@@ -1,0 +1,38 @@
+function restoreTour(pending){
+  if(!pending)return;
+  const restoreEvOrBattle=(ev,battle)=>{
+    if(battle&&Number.isInteger(battle.j)&&ev.ch[battle.j]&&Array.isArray(battle.log)&&battle.intent){BT=battle;renderBattle()}
+    else renderEvent();
+  };
+  if(pending.kind==='trial'){
+    const ev=TRIAL.find(e=>e.id===pending.event);
+    if(!ev)return;
+    cgSt=pending.cgSt||null;
+    curArea={n:pending.areaN||'閉關・心境試煉',trial:1};
+    curEv=ev;curEl='';touring=false;
+    restoreEvOrBattle(ev,pending.battle);return;
+  }
+  if(pending.kind==='dabi'){
+    if(!S.org?.db||S.org.db.done)return;
+    dabiRound();
+    if(pending.battle&&curEv)restoreEvOrBattle(curEv,pending.battle);
+    return;
+  }
+  if(pending.kind==='org'){
+    const ev=EVENTS.find(e=>e.id===pending.event);
+    if(!S.org||!ev||!eventCastAlive(ev))return;
+    curTask=pending.task?{...pending.task,entry:S.org?.board?.L?.[pending.task.i]}:null;
+    curArea={id:'org',n:pending.areaN||sectN(),org:1};
+    curEv=ev;curEl=ev.beast?.el||ev.el||'';touring=false;
+    restoreEvOrBattle(ev,pending.battle);return;
+  }
+  const isTour=pending.kind?pending.kind==='tour':(pending.tour!==undefined?!!pending.tour:true);
+  const baseArea=(isTour?TOURS:AREAS).find(a=>a.id===pending.area),ev=baseArea&&typeof pending.event==='string'&&pending.event.startsWith('wn:')?wnEvent(baseArea,pending.event.slice(3)):EVENTS.find(e=>e.id===pending.event);
+  if(!baseArea||!ev||!eventCastAlive(ev))return;
+  if(isTour&&(!Number.isFinite(pending.days)||!Number.isFinite(pending.mind)))return;
+  curArea=pending.areaN?{...baseArea,n:pending.areaN}:baseArea;
+  curEv=ev;curEl=ev.beast?.el||ev.el||'';
+  touring=isTour;
+  if(isTour){tripDays=pending.days;tripClock0=pending.clock0??(practiceClock()-pending.days);tripXj=pending.mind}
+  restoreEvOrBattle(ev,pending.battle);
+}

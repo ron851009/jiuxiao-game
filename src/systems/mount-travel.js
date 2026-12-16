@@ -1,0 +1,2 @@
+const travelDays=b=>{if(S.tpNext||tpOwn())return 1;const r=mRed();if(r>0){mWear(b);S.rides=(S.rides||0)+1;if(S.rides>=30&&!hasT('zongheng')&&chk(10))awaken('zongheng',1)}return Math.max(1,Math.round(b*(1-r)))};
+const rideTxt=()=>{if(tpOwn())return '你走洞府的傳送陣出行，一日來回。';if(S.tpNext)return '這次走傳送陣，一日來回。';const c=curMount();if(!c)return '';if(mBroken(c))return `${c.n}耐久不足五成，得先維修，這次只能步行。`;return `你${c.live?'騎著':'駕著'}${c.n}出行，路程減少${Math.round(mRed()*100)}%。`};

@@ -1,0 +1,6 @@
+  sqty:(id,d)=>{shopQty[id]=Math.max(1,(shopQty[id]||1)+(d||0));shopModal()},
+  dqty:(id,d)=>{daiQty[id]=Math.max(1,(daiQty[id]||1)+(d||0));shopModal()},
+  dai:(id,i)=>{daiLian(i,+id||1);save();render();shopModal()},
+  bid:(id,i)=>{bid(i,+id);save();render();shopModal()},
+  bkb:(id,i)=>{const prev=S.stones;blackBuy(i);save();render();shopModal();if(S.stones<prev&&BLK[i])showBuyPop(BLK[i].id)},
+  bks:id=>{blackSell(id);save();render();shopModal()},

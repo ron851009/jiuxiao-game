@@ -1,0 +1,1 @@
+{const lec=lecture;lecture=function(k){if(k!=='zhen')return lec(k);if(!inAcad())return;if(!passMonth())return;S.zhen??={xp:0,arr:{}};const n=hasT('bo')?4:2;S.zhen.xp+=n;const g=gain(5*(hasT('bo')?2:1));log(`講堂聽陣道一月。陣道經驗+${n}，${g}`,'dim');big('','陣道講堂',`陣道經驗+${n}，${g}`)}}
