@@ -942,6 +942,33 @@ def run(browser, baseline, width):
 
     strong = dict(id='beidou', c='star', r=12, p=26, need=26)
     ice = dict(id='shuangling', c='ice', r=23, p=4, need=4)
+    # 法則進度使用合成角色，重開再續修，確認只計入剩餘月數。
+    for action, key, study_months, months, fee in [
+        ('lawgo', 'ice', None, 120, 3000),
+        ('lawgo', 'ice', 119, 1, 0),
+        ('fusego', 'fire+ice', 239, 1, 0),
+        ('fusego', 'fire+ice', None, 240, 30000),
+    ]:
+        fusion = action == 'fusego'
+        study = None if study_months is None else dict(k=('fuse:' if fusion else '') + key, p=study_months)
+        seed = dict(before, realm=6, stones=30000, talent=[], lawStudy=study,
+                    law={'fire': 2, 'ice': 2} if fusion else {}, lw=[ice])
+        p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
+        p.reload()
+        p.evaluate('Math.random = () => 0.99')
+        p.locator('[data-a=dongfu]').tap()
+        p.locator('[data-m=dft][data-id=lw]').tap()
+        p.locator(f'[data-m={action}][data-id="{key}"]').tap()
+        p.reload()
+        result = state(p)
+        elapsed = result['m'] - seed['m']
+        check(elapsed == months and result['age'] == seed['age'] + months,
+              f'{key} 原進度 {study_months}，預期 {months} 月，實際 {elapsed} 月')
+        check(result['stones'] == seed['stones'] - fee and not result.get('lawStudy')
+              and (result.get('lawFuse') == key if fusion else result['law'].get(key) == 1),
+              f'{key} 扣費 {fee}，重開後保留成果')
+        p.close()
+
     for won, roll in [(True, 0.8), (False, 0.1)]:
         p = estate([], {}, lw=[strong, dict(sand, p=2), ice])
         p.locator('[data-m=dft][data-id=lw]').tap()

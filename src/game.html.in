@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.4";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.5";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -2223,71 +2223,13 @@ const LAKEBAN=/村|城|坊市|凡人|士兵|守軍|墳|山坳|山谷|山壁|林�
 /* @jx:systems/pill-grades */
 
 /* ===== v17.6：煉虛、參悟法則、法則真經、煉虛丹藥 ===== */
-const LAWK=['fire','thunder','ice','soul','star'];
-const LAWN={fire:'火之法則',thunder:'雷之法則',ice:'冰之法則',soul:'魂之法則',star:'星之法則'};
-const LAWLV=['未悟','小成','大成','圓滿'];
-const LAWCOST=[3000,8000,20000];
-const LAWD={
-  fire:l=>`煉丹、煉器（含畫符、佈陣）成功率 +${[0,5,10,15][l]}%`,
-  thunder:l=>`戰鬥勝算 +${[0,3,6,10][l]}%、天劫雷傷 −${[0,10,20,30][l]}%`,
-  ice:l=>`心境下降減半、衝擊煉虛的心魔關 +${[0,5,10,15][l]}%`,
-  soul:l=>`神識 +${[0,20,40,80][l]}%、靈寵忠誠下降減半`,
-  star:l=>`佈陣成功率 +${[0,5,10,15][l]}%、墜星湖奇遇機率 +${[0,25,50,100][l]}%`
-};
-const LAW_GF=['fentian','taixiao','taiyin','youming','zhoutian'];
-const LAW_GF_K={fentian:'fire',taixiao:'thunder',taiyin:'ice',youming:'soul',zhoutian:'star'};
-function lawLv(k){return (S&&S.law&&S.law[k])||0}
-function lawAny(){return !!S&&LAWK.some(k=>lawLv(k)>=1)}
-function lawB(k){if(!S)return 0;let v=fuseB(k)+dragonB(k);
-  if(k==='craft')v+=[0,5,10,15][lawLv('fire')]*(S.gf==='fentian'?1.5:1);
-  if(k==='fight')v+=[0,3,6,10][lawLv('thunder')];
-  if(k==='trib')v+=[0,10,20,30][lawLv('thunder')]+(S.gf==='taixiao'?10:0);
-  return v}
+/* @jx:systems/law-catalog */
 /* @jx:systems/breakthrough-demon */
-function xjLossMul(){return S?(lawLv('ice')>=1||S.gf==='taiyin'?.5:1)*(1-fuseB('xj')):1}
-function soulSsMul(){return S?1+[0,.2,.4,.8][lawLv('soul')]+(S.gf==='youming'?.3:0)+fuseB('ss'):1}
+/* @jx:systems/law-mind */
 /* @jx:systems/pet-loyalty */
-function starZB(){return [0,5,10,15][lawLv('star')]+(S.gf==='zhoutian'?10:0)}
-function lakeQyMul(){return 1+[0,.25,.5,1][lawLv('star')]+(S.gf==='zhoutian'?.5:0)}
-function lawHeld(k){return (S.lw||[]).some(x=>(x.c||lwOf(x.id)?.c)===k)}
-function lawGfOwned(L){return (S.gfs||[]).some(id=>(L||LAW_GF).includes(id))}
-/* 參悟：閉關十年，時間計入目前參悟的法則 */
-function lawProgress(mo){
-  const st=S.lawStudy;if(!st||mo<=0)return;st.p=(st.p||0)+mo;
-  if(String(st.k).startsWith('fuse:')){const fk=st.k.slice(5),F=FUSE[fk];
-    if(st.p>=240){S.lawFuse=fk;S.lawStudy=null;log(`法則融合有成：${F.n}。${F.d}。`,'gold');big('win',F.n,`${fuseName(fk)}在你體內交融成一。${F.d}。`)}
-    else log(`融合${fuseName(fk)}，進度 ${Math.floor(st.p/12)} 年 ${st.p%12} 個月／二十年。`,'dim');
-    return}
-  if(st.p>=120){S.law??={};S.law[st.k]=Math.min(3,(S.law[st.k]||0)+1);const lv=S.law[st.k];S.lawStudy=null;
-    log(`參悟有成：${LAWN[st.k]}・${LAWLV[lv]}。${LAWD[st.k](lv)}。`,'gold');
-    big('win',`${LAWN[st.k]}・${LAWLV[lv]}`,`天地間的${LAWN[st.k].slice(0,1)}意在你心中成形。${LAWD[st.k](lv)}。${S.realm===5&&lv===1&&atNeck()?'\n衝擊'+rn(6)+'的門檻已經跨過。':''}`);
-  }else log(`參悟${LAWN[st.k]}，進度 ${Math.floor(st.p/12)} 年 ${st.p%12} 個月／十年。`,'dim');
-}
-{const sc0=secludeCore;secludeCore=function(n){
-  if(!S._lawk||!S.lawStudy)return sc0(n);
-  const m0=S.m;S._lawk=0;if(!(atNeck()&&(S.base||0)>=10))sc0(n);
-  if(!S.dead&&!S.wake){let left=n-(S.m-m0);
-    while(left>0&&!S.dead){if(S.xj>20)S.xj=Math.max(20,S.xj-(hasT('calm')?1/48:1/24)*caveCalm());if(!passMonth())break;secPrac();left--;
-      if(atNeck()&&(S.base||0)<10)S.base=Math.min(10,(S.base||0)+(hasT('dao')?2:1)/12);
-      if(((S.m-m0)%12)===0)dunwu();if(S.wake)break}}
-  if(!S.dead)lawProgress(S.m-m0);
-}}
-document.querySelector('.acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S&&/^c\d/.test(b.dataset.a||''))S._lawk=0},true);
-function lawSectionHtml(){
-  if(!S)return '';const st=S.lawStudy,ok5=S.realm>=5;
-  const rows=LAWK.map(k=>{const lv=lawLv(k),held=lawHeld(k),cur=st&&st.k===k,busy=st&&st.k!==k,mx=lv>=3,cost=LAWCOST[lv];
-    const why=!ok5?`需${rn(5)}期`:mx?'已圓滿':busy?`正在${lawStudyName(st.k)}`:lawCapped(k)&&!cur?`已有兩道法則修到大成以上（${lawHi().join('、')}），其他法則只能停在小成`:!held&&!cur?`需持有一縷${LWC[k][0]}`:!cur&&(S.stones||0)<cost?`需靈石 ${cost}`:'';
-    return `<li><div><b>${LAWN[k]}</b><span class="sub">${LAWLV[lv]}</span><small>${lv?`現在：${LAWD[k](lv)}<br>`:''}${mx?'':`${lv?'下一層':'小成'}：${LAWD[k](lv+1)}<br>`}${cur?`參悟中：${Math.floor((st.p||0)/12)} 年 ${(st.p||0)%12} 個月／十年（已繳靈石）`:mx?'':`需持有${LWC[k][0]}・閉關十年・靈石 ${cost}`}${why&&!cur?`<br><span class="warn">${why}</span>`:''}</small></div>${mx?'':`<button data-m="lawgo" data-id="${k}" ${!why||cur?'':'disabled'}>${cur?'繼續參悟':'閉關參悟'}</button>`}</li>`}).join('');
-  return `<h4>參悟法則</h4><p class="small">${rn(5)}之後，可藉身上的天地靈物參悟法則：每層閉關十年（可分次，時間會累積），開始時一次繳清靈石。同一時間只能參悟一種。衝擊${rn(6)}前，至少要有一道法則「小成」。<br><b>大成以上每一世最多兩道</b>${lawHi().length?`（目前：${lawHi().join('、')}）`:''}。小成五道都能學。</p><ul class="items">${rows}</ul>${fuseSectionHtml()}`;
-}
-{const d0=dfModal;dfModal=function(){d0();if(dfTab!=='lw')return;const hh=[...$('card').querySelectorAll('h4')].find(x=>x.textContent==='九霄靈物榜');if(hh)hh.insertAdjacentHTML('beforebegin',lawSectionHtml())}}
-Object.assign(OH,{lawgo:k=>{
-  if(!S||S.dead||S.realm<5||!LAWK.includes(k)||lawLv(k)>=3)return;
-  const st=S.lawStudy;if(st&&st.k!==k)return;
-  if(!st&&lawCapped(k))return;
-  if(!st){if(!lawHeld(k))return;const c=LAWCOST[lawLv(k)];if((S.stones||0)<c)return;S.stones-=c;S.lawStudy={k,p:lawBankTake(k)};log(`開始參悟${LAWN[k]}（${LAWLV[lawLv(k)+1]}），繳靈石 ${c}。`,'dim')}
-  S._lawk=1;closeModal();if(secludeWithDuesCheck(Math.max(1,120-(S.lawStudy?.p||0)),false))return;S._lawk=0;if(!S.dead){save();render()}
-}});
+/* @jx:systems/law-sources */
+/* @jx:systems/law-progress */
+/* @jx:systems/law-menu */
 /* 法則真經（道階，適用到煉虛） */
 /* @jx:systems/manual-law */
 /* 煉虛丹藥 */
@@ -2311,38 +2253,8 @@ for(const p of LX_PILLS){
 ITEMS.wanshou&&[1,2,3,4].forEach(g=>{const it=ITEMS[pqKey('wanshou',g)];Object.defineProperty(it,'no',{get:()=>S&&S.realm<5?'需化神期方能承受藥力':'這一世已服滿三枚，再服無效',configurable:true})});
 
 /* ===== v17.6.1：法則融合、存檔安全、主線提示 ===== */
-const FUSE={
-  'fire+thunder':{n:'天罰真火',d:'戰鬥勝算 +5%、煉器成功率 +5%',b:{fight:5,qi:5}},
-  'fire+ice':{n:'冰火同源',d:'煉丹成功率 +5%、手動控火的穩定區加寬',b:{alch:5,dk:3}},
-  'fire+soul':{n:'煉魂真火',d:'神識 +20%、丹符器成功率 +3%',b:{ss:.2,craft:3}},
-  'fire+star':{n:'星火燎原',d:'佈陣、煉器成功率 +5%',b:{zhen:5,qi:5}},
-  'thunder+ice':{n:'冰雷交徹',d:'戰鬥勝算 +5%、心境下降再減半',b:{fight:5,xj:.5}},
-  'thunder+soul':{n:'雷魂',d:'戰鬥勝算 +8%',b:{fight:8}},
-  'thunder+star':{n:'星落天雷',d:'天劫雷傷再 −15%、對九幽魔物勝算 +5%',b:{trib:15,xie:5}},
-  'ice+soul':{n:'冰魄凝魂',d:'閉關時心境不再下降、心魔每百年自行消散一層',b:{cave0:1,demon:1}},
-  'ice+star':{n:'寒星照影',d:'修煉速度 +5%',b:{rate:5}},
-  'soul+star':{n:'星魂引路',d:'所有地區奇遇機率 +20%',b:{qy:.2}}
-};
-const FUSE_COST=30000;
-function fuseB(k){return S&&S.lawFuse&&FUSE[S.lawFuse]?(FUSE[S.lawFuse].b[k]||0):0}
-function fuseName(fk){return fk.split('+').map(k=>LAWN[k].replace('之法則','')).join('＋')+'之法則'}
-function lawStudyName(k){return String(k).startsWith('fuse:')?`融合${fuseName(k.slice(5))}`:`參悟${LAWN[k]}`}
-function fuseSectionHtml(){
-  if(!S||S.realm<5)return '';const st=S.lawStudy,ok6=S.realm>=6,done=S.lawFuse;
-  const rows=Object.entries(FUSE).map(([fk,F])=>{const [a,b]=fk.split('+'),cur=st&&st.k==='fuse:'+fk,busy=st&&!cur,two=lawLv(a)>=2&&lawLv(b)>=2;
-    const why=done?(done===fk?'':'本世已融合其他法則'):!ok6?`需${rn(6)}期`:busy?`正在${lawStudyName(st.k)}`:!two?`兩道法則都要大成（${LAWN[a].slice(0,1)}：${LAWLV[lawLv(a)]}、${LAWN[b].slice(0,1)}：${LAWLV[lawLv(b)]}）`:!cur&&(S.stones||0)<FUSE_COST?`需靈石 ${FUSE_COST}`:'';
-    return `<li><div><b>${F.n}</b><span class="sub">${LAWN[a].slice(0,1)}＋${LAWN[b].slice(0,1)}</span><small>${F.d}${done===fk?'<br><span class="gold">已融合</span>':cur?`<br>融合中：${Math.floor((st.p||0)/12)} 年 ${(st.p||0)%12} 個月／二十年（已繳靈石）`:''}${why&&!cur&&done!==fk?`<br><span class="warn">${why}</span>`:''}</small></div>${done?'':`<button data-m="fusego" data-id="${fk}" ${!why||cur?'':'disabled'}>${cur?'繼續融合':'閉關融合'}</button>`}</li>`}).join('');
-  return `<h4>法則融合</h4><p class="small">${rn(6)}之後，兩道都已「大成」的法則可以融合：閉關二十年（可分次累積），開始時繳靈石 ${FUSE_COST}。<b>每一世只能融合一組</b>，選了就定；兩道法則原本的效果照留，另外加上融合效果。</p><ul class="items">${rows}</ul>`;
-}
-Object.assign(OH,{fusego:fk=>{
-  if(!S||S.dead||S.realm<6||!FUSE[fk])return;const st=S.lawStudy;
-  if(S.lawFuse)return;if(st&&st.k!=='fuse:'+fk)return;
-  if(!st){const [a,b]=fk.split('+');if(lawLv(a)<2||lawLv(b)<2||(S.stones||0)<FUSE_COST)return;S.stones-=FUSE_COST;S.lawStudy={k:'fuse:'+fk,p:0};log(`開始融合${fuseName(fk)}（${FUSE[fk].n}），繳靈石 ${FUSE_COST}。`,'dim')}
-  S._lawk=1;closeModal();if(secludeWithDuesCheck(240,false))return;S._lawk=0;if(!S.dead){save();render()}
-}});
-{const pm=passMonth;passMonth=function(){const r=pm.apply(this,arguments);
-  if(r&&S&&!S.dead&&fuseB('demon')){S.fuseM=(S.fuseM||0)+1;if(S.fuseM>=1200){S.fuseM=0;if((S.demon||0)>0){S.demon--;log('冰魄凝魂：沉在心底的一層陰影，自己散了。心魔 −1。','gold')}}}
-  return r}}
+/* @jx:systems/law-fusion */
+/* @jx:systems/law-fusion-actions */
 /* @jx:systems/save-validation */
 function optLackSt(o){const m=String(o&&o.sub||'').match(/需\s*(\d+)\s*靈石/);return !!(m&&(S.stones||0)<+m[1])}
 /* 心結瓶頸提示 */
@@ -2387,17 +2299,7 @@ function TNH(a,id,name,role,src,o={}){const n0=EVENTS.length;TN(a,id,name,role,s
 /* @jx:systems/dragon-artifacts */
 /* @jx:systems/pet-molin */
 /* @jx:systems/pet-adoption */
-/* 法則：大成以上每世最多兩道、玉簡感悟、參悟進度 */
-function lawCapped(k){return lawLv(k)===1&&LAWK.filter(x=>x!==k&&lawLv(x)>=2).length>=2}
-const lawHi=()=>LAWK.filter(x=>lawLv(x)>=2).map(x=>LAWN[x].slice(0,1));
-function lawBankTake(k){const v=(S.lawBank||{})[k]||0;if(v)S.lawBank[k]=0;return v}
-function lawAddMo(k,mo){let t=k;if(k==='any'){const st=S.lawStudy;t=st&&!String(st.k).startsWith('fuse:')?st.k:LAWK.find(x=>lawLv(x)>=1&&lawLv(x)<3&&!lawCapped(x))}
-  if(!t||lawLv(t)>=3||lawCapped(t)){const g=Math.max(1,Math.round(rate()*mo));addXw(g);return `修為+${g}。`}
-  const st=S.lawStudy;if(st&&st.k===t){lawProgress(mo);return `${LAWN[t]}參悟進度 +${mo} 個月。`}
-  (S.lawBank??={})[t]=(S.lawBank[t]||0)+mo;return `${LAWN[t]}參悟進度 +${mo} 個月（下次參悟時計入）。`}
-function lawPickGive(){if(LAWK.some(k=>lawLv(k)===0)){S.lawPick=(S.lawPick||0)+1;return '玉簡裡的感悟，可以讓你直接領悟一道法則達到「小成」——到「洞府經營・靈物錄」選擇。'}return lawAddMo('any',60)}
-{const l0=lawSectionHtml;lawSectionHtml=function(){let s=l0();if(S&&S.lawPick>0){const L=LAWK.filter(k=>lawLv(k)===0);if(L.length)s=s.replace('<h4>參悟法則</h4>',`<h4>參悟法則</h4><p class="small"><span class="gold">玉簡感悟：可以直接選一道法則達到小成（不用靈物、不用閉關）。</span></p><div class="pick">${L.map(k=>`<button data-m="lawpk" data-id="${k}"><b>${LAWN[k]}</b><small>直接領悟到小成</small></button>`).join('')}</div>`)}return s}}
-OH.lawpk=k=>{if(!(S.lawPick>0)||!LAWK.includes(k)||lawLv(k)>0)return;S.law??={};S.law[k]=1;S.lawPick--;log(`玉簡感悟：${LAWN[k]}小成。`,'gold');save();render();dfTab='lw';dfModal()};
+/* @jx:systems/law-insight */
 /* 功法進一篇（新內容版）：已圓滿改給修為 24 月 */
 function gfAdvX(){const id=S.gf,ch=S.gfp?.[id]||1;if(id&&id!=='tuna'&&GF[id]&&ch<3&&canwuOk())return gfAdv();const g=Math.max(1,Math.round(rate()*24));addXw(g);return `你的功法已臻圓滿，這份感悟化作了修為。修為+${g}。`}
 /* 養魂木 */
