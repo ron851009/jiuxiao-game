@@ -14,7 +14,9 @@ function taskDetail(i){
   teamSel=teamSel.filter(id=>roster().some(([available])=>available===id));
   const tb=teamSel.reduce((s,id)=>s+mateB(id),0),n=teamSel.length,sh=t.team?(1+.5*n)/(n+1):1;
   const est=Math.round(25*tier()*tCm(t));
-  modal(`<h3>${DIFF[t.d]}${t.team?'・組隊':''}任務</h3><p>${esc(gx(ev.t)).replace(/\n/g,'<br>')}</p>
+  // 第一行是短標題時改當詳情標題，標題列不再只剩「易任務／中任務」
+  const tx=gx(ev.t).split('\n'),tShort=tx.length>1&&tx[0].length<=30;
+  modal(`<h3>${tShort?esc(tx[0].replace(/。$/,'')):`${DIFF[t.d]}${t.team?'・組隊':''}任務`}</h3>${tShort?`<p class="small">${DIFF[t.d]}${t.team?'・組隊':''}任務</p>`:''}<p>${esc((tShort?tx.slice(1):tx).join('\n')).replace(/\n/g,'<br>')}</p>
   <h4>任務資訊</h4><ul class="steps">
     <li>發布：${inAcad()?'天衍書院講師':isEvil()?`${sectN()}刑堂`:`${sectN()}任務堂執事`}</li>
     <li>耗時：一個月</li>

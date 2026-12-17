@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.5";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -517,7 +517,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.14</span>：託人照料取消時改按實際付的靈石退回（進化後續託再取消，不會再多退）；說明寫明寒淵冰蛟、墨麟等稀有靈寵加倍；開局半妖說明補上「前期較慢，化神之後渡劫較穩」。｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.15</span>：化神衝關分開標示天劫與「扛過天劫後的突破成功率」，元嬰衝關改顯示心魔關與成嬰相乘的合計成功率（成功率本身不變）；入宗第一年不再於年底前誤報年貢不足；靈寵忠誠已滿時不再用掉靈泉之氣；手機版固定列不透字、境界大字更清楚、任務標題與拍品名稱完整顯示｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -677,6 +677,12 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .hcard .hb b{color:var(--ink)}
 .hcard .hfoot{position:sticky;bottom:0;background:var(--panel);padding:12px 0 16px;margin-top:8px;border-top:1px solid var(--line)}
 .hcard .hfoot button{width:100%;min-height:48px;border-radius:6px;border:1px solid var(--gold);background:var(--gold);color:#1a1408;font-size:16px;font-weight:700}
+/* V17.6.15 手機可讀性：固定列不透字、境界大字加陰影、名稱改換行不截斷 */
+.mini{background:#0d0f0e;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+.rc .realm{text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.7)}
+.rc .stg,.rc .eqr,.rc .xw{text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.85)}
+.rc .hint{color:#bdb59f;opacity:1;text-shadow:0 1px 3px #000}
+.card h3,.card .items b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 </style>
 <dialog class="modal" id="hmodal" aria-label="玩法說明"><div class="card hcard" id="hcard"></div></dialog>
 
@@ -3077,8 +3083,8 @@ function startTrib(){TB={n:0,hp:tribMaxHp(),mp:100,log:[S.realm>=5?'虛空裂開
 function renderTrib(){
   const t=TB,s=tribL()[t.n],wa=['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&!(a.natal&&t.natalUsed)),usedNatal=!wa&&t.natalUsed?['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&a.natal):null,est=Math.round(s.d*(hasT('lei')?.7:1)*Math.max(.3,1-(lwB('trib')+bloodB('trib'))/100)*(inS('zhengyi')?.85:1)*(S.race==='mo'?1.1:1)*(1-(S.tribPx||0)/100)),healV=has('heal')?Math.round(35*PQM[pqGrade(pqBestKey('heal'))]):35;
   modal(`<h3>${S.realm>=5?'煉虛天劫':'化神天劫'}</h3>
-  <div class="bstat"><div><span>肉身 ${Math.round(t.hp)}</span>${bar(t.hp/tribMaxHp()*100,'hp')}<span>靈力 ${Math.round(t.mp)}</span>${bar(t.mp,'mp')}</div><div><span>雷劫 ${t.n+1} / ${tribL().length}</span>${bar((t.n)/tribL().length*100,'eh')}</div></div>
-  <p class="intent warn">${s.n}正在雲中醞釀，威力約${est}。</p>
+  <div class="bstat"><div><span>肉身 ${Math.round(t.hp)}</span>${bar(t.hp/tribMaxHp()*100,'hp')}<span>靈力 ${Math.round(t.mp)}</span>${bar(t.mp,'mp')}</div><div><span>已扛過 ${t.n}／${tribL().length} 道天雷</span>${bar((t.n)/tribL().length*100,'eh')}</div></div>
+  <p class="intent warn">${s.n}正在雲中醞釀，威力約${est}。</p>${S.realm===4?`<p class="small">扛過天劫後的突破成功率：<b class="gold">${chanceAfterTrib()}%</b>（扛過後仍可能突破失敗）</p>`:''}
   <div class="blog">${t.log.slice(-4).map(x=>`<p>${esc(x)}</p>`).join('')}</div>
   <div class="bgrid">
     <button data-m="tb" data-id="raw"><b>以肉身硬抗</b><small>承受全部雷力</small></button>
@@ -3963,6 +3969,8 @@ const duesShort=()=>Math.max(0,quota()-(S.org?.paid||0)-(S.org?.c||0)-Math.floor
 function orgMonth(){
   if(!inSect()||S.org.guest||S.m-S.org.m0<9||(S.org.pre||0)>0)return;
   const mo=S.m%12;
+  // 年底結算在 S.m%12===0 且入宗滿 12 個月時才執行；這次年底不結算就不警告
+  if(S.m-mo+12-S.org.m0<12)return;
   if(mo>=9&&duesShort()>0&&S.org.warnY!==year()*100+mo){
     S.org.warnY=year()*100+mo;
     log(`執事堂傳訊：今年年貢還差 ${duesShort()}，帳上的貢獻與靈石都不夠補。再過 ${12-mo} 個月就要結算，繳不足會被記過。`,'red');
@@ -4023,6 +4031,13 @@ function btPrepItems(){
   }
   return list;
 }
+/* V17.6.15 衝關機率標示：只估算顯示，不改任何成功率 */
+// 化神：扛過天劫後實際用的突破成功率（渡劫加成 +10% 已算入）
+function chanceAfterTrib(){const t=S._trib;S._trib=1;try{return chance()}finally{S._trib=t}}
+// 元嬰：過了心魔關後心魔已斬，成嬰率不再扣心魔
+function chanceAfterDemon(){const d=S.demon;S.demon=0;try{return chance()}finally{S.demon=d}}
+// 元嬰：心魔關與成嬰相乘，這次按下去最終突破的機率
+function chanceTotal3(){return Math.round(demonChance()*chanceAfterDemon()/100)}
 function preBreak(){
   if(!canBreak())return;
   const nextR=rn(S.realm+1)||'下境',ch=chance(),dc=S.realm===3?demonChance():S.realm===5?demon5():null;
@@ -4036,7 +4051,11 @@ function preBreak(){
   const listHtml=items.length
     ?`<h4>行囊助益丹符</h4><ul class="items">${items.map(x=>`<li><div><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></div><button data-m="btuse" data-id="${x.id}" class="${x.canUseNow?'craft-ready':''}" ${x.canUseNow?'':'disabled'}>${x.btnTxt}</button></li>`).join('')}</ul>`
     :`<p class="small">行囊中目前沒有可提升本次衝關的丹藥或符籙。</p>`;
-  const rateBox=`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>${S.realm===4?'<p class="small">衝擊化神須先渡三道天雷（渡劫成功後破境機率再 +10%）。</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>':''}${S.realm===5?`<p class="small">衝擊${rn(6)}須先過心魔關（比元嬰更難 10%），再渡五道天雷（渡劫成功後破境機率再 +10%）。${S.pxd?'<br>破虛渡厄丹生效中：心魔關 +'+S.pxd.d+'%、天劫雷傷 −'+S.pxd.t+'%。':''}</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>`:''}<p class="small">${chips.join(' ・ ')}</p>`;
+  const rateBig=(lb,v)=>`<p style="font-size:1.05em;margin:6px 0 4px">${lb}：<b class="gold" style="font-size:1.25em">${v}%</b></p>`;
+  const rateHead=S.realm===3?`${rateBig('這次衝關的成功率（合計）',chanceTotal3())}<p class="small">要先過心魔關 ${dc}%，再${rk()==='ren'?'成嬰':RNM[rk()][4]} ${chanceAfterDemon()}%，兩關都過才算突破；合計是兩者相乘，依目前狀態估算。</p>`
+    :S.realm===4?`<p class="small" style="margin:6px 0 2px">第一關・天劫：要扛過三道天雷（尚未開始）</p>${rateBig('第二關・扛過天劫後的突破成功率',chanceAfterTrib())}<p class="small">扛過天劫後仍可能突破失敗；這個百分比不是按下衝關起算的總成功率。渡劫成功的 +10% 已算在內，依目前狀態估算。</p>`
+    :`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>`;
+  const rateBox=`${rateHead}${S.realm===4?'<p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>':''}${S.realm===5?`<p class="small">衝擊${rn(6)}須先過心魔關（比元嬰更難 10%），再渡五道天雷（渡劫成功後破境機率再 +10%）。${S.pxd?'<br>破虛渡厄丹生效中：心魔關 +'+S.pxd.d+'%、天劫雷傷 −'+S.pxd.t+'%。':''}</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>`:''}<p class="small">${chips.join(' ・ ')}</p>`;
   const skipN=fateSkipBreakNote();
   modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${skipN}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===4||S.realm===5?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
   btMsg='';
@@ -4247,7 +4266,9 @@ function taskDetail(i){
   teamSel=teamSel.filter(id=>roster().some(([available])=>available===id));
   const tb=teamSel.reduce((s,id)=>s+mateB(id),0),n=teamSel.length,sh=t.team?(1+.5*n)/(n+1):1;
   const est=Math.round(25*tier()*tCm(t));
-  modal(`<h3>${DIFF[t.d]}${t.team?'・組隊':''}任務</h3><p>${esc(gx(ev.t)).replace(/\n/g,'<br>')}</p>
+  // 第一行是短標題時改當詳情標題，標題列不再只剩「易任務／中任務」
+  const tx=gx(ev.t).split('\n'),tShort=tx.length>1&&tx[0].length<=30;
+  modal(`<h3>${tShort?esc(tx[0].replace(/。$/,'')):`${DIFF[t.d]}${t.team?'・組隊':''}任務`}</h3>${tShort?`<p class="small">${DIFF[t.d]}${t.team?'・組隊':''}任務</p>`:''}<p>${esc((tShort?tx.slice(1):tx).join('\n')).replace(/\n/g,'<br>')}</p>
   <h4>任務資訊</h4><ul class="steps">
     <li>發布：${inAcad()?'天衍書院講師':isEvil()?`${sectN()}刑堂`:`${sectN()}任務堂執事`}</li>
     <li>耗時：一個月</li>
@@ -15554,9 +15575,11 @@ let YLA=null;
 function ylAfterFeed(p){
   if(!S.yl?.pet)return;
   const n=Math.min(ylLoy(),100-p.loy);
+  const sep=/[。！？]$/.test(dfMsg||'')?'':'。';
+  if(n<=0){dfMsg+=`${sep}牠的忠誠已滿，靈泉之氣留到下次餵養。`;return}
   p.loy+=n;
   delete S.yl.pet;
-  dfMsg+=n>0?`靈泉之氣讓牠格外親近你，忠誠再+${n}。`:'靈泉之氣已使用，忠誠已滿。';
+  dfMsg+=`${sep}靈泉之氣讓牠格外親近你，忠誠再+${n}。`;
 }
 
 /* ===== V16.5：本機多角色存檔槽（5 個獨立槽位，向下相容舊單一存檔與存檔碼） ===== */
@@ -15969,7 +15992,7 @@ function render(){
   const bb=$('bBreak'),ready=canBreak();
   bb.disabled=!ready||S.dead;bb.classList.toggle('ready',ready&&!S.dead);
   bb.firstChild.textContent=BRK[rk()][S.realm];
-  $('bBreakSub').textContent=atRealmCap()?'已達目前版本的境界上限':ready?(S.realm===3?`心魔關 ${demonChance()}%・${rk()==='ren'?'成嬰':RNM[rk()][4]} ${chance()}%`:S.realm===4?`三道天雷・成功率 ${chance()}%`:S.realm===5?`心魔關 ${demon5()}%・五道天雷・成功率 ${chance()}%`:`成功率 ${chance()}%`):(atNeck()&&S.realm===5&&!lawAny())?'需先參悟一道法則（小成）':`尚需修為 ${Math.max(0,Math.ceil(n-S.xw))}`;
+  $('bBreakSub').textContent=atRealmCap()?'已達目前版本的境界上限':ready?(S.realm===3?`成功率約 ${chanceTotal3()}%（心魔關 ${demonChance()}%・${rk()==='ren'?'成嬰':RNM[rk()][4]} ${chanceAfterDemon()}%）`:S.realm===4?`先渡三道天雷・扛過後突破 ${chanceAfterTrib()}%`:S.realm===5?`心魔關 ${demon5()}%・五道天雷・成功率 ${chance()}%`:`成功率 ${chance()}%`):(atNeck()&&S.realm===5&&!lawAny())?'需先參悟一道法則（小成）':`尚需修為 ${Math.max(0,Math.ceil(n-S.xw))}`;
   for(const b of document.querySelectorAll('.acts .grid button'))b.disabled=S.dead&&b.dataset.a!=='reset';
   $('log').innerHTML=S.log.map(x=>`<li class="${x.k}"><time>${esc(x.t)}</time><span>${esc(x.s)}</span></li>`).join('');
 }

@@ -1,8 +1,8 @@
 function renderTrib(){
   const t=TB,s=tribL()[t.n],wa=['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&!(a.natal&&t.natalUsed)),usedNatal=!wa&&t.natalUsed?['wpn','arm'].map(eqA).find(a=>a&&a.dur>0&&a.natal):null,est=Math.round(s.d*(hasT('lei')?.7:1)*Math.max(.3,1-(lwB('trib')+bloodB('trib'))/100)*(inS('zhengyi')?.85:1)*(S.race==='mo'?1.1:1)*(1-(S.tribPx||0)/100)),healV=has('heal')?Math.round(35*PQM[pqGrade(pqBestKey('heal'))]):35;
   modal(`<h3>${S.realm>=5?'煉虛天劫':'化神天劫'}</h3>
-  <div class="bstat"><div><span>肉身 ${Math.round(t.hp)}</span>${bar(t.hp/tribMaxHp()*100,'hp')}<span>靈力 ${Math.round(t.mp)}</span>${bar(t.mp,'mp')}</div><div><span>雷劫 ${t.n+1} / ${tribL().length}</span>${bar((t.n)/tribL().length*100,'eh')}</div></div>
-  <p class="intent warn">${s.n}正在雲中醞釀，威力約${est}。</p>
+  <div class="bstat"><div><span>肉身 ${Math.round(t.hp)}</span>${bar(t.hp/tribMaxHp()*100,'hp')}<span>靈力 ${Math.round(t.mp)}</span>${bar(t.mp,'mp')}</div><div><span>已扛過 ${t.n}／${tribL().length} 道天雷</span>${bar((t.n)/tribL().length*100,'eh')}</div></div>
+  <p class="intent warn">${s.n}正在雲中醞釀，威力約${est}。</p>${S.realm===4?`<p class="small">扛過天劫後的突破成功率：<b class="gold">${chanceAfterTrib()}%</b>（扛過後仍可能突破失敗）</p>`:''}
   <div class="blog">${t.log.slice(-4).map(x=>`<p>${esc(x)}</p>`).join('')}</div>
   <div class="bgrid">
     <button data-m="tb" data-id="raw"><b>以肉身硬抗</b><small>承受全部雷力</small></button>
