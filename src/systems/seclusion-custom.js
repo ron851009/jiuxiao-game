@@ -75,6 +75,10 @@ function secxOpen(){
   if(!S||S.dead)return;S._lawk=0;
   const mx=secxMax();if(!secxY||secxY>secxCap())secxY=S.realm>=5?10:3;
   secxY=Math.max(1,Math.min(secxY,Math.max(1,mx)));secxModal();
+  // 打開時停在頂部：主按鈕在面板最下方，iPhone 會因自動選取它而捲到底
+  document.activeElement?.blur?.();
+  const top=()=>{const c=$('card'),d=$('modal');if(c)c.scrollTop=0;if(d)d.scrollTop=0};
+  top();requestAnimationFrame(top);setTimeout(top,60);
 }
 function secxSet(v){const mx=secxMax();secxY=Math.max(1,Math.min(Math.round(+v)||1,Math.max(1,mx)));secxModal()}
 function secxModal(){

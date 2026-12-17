@@ -98,6 +98,12 @@ with sync_playwright() as p:
     run("S.org=null;S.age=life()*12-55;render();return 0")
     q('#bSecx').click()
     check(title() == '自訂閉關', '主畫面「自訂閉關」打開面板')
+    pg.set_viewport_size({'width': 390, 'height': 600}); ev("closeModal();0"); pg.wait_for_timeout(450)
+    pg.evaluate("()=>{const f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){return f.call(this)}}")  # 模擬 iPhone 不理會 preventScroll
+    q('#bSecx').click(); pg.wait_for_timeout(200)
+    r = pg.evaluate("()=>{const c=document.getElementById('card'),h=c.querySelector('h3').getBoundingClientRect(),b=c.getBoundingClientRect();return {st:c.scrollTop,sh:c.scrollHeight,ch:c.clientHeight,top:h.top>=b.top}}")
+    check(r['st'] == 0 and r['sh'] > r['ch'] and r['top'], f'自訂閉關打開時停在頂部（內容比畫面長） {r}')
+    pg.set_viewport_size({'width': 390, 'height': 812})
     r = ev("({max:secxMax(),dis:[...document.querySelectorAll('#modal .seg button')].map(b=>b.disabled)})")
     check(r['max'] == 4 and r['dis'] == [False, False, True, True], f'剩 4 年 7 個月只能選到 4 年 {r}')
     pg.fill('#secxIn', '9'); pg.locator('#secxIn').dispatch_event('change')
