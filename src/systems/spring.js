@@ -79,7 +79,9 @@ let YLA=null;
 function ylAfterFeed(p){
   if(!S.yl?.pet)return;
   const n=Math.min(ylLoy(),100-p.loy);
+  const sep=/[。！？]$/.test(dfMsg||'')?'':'。';
+  if(n<=0){dfMsg+=`${sep}牠的忠誠已滿，靈泉之氣留到下次餵養。`;return}
   p.loy+=n;
   delete S.yl.pet;
-  dfMsg+=n>0?`靈泉之氣讓牠格外親近你，忠誠再+${n}。`:'靈泉之氣已使用，忠誠已滿。';
+  dfMsg+=`${sep}靈泉之氣讓牠格外親近你，忠誠再+${n}。`;
 }
