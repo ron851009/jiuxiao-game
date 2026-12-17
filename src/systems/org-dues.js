@@ -7,7 +7,8 @@ function orgMonth(){
   if(S.m-mo+12-S.org.m0<12)return;
   if(mo>=9&&duesShort()>0&&S.org.warnY!==year()*100+mo){
     S.org.warnY=year()*100+mo;
-    log(`執事堂傳訊：今年年貢還差 ${duesShort()}，帳上的貢獻與靈石都不夠補。再過 ${12-mo} 個月就要結算，繳不足會被記過。`,'red');
-    if(secluding)S.wake='dues';
+    log(`執事堂傳訊：今年年貢還差 ${duesShort()}，帳上的貢獻與靈石都不夠補。再過 ${12-mo} 個月就要結算，繳不足會被記過（已扣的不退）。`,'red');
+    // 同一個繳納年度最多叫醒一次
+    if(secluding&&S.org.wakeY!==year()){S.org.wakeY=year();S.wake='dues'}
   }
 }

@@ -41,6 +41,82 @@ with sync_playwright() as p:
     r = ev("""(()=>{S.m=12+6;S.org.m0=18;S.org.warnY=0;const out=[];secluding=true;
       for(let m=19;m<=23;m++){S.m=m;S.wake=null;orgMonth();out.push(S.wake)}secluding=false;return out})()""")
     check(all(x is None for x in r), '年中入宗的第一個年底不警告')
+    # ===== V17.6.16：閉關流程 =====
+    q = lambda sel: pg.locator(sel)
+    title = lambda: pg.evaluate("()=>document.querySelector('#modal[open] h3')?.textContent||''")
+    base = """S.dead=0;S.realm=2;S.stage=0;S.xw=0;S.inj=0;S.base=0;S.quests=[];S.pets=[];S.mounts=[];S.useStone=false;S.m=12*40+3;S.age=S.m+192;S._lawk=0;S.lawStudy=null;
+      S.org={t:'sect',sid:'qingyun',r:0,guest:0,c:40,m0:12*30,joined:12*30,strike:0,best:0,paid:0};S.stones=260;S.wake=null;closeModal();render();"""
+    def run(code):
+        out = ev('(()=>{' + base + code + '})()')
+        pg.wait_for_timeout(450)  # 等前一個淡出關閉的視窗計時結束
+        return out
+    # 中文長度
+    r = ev("[1,12,36,120,360,600,1200,55].map(secDurTxt)")
+    check(r == ['一月', '一年', '三年', '十年', '三十年', '五十年', '百年', '四年七個月'], f'閉關長度中文 {r}')
+    # 年貢預估：貢獻 40＋靈石 260，每年 15，閉十年第 9 年起不足
+    r = run("const F=duesForecast(120,false);return {k:F.k,short:F.short.map(x=>[x.y,x.short]),q:F.q}")
+    check(r['k'] == 10 and r['short'] and r['short'][0] == [49, 9], f'年貢預估逐年扣法 {r}')
+    # 預估和實際年底結算一致：記過次數＝不足年數
+    r = run("""const F=duesForecast(120,false);let strikes=0;for(let i=1;i<=120;i++){S.m++;if(S.m%12===0){const s0=S.org?.strike||0;orgYear();if(!S.org)break;if((S.org.strike||0)>s0||S.org.r<0)strikes++}}
+      return {fc:F.short.length,strikes,c:S.org?.c,st:S.stones}""")
+    check(r['fc'] == r['strikes'] == 2 and r['c'] == 0, f'預估不足年數與實際記過一致 {r}')
+    # 入宗未滿一年：閉關一年期間的年底不結算，不列入
+    r = run("S.org.m0=S.m-2;S.org.c=0;S.stones=0;const F=duesForecast(12,false);return F.k")
+    check(r == 0, f'入宗第一年的年底不列入年貢預估（舊版會多算一年） {r}')
+    # 同一年最多叫醒一次
+    r = run("""S.org.c=0;S.stones=0;secluding=true;const w=[];for(const m of [12*41+9,12*41+10,12*41+11,12*42+9,12*42+10]){S.m=m;S.wake=null;orgMonth();w.push(S.wake)}secluding=false;return w""")
+    check(r == ['dues', None, None, 'dues', None], f'繳不齊時同一年只叫醒一次 {r}')
+    # 部分扣款記過文字
+    r = run("S.org.c=5;S.stones=0;S.m=12*41;orgYear();return S.log[0].s")
+    check('5／15' in r and '已扣的不退' in r, f'部分扣款仍記過的提示 {r}')
+    # 年貢提醒：繳得起不跳，繳不齊才跳
+    r = run("S.org.c=300;const m0=S.m;const shown=secludeWithDuesCheck(120,false);return {shown,t:document.querySelector('#modal[open] h3')?.textContent||'',moved:S.m-m0}")
+    check(not r['shown'] and r['t'] != '年貢提醒' and r['moved'] > 0, f'年貢繳得起時直接閉關不跳提醒 {r}')
+    r = run("const m0=S.m;const shown=secludeWithDuesCheck(120,false);return {shown,t:document.querySelector('#modal[open] h3')?.textContent||'',moved:S.m-m0,html:$('card').innerHTML.includes('49 年起繳不齊')}")
+    check(r['shown'] and r['t'] == '年貢提醒' and r['moved'] == 0 and r['html'], f'會繳不齊時才跳年貢提醒並列出年份 {r}')
+    # 壽元提醒：快捷鍵閉關十年、剩 4 年 7 個月
+    run("S.org=null;S.age=life()*12-55;render();return 0")
+    q('.acts [data-a=c120]').click()
+
+    check('改閉關四年' in q('#modal [data-m=lifecut]').inner_text(), '壽元提醒提供改閉關四年')
+    q('#modal [data-m=lifecut]').click()
+    r = ev("({m:S.m-(12*40+3),dead:!!S.dead})")
+    check(r['m'] == 48 and not r['dead'], f'改閉關四年後照常出關 {r}')
+    # 仍要閉關：要再確認一次，確認後坐化
+    run("S.org=null;S.age=life()*12-20;render();return 0")
+    q('.acts [data-a=c120]').click(); q('#modal [data-m=lifego]').click()
+    check(title() == '確定閉關到坐化？' and not ev("!!S.dead"), '選仍要閉關會再確認一次')
+    q('#modal [data-m=close]').click()
+    check(not ev("!!S.dead") and ev("S.m") == 12*40+3, '再想想就不閉關')
+    q('.acts [data-a=c120]').click(); q('#modal [data-m=lifego]').click(); q('#modal [data-m=lifego2]').click()
+    check(ev("!!S.dead"), '確定後閉關到壽元耗盡坐化')
+    pg.evaluate("()=>document.querySelectorAll('#modal[open],dialog[open]').forEach(d=>d.close())")
+    # 閉關療傷也會提醒
+    r = run("S.org=null;S.inj=200;S.age=life()*12-10;healGo(60);return {t:document.querySelector('#modal[open] h3')?.textContent,m:S.m-(12*40+3)}")
+    check(r['t'] == '壽元提醒' and r['m'] == 0, f'閉關療傷會壽盡時也先提醒 {r}')
+    # 自訂閉關：主畫面入口、壽元上限、送出、繼續閉關
+    run("S.org=null;S.age=life()*12-55;render();return 0")
+    q('#bSecx').click()
+    check(title() == '自訂閉關', '主畫面「自訂閉關」打開面板')
+    r = ev("({max:secxMax(),dis:[...document.querySelectorAll('#modal .seg button')].map(b=>b.disabled)})")
+    check(r['max'] == 4 and r['dis'] == [False, False, True, True], f'剩 4 年 7 個月只能選到 4 年 {r}')
+    pg.fill('#secxIn', '9'); pg.locator('#secxIn').dispatch_event('change')
+    check(ev("secxY") == 4, '輸入超過上限會壓回 4 年')
+    q('#modal .seg [data-m=secxy][data-id="3"]').click()
+    q('#modal [data-m=secxgo]').click()
+    r = ev("({m:S.m-(12*40+3),dead:!!S.dead})")
+    check(r['m'] == 36 and not r['dead'], f'自訂閉關三年 {r}')
+    check('繼續閉關（三年）' in q('#modal').inner_text(), '出關後可照同樣長度繼續閉關')
+    q('#modal [data-m=ocave]').click()
+    check(title() == '壽元提醒' and ev("S.m") == 12*40+3+36, '繼續閉關剩不到三年壽元時也先提醒')
+    ev("closeModal();0"); pg.wait_for_timeout(450)
+    # 化神前上限 10 年、化神後 100 年；快選
+    r = run("S.org=null;S.age=200*12;const a=[secxMax(),secxQuick()];S.realm=5;S.age=200*12;const b=[secxMax(),secxQuick()];S.realm=2;return [a,b]")
+    check(r[0] == [10, [1, 3, 5, 10]] and r[1][0] == min(100, r[1][0]) and r[1][1] == [10, 30, 50, 100], f'境界上限與快選 {r}')
+    # 面板的年貢與到期提示
+    r = run("S.quests=[{id:'scholar',step:0,due:S.m+20}];secxY=10;secxOpen();secxSet(10);return $('card').innerText")
+    check('49 年起繳不齊' in r and '書生求藥' in r and '這次會' in r, '自訂面板列出年貢不足年份、到期支線與頓悟')
+    ev("closeModal();0")
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

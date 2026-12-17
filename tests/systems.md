@@ -86,7 +86,7 @@ V17.6.14-test.3 另含下列修正。
 | --- | --- |
 | 宗門靈根、門派與功法、入門條件、師承 | sect-roots、sect-catalog、sect-manuals、sect-entry、sect-cards、sect-race、sect-mentor、org-entry |
 | 身分、升遷、書院講堂、院試、大比 | org-ranks、org-study、academy-formation、org-contest |
-| 年貢、閉關提醒、報備與預繳 | org-year、org-dues、sect-dues-warning、sect-dues-controls、sect-prepayment |
+| 年貢、閉關提醒、報備與預繳、自訂閉關年數與壽元提醒 | org-year、org-dues、sect-dues-warning、seclusion-custom、sect-dues-controls、sect-prepayment |
 | 上繳、兌換、靈獸蛋與兌換提示 | org-exchange、org-manuals、sect-pet-shop、org-exchange-feedback |
 | 宗門與書院頁面、退宗退學、叛逃與執法堂 | org-base-menu、org-menu、org-cave-menu、org-entry-controls、org-controls、org-exit、sect-flight、sect-judgment、sect-interrupts |
 | 委託、任務榜、組隊、接取與結算 | org-events、org-job-templates、task-choices、task-registration、task-board、task-team、task-rewards、task-settlement、task-controls |

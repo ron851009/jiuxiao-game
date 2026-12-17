@@ -412,6 +412,15 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 .acts [data-a=bag] small{color:#8fb0cf}
 .acts .stone{min-height:44px;font-size:14px;color:var(--dim)}
 .acts .stone.on{border-color:var(--gold2);color:var(--gold)}
+.acts .stonerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.acts .stonerow .stone{margin:0}
+.acts .stone.secx{color:#8fe0b5;background:#142420;border-color:#2c4c41;padding:6px 14px;white-space:nowrap}
+.card .secx-y{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
+.card .secx-y>button{width:48px;min-height:44px;font-size:20px;padding:0}
+.card .secx-y input{width:76px;min-height:44px;font-size:20px;text-align:center;color:var(--gold);background:#15120c;border:1px solid #6b5a33;border-radius:8px;margin-right:4px}
+.card .seg button.on{border-color:var(--gold);color:var(--gold);background:#2a2314}
+.card .secx-tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:#1d3a2f;color:#8fe0b5;margin-left:6px}
+.card .gtxt{color:#8fe0b5}
 .acts .break{min-height:60px;font-weight:900;font-size:19px;letter-spacing:.12em;border-color:var(--gold2);background:#1a1710;color:var(--gold)}
 .acts .break.ready{background:var(--gold);color:#1a1408;border-color:var(--gold)}
 .acts .break.ready small{color:#4a3a18}
@@ -479,7 +488,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="acts" aria-label="行動">
   <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">仙途</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
   <button id="fateBar" class="fatebar" type="button"><span class="ftag" id="fTag">主線</span><span class="fmid"><span class="ftxt" id="fTxt">載入中…</span><span class="fsub" id="fSub"></span></span><span class="fact" id="fAct">詳情 ›</span></button>
-  <button id="bStone" class="stone" type="button">靈石輔修：關</button>
+  <div class="stonerow"><button id="bStone" class="stone" type="button">靈石輔修：關</button><button id="bSecx" class="stone secx" type="button">自訂閉關 ›</button></div>
   <button id="bBreak" class="break" disabled>嘗試突破<small id="bBreakSub">修為未滿</small></button>
   <div id="longCave" class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px;display:none">
     <button data-a="c600">閉關五十年<small id="p600">+0</small></button>
@@ -517,7 +526,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.15</span>：化神衝關分開標示天劫與「扛過天劫後的突破成功率」，元嬰衝關改顯示心魔關與成嬰相乘的合計成功率（成功率本身不變）；入宗第一年不再於年底前誤報年貢不足；靈寵忠誠已滿時不再用掉靈泉之氣；手機版固定列不透字、境界大字更清楚、任務標題與拍品名稱完整顯示｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.16</span>：主畫面「靈石輔修」旁新增「自訂閉關」，可選 1～10 年（化神後 10～100 年），送出前看得到預估修為、年貢與會到期的事，出關後可照同樣長度繼續閉關；閉關、參悟、療傷會在閉關中壽盡時先跳壽元提醒；年貢繳不齊時同一年最多叫醒一次，閉關前的年貢提醒只在真的繳不齊時才跳，入宗第一年不再多算一年；年底只繳得出一部分時寫明已扣的不退、仍記過；玩法說明補上 V17.6.15 的衝關標示、靈泉之氣與年貢說明｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -852,34 +861,137 @@ function careModal(){const T=careTargets(),any=[...(S.pets||[]),...(S.mounts||[]
   <p class="small">每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟、墨麟等稀有靈寵加倍）；活坐騎 25 靈石。之後新收養的靈寵或坐騎不在這次託付內。目前靈石 ${S.stones||0}。</p>
   ${T.length?`<div class="pick">${CARE_YRS.map(y=>{const c=careCost(y);return `<button data-m="pcarey" data-id="${y}" ${(S.stones||0)>=c?'':'disabled'}><b>託付 ${y} 年</b><small>共 ${c} 靈石</small></button>`}).join('')}${any?`<button data-m="pcarex"><b>取消託付</b><small>退回 ${refund} 靈石（不足一年的部分不退）</small></button>`:''}</div>`:''}
   <div class="row"><button class="go" data-m="pcareb">返回</button></div>`)}
-function secludeWithDuesCheck(n,fromCave){
-  if(n>=12&&typeof inSect==='function'&&inSect()&&!S.org.guest){
-    const q=quota(),decCount=Math.floor(((S.m%12)+n)/12),pre=S.org.pre||0;
-    const paidCur=duesLeft()===0?1:0;
-    const uncovered=Math.max(0,decCount-pre-paidCur);
-    const needContrib=uncovered*q;
-    if(uncovered>0&&(S.org.c||0)<needContrib){
+function secludeWithDuesCheck(n,fromCave,opt){
+  if(lifeGate('sec',n,fromCave))return true;
+  if(n>=12&&!opt?.noDues&&typeof inSect==='function'&&inSect()&&!S.org.guest){
+    // 實際會閉多久：參悟照滿，一般閉關到瓶頸或根基圓滿就出關
+    const law=S._lawk&&S.lawStudy,E=law?{mo:n}:secxEst(n),mo=E.mo||0;
+    const F=mo>0?duesForecast(mo,S.useStone&&!law&&!E.base&&!E.stall):null;
+    if(F&&F.short.length){
+      const q=F.q,uncovered=F.rows.filter(r=>!r.covered).length;
       const canPreY=Math.min(uncovered,Math.floor((S.org.c||0)/q));
       const canStY=Math.min(uncovered,Math.floor(((S.org.c||0)+Math.floor((S.stones||0)/DUES_ST))/q));
       const stSp=canStY>canPreY?baoSplit(canStY):null;
-      const autoOk=((S.org.c||0)+Math.floor((S.stones||0)/DUES_ST))>=needContrib;
-      const stBurn=S.useStone?n*stoneCost():0;
-      const autoSafe=autoOk&&((S.org.c||0)+Math.floor(Math.max(0,(S.stones||0)-stBurn)/DUES_ST))>=needContrib;
-      const goTxt=autoSafe?'年底會自動用貢獻、靈石補繳':autoOk?`靈石輔修開著，閉關期間會耗掉約 ${stBurn} 靈石，年底可能不夠補繳而被驚醒或記過`:'年貢不足時將被驚醒或記過';
-      const durTxt=n===12?'一年':n===120?'十年':n===600?'五十年':n===1200?'百年':(Math.round(n/12)+'年');
       modal(`<h3>年貢提醒</h3>
-        <p>你即將閉關<b>${durTxt}</b>，期間將歷經 <b>${decCount}</b> 次宗門年底結算，尚有 <b class="warn">${uncovered} 年</b>未預繳（每年年貢 ${q}，帳上貢獻僅 ${S.org.c||0}）。</p>
-        <p class="small">若未繳足年貢，執事堂會先從貢獻帳上代扣、不夠再以靈石補繳（每點貢獻 3 靈石），都不夠才會傳訊驚醒你；連續兩年不足會被降級，外門弟子連續三年不足就會被逐出宗門。</p>
+        <p>你即將閉關<b>${secDurTxt(n)}</b>${!law&&(E.neck||E.base)&&mo<n?`（照目前速度約 ${secMoFmt(mo)}後出關）`:''}。</p>
+        ${duesFcHtml(F,!E.neck&&!E.base)}
+        <p class="small">連續兩年不足會被降級，外門弟子連續三年不足會被逐出宗門。</p>
         <div class="pick">
-          ${canPreY>0?`<button class="go" data-m="ocavepay" data-id="${n}:${fromCave?1:0}:${canPreY}"><b>先以現有貢獻預繳 ${canPreY} 年並閉關</b><small>花費 ${canPreY*q} 貢獻，降低違約風險</small></button>`:''}
-          ${stSp?`<button class="${canPreY>0?'':'go'}" data-m="ocavepst" data-id="${n}:${fromCave?1:0}:${canStY}"><b>以貢獻＋靈石預繳 ${canStY} 年並閉關</b><small>花費${stSp.uc?` ${stSp.uc} 貢獻＋`:' '}${stSp.us} 靈石（每點貢獻 ${DUES_ST} 靈石）${canStY<uncovered?`；還有 ${uncovered-canStY} 年繳不起，到時仍可能被驚醒`:'，這次閉關不會因年貢被驚醒'}</small></button>`:''}
-          <button data-m="ocavego" data-id="${n}:${fromCave?1:0}"><b>直接閉關</b><small>${goTxt}</small></button>
+          ${canPreY>0?`<button class="go" data-m="ocavepay" data-id="${n}:${fromCave?1:0}:${canPreY}"><b>先以現有貢獻預繳 ${canPreY} 年並閉關</b><small>花費 ${canPreY*q} 貢獻${canPreY<uncovered?`；還有 ${uncovered-canPreY} 年沒預繳，年底照順序自動扣`:''}</small></button>`:''}
+          ${stSp?`<button class="${canPreY>0?'':'go'}" data-m="ocavepst" data-id="${n}:${fromCave?1:0}:${canStY}"><b>以貢獻＋靈石預繳 ${canStY} 年並閉關</b><small>花費${stSp.uc?` ${stSp.uc} 貢獻＋`:' '}${stSp.us} 靈石（每點貢獻 ${DUES_ST} 靈石）${canStY<uncovered?`；還有 ${uncovered-canStY} 年繳不起，那一年年底前會叫醒你一次`:''}</small></button>`:''}
+          <button data-m="ocavego" data-id="${n}:${fromCave?1:0}"><b>直接閉關</b><small>年底照預繳、貢獻、靈石的順序自動扣；繳不齊的那一年，年底前叫醒你一次</small></button>
         </div>
         <div class="row"><button data-m="close">取消，先去處理年貢</button></div>`);
       return true;
     }
   }
   return careGate(n,fromCave);
+}
+/* ===== V17.6.16：自訂閉關年數、壽元提醒、閉關年貢預估 ===== */
+const SECX_CN=['零','一','二','三','四','五','六','七','八','九','十'];
+function secxCn(n){if(n<=10)return SECX_CN[n];if(n===100)return '百';const t=Math.floor(n/10),u=n%10;return (t>1?SECX_CN[t]:'')+'十'+(u?SECX_CN[u]:'')}
+// 閉關長度的中文寫法：一月、一年、三年、五十年、四年七個月
+function secDurTxt(n){if(n===1)return '一月';if(n%12===0)return secxCn(n/12)+'年';return (n>=12?secxCn(Math.floor(n/12))+'年':'')+secxCn(n%12)+'個月'}
+const secMoFmt=m=>m>=12?`${Math.floor(m/12)} 年${m%12?` ${m%12} 個月`:''}`:`${m} 個月`;
+// 剩幾個月壽元；閉關 n 個月要 n 小於它才不會在閉關中坐化
+const lifeLeft=()=>life()*12-S.age;
+let lifeSkip=false;
+// 預估這次閉關實際會閉多久、修為或根基加多少（照目前每月修為）
+function secxEst(n){
+  if(atNeck()){
+    const b=S.base||0;if(b>=10)return {mo:0,base:1,bg:0,full:1};
+    const sp=hasT('dao')?2:1,m=Math.min(n,Math.ceil((10-b)*12/sp));
+    return {mo:m,base:1,bg:Math.min(10-b,m*sp/12)};
+  }
+  const rt=rate(true),yb=S.yl?.cult?rt*.1:0;
+  const blocked=typeof fateBlocked==='function'&&fateBlocked();
+  const left=blocked?Math.max(0,Math.floor(need()*.9)-S.xw):R().need.slice(S.stage).reduce((a,b)=>a+b,0)-S.xw;
+  if(blocked&&left<=0)return {mo:n,stall:1,gain:0};
+  if(rt<=0)return {mo:n,gain:0};
+  const r1=(rt+yb)*12,mo=left<=r1?Math.ceil(left/(rt+yb)):12+Math.ceil((left-r1)/rt);
+  if(mo>=n)return {mo:n,gain:Math.round(rt*n+yb*Math.min(n,12))};
+  return blocked?{mo:n,gain:Math.round(left),stallAt:mo}:{mo,neck:1,gain:Math.round(left)};
+}
+// 照年底結算的實際規則，推算閉關 mo 個月期間每次年底怎麼扣（預繳 → 貢獻 → 靈石）
+function duesForecast(mo,burn){
+  if(!inSect()||S.org.guest)return null;const q=quota();if(!q)return null;
+  let c=S.org.c||0,s=S.stones||0,pre=S.org.pre||0,paid=S.org.paid||0,use=!!burn;const sc=stoneCost(),rows=[];let sUsed=0;
+  for(let i=1;i<=mo;i++){const m=S.m+i;
+    if(use){if(s>=sc)s-=sc;else use=false}
+    if(m%12||m-S.org.m0<12)continue;
+    let rem=q-paid;const r={y:m/12,src:[],short:0,covered:rem<=0||pre>0};paid=0;
+    if(pre>0){pre--;rem=0;r.src.push('預繳')}
+    if(rem>0){const d=Math.min(rem,c);c-=d;rem-=d;if(d)r.src.push('貢獻')}
+    if(rem>0){const d=Math.min(rem,Math.floor(s/DUES_ST));s-=d*DUES_ST;sUsed+=d*DUES_ST;rem-=d;if(d)r.src.push('靈石')}
+    r.short=rem;rows.push(r);
+  }
+  return {q,rows,k:rows.length,c0:S.org.c||0,s0:S.stones||0,pre0:S.org.pre||0,sUsed,burn:!!burn,short:rows.filter(r=>r.short>0)};
+}
+function duesFcHtml(F,full){
+  if(!F||!F.k)return '';const ok=F.rows.filter(r=>!r.short),bad=F.short;
+  return `<h4>宗門年貢（${sectN()}${rankName()}・每年 ${F.q}）</h4><ul class="steps">
+  <li>${full?'若閉滿，':''}會經過 <b class="gold">${F.k}</b> 次年底結算，共應繳 <b>${F.k*F.q}</b>。</li>
+  <li>可用：預繳 ${F.pre0} 年、貢獻 ${F.c0}、靈石 ${F.s0}（每點貢獻 ${DUES_ST} 靈石）${F.burn?'；靈石輔修開著，已先扣掉輔修會用的靈石再算':''}。</li>
+  ${ok.length?`<li><span class="gtxt">九霄曆 ${ok[0].y}${ok.length>1?`～${ok[ok.length-1].y}`:''} 年${bad.length?'中繳得起的年份':'的年貢繳得起'}</span>，年底執事堂照順序自動扣，不會叫醒你${F.sUsed?`（其中以靈石補繳約 ${F.sUsed}）`:''}。</li>`:''}
+  ${bad.length?`<li class="warn">九霄曆 ${bad[0].y} 年起繳不齊（${bad[0].y} 年差 ${bad[0].short}${bad.length>1?`，共 ${bad.length} 年不足`:''}）：那一年年底前會叫醒你一次。只繳得出一部分時，已扣的不退，仍會記過一次。</li>`:''}
+  </ul>`;
+}
+// 閉關前壽元檢查：會在閉關中壽盡就先提醒。kind：sec（閉關、參悟）或 heal（療傷）
+function lifeGate(kind,n,rep){
+  if(lifeSkip||!S||S.dead)return false;
+  const left=lifeLeft();if(n<left)return false;
+  const safe=left-1,alt=safe>=12?Math.floor(safe/12)*12:safe;
+  const law=kind==='sec'&&S._lawk&&S.lawStudy,what=kind==='heal'?'閉關療傷':law?'閉關參悟':'閉關';
+  const est=kind==='sec'&&!law?secxEst(n):null;
+  modal(`<h3>壽元提醒</h3><p>你即將${what}<b>${secDurTxt(n)}</b>，但剩餘壽元只有 <b class="warn">${secMoFmt(Math.max(0,left))}</b>。</p>
+  <p class="small">${est&&est.neck&&est.mo<left?`照目前速度約 ${secMoFmt(est.mo)}後會到瓶頸提前出關，但修煉若變慢就來不及。`:''}閉滿的話，會在閉關中壽元耗盡、就此坐化。</p>
+  <div class="pick">${alt>0?`<button class="go" data-m="lifecut" data-id="${kind}:${alt}:${rep?1:0}"><b>改${what}${secDurTxt(alt)}</b><small>剩餘壽元內能閉的最長${alt>=12?'整年數':'時間'}</small></button>`:''}
+  <button data-m="lifego" data-id="${kind}:${n}:${rep?1:0}"><b>仍要${what}${secDurTxt(n)}</b><small>壽元耗盡時坐化，此世結束</small></button></div>
+  <div class="row"><button${alt>0?'':' class="go"'} data-m="close">取消</button></div>`);
+  return true;
+}
+function lifeRun(kind,n,rep){
+  if(kind==='heal'){healGo(n);return}
+  if(secludeWithDuesCheck(n,!!rep))return;
+  if(!S.dead){save();render()}
+}
+// 自訂閉關面板
+let secxY=0;
+const secxCap=()=>S.realm>=5?100:10;
+const secxQuick=()=>S.realm>=5?[10,30,50,100]:[1,3,5,10];
+const secxMax=()=>Math.min(secxCap(),Math.floor((lifeLeft()-1)/12));
+function secxOpen(){
+  if(!S||S.dead)return;S._lawk=0;
+  const mx=secxMax();if(!secxY||secxY>secxCap())secxY=S.realm>=5?10:3;
+  secxY=Math.max(1,Math.min(secxY,Math.max(1,mx)));secxModal();
+}
+function secxSet(v){const mx=secxMax();secxY=Math.max(1,Math.min(Math.round(+v)||1,Math.max(1,mx)));secxModal()}
+function secxModal(){
+  const mx=secxMax(),y=secxY,n=y*12,left=lifeLeft();
+  const head=`<h3>自訂閉關</h3><p class="small">選的是「最多閉多久」：修為到瓶頸、九幽魔潮、師尊死劫，或年貢繳不齊時，會提前出關。</p>`;
+  const stop=capDone()?'你已修至此界的盡頭，根基也已圓滿，再閉關不會有寸進。':atNeck()&&(S.base||0)>=10?'根基已穩固至極，再閉關也不會推進時間。當設法突破。':mx<1?`剩餘壽元只有 ${secMoFmt(Math.max(0,left))}，不到一年，請改用「閉關一月」。`:'';
+  if(stop){modal(`${head}<p class="warn">${stop}</p><div class="row"><button class="go" data-m="close">關閉</button></div>`);return}
+  const E=secxEst(n),mo=E.mo||n;
+  const seg=secxQuick().map(v=>`<button data-m="secxy" data-id="${v}" class="${v===y?'on':''}" ${v>mx?'disabled':''}>${v} 年</button>`).join('');
+  const gain=E.base?`<li>已在瓶頸：這次閉關改為<b>打磨根基</b>，預估 <b class="gold">+${E.bg.toFixed(1)}</b>（目前 ${(S.base||0).toFixed(1)}/10，滿 10 就停）${E.mo<n?`，約 ${secMoFmt(E.mo)}後打磨圓滿出關`:''}。</li>`
+    :E.stall?'<li class="warn">心結未解，修為已停在九成，閉關不會增加修為。</li>'
+    :`<li>預估修為 <b class="gold">+${E.gain}</b>${E.neck?`<span class="secx-tag">約 ${secMoFmt(E.mo)}到瓶頸</span><br><span class="small">到${rn()}${R().st[R().st.length-1]}瓶頸就提前出關，不會閉滿 ${y} 年。</span>`:''}${E.stallAt?`<br><span class="small warn">心結未解：約 ${secMoFmt(E.stallAt)}後修為停在九成。</span>`:''}</li>
+      <li class="small">打磨根基另計：到瓶頸之後再閉關才會打磨（目前根基 ${(S.base||0).toFixed(1)}/10）。</li>`;
+  const F=duesForecast(mo,S.useStone&&!E.base&&!E.stall);
+  const due=[];for(const q of S.quests||[]){if(!q.due)continue;const l=q.due-S.m;if(l<mo)due.push(`支線「${QDEF[q.id].n}」：約 ${secMoFmt(Math.max(0,l))}後到期，閉關中會失敗`)}
+  if(typeof cureRisk==='function')due.push(...cureRisk(mo));due.push(...careRisk(mo));
+  const long=n>=120;
+  modal(`${head}<div class="seg">${seg}</div>
+  <div class="secx-y"><button data-m="secxy" data-id="${y-1}" ${y<=1?'disabled':''} aria-label="少一年">−</button><label><input id="secxIn" type="number" inputmode="numeric" min="1" max="${mx}" value="${y}" aria-label="閉關年數"> 年</label><button data-m="secxy" data-id="${y+1}" ${y>=mx?'disabled':''} aria-label="多一年">＋</button></div>
+  <p class="small" style="text-align:center">可選 1～${mx} 年・${S.realm>=5?'化神以後每次最多 100 年':'化神以前每次最多 10 年'}・剩餘壽元 <b class="${left<120?'warn':''}">${secMoFmt(left)}</b></p>
+  ${mx<secxCap()?`<p class="warn" style="text-align:center">剩餘壽元只夠選到 ${mx} 年；閉到壽元耗盡會在閉關中坐化，所以不給選。</p>`:''}
+  <h4>修為</h4><ul class="steps">${gain}</ul>
+  ${duesFcHtml(F,!E.neck&&!E.base)}
+  ${due.length?`<h4>這段時間會到期或受影響</h4><ul class="steps">${due.map(x=>`<li class="warn">${esc(x)}</li>`).join('')}</ul>`:''}
+  <h4>其他</h4><ul class="steps small"><li>頓悟只在選十年以上的閉關才會發生（這次${long?'會':'不會'}）。</li><li>閉關一年以上，出關前可能遇到心境試煉。</li>${F&&F.short.length&&S.realm>=2?'<li>想先預繳年貢，可到宗門「洞府閉關」或執事堂辦閉關報備。</li>':''}</ul>
+  <div class="pick"><button class="go" data-m="secxgo"><b>閉關 ${y} 年</b><small>${E.neck?`預計 ${secMoFmt(E.mo)}後到瓶頸出關`:E.base&&E.mo<n?`預計 ${secMoFmt(E.mo)}後根基圓滿出關`:`閉滿到九霄曆 ${Math.floor((S.m+n)/12)+1} 年`}</small></button></div>
+  <div class="row"><button data-m="close">取消</button></div>`);
+  const inp=$('secxIn');if(inp)inp.addEventListener('change',()=>secxSet(inp.value));
 }
 function secludeCore(n){
   if(atNeck()){
@@ -1242,6 +1354,7 @@ document.querySelector('.acts').addEventListener('click',e=>{
   if(blocked())return;
   if(b.id==='mqBar'){questModal(b.dataset.tab||'guide');return}
   if(b.id==='bStone'){S.useStone=!S.useStone;save();render();return}
+  if(b.id==='bSecx'){secxOpen();return}
   if(b.id==='bBreak'){preBreak();if(!S.dead){save();render()}return}
   else if(a==='reset'){confirmReset();return}
   else if(a==='tour'){tourModal();return}
@@ -3275,9 +3388,9 @@ function orgYear(){
     if(paid>=q){S.org.strike=0;log(`年底結算：今年年貢${q}已繳清。`,'dim')}
     else{
       S.org.strike=(S.org.strike||0)+1;
-      if(S.org.strike===1)log(`年底結算：今年年貢只繳了${paid}，不足${q}，被執事堂記過一次。明年再繳不足，${S.org.r>0?'就會被降級':'會再記過一次'}。`,'red');
-      else if(S.org.r>0){S.org.r--;S.org.strike=0;log(`連續兩年年貢不足，被降為${SRANK[S.org.r]}。`,'red')}
-      else if(S.org.strike===2)log(`年底結算：今年年貢只繳了${paid}，不足${q}，再被記過一次。明年再繳不足，就會被逐出宗門。`,'red');
+      if(S.org.strike===1)log(`年底結算：今年年貢只繳了 ${paid}／${q}，已扣的不退，仍被執事堂記過一次。明年再繳不足，${S.org.r>0?'就會被降級':'會再記過一次'}。`,'red');
+      else if(S.org.r>0){S.org.r--;S.org.strike=0;log(`年底結算：今年年貢只繳了 ${paid}／${q}（已扣的不退），連續兩年不足，被降為${SRANK[S.org.r]}。`,'red')}
+      else if(S.org.strike===2)log(`年底結算：今年年貢只繳了 ${paid}／${q}，已扣的不退，再被記過一次。明年再繳不足，就會被逐出宗門。`,'red');
       else{const nm=sectN();(S.flags.ban??={})[sid0()]=1;S.org=null;log(`連續三年年貢不足，被逐出${nm}。`,'red')}
     }
   }else if(inAcad()&&S.m-S.org.m0>=ACAD_YEARS*12){
@@ -3736,6 +3849,12 @@ const OH={
   ocavego:id=>{const [n,rep]=id.split(':').map(Number);closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
   ocavepay:id=>{const [n,rep,yrs]=id.split(':').map(Number);if(inSect()&&!S.org.guest&&yrs>0){const q=quota(),cost=q*yrs;if(S.org.c>=cost){S.org.c-=cost;if(S.org.pre&&S.org.preQ!==q){S.org.c+=S.org.pre*S.org.preQ;S.org.pre=0}S.org.pre=(S.org.pre||0)+yrs;S.org.preQ=q;log(`閉關前於執事堂預繳${yrs}年年貢共${cost}。`,'dim');}}closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
   ocavepst:id=>{const [n,rep,yrs]=id.split(':').map(Number);if(inSect()&&!S.org.guest&&yrs>0){const q=quota();if(S.org.pre&&S.org.preQ!==q)baoRefund();if(baoCan(yrs)){const sp=baoSplit(yrs);S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=(S.org.pre||0)+yrs;S.org.preQ=q;S.org.preSt=(S.org.preSt||0)+sp.sc;log(`閉關前於執事堂預繳${yrs}年年貢共${q*yrs}${sp.us?`（貢獻${sp.uc}、靈石${sp.us}）`:''}。`,'dim')}}closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
+  lifecut:id=>{const [k,n,rep]=id.split(':');closeModal();lifeRun(k,+n,+rep)},
+  lifego:id=>{const [k,n]=id.split(':');modal(`<h3>確定閉關到坐化？</h3><p>你的壽元撐不到出關。閉關${secDurTxt(+n)}，此世會在閉關中結束，一點真靈帶著前世印記遁入輪迴，世界照常延續。</p><div class="row"><button class="go" data-m="close">再想想</button><button data-m="lifego2" data-id="${id}">確定閉關</button></div>`)},
+  lifego2:id=>{const [k,n,rep]=id.split(':');closeModal();lifeSkip=true;try{lifeRun(k,+n,+rep)}finally{lifeSkip=false}},
+  secx:()=>secxOpen(),
+  secxy:id=>secxSet(id),
+  secxgo:()=>{const n=secxY*12;closeModal();S._lawk=0;if(secludeWithDuesCheck(n,true,{noDues:1}))return;if(!S.dead){save();render()}},
 opay:()=>{payDues();save();render();orgModal()},
   oti:id=>{if(!S.org||!UPJ.includes(id)||!has(id))return;take(id);S.org.c+=upVal(id);S.org.earned=(S.org.earned||0)+upVal(id);save();render();turnModal()},
   oshop:()=>shopModal2(),
@@ -3936,7 +4055,7 @@ function chuguan(st){
   if(st.long&&Math.random()<.6){const [t,f]=CG[rnd(0,CG.length-1)];const x=f();ev=t+(x?' '+x:'');log('出關：'+ev,'dim')}
   if(!(st.repeat||DW.length||ev||st.woke||ppl.some(x=>/快到期|只剩/.test(x)))){closeModal();cgQuiet=1;return}
   const sec=(h,L)=>L.length?`<h4>${h}</h4><ul class="steps">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
-  modal(`<h3>出關</h3>${st.woke==='mo'?'<p class="warn">天地震動，靈氣暴亂。你被硬生生從閉關中驚醒——九幽魔潮爆發了。</p>':''}${st.woke==='dues'?`<p class="warn">執事堂的傳訊符把你從閉關中叫醒：今年的年貢還差 ${duesShort()}，帳上的貢獻不夠繳。快去做任務或上繳材料，不然年底會被記過。</p>`:''}<p>${esc(head)}</p>${sec('閉關頓悟',DW)}${ev?`<h4>出關時</h4><p>${esc(ev)}</p>`:''}${sec('你錯過了',miss.slice(-3))}${sec('眼下',now)}${sec(S.org?(inSect()?'宗門':'書院'):'宗門',orgL)}${sec('故人與支線',ppl)}${sec('身體與心境',body)}<div class="row">${st.repeat&&S.org&&!st.woke?`<button data-m="ocave" data-id="${st.repeat}">繼續閉關（${st.repeat===1?"一月":st.repeat===12?"一年":st.repeat===600?"五十年":st.repeat===1200?"百年":"十年"}）</button>`:""}<button class="go" data-m="close">出關</button></div>`);
+  modal(`<h3>出關</h3>${st.woke==='mo'?'<p class="warn">天地震動，靈氣暴亂。你被硬生生從閉關中驚醒——九幽魔潮爆發了。</p>':''}${st.woke==='dues'?`<p class="warn">執事堂的傳訊符把你從閉關中叫醒：今年的年貢還差 ${duesShort()}，帳上的貢獻與靈石都不夠補。年底會先扣預繳、貢獻，再以靈石補繳（每點 ${DUES_ST} 靈石）；只繳得出一部分時，已扣的不退，仍會記過一次。快去做任務或上繳材料。今年不會再因年貢叫醒你。</p>`:''}<p>${esc(head)}</p>${sec('閉關頓悟',DW)}${ev?`<h4>出關時</h4><p>${esc(ev)}</p>`:''}${sec('你錯過了',miss.slice(-3))}${sec('眼下',now)}${sec(S.org?(inSect()?'宗門':'書院'):'宗門',orgL)}${sec('故人與支線',ppl)}${sec('身體與心境',body)}<div class="row">${st.repeat&&!st.woke&&!S.dead?`<button data-m="ocave" data-id="${st.repeat}">繼續閉關（${secDurTxt(st.repeat)}）</button>`:""}<button class="go" data-m="close">出關</button></div>`);
 }
 
 /* ---- V0.8.7：閉關中的心境試煉 ---- */
@@ -3973,8 +4092,9 @@ function orgMonth(){
   if(S.m-mo+12-S.org.m0<12)return;
   if(mo>=9&&duesShort()>0&&S.org.warnY!==year()*100+mo){
     S.org.warnY=year()*100+mo;
-    log(`執事堂傳訊：今年年貢還差 ${duesShort()}，帳上的貢獻與靈石都不夠補。再過 ${12-mo} 個月就要結算，繳不足會被記過。`,'red');
-    if(secluding)S.wake='dues';
+    log(`執事堂傳訊：今年年貢還差 ${duesShort()}，帳上的貢獻與靈石都不夠補。再過 ${12-mo} 個月就要結算，繳不足會被記過（已扣的不退）。`,'red');
+    // 同一個繳納年度最多叫醒一次
+    if(secluding&&S.org.wakeY!==year()){S.org.wakeY=year();S.wake='dues'}
   }
 }
 let btMsg='';
@@ -5801,10 +5921,10 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
-<li><b>閉關</b>（一月／一年／十年）：最穩定的修為來源，按鈕下方會顯示預計修為。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
+<li><b>閉關</b>（一月／一年／十年）：最穩定的修為來源，按鈕下方會顯示預計修為。按「靈石輔修」旁的<b>自訂閉關</b>可自己選年數（化神以前 1～10 年，化神以後 1～100 年），送出前會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
 <li><b>每月修為</b>受靈根、悟性、境界、功法、洞府、心境、傷勢影響。受傷時修煉 −30%。歷練、完成任務與耗時百藝可累積長期修煉心得（上限分別 +20%、+15%、+15%），並取得依實際耗時計算的修為；閉關本身也會累積「閉關悟道」心得（每閉關兩年 +1%，上限 +15%）。</li>
 <li><b>靈石輔修</b>：打開後，閉關時每月耗靈石、修煉 +50% 起（若有聚靈陣，還可額外吃聚靈陣半數加成）。只在閉關時生效。境界越高耗費越多（凡人到煉虛每月 1／2／6／15／35／70／140 靈石）。</li>
-<li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，如果這段期間的年貢還沒繳夠，會先跳出提醒，可以先用帳上貢獻預繳幾年再閉關；貢獻不夠時也可以用貢獻＋靈石預繳（每點貢獻 3 靈石）。直接閉關的話，年底會自動用貢獻、靈石補繳，但開著靈石輔修時，靈石可能先被輔修用掉。</li>
+<li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，會先推算這段期間每次年底結算怎麼扣（預繳 → 貢獻 → 靈石，每點貢獻 3 靈石；開著靈石輔修時先扣掉輔修會用的靈石）。只有算出會繳不齊時才跳出提醒，列出哪一年起不足，可以先用貢獻、或貢獻＋靈石預繳幾年再閉關；直接閉關的話，繳不齊的那一年年底前會叫醒你一次。自訂閉關的面板上直接顯示這段預估。</li>
 <li><b>瓶頸</b>：修為滿了不會再增加，要按「嘗試突破」。按鈕會顯示成功率。</li>
 <li><b>境界表</b>：點主畫面的境界大圓圈，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神、化神參悟、衝煉虛等大關的提醒（含目前心魔關成功率）。</li>
 <li><b>突破失敗</b>：心境下降，但下次成功率提高（最多累積四次）；大境界失敗有機會進入「半步」，下次再加成。</li>
@@ -5813,8 +5933,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>心境</b>：建議維持在 <b>80 以上</b>（修煉 ×1.1）；太低會拖慢修煉、降低突破率與心魔關把握。掉到 50 以下可下山遊歷行善、靜心或服清心丹回復。</li>
 <li><b>神識</b>：由境界、悟性、功法品階、心紋法寶與神魂宗門共同決定。影響歷練中的神識震懾／感應把握、煉丹畫符精細加成（最多 +10%），並在歷練時有機會額外察覺隱蔽靈草。</li>
 <li><b>衝擊煉虛</b>：化神巔峰後，先要有一道法則「小成」，再過一次心魔關（比元嬰難 10%），最後渡<b>五道天雷</b>（扛不住時一樣兩成身死）。冰之法則、《太陰玄冰錄》提高心魔關；雷之法則、《太霄雷典》減少雷傷；化神丹藥「破虛渡厄丹」兩者都加。煉虛四小層各需 120萬／160萬／210萬／280萬修為，壽元上限約一萬二千年。</li>
-<li><b>大境界</b>：衝元嬰要過心魔關（衝關前建議拉滿心境、備妥清心丹，並減少心魔與惡名）；衝擊化神要渡三道天雷，建議至少準備<b>中／上品護身符</b>、<b>本命法寶</b>、<b>回春丹</b>，或配合陣法與神雷類靈物減傷。每道雷可選一種方式應對：<b>運功護體</b>（耗 40 靈力，減傷四成半）、<b>以法寶抵擋</b>（減傷六成，一般法寶耐久 −40，本命法寶不耗耐久但每場限一次）、<b>祭護身符</b>（下品七成機會減傷五成、失手全傷；中品減傷七成；上品減傷九成並心境 +5）、以攻擊符迎擊（減傷四成）、服回春丹先回血再硬抗。<b style="color:#e0605a">扛不住天雷（護體被打穿）時有兩成機率身死道消</b>（元神出竅、護身符、鳳血可擋）；沒死則修為散去一半、重傷三年。</li>
-<li><b>頓悟、心境試煉</b>：只有「閉關十年」（含宗門洞府閉關十年）才會頓悟（功法進篇、衝關加成、悟出配方）與遇到出關小事件；閉關一年以上，出關前可能遇到心境試煉。</li>
+<li><b>大境界</b>：衝元嬰要過心魔關（衝關前建議拉滿心境、備妥清心丹，並減少心魔與惡名），衝關按鈕與畫面上的大字是「心魔關 × 成嬰」相乘的<b>合計成功率</b>，兩關各自的數字列在下方；衝化神分兩關，第一關是天劫，第二關的大字是<b>扛過天劫後的突破成功率</b>，扛過天劫仍可能突破失敗，這個百分比不是按下衝關起算的總成功率。衝擊化神要渡三道天雷，建議至少準備<b>中／上品護身符</b>、<b>本命法寶</b>、<b>回春丹</b>，或配合陣法與神雷類靈物減傷。每道雷可選一種方式應對：<b>運功護體</b>（耗 40 靈力，減傷四成半）、<b>以法寶抵擋</b>（減傷六成，一般法寶耐久 −40，本命法寶不耗耐久但每場限一次）、<b>祭護身符</b>（下品七成機會減傷五成、失手全傷；中品減傷七成；上品減傷九成並心境 +5）、以攻擊符迎擊（減傷四成）、服回春丹先回血再硬抗。<b style="color:#e0605a">扛不住天雷（護體被打穿）時有兩成機率身死道消</b>（元神出竅、護身符、鳳血可擋）；沒死則修為散去一半、重傷三年。</li>
+<li><b>頓悟、心境試煉</b>：只有選十年以上的閉關（閉關十年、五十年、百年，或自訂十年以上，含宗門洞府）才會頓悟（功法進篇、衝關加成、悟出配方）與遇到出關小事件；閉關一年以上，出關前可能遇到心境試煉。</li>
 <li>常用丹藥：築基丹（衝築基，連服效果遞減）、清心丹（衝關前服用）、降塵丹、定魂丹等，都有適用境界。</li>
 </ul>
 </div></details>
@@ -5932,7 +6052,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>寒淵冰蛟</b>：奇遇限定的頂級靈寵，只能從萬妖嶺冰崖奇遇得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
-<li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；每年限引靈一次，每次耗時一個月。</li>
+<li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
 <li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，歷練中收服、閉關煉化，最多同時持有三種。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷 +5%、紫電天雷 +7%、九霄神雷 +10%、寂滅黑雷 +13%）。其中<b>星源</b>類（如螢火星砂、北斗星源、天樞星核、太初星髓）煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
 <li><b>參悟法則</b>（化神以後，靈物錄頁）：身上持有某類靈物，就能參悟對應法則——火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
 <li><b>法則融合</b>（煉虛以後，靈物錄頁「法則融合」）：兩道都已大成的法則可以融合，閉關二十年（可分次累積）、靈石 30000，<b>每一世只能選一組</b>。原本兩道法則的效果照留，另外加上融合效果：火＋雷「天罰真火」勝算、煉器 +5%；火＋冰「冰火同源」煉丹 +5%、手動控火穩定區加寬；火＋魂「煉魂真火」神識 +20%、丹符器 +3%；火＋星「星火燎原」佈陣、煉器 +5%；雷＋冰「冰雷交徹」勝算 +5%、心境下降再減半；雷＋魂「雷魂」勝算 +8%；雷＋星「星落天雷」天劫雷傷再 −15%、對九幽魔物 +5%；冰＋魂「冰魄凝魂」閉關心境不降、心魔每百年消一層；冰＋星「寒星照影」修煉 +5%；魂＋星「星魂引路」各地奇遇 +20%。</li>
@@ -5974,7 +6094,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>墜星湖秘境</b>：九霄曆逢 10 的年份開一整年，需築基。閉關錯過，出關時會告訴你。</li>
 <li><b>宗門大比、書院大賽</b>：逢 5 的年份舉行，三輪。進前三才能升真傳弟子，奪魁有名聲與稱號。</li>
 <li><b>坊市拍賣行</b>：每年一次，拍品每年換一批。</li>
-<li><b>宗門年貢</b>：每年年底結算；不夠繳時提前三個月提醒，閉關中也會叫醒你。</li>
+<li><b>宗門年貢</b>：每年年底結算，依序扣預繳、帳上貢獻、靈石（每點貢獻 3 靈石），夠繳就不會叫醒你；入宗未滿一年的那個年底不結算，也不提醒。不夠繳時年底前三個月開始提醒，閉關中同一年最多叫醒一次；年底只繳得出一部分時，已扣的不退，仍會記過一次。</li>
 </ul>
 <p><b>隨機爆發的大事</b></p>
 <ul>
@@ -5992,7 +6112,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>叛出宗門：執法堂追捕三十年，殺的追兵越多，後面的越強。</li>
 <li>有道侶：三年沒相處，信任每年下降，歸零就留信離開；一起雙修閉關不算冷落。</li>
 </ul>
-<p class="small">會把你從閉關中叫醒的，只有年貢不夠繳（閉關報備可免）和九幽魔潮爆發。</p>
+<p class="small">會把你從閉關中叫醒的，只有年貢不夠繳（同一年最多叫醒一次，閉關報備可免）、九幽魔潮爆發和師尊死劫。</p>
 </div></details>
 
 <details><summary>十五、死亡與輪迴</summary><div class="hb">
@@ -15435,15 +15555,17 @@ function caveModal(){
   modal(`<h3>洞府閉關</h3><p class="small">每月修為約 <b class="gold">${Math.round(rate(true))}</b>（目前的設定下）。</p>
   <div class="seg"><button data-m="ocave" data-id="1">閉關一月</button><button data-m="ocave" data-id="12">閉關一年</button><button data-m="ocave" data-id="120">閉關十年</button></div>
   ${S.realm>=5&&!capDone()?'<div class="seg"><button data-m="ocave" data-id="600">閉關五十年</button><button data-m="ocave" data-id="1200">閉關百年</button></div>':''}
+  <div class="seg"><button data-m="secx">自訂閉關年數</button></div>
   <div class="seg">${(()=>{const bb=inSect()&&!S.org.guest&&quota();const st=bb?' style="flex:1 1 0;min-width:0"':'';return `<button data-m="ostone"${st}>${stOn?'關閉靈石輔修':'打開靈石輔修'}</button>${bb?`<button data-m="obao"${st} ${S.realm>=2?'':'disabled'}>${S.org.pre?`已報備 ${S.org.pre} 年`:'閉關報備'}</button>`:''}`})()}</div>
   <h4>目前的加成</h4><ul class="steps">${plus.map(x=>`<li>${x}</li>`).join('')}</ul>
   ${ranks}
   <h4>閉關時會發生的事</h4><ul class="steps">
-  <li>只有<b>閉關十年</b>，每滿一年才有機會<b>頓悟</b>：功法進篇、下次衝關加成、推演出丹方、符譜、陣譜。悟性、心境越高，連續閉關越久，機會越大。</li>
+  <li>只有選<b>十年以上</b>的閉關（含自訂），每滿一年才有機會<b>頓悟</b>：功法進篇、下次衝關加成、推演出丹方、符譜、陣譜。悟性、心境越高，連續閉關越久，機會越大。</li>
   <li>修為到了瓶頸會提前出關；在瓶頸時閉關，改為<b>打磨根基</b>（最高 10，根基越穩衝關越有把握）。</li>
   <li>閉關一年以上，出關前可能遇到<b>心境試煉</b>（心魔、走火入魔、前世殘夢、情劫等）。</li>
   <li>閉關時心境會慢慢下降，下山遊歷可以回復。</li>
-  <li>會把你叫醒的只有兩件事：<b>年貢不夠繳</b>（報備可免）、<b>九幽魔潮爆發</b>。</li>
+  <li>會把你叫醒的有：<b>年貢不夠繳</b>（同一年最多叫醒一次，報備可免）、<b>九幽魔潮爆發</b>、師尊死劫。</li>
+  <li>閉關不能超過剩餘壽元：會在閉關中壽盡時，先跳出壽元提醒。</li>
   <li>出關時會列出這段時間的見聞：錯過的墜星湖秘境、宗門大比，以及故人的近況。</li></ul>
   <div class="row">${inOrg?'<button data-m="org">返回</button>':''}<button class="go" data-m="close">關閉</button></div>`);
 }
@@ -15470,13 +15592,14 @@ function healModal(){
 }
 function healGo(n){
   n=Math.max(1,Math.min(+n||1,healNeed()));if(!hurt())return closeModal();
+  if(lifeGate('heal',n,0))return;
   const r=healRate(),inj0=S.inj,m0=S.m;let k=0;secluding=true;
   try{for(;k<n;k++){if(!passMonth())break;S.inj=Math.min(S.inj||0,Math.max(0,Math.ceil(inj0-r*(k+1)-1e-9)));if(!S.inj||S.wake)break}}finally{secluding=false}
   if(S.dead)return;
   const done=S.m-m0,d=done>=12?`${Math.floor(done/12)}年${done%12?(done%12)+'個月':''}`:`${done}個月`;
   let t=`閉關療傷${d}。`;
   if(!S.inj){S.xj=Math.min(100,S.xj+3);t+='傷勢痊癒，心境+3。';const aw=done>=6?awaken('iron',.1,true):'';if(aw)t+='\n'+aw}else t+=`傷勢減輕，還要 ${S.inj} 個月。`;
-  let woke='';if(S.wake){woke=S.wake==='mo'?'天地震動——九幽魔潮爆發了，你被迫中斷療傷。':'執事堂的傳訊符把你叫醒：年貢不夠繳了。';S.wake=0}
+  let woke='';if(S.wake){woke=S.wake==='mo'?'天地震動——九幽魔潮爆發了，你被迫中斷療傷。':'執事堂的傳訊符把你叫醒：今年的年貢不夠繳了（今年不會再因年貢叫醒你）。';S.wake=0}
   log(t.split('\n')[0],'dim');save();render();
   modal(`<h3>出關</h3>${woke?`<p class="warn">${woke}</p>`:''}<p>${t.replace(/\n/g,'<br>')}</p><div class="row"><button class="go" data-m="close">好</button></div>`);
 }
