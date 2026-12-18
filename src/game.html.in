@@ -98,8 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
-.jx-try{display:none}html.jx-test .jx-try{display:block;position:fixed;right:10px;bottom:90px;z-index:50;background:#ffab52;color:#241406;border:0;border-radius:18px;padding:8px 14px;font:700 14px/1 sans-serif;box-shadow:0 2px 8px #0008}
+html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -540,7 +539,6 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <button id="jxTry" class="jx-try" type="button">試打同行戰</button>
   <p class="foot"><span class="jx-release">V17.6.20</span>：同伴真的出手——和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老並肩作戰時，同伴每回合約三成機會出手，打贏的文字依同伴有沒有出手而不同；拍賣出價鈕標出拍下機率，同一年拍品不重複；防禦說明補上重擊仍可能很痛｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>

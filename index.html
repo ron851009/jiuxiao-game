@@ -98,8 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
-.jx-try{display:none}html.jx-test .jx-try{display:block;position:fixed;right:10px;bottom:90px;z-index:50;background:#ffab52;color:#241406;border:0;border-radius:18px;padding:8px 14px;font:700 14px/1 sans-serif;box-shadow:0 2px 8px #0008}
+html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -540,7 +539,6 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <button id="jxTry" class="jx-try" type="button">試打同行戰</button>
   <p class="foot"><span class="jx-release">V17.6.20</span>：同伴真的出手——和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老並肩作戰時，同伴每回合約三成機會出手，打贏的文字依同伴有沒有出手而不同；拍賣出價鈕標出拍下機率，同一年拍品不重複；防禦說明補上重擊仍可能很痛｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
@@ -3162,12 +3160,6 @@ function startBattle(j,fe){quickF=0;
   BT={j,p,name,kind:fi.k,boss:isBoss(fe.e),mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${FK[fi.k].open}。這一戰的勝算約${Math.round(p*100)}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
   nextIntent();renderBattle();syncJudBT();save();
 }
-
-// 測試站專用：主畫面「試打同行戰」，打秦霜那一戰但不改動秦霜劇情進度
-function jxTryAlly(){if(!S||S.dead||BT||$('modal').open)return;const real=SEV.find(e=>e.foe==='赤鱗妖蟒');if(!real)return;const c=real.ch[0];
-  const ev={...real,t:'（測試版試打）秦霜接了一趟除妖任務：「赤鱗妖蟒，一個人不好打。你來不來？」這一場不會改動你和秦霜的劇情進度。',ch:[{...c,c:null,r:()=>{const f=S.flags.qin,fv=S.fav?.qin;const t=c.r();S.flags.qin=f;S.fav??={};if(fv===undefined)delete S.fav.qin;else S.fav.qin=fv;return t}},{t:'不打了',r:()=>'你轉身離開。'}]};
-  showEvent(curArea||{id:'sect',n:'宗門'},ev)}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#jxTry')&&document.documentElement.classList.contains('jx-test'))jxTryAlly()});
 const bv=()=>{const r=Math.random();return r<.12?0:r<.24?1.8:.5+Math.random()},bpr=()=>{const p=Math.min(.97,Math.max(.03,BT.p));return p/(1-p)};
 const pdmg=()=>17*Math.pow(bpr(),.2)*bv();
 const edmg=()=>40*Math.pow(bpr(),-.2)*bv()*(1-armorRed()/200);
