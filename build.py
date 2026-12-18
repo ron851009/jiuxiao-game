@@ -219,6 +219,7 @@ SYSTEM_ANCHORS = {
     'cultivation-gain': b'function addXw(',
     'seclusion': b'function seclude(',
     'sect-dues-warning': b'function secludeWithDuesCheck(',
+    'seclusion-custom': b'function secxOpen(',
     'seclusion-core': b'function secludeCore(',
     'breakthrough': b'function breakThrough(',
     'seclusion-heal': b'function heal(',

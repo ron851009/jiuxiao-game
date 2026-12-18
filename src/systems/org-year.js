@@ -9,9 +9,9 @@ function orgYear(){
     if(paid>=q){S.org.strike=0;log(`年底結算：今年年貢${q}已繳清。`,'dim')}
     else{
       S.org.strike=(S.org.strike||0)+1;
-      if(S.org.strike===1)log(`年底結算：今年年貢只繳了${paid}，不足${q}，被執事堂記過一次。明年再繳不足，${S.org.r>0?'就會被降級':'會再記過一次'}。`,'red');
-      else if(S.org.r>0){S.org.r--;S.org.strike=0;log(`連續兩年年貢不足，被降為${SRANK[S.org.r]}。`,'red')}
-      else if(S.org.strike===2)log(`年底結算：今年年貢只繳了${paid}，不足${q}，再被記過一次。明年再繳不足，就會被逐出宗門。`,'red');
+      if(S.org.strike===1)log(`年底結算：今年年貢只繳了 ${paid}／${q}，已扣的不退，仍被執事堂記過一次。明年再繳不足，${S.org.r>0?'就會被降級':'會再記過一次'}。`,'red');
+      else if(S.org.r>0){S.org.r--;S.org.strike=0;log(`年底結算：今年年貢只繳了 ${paid}／${q}（已扣的不退），連續兩年不足，被降為${SRANK[S.org.r]}。`,'red')}
+      else if(S.org.strike===2)log(`年底結算：今年年貢只繳了 ${paid}／${q}，已扣的不退，再被記過一次。明年再繳不足，就會被逐出宗門。`,'red');
       else{const nm=sectN();(S.flags.ban??={})[sid0()]=1;S.org=null;log(`連續三年年貢不足，被逐出${nm}。`,'red')}
     }
   }else if(inAcad()&&S.m-S.org.m0>=ACAD_YEARS*12){

@@ -163,6 +163,9 @@ def run(browser, baseline, width):
         else:
             p.evaluate("prepareCase('age')")
             p.locator('[data-a=c1]').tap()
+            # V17.6.16 起閉關會壽盡時先跳壽元提醒，要再確認一次才閉關坐化
+            p.locator('[data-m=lifego]').tap()
+            p.locator('[data-m=lifego2]').tap()
         expect(p.locator('[data-m=reborn]')).to_be_visible()
         end = state(p)
         mark = end['mark']
@@ -1734,6 +1737,11 @@ def run(browser, baseline, width):
     p = open_game(ROOT, True, data, fixture=True)
     limit = p.evaluate("window.prepareCase('age')")
     p.locator('[data-a=c1]').tap()
+    # V17.6.16：先跳壽元提醒，確認兩次才閉關到坐化
+    expect(p.locator('#modal')).to_contain_text('壽元提醒')
+    check(not state(p).get('dead'), '最後一個月閉關先提醒、尚未坐化')
+    p.locator('[data-m=lifego]').tap()
+    p.locator('[data-m=lifego2]').tap()
     expect(p.locator('#modal')).to_contain_text('坐化')
     check(state(p)['dead'] and state(p)['age'] == limit, '壽元耗盡當月坐化')
     p.reload()
