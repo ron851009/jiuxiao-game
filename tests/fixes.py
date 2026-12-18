@@ -122,6 +122,25 @@ with sync_playwright() as p:
     # 面板的年貢與到期提示
     r = run("S.quests=[{id:'scholar',step:0,due:S.m+20}];secxY=10;secxOpen();secxSet(10);return $('card').innerText")
     check('49 年起繳不齊' in r and '書生求藥' in r and '這次會' in r, '自訂面板列出年貢不足年份、到期支線與頓悟')
+    ev("closeModal();0"); pg.wait_for_timeout(450)
+    # test.3：確認按鈕在年數正下方、第一個畫面就按得到；「年」在框內置中
+    run("S.org.c=0;S.stones=16;secxY=8;secxOpen();return 0")
+    r = pg.evaluate("""()=>{const c=document.getElementById('card'),go=c.querySelector('[data-m=secxgo]').getBoundingClientRect(),h=[...c.querySelectorAll('h4')].find(x=>x.textContent==='修為').getBoundingClientRect(),
+      box=c.querySelector('.secx-box'),bb=box.getBoundingClientRect(),inp=box.querySelector('input').getBoundingClientRect(),yr=box.querySelector('span').getBoundingClientRect();
+      const mid=(inp.left+yr.right)/2,bm=(bb.left+bb.right)/2;return {above:go.bottom<=h.top,visible:go.bottom<=innerHeight,inBox:yr.right<=bb.right&&yr.left>=bb.left,off:Math.abs(mid-bm)}}""")
+    check(r['above'] and r['visible'], f'「閉關 N 年」在修為上面、一打開就看得到 {r}')
+    check(r['inBox'] and r['off'] < 4, f'「年」在框內且數字＋年置中 {r}')
+    ev("closeModal();0"); pg.wait_for_timeout(450)
+    # 外門弟子：預估寫出哪一年被逐出，和實際年底結算一致
+    r = run("""S.org.c=0;S.stones=16;const F=duesForecast(96,false);const ex=F.rows.find(x=>x.expel)?.y;let real=0;
+      for(let i=1;i<=96&&S.org;i++){S.m++;if(S.m%12===0){orgYear();if(!S.org)real=S.m/12}}
+      return {ex,real,k:F.k,html:duesFcHtml(F,true).includes(ex+' 年底就會被逐出')}""")
+    check(r['ex'] and r['ex'] == r['real'] and r['k'] == 3 and r['html'], f'預估被逐出的年份與實際一致 {r}')
+    # 內門弟子：連續兩年不足降級，之後照外門年貢算
+    r = run("""S.org.r=1;S.org.c=0;S.stones=0;const F=duesForecast(60,false);const d=F.rows.find(x=>x.demote);let real=0;
+      for(let i=1;i<=60&&S.org;i++){S.m++;if(S.m%12===0){const r0=S.org.r;orgYear();if(S.org&&S.org.r<r0&&!real)real=S.m/12}}
+      return {d:d&&[d.y,d.demote,d.newQ],real,next:F.rows[F.rows.indexOf(d)+1]?.q,ex:F.rows.find(x=>x.expel)?.y,html:duesFcHtml(F,true).includes('會被降為外門弟子')}""")
+    check(r['d'] and r['d'][0] == r['real'] and r['d'][1] == '外門弟子' and r['next'] == 15 and r['html'], f'預估降級年份、降級後年貢與實際一致 {r}')
     ev("closeModal();0")
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()

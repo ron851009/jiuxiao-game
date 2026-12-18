@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -417,7 +417,9 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 .acts .stone.secx{color:#8fe0b5;background:#142420;border-color:#2c4c41;padding:6px 14px;white-space:nowrap}
 .card .secx-y{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
 .card .secx-y>button{width:48px;min-height:44px;font-size:20px;padding:0}
-.card .secx-y input{width:76px;min-height:44px;font-size:20px;text-align:center;color:var(--gold);background:#15120c;border:1px solid #6b5a33;border-radius:8px;margin-right:4px}
+.card .secx-y .secx-box{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:96px;min-height:48px;padding:0 12px;border:1px solid #6b5a33;border-radius:8px;background:#15120c;color:var(--gold);font-size:20px}
+.card .secx-y .secx-box input{min-width:0;min-height:0;margin:0;padding:0;border:0;background:transparent;font-size:22px;text-align:center;color:var(--gold);-moz-appearance:textfield}
+.card .secx-y .secx-box input::-webkit-inner-spin-button,.card .secx-y .secx-box input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .card .seg button.on{border-color:var(--gold);color:var(--gold);background:#2a2314}
 .card .secx-tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:#1d3a2f;color:#8fe0b5;margin-left:6px}
 .card .gtxt{color:#8fe0b5}
