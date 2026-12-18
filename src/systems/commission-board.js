@@ -83,8 +83,8 @@ function wtDaysEst(d){if(!d.loc)return 0;if(wtGuard(d))return WT_DAYS;if(d.k==='
 /* 真的出發：只在按下入口時呼叫一次 */
 function wtDays(d){if(!d.loc)return 0;if(wtGuard(d))return WT_DAYS;if(d.k==='h1')return wtTeachDays();return travelDays(wtBaseDays(d))}
 /* 煉氣教學採藥：谷口就在百草谷外圍，走一趟不跨月（最多五天） */
-const wtTeachDays=()=>Math.max(1,Math.min(5,29-(S.day||0)));
-function wtDaysTxt(d){const n=wtDaysEst(d);return wtGuard(d)?`守 ${n} 天，固定、不另算路程`:n<=1?'一日來回':n>=30?'約一個月':`約 ${n} 天`}
+const wtTeachDays=()=>Math.max(0,Math.min(5,29-(S.day||0)));
+function wtDaysTxt(d){const n=wtDaysEst(d);return wtGuard(d)?`守 ${n} 天，固定、不另算路程`:n<1?'當天來回':n<=1?'一日來回':n>=30?'約一個月':`約 ${n} 天`}
 const wtTier=()=>clamp(S.realm||0,1,6);
 const wtFameOk=()=>(S.fame||0)>=8;
 function wtS(){S.wt??={};const w=S.wt;w.cards??=[];w.acc??=[];w.done??={};
@@ -257,7 +257,7 @@ function wtEvent(a,d){const loc=d.loc,F=d.foe,k=a.k,ok=(t,amt,fx)=>{wtDone(k,amt
 OH.wtgo=k=>{const a=wtAccOf(k);if(!a||a.st===2||!S||S.dead)return;const d=wtDef(k);closeModal();
   touring=false;const g=wtGuard(d)||d.k==='h1';if(!g)useTp();const td=wtDays(d);if(!g)S.tpNext=0;const started=practiceClock();a.inj0=S.inj||0;if(!passDays(td))return;practiceGain('field',started,.3);
   if(!wtAccOf(k))return;
-  log(`前往${WT_LOC[d.loc]}辦江湖委託「${wtTitle(d,a)}」，${wtGuard(d)?`守了${td}日`:`來回${td}日`}。`,'dim');
+  log(`前往${WT_LOC[d.loc]}辦江湖委託「${wtTitle(d,a)}」，${wtGuard(d)?`守了${td}日`:td?`來回${td}日`:'當天來回'}。`,'dim');
   showEvent({id:'wt',n:`江湖委託・${WT_LOC[d.loc]}`},wtEvent(a,d))};
 /* 坊市看價：打開「藥材行」就算看過牌價 */
 document.addEventListener('toggle',e=>{const t=e.target;if(!S||!t?.matches?.('details[data-shop="herbs"]')||!t.open)return;const a=wtAccOf('h2');if(a&&a.st!==2){wtDone('h2',22);log('記下了藥材行凝露草的牌價。回委託板交報。','gold');save();render()}},true);

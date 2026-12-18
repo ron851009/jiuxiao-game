@@ -354,6 +354,20 @@ with sync_playwright() as p:
       S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # V17.6.22-test.5：月底最後一天採藥、年貢手動已繳與預繳同一套帳
+    r = ev("""(()=>{closeModal();S.realm=1;S.m=12*95+4;S.day=29;delete S.wt;wtS();OH.wtacc('h1');const a=wtAccOf('h1');a.m0=S.m-1;const m0=S.m,s0=S.stones;
+      OH.wtgo('h1');const same=S.m===m0&&S.day===29;choose(0);closeModal();const st=wtAccOf('h1')?.st;OH.wtpay('h1');OH.wtpay('h1');return {same,st,got:S.stones-s0,done:!!S.wt.done.h1}})()""")
+    check(r == {'same': True, 'st': 2, 'got': 20, 'done': True}, f'月底最後一天、交付期限最後一天採藥：當天採完不跨月、原單可交、只發一次 {r}')
+    r = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={};S.flags.dues1=null;const mk=()=>{S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:500,m0:12*90,joined:12*90,strike:0,best:0,paid:0,pre:0,preL:[],preSt:0};S.stones=0;S.m=12*110+3};
+      const q=()=>quotaAt(12*111);const out={};
+      mk();S.org.paid=q();baoBuy(2,false);S.m=12*111;orgYear();out.payFirst=[S.org.pre,S.org.paid,S.org.strike];
+      mk();baoBuy(2,false);payDues();const c1=S.org.c;S.m=12*111;orgYear();out.preFirst=[S.org.pre,S.org.paid,S.org.c===c1];
+      mk();S.org.paid=10;baoBuy(2,false);const c2=S.org.c;S.m=12*111;orgYear();out.partial=[S.org.pre,S.org.paid,S.org.c===c2];
+      mk();S.org.paid=q();baoBuy(2,false);S=JSON.parse(JSON.stringify(S));S.m=12*111;orgYear();out.reload=[S.org.pre,S.org.paid];
+      const F=(mk(),S.org.paid=q(),baoBuy(2,false),duesForecast(36,false));out.fc=F.rows.map(r=>r.src.join('+'));
+      S.org=null;return out})()""")
+    check(r['payFirst'] == [2, 0, 0] and r['preFirst'] == [2, 0, True] and r['partial'] == [1, 10, True] and r['reload'] == [2, 0] and r['fc'][:3] == ['已繳', '預繳', '預繳'],
+          f'年貢：先繳後預繳／先預繳再繳／只繳一部分／存檔重開都不雙扣；預估照同一套帳 {r}')
     # V17.6.22-test.4：夢夢 23:12／23:28 可重現案例
     r = ev("""(()=>{closeModal();S.realm=2;S.m+=1;delete S.wt;S.mounts=[];addMount('horse',{loy:90,fed:S.m},true);S.tpNext=0;const m=S.mounts[0];S.mount=m.u;const red=mRed();
       wtS();const k=S.wt.cards.find(c=>c.k[0]!=='h'&&!wtGuard(wtDef(c.k))&&wtDef(c.k).loc)?.k;if(k)OH.wtacc(k);

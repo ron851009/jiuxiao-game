@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.4";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.5";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -942,8 +942,8 @@ function duesForecast(mo,burn){
     if(use){if(s>=sc)s-=sc;else use=false}
     if(m%12||m-S.org.m0<12)continue;
     qq=quotaAt(m,rk);if(qq<=0){paid=0;strike=0;continue}
-    let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||pre>0};paid=0;
-    if(pre>0){pre--;rem=0;r.src.push('預繳')}
+    let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||pre>0};let carry=0;
+    if(rem>0&&pre>0){carry=paid;pre--;rem=0;r.src.push('預繳')}else if(rem<=0)r.src.push('已繳');paid=carry;
     if(rem>0){const d=Math.min(rem,c);c-=d;rem-=d;if(d)r.src.push('貢獻')}
     if(rem>0){const d=Math.min(rem,Math.floor(s/DUES_ST));s-=d*DUES_ST;sUsed+=d*DUES_ST;rem-=d;if(d)r.src.push('靈石')}
     r.short=rem;rows.push(r);
@@ -3450,10 +3450,13 @@ function orgYear0(){
     const q=quota();let paid=S.org.paid||0;
     /* 核心弟子以上免繳：不扣、不記過、不用掉預繳；當年已繳的不退 */
     if(q<=0){S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;S.org.strike=0;log(`年底結算：${rankName()}免繳年貢。${paid?`今年升核心前已繳的 ${paid} 不退。`:''}${S.org.pre?`預繳的 ${S.org.pre} 年沒有用掉，可到執事堂取消報備退回。`:''}`,'dim');return}
-    if((S.org.pre||0)>0){S.org.pre--;if(S.org.preL?.length)S.org.preL.shift();const left=preTotal();if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,left);paid=Math.max(paid,q);log(`年底結算：閉關報備預繳的年貢抵扣今年${q}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim')}
+    /* 手動已繳與預繳同一套帳：今年已繳清就不動預繳；只繳一部分時用一年預繳補足，已繳的部分記到明年，不退款、不重扣 */
+    let carry=0;
+    if(paid<q&&(S.org.pre||0)>0){carry=paid;S.org.pre--;if(S.org.preL?.length)S.org.preL.shift();const left=preTotal();if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,left);paid=q;log(`年底結算：閉關報備預繳的年貢抵扣今年${q}。${carry?`今年手動已繳的 ${carry} 記到明年的年貢。`:''}${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim')}
+    else if(paid>=q&&(S.org.pre||0)>0)log(`年底結算：今年年貢已經手動繳清，預繳的 ${S.org.pre} 年沒有動用。`,'dim');
     if(paid<q){const rem=q-paid,d=Math.min(rem,S.org.c);if(d>0){S.org.c-=d;paid+=d;log(`年底結算：今年年貢沒有繳清，執事堂從你的貢獻帳上代扣${d}。`,'dim')}}
     if(paid<q){const rem=q-paid,d=Math.min(rem,Math.floor((S.stones||0)/DUES_ST));if(d>0){S.stones-=d*DUES_ST;paid+=d;log(`年底結算：貢獻不夠，執事堂以靈石補繳${d}（耗${d*DUES_ST}靈石）。`,'dim')}}
-    S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;
+    S.org.paidAll=(S.org.paidAll||0)+paid-carry;S.org.paid=carry;
     if(paid>=q){S.org.strike=0;log(`年底結算：今年年貢${q}已繳清${duesHalf(S.m)?'（新弟子半價）':''}。`,'dim')}
     else{
       S.org.strike=(S.org.strike||0)+1;
@@ -25784,8 +25787,8 @@ function wtDaysEst(d){if(!d.loc)return 0;if(wtGuard(d))return WT_DAYS;if(d.k==='
 /* 真的出發：只在按下入口時呼叫一次 */
 function wtDays(d){if(!d.loc)return 0;if(wtGuard(d))return WT_DAYS;if(d.k==='h1')return wtTeachDays();return travelDays(wtBaseDays(d))}
 /* 煉氣教學採藥：谷口就在百草谷外圍，走一趟不跨月（最多五天） */
-const wtTeachDays=()=>Math.max(1,Math.min(5,29-(S.day||0)));
-function wtDaysTxt(d){const n=wtDaysEst(d);return wtGuard(d)?`守 ${n} 天，固定、不另算路程`:n<=1?'一日來回':n>=30?'約一個月':`約 ${n} 天`}
+const wtTeachDays=()=>Math.max(0,Math.min(5,29-(S.day||0)));
+function wtDaysTxt(d){const n=wtDaysEst(d);return wtGuard(d)?`守 ${n} 天，固定、不另算路程`:n<1?'當天來回':n<=1?'一日來回':n>=30?'約一個月':`約 ${n} 天`}
 const wtTier=()=>clamp(S.realm||0,1,6);
 const wtFameOk=()=>(S.fame||0)>=8;
 function wtS(){S.wt??={};const w=S.wt;w.cards??=[];w.acc??=[];w.done??={};
@@ -25958,7 +25961,7 @@ function wtEvent(a,d){const loc=d.loc,F=d.foe,k=a.k,ok=(t,amt,fx)=>{wtDone(k,amt
 OH.wtgo=k=>{const a=wtAccOf(k);if(!a||a.st===2||!S||S.dead)return;const d=wtDef(k);closeModal();
   touring=false;const g=wtGuard(d)||d.k==='h1';if(!g)useTp();const td=wtDays(d);if(!g)S.tpNext=0;const started=practiceClock();a.inj0=S.inj||0;if(!passDays(td))return;practiceGain('field',started,.3);
   if(!wtAccOf(k))return;
-  log(`前往${WT_LOC[d.loc]}辦江湖委託「${wtTitle(d,a)}」，${wtGuard(d)?`守了${td}日`:`來回${td}日`}。`,'dim');
+  log(`前往${WT_LOC[d.loc]}辦江湖委託「${wtTitle(d,a)}」，${wtGuard(d)?`守了${td}日`:td?`來回${td}日`:'當天來回'}。`,'dim');
   showEvent({id:'wt',n:`江湖委託・${WT_LOC[d.loc]}`},wtEvent(a,d))};
 /* 坊市看價：打開「藥材行」就算看過牌價 */
 document.addEventListener('toggle',e=>{const t=e.target;if(!S||!t?.matches?.('details[data-shop="herbs"]')||!t.open)return;const a=wtAccOf('h2');if(a&&a.st!==2){wtDone('h2',22);log('記下了藥材行凝露草的牌價。回委託板交報。','gold');save();render()}},true);

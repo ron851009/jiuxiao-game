@@ -31,8 +31,8 @@ function duesForecast(mo,burn){
     if(use){if(s>=sc)s-=sc;else use=false}
     if(m%12||m-S.org.m0<12)continue;
     qq=quotaAt(m,rk);if(qq<=0){paid=0;strike=0;continue}
-    let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||pre>0};paid=0;
-    if(pre>0){pre--;rem=0;r.src.push('預繳')}
+    let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||pre>0};let carry=0;
+    if(rem>0&&pre>0){carry=paid;pre--;rem=0;r.src.push('預繳')}else if(rem<=0)r.src.push('已繳');paid=carry;
     if(rem>0){const d=Math.min(rem,c);c-=d;rem-=d;if(d)r.src.push('貢獻')}
     if(rem>0){const d=Math.min(rem,Math.floor(s/DUES_ST));s-=d*DUES_ST;sUsed+=d*DUES_ST;rem-=d;if(d)r.src.push('靈石')}
     r.short=rem;rows.push(r);

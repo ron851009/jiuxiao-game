@@ -5,10 +5,13 @@ function orgYear0(){
     const q=quota();let paid=S.org.paid||0;
     /* 核心弟子以上免繳：不扣、不記過、不用掉預繳；當年已繳的不退 */
     if(q<=0){S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;S.org.strike=0;log(`年底結算：${rankName()}免繳年貢。${paid?`今年升核心前已繳的 ${paid} 不退。`:''}${S.org.pre?`預繳的 ${S.org.pre} 年沒有用掉，可到執事堂取消報備退回。`:''}`,'dim');return}
-    if((S.org.pre||0)>0){S.org.pre--;if(S.org.preL?.length)S.org.preL.shift();const left=preTotal();if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,left);paid=Math.max(paid,q);log(`年底結算：閉關報備預繳的年貢抵扣今年${q}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim')}
+    /* 手動已繳與預繳同一套帳：今年已繳清就不動預繳；只繳一部分時用一年預繳補足，已繳的部分記到明年，不退款、不重扣 */
+    let carry=0;
+    if(paid<q&&(S.org.pre||0)>0){carry=paid;S.org.pre--;if(S.org.preL?.length)S.org.preL.shift();const left=preTotal();if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,left);paid=q;log(`年底結算：閉關報備預繳的年貢抵扣今年${q}。${carry?`今年手動已繳的 ${carry} 記到明年的年貢。`:''}${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim')}
+    else if(paid>=q&&(S.org.pre||0)>0)log(`年底結算：今年年貢已經手動繳清，預繳的 ${S.org.pre} 年沒有動用。`,'dim');
     if(paid<q){const rem=q-paid,d=Math.min(rem,S.org.c);if(d>0){S.org.c-=d;paid+=d;log(`年底結算：今年年貢沒有繳清，執事堂從你的貢獻帳上代扣${d}。`,'dim')}}
     if(paid<q){const rem=q-paid,d=Math.min(rem,Math.floor((S.stones||0)/DUES_ST));if(d>0){S.stones-=d*DUES_ST;paid+=d;log(`年底結算：貢獻不夠，執事堂以靈石補繳${d}（耗${d*DUES_ST}靈石）。`,'dim')}}
-    S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;
+    S.org.paidAll=(S.org.paidAll||0)+paid-carry;S.org.paid=carry;
     if(paid>=q){S.org.strike=0;log(`年底結算：今年年貢${q}已繳清${duesHalf(S.m)?'（新弟子半價）':''}。`,'dim')}
     else{
       S.org.strike=(S.org.strike||0)+1;
