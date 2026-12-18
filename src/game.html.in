@@ -423,6 +423,10 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 .card .seg button.on{border-color:var(--gold);color:var(--gold);background:#2a2314}
 .card .secx-tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:#1d3a2f;color:#8fe0b5;margin-left:6px}
 .card .gtxt{color:#8fe0b5}
+.card details.fold > summary small,.shop-buy > details > summary small{font-size:13px;font-weight:400;color:var(--dim);margin-left:6px}
+.card details.fold{padding:0 10px}.card details.fold > summary{margin:0 -10px}
+.card .task-one b,.card .task-one small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .sold{opacity:.55}
 .card .seg.ex-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
 .card .seg.ex-tabs button{min-width:0;padding:8px 0;font-size:14px;white-space:nowrap}
 .card .seg.ex-tabs button small{display:inline;margin-left:3px;font-size:12px;color:inherit;opacity:.8}
@@ -535,7 +539,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.17</span>：少捲動、少按幾下——宗門貢獻堂分丹藥、材料、功法、法寶四頁，預設只看換得起的，功法一行重點、點詳情展開；靈寵頁每隻只留餵養、出戰、更多，加「全部餵養」一次餵完靈寵和活坐騎；任務頁可領獎的放最上面並加「全部領取」，其他境界的目標收起來；功法頁已學功法每部一行；全遊戲的關閉、返回固定在視窗下方｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.18</span>：長畫面收合——靈物錄依五類收起、只展開已收服的，化神以前參悟法則收起；坊市買物分類寫幾種、點開購買，代煉分材料夠與不夠，黑市貨與收購各收一段；賣物與黑市收購順序固定，賣完的列留著顯示「已賣完」；洞府閉關的等級表與說明收成一行；行囊稱號收成一行；宗門任務清單每則一行；點開或收起的分類會記住｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -679,11 +683,11 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 <style>
 .hcard{padding:20px 16px 0}
 .hcard .hint{color:var(--dim);font-size:14px;margin:0 0 10px}
-.hcard details,.shop-buy > details,.bag-cats > details,.zhen-cats > details{border:1px solid var(--line);border-radius:6px;margin:8px 0;background:#161a17}
-.hcard summary,.shop-buy > details > summary,.bag-cats > details > summary,.zhen-cats > details > summary{cursor:pointer;padding:12px 14px;font-size:17px;font-weight:700;color:var(--gold);list-style:none}
-.hcard summary::-webkit-details-marker,.shop-buy > details > summary::-webkit-details-marker,.bag-cats > details > summary::-webkit-details-marker,.zhen-cats > details > summary::-webkit-details-marker{display:none}
-.hcard summary::after,.shop-buy > details > summary::after,.bag-cats > details > summary::after,.zhen-cats > details > summary::after{content:'＋';float:right;color:var(--dim);font-weight:400}
-.hcard details[open] summary::after,.shop-buy > details[open] summary::after,.bag-cats > details[open] summary::after,.zhen-cats > details[open] summary::after{content:'－'}
+.hcard details,.card details.fold,.shop-buy > details,.bag-cats > details,.zhen-cats > details{border:1px solid var(--line);border-radius:6px;margin:8px 0;background:#161a17}
+.hcard summary,.card details.fold > summary,.shop-buy > details > summary,.bag-cats > details > summary,.zhen-cats > details > summary{cursor:pointer;padding:12px 14px;font-size:17px;font-weight:700;color:var(--gold);list-style:none}
+.hcard summary::-webkit-details-marker,.card details.fold > summary::-webkit-details-marker,.shop-buy > details > summary::-webkit-details-marker,.bag-cats > details > summary::-webkit-details-marker,.zhen-cats > details > summary::-webkit-details-marker{display:none}
+.hcard summary::after,.card details.fold > summary::after,.shop-buy > details > summary::after,.bag-cats > details > summary::after,.zhen-cats > details > summary::after{content:'＋';float:right;color:var(--dim);font-weight:400}
+.hcard details[open] summary::after,.card details.fold[open] > summary::after,.shop-buy > details[open] summary::after,.bag-cats > details[open] summary::after,.zhen-cats > details[open] summary::after{content:'－'}
 .shop-buy > details > .items,.bag-cats > details > .items,.zhen-cats > details > .zhen-in{padding:0 14px 10px}
 .qty-act{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:88px;flex:none}
 .qty-box{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);border-radius:6px;background:#121614;overflow:hidden}
@@ -839,6 +843,9 @@ for(const dialog of document.querySelectorAll('dialog.modal')){
 }
 let craftStripX=0;
 function restoreCraftStrip(){const strip=$('card').querySelector('.fustrip');if(strip)strip.scrollLeft=craftStripX}
+/* V17.6.18：通用收合，記住玩家點開／收起的分類 */
+var FOLD={};const foldO=(k,d)=>(FOLD[k]??d)?'open':'';
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('fold')&&d.dataset.fold)FOLD[d.dataset.fold]=d.open},true);
 function modal(html,cls=''){
   const c=$('card'),dlg=$('modal'),title=dlg.open&&c.querySelector('h3')?.textContent,scroll=c.scrollTop,dScroll=dlg.scrollTop;
   craftStripX=title&&html.includes('<h3>'+title+'</h3>')?(c.querySelector('.fustrip')?.scrollLeft||0):0;
@@ -853,7 +860,7 @@ function modal(html,cls=''){
   if(same){requestAnimationFrame(()=>{c.scrollTop=scroll;dlg.scrollTop=dScroll;})}
   else{c.querySelector('button.go')?.focus({preventScroll:true});}
 }
-function closeModal(){bagScroll=null;bagOpenCats.clear();zhenOpenCats.clear();for(const k in shopQty)delete shopQty[k];for(const k in daiQty)delete daiQty[k];const ov=$('rollTipOv');if(ov)ov.hidden=true;const bp=$('buyPopOv');if(bp)bp.hidden=true;setDialogOpen('modal',false)}
+function closeModal(){sellKeep=null;bkKeep=null;bagScroll=null;bagOpenCats.clear();zhenOpenCats.clear();for(const k in shopQty)delete shopQty[k];for(const k in daiQty)delete daiQty[k];const ov=$('rollTipOv');if(ov)ov.hidden=true;const bp=$('buyPopOv');if(bp)bp.hidden=true;setDialogOpen('modal',false)}
 function itemUnit(id){
   if(/^(qi|calm|heal|pei|zjd|jcd|nyd|dhd|yyd|core\d|petegg|iceegg)$/.test(id))return '枚';
   if(/^(herb|ginseng|lingzhi|lotus)$/.test(id))return '株';
@@ -1638,7 +1645,7 @@ const TITLES=[
   ['善人','因果 10 以上',()=>(S.karma||0)>=10],['魔頭','因果 −10 以下',()=>(S.karma||0)<=-10],
   ['長生客','活過五百歲',()=>S.age>=6000],['輪迴客','第二世以上',()=>(S.gen||1)>=2],['叛宗之人','叛出宗門',()=>!!S.flags.trSect],['情深','任一人好感 85 以上',()=>Object.values(S.fav||{}).some(v=>v>=85)]
 ];
-function titleSec(){const U=TITLES.filter(t=>t[2]());return `<h4>稱號</h4><p class="small">稱號不是境界，是你這一生做過的事。可以選一個掛在名字前。</p>${U.length?`<div class="seg">${U.map(t=>`<button data-m="title" data-id="${t[0]}" class="${S.title===t[0]?'on':''}">${t[0]}</button>`).join('')}</div>`:''}<p class="small">${TITLES.filter(t=>!t[2]()).map(t=>`${t[0]}：${t[1]}`).join('　')}</p>`}
+function titleSec(){const U=TITLES.filter(t=>t[2]());return `<details class="fold" data-fold="titles" ${foldO('titles',false)}><summary>稱號<small>已得 ${U.length} 個${S.title?`・掛著「${esc(S.title)}」`:''}・未得 ${TITLES.length-U.length} 個</small></summary><p class="small">稱號不是境界，是你這一生做過的事。可以選一個掛在名字前。</p>${U.length?`<div class="seg">${U.map(t=>`<button data-m="title" data-id="${t[0]}" class="${S.title===t[0]?'on':''}">${t[0]}</button>`).join('')}</div>`:''}<p class="small">${TITLES.filter(t=>!t[2]()).map(t=>`${t[0]}：${t[1]}`).join('　')}</p></details>`}
 {const bm0=bagModal;bagModal=function(){bm0();const c=$('card'),row=c.querySelector('.row');if(row)row.insertAdjacentHTML('beforebegin',titleSec())}}
 Object.assign(OH,{
   tpn:()=>{S.tpNext=S.tpNext?0:1;closeModal();save();render()},
@@ -1978,11 +1985,11 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>六、清河坊市</summary><div class="hb">
 <ul>
-<li>買物：丹藥、材料、典籍、坐騎等。</li>
-<li>賣物：賣材料、丹藥、法寶。</li>
-<li>代煉：帶材料請丹師代煉，成功率九成，抽成三成，每次耗時十日。</li>
+<li>買物：丹藥、材料、典籍、坐騎等，分丹鋪、藥材行、符鋪、器鋪・書肆，分類標題寫著有幾種，點開才看得到品項和購買鈕。</li>
+<li>賣物：賣材料、丹藥、法寶。清單順序固定，賣完的那列會留著顯示「已賣完」，換分頁或離開坊市後才消失，不怕連按賣錯。</li>
+<li>代煉：帶材料請丹師代煉，成功率九成，抽成三成，每次耗時十日。清單分「材料夠的」「材料不夠的」兩段，預設只展開材料夠的。</li>
 <li>拍賣：每年一次，暗中競價。</li>
-<li>黑市：便宜、收購價高，但有機會被正道巡查。</li>
+<li>黑市：便宜、收購價高，但有機會被正道巡查。「黑市貨」「黑市收購」各收成一段，預設展開黑市貨。</li>
 </ul>
 <p>名聲高有折扣，惡名昭彰會漲價。</p>
 </div></details>
@@ -2039,7 +2046,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
-<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，歷練中收服、閉關煉化，最多同時持有三種。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷 +5%、紫電天雷 +7%、九霄神雷 +10%、寂滅黑雷 +13%）。其中<b>星源</b>類（如螢火星砂、北斗星源、天樞星核、太初星髓）煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
+<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，歷練中收服、閉關煉化，最多同時持有三種。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷 +5%、紫電天雷 +7%、九霄神雷 +10%、寂滅黑雷 +13%）。其中<b>星源</b>類（如螢火星砂、北斗星源、天樞星核、太初星髓）煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
 <li><b>參悟法則</b>（化神以後，靈物錄頁）：身上持有某類靈物，就能參悟對應法則——火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
 <li><b>法則融合</b>（煉虛以後，靈物錄頁「法則融合」）：兩道都已大成的法則可以融合，閉關二十年（可分次累積）、靈石 30000，<b>每一世只能選一組</b>。原本兩道法則的效果照留，另外加上融合效果：火＋雷「天罰真火」勝算、煉器 +5%；火＋冰「冰火同源」煉丹 +5%、手動控火穩定區加寬；火＋魂「煉魂真火」神識 +20%、丹符器 +3%；火＋星「星火燎原」佈陣、煉器 +5%；雷＋冰「冰雷交徹」勝算 +5%、心境下降再減半；雷＋魂「雷魂」勝算 +8%；雷＋星「星落天雷」天劫雷傷再 −15%、對九幽魔物 +5%；冰＋魂「冰魄凝魂」閉關心境不降、心魔每百年消一層；冰＋星「寒星照影」修煉 +5%；魂＋星「星魂引路」各地奇遇 +20%。</li>
 <li><b>坐騎</b>：縮短出行時間，有的附加勝算或逃跑。活的要餵，法寶類有耐久，低於 50% 要先修。取得方式：坊市、萬妖嶺馴服、靈寵進化後騎乘、宗門貢獻堂、器房煉製、遊歷奇遇。</li>
@@ -2062,7 +2069,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>天賦</b>：在歷練、遊歷、百藝、行善中覺醒，每種天賦對應一個系統（例如丹心：煉丹成功率 +15%）。在行囊可以查看。「坐忘」（閉關修煉 +10%）要累計閉關滿一百年後，才有機會在「閉關十年」時覺醒。</li>
 <li><b>心魔幻影</b>：因果 −4 以下且築基以上時，在黑霧山脈、古修遺跡歷練可能遇到惡念化成的心魔幻影攔路。斬散它可去掉一層心魔、心境 +3；打輸會受傷、心境大損。</li>
 <li><b>血脈</b>：龍、鳳、雷、玄龜、古魔，特定事件或衝關時可能覺醒，元嬰後可返祖。</li>
-<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前；畫面左上角第一行是稱號（和「存檔」同一排），第二行是名字（和名聲、「玩法說明」同一排）。</li>
+<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前（行囊裡的「稱號」平常收成一行，點開才能選擇或查看未得稱號的條件）；畫面左上角第一行是稱號（和「存檔」同一排），第二行是名字（和名聲、「玩法說明」同一排）。</li>
 </ul>
 </div></details>
 

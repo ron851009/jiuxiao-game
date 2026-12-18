@@ -25,7 +25,7 @@ function boardModal(){
   const L=board(),SL=storyList();
   for(const t of L){const e=EVENTS.find(x=>x.id===t.e);if(e?.sk)t.d=e.d||1}
   modal(`<h3>${inAcad()?'委託清單':'任務清單'}</h3><p class="small">每年年初換一批；全部做完也會補新的。難度越高，獎勵越稀有，還可能提升根骨、悟性等素質。每件任務耗時一個月，途中可能另有額外獎勵。</p>
-  ${SL.length?`<h4>找上門的事</h4><div class="pick">${SL.map(e=>`<button data-m="ostory" data-id="${e.id}"><b>${esc(tTitle(e))}</b><small>${e.newCall?'宗門派工・一個月':'人物劇情・一個月'}</small></button>`).join('')}</div>`:''}
-  <h4>${inAcad()?'書院委託':'任務堂'}</h4><div class="pick">${L.map((t,i)=>{const ev=EVENTS.find(e=>e.id===t.e);return `<button data-m="otk" data-i="${i}" ${t.st?'disabled':''}><b><span class="dif d${Math.min(4,t.d)}" style="display:inline-block;margin:0 6px 0 0;padding:0 8px;border:1px solid;border-radius:10px;font-size:13px">${DIFF[t.d]}${t.team?'・組隊':''}</span>${esc(tTitle(ev))}</b><small>${t.st===1?'已完成':t.st===-1?'失敗':`${orgCur()}約 ${Math.round(25*tier()*tCm(t))}・${t.rew.map(rewLb).join('、')}`}</small></button>`}).join('')}</div>
+  ${SL.length?`<h4>找上門的事</h4><div class="pick">${SL.map(e=>`<button class="task-one" data-m="ostory" data-id="${e.id}"><b>${esc(tTitle(e))}</b><small>${e.newCall?'宗門派工・一個月':'人物劇情・一個月'}</small></button>`).join('')}</div>`:''}
+  <h4>${inAcad()?'書院委託':'任務堂'}</h4><div class="pick">${L.map((t,i)=>{const ev=EVENTS.find(e=>e.id===t.e);return `<button class="task-one" data-m="otk" data-i="${i}" ${t.st?'disabled':''}><b><span class="dif d${Math.min(4,t.d)}" style="display:inline-block;margin:0 6px 0 0;padding:0 8px;border:1px solid;border-radius:10px;font-size:13px">${DIFF[t.d]}${t.team?'・組隊':''}</span>${esc(tTitle(ev))}</b><small>${t.st===1?'已完成':t.st===-1?'失敗':`${orgCur()}約 ${Math.round(25*tier()*tCm(t))}・${t.rew.map(rewLb).join('、')}`}</small></button>`}).join('')}</div>
   <div class="row"><button data-m="org">返回</button><button class="go" data-m="close">關閉</button></div>`);
 }

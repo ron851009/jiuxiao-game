@@ -1,16 +1,20 @@
+/* V17.6.18：賣物清單固定排序，賣完的列留著顯示「已賣完」，離開賣物頁才消失 */
+var sellKeep=null,bkKeep=null;
+function keepSellList(keep){const now=Object.keys(S.bag).filter(id=>ITEMS[id]&&ITEMS[id].sell&&(S.bag[id]||0)>0);const ci=id=>BAG_CATS.findIndex(c=>c[0]===bagCat(id));
+  if(!keep)keep=now.slice().sort((a,b)=>ci(a)-ci(b));else for(const id of now)if(!keep.includes(id))keep.push(id);return keep}
 function shopModal(){
   const sells=Object.keys(S.bag).filter(id=>ITEMS[id]&&ITEMS[id].sell);
   const tabs=`<div class="tabs">${[['buy','買物'],['sell','賣物'],['dai','代煉'],['auc','拍賣'],['black','黑市']].map(([k,n])=>`<button data-m="stab" data-id="${k}" class="${shopTab===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(shopTab==='sell'){
     const arts=S.arts.filter(a=>!a.natal&&!a.dragon&&!a.xs&&!Object.values(S.eq).includes(a.u));
     modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b>。賣東西不耗時間。</p>
-    <h4>收購物品</h4>${sells.length?`<ul class="items">${sells.map(id=>{const it=ITEMS[id];return `<li><div><b>${it.n}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${sellP(id)} 靈石</span></div><button data-m="sell" data-id="${id}">賣一個</button></li>`}).join('')}</ul>`:'<p class="empty">沒有可出售的物品。</p>'}
+    <h4>收購物品</h4>${(sellKeep=keepSellList(sellKeep)).length?`<ul class="items">${sellKeep.map(id=>{const it=ITEMS[id],n=S.bag[id]||0;return n>0?`<li><div><b>${it.n}</b><span class="sub">持有 ×${n}・每個 ${sellP(id)} 靈石</span></div><button data-m="sell" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${it.n}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`}).join('')}</ul>`:'<p class="empty">沒有可出售的物品。</p>'}
     <h4>收購法寶</h4><p class="small">價格看品階、品質、強化、耐久與靈紋；古寶三倍價。裝備中與本命法寶不能賣。</p>${arts.length?`<ul class="items">${arts.map(a=>`<li><div><b>${artName(a)}</b><span class="sub">賣價 ${artPrice(a)} 靈石</span><small>${artTag(a)}・${effText(a)}</small></div><button data-m="sellart" data-id="${a.u}">賣出</button></li>`).join('')}</ul>`:'<p class="empty">沒有可出售的法寶。</p>'}
     <div class="row"><button class="go" data-m="close">離開坊市</button></div>`);
     return;
   }
   const openShops=$('modal').open?new Set([...$('card').querySelectorAll('.shop-buy details[open]')].map(d=>d.dataset.shop)):new Set();
-  const shopSection=(id,title,items)=>`<details data-shop="${id}" ${openShops.has(id)?'open':''}><summary>${title}</summary><ul class="items">${items}</ul></details>`;
+  const shopSection=(id,title,items)=>`<details data-shop="${id}" ${openShops.has(id)?'open':''}><summary>${title}<small>${(items.match(/<li>/g)||[]).length} 種・點開購買</small></summary><ul class="items">${items}</ul></details>`;
   modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b>。逛坊市不耗時間。</p>
   <div class="shop-buy">
     ${(()=>{
