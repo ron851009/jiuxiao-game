@@ -484,6 +484,7 @@ def run(browser, baseline, width):
     check(end['stones'] == 80 and end['bag'] == {'core3': 1} and end['fame'] == -1,
           '黑市買入三階妖丹後遇巡查，按餘額扣兩成並減一名聲')
     p.evaluate('Math.random = () => 0.8')
+    p.locator('[data-fold=bk-sell] > summary').tap()  # V17.6.18：黑市收購預設收起
     p.locator('[data-m=bks][data-id=core3]').tap()
     p.reload()
     end = state(p)

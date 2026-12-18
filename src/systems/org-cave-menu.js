@@ -26,6 +26,7 @@ function caveModal(){
   <div class="seg"><button data-m="secx">自訂閉關年數</button></div>
   <div class="seg">${(()=>{const bb=inSect()&&!S.org.guest&&quota();const st=bb?' style="flex:1 1 0;min-width:0"':'';return `<button data-m="ostone"${st}>${stOn?'關閉靈石輔修':'打開靈石輔修'}</button>${bb?`<button data-m="obao"${st} ${S.realm>=2?'':'disabled'}>${S.org.pre?`已報備 ${S.org.pre} 年`:'閉關報備'}</button>`:''}`})()}</div>
   <h4>目前的加成</h4><ul class="steps">${plus.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <details class="fold" data-fold="cave-help" ${foldO('cave-help',false)}><summary>說明<small>${ranks?'洞府等級、':''}閉關時會發生的事</small></summary>
   ${ranks}
   <h4>閉關時會發生的事</h4><ul class="steps">
   <li>只有選<b>十年以上</b>的閉關（含自訂），每滿一年才有機會<b>頓悟</b>：功法進篇、下次衝關加成、推演出丹方、符譜、陣譜。悟性、心境越高，連續閉關越久，機會越大。</li>
@@ -34,7 +35,7 @@ function caveModal(){
   <li>閉關時心境會慢慢下降，下山遊歷可以回復。</li>
   <li>會把你叫醒的有：<b>年貢不夠繳</b>（同一年最多叫醒一次，報備可免）、<b>九幽魔潮爆發</b>、師尊死劫。</li>
   <li>閉關不能超過剩餘壽元：會在閉關中壽盡時，先跳出壽元提醒。</li>
-  <li>出關時會列出這段時間的見聞：錯過的墜星湖秘境、宗門大比，以及故人的近況。</li></ul>
+  <li>出關時會列出這段時間的見聞：錯過的墜星湖秘境、宗門大比，以及故人的近況。</li></ul></details>
   <div class="row">${inOrg?'<button data-m="org">返回</button>':''}<button class="go" data-m="close">關閉</button></div>`);
 }
 Object.assign(OH,{ointro:()=>sectIntro(),ocavem:()=>caveModal(),ostone:()=>{S.useStone=!S.useStone;save();render();caveModal()},obaob:()=>caveModal()});
