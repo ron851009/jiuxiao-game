@@ -39,7 +39,7 @@ const SEV=[
     {t:'上前相認',r:()=>{S.flags.linSect=1;if(S.flags.lin.s==='saved'){favAdd('lin',10);return '林玄風笑著拍拍你的肩：「原來恩公也入了青雲宗。往後任務堂有好差事，我先留給你。」'+gain(50)}favAdd('lin',-5);return '林玄風看了你很久，淡淡地說：「青雲宗門規森嚴，你好自為之。」'}},
     {t:'低頭走開',r:()=>{S.flags.linSect=1;return '你接了任務牌就走。他好像沒認出你，又好像認出了。'}}]},
   {a:'sect',w:2,c:()=>S.flags.qin===1&&favGet('qin')>=10&&aliveNpc('qin'),foe:'赤鱗妖蟒',t:'秦霜接了一趟除妖任務，路過你門口時停了一下：「赤鱗妖蟒，一個人不好打。你來不來？」',ch:[
-    {t:()=>`同行（勝算${odds(lvl()+1)}%）`,r:()=>{S.flags.qin=2;if(fight(lvl()+1)){favAdd('qin',15);return '你替她擋了蟒尾一擊，她一劍斬下蟒首。回程時，她破天荒地多說了幾句話。'+gain(30)}favAdd('qin',8);wound(5);return '妖蟒太強，秦霜拖著你撤了回來：「下次，換我欠你。」'}},
+    {t:()=>`同行（勝算${odds(lvl()+1)}%）`,ally:{n:'秦霜',v:'一劍刺向'},r:()=>{S.flags.qin=2;if(fight(lvl()+1)){favAdd('qin',15);return (allyHit?'你替她擋了蟒尾一擊，她一劍斬下蟒首。':'你替她擋了蟒尾一擊，趁隙斬下蟒首。她收劍看了你一眼。')+'回程時，她破天荒地多說了幾句話。'+gain(30)}favAdd('qin',8);wound(5);return '妖蟒太強，秦霜拖著你撤了回來：「下次，換我欠你。」'}},
     {t:'這次不去',r:()=>{favAdd('qin',-3);return '秦霜點點頭，一個人走了。'}}]},
   {a:'sect',w:2,c:()=>S.flags.qin===2&&favGet('qin')>=30&&aliveNpc('qin'),t:'醫堂傳來消息：秦霜在任務中為了護住兩個外門師弟，被妖毒所傷，昏迷不醒。',ch:[
     {t:'守在她床前（多留一個月）',r:()=>{if(!passMonth())return '';S.flags.qin=3;favAdd('qin',20);return '一個月裡，你每天替她運功逼毒。她醒來時，第一眼看見的是你，怔了很久，說：「你一直在？」'+XJ(4)}},

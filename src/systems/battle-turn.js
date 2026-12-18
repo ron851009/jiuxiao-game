@@ -22,6 +22,7 @@ function battleAct(a){
   if(b.intent.k==='guard'&&dmg&&!(b.stun>0)){dmg*=.5;b.log[b.log.length-1]+=`（${b.name}${fk().ints[2].split('，')[0]}，傷害減半）`}
   b.ehp-=dmg;
   if(b.sha>0&&b.ehp>0){b.sha--;const sd=pdmg()*.5;b.ehp-=sd;b.log.push(`殺陣運轉，劍氣絞向${b.name}，造成${Math.round(sd)}點傷害。`)}
+  if(b.ally&&b.ehp>0&&Math.random()<ALLY_RATE){let ad=pdmg()*.5;if(b.intent.k==='guard'&&!(b.stun>0))ad*=.5;if(ad>0){b.ehp-=ad;b.ally.hits++;b.log.push(`${b.ally.n}${b.ally.v}${b.name}，造成${Math.max(1,Math.round(ad))}點傷害。`)}else b.log.push(`${b.ally.n}出手，被${b.name}避開了。`)}
   if(b.ehp<=0){if(b.used&&Math.random()<.1)awaken('fight',1,true);endBattle(true);return}
   let ed=0;const k=b.stun>0?'stun':b.intent.k;if(k==='stun'){b.stun--;b.log.push(`${b.name}被陣光鎮住，動彈不得。`)}
   if(k==='atk')ed=edmg();else if(k==='rage')ed=edmg()*1.5;else if(k==='smash')ed=edmg()*2.3;

@@ -539,7 +539,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.19</span>：衝關連敗保底——金丹以上衝關失敗，心境最低只扣到 30；同一瓶頸第 3 敗起，每次修為只損一成；失敗造成的傷勢最多累積 36 個月；失敗視窗寫出保底內容｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.20</span>：同伴真的出手——和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老並肩作戰時，同伴每回合約三成機會出手，打贏的文字依同伴有沒有出手而不同；拍賣出價鈕標出拍下機率，同一年拍品不重複；防禦說明補上重擊仍可能很痛｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -668,6 +668,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .need-miss{color:#e0735f;font-weight:600}
 /* 警告、缺料一律紅字：不被清單、小字等一般文字顏色蓋掉 */
 #card .fl-note{color:#d9b864;font-size:.92em}
+#card .bid-p{display:block;font-size:.62em;opacity:.85;line-height:1.2}
 #card .warn,#card .need-miss,#hcard .warn,#card li.warn *:not(button):not(.gold){color:#e0735f}
 .card button.craft-ready{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}
 .card button.craft-ready:disabled{background:#1b201c;color:var(--dim);border-color:var(--line);font-weight:400}
@@ -1063,7 +1064,7 @@ function tourGo(i){
 }
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
-  if(!force&&curFe[j]){startBattle(j,curFe[j]);return}
+  if(!force&&curFe[j]){allyHit=false;startBattle(j,curFe[j]);return}
   notes=[];
   const ev=curEv,label=typeof c.t==='function'?c.t():c.t;
   const rewardBefore=curArea?.tour||curArea?.explore||AREAS.some(a=>a.id===curArea?.id)?travelOutcome():null;
@@ -1179,7 +1180,7 @@ const ATKS=['huo','lei','tl','fy'];
 function renderEvent(){
   const ev=curEv,area=curArea;
   curFe={};
-  const chs=ev.ch.map((c,j)=>{lastOdds=null;const t=typeof c.t==='function'?c.t():c.t;const fe=/勝算/.test(t)&&lastOdds?{...lastOdds,t}:null;if(fe)curFe[j]=fe;return {c,j,t}}).filter(x=>!x.c.c||x.c.c());
+  const chs=ev.ch.map((c,j)=>{lastOdds=null;const t=typeof c.t==='function'?c.t():c.t;const fe=/勝算/.test(t)&&lastOdds?{...lastOdds,t,ally:c.ally||null}:null;if(fe)curFe[j]=fe;return {c,j,t}}).filter(x=>!x.c.c||x.c.c());
   const isFight=chs.some(x=>/勝算/.test(x.t));
   let bar='';
   if(isFight){
@@ -1962,7 +1963,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>手動</b>：每回合看對手的「意圖」再決定行動。
 <ul>
 <li>攻擊；鬥技（耗 30 靈力，傷害較高，依功法不同有回血、減傷等效果）。</li>
-<li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦。</li>
+<li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦。重擊即使防禦，仍可能受到 50 點以上的傷害；生命低時先服回春丹或撤退。</li>
+<li>同行：和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老一起打的戰鬥，同伴每回合約三成機會出手，傷害約是你普通攻擊的一半，戰報用金色字寫出。速戰速決時同伴不出手。</li>
 <li>對手「防守」時，你的傷害減半。</li>
 <li>丹藥、符籙、戰鬥陣盤、靈寵助攻、遁地符、逃跑。</li>
 </ul></li>

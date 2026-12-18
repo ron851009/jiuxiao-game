@@ -20,9 +20,9 @@ function openMasterCrisis(){
       }});
     }
   }else{
-    ch.push({t:()=>`與${cfg.ally}聯手破局（勝算${odds(lvl()+1,cfg.el)}%）`,r:()=>{
+    ch.push({t:()=>`與${cfg.ally}聯手破局（勝算${odds(lvl()+1,cfg.el)}%）`,ally:{n:cfg.ally,v:'出手相助，一掌拍向'},r:()=>{
       if(!passMonth())return '';
-      if(fight(lvl()+1,cfg.el))return masterCrisisWin(id,`你與${cfg.ally}前後夾擊，順利擊潰${cfg.foe}，保住了師尊性命！`);
+      if(fight(lvl()+1,cfg.el))return masterCrisisWin(id,allyHit?`你與${cfg.ally}前後夾擊，順利擊潰${cfg.foe}，保住了師尊性命！`:`你搶在${cfg.ally}之前擊潰${cfg.foe}，${cfg.ally}護住師尊心脈，保住了師尊性命！`);
       wound(8);return `你與${cfg.ally}終究不敵${cfg.foe}，被迫重傷退回。\n`+masterCrisisFail(id,'救援戰敗');
     }});
   }

@@ -5,7 +5,7 @@ for(const a of ['mist','ruin']){
   ]});
 }
 EVENTS.push({a:'lake',w:2.6,c:()=>inSect()&&S.flags?.dbRival&&S.flags.dbRival.sid===sid0()&&!(S.flags.dbRival.n==='韓烈'&&NPC.han?.dead?.()),foe:'奪寶散修',get t(){return `墜星湖岸邊一處靈寶光柱沖天，幾名散修正在爭搶。忽見一道熟悉身影落在你身側——竟是昔日宗門大比交手過的${S?.flags?.dbRival?.n||'同門勁敵'}！「道友別來無恙，不如聯手退敵，寶物平分如何？」`},ch:[
-  {t:()=>`與同門聯手退敵（勝算${odds(Math.max(1,lvl()-1))}%）`,r:()=>{const rn=S.flags.dbRival?.n||'同門勁敵';delete S.flags.dbRival;if(fight(Math.max(1,lvl()-1))){give('meteor');give('fruit');S.xj=clamp(S.xj+4,0,100);return `你與${rn}默契合擊，輕易擊退散修！兩人依約平分戰利品，你得星隕鐵一塊、延壽果一枚。`}wound(6);return '敵眾我寡，你們各自突圍而去。'}},
+  {t:()=>`與同門聯手退敵（勝算${odds(Math.max(1,lvl()-1))}%）`,ally:{n:()=>S.flags.dbRival?.n||'同門勁敵',v:'劍光一閃，刺向'},r:()=>{const rn=S.flags.dbRival?.n||'同門勁敵';delete S.flags.dbRival;if(fight(Math.max(1,lvl()-1))){give('meteor');give('fruit');S.xj=clamp(S.xj+4,0,100);return `${allyHit?`你與${rn}默契合擊，輕易擊退散修！`:`你擊退散修，${rn}在旁接應。`}兩人依約平分戰利品，你得星隕鐵一塊、延壽果一枚。`}wound(6);return '敵眾我寡，你們各自突圍而去。'}},
   {t:'拱手謝絕，各自尋寶',r:()=>{delete S.flags.dbRival;return '對方含笑點頭，轉身掠向湖心深處。'}}
 ]});
 for(const a of ['mist','ruin']){

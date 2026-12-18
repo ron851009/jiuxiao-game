@@ -21,7 +21,7 @@ EVENTS.push(
     {t:'跟他喝一壺',r:()=>{S.flags.mowen=1;favAdd('mowen',10);return '他講了一晚上天南地北的事，沒有一句是真的，又好像每一句都是真的。'}},
     {t:'起身離開',r:()=>{S.flags.mowen=1;return '他舉杯朝你的背影晃了晃。'}}]},
   {a:'tour',w:2,c:()=>S.flags.mowen===1&&favGet('mowen')>=10&&aliveNpc('mowen'),foe:'追兵',t:'莫問被一群人追著跑，一頭撞進你懷裡：「救命！我只是偷了他們一壺酒！」',ch:[
-    {t:()=>`替他擋下（勝算${odds(lvl())}%）`,r:()=>{S.flags.mowen=2;if(fight(lvl())){favAdd('mowen',15);return '追兵退了。莫問拍拍你的肩：「夠義氣。」後來你才知道，他偷的是一份救人的解藥。'}favAdd('mowen',8);wound(4);return '你們一起挨了頓揍，躲在橋下笑了半天。'}},
+    {t:()=>`替他擋下（勝算${odds(lvl())}%）`,ally:{n:'莫問',v:'甩出一把飛刀，打向'},r:()=>{S.flags.mowen=2;if(fight(lvl())){favAdd('mowen',15);return '追兵退了。莫問拍拍你的肩：「夠義氣。」後來你才知道，他偷的是一份救人的解藥。'}favAdd('mowen',8);wound(4);return '你們一起挨了頓揍，躲在橋下笑了半天。'}},
     {t:'把他交出去',r:()=>{S.flags.mowen=2;favAdd('mowen',-15);return '莫問看了你一眼，沒說話。'}}]},
   {a:'tour',w:2,c:()=>S.flags.mowen===2&&favGet('mowen')>=35&&aliveNpc('mowen'),t:'莫問難得清醒，帶你上了一座沒有名字的山。山頂有一座孤墳，他說那是他的過去。',ch:[
     {t:'問他墳裡是誰',r:()=>{S.flags.mowen=3;favAdd('mowen',15);return '他沉默了很久：「是我自己。從前的那個我。」他把酒倒在墳前，第一次沒有喝。'}},
