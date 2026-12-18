@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -539,7 +539,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.20</span>：同伴真的出手——和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老並肩作戰時，同伴每回合約三成機會出手，打贏的文字依同伴有沒有出手而不同；拍賣出價鈕標出拍下機率，同一年拍品不重複；防禦說明補上重擊仍可能很痛｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.21</span>：化神衝煉虛的按鈕改成「闖心魔關・迎天劫」——先過心魔關、再渡天劫，按鈕照實際順序寫｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -4233,7 +4233,7 @@ function preBreak(){
     :`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>`;
   const rateBox=`${rateHead}${S.realm===4?'<p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>':''}${S.realm===5?`<p class="small">衝擊${rn(6)}須先過心魔關（比元嬰更難 10%），再渡五道天雷（渡劫成功後破境機率再 +10%）。${S.pxd?'<br>破虛渡厄丹生效中：心魔關 +'+S.pxd.d+'%、天劫雷傷 −'+S.pxd.t+'%。':''}</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>`:''}<p class="small">${chips.join(' ・ ')}</p>`;
   const skipN=fateSkipBreakNote();
-  modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${skipN}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===4||S.realm===5?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
+  modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${skipN}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===5?'闖心魔關・迎天劫':S.realm===4?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
   btMsg='';
 }
 Object.assign(OH,{
@@ -6016,7 +6016,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>心境</b>：建議維持在 <b>80 以上</b>（修煉 ×1.1）；太低會拖慢修煉、降低突破率與心魔關把握。掉到 50 以下可下山遊歷行善、靜心或服清心丹回復。</li>
 <li><b>神識</b>：由境界、悟性、功法品階、心紋法寶與神魂宗門共同決定。影響歷練中的神識震懾／感應把握、煉丹畫符精細加成（最多 +10%），並在歷練時有機會額外察覺隱蔽靈草。</li>
 <li><b>衝擊煉虛</b>：化神巔峰後，先要有一道法則「小成」，再過一次心魔關（比元嬰難 10%），最後渡<b>五道天雷</b>（扛不住時一樣兩成身死）。冰之法則、《太陰玄冰錄》提高心魔關；雷之法則、《太霄雷典》減少雷傷；化神丹藥「破虛渡厄丹」兩者都加。煉虛四小層各需 120萬／160萬／210萬／280萬修為，壽元上限約一萬二千年。</li>
-<li><b>大境界</b>：衝元嬰要過心魔關（衝關前建議拉滿心境、備妥清心丹，並減少心魔與惡名），衝關按鈕與畫面上的大字是「心魔關 × 成嬰」相乘的<b>合計成功率</b>，兩關各自的數字列在下方；衝化神分兩關，第一關是天劫，第二關的大字是<b>扛過天劫後的突破成功率</b>，扛過天劫仍可能突破失敗，這個百分比不是按下衝關起算的總成功率。衝擊化神要渡三道天雷，建議至少準備<b>中／上品護身符</b>、<b>本命法寶</b>、<b>回春丹</b>，或配合陣法與神雷類靈物減傷。每道雷可選一種方式應對：<b>運功護體</b>（耗 40 靈力，減傷四成半）、<b>以法寶抵擋</b>（減傷六成，一般法寶耐久 −40，本命法寶不耗耐久但每場限一次）、<b>祭護身符</b>（下品七成機會減傷五成、失手全傷；中品減傷七成；上品減傷九成並心境 +5）、以攻擊符迎擊（減傷四成）、服回春丹先回血再硬抗。<b style="color:#e0605a">扛不住天雷（護體被打穿）時有兩成機率身死道消</b>（元神出竅、護身符、鳳血可擋）；沒死則修為散去一半、重傷三年。</li>
+<li><b>大境界</b>：衝元嬰要過心魔關（衝關前建議拉滿心境、備妥清心丹，並減少心魔與惡名），衝關按鈕與畫面上的大字是「心魔關 × 成嬰」相乘的<b>合計成功率</b>，兩關各自的數字列在下方；衝化神分兩關，第一關是天劫，第二關的大字是<b>扛過天劫後的突破成功率</b>，扛過天劫仍可能突破失敗，這個百分比不是按下衝關起算的總成功率；衝煉虛也是兩關，先過心魔關、再渡五道天雷，所以按鈕寫「闖心魔關・迎天劫」。衝擊化神要渡三道天雷，建議至少準備<b>中／上品護身符</b>、<b>本命法寶</b>、<b>回春丹</b>，或配合陣法與神雷類靈物減傷。每道雷可選一種方式應對：<b>運功護體</b>（耗 40 靈力，減傷四成半）、<b>以法寶抵擋</b>（減傷六成，一般法寶耐久 −40，本命法寶不耗耐久但每場限一次）、<b>祭護身符</b>（下品七成機會減傷五成、失手全傷；中品減傷七成；上品減傷九成並心境 +5）、以攻擊符迎擊（減傷四成）、服回春丹先回血再硬抗。<b style="color:#e0605a">扛不住天雷（護體被打穿）時有兩成機率身死道消</b>（元神出竅、護身符、鳳血可擋）；沒死則修為散去一半、重傷三年。</li>
 <li><b>頓悟、心境試煉</b>：只有選十年以上的閉關（閉關十年、五十年、百年，或自訂十年以上，含宗門洞府）才會頓悟（功法進篇、衝關加成、悟出配方）與遇到出關小事件；閉關一年以上，出關前可能遇到心境試煉。</li>
 <li>常用丹藥：築基丹（衝築基，連服效果遞減）、清心丹（衝關前服用）、降塵丹、定魂丹等，都有適用境界。</li>
 </ul>

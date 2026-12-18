@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: 檢查 index.html 與 src 打包結果一致
+        run: python build.py check
       - name: 安裝測試瀏覽器
         run: |
           python -m pip install playwright==1.55.0
