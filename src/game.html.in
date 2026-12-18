@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.4";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -655,6 +655,8 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.big.fail h3{color:#e0735f}
 .card.big.win h3{color:var(--gold)}
 .need-miss{color:#e0735f;font-weight:600}
+/* 警告、缺料一律紅字：不被清單、小字等一般文字顏色蓋掉 */
+#card .warn,#card .need-miss,#hcard .warn,#card li.warn *:not(button):not(.gold){color:#e0735f}
 .card button.craft-ready{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}
 .card button.craft-ready:disabled{background:#1b201c;color:var(--dim);border-color:var(--line);font-weight:400}
 .buy-pop-ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(6,7,6,.68)}

@@ -44,12 +44,12 @@ function duesForecast(mo,burn){
 function duesFcHtml(F,full){
   if(!F||!F.k)return '';const ok=F.rows.filter(r=>!r.short),bad=F.short;
   return `<h4>宗門年貢（${sectN()}${rankName()}・每年 ${F.q}）</h4><ul class="steps">
+  ${F.rows.filter(r=>r.demote).map(r=>`<li class="warn">連續兩年不足：九霄曆 ${r.y} 年底會被降為${r.demote}（之後每年年貢 ${r.newQ}）。</li>`).join('')}
+  ${F.rows.some(r=>r.expel)?`<li class="warn">外門弟子連續三年不足會被逐出宗門：照這樣閉關，九霄曆 ${F.rows.find(r=>r.expel).y} 年底就會被逐出。</li>`:''}
   <li>${full?'若閉滿，':''}會經過 <b class="gold">${F.k}</b> 次年底結算，共應繳 <b>${F.rows.reduce((a,r)=>a+r.q,0)}</b>${F.rows.some(r=>r.expel)?'（算到被逐出那年為止）':''}。</li>
   <li>可用：預繳 ${F.pre0} 年、貢獻 ${F.c0}、靈石 ${F.s0}（每點貢獻 ${DUES_ST} 靈石）${F.burn?'；靈石輔修開著，已先扣掉輔修會用的靈石再算':''}。</li>
   ${ok.length?`<li><span class="gtxt">九霄曆 ${ok[0].y}${ok.length>1?`～${ok[ok.length-1].y}`:''} 年${bad.length?'中繳得起的年份':'的年貢繳得起'}</span>，年底執事堂照順序自動扣，不會叫醒你${F.sUsed?`（其中以靈石補繳約 ${F.sUsed}）`:''}。</li>`:''}
   ${bad.length?`<li class="warn">九霄曆 ${bad[0].y} 年起繳不齊（${bad[0].y} 年差 ${bad[0].short}${bad.length>1?`，共 ${bad.length} 年不足`:''}）：那一年年底前會叫醒你一次。只繳得出一部分時，已扣的不退，仍會記過一次。</li>`:''}
-  ${F.rows.filter(r=>r.demote).map(r=>`<li class="warn">連續兩年不足：九霄曆 ${r.y} 年底會被降為${r.demote}（之後每年年貢 ${r.newQ}）。</li>`).join('')}
-  ${F.rows.some(r=>r.expel)?`<li class="warn">外門弟子連續三年不足會被逐出宗門：照這樣閉關，九霄曆 ${F.rows.find(r=>r.expel).y} 年底就會被逐出。</li>`:''}
   </ul>`;
 }
 // 閉關前壽元檢查：會在閉關中壽盡就先提醒。kind：sec（閉關、參悟）或 heal（療傷）

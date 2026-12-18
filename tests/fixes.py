@@ -131,6 +131,14 @@ with sync_playwright() as p:
     check(r['above'] and r['visible'], f'「閉關 N 年」在修為上面、一打開就看得到 {r}')
     check(r['inBox'] and r['off'] < 4, f'「年」在框內且數字＋年置中 {r}')
     ev("closeModal();0"); pg.wait_for_timeout(450)
+    # test.4：警告清單項目實際顯示成紅字，被逐出提示排在年貢那段第一行
+    run("S.org.c=0;S.stones=16;secxY=8;secxOpen();return 0")
+    r = pg.evaluate("""()=>{const c=document.getElementById('card'),L=[...c.querySelectorAll('li.warn')];const red=e=>{const m=getComputedStyle(e).color.match(/\\d+/g).map(Number);return m[0]>180&&m[1]<140&&m[2]<130};
+      const h=[...c.querySelectorAll('h4')].find(x=>x.textContent.startsWith('宗門年貢'));const first=h.nextElementSibling.querySelector('li');
+      return {n:L.length,allRed:L.every(red),first:first.textContent.slice(0,12)}}""")
+    check(r['n'] >= 2 and r['allRed'], f'自訂閉關的警告清單項目都是紅字 {r}')
+    check(r['first'].startswith('外門弟子連續三年'), f'被逐出提示排在年貢第一行 {r}')
+    ev("closeModal();0"); pg.wait_for_timeout(450)
     # 外門弟子：預估寫出哪一年被逐出，和實際年底結算一致
     r = run("""S.org.c=0;S.stones=16;const F=duesForecast(96,false);const ex=F.rows.find(x=>x.expel)?.y;let real=0;
       for(let i=1;i<=96&&S.org;i++){S.m++;if(S.m%12===0){orgYear();if(!S.org)real=S.m/12}}
