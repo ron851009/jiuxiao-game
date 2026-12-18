@@ -84,10 +84,10 @@ const EVENTS=[
     {t:()=>win(3),r:()=>{if(fight(3)){give('lingzhi');return '火鱗蜥倒下，你小心摘下火靈芝。'}wound(6);return '火鱗蜥噴出烈焰，你負傷退走。火靈芝還在那裡。'}},
     {t:'先撤，改日再來',r:()=>'你記下了位置。'}]},
   {a:'mist',w:2,lv:[1,2],c:()=>!S.flags.su,t:'一名女散修叫住你：「我叫蘇晚晴，盯上了一條黑風蟒。一人難敵，兩人五五分，如何？」',ch:[
-    {t:()=>`聯手（勝算${odds(3)}%）`,r:()=>{const fate=Math.random()<.65?'alive':'dead';S.flags.su={m:S.m,fate};if(fight(3)){give('core2');S.stones+=50;return '兩人合力斬殺黑風蟒。分完戰利品，蘇晚晴笑著說：「後會有期。」'}wound(6);return '黑風蟒太強，蘇晚晴拼死把你拖出戰場。「欠我一次。」她說。'}},
+    {t:()=>`聯手（勝算${odds(3)}%）`,ally:{n:'蘇晚晴',v:'祭出飛劍，斬向'},r:()=>{const fate=Math.random()<.65?'alive':'dead';S.flags.su={m:S.m,fate};if(fight(3)){give('core2');S.stones+=50;return (allyHit?'兩人合力斬殺黑風蟒。':'你斬殺了黑風蟒，蘇晚晴在旁掠陣。')+'分完戰利品，蘇晚晴笑著說：「後會有期。」'}wound(6);return '黑風蟒太強，蘇晚晴拼死把你拖出戰場。「欠我一次。」她說。'}},
     {t:'婉拒',r:()=>{S.flags.su={m:S.m,fate:'none'};return '蘇晚晴聳聳肩，獨自往深山去了。'}}]},
   {a:'*',w:0,pri:1,c:()=>S.flags.su?.fate==='alive'&&!S.flags.su.d&&S.m-S.flags.su.m>=96&&aliveNpc('su'),t:'蘇晚晴的傳訊符飛到你手中：「古修遺跡深處有一座完整的洞府，敢不敢一起去？」',ch:[
-    {t:()=>`同行（勝算${odds(5)}%）`,r:()=>{S.flags.su.d=1;S.flags.su.ok=1;if(fight(5)){give('fruit');give(S.realm<=1?'zjd':'pei');return `你們破開洞府禁制，分得延壽果與${S.realm<=1?'築基丹':'培元丹'}。蘇晚晴說：「下一次，換你找我。」`}wound(12);return '洞府機關兇險，兩人都帶傷而回，一無所獲。'}},
+    {t:()=>`同行（勝算${odds(5)}%）`,ally:{n:'蘇晚晴',v:'祭出飛劍，斬向'},r:()=>{S.flags.su.d=1;S.flags.su.ok=1;if(fight(5)){give('fruit');give(S.realm<=1?'zjd':'pei');return `你們破開洞府禁制，分得延壽果與${S.realm<=1?'築基丹':'培元丹'}。蘇晚晴說：「下一次，換你找我。」`}wound(12);return '洞府機關兇險，兩人都帶傷而回，一無所獲。'}},
     {t:'回信婉拒',r:()=>{S.flags.su.d=1;return '你回了信。從此再沒收到她的消息。'}}]},
   {a:'*',w:0,pri:1,c:()=>S.flags.su?.fate==='dead'&&!S.flags.su.d&&S.m-S.flags.su.m>=96,t:'坊市裡有人在議論：一個叫蘇晚晴的女散修，死在了古修遺跡深處。',ch:[
     {t:'默然',r:()=>{S.flags.su.d=1;S.xj=Math.max(0,S.xj-10);return '你想起那句「後會有期」。心境−10。'}}]},

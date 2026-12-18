@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -539,7 +539,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.19</span>：衝關連敗保底——金丹以上衝關失敗，心境最低只扣到 30；同一瓶頸第 3 敗起，每次修為只損一成；失敗造成的傷勢最多累積 36 個月；失敗視窗寫出保底內容｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.20</span>：同伴真的出手——和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老並肩作戰時，同伴每回合約三成機會出手，打贏的文字依同伴有沒有出手而不同；拍賣出價鈕標出拍下機率，同一年拍品不重複；防禦說明補上重擊仍可能很痛｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -668,6 +668,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .need-miss{color:#e0735f;font-weight:600}
 /* 警告、缺料一律紅字：不被清單、小字等一般文字顏色蓋掉 */
 #card .fl-note{color:#d9b864;font-size:.92em}
+#card .bid-p{display:block;font-size:.62em;opacity:.85;line-height:1.2}
 #card .warn,#card .need-miss,#hcard .warn,#card li.warn *:not(button):not(.gold){color:#e0735f}
 .card button.craft-ready{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}
 .card button.craft-ready:disabled{background:#1b201c;color:var(--dim);border-color:var(--line);font-weight:400}
@@ -1565,10 +1566,10 @@ const EVENTS=[
     {t:()=>win(3),r:()=>{if(fight(3)){give('lingzhi');return '火鱗蜥倒下，你小心摘下火靈芝。'}wound(6);return '火鱗蜥噴出烈焰，你負傷退走。火靈芝還在那裡。'}},
     {t:'先撤，改日再來',r:()=>'你記下了位置。'}]},
   {a:'mist',w:2,lv:[1,2],c:()=>!S.flags.su,t:'一名女散修叫住你：「我叫蘇晚晴，盯上了一條黑風蟒。一人難敵，兩人五五分，如何？」',ch:[
-    {t:()=>`聯手（勝算${odds(3)}%）`,r:()=>{const fate=Math.random()<.65?'alive':'dead';S.flags.su={m:S.m,fate};if(fight(3)){give('core2');S.stones+=50;return '兩人合力斬殺黑風蟒。分完戰利品，蘇晚晴笑著說：「後會有期。」'}wound(6);return '黑風蟒太強，蘇晚晴拼死把你拖出戰場。「欠我一次。」她說。'}},
+    {t:()=>`聯手（勝算${odds(3)}%）`,ally:{n:'蘇晚晴',v:'祭出飛劍，斬向'},r:()=>{const fate=Math.random()<.65?'alive':'dead';S.flags.su={m:S.m,fate};if(fight(3)){give('core2');S.stones+=50;return (allyHit?'兩人合力斬殺黑風蟒。':'你斬殺了黑風蟒，蘇晚晴在旁掠陣。')+'分完戰利品，蘇晚晴笑著說：「後會有期。」'}wound(6);return '黑風蟒太強，蘇晚晴拼死把你拖出戰場。「欠我一次。」她說。'}},
     {t:'婉拒',r:()=>{S.flags.su={m:S.m,fate:'none'};return '蘇晚晴聳聳肩，獨自往深山去了。'}}]},
   {a:'*',w:0,pri:1,c:()=>S.flags.su?.fate==='alive'&&!S.flags.su.d&&S.m-S.flags.su.m>=96&&aliveNpc('su'),t:'蘇晚晴的傳訊符飛到你手中：「古修遺跡深處有一座完整的洞府，敢不敢一起去？」',ch:[
-    {t:()=>`同行（勝算${odds(5)}%）`,r:()=>{S.flags.su.d=1;S.flags.su.ok=1;if(fight(5)){give('fruit');give(S.realm<=1?'zjd':'pei');return `你們破開洞府禁制，分得延壽果與${S.realm<=1?'築基丹':'培元丹'}。蘇晚晴說：「下一次，換你找我。」`}wound(12);return '洞府機關兇險，兩人都帶傷而回，一無所獲。'}},
+    {t:()=>`同行（勝算${odds(5)}%）`,ally:{n:'蘇晚晴',v:'祭出飛劍，斬向'},r:()=>{S.flags.su.d=1;S.flags.su.ok=1;if(fight(5)){give('fruit');give(S.realm<=1?'zjd':'pei');return `你們破開洞府禁制，分得延壽果與${S.realm<=1?'築基丹':'培元丹'}。蘇晚晴說：「下一次，換你找我。」`}wound(12);return '洞府機關兇險，兩人都帶傷而回，一無所獲。'}},
     {t:'回信婉拒',r:()=>{S.flags.su.d=1;return '你回了信。從此再沒收到她的消息。'}}]},
   {a:'*',w:0,pri:1,c:()=>S.flags.su?.fate==='dead'&&!S.flags.su.d&&S.m-S.flags.su.m>=96,t:'坊市裡有人在議論：一個叫蘇晚晴的女散修，死在了古修遺跡深處。',ch:[
     {t:'默然',r:()=>{S.flags.su.d=1;S.xj=Math.max(0,S.xj-10);return '你想起那句「後會有期」。心境−10。'}}]},
@@ -1768,7 +1769,7 @@ function tourGo(i){
 }
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
-  if(!force&&curFe[j]){startBattle(j,curFe[j]);return}
+  if(!force&&curFe[j]){allyHit=false;startBattle(j,curFe[j]);return}
   notes=[];
   const ev=curEv,label=typeof c.t==='function'?c.t():c.t;
   const rewardBefore=curArea?.tour||curArea?.explore||AREAS.some(a=>a.id===curArea?.id)?travelOutcome():null;
@@ -2140,7 +2141,7 @@ const ATKS=['huo','lei','tl','fy'];
 function renderEvent(){
   const ev=curEv,area=curArea;
   curFe={};
-  const chs=ev.ch.map((c,j)=>{lastOdds=null;const t=typeof c.t==='function'?c.t():c.t;const fe=/勝算/.test(t)&&lastOdds?{...lastOdds,t}:null;if(fe)curFe[j]=fe;return {c,j,t}}).filter(x=>!x.c.c||x.c.c());
+  const chs=ev.ch.map((c,j)=>{lastOdds=null;const t=typeof c.t==='function'?c.t():c.t;const fe=/勝算/.test(t)&&lastOdds?{...lastOdds,t,ally:c.ally||null}:null;if(fe)curFe[j]=fe;return {c,j,t}}).filter(x=>!x.c.c||x.c.c());
   const isFight=chs.some(x=>/勝算/.test(x.t));
   let bar='';
   if(isFight){
@@ -2862,6 +2863,7 @@ EVENTS.push(...KEV);
 EVENTS.forEach(e=>{e.id=e.t.slice(0,10)});
 
 /* ===== V0.7：回合制戰鬥、鬥技流派、天劫、化神 ===== */
+const ALLY_RATE=.3;let allyHit=false;
 let BT=null,TB=null,forcedFight=null,lastOdds=null,curFe={};
 const SKILL={tuna:['靈氣彈',1.6,''],qingyuan:['青元劍氣',1.7,''],guiyuan:['歸元掌',1.8,''],chiyang:['赤陽焚天掌',2.1,'火'],qingmu:['青木纏絲',1.7,'木'],xuanming:['玄冥寒罡',1.8,'寒'],xingyan:['星落',2.0,''],wanxiang:['萬象歸一',2.4,''],xuesha:['血煞斬',2.2,'血']};
 const SKD={qingmu:'命中後回復10點生命',xuanming:'寒氣使敵人本回合攻擊減弱三成',xuesha:'吸取敵人氣血，回復10點生命',chiyang:'火屬性，剋寒屬性敵人',wanxiang:'萬法歸一，威力最強'};
@@ -3155,7 +3157,7 @@ function startBattle(j,fe){quickF=0;
   let hp0=100,mp0=mmp;
   if(curEv?.dabi&&S.org?.db?.r>0&&S.org.db.hp!=null){hp0=Math.min(100,Math.round(S.org.db.hp+(100-S.org.db.hp)*.5));mp0=Math.min(mmp,Math.round(S.org.db.mp+(mmp-S.org.db.mp)*.5))}
   const emhp=curEv?.dabiBoss?125:100;
-  BT={j,p,name,kind:fi.k,boss:isBoss(fe.e),mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,log:[`${name}${FK[fi.k].open}。這一戰的勝算約${Math.round(p*100)}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
+  BT={j,p,name,kind:fi.k,boss:isBoss(fe.e),mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${FK[fi.k].open}。這一戰的勝算約${Math.round(p*100)}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
   nextIntent();renderBattle();syncJudBT();save();
 }
 const bv=()=>{const r=Math.random();return r<.12?0:r<.24?1.8:.5+Math.random()},bpr=()=>{const p=Math.min(.97,Math.max(.03,BT.p));return p/(1-p)};
@@ -3166,9 +3168,9 @@ function renderBattle(){
   const b=BT,[sn,sm,sel]=skill(),flee=fleeRate(b);
   const atks=atkKeys().filter(id=>!(curEv?.dabi&&pqBase(id)==='fy'));
   modal(`<h3>${b.name}</h3>
-  <div class="bstat"><div><span>你・生命 ${Math.round(b.hp)}</span>${bar(b.hp,'hp')}<span>靈力 ${Math.round(b.mp)}${b.mmp>100?` / ${b.mmp}`:''}</span>${bar(b.mp/(b.mmp||100)*100,'mp')}</div><div><span>${b.name}${b.boss?'（強敵）':''}・${fk().hp} ${Math.round(b.ehp)}</span>${bar(b.ehp/(b.emhp||100)*100,'eh')}</div></div>
+  <div class="bstat"><div><span>你・生命 ${Math.round(b.hp)}</span>${bar(b.hp,'hp')}<span>靈力 ${Math.round(b.mp)}${b.mmp>100?` / ${b.mmp}`:''}</span>${bar(b.mp/(b.mmp||100)*100,'mp')}</div><div><span>${b.name}${b.boss?'（強敵）':''}・${fk().hp} ${Math.round(b.ehp)}</span>${bar(b.ehp/(b.emhp||100)*100,'eh')}</div></div>${b.ally?`<p class="small gold">同行：${b.ally.n}・每回合約三成機會出手</p>`:''}
   <p class="intent ${b.intent.k==='charge'||b.intent.k==='smash'?'warn':''}">${b.stun>0?`${b.name}被陣光鎮住（還有${b.stun}回合）`:b.name+b.intent.d}</p>${[b.sha>0&&`殺陣${b.sha}`,b.shou>0&&`守陣${b.shou}`,b.yin>0&&`隱匿${b.yin}`].filter(Boolean).length?`<p class="small gold">陣法運轉中：${[b.sha>0&&`殺陣${b.sha}回合`,b.shou>0&&`守陣${b.shou}回合`,b.yin>0&&`隱匿${b.yin}回合`].filter(Boolean).join('、')}</p>`:''}
-  <div class="blog">${b.log.slice(-4).map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+  <div class="blog">${b.log.slice(-4).map(x=>`<p${b.ally&&x.startsWith(b.ally.n)?' class="gold"':''}>${esc(x)}</p>`).join('')}</div>
   <div class="bgrid">
     <button data-m="ba" data-id="atk"><b>攻擊</b><small>不耗靈力</small></button>
     <button data-m="ba" data-id="skill" ${b.mp>=30?'':'disabled'}><b>${sn}</b><small>耗30靈力${sel&&KE[sel]===b.el?'・屬性相剋':''}</small></button>
@@ -3206,6 +3208,7 @@ function battleAct(a){
   if(b.intent.k==='guard'&&dmg&&!(b.stun>0)){dmg*=.5;b.log[b.log.length-1]+=`（${b.name}${fk().ints[2].split('，')[0]}，傷害減半）`}
   b.ehp-=dmg;
   if(b.sha>0&&b.ehp>0){b.sha--;const sd=pdmg()*.5;b.ehp-=sd;b.log.push(`殺陣運轉，劍氣絞向${b.name}，造成${Math.round(sd)}點傷害。`)}
+  if(b.ally&&b.ehp>0&&Math.random()<ALLY_RATE){let ad=pdmg()*.5;if(b.intent.k==='guard'&&!(b.stun>0))ad*=.5;if(ad>0){b.ehp-=ad;b.ally.hits++;b.log.push(`${b.ally.n}${b.ally.v}${b.name}，造成${Math.max(1,Math.round(ad))}點傷害。`)}else b.log.push(`${b.ally.n}出手，被${b.name}避開了。`)}
   if(b.ehp<=0){if(b.used&&Math.random()<.1)awaken('fight',1,true);endBattle(true);return}
   let ed=0;const k=b.stun>0?'stun':b.intent.k;if(k==='stun'){b.stun--;b.log.push(`${b.name}被陣光鎮住，動彈不得。`)}
   if(k==='atk')ed=edmg();else if(k==='rage')ed=edmg()*1.5;else if(k==='smash')ed=edmg()*2.3;
@@ -3220,7 +3223,7 @@ function battleAct(a){
   b.turn=(b.turn||0)+1;b.mp=Math.min(b.mmp||100,b.mp+8);nextIntent();renderBattle();syncJudBT();save();
 }
 function endBattle(out,txt){
-  const j=BT.j,bhp=BT.hp,bmp=BT.mp;BT=null;if(S.jud?.bt)delete S.jud.bt;
+  const j=BT.j,bhp=BT.hp,bmp=BT.mp;allyHit=!!(BT.ally&&BT.ally.hits>0);BT=null;if(S.jud?.bt)delete S.jud.bt;
   if(out==='fled'){lastFoeK=null;const ev0=curEv;curEv=null;S.armed=null;notes=[];if(ev0?.jud)txt+=judEscape();if(curTask)txt+=taskEnd(0);if(ev0?.dabi)txt+=dabiEnd();showResult(txt);return}
   if(out===true&&curEv?.dabi&&S.org?.db){S.org.db.hp=Math.max(1,Math.round(bhp));S.org.db.mp=Math.max(0,Math.round(bmp))}
   forcedFight=out;choose(j,true);forcedFight=null;
@@ -3496,7 +3499,7 @@ const SEV=[
     {t:'上前相認',r:()=>{S.flags.linSect=1;if(S.flags.lin.s==='saved'){favAdd('lin',10);return '林玄風笑著拍拍你的肩：「原來恩公也入了青雲宗。往後任務堂有好差事，我先留給你。」'+gain(50)}favAdd('lin',-5);return '林玄風看了你很久，淡淡地說：「青雲宗門規森嚴，你好自為之。」'}},
     {t:'低頭走開',r:()=>{S.flags.linSect=1;return '你接了任務牌就走。他好像沒認出你，又好像認出了。'}}]},
   {a:'sect',w:2,c:()=>S.flags.qin===1&&favGet('qin')>=10&&aliveNpc('qin'),foe:'赤鱗妖蟒',t:'秦霜接了一趟除妖任務，路過你門口時停了一下：「赤鱗妖蟒，一個人不好打。你來不來？」',ch:[
-    {t:()=>`同行（勝算${odds(lvl()+1)}%）`,r:()=>{S.flags.qin=2;if(fight(lvl()+1)){favAdd('qin',15);return '你替她擋了蟒尾一擊，她一劍斬下蟒首。回程時，她破天荒地多說了幾句話。'+gain(30)}favAdd('qin',8);wound(5);return '妖蟒太強，秦霜拖著你撤了回來：「下次，換我欠你。」'}},
+    {t:()=>`同行（勝算${odds(lvl()+1)}%）`,ally:{n:'秦霜',v:'一劍刺向'},r:()=>{S.flags.qin=2;if(fight(lvl()+1)){favAdd('qin',15);return (allyHit?'你替她擋了蟒尾一擊，她一劍斬下蟒首。':'你替她擋了蟒尾一擊，趁隙斬下蟒首。她收劍看了你一眼。')+'回程時，她破天荒地多說了幾句話。'+gain(30)}favAdd('qin',8);wound(5);return '妖蟒太強，秦霜拖著你撤了回來：「下次，換我欠你。」'}},
     {t:'這次不去',r:()=>{favAdd('qin',-3);return '秦霜點點頭，一個人走了。'}}]},
   {a:'sect',w:2,c:()=>S.flags.qin===2&&favGet('qin')>=30&&aliveNpc('qin'),t:'醫堂傳來消息：秦霜在任務中為了護住兩個外門師弟，被妖毒所傷，昏迷不醒。',ch:[
     {t:'守在她床前（多留一個月）',r:()=>{if(!passMonth())return '';S.flags.qin=3;favAdd('qin',20);return '一個月裡，你每天替她運功逼毒。她醒來時，第一眼看見的是你，怔了很久，說：「你一直在？」'+XJ(4)}},
@@ -3849,7 +3852,7 @@ EVENTS.push(
     {t:'陪他喝一罈',r:()=>{S.flags.lu=1;favAdd('lu',10);return '他酒量很差，三杯下肚就開始講宗門裡每個人的糗事：哪個長老怕貓，哪個執事偷藏私房靈石。\n唯獨不講他自己。'+XJ(3)}},
     {t:'婉拒',r:()=>{S.flags.lu=1;return '陸行舟哈哈一笑：「那下次。大師兄的酒，隨時都在。」'}}]},
   {a:'sect',w:2,c:()=>S.flags.lu===1&&favGet('lu')>=10&&aliveNpc('lu'),foe:'陣中妖靈',t:'護山大陣有一角鬆動，執事派陸行舟去修。他探頭進你的洞府：「缺個幫手，來不來？」',ch:[
-    {t:()=>`同去（勝算${odds(lvl()+1)}%）`,r:()=>{S.flags.lu=2;if(fight(lvl()+1)){favAdd('lu',15);return '陣眼裡鑽出一隻妖靈。他嘴上嘻嘻哈哈，出手卻快得驚人。\n修好陣，他躺在草地上望天：「你比我當年強多了。」'+gain(30)}favAdd('lu',8);wound(5);return '妖靈比想像中凶。陸行舟把你護在身後，自己挨了一記，還衝你笑：「沒事，皮厚。」'}},
+    {t:()=>`同去（勝算${odds(lvl()+1)}%）`,ally:{n:'陸行舟',v:'一指點向'},r:()=>{S.flags.lu=2;if(fight(lvl()+1)){favAdd('lu',15);return '陣眼裡鑽出一隻妖靈。'+(allyHit?'他嘴上嘻嘻哈哈，出手卻快得驚人。':'他嘴上嘻嘻哈哈，在旁替你壓住陣眼。')+'\n修好陣，他躺在草地上望天：「你比我當年強多了。」'+gain(30)}favAdd('lu',8);wound(5);return '妖靈比想像中凶。陸行舟把你護在身後，自己挨了一記，還衝你笑：「沒事，皮厚。」'}},
     {t:'這次不去',r:()=>{favAdd('lu',-3);return '「行，那我自己去。」他吹著口哨走了。'}}]},
   {a:'sect',w:2,c:()=>S.flags.lu===2&&favGet('lu')>=30&&aliveNpc('lu'),t:'你值守藥園那晚，一場雷火燒了半片靈田。\n執事追究時，陸行舟搶先一步站出來：「是我喝多了，沒看好。」',ch:[
     {t:'站出來說是自己的事',r:()=>{S.flags.lu=3;favAdd('lu',20);S.karma++;return '執事罰了你們兩個，一起去礦脈挖三個月寒鐵。\n他一邊挖一邊笑你：「傻。」可那三個月，他再也沒提過喝酒的事。'+lose(30)+XJ(4)}},
@@ -4666,7 +4669,7 @@ EVENTS.push(
     {t:'跟他喝一壺',r:()=>{S.flags.mowen=1;favAdd('mowen',10);return '他講了一晚上天南地北的事，沒有一句是真的，又好像每一句都是真的。'}},
     {t:'起身離開',r:()=>{S.flags.mowen=1;return '他舉杯朝你的背影晃了晃。'}}]},
   {a:'tour',w:2,c:()=>S.flags.mowen===1&&favGet('mowen')>=10&&aliveNpc('mowen'),foe:'追兵',t:'莫問被一群人追著跑，一頭撞進你懷裡：「救命！我只是偷了他們一壺酒！」',ch:[
-    {t:()=>`替他擋下（勝算${odds(lvl())}%）`,r:()=>{S.flags.mowen=2;if(fight(lvl())){favAdd('mowen',15);return '追兵退了。莫問拍拍你的肩：「夠義氣。」後來你才知道，他偷的是一份救人的解藥。'}favAdd('mowen',8);wound(4);return '你們一起挨了頓揍，躲在橋下笑了半天。'}},
+    {t:()=>`替他擋下（勝算${odds(lvl())}%）`,ally:{n:'莫問',v:'甩出一把飛刀，打向'},r:()=>{S.flags.mowen=2;if(fight(lvl())){favAdd('mowen',15);return '追兵退了。莫問拍拍你的肩：「夠義氣。」後來你才知道，他偷的是一份救人的解藥。'}favAdd('mowen',8);wound(4);return '你們一起挨了頓揍，躲在橋下笑了半天。'}},
     {t:'把他交出去',r:()=>{S.flags.mowen=2;favAdd('mowen',-15);return '莫問看了你一眼，沒說話。'}}]},
   {a:'tour',w:2,c:()=>S.flags.mowen===2&&favGet('mowen')>=35&&aliveNpc('mowen'),t:'莫問難得清醒，帶你上了一座沒有名字的山。山頂有一座孤墳，他說那是他的過去。',ch:[
     {t:'問他墳裡是誰',r:()=>{S.flags.mowen=3;favAdd('mowen',15);return '他沉默了很久：「是我自己。從前的那個我。」他把酒倒在墳前，第一次沒有喝。'}},
@@ -4724,7 +4727,7 @@ function daiLian(i,qty=1){
 const AUCP=[['star',1],['fruit',1],['meteor',3],['lotus',2],['core3',3],['dhd',1],['yyd',1],['fy',1],['tl',2]];
 function aucLots(){
   if(S.auc?.y===year()){xsAucAdd(S.auc);return S.auc.L}
-  const L=[];for(let i=0;i<3;i++){const [id,n]=AUCP[rnd(0,AUCP.length-1)];const base=Math.round(ITEMS[id].sell*n*1.5);L.push({k:'i',id,n,base,hid:Math.round(base*(1+Math.random())),st:0})}
+  const L=[],pool=AUCP.slice();for(let i=0;i<3;i++){const [id,n]=pool.splice(rnd(0,pool.length-1),1)[0];const base=Math.round(ITEMS[id].sell*n*1.5);L.push({k:'i',id,n,base,hid:Math.round(base*(1+Math.random())),st:0})}
   if(chk(50)){const g=pickGf(chk(30)?5:4);if(g){const base=[0,300,1500,6000,20000,60000][GF[g].gr];L.push({k:'gf',id:g,n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}}
   if(chk(40)){const base=8000;L.push({k:'anc',n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}
   S.auc={y:year(),L};xsAucAdd(S.auc);return L;
@@ -4744,7 +4747,7 @@ Object.assign(OH,{xsbk:k=>{const x=xsBlack().find(y=>y.k===k);if(!x||S.stones<x.
   const msg=shopMsg?`<p class="gold">${esc(shopMsg).replace(/\n/g,'<br>')}</p>`:'';shopMsg='';
   let body='';
   if(shopTab==='dai')body=`<p class="small">把材料交給坊市丹師代煉，成功率九成，抽成三成（以成丹的市價計）。不必是丹師，每份耗時十日，可一次委託多份。</p>${(()=>{const R=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!r.cure),ok=R.filter(([r])=>daiMax(r)>=1),no=R.filter(([r])=>daiMax(r)<1);const row=([r,i])=>{const mx=daiMax(r),q=mx>0?clamp(daiQty[i]||1,1,mx):1;daiQty[i]=q;const fee=daiFee(r),tot=fee*q,feeTxt=q>1?`酬勞${tot}靈石（${q}份・${q*10}日）`:`酬勞${fee}靈石`;return `<li><div><b>${gtag(r.id)}${ITEMS[r.id].n}</b><span class="sub">${feeTxt}</span><small>功效：${ITEMS[r.id].d}<br>材料（每份）：${matHtml(r.mat)}${mx>1?`｜最多可代煉 ${mx} 份`:''}</small></div><span class="qty-act"><span class="qty-box"><button data-m="dqty" data-id="${i}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="dqty" data-id="${i}" data-i="1" ${mx<=1||q>=mx?'disabled':''}>＋</button></span><button data-m="dai" data-id="${q}" data-i="${i}" class="${mx>=1?'craft-ready':''}" ${mx>=1?'':'disabled'}>代煉</button></span></li>`};return `<details class="fold" data-fold="dai-ok" ${foldO('dai-ok',true)}><summary>材料夠的<small>${ok.length} 種</small></summary>${ok.length?`<ul class="items">${ok.map(row).join('')}</ul>`:'<p class="empty">身上的材料還不夠代煉任何一種。</p>'}</details><details class="fold" data-fold="dai-no" ${foldO('dai-no',false)}><summary>材料不夠的<small>${no.length} 種</small></summary><ul class="items">${no.map(row).join('')}</ul></details>`})()}`;
-  if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${lotN(l)}</b><small>起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}</button>`).join('')}</span>`}</li>`).join('')}</ul>`;
+  if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。<br>按鈕下方是拍下機率：出起標價幾乎拍不到，多出三成約三成，多出八成約八成。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${lotN(l)}</b><small>起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}<small class="bid-p">${['幾乎拍不到','約三成','約八成'][v]}</small></button>`).join('')}</span>`}</li>`).join('')}</ul>`;
   if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有一成半的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><details class="fold" data-fold="bk-buy" ${foldO('bk-buy',true)}><summary>黑市貨<small>${BLK.length} 件</small></summary><ul class="items">${BLK.map((x,i)=>`<li><div><b>${gtag(x.id)}${ITEMS[x.id].n}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}${xsBlackRows()}</ul></details><details class="fold" data-fold="bk-sell" ${foldO('bk-sell',false)}><summary>黑市收購<small>${(bkKeep=keepSellList(bkKeep)).filter(id=>(S.bag[id]||0)>0).length} 種可賣</small></summary>${bkKeep.length?`<ul class="items">${bkKeep.map(id=>(S.bag[id]||0)>0?`<li><div><b>${ITEMS[id].n}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${ITEMS[id].n}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}</details>`}
   modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b></p>${msg}${body}<div class="row"><button class="go" data-m="close">離開坊市</button></div>`);
 }}
@@ -4840,7 +4843,7 @@ SE('qianji',{w:0,pri:1,c:()=>inS('qianji')&&!S.flags.fangcun,t:'樓裡的機關�
 SE('qianji',{w:2,c:()=>inS('qianji')&&st('fangcun',1)&&favGet('fangcun')>=10&&aliveNpc('fangcun'),t:'方寸在修樓中最大的護樓傀儡，修了三個月，誰都不讓碰。他問你：「你……要不要幫我遞工具？」',ch:[{t:'每天準時來幫他',r:()=>{S.flags.fangcun=2;favAdd('fangcun',15);S.qi.xp+=3;pl('fangcun','每天準時幫他修護樓傀儡');return '傀儡修好那天，他第一次笑了。器道經驗+3。'}},{t:'有空才來',r:()=>{S.flags.fangcun=2;favAdd('fangcun',-4);return '你來了兩次就沒再來。他也沒問。'}}]});
 SE('qianji',{w:0,pri:1,c:()=>inS('qianji')&&st('fangcun',2)&&favGet('fangcun')>=40&&aliveNpc('fangcun'),t:'方寸把一隻木鳥放在你掌心。木鳥撲了撲翅膀，在你手上轉了一圈。「它會一直飛回你身邊。」他說，「我……做不出會說話的。」',ch:[{t:'告訴他，這樣就夠了',r:()=>{S.flags.fangcun=3;favAdd('fangcun',18);pl('fangcun','他送你一隻會飛回你身邊的木鳥');return '他的耳朵紅透了。'}}]});
 /* 正一道宮・謝清虛 */
-SE('zhengyi',{w:0,pri:1,c:()=>inS('zhengyi')&&!S.flags.xieqx,foe:'作祟的厲鬼',t:'第一次下山降妖，宮中派了一個年輕道士跟你同行。「謝清虛。」他行了一禮，「這次的厲鬼，生前是被冤死的。」',ch:[{t:()=>`先打散它（勝算${odds(lvl())}%）`,r:()=>{S.flags.xieqx=1;pl('xieqx','一起下山降妖');if(fight(lvl())){favAdd('xieqx',5);return '厲鬼散了。謝清虛沉默了一會兒：「它本來可以被超度的。」'}wound(4);return '你們合力才把厲鬼制住。'}},{t:'先查清冤情，再超度它',r:()=>{S.flags.xieqx=1;favAdd('xieqx',15);S.karma+=2;pl('xieqx','一起查清冤情、超度厲鬼');return '你們花了三天查清真相，厲鬼含笑而去。謝清虛看著你，眼裡有光。'}}]});
+SE('zhengyi',{w:0,pri:1,c:()=>inS('zhengyi')&&!S.flags.xieqx,foe:'作祟的厲鬼',t:'第一次下山降妖，宮中派了一個年輕道士跟你同行。「謝清虛。」他行了一禮，「這次的厲鬼，生前是被冤死的。」',ch:[{t:()=>`先打散它（勝算${odds(lvl())}%）`,ally:{n:'謝清虛',v:'揮出一道鎮魂符，打向'},r:()=>{S.flags.xieqx=1;pl('xieqx','一起下山降妖');if(fight(lvl())){favAdd('xieqx',5);return '厲鬼散了。謝清虛沉默了一會兒：「它本來可以被超度的。」'}wound(4);return '你們合力才把厲鬼制住。'}},{t:'先查清冤情，再超度它',r:()=>{S.flags.xieqx=1;favAdd('xieqx',15);S.karma+=2;pl('xieqx','一起查清冤情、超度厲鬼');return '你們花了三天查清真相，厲鬼含笑而去。謝清虛看著你，眼裡有光。'}}]});
 SE('zhengyi',{w:2,c:()=>inS('zhengyi')&&st('xieqx',1)&&favGet('xieqx')>=10&&aliveNpc('xieqx'),t:'山下鬧了瘟疫，謝清虛要留下來替村民誦經施藥，問你要不要一起。',ch:[{t:'留下來（多留十日）',r:()=>{if(!passDays(10))return '';S.flags.xieqx=2;favAdd('xieqx',15);S.karma+=2;pl('xieqx','一起在瘟疫村誦經施藥');return '十天後瘟疫退了。他累得在你身邊睡著了。'}},{t:'先回宮覆命',r:()=>{S.flags.xieqx=2;favAdd('xieqx',-2);return '他點點頭：「去吧。」'}}]});
 SE('zhengyi',{w:0,pri:1,c:()=>inS('zhengyi')&&st('xieqx',2)&&favGet('xieqx')>=40&&aliveNpc('xieqx'),t:'道宮的晚課後，謝清虛問你：「你修道，是為了長生，還是為了別的？」',ch:[{t:'為了守住想守的人',r:()=>{S.flags.xieqx=3;favAdd('xieqx',15);pl('xieqx','晚課後，他問你為何修道');return '他想了很久：「那我修道，大概也是為了這個。」'}},{t:'為了長生',r:()=>{S.flags.xieqx=3;favAdd('xieqx',5);pl('xieqx','晚課後，他問你為何修道');return '他笑了：「坦誠。」'}}]});
 /* 血煞宗・紅綃 */
@@ -4849,7 +4852,7 @@ SE('xuesha',{w:2,c:()=>inS('xuesha')&&st('hongxiao',1)&&favGet('hongxiao')>=20&&
 SE('xuesha',{w:0,pri:1,c:()=>inS('xuesha')&&st('hongxiao',2)&&favGet('hongxiao')>=45&&aliveNpc('hongxiao'),t:'血池邊，紅綃第一次笑得像個普通姑娘：「我小時候住在海邊。等我們逃出去，我帶你去看海。」',ch:[{t:'說好',r:()=>{S.flags.hongxiao=3;favAdd('hongxiao',12);pl('hongxiao','血池邊，她說要帶你去看海');return '那是你在血煞宗聽過最乾淨的一句話。'}}]});
 /* 噬魂教・無名 */
 SE('shihun',{w:0,pri:1,c:()=>inS('shihun')&&!S.flags.wuming,t:'同屋的青年沒有名字。他說入教那天，教中把他的名字和記憶都收進了魂幡。「你叫我什麼都可以。」',ch:[{t:'問他想不想找回來',r:()=>{S.flags.wuming=1;favAdd('wuming',12);pl('wuming','他沒有名字，你問他想不想找回來');return '他愣了很久：「……想。」'}},{t:'就叫他「喂」',r:()=>{S.flags.wuming=1;favAdd('wuming',-2);pl('wuming','你叫他「喂」');return '他點點頭，好像也不在乎。'}}]});
-SE('shihun',{w:2,c:()=>inS('shihun')&&st('wuming',1)&&favGet('wuming')>=10&&aliveNpc('wuming'),t:'無名打聽到，他的那縷記憶封在護法的魂幡第三層。他說要去偷，問你能不能替他望風。',ch:[{t:()=>`陪他一起去（勝算${odds(lvl()+1)}%）`,r:()=>{S.flags.wuming=2;if(fight(lvl()+1)){favAdd('wuming',20);pl('wuming','你陪他從魂幡裡偷回記憶');return '他握著那縷記憶，渾身發抖。他想起來了：他有一個妹妹。'}wound(6);favAdd('wuming',10);return '你們被發現了，負傷逃回。他說：「沒關係，至少你來了。」'}},{t:'太危險了，勸他別去',r:()=>{S.flags.wuming=2;favAdd('wuming',-5);return '他一個人去了，回來時什麼也沒帶。'}}]});
+SE('shihun',{w:2,c:()=>inS('shihun')&&st('wuming',1)&&favGet('wuming')>=10&&aliveNpc('wuming'),t:'無名打聽到，他的那縷記憶封在護法的魂幡第三層。他說要去偷，問你能不能替他望風。',ch:[{t:()=>`陪他一起去（勝算${odds(lvl()+1)}%）`,ally:{n:'無名',v:'從暗處撲出，一爪抓向'},r:()=>{S.flags.wuming=2;if(fight(lvl()+1)){favAdd('wuming',20);pl('wuming','你陪他從魂幡裡偷回記憶');return '他握著那縷記憶，渾身發抖。他想起來了：他有一個妹妹。'}wound(6);favAdd('wuming',10);return '你們被發現了，負傷逃回。他說：「沒關係，至少你來了。」'}},{t:'太危險了，勸他別去',r:()=>{S.flags.wuming=2;favAdd('wuming',-5);return '他一個人去了，回來時什麼也沒帶。'}}]});
 SE('shihun',{w:0,pri:1,c:()=>inS('shihun')&&st('wuming',2)&&favGet('wuming')>=40&&aliveNpc('wuming'),t:'無名把記憶裡的事一件一件告訴你，最後說：「我的名字還是想不起來。你替我取一個吧。」',ch:[{t:'問他想叫什麼，陪他一起想',r:()=>{S.flags.wuming=3;favAdd('wuming',18);pl('wuming','你們一起替他想了名字');return '你們想了一整夜。天亮時，他說：「就叫『無名』吧。是你陪我想的，這就是我的名字了。」'}},{t:'直接替他取一個',r:()=>{S.flags.wuming=3;favAdd('wuming',6);pl('wuming','你替他取了名字');return '他念了兩遍，點點頭。可你總覺得，他想要的不是一個名字。'}}]});
 /* 舊人物在各自宗門的劇情 */
 SE('tianjian',{w:0,pri:1,c:()=>inS('tianjian')&&S.flags.ying&&!S.flags.yingS&&aliveNpc('ying'),t:'劍坪上，應無塵看見你穿著天劍門的衣服，罕見地愣了一下：「……你也來了。」',ch:[{t:'請他指點劍法',r:()=>{S.flags.yingS=1;favAdd('ying',10);return `他教了你三天。你的劍快了不少。${S.gfs.includes('tianjian1')?'':'他把本門《天劍斬虹錄》的抄本給了你。'}`+(S.gfs.includes('tianjian1')?'':(learnGf('tianjian1'),''))}}]});
@@ -5156,9 +5159,9 @@ function openMasterCrisis(){
       }});
     }
   }else{
-    ch.push({t:()=>`與${cfg.ally}聯手破局（勝算${odds(lvl()+1,cfg.el)}%）`,r:()=>{
+    ch.push({t:()=>`與${cfg.ally}聯手破局（勝算${odds(lvl()+1,cfg.el)}%）`,ally:{n:cfg.ally,v:'出手相助，一掌拍向'},r:()=>{
       if(!passMonth())return '';
-      if(fight(lvl()+1,cfg.el))return masterCrisisWin(id,`你與${cfg.ally}前後夾擊，順利擊潰${cfg.foe}，保住了師尊性命！`);
+      if(fight(lvl()+1,cfg.el))return masterCrisisWin(id,allyHit?`你與${cfg.ally}前後夾擊，順利擊潰${cfg.foe}，保住了師尊性命！`:`你搶在${cfg.ally}之前擊潰${cfg.foe}，${cfg.ally}護住師尊心脈，保住了師尊性命！`);
       wound(8);return `你與${cfg.ally}終究不敵${cfg.foe}，被迫重傷退回。\n`+masterCrisisFail(id,'救援戰敗');
     }});
   }
@@ -6047,7 +6050,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>手動</b>：每回合看對手的「意圖」再決定行動。
 <ul>
 <li>攻擊；鬥技（耗 30 靈力，傷害較高，依功法不同有回血、減傷等效果）。</li>
-<li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦。</li>
+<li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦。重擊即使防禦，仍可能受到 50 點以上的傷害；生命低時先服回春丹或撤退。</li>
+<li>同行：和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老一起打的戰鬥，同伴每回合約三成機會出手，傷害約是你普通攻擊的一半，戰報用金色字寫出。速戰速決時同伴不出手。</li>
 <li>對手「防守」時，你的傷害減半。</li>
 <li>丹藥、符籙、戰鬥陣盤、靈寵助攻、遁地符、逃跑。</li>
 </ul></li>
@@ -6240,7 +6244,7 @@ for(const a of ['mist','ruin']){
   ]});
 }
 EVENTS.push({a:'lake',w:2.6,c:()=>inSect()&&S.flags?.dbRival&&S.flags.dbRival.sid===sid0()&&!(S.flags.dbRival.n==='韓烈'&&NPC.han?.dead?.()),foe:'奪寶散修',get t(){return `墜星湖岸邊一處靈寶光柱沖天，幾名散修正在爭搶。忽見一道熟悉身影落在你身側——竟是昔日宗門大比交手過的${S?.flags?.dbRival?.n||'同門勁敵'}！「道友別來無恙，不如聯手退敵，寶物平分如何？」`},ch:[
-  {t:()=>`與同門聯手退敵（勝算${odds(Math.max(1,lvl()-1))}%）`,r:()=>{const rn=S.flags.dbRival?.n||'同門勁敵';delete S.flags.dbRival;if(fight(Math.max(1,lvl()-1))){give('meteor');give('fruit');S.xj=clamp(S.xj+4,0,100);return `你與${rn}默契合擊，輕易擊退散修！兩人依約平分戰利品，你得星隕鐵一塊、延壽果一枚。`}wound(6);return '敵眾我寡，你們各自突圍而去。'}},
+  {t:()=>`與同門聯手退敵（勝算${odds(Math.max(1,lvl()-1))}%）`,ally:{n:()=>S.flags.dbRival?.n||'同門勁敵',v:'劍光一閃，刺向'},r:()=>{const rn=S.flags.dbRival?.n||'同門勁敵';delete S.flags.dbRival;if(fight(Math.max(1,lvl()-1))){give('meteor');give('fruit');S.xj=clamp(S.xj+4,0,100);return `${allyHit?`你與${rn}默契合擊，輕易擊退散修！`:`你擊退散修，${rn}在旁接應。`}兩人依約平分戰利品，你得星隕鐵一塊、延壽果一枚。`}wound(6);return '敵眾我寡，你們各自突圍而去。'}},
   {t:'拱手謝絕，各自尋寶',r:()=>{delete S.flags.dbRival;return '對方含笑點頭，轉身掠向湖心深處。'}}
 ]});
 for(const a of ['mist','ruin']){
