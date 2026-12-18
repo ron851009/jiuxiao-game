@@ -354,6 +354,29 @@ with sync_playwright() as p:
       S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # V17.6.22-test.3：靈寵四組驗收、墨麟機緣型與奇遇上限、鎮心砂
+    r = ev("""(()=>{closeModal();S.realm=4;const mk=(sp,u,o={})=>({u,sp,st:2,fm:0,lv:40,exp:0,loy:80,age:0,fed:S.m,act:true,...o});
+      const run=L=>{S.pets=L;return {b:petB(),a:petArm(),q:+petQy().toFixed(4),hit:actPet()?.u,rows:petEffRows().map(r=>[r.lb,petN(r.top),r.skip.length])}};
+      const A=run([mk('wolf','a'),mk('turtle','b'),mk('fox','c')]);
+      const B=run([mk('icejiao','a'),mk('turtle','b'),mk('fox','c')]);const turtle=Math.round(petArmRaw(mk('turtle','b'))),ice=Math.round(petArmRaw(mk('icejiao','a')));
+      S.pets=[mk('wolf','a'),mk('snake','b',{act:false})];OH.pact('b');const C=S.pets.map(p=>p.act);closeModal();
+      const yl0=S.tal;S.org={t:'sect',sid:'yushou',r:0,guest:0,c:0,m0:0,joined:0,strike:0,best:0,paid:0};S.flags.yuling=1;
+      const D=run([mk('molin','m'),mk('wolf','w')]);const molinT=PETS.molin.t,xie=fuseB('xie');S.pets=[mk('wolf','w')];const xie0=fuseB('xie');
+      S.org=null;S.pets=[];return {A,B,turtle,ice,C,D,molinT,xie:xie-xie0}})()""")
+    check([x[0] for x in r['A']['rows']] == ['勝算', '減傷', '奇遇'] and [x[2] for x in r['A']['rows']] == [2, 0, 0] and r['A']['hit'] == 'a', f'狼＋龜＋狐：三種效果各一隻提供，龜狐的一般勝算列為未採用 {r["A"]}')
+    check(r['B']['a'] == max(r['turtle'], r['ice']) and r['B']['rows'][1][2] == 1, f'冰蛟＋龜＋狐：減傷取最高、不相加，冰蛟護體列為未採用 {r["B"]} 龜{r["turtle"]} 冰蛟{r["ice"]}')
+    check(r['C'] == [False, True], f'同類兩隻嘗試出戰：換上新的、舊的休息 {r["C"]}')
+    check(r['molinT'] == '緣' and r['D']['q'] <= 0.35 and r['D']['hit'] == 'w' and r['xie'] == 5, f'墨麟機緣型、奇遇封頂 +35、非出擊也有對魔物 +5 {r["D"]} {r["xie"]}')
+    r = ev("""(()=>{closeModal();S.realm=6;S.xj=80;S.flags.zxsha=0;S.bag.zxsha=0;S.bag.mojing=0;S.jyTrips=0;render();const lock=!RECIPES.some(x=>x.id==='zxsha');
+      S.bag.mojing=3;S.jyTrips=1;render();const unl=RECIPES.some(x=>x.id==='zxsha')&&!!S.flags.zxsha;
+      const out=[];for(const L of [1,2,3,4]){for(const use of [false,true]){S.xj=80;S.bag.zxsha=2;S.jyTrip={L,pre:use?['sand']:[],lowXj:false};Math.random=()=>0.99;const t=jyErode();out.push([L,use,80-S.xj,2-(S.bag.zxsha||0)])}}
+      S.xj=80;S.bag.zxsha=1;S.flags.jyRen=0;const ice=S.law;S.law={ice:3};S.jyTrip={L:1,pre:['sand','hus'],lowXj:false};jyErode();const tiny=[80-S.xj,1-(S.bag.zxsha||0)];S.law=ice;
+      S.bag.zxsha=0;S.bag.mojing=0;return {lock,unl,out,tiny}})()""")
+    base = {L: d for L, u, d, c in r['out'] if not u}
+    used = {L: (d, c) for L, u, d, c in r['out'] if u}
+    check(r['lock'] and r['unl'], f'鎮心砂：帶魔晶回來後才解鎖配方 {r["lock"]},{r["unl"]}')
+    check(all(used[L] == (base[L] - min(4, math.floor(base[L]/2+.5), base[L]-1), 1) for L in base), f'鎮心砂：少扣一半最多 4、用掉一份 原{base} 用{used}')
+    check(r['tiny'][0] >= 1 and (r['tiny'][1] == 1 or r['tiny'][0] == 1), f'鎮心砂：原本有扣至少保留 1 點 {r["tiny"]}')
     # V17.6.22-test.2：夢夢六項
     r = ev("""(()=>{closeModal();S.realm=4;S.fame=0;delete S.wt;wtS();const D=k=>wtDef(k);
       return {snow:D('4-10').loc,ward:D('4-6').loc,cart:D('1-1').loc,trade5:D('5-11').loc,g:wtDays(D('4-10')),gT:(S.tpNext=1,wtDays(D('4-10'))),t:(S.tpNext=0,wtDays(D('4-2'))),x:wtDays(D('4-0'))}})()""")
