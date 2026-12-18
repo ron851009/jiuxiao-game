@@ -3,6 +3,8 @@ Object.assign(OH,{
   padopt:id=>{if(id==='wolf'&&S.flags.petEgg){S.flags.petEgg--;dfMsg=adopt('wolf','阿蠻送的')}else if(id==='egg'&&has('petegg')){if((S.pets||[]).length>=3){dfMsg='你的洞府已經養了三隻靈寵，養不下了。'}else{take('petegg');const sp=['snake','fox','hawk','turtle','wolf'][rnd(0,4)];dfMsg='蛋殼裂開了……'+adopt(sp,'靈獸蛋')}}else if(id==='iceegg'&&has('iceegg')){if((S.pets||[]).length>=3){dfMsg='你的洞府已經養了三隻靈寵，養不下了。'}else{take('iceegg');dfMsg='寒霧四散，蛋殼裂開了……'+adopt('icejiao','萬妖嶺冰崖奇遇')}}save();render();dfModal()},
   pfeed:id=>{const [u,k]=id.split(':');feed(u,k);save();render();dfModal()},
   pdreg:id=>{feedDregs(id);save();render();dfModal()},
+  pmore:id=>{const k=S.pets?.find(p=>String(p.u)===String(id))?.u;if(k===undefined)return;if(petOpen.has(k))petOpen.delete(k);else petOpen.add(k);dfModal()},
+  pfeedall:()=>{feedAll();save();render();dfModal()},
   pact:id=>{for(const p of S.pets||[])p.act=p.u===id;save();render();dfModal()},
   pevo:id=>{const [u,fi]=id.split(':');evolve2(u,+fi);save();render();dfModal()},
   fplant:id=>{const [i,s]=id.split(':');plant(+i,s);save();render();dfModal()},

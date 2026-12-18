@@ -780,6 +780,7 @@ def run(browser, baseline, width):
     check(state(p)['yl'] == {'y': 1, 'field': 1, 'pet': 1}, '修煉室只送一股未獲加成，其餘兩處保留')
     p.locator('[data-m=ylback]').tap()
     p.locator('[data-m=dft][data-id=pet]').tap()
+    p.locator('[data-m=pmore]').tap()  # V17.6.17：指定飼料收在「更多」裡
     p.locator('[data-m=pfeed]').tap()
     expect(p.locator('#modal')).to_contain_text('忠誠再+2')
     p.reload()
@@ -864,6 +865,7 @@ def run(browser, baseline, width):
         bag[end_item] = bag.get(end_item, 0) + count
         p = estate([snake], bag)
         p.evaluate('Math.random = () => 0.99')
+        p.locator('[data-m=pmore]').tap()  # V17.6.17：進化收在「更多」裡
         expect(p.locator('[data-m=pevo]')).to_have_count(3)
         p.locator(f'[data-m=pevo][data-id="s:{branch}"]').tap()
         first = state(p)
@@ -875,6 +877,7 @@ def run(browser, baseline, width):
         check([name for name in names if name in detail] == [names[branch]]
               and '三階妖丹2/2' in detail, form + '重開只顯示選定形態所需材料')
         p.evaluate('Math.random = () => 0.99')
+        p.locator('[data-m=pmore]').tap()
         p.locator('[data-m=pevo]').tap()
         expect(p.locator('#modal .items li b').first).to_have_text(form)
         expect(p.locator('[data-m=pevo]')).to_have_count(0)
@@ -885,6 +888,7 @@ def run(browser, baseline, width):
         p.close()
 
     p = estate([dict(snake, st=1, fm=1)], {'lingzhi': 2, 'core3': 2})
+    p.locator('[data-m=pmore]').tap()
     p.locator('[data-m=pevo]').tap()
     check(state(p)['pets'][0]['st'] == 1 and state(p)['bag'] == {'lingzhi': 2, 'core3': 2},
           '玄冰蛇不能使用其他路線的材料進化，也不扣料')
@@ -1425,7 +1429,8 @@ def run(browser, baseline, width):
         expect(p.locator('#buyPopMsg')).to_contain_text(f'{currency}剩餘 {left}')
         p.locator('#buyPopOk').tap()
         if not acad:
-            expect(exchange).to_be_disabled()
+            # V17.6.17：貢獻堂預設只看換得起的，換完不夠錢的品項會收起來
+            expect(exchange).to_have_count(0)
         exchanged = state(p)
         check(exchanged['org']['c'] == left and exchanged['org']['earned'] == amount + 45
               and exchanged['bag'] == {'honey': 2, item: 1} and exchanged['m'] == done['m']
