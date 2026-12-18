@@ -13,10 +13,22 @@ function obuy(i){
   if(x.k)give(x.k);else if(x.gf)learnGf(x.gf);else S.arts.push(mkArt(...x.art));
   log(`以${x.c}${orgCur()}換得${shopName(x)}。`,'dim');
 }
+/* V17.6.17：貢獻堂分頁＋只看換得起，功法一行、點詳情展開 */
+let exTab='',exAff=true,exOpen=-1;
+const EXCATS=[['pill','丹藥'],['mat','材料'],['gf','功法'],['art','法寶']];
+const exCat=x=>x.gf?'gf':x.art?'art':bagCat(x.k)==='pills'?'pill':'mat';
+const exOk=x=>!shopRank(x)&&S.org.c>=x.c&&!(x.gf&&S.gfs.includes(x.gf));
+function exShort(x){const g=GF[x.gf];return `${GFK.map(([k,n])=>`${n}${g[k]>=0?'+':''}${g[k]}%`).join('・')}${g.el?`・${g.el}屬性`:''}`}
 function shopModal2(){
-  const L=shopList(),cur=orgCur();
+  const L=shopList(),cur=orgCur(),cats=EXCATS.filter(([k])=>L.some(x=>exCat(x)===k));
+  if(!cats.some(([k])=>k===exTab))exTab=(cats.find(([k])=>L.some(x=>exCat(x)===k&&exOk(x)))||cats[0]||['pill'])[0];
+  const rows=L.map((x,i)=>({x,i})).filter(({x})=>exCat(x)===exTab&&(!exAff||exOk(x)));
+  const hid=L.filter(x=>exCat(x)===exTab).length-rows.length;
   modal(`<h3>${inAcad()?'院值殿':'貢獻堂'}</h3><p>${cur} <b class="gold">${S.org.c}</b>${quota()?`　<span class="small">（今年年貢還差 ${duesLeft()}）</span>`:''}</p>
-  <ul class="items">${L.map((x,i)=>{const lock=shopRank(x),own=x.gf&&S.gfs.includes(x.gf);return `<li><div><b>${shopName(x)}</b><span class="sub">${x.c} ${cur}</span><small>${lock?`需${SRANK[x.r]}以上・`:''}${shopDesc(x)}</small></div>${own?'<em>已學會</em>':`<button data-m="obuy" data-i="${i}" ${!lock&&S.org.c>=x.c?'':'disabled'}>兌換</button>`}</li>`}).join('')}</ul>
+  <div class="seg ex-tabs">${cats.map(([k,n])=>`<button data-m="extab" data-id="${k}" class="${k===exTab?'on':''}">${n}<small>${L.filter(x=>exCat(x)===k&&(!exAff||exOk(x))).length}</small></button>`).join('')}</div>
+  <button type="button" class="ex-aff" data-m="exaff" aria-pressed="${exAff}"><i>${exAff?'✓':''}</i>只看換得起的</button>
+  ${rows.length?`<ul class="items">${rows.map(({x,i})=>{const lock=shopRank(x),own=x.gf&&S.gfs.includes(x.gf),open=x.gf&&exOpen===i;return `<li><div><b>${shopName(x)}</b><span class="sub">${x.c} ${cur}</span><small>${lock?`<span class="warn">需${SRANK[x.r]}以上</span>・`:''}${x.gf?(open?shopDesc(x):exShort(x)):shopDesc(x)}${x.gf?`<br><button type="button" class="ex-det" data-m="exdet" data-id="${i}">${open?'收起 ▾':'詳情 ▸'}</button>`:''}</small></div>${own?'<em>已學會</em>':`<button data-m="obuy" data-i="${i}" ${!lock&&S.org.c>=x.c?'':'disabled'}>兌換</button>`}</li>`}).join('')}</ul>`:`<p class="empty">這一類目前沒有換得起的。</p>`}
+  ${exAff&&hid>0?`<p class="small">還有 ${hid} 件${cur}不夠或職位未到，取消「只看換得起的」就看得到。</p>`:''}
   <div class="row"><button data-m="org">返回</button><button class="go" data-m="close">關閉</button></div>`);
 }
 function turnModal(){

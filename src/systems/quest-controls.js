@@ -7,6 +7,12 @@ Object.assign(OH,{
     log(`完成仙途指引「${st.n}」，獲得：${got}。`,'gold');
     save();render();questModal('guide');
   },
+  xtall:()=>{
+    const cl=xtClaimed(),got=[];
+    for(const st of XIANTU_STEPS){if(cl[st.id]||!xtUnlocked(st)||!st.ok())continue;cl[st.id]=1;const g=st.claim();got.push(`${st.n}（${g}）`);log(`完成仙途指引「${st.n}」，獲得：${g}。`,'gold')}
+    save();render();questModal('guide');if(got.length)$('card').scrollTop=0;
+  },
+  xtfold:id=>{if(xtOpen.has(id))xtOpen.delete(id);else xtOpen.add(id);questModal('guide')},
   jyfin:()=>{jiuyouFinaleModal()},
   jystay:()=>{if(S){delete S.jyPend;save()}closeModal()},
   jyend:id=>{

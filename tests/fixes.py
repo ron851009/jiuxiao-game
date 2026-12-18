@@ -150,6 +150,58 @@ with sync_playwright() as p:
       return {d:d&&[d.y,d.demote,d.newQ],real,next:F.rows[F.rows.indexOf(d)+1]?.q,ex:F.rows.find(x=>x.expel)?.y,html:duesFcHtml(F,true).includes('會被降為外門弟子')}""")
     check(r['d'] and r['d'][0] == r['real'] and r['d'][1] == '外門弟子' and r['next'] == 15 and r['html'], f'預估降級年份、降級後年貢與實際一致 {r}')
     ev("closeModal();0")
+    # ===== V17.6.17：少捲動、少按幾下 =====
+    navok = """()=>{const c=document.getElementById('card'),cb=c.getBoundingClientRect();const out=[];for(const pos of [0,.5,1]){c.scrollTop=Math.floor((c.scrollHeight-c.clientHeight)*pos);
+      const nav=[...c.querySelectorAll('button')].filter(b=>/^(關閉|返回)$/.test(b.textContent.trim()));out.push(nav.length>0&&nav.every(b=>{const r=b.getBoundingClientRect();return r.bottom<=cb.bottom+1&&r.top>=cb.top-1}))}c.scrollTop=0;return out}"""
+    # 貢獻堂
+    run("S.realm=3;S.org.r=1;S.org.c=520;S.org.sid='qingyun';exTab='';exAff=true;shopModal2();return 0")
+    r = ev("""(()=>{const L=shopList(),c=$('card');const ids=[...c.querySelectorAll('[data-m=obuy]')].map(b=>+b.dataset.i);
+      return {tabs:[...c.querySelectorAll('.ex-tabs button')].map(b=>b.textContent),n:ids.length,ok:ids.every(i=>exOk(L[i])),tab:exTab,cat:ids.every(i=>exCat(L[i])===exTab)}})()""")
+    check(len(r['tabs']) >= 3 and r['n'] > 0 and r['ok'] and r['cat'], f'貢獻堂分頁、預設只看換得起 {r}')
+    check(all(pg.evaluate(navok)), '貢獻堂捲到上中下，返回與關閉都在下方')
+    q('#modal [data-m=exaff]').click(); pg.wait_for_timeout(150)
+    r2 = ev("[...$('card').querySelectorAll('[data-m=obuy]')].length")
+    check(r2 > r['n'], f'取消只看換得起後看得到全部 {r2}>{r["n"]}')
+    q('#modal [data-m=extab][data-id=gf]').click(); pg.wait_for_timeout(150)
+    r = ev("(()=>{const li=$('card').querySelector('ul.items li');return {short:!li.textContent.includes('進化：'),det:!!li.querySelector('[data-m=exdet]')}})()")
+    q('#modal [data-m=exdet]').first.click(); pg.wait_for_timeout(150)
+    r['open'] = ev("$('card').querySelector('ul.items li').textContent.includes('進化：')")
+    check(r['short'] and r['det'] and r['open'], f'功法一行、點詳情展開 {r}')
+    q('#modal [data-m=exaff]').click(); q('#modal [data-m=extab][data-id=pill]').click(); pg.wait_for_timeout(150)
+    r = ev("(()=>{const b=$('card').querySelector('[data-m=obuy]:not([disabled])');const i=+b.dataset.i,x=shopList()[i],c0=S.org.c,n0=S.bag[x.k]||0;b.click();return {paid:c0-S.org.c,cost:x.c,got:(S.bag[x.k]||0)-n0,still:$('card').querySelector('h3').textContent}})()")
+    check(r['paid'] == r['cost'] and r['got'] == 1 and r['still'] == '貢獻堂', f'分頁裡兌換照常扣貢獻、拿到東西 {r}')
+    ev("closeModal();0"); pg.wait_for_timeout(450)
+    # 靈寵：每隻三顆、全部餵養
+    r = run("""const live=Object.keys(MOUNT).find(k=>MOUNT[k].live);S.alch=S.alch||{};S.alch.dregs=2;for(const k of ['herb','honey','core1','core2','core3'])delete S.bag[k];S.bag.herb=1;
+      S.pets=[{u:'p1',sp:'fox',lv:3,exp:0,st:0,loy:60,fed:S.m-30,age:24},{u:'p2',sp:'snake',lv:2,exp:0,st:0,loy:50,fed:S.m-30,age:24},{u:'p3',sp:'snake',lv:1,exp:0,st:0,loy:40,fed:S.m-30,age:24}];
+      S.mounts=[{u:'m1',k:live,loy:50,fed:S.m-30}];petOpen.clear();dfTab='pet';dfModal();
+      const c=$('card'),rows=[...c.querySelectorAll('ul.items>li')];return {seg:rows.map(li=>li.querySelectorAll('.seg button').length),all:c.querySelector('[data-m=pfeedall]')?.innerText||''}""")
+    check(all(n <= 3 for n in r['seg']) and '藥渣×2' in r['all'] and '凝露草×1' in r['all'] and '還有 1 隻沒得吃' in r['all'], f'靈寵每隻最多三顆、全部餵養寫明用掉什麼 {r}')
+    check(all(pg.evaluate(navok)), '靈寵頁捲到上中下，關閉都在下方')
+    q('#modal [data-m=pmore][data-id=p2]').click(); pg.wait_for_timeout(150)
+    check(ev("!!$('card').querySelector('[data-m=pfree][data-id=p2]')&&!$('card').querySelector('[data-m=pfree][data-id=p1]')"), '按更多只展開那一隻，放生等收在裡面')
+    q('#modal [data-m=pfeedall]').click(); pg.wait_for_timeout(150)
+    r = ev("({fed:S.pets.map(p=>p.fed===S.m),dregs:S.alch.dregs,herb:S.bag.herb||0,loy:S.pets.map(p=>p.loy),mfed:S.mounts[0].fed===S.m})")
+    check(r['fed'] == [True, True, True] and r['dregs'] == 0 and r['herb'] == 0 and r['loy'] == [65, 55, 45] and not r['mfed'], f'全部餵養：三隻都餵到、飼料照計畫扣 {r}')
+    ev("closeModal();0"); pg.wait_for_timeout(450)
+    # 仙途指引：全部領取、其他收起
+    r = run("""S.realm=3;S.stage=0;const cl=xtClaimed();for(const k in cl)delete cl[k];questModal('guide');const c=$('card');
+      const can=XIANTU_STEPS.filter(st=>xtUnlocked(st)&&st.ok()).length;return {can,btn:c.querySelector('[data-m=xtall]')?.innerText||'',items:c.querySelectorAll('.mq-list>.mq-item').length,folds:c.querySelectorAll('.mq-fold').length,st0:S.stones}""")
+    check(r['can'] >= 1 and f"全部領取（{r['can']}）" in r['btn'] and r['folds'] >= 1, f'仙途：可領獎置頂、全部領取、其他收成一行 {r}')
+    q('#modal [data-m=xtall]').click(); pg.wait_for_timeout(150)
+    r2 = ev("({left:XIANTU_STEPS.filter(st=>!xtClaimed()[st.id]&&xtUnlocked(st)&&st.ok()).length,got:Object.keys(xtClaimed()).length,btn:!!$('card').querySelector('[data-m=xtall]'),st:S.stones})")
+    check(r2['left'] == 0 and r2['got'] == r['can'] and not r2['btn'] and r2['st'] > r['st0'], f'全部領取一次領完 {r2}')
+    q('#modal .mq-fold').first.click(); pg.wait_for_timeout(150)
+    check(ev("$('card').querySelector('.mq-fold').innerText.includes('收起')"), '點收起的那行會展開')
+    ev("closeModal();0"); pg.wait_for_timeout(450)
+    # 功法：已學功法一行、詳情
+    run("const ks=Object.keys(GF).filter(k=>GF[k].gr>=1&&GF[k].gr<=4).slice(0,6);S.gfs=[...new Set([...(S.gfs||[]),...ks])];gfOpen='';gfModal();return 0")
+    r = ev("(()=>{const h=[...$('card').querySelectorAll('h4')].find(x=>x.textContent==='已學功法');const li=h.nextElementSibling.querySelector('li');return {short:!li.textContent.includes('上限：'),det:!!li.querySelector('[data-m=gfdet]')}})()")
+    q('#modal [data-m=gfdet]').first.click(); pg.wait_for_timeout(150)
+    r['open'] = ev("[...$('card').querySelectorAll('h4')].find(x=>x.textContent==='已學功法').nextElementSibling.querySelector('li').textContent.includes('上限：')")
+    check(r['short'] and r['det'] and r['open'], f'已學功法一行、點詳情展開 {r}')
+    check(all(pg.evaluate(navok)), '功法頁捲到上中下，關閉都在下方')
+    ev("closeModal();0")
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
