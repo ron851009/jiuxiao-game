@@ -453,6 +453,7 @@ SYSTEM_ANCHORS = {
     'arc-requirements': b'function arcGate(',
     'arc-meeting': b'function arcMeet(',
     'arc-menu': b'const prevRelDetailForArcs =',
+    'commission-board': b'const WT_SLOTS=',
     'save-bootstrap': b'window.claude?.hot?.snapshot?.',
     'mode-selection': b'let modeSel =',
     'mode-menu': b'function openModePick(',

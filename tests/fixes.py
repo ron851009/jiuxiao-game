@@ -76,7 +76,7 @@ with sync_playwright() as p:
     check(r['shown'] and r['t'] == '年貢提醒' and r['moved'] == 0 and r['html'], f'會繳不齊時才跳年貢提醒並列出年份 {r}')
     # 壽元提醒：快捷鍵閉關十年、剩 4 年 7 個月
     run("S.org=null;S.age=life()*12-55;render();return 0")
-    q('.acts [data-a=c120]').click()
+    (q('.acts [data-a=secx]').click(), q('#modal [data-m=secq][data-id=c120]').click())
 
     check('改閉關四年' in q('#modal [data-m=lifecut]').inner_text(), '壽元提醒提供改閉關四年')
     q('#modal [data-m=lifecut]').click()
@@ -84,11 +84,11 @@ with sync_playwright() as p:
     check(r['m'] == 48 and not r['dead'], f'改閉關四年後照常出關 {r}')
     # 仍要閉關：要再確認一次，確認後坐化
     run("S.org=null;S.age=life()*12-20;render();return 0")
-    q('.acts [data-a=c120]').click(); q('#modal [data-m=lifego]').click()
+    (q('.acts [data-a=secx]').click(), q('#modal [data-m=secq][data-id=c120]').click()); q('#modal [data-m=lifego]').click()
     check(title() == '確定閉關到坐化？' and not ev("!!S.dead"), '選仍要閉關會再確認一次')
     q('#modal [data-m=close]').click()
     check(not ev("!!S.dead") and ev("S.m") == 12*40+3, '再想想就不閉關')
-    q('.acts [data-a=c120]').click(); q('#modal [data-m=lifego]').click(); q('#modal [data-m=lifego2]').click()
+    (q('.acts [data-a=secx]').click(), q('#modal [data-m=secq][data-id=c120]').click()); q('#modal [data-m=lifego]').click(); q('#modal [data-m=lifego2]').click()
     check(ev("!!S.dead"), '確定後閉關到壽元耗盡坐化')
     pg.evaluate("()=>document.querySelectorAll('#modal[open],dialog[open]').forEach(d=>d.close())")
     # 閉關療傷也會提醒
@@ -96,11 +96,11 @@ with sync_playwright() as p:
     check(r['t'] == '壽元提醒' and r['m'] == 0, f'閉關療傷會壽盡時也先提醒 {r}')
     # 自訂閉關：主畫面入口、壽元上限、送出、繼續閉關
     run("S.org=null;S.age=life()*12-55;render();return 0")
-    q('#bSecx').click()
+    q('.acts [data-a=secx]').click()
     check(title() == '自訂閉關', '主畫面「自訂閉關」打開面板')
     pg.set_viewport_size({'width': 390, 'height': 600}); ev("closeModal();0"); pg.wait_for_timeout(450)
     pg.evaluate("()=>{const f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){return f.call(this)}}")  # 模擬 iPhone 不理會 preventScroll
-    q('#bSecx').click(); pg.wait_for_timeout(200)
+    q('.acts [data-a=secx]').click(); pg.wait_for_timeout(200)
     r = pg.evaluate("()=>{const c=document.getElementById('card'),h=c.querySelector('h3').getBoundingClientRect(),b=c.getBoundingClientRect();return {st:c.scrollTop,sh:c.scrollHeight,ch:c.clientHeight,top:h.top>=b.top}}")
     check(r['st'] == 0 and r['sh'] > r['ch'] and r['top'], f'自訂閉關打開時停在頂部（內容比畫面長） {r}')
     pg.set_viewport_size({'width': 390, 'height': 812})
@@ -305,6 +305,54 @@ with sync_playwright() as p:
         return out
     r = [btlabel(5), btlabel(4), btlabel(3)]
     check(r == ['闖心魔關・迎天劫', '迎戰天劫・衝關', '開始衝關'], f'衝關按鈕：化神寫心魔關＋天劫，元嬰、金丹不變 {r}')
+    # ===== V17.6.22 江湖委託板、下一步、閉關合併、靈寵丙案、絕境標題 =====
+    ev("(()=>{closeModal();S.dead=0;S.realm=1;S.stage=0;S.xw=0;S.inj=0;S.m=12*50;S.stones=100;S.fame=0;S.karma=0;delete S.wt;render();return 0})()"); pg.wait_for_timeout(450)
+    r = ev("[...document.querySelectorAll('.acts .grid button')].filter(b=>b.offsetParent).slice(0,3).map(b=>b.firstChild.textContent.trim())")
+    check(r == ['閉關', '委託板', '接江湖委託'], f'主畫面第一行：閉關／委託板／下一步 {r}')
+    r = ev("({cap:S.wt.cards.reduce((s,c)=>s+c.amt,0),n:S.wt.cards.length,hw:S.wt.cards.filter(c=>c.k[0]==='h').map(c=>c.k),hi:S.wt.cards.filter(c=>c.slot===4).length})")
+    check(r['n'] == 5 and r['cap'] <= 132 and r['hw'] == ['h1'] and r['hi'] == 1, f'煉氣本期五張總額不超 132、手寫只一張、高價一張 {r}')
+    r = ev("(()=>{const a=S.wt.cards.map(c=>c.k).join();S.m++;wtS();S.m--;S.wt.m=null;wtS();return a===S.wt.cards.map(c=>c.k).join()})()")
+    check(r, '同一個月重抽結果固定（不靠遊戲亂數）')
+    ev("OH.wtacc('h1');0"); pg.wait_for_timeout(450)
+    r = ev("[$('bNext').firstChild.textContent,$('nextSub').textContent]")
+    check(r == ['百草谷採藥', '下一步・0/3'], f'下一步大字寫要做的事、小字寫進度 {r}')
+    ev("closeModal();areaModal();0"); pg.wait_for_timeout(450)
+    check(ev("!!$('card').querySelector('[data-m=wtgo][data-id=h1]')"), '外出歷練視窗出現委託入口')
+    ev("OH.wtgo('h1');0"); pg.wait_for_timeout(450)
+    ev("(()=>{choose(0);return 0})()"); pg.wait_for_timeout(300)
+    r = ev("({st:wtAccOf('h1')?.st,btn:$('card').innerText.includes('回委託板'),next:(render(),$('bNext').firstChild.textContent)})")
+    check(r['st'] == 2 and r['btn'] and r['next'] == '回板交付', f'谷口採集完成、結果有回委託板、下一步改回板交付 {r}')
+    r = ev("(()=>{const s0=S.stones;OH.wtpay('h1');const s1=S.stones;OH.wtpay('h1');return [s1-s0,S.stones-s1,!!S.wt.done.h1]})()")
+    check(r == [20, 0, True], f'交付拿 20 靈石、連點只領一次 {r}')
+    r = ev("(()=>{S.m++;wtS();return S.wt.cards.map(c=>c.k)})()")
+    check('h1' not in r and 'h2' in r, f'做完的不再出現、下個月輪到坊市看價 {r}')
+    ev("closeModal();OH.wtacc('h2');closeModal();shopTab='buy';shopModal();0"); pg.wait_for_timeout(450)
+    ev("(()=>{const d=$('card').querySelector('details[data-shop=herbs]');d.open=true;return 0})()"); pg.wait_for_timeout(200)
+    check(ev("wtAccOf('h2')?.st") == 2, '坊市看價：點開藥材行就算看過')
+    ev("closeModal();OH.wtpay('h2');S.m++;wtS();OH.wtacc('h3');0"); pg.wait_for_timeout(450)
+    ev("closeModal();secxOpen();0"); pg.wait_for_timeout(450)
+    r = ev("[...$('card').querySelectorAll('[data-m=secq]')].map(b=>b.querySelector('b').textContent)")
+    check(r == ['一月', '一年', '十年'], f'閉關面板有一月／一年／十年 {r}')
+    ev("(()=>{$('card').querySelector('[data-m=secq][data-id=c1]').click();return 0})()"); pg.wait_for_timeout(600)
+    ev("closeModal();0"); pg.wait_for_timeout(450)
+    check(ev("wtAccOf('h3')?.st") == 2, '閉關一月：真的閉滿一個月才完成')
+    r = ev("(()=>{const a=wtAccOf('h3');const m0=a.m0;S.m=m0+2;wtS();return !wtAccOf('h3')})()")
+    check(r, '接單當月與下個月都沒交，第三個月失效')
+    # 骨架戰鬥：迎戰輸了＝委託失效、不扣修為；繞路拿八成
+    r = ev("""(()=>{closeModal();S.realm=2;S.stage=0;S.m+=1;delete S.wt;wtS();const k='2-1';S.wt.cards=[{k,slot:2,amt:70}];OH.wtacc(k);const a=wtAccOf(k),d=wtDef(k);
+      curArea={id:'wt',n:'x'};const e=wtEvent(a,d);const xw0=S.xw;forcedFight=false;const t=e.ch[1].r();const gone=!wtAccOf(k);
+      S.wt.cards=[{k,slot:2,amt:70}];OH.wtacc(k);const a2=wtAccOf(k);e.ch.length&&wtEvent(a2,d).ch[0].r();return {gone,xw:S.xw===xw0,amt:a2.amt,st:a2.st}})()""")
+    check(r['gone'] and r['xw'] and r['amt'] == 56 and r['st'] == 2, f'護送：戰敗委託失效不扣修為，繞路拿八成 {r}')
+    r = ev("""(()=>{closeModal();delete S.wt;S.realm=3;wtS();const k='3-3';S.wt.cards=[{k,slot:1,amt:194}];OH.wtacc(k+':m');const a=wtAccOf(k);return [a.amt,a.mat]})()""")
+    check(r == [155, 'core1'], f'修復百藝選材料：155 靈石＋一階妖丹 {r}')
+    # 靈寵丙案
+    r = ev("""(()=>{closeModal();S.realm=3;S.pets=[];const mk=(sp,u)=>({u,sp,st:2,fm:0,lv:35,exp:0,loy:80,age:0,fed:S.m,act:true});
+      S.pets=[mk('wolf','a')];const one=[petB(),petArm(),+petQy().toFixed(3)];
+      S.pets=[mk('wolf','a'),mk('turtle','b'),mk('fox','c')];const three=[petB(),petArm(),+petQy().toFixed(4),actPet().u];
+      const ex=[one[0],Math.round(petArmRaw(mk('turtle','b'))*.5),+(petPow(mk('fox','c'))/200*.5).toFixed(4),'a'];
+      S.pets=[mk('wolf','a'),mk('wolf','b')];const two=petB();S.pets=[];return {one,three,two,ex}})()""")
+    check(r['one'][1:] == [0, 0] and r['three'] == r['ex'] and r['two'] == r['one'][0], f'靈寵丙案：主力全額、其他減半、同類以最高論 {r}')
+    check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

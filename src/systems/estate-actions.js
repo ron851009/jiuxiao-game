@@ -5,7 +5,7 @@ Object.assign(OH,{
   pdreg:id=>{feedDregs(id);save();render();dfModal()},
   pmore:id=>{const k=S.pets?.find(p=>String(p.u)===String(id))?.u;if(k===undefined)return;if(petOpen.has(k))petOpen.delete(k);else petOpen.add(k);dfModal()},
   pfeedall:()=>{feedAll();save();render();dfModal()},
-  pact:id=>{for(const p of S.pets||[])p.act=p.u===id;save();render();dfModal()},
+  pact:id=>{const p=(S.pets||[]).find(x=>x.u===id);if(!p)return;p.act=!p.act;save();render();dfModal()},
   pevo:id=>{const [u,fi]=id.split(':');evolve2(u,+fi);save();render();dfModal()},
   fplant:id=>{const [i,s]=id.split(':');plant(+i,s);save();render();dfModal()},
   fdreg:(id,i)=>{dregField(i);save();render();dfModal()},

@@ -189,7 +189,11 @@ def verify_events(browser, mode='test'):
     tap('[data-m=begin]')
     tap('[data-m=mode_select][data-id=free]')
     tap('[data-m=mode_confirm]')
-    tap('[data-a=c1]')
+    if p.locator('.acts [data-a=c1]').is_visible():
+        tap('[data-a=c1]')
+    else:  # V17.6.22 起閉關快捷鍵收進「閉關」面板
+        tap('.acts [data-a=secx]')
+        tap('#modal [data-m=secq][data-id=c1]')
     # 舊版直到出現選項才生成這個編號，讀檔時必須已能找到它。
     if mode == 'purse':
         verify_purse(p, state, tap)

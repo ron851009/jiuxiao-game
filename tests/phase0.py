@@ -258,7 +258,11 @@ def play(ctx, url, update, people):
     assert 'jiuxiao-pwa-v0-phase0-old' in page.evaluate('caches.keys()')
     act('introok')
     start('拆合甲')
-    page.locator('[data-a=c1]').tap()
+    if page.locator('.acts [data-a=c1]').is_visible():
+        page.locator('[data-a=c1]').tap()
+    else:  # V17.6.22 起閉關快捷鍵收進「閉關」面板
+        page.locator('.acts [data-a=secx]').tap()
+        page.locator('#modal [data-m=secq][data-id=c1]').tap()
     seed = slot(1)
     guests = {key: dict(k=2, q=i % 3, f=i % 81, m=0)
               for i, (key, _) in enumerate(people)}

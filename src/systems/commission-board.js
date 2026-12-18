@@ -1,0 +1,250 @@
+/* V17.6.22：江湖委託板第一批（12 種骨架＋13 件手寫，2026-12-18 定稿「江湖委託第一批處理文」）
+   主畫面第一行改成「閉關／委託板／下一步」。每月 5 張、五格上限、接單鎖價、完成不重出、下一步只指路不發獎。 */
+const WT_SLOTS=[null,[20,22,23,27,40],[59,66,70,78,117],[171,194,205,228,342],[450,510,540,600,900],[1080,1224,1296,1440,2160],[2250,2550,2700,3000,4500]];
+const WT_LOC={home:'青石村',east:'清河渡口',north:'邊城荒村',valley:'百草谷',mist:'黑霧山脈',ruin:'古修遺跡',beast:'萬妖嶺'};
+/* 各境界路線：t＝常用路線（下山遊歷的地點、委託人），x＝歷練路線（外出歷練的地點、委託人、會遇到的敵人） */
+const WT_ROUTE={
+  1:{t:['home','村裡的老郎中'],x:['valley','老藥農','花斑蛇']},
+  2:{t:['east','鏢局的老鏢師'],x:['mist','山裡的獵戶','赤練蛇妖']},
+  3:{t:['north','退伍的老兵'],x:['ruin','考據古蹟的老學究','石麒麟']},
+  4:{t:['east','江上的船家'],x:['beast','妖市的狐族商人','冰魄雪狼']},
+  5:{t:['home','村長'],x:['beast','老樹精','黑熊妖王']},
+  6:{t:['north','逃難的鐵匠'],x:['ruin','收破爛的貨郎','魔修殘魂']}
+};
+/* 修復百藝「部分靈石＋材料」：各境界的材料與估值（估值從該格報酬先扣） */
+const WT_MAT={1:['ink',8],2:['herb',13],3:['core1',39],4:['ginseng',125],5:['core2',140],6:['core2',140]};
+/* 12 種骨架：r＝走哪條路線；k＝做法；d＝六個境界各自的內容（定稿表格） */
+const WT_SK=[
+  {n:'採集',r:'x',k:'gather',d:['取凝露草 1 株','取寒鐵樣礦 1 份','拓碑 1 張','取赤銅樣礦 1 份','拾祭壇落枝 1 束','拓殘陣碑紋 1 張']},
+  {n:'護送',r:'x',k:'escort',d:['引藥車回村','送獵戶出霧','送拓片出遺跡','護送藥箱','帶採集隊撤回','護送修復隊撤回']},
+  {n:'緝拿',r:'t',k:'catch',d:['攔偷藥人','攔冒領貨箱的人','查冒領撫卹者','查換船契者','查私吞井料的管事','查盜賣爐料的人']},
+  {n:'修復百藝',r:'t',k:'fix',d:['修委託藥鋤','修獵戶提燈','補拓碑架','修避寒掛燈','修祭壇風鈴','修測陣盤']},
+  {n:'調查',r:'t',k:'probe',d:['查藥箱短少','查空營地足印','辨拓片遭調包','查兩箱貨的錯簽','辨祭壇破損原由','找出失準陣眼']},
+  {n:'談判',r:'t',k:'talk',d:['談曬藥地共用','談碼頭交貨先後','談流民倉輪用','談礦路輪行','談修井用水','談遺跡通道輪用']},
+  {n:'護法',r:'t',k:'ward',d:['替郎中守藥爐','護獵戶療傷','守學究拓碑','守商人施避寒術','守老樹精療傷','守貨郎封存陣片']},
+  {n:'跑腿交付',r:'t',k:'carry',d:['藥單交老郎中','封貨單交老鏢師','尋人信交老兵','船單交船家','井繩清單交村長','修爐工單交鐵匠']},
+  {n:'除妖',r:'x',k:'slay',d:['驅走藥田的花斑蛇','清礦口的赤練蛇妖','擊退碑旁的石麒麟','擊退雪線的冰魄雪狼','擊退攔路的黑熊妖王','驅散陣邊的魔修殘魂']},
+  {n:'尋人',r:'x',k:'seek',d:['找採藥學徒','找走失的獵戶助手','找抄碑人','找迷路的商隊跑腿','找失聯的採枝工','找失聯的修陣學徒']},
+  {n:'守衛',r:'t',k:'guard',d:['守曬藥架','守霧外路標','守拓片存放處','守雪線貨棧','守祭壇留言處','守封陣路標']},
+  {n:'交易斡旋',r:'t',k:'trade',d:['新草換乾藥','鏢隊併貨','舊鐵換工具','兩船交換艙位','祭壇修材互換','修爐零件互換']}
+];
+/* 13 件手寫委託（短名＝下一步大字） */
+const WT_HW={
+  h1:{t:1,n:'藥鋪採藥',s:'百草谷採藥',c:'藥鋪老掌櫃',loc:'valley',amt:20,prog:3,
+    o:'藥鋪老掌櫃搓著手：「谷口的低階靈草熟了，我這把老骨頭爬不動了。幫我採 3 株回來，工錢照付。」',
+    how:'外出歷練 → 百草谷 → 谷口採集，一次採齊 3 株，回委託板交付。背包裡舊有的靈草不算；無戰鬥。'},
+  h2:{t:1,n:'坊市看價',s:'坊市看價',c:'藥鋪老掌櫃',amt:22,
+    o:'老掌櫃遞來一張紙條：「凝露草最近漲得兇，你去清河坊市幫我看一眼藥材行的牌價，記下來告訴我，我再決定進不進貨。」',
+    how:'清河坊市 → 買物 → 點開「藥材行」看凝露草單價，回委託板交報。不用買東西、不花錢。'},
+  h3:{t:1,n:'閉關一月',s:'閉關一月',c:'不知名的前輩',amt:23,
+    o:'委託板上貼著一張素箋：「修行貴在靜心。閉關滿一月者，贈靈石以資鼓勵。」落款是位不知名的前輩。',
+    how:'按主畫面「閉關」，實際閉關滿一個月（只點按鈕不算），出關後回委託板交付。'},
+  h4:{t:2,n:'護送藥材',s:'護送藥材',c:'鏢局的老鏢師',loc:'east',amt:78,
+    o:'清河渡口，老鏢師壓低聲音：「這箱藥材要送到鄰鎮，路上最近不太平。你陪一趟，繞遠路也行，硬闖也行，藥到就好。」',
+    how:'下山遊歷 → 清河渡口，花十天護送。繞路一定拿 62 靈石；走近路迎戰劫匪，打退再多 16（合計 78）、名聲 +1。'},
+  h5:{t:2,n:'清點行囊',s:'清點行囊',c:'一位老散修',amt:59,
+    o:'一位老散修在委託板前嘆氣：「我上次出門忘帶傷藥，差點回不來。替我把行囊清點一遍，列張單子，我照著備。」',
+    how:'在委託板依序清點傷藥、符籙、裝備耐久三項。不用買、不用消耗任何東西。',chk:['傷藥','符籙','裝備耐久']},
+  h6:{t:3,n:'懸賞查案',s:'查清懸賞',c:'退伍的老兵',loc:'north',amt:194,
+    o:'邊城荒村的告示欄貼著懸賞：村裡公倉夜裡少了糧，矛頭指向守倉的老兵之子。退伍的老兵找到你：「我兒子嘴笨，說不清。求你查個明白。」',
+    how:'下山遊歷 → 邊城荒村查證。查證完成 155 靈石；公布真相再多 39（合計 194）、名聲 +1；私下交給老兵只拿 155；退出沒有酬勞。'},
+  h7:{t:3,n:'宗門談判',s:'談妥礦脈',c:'兩家小宗門',amt:228,
+    o:'兩家小宗門為一條礦脈的開採順序吵了半年，誰也不服誰，聯名請一位局外人來主持。請帖上寫：「談成，酬謝從優；談崩，絕不怪罪。」',
+    how:'在委託板選一種談法。談成 228 靈石、名聲 +1。不需要加入宗門。'},
+  h8:{t:4,n:'核對備品',s:'核對備品',c:'即將渡劫的道友',amt:450,
+    o:'一位即將渡劫的道友把清單攤在你面前，手有點抖：「護身符、回春丹、避雷的法器……你幫我對一遍，我怕自己漏了什麼。」',
+    how:'在委託板逐項核對委託人的示範備品。不消耗你自己的渡劫用品、不用真的渡劫。',chk:['護身符','回春丹','避雷法器']},
+  h9:{t:4,n:'護法長老',s:'守護長老',c:'閉關療傷的長老',loc:'beast',amt:720,guard:1,
+    o:'萬妖嶺邊，一位長老要在樹洞中閉關十日療傷，托你守在洞口：「這十日我不能動手。有人來擾，替我擋下。」',
+    how:'外出歷練 → 萬妖嶺，守十天；遇干擾者迎戰或撤退。守滿 720 靈石、名聲 +1；撤退或戰敗沒報酬、不扣修為。'},
+  h10:{t:5,n:'人間債',s:'了結舊債',c:'青石村的老婦人',loc:'home',amt:1224,
+    o:'青石村一位老婦人托人帶話：你年輕時受過她家一飯之恩，如今她兒子欠了債主一筆錢，債主天天上門。她不求你還錢，只求「把這樁事了了」。',
+    how:'下山遊歷 → 青石村。出力調解或代為還清（錢由委託金直接交給債主，不經你的背包）。了結 1,224 靈石、因果 +1。'},
+  h11:{t:5,n:'修繕老井',s:'修好老井',c:'青石村村長',loc:'home',amt:1440,
+    o:'青石村村長領你到村口老井邊，井壁裂了道縫，水位一天比一天低：「這口井養了村子三代人。石匠在鄰村，料在山上，你幫我把這事張羅完。」',
+    how:'下山遊歷 → 青石村：查井壁裂縫、上山取修井石料、守著石匠施工到完工（無戰鬥）。完工 1,440 靈石、名聲 +1。'},
+  h12:{t:6,n:'接續章節',s:'交裂口拓圖',c:'逃難的鐵匠',loc:'north',amt:2250,
+    o:'委託板最下方壓著一張舊紙：北境裂口的拓圖，要交給邊城荒村逃難的鐵匠。',
+    how:'下山遊歷 → 邊城荒村，把裂口拓圖交給逃難的鐵匠，不進九幽。完成 2,250 靈石。'},
+  h13:{t:6,n:'守界關口',s:'守住界口',c:'守路標的老卒',loc:'north',amt:4500,guard:1,
+    o:'邊城荒村外，守路標的老卒把一盞燈交到你手裡：「這條路是逃難的人進村的唯一通道。我守了三十年，今晚換你守十日，燈不能滅。」',
+    how:'下山遊歷 → 邊城荒村，守十天；遇襲迎戰或撤退。守滿 3,600 靈石；守滿且沒受傷（燈未滅、路標未倒）補到 4,500、名聲 +2。'}
+};
+/* 煉虛「接續章節」：主線九幽終局可開時，改成指路開終局（真的選了結局才算完成） */
+const WT_H12A={s:'開九幽終局',o:'委託板最下方壓著一張舊紙，字跡熟悉：「北境裂口的事，該有個了結了。」——這是提醒你主線可以往下走，不是命令。',how:'任務 → 九幽之謎 → 前往北境・開啟九幽終局，真的選了破局之道才算完成；不想去可以放棄這張，不罰。'};
+const WT_HW_ORDER={1:['h1','h2','h3'],2:['h4','h5'],3:['h6','h7'],4:['h8','h9'],5:['h10','h11'],6:['h12','h13']};
+const WT_DAYS=10;
+const wtTier=()=>clamp(S.realm||0,1,6);
+function wtS(){S.wt??={};const w=S.wt;w.cards??=[];w.acc??=[];w.done??={};
+  if(w.m!==S.m)wtRoll();
+  /* 逾期：接單當月與下一個月都可交，之後失效 */
+  const before=w.acc.length;w.acc=w.acc.filter(a=>S.m<a.m0+2);if(w.acc.length<before)log('有江湖委託逾期未交，已經失效。','dim');
+  return w}
+function wtDef(k){if(WT_HW[k])return {hw:1,...WT_HW[k],k};const [t,i]=k.split('-').map(Number);const sk=WT_SK[i],R=WT_ROUTE[t],rt=R[sk.r];
+  return {k,t,sk,i,n:sk.n,c:rt[1],loc:rt[0],foe:R.x[2],d:sk.d[t-1],calm:t===1&&['escort','ward','guard'].includes(sk.k)}}
+function wtRoll(){const w=S.wt,t=wtTier(),caps=WT_SLOTS[t];w.m=S.m;
+  const taken=new Set(w.acc.map(a=>a.k)),free=k=>!w.done[k]&&!taken.has(k);
+  const cards=[],used=new Set();
+  const hk=WT_HW_ORDER[t].find(free);
+  if(hk){const amt=WT_HW[hk].amt;let si=caps.findIndex(c=>c===amt);if(si<0)si=caps.findIndex(c=>c>=amt);if(si<0)si=4;used.add(si);
+    const card={k:hk,slot:si,amt};if(hk==='h12'&&typeof jyFinaleReady==='function'&&jyFinaleReady())card.v='a';cards.push(card)}
+  const pool=WT_SK.map((_,i)=>`${t}-${i}`).filter(free);
+  /* 自己的亂數（以月份與境界為種子），不動遊戲本身的亂數 */
+  let sd=(S.m*2654435761+t*97+[...String(S.name||S.n||'')].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,7))>>>0;const rr=()=>((sd=Math.imul(1664525,sd)+1013904223>>>0)/4294967296);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(rr()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  for(let si=0;si<5&&pool.length;si++){if(used.has(si))continue;cards.push({k:pool.shift(),slot:si,amt:caps[si]})}
+  w.cards=cards.sort((a,b)=>a.slot-b.slot)}
+const wtHigh=c=>c.slot===4;
+const wtLocN=d=>d.loc?WT_LOC[d.loc]:'';
+const wtTour=id=>TOURS.findIndex(x=>x.id===id),wtArea=id=>AREAS.findIndex(x=>x.id===id);
+function wtTitle(d,a){if(d.hw)return (a?.v==='a'||d.k==='h12'&&a?.v==='a')?'接續章節':d.n;return `${d.n}・${d.d}`}
+function wtShort(d,a){if(d.k==='h12'&&a?.v==='a')return WT_H12A.s;if(d.hw)return d.s;return d.loc?`前往${WT_LOC[d.loc]}`:d.n}
+function wtHow(d,a){if(d.k==='h12'&&a?.v==='a')return WT_H12A.how;if(d.hw)return d.how;
+  const where=`${['x'].includes(d.sk.r)?'外出歷練':'下山遊歷'} → ${WT_LOC[d.loc]}`;
+  const fx={gather:'到了就能取得，無戰鬥。',escort:d.calm?`花十天護送，無戰鬥。`:`花十天護送；遇到${d.foe}可以繞路（拿八成）或迎戰（打退拿全額、名聲 +1）。`,
+    catch:'找到人後勸他交還失主，或交給委託人。',fix:'修好器物，材料由委託人供應。',probe:'查清後選擇公布（全額、名聲 +1）或私下了結（八成）。',
+    talk:'談到雙方都滿意拿全額，照規矩裁定拿八成。',ward:d.calm?'守十天，無戰鬥。':`守十天；遇到干擾可以迎戰或撤退，守成拿全額、名聲 +1。`,carry:'送到就算完成。',
+    slay:`驅退${d.foe}；打贏拿全額、名聲 +1，打輸可以再去。`,seek:'找到後帶回本人（全額、因果 +1），或只替他傳話（八成）。',
+    guard:d.calm?'守十天，無戰鬥。':`守十天；遇襲可以迎戰或撤退，守成拿全額、名聲 +1。`,trade:'選擇抽成（全額）或讓利（八成、因果 +1）。'}[d.sk.k];
+  return `${where}，${fx}`}
+function wtOpen(d){return d.k==='h12'?WT_H12A.o:d.o}
+function wtAccOf(k){return (S.wt?.acc||[]).find(a=>a.k===k)}
+/* 下一步：只指路、不發獎 */
+function wtNext(){if(!S||S.dead)return null;const w=wtS();
+  const ready=w.acc.find(a=>a.st===2);if(ready){const d=wtDef(ready.k);return {big:'回板交付',sub:`下一步・${wtShort(d,ready)}`,go:'board'}}
+  const a=w.acc[0];
+  if(a){const d=wtDef(a.k);let sub;
+    if(d.prog)sub=`下一步・${a.p||0}/${d.prog}`;else if(d.chk)sub=`下一步・${(a.p||0)}/${d.chk.length}`;else if(d.loc&&!(d.k==='h12'&&a.v==='a'))sub=`下一步・到${WT_LOC[d.loc]}`;else sub='下一步・委託';
+    return {big:wtShort(d,a),sub,go:'acc',k:a.k}}
+  if(w.cards.length)return {big:'接江湖委託',sub:`下一步・${w.cards.length} 張可接`,go:'board'};
+  return {big:'看仙途指引',sub:'下一步・仙途',go:'guide'}}
+function wtNextGo(){const n=wtNext();if(!n)return;
+  if(n.go==='board')return wtModal();if(n.go==='guide')return questModal('guide');
+  const a=wtAccOf(n.k),d=wtDef(n.k);
+  if(d.k==='h12'&&a.v==='a')return jiuyouFinaleModal();
+  if(d.k==='h2'){shopTab='buy';return shopModal()}
+  if(d.k==='h3')return secxOpen();
+  if(d.loc)return WT_LOC[d.loc]&&wtTour(d.loc)>=0?tourModal():areaModal();
+  return wtModal()}
+function wtNextRender(){const b=$('bNext');if(!b||!S)return;const n=wtNext();
+  if(!n){b.firstChild.textContent='下一步';$('nextSub').textContent='';return}
+  b.firstChild.textContent=n.big;$('nextSub').textContent=n.sub;
+  const w=S.wt,sub=$('wtSub');if(sub)sub.textContent=w.acc.length?`已接 ${w.acc.length}・可接 ${w.cards.length}`:`本月 ${w.cards.length} 張・可接 ${w.cards.length}`}
+/* 委託板 */
+let wtOpenCard=null;
+function wtModal(){const w=wtS(),t=wtTier(),cap=WT_SLOTS[t].reduce((s,x)=>s+x,0);
+  const accHtml=w.acc.map(a=>{const d=wtDef(a.k);let st,btn='';
+    if(a.st===2){st='<span class="gold">已完成，可以交付</span>';btn=`<button class="go" data-m="wtpay" data-id="${a.k}">交付・靈石 ${a.amt}</button>`}
+    else if(d.chk){const p=a.p||0;st=`清點 ${p}/${d.chk.length}`;btn=`<button class="go" data-m="wtchk" data-id="${a.k}">${d.chk[p]}${d.k==='h8'?'：核對':'：清點'}</button>`}
+    else if(d.k==='h7'){st='主持兩宗談判';btn=['各退一步、輪流開採','按實力定份額','抽籤定先後'].map((x,i)=>`<button data-m="wttalk" data-id="${i}">${x}</button>`).join('')}
+    else if(d.k==='h12'&&a.v==='a'){st='九幽終局尚未開啟';btn=`<button class="go" data-m="wtnav" data-id="${a.k}">前往九幽之謎</button>`}
+    else if(d.k==='h2'){st='還沒去藥材行看價';btn=`<button class="go" data-m="wtnav" data-id="${a.k}">去清河坊市</button>`}
+    else if(d.k==='h3'){st='還沒閉關滿一個月';btn=`<button class="go" data-m="wtnav" data-id="${a.k}">去閉關</button>`}
+    else if(d.prog){st=`採集 ${a.p||0}/${d.prog}・在${WT_LOC[d.loc]}`;btn=`<button class="go" data-m="wtnav" data-id="${a.k}">前往${WT_LOC[d.loc]}</button>`}
+    else {st=`在${WT_LOC[d.loc]}`;btn=`<button class="go" data-m="wtnav" data-id="${a.k}">前往${WT_LOC[d.loc]}</button>`}
+    const left=a.m0+2-S.m;
+    return `<li><div><b>${esc(wtTitle(d,a))}</b><span class="sub">${esc(d.c)}・靈石 ${a.amt}${a.mat?`（含${ITEMS[a.mat].n}）`:''}</span><small>${st}・${left<=1?'<span class="warn">本月底前要交</span>':'下個月底前要交'}<br>${esc(wtHow(d,a))}</small></div><div class="wt-act">${btn}<button data-m="wtdrop" data-id="${a.k}">放棄</button></div></li>`}).join('');
+  const cardHtml=w.cards.map(c=>{const d=wtDef(c.k),op=wtOpenCard===c.k;
+    const mat=!d.hw&&d.sk.k==='fix'?WT_MAT[d.t]:null;
+    const acc=mat?`<button class="go" data-m="wtacc" data-id="${c.k}">全領靈石 ${c.amt}</button><button data-m="wtacc" data-id="${c.k}:m">靈石 ${c.amt-mat[1]}＋${ITEMS[mat[0]].n}</button>`:`<button class="go" data-m="wtacc" data-id="${c.k}">接單</button>`;
+    return `<li><div><b>${esc(wtTitle(d,c))}</b><span class="sub">${esc(d.c)}・${d.loc?WT_LOC[d.loc]:'委託板'}・靈石 ${c.amt}${wtHigh(c)?'<span class="gold">（本月高價）</span>':''}</span>
+      <small>${op?`${esc(wtOpen(d))}<br>${esc(wtHow(d,c))}${d.k==='h6'?'<br><span class="warn">選退出就沒有酬勞。</span>':''}`:esc(wtHow(d,c))}</small></div><div class="wt-act">${acc}<button data-m="wtdet" data-id="${c.k}">${op?'收起':'詳情'}</button></div></li>`}).join('');
+  const ym=`九霄曆${Math.floor(S.m/12)+1}年${S.m%12+1}月`;
+  modal(`<h3>江湖委託板</h3><p class="small">${ym}・每月初刷新 5 張，五張全做最多 ${cap} 靈石。接單時就鎖定報酬；接單當月與下個月都可以交，逾期失效。做完的委託不會再出現，湊不滿五張就少一張。</p>
+  ${w.acc.length?`<h4>已接的委託</h4><ul class="items wt-list">${accHtml}</ul>`:''}
+  <h4>本月可接</h4>${w.cards.length?`<ul class="items wt-list">${cardHtml}</ul>`:'<p class="small">這個境界的委託都做完了，或本月已全部接下。下個月再來看看。</p>'}
+  <div class="row"><button class="go" data-m="close">關閉</button></div>`)}
+function wtDone(k,amt){const a=wtAccOf(k);if(!a||a.st===2)return;a.st=2;if(amt!=null)a.amt=amt}
+function wtFail(k){S.wt.acc=S.wt.acc.filter(a=>a.k!==k)}
+Object.assign(OH,{
+  wtdet:k=>{wtOpenCard=wtOpenCard===k?null:k;wtModal()},
+  wtacc:id=>{const w=wtS(),[k,m]=id.split(':'),i=w.cards.findIndex(c=>c.k===k);if(i<0)return;const c=w.cards[i],d=wtDef(k);
+    const a={k,amt:c.amt,m0:S.m,st:0,v:c.v};
+    if(m==='m'&&!d.hw&&d.sk.k==='fix'){const [id2,val]=WT_MAT[d.t];a.mat=id2;a.amt=c.amt-val}
+    if(k==='h3')a.sec=0;
+    w.cards.splice(i,1);w.acc.push(a);log(`接下江湖委託「${wtTitle(d,a)}」。`,'dim');save();render();wtModal()},
+  wtdrop:k=>{const a=wtAccOf(k);if(!a)return;wtFail(k);log(`放棄了江湖委託「${wtTitle(wtDef(k),a)}」。`,'dim');save();render();wtModal()},
+  wtnav:k=>{closeModal();const a=wtAccOf(k),d=wtDef(k);if(!a)return;
+    if(d.k==='h12'&&a.v==='a')return jiuyouFinaleModal();if(d.k==='h2'){shopTab='buy';return shopModal()}if(d.k==='h3')return secxOpen();
+    if(d.loc)return wtTour(d.loc)>=0?tourModal():areaModal()},
+  wtchk:k=>{const a=wtAccOf(k),d=wtDef(k);if(!a||!d.chk||a.st===2)return;a.p=(a.p||0)+1;if(a.p>=d.chk.length)wtDone(k);save();render();wtModal()},
+  wttalk:i=>{const a=wtAccOf('h7');if(!a||a.st===2)return;a.ch=+i;S.fame=(S.fame||0)+1;wtDone('h7',228);
+    log(`主持兩宗談判，以「${['各退一步、輪流開採','按實力定份額','抽籤定先後'][+i]}」談成。名聲+1。`,'gold');save();render();wtModal()},
+  wtpay:k=>{const w=wtS(),a=wtAccOf(k);if(!a||a.st!==2)return;const d=wtDef(k);
+    w.acc=w.acc.filter(x=>x.k!==k);w.done[k]=1;S.stones+=a.amt;if(a.mat)give(a.mat);
+    const extra={h7:'兩宗聯名的感謝回信也送到了。',h10:'過了幾日，老婦人托人捎來一封回信，字歪歪扭扭，只有一句：「了了，謝謝。」'}[k]||'';
+    log(`交付江湖委託「${wtTitle(d,a)}」：靈石 +${a.amt}${a.mat?`、${ITEMS[a.mat].n} ×1`:''}。`,'gold');
+    save();render();wtModal();if(extra)$('card').querySelector('h3').insertAdjacentHTML('afterend',`<p class="gold">${extra}</p>`)}
+});
+/* 地點入口：接了單，到地點的「外出歷練／下山遊歷」視窗最上方會出現這張單專屬的入口 */
+function wtHere(loc){return (S.wt?.acc||[]).filter(a=>a.st!==2&&wtDef(a.k).loc===loc&&!(a.k==='h12'&&a.v==='a'))}
+function wtEntries(ids){const L=ids.flatMap(id=>wtHere(id).map(a=>({a,d:wtDef(a.k),id})));if(!L.length)return '';
+  return `<h4>江湖委託</h4><div class="pick">${L.map(({a,d,id})=>`<button data-m="wtgo" data-id="${a.k}"><b>${esc(wtShort(d,a)==='前往'+WT_LOC[id]?`${WT_LOC[id]}・${d.n}`:wtShort(d,a))}</b><small>${esc(d.c)}・${d.hw?'':esc(d.d)+'・'}約 ${WT_DAYS} 天</small></button>`).join('')}</div>`}
+{const a0=areaModal;areaModal=function(){a0();const h=wtEntries(AREAS.map(x=>x.id).filter(id=>WT_LOC[id]&&AREAS.find(x=>x.id===id)?.ok()));if(h)$('card').querySelector('h3').insertAdjacentHTML('afterend',h)}}
+{const t0=tourModal;tourModal=function(){t0();const h=wtEntries(['home','east','north'].filter(id=>wtTour(id)>=0));if(h)$('card').querySelector('h3').insertAdjacentHTML('afterend',h)}}
+function wtFightCh(lbl,win,lose){return {t:()=>`${lbl}（勝算${odds(lvl())}%）`,r:()=>fight(lvl())?win():lose()}}
+function wtEvent(a,d){const loc=d.loc,F=d.foe,k=a.k,ok=(t,amt,fx)=>{wtDone(k,amt);if(fx)fx();return t+'\n委託完成，回委託板交付。'};
+  const fail=t=>{wtFail(k);return t+'\n這張委託失效了（沒有報酬，不扣修為、不掉東西）。'};
+  const fame=n=>()=>{S.fame=(S.fame||0)+n},karma=n=>()=>{S.karma=(S.karma||0)+n};
+  const base={id:'wt_'+k,t:'',ch:[]};
+  if(d.hw){switch(k){
+    case 'h1':return {...base,t:`${d.o}\n\n百草谷口，靈草一叢一叢長在石縫邊。`,ch:[{t:'谷口採集（採 3 株）',r:()=>{a.p=3;return ok('你蹲在谷口，挑了 3 株長得最好的低階靈草，用布包好。',20)}}]};
+    case 'h4':return {...base,foe:'劫匪',t:`${d.o}\n\n往鄰鎮有兩條路：遠路安全，近路聽說有劫匪出沒。`,ch:[
+      {t:'繞遠路走（十天，安全）',r:()=>ok('你們繞了遠路，雖然慢些，藥材一箱不少地送到了鄰鎮。',62)},
+      wtFightCh('走近路，迎戰劫匪',()=>ok('劫匪從林子裡衝出來，被你三兩下打散。藥材準時送到。名聲+1。',78,fame(1)),()=>fail('劫匪人多勢眾，你護著老鏢師退了回來。'))]};
+    case 'h6':return {...base,t:`${d.o}\n\n你查了公倉的門鎖、地上的拖痕和守夜人的口供，真相漸漸清楚。`,ch:[
+      {t:'公布真相',r:()=>ok('你在村口把證據一件一件攤開。老兵之子的冤屈洗清了，真正的偷糧人低下了頭。名聲+1。',194,fame(1))},
+      {t:'把證據私下交給老兵',r:()=>ok('你把證據交給老兵。他捧著那疊紙，說要自己去跟村長談。',155)},
+      {t:'退出不管',r:()=>fail('你把懸賞撕下來還給老兵，說這事你管不了。')}]};
+    case 'h9':return {...base,foe:'來擾的妖修',t:`${d.o}\n\n第七天夜裡，樹林裡有東西在靠近。`,ch:[
+      wtFightCh('迎戰來犯者',()=>ok('你守在洞口，把來犯的妖修打退。十日期滿，長老出關，朝你點了點頭。名聲+1。',720,fame(1)),()=>fail('來犯者太強，你只得撤離。長老被迫提前出關。')),
+      {t:'撤退',r:()=>fail('你沒有冒險，退出了洞口。')}]};
+    case 'h10':return {...base,t:`${d.o}\n\n債主今天又上門了，嗓門大得半條街都聽得見。`,ch:[
+      {t:'出力調解，以工抵債',r:()=>ok('你陪著她兒子去見債主，談定了寬限與以工抵債的辦法。老婦人拉著你的手，半天說不出話。因果+1。',1224,karma(1))},
+      {t:'代為還清（由委託金支付）',r:()=>ok('委託金直接交到債主手上，借據當場燒了。因果+1。',1224,karma(1))},
+      {t:'中途放棄',r:()=>fail('你終究沒有插手這樁家務事。')}]};
+    case 'h11':return {...base,t:`${d.o}\n\n你先查了井壁的裂縫，再上山取了修井的石料，守著石匠一塊一塊砌好。`,ch:[
+      {t:'守著石匠完工',r:()=>ok('井壁補好了，第二天清晨，井水漲回了原來的高度。名聲+1。',1440,fame(1))},
+      {t:'中途放棄',r:()=>fail('你把石料留下，先走了。')}]};
+    case 'h12':return {...base,t:`${d.o}\n\n逃難的鐵匠接過拓圖，對著光看了很久：「是這裡……我們村就是從這道裂口逃出來的。」`,ch:[{t:'把拓圖交給鐵匠',r:()=>ok('鐵匠把拓圖收進懷裡，說要帶給還在找路的鄉親。',2250)}]};
+    case 'h13':return {...base,foe:'夜襲的魔修',t:`${d.o}\n\n第九夜，風裡傳來魔氣。`,ch:[
+      wtFightCh('守住燈與路標',()=>{const clean=(S.inj||0)<=(a.inj0||0);return ok(clean?'你守住了燈，路標一塊沒倒。十日期滿，老卒接過燈，眼眶紅了。名聲+2。':'你守住了界口，但燈滅過一回、你也帶了傷。名聲+2。',clean?4500:3600,fame(2))},()=>fail('魔修太強，你帶著老卒退回村裡。')),
+      {t:'撤退',r:()=>fail('你把燈交還老卒，撤回了村裡。')}]};
+  }}
+  const tx=`${d.c}託你：${d.d}。\n\n（${d.n}・${WT_LOC[loc]}）`,s=d.sk.k,full=a.amt,eight=Math.round(a.amt*.8);
+  switch(s){
+    case 'gather':return {...base,t:tx,ch:[{t:'動手取得',r:()=>ok('東西到手，記在委託紀錄裡，回去交差。',full)}]};
+    case 'carry':return {...base,t:tx,ch:[{t:'送到委託人手上',r:()=>ok(`你把東西交到${d.c}手上。`,full)}]};
+    case 'fix':return {...base,t:tx,ch:[{t:'動手修好',r:()=>ok('委託人備好了材料，你花了些工夫修好了。',full)}]};
+    case 'catch':return {...base,t:tx,ch:[{t:'勸他把東西交還失主',r:()=>ok('你先確認了失主和證據，那人低頭把東西還了回去。',full)},{t:'把人交給委託人',r:()=>ok('證據確鑿，你把人交給了委託人處置。',full)}]};
+    case 'probe':return {...base,t:tx,ch:[{t:'公布查到的真相',r:()=>ok('你把來龍去脈說清楚，大家都服氣。名聲+1。',full,fame(1))},{t:'私下了結',r:()=>ok('你把事情私下處理掉，沒有聲張。',eight)}]};
+    case 'talk':return {...base,t:tx,ch:[{t:'談到雙方都滿意',r:()=>ok('你兩頭奔走，終於談出一個雙方都點頭的辦法。',full)},{t:'照規矩裁定',r:()=>ok('你照規矩定了先後，有一方不太高興，但還是照辦了。',eight)}]};
+    case 'trade':return {...base,t:tx,ch:[{t:'撮合成交，照例抽成',r:()=>ok('買賣談成，你照行規抽了成。',full)},{t:'讓利給雙方',r:()=>ok('你沒拿抽成，把好處讓給了雙方。因果+1。',eight,karma(1))}]};
+    case 'seek':return {...base,t:tx,ch:[{t:'帶回本人',r:()=>ok('你找到了人，一路把他帶回來。家人團聚。因果+1。',full,karma(1))},{t:'只替他傳話',r:()=>ok('你找到了人，他說還不能回去，你替他把話帶到。',eight)}]};
+    case 'slay':return {...base,foe:F,t:tx,ch:[wtFightCh(`驅退${F}`,()=>ok(`你把${F}趕得遠遠的。名聲+1。`,full,fame(1)),()=>{return `${F}比想像中難纏，你先退了回來。這張委託還在，可以再來。`}),{t:'先回去',r:()=>'你決定先回去準備。這張委託還在。'}]};
+    case 'escort':if(d.calm)return {...base,t:tx,ch:[{t:'一路護送（十天）',r:()=>ok('一路平安，順利送到。',full)}]};
+      return {...base,foe:F,t:tx+`\n\n半路上，${F}擋住了去路。`,ch:[{t:'繞路走',r:()=>ok('你們繞了遠路，平安抵達。',eight)},wtFightCh(`迎戰${F}`,()=>ok(`你打退了${F}，護送的人毫髮無傷。名聲+1。`,full,fame(1)),()=>fail(`${F}太強，你護著人退了回去。`))]};
+    case 'ward':case 'guard':if(d.calm)return {...base,t:tx,ch:[{t:'守滿十天',r:()=>ok('十天平平靜靜地過去。',full)}]};
+      return {...base,foe:F,t:tx+`\n\n守到第八天，${F}找上門來。`,ch:[wtFightCh(`迎戰${F}`,()=>ok(`你擋下了${F}，守滿了十天。名聲+1。`,full,fame(1)),()=>fail(`你擋不住${F}，只得撤退。`)),{t:'撤退',r:()=>fail('你沒有冒險，撤了回來。')}]};
+  }
+  return base}
+OH.wtgo=k=>{const a=wtAccOf(k);if(!a||a.st===2||!S||S.dead)return;const d=wtDef(k);closeModal();
+  touring=false;useTp();const td=travelDays(WT_DAYS);S.tpNext=0;const started=practiceClock();a.inj0=S.inj||0;if(!passDays(td))return;practiceGain('field',started,.3);
+  if(!wtAccOf(k))return;
+  log(`前往${WT_LOC[d.loc]}辦江湖委託「${wtTitle(d,a)}」，路上${td}日。`,'dim');
+  showEvent({id:'wt',n:`江湖委託・${WT_LOC[d.loc]}`},wtEvent(a,d))};
+/* 坊市看價：打開「藥材行」就算看過牌價 */
+document.addEventListener('toggle',e=>{const t=e.target;if(!S||!t?.matches?.('details[data-shop="herbs"]')||!t.open)return;const a=wtAccOf('h2');if(a&&a.st!==2){wtDone('h2',22);log('記下了藥材行凝露草的牌價。回委託板交報。','gold');save();render()}},true);
+/* 閉關一月：接單後真的閉關滿一個月 */
+{const sc=secludeCore;secludeCore=function(){const m0=S?.m;const r=sc.apply(this,arguments);try{if(S&&!S.dead&&S.m>m0){const a=wtAccOf('h3');if(a&&a.st!==2){a.sec=(a.sec||0)+(S.m-m0);if(a.sec>=1){wtDone('h3',23);log('閉關滿一個月，前輩的委託可以交付了。','gold')}}}}catch(e){}return r}}
+/* 煉虛「接續章節」：真的選了破局之道才算完成 */
+{const j0=OH.jyend;OH.jyend=function(){const r=j0.apply(this,arguments);try{const a=wtAccOf('h12');if(a&&a.v==='a'&&getJy().ending)wtDone('h12',2250)}catch(e){}return r}}
+/* 主畫面：閉關面板加上一月／一年／十年（化神後五十年／百年）；下一步按鈕 */
+{const s0=secxModal;secxModal=function(){s0();const h=$('card').querySelector('h3');if(!h)return;
+  const L=[['c1','一月','p1'],['c12','一年','p12'],['c120','十年','p120']];if(S.realm>=5&&!capDone())L.push(['c600','五十年','p600'],['c1200','百年','p1200']);
+  h.insertAdjacentHTML('afterend',`<div class="pick secq">${L.map(([a,n,p])=>{const src=document.querySelector(`.acts [data-a="${a}"]`);return `<button data-m="secq" data-id="${a}" ${src?.disabled?'disabled':''}><b>${n}</b><small>${esc($(p)?.textContent||'')}</small></button>`}).join('')}</div><p class="small">或在下面自訂年數：</p>`)}}
+OH.secq=a=>{closeModal();document.querySelector(`.acts [data-a="${a}"]`)?.click()};
+{const r0=render;render=function(){const out=r0.apply(this,arguments);try{const lc=$('longCave');if(lc)lc.style.display='none';wtNextRender()}catch(e){}return out}}
+/* 委託地點辦完事：結果視窗改成「回委託板／回洞府」 */
+{const rb0=resBtns;resBtns=function(){if(curArea?.id==='wt'&&!S.pendJ)return '<button data-m="wtback">回委託板</button><button class="go" data-m="close">回洞府</button>';return rb0.apply(this,arguments)}}
+OH.wtback=()=>{closeModal();wtModal()};
