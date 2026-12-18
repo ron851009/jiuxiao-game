@@ -14,11 +14,17 @@ function zxshaUnlock(){if(!S||zxshaOn()||!has('mojing'))return '';S.flags.zxsha=
   const btn=`<button data-m="jyt" data-id="sand" class="${jyOpt.sand?'on':''}">${jyOpt.sand?'已選：':''}帶一份鎮心砂（地層扣心境減半，最多少扣 4）</button>`;
   const seg=$('card').querySelector('.seg');if(seg)seg.insertAdjacentHTML('beforeend',btn);else $('card').querySelector('.pick')?.insertAdjacentHTML('beforebegin',`<div class="seg">${btn}</div>`)}}
 {const g0=jyGo;jyGo=function(gate,i){const want=!!(jyOpt.sand&&has('zxsha'));const r=g0.apply(this,arguments);jyOpt.sand=0;if(want&&S?.jyTrip&&Array.isArray(S.jyTrip.pre)&&!S.jyTrip.pre.includes('sand'))S.jyTrip.pre.push('sand');return r}}
-/* 侵蝕：照原規則算完再用鎮心砂 */
-{const e0=jyErode;jyErode=function(){const P=S.jyTrip;const sand=P&&typeof P==='object'&&(P.pre||[]).includes('sand')&&has('zxsha');const L=P?.L||1,x0=S.xj;
-  let t=e0.apply(this,arguments);if(!sand)return t;const d=Math.round(x0-S.xj);if(d<=0)return t;
-  const cut=Math.min(4,Math.round(d/2),d-1);if(cut<=0)return t;take('zxsha');S.xj=clamp(S.xj+cut,0,100);
-  return t.replace(`心境−${d}`,`心境−${d-cut}（鎮心砂少扣 ${cut}）`)}}
+/* 侵蝕：照原規則（法則、種族、護身符）先算出這趟該扣多少，再用鎮心砂少扣，最後才以 0 為底結算 */
+{const e0=jyErode;jyErode=function(){const P=S.jyTrip;const sand=P&&typeof P==='object'&&(P.pre||[]).includes('sand')&&has('zxsha');
+  if(!sand)return e0.apply(this,arguments);
+  const x0=S.xj;S.xj=100;let t=e0.apply(this,arguments);const d=Math.round(100-S.xj);
+  const cut=d>0?Math.min(4,Math.round(d/2),d-1):0;
+  const fin=d-cut,low=Math.max(0,x0-d);
+  /* 用了之後結果仍一樣（例如本來就會跌到 0），就不消耗 */
+  const use=cut>0&&Math.max(0,x0-fin)>low;
+  const real=use?fin:d;S.xj=clamp(x0-real,0,100);if(use)take('zxsha');
+  const shown=Math.round(x0-S.xj);
+  return t.replace(`心境−${d}`,use?`心境−${shown}（鎮心砂少扣 ${cut}）`:`心境−${shown}${shown<d?`（本該扣 ${d}，心境已到 0；鎮心砂沒用上，留在身上）`:''}`)}}
 /* 第一次帶著魔晶從九幽回來就解鎖 */
-{const sr=showResult;showResult=function(r){const jy=curArea?.id==='jiuyou';const out=sr.apply(this,arguments);try{if(jy&&!zxshaOn()&&has('mojing')){const t=zxshaUnlock();if(t){const p=$('card')?.querySelector('p:last-of-type');if(p)p.insertAdjacentHTML('afterend',`<p class="gold">${t.trim()}</p>`)}}}catch(e){}return out}}
-{const r0=render;render=function(){const out=r0.apply(this,arguments);try{if(S&&!S.dead){if(!zxshaOn()&&(S.jyTrips||0)>0&&has('mojing'))zxshaUnlock();zxshaSync()}}catch(e){}return out}}
+{const sr=showResult;showResult=function(r){const jy=curArea?.id==='jiuyou'&&!!S?.jyTrip;const out=sr.apply(this,arguments);try{if(jy&&!zxshaOn()&&has('mojing')){const t=zxshaUnlock();if(t){const p=$('card')?.querySelector('p:last-of-type');if(p)p.insertAdjacentHTML('afterend',`<p class="gold">${t.trim()}</p>`)}}}catch(e){}return out}}
+{const r0=render;render=function(){const out=r0.apply(this,arguments);try{if(S&&!S.dead){if(!zxshaOn()&&(S.jyTrips||0)>0&&!S.jyTrip&&!S.jyPend&&has('mojing'))zxshaUnlock();zxshaSync()}}catch(e){}return out}}

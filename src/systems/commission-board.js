@@ -34,7 +34,7 @@ const WT_SK=[
 const WT_HW={
   h1:{t:1,n:'藥鋪採藥',s:'百草谷採藥',c:'藥鋪老掌櫃',loc:'valley',amt:20,prog:3,
     o:'藥鋪老掌櫃搓著手：「谷口的低階靈草熟了，我這把老骨頭爬不動了。幫我採 3 株回來，工錢照付。」',
-    how:'外出歷練 → 百草谷（約一個月）→ 谷口採集，一次採齊 3 株，回委託板交付。背包裡舊有的靈草不算；無戰鬥。'},
+    how:'外出歷練 → 百草谷 → 谷口採集（谷口就在外圍，來回幾天、不會跨月），一次採齊 3 株，回委託板交付。背包裡舊有的靈草不算；無戰鬥。'},
   h2:{t:1,n:'坊市看價',s:'坊市看價',c:'藥鋪老掌櫃',amt:22,
     o:'老掌櫃遞來一張紙條：「凝露草最近漲得兇，你去清河坊市幫我看一眼藥材行的牌價，記下來告訴我，我再決定進不進貨。」',
     how:'清河坊市 → 買物 → 點開「藥材行」看凝露草單價，回委託板交報。不用買東西、不花錢。'},
@@ -78,8 +78,13 @@ const WT_HW_ORDER={1:['h1','h2','h3'],2:['h4','h5'],3:['h6','h7'],4:['h8','h9'],
 const WT_DAYS=10;
 const wtGuard=d=>!!(d.guard||(!d.hw&&['escort','ward','guard'].includes(d.sk.k)));
 const wtBaseDays=d=>d.loc?(TOURS.some(x=>x.id===d.loc)?10:30):0;
-function wtDays(d){if(!d.loc)return 0;return wtGuard(d)?WT_DAYS:travelDays(wtBaseDays(d))}
-function wtDaysTxt(d){const n=wtDays(d);return wtGuard(d)?`守 ${n} 天，固定、不另算路程`:n<=1?'一日來回':n>=30?'約一個月':`約 ${n} 天`}
+/* 只估算、不動坐騎耐久或騎乘次數（預覽用） */
+function wtDaysEst(d){if(!d.loc)return 0;if(wtGuard(d))return WT_DAYS;if(d.k==='h1')return wtTeachDays();const b=wtBaseDays(d);if(S.tpNext||tpOwn())return 1;const r=mRed();return Math.max(1,Math.round(b*(1-r)))}
+/* 真的出發：只在按下入口時呼叫一次 */
+function wtDays(d){if(!d.loc)return 0;if(wtGuard(d))return WT_DAYS;if(d.k==='h1')return wtTeachDays();return travelDays(wtBaseDays(d))}
+/* 煉氣教學採藥：谷口就在百草谷外圍，走一趟不跨月（最多五天） */
+const wtTeachDays=()=>Math.max(1,Math.min(5,29-(S.day||0)));
+function wtDaysTxt(d){const n=wtDaysEst(d);return wtGuard(d)?`守 ${n} 天，固定、不另算路程`:n<=1?'一日來回':n>=30?'約一個月':`約 ${n} 天`}
 const wtTier=()=>clamp(S.realm||0,1,6);
 const wtFameOk=()=>(S.fame||0)>=8;
 function wtS(){S.wt??={};const w=S.wt;w.cards??=[];w.acc??=[];w.done??={};
@@ -92,12 +97,17 @@ function wtDef(k){if(WT_HW[k])return {hw:1,...WT_HW[k],k};const [t,i]=k.split('-
 /* 煉氣三件教學：上一件交付後，當月就把下一件換進它的格子（替換、不追加；那格已接就等下個月） */
 function wtTeach(){const w=S.wt;if(wtTier()!==1)return;const O=WT_HW_ORDER[1];
   for(let i=1;i<O.length;i++){const k=O[i];if(w.done[k]||w.cards.some(c=>c.k===k)||w.acc.some(a=>a.k===k))continue;
-    if(!w.done[O[i-1]])return;const amt=WT_HW[k].amt,si=WT_SLOTS[1].indexOf(amt),j=w.cards.findIndex(c=>c.slot===si);
-    if(j<0)return;w.cards[j]={k,slot:si,amt};return}}
+    if(!w.done[O[i-1]])return;const amt=WT_HW[k].amt,si=WT_SLOTS[1].indexOf(amt);
+    /* 保留格：直接放進去（萬一那格之前已放了骨架且沒人接，就換掉；已接的不動） */
+    const j=w.cards.findIndex(c=>c.slot===si);if(j>=0)w.cards[j]={k,slot:si,amt};else w.cards.push({k,slot:si,amt});w.cards.sort((a,b)=>a.slot-b.slot);return}}
+/* 還沒輪到的煉氣教學（委託板上顯示鎖著的格子） */
+function wtTeachPending(){if(wtTier()!==1)return [];const w=S.wt;return WT_HW_ORDER[1].filter(k=>!w.done[k]&&!w.cards.some(c=>c.k===k)&&!w.acc.some(a=>a.k===k))}
 function wtRoll(){const w=S.wt,t=wtTier(),caps=WT_SLOTS[t];w.m=S.m;
   const taken=new Set(w.acc.map(a=>a.k)),free=k=>!w.done[k]&&!taken.has(k);
   const cards=[],used=new Set();
-  const hk=WT_HW_ORDER[t].find(free);
+  /* 煉氣教學：照順序只出「第一件還沒做完的」；它已接著沒交就不出下一件。還沒輪到的教學格保留、不放骨架 */
+  const first=WT_HW_ORDER[t].find(k=>!w.done[k]);const hk=first&&free(first)?first:null;
+  if(t===1)for(const k of WT_HW_ORDER[1])if(!w.done[k])used.add(WT_SLOTS[1].indexOf(WT_HW[k].amt));
   if(hk){const amt=WT_HW[hk].amt;let si=caps.findIndex(c=>c===amt);if(si<0)si=caps.findIndex(c=>c>=amt);if(si<0)si=4;used.add(si);
     const card={k:hk,slot:si,amt};if(hk==='h12'&&typeof jyFinaleReady==='function'&&jyFinaleReady())card.v='a';cards.push(card)}
   const pool=WT_SK.map((_,i)=>`${t}-${i}`).filter(free);
@@ -165,7 +175,7 @@ function wtModal(){const w=wtS(),t=wtTier(),cap=WT_SLOTS[t].reduce((s,x)=>s+x,0)
   const ym=`九霄曆${Math.floor(S.m/12)+1}年${S.m%12+1}月`;
   modal(`<h3>江湖委託板</h3><p class="small">${ym}・每月初刷新 5 張，五張全做最多 ${cap} 靈石。接單時就鎖定報酬；接單當月與下個月都可以交，逾期失效。做完的委託不會再出現，湊不滿五張就少一張。</p>
   ${w.acc.length?`<h4>已接的委託</h4><ul class="items wt-list">${accHtml}</ul>`:''}
-  <h4>本月可接</h4>${w.cards.length?`<ul class="items wt-list">${cardHtml}</ul>`:wtRealmDone()?'<p class="small">這個境界的江湖委託你都做完了。可以看看「仙途指引」，或繼續外出歷練、下山遊歷；突破到下一個境界會有新的委託。</p>':'<p class="small">本月的委託都接下了。下個月初會再刷新。</p>'}
+  <h4>本月可接</h4>${wtTeachPending().length?`<p class="small">新手教學依序解鎖：${wtTeachPending().map(k=>`「${WT_HW[k].n}」`).join('→')}，交付上一件後就會出現（這些格子先留著）。</p>`:''}${w.cards.length?`<ul class="items wt-list">${cardHtml}</ul>`:wtRealmDone()?'<p class="small">這個境界的江湖委託你都做完了。可以看看「仙途指引」，或繼續外出歷練、下山遊歷；突破到下一個境界會有新的委託。</p>':'<p class="small">本月的委託都接下了。下個月初會再刷新。</p>'}
   <div class="row"><button class="go" data-m="close">關閉</button></div>`)}
 function wtRealmDone(){const t=wtTier(),w=S.wt;return WT_SK.every((_,i)=>w.done[`${t}-${i}`])&&WT_HW_ORDER[t].every(k=>w.done[k])}
 function wtDone(k,amt){const a=wtAccOf(k);if(!a||a.st===2)return;a.st=2;if(amt!=null)a.amt=amt}
@@ -245,9 +255,9 @@ function wtEvent(a,d){const loc=d.loc,F=d.foe,k=a.k,ok=(t,amt,fx)=>{wtDone(k,amt
   }
   return base}
 OH.wtgo=k=>{const a=wtAccOf(k);if(!a||a.st===2||!S||S.dead)return;const d=wtDef(k);closeModal();
-  touring=false;const g=wtGuard(d);if(!g)useTp();const td=wtDays(d);if(!g)S.tpNext=0;const started=practiceClock();a.inj0=S.inj||0;if(!passDays(td))return;practiceGain('field',started,.3);
+  touring=false;const g=wtGuard(d)||d.k==='h1';if(!g)useTp();const td=wtDays(d);if(!g)S.tpNext=0;const started=practiceClock();a.inj0=S.inj||0;if(!passDays(td))return;practiceGain('field',started,.3);
   if(!wtAccOf(k))return;
-  log(`前往${WT_LOC[d.loc]}辦江湖委託「${wtTitle(d,a)}」，${g?`守了${td}日`:`來回${td}日`}。`,'dim');
+  log(`前往${WT_LOC[d.loc]}辦江湖委託「${wtTitle(d,a)}」，${wtGuard(d)?`守了${td}日`:`來回${td}日`}。`,'dim');
   showEvent({id:'wt',n:`江湖委託・${WT_LOC[d.loc]}`},wtEvent(a,d))};
 /* 坊市看價：打開「藥材行」就算看過牌價 */
 document.addEventListener('toggle',e=>{const t=e.target;if(!S||!t?.matches?.('details[data-shop="herbs"]')||!t.open)return;const a=wtAccOf('h2');if(a&&a.st!==2){wtDone('h2',22);log('記下了藥材行凝露草的牌價。回委託板交報。','gold');save();render()}},true);
