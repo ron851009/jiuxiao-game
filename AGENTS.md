@@ -9,6 +9,16 @@
 - 一般開發只在取得授權後更新 test。寫入 main、合併正式版、刪除分支或改部署設定須有使用者對該操作的明確授權。單次同意不延伸到下次。保留長期 test，禁止以強制推送覆蓋別人的工作。
 - 發布前確認 base 為 main、compare 為 test，比對完整差異及測試結果。若有分歧，先核對兩邊新增內容，保留正式版修補並重新測試。不可整份用 test 蓋過 main。
 
+## 原始碼結構與打包
+
+- `index.html` 是打包出來的發布檔，**不要直接改**。改 `src/` 後用 `build.py` 打包。
+- `src/game.html.in`：頁面模板（版面、樣式、頁尾版號與更新說明、玩法說明）。
+- `src/systems/*.js`：各系統程式，依功能命名（例：`breakthrough.js` 衝關、`battle-turn.js` 戰鬥回合、`auction.js` 拍賣）。新增檔案要在 `build.py` 的 `SYSTEM_ANCHORS` 登記，並在模板放 `/* @jx:systems/名稱 */` 標記（順序一致），否則不會被打包；能放進既有檔案就放既有檔案。
+- `src/legacy/*.js`：事件表（宗門、師父、情緣等）；`src/tasks/*.txt`：各宗門任務文字。
+- 全部程式共用一個全域範圍。
+- 打包：`python3 build.py pack 暫存檔` 後覆蓋 `index.html`（pack 不覆寫既有檔）；`python3 build.py check` 確認 `index.html` 與 `src/` 打包結果逐位元組相同，CI 也會跑這項。
+- 測試：`tests/fixes.py`（修正重現案例，每項修正都要補）、`tests/mobile.py`（手機回歸與跨版存檔，`--baseline` 指向 main 的乾淨副本）。
+
 ## 動手前
 
 1. 讀取遠端 main 和 test 最新提交，記錄版本、提交編號、分支差異及未提交工作。使用當前原始碼，避免用對話舊檔覆蓋新版。提交前再次確認來源沒有變動。

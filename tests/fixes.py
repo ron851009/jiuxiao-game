@@ -297,6 +297,14 @@ with sync_playwright() as p:
     r = ev("[...$('card').querySelectorAll('[data-m=bid] .bid-p')].slice(0,3).map(x=>x.textContent)")
     check(r == ['幾乎拍不到','約三成','約八成'], f'出價鈕標出拍下機率 {r}')
     ev("closeModal();0"); pg.wait_for_timeout(450)
+    # V17.6.21 衝煉虛按鈕照實際順序寫
+    def btlabel(realm):
+        ev(f"(()=>{{closeModal();S.realm={realm};S.stage=REALMS[{realm}].st.length-1;S.xw=1e15;S.law=Object.assign(S.law||{{}},{{fire:1}});preBreak();return 0}})()"); pg.wait_for_timeout(150)
+        out = ev("$('card').querySelector('[data-m=btgo]')?.textContent")
+        ev("closeModal();0"); pg.wait_for_timeout(450)
+        return out
+    r = [btlabel(5), btlabel(4), btlabel(3)]
+    check(r == ['闖心魔關・迎天劫', '迎戰天劫・衝關', '開始衝關'], f'衝關按鈕：化神寫心魔關＋天劫，元嬰、金丹不變 {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
