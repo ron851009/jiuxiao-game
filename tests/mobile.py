@@ -923,9 +923,9 @@ def run(browser, baseline, width):
     p.reload()
     replaced = state(p)
     check([x['sp'] for x in replaced['pets']] == ['snake', 'fox', 'icejiao']
-          and [x['u'] for x in replaced['pets'] if x['act']] == ['s', uid] and not replaced['bag']
+          and [x['u'] for x in replaced['pets'] if x['act']] == [uid] and not replaced['bag']
           and [x['sp'] for x in replaced['freed']] == ['wolf'] and replaced['karma'] == 3
-          and replaced['xj'] == 66 and not replaced.get('padPend'), '放生指定狼崽後孵化冰蛟，重開只扣一次；V17.6.22 起冰蛟與青蛇一起出戰（本版預期改變）')
+          and replaced['xj'] == 66 and not replaced.get('padPend'), '放生指定狼崽後孵化冰蛟，重開只扣一次；冰蛟與青蛇同為戰鬥型，冰蛟出戰、青蛇休息')
     p.close()
 
     p = estate([], {'sd_herb': 1}, realm=0, stones=500, field={'n': 2, 'p': []},

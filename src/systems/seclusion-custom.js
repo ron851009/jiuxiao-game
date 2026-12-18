@@ -27,23 +27,23 @@ function secxEst(n){
 function duesForecast(mo,burn){
   if(!inSect()||S.org.guest)return null;const q=quota();if(!q)return null;
   let c=S.org.c||0,s=S.stones||0,pre=S.org.pre||0,paid=S.org.paid||0,use=!!burn,rk=S.org.r||0,strike=S.org.strike||0,qq=q;const sc=stoneCost(),rows=[];let sUsed=0;
-  const qOf=r=>Math.round(SQUOTA[r]*(SECTS[sid0()].q||1)*(S.race==='mo'&&SECTS[sid0()].evil?.8:1));
   for(let i=1;i<=mo;i++){const m=S.m+i;
     if(use){if(s>=sc)s-=sc;else use=false}
     if(m%12||m-S.org.m0<12)continue;
+    qq=quotaAt(m,rk);if(qq<=0){paid=0;strike=0;continue}
     let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||pre>0};paid=0;
     if(pre>0){pre--;rem=0;r.src.push('預繳')}
     if(rem>0){const d=Math.min(rem,c);c-=d;rem-=d;if(d)r.src.push('貢獻')}
     if(rem>0){const d=Math.min(rem,Math.floor(s/DUES_ST));s-=d*DUES_ST;sUsed+=d*DUES_ST;rem-=d;if(d)r.src.push('靈石')}
     r.short=rem;rows.push(r);
     // 照年底記過規則：連續兩年不足降級；外門弟子連續三年不足逐出
-    if(rem>0){strike++;if(strike>=2&&rk>0){rk--;strike=0;qq=qOf(rk);r.demote=SRANK[rk];r.newQ=qq}else if(strike>=3){r.expel=1;break}}else strike=0;
+    if(rem>0){strike++;if(strike>=2&&rk>0){rk--;strike=0;r.demote=SRANK[rk];r.newQ=quotaBase(rk)}else if(strike>=3){r.expel=1;break}}else strike=0;
   }
   return {q,rows,k:rows.length,c0:S.org.c||0,s0:S.stones||0,pre0:S.org.pre||0,sUsed,burn:!!burn,short:rows.filter(r=>r.short>0)};
 }
 function duesFcHtml(F,full){
   if(!F||!F.k)return '';const ok=F.rows.filter(r=>!r.short),bad=F.short;
-  return `<h4>宗門年貢（${sectN()}${rankName()}・每年 ${F.q}）</h4><ul class="steps">
+  return `<h4>宗門年貢（${sectN()}${rankName()}・今年 ${F.q}${duesNote()?`・${duesNote()}`:''}）</h4><ul class="steps">
   ${F.rows.filter(r=>r.demote).map(r=>`<li class="warn">連續兩年不足：九霄曆 ${r.y} 年底會被降為${r.demote}（之後每年年貢 ${r.newQ}）。</li>`).join('')}
   ${F.rows.some(r=>r.expel)?`<li class="warn">外門弟子連續三年不足會被逐出宗門：照這樣閉關，九霄曆 ${F.rows.find(r=>r.expel).y} 年底就會被逐出。</li>`:''}
   <li>${full?'若閉滿，':''}會經過 <b class="gold">${F.k}</b> 次年底結算，共應繳 <b>${F.rows.reduce((a,r)=>a+r.q,0)}</b>${F.rows.some(r=>r.expel)?'（算到被逐出那年為止）':''}。</li>
