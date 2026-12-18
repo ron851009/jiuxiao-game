@@ -539,7 +539,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.18</span>：長畫面收合——靈物錄依五類收起、只展開已收服的，化神以前參悟法則收起；坊市買物分類寫幾種、點開購買，代煉分材料夠與不夠，黑市貨與收購各收一段；賣物與黑市收購順序固定，賣完的列留著顯示「已賣完」；洞府閉關的等級表與說明收成一行；行囊稱號收成一行；宗門任務清單每則一行；點開或收起的分類會記住｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.19</span>：衝關連敗保底——金丹以上衝關失敗，心境最低只扣到 30；同一瓶頸第 3 敗起，每次修為只損一成；失敗造成的傷勢最多累積 36 個月；失敗視窗寫出保底內容｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -667,6 +667,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.big.win h3{color:var(--gold)}
 .need-miss{color:#e0735f;font-weight:600}
 /* 警告、缺料一律紅字：不被清單、小字等一般文字顏色蓋掉 */
+#card .fl-note{color:#d9b864;font-size:.92em}
 #card .warn,#card .need-miss,#hcard .warn,#card li.warn *:not(button):not(.gold){color:#e0735f}
 .card button.craft-ready{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}
 .card button.craft-ready:disabled{background:#1b201c;color:var(--dim);border-color:var(--line);font-weight:400}
@@ -1066,10 +1067,11 @@ function breakThrough(){
     if(!passMonth())return;
     const dc=demon5();S.dh=0;const pxd=S.pxd;S.pxd=null;
     if(Math.random()*100>=dc){
-      const rf0=S.rf||0,lossR=Math.min(.3,.15+rf0*.05),addInj=12+Math.min(rf0,3)*4,ge=goodEcho(),xjLoss=Math.round((ge?8:20)*xjLossMul());
-      S.xw=Math.floor(S.xw*(1-lossR));S.xj=Math.max(0,S.xj-xjLoss);S.fails++;S.rf=rf0+1;S.inj=(S.inj||0)+addInj;S.ins=0;S.qx=0;
-      log(`衝擊${rn(6)}時心魔叢生，神魂震盪！修為散失${Math.round(lossR*100)}%，經脈重創（傷勢+${addInj}個月），心境−${xjLoss}。`,'red');
-      modal(`<h3>心魔難破</h3><p>虛空之前，你一次次回到那些放不下的人與事。等你醒來，已經過去一個月，修為散失${Math.round(lossR*100)}%，傷勢加重（累積${S.inj}個月），心境−${xjLoss}。</p><p>心境越高、心魔越少，這一關越好過；冰之法則、《太陰玄冰錄》與破虛渡厄丹也能護住道心。</p><p>接下來，你打算——</p>
+      const rf0=S.rf||0,capd=rf0>=2,lossR=capd?0:Math.min(.3,.15+rf0*.05),ge=goodEcho(),xjLoss0=Math.round((ge?8:20)*xjLossMul());
+      if(capd)failCapXw();else S.xw=Math.floor(S.xw*(1-lossR));const xjLoss=failXj(xjLoss0),addInj=failInj(12+Math.min(rf0,3)*4);S.fails++;S.rf=rf0+1;S.ins=0;S.qx=0;
+      const lt=capd?'修為只散失一成（連敗保底）':`修為散失${Math.round(lossR*100)}%`;
+      log(`衝擊${rn(6)}時心魔叢生，神魂震盪！${lt}，經脈重創（傷勢+${addInj}個月），${xjTxt(xjLoss)}。`,'red');
+      modal(`<h3>心魔難破</h3><p>虛空之前，你一次次回到那些放不下的人與事。等你醒來，已經過去一個月，${lt}，傷勢加重（累積${S.inj}個月），${xjTxt(xjLoss)}。</p>${failFloorNote(rf0)}<p>心境越高、心魔越少，這一關越好過；冰之法則、《太陰玄冰錄》與破虛渡厄丹也能護住道心。</p><p>接下來，你打算——</p>
       <div class="pick"><button data-m="heal"><b>閉關療傷</b><small>專心療傷，傷好得比平常快；自己選閉關多久</small></button>
       <button data-m="wander"><b>失意下山</b><small>半年・或有所悟，或遇凶險</small></button></div>`,'big fail');
       return;
@@ -1083,10 +1085,11 @@ function breakThrough(){
   if(S.realm===3){
     const dc=demonChance();S.dh=0;
     if(Math.random()*100>=dc){
-      const rf0=S.rf||0,lossR=Math.min(.3,.15+rf0*.05),addInj=12+Math.min(rf0,3)*4,ge=goodEcho(),xjLoss=ge?8:20;
-      S.xw=Math.floor(S.xw*(1-lossR));S.xj=Math.max(0,S.xj-xjLoss);S.fails++;S.rf=rf0+1;S.inj=(S.inj||0)+addInj;S.ins=0;S.zjdN=0;S.qx=0;
-      log(`衝擊元嬰時心魔叢生，神魂震盪！修為散失${Math.round(lossR*100)}%，經脈重創（傷勢+${addInj}個月），${ge?'紅塵善念護心，心境僅−8':'心境−20'}。`,'red');
-      modal(`<h3>心魔難破</h3><p>幻境中，你一次次回到那些做過的選擇。${ge?'危急之際，昔日人間的善緣化作一縷暖光穩住了你的道心，免去心境崩潰。':''}等你醒來，已經過去一個月，修為散失${Math.round(lossR*100)}%，傷勢加重（累積${S.inj}個月），心境−${xjLoss}。</p><p>行善積德、下山遊歷調養心境，心魔就弱；定魂丹亦能護住神魂，切莫帶傷強衝。</p><p>接下來，你打算——</p>
+      const rf0=S.rf||0,capd=rf0>=2,lossR=capd?0:Math.min(.3,.15+rf0*.05),ge=goodEcho();
+      if(capd)failCapXw();else S.xw=Math.floor(S.xw*(1-lossR));const xjLoss=failXj(ge?8:20),addInj=failInj(12+Math.min(rf0,3)*4);S.fails++;S.rf=rf0+1;S.ins=0;S.zjdN=0;S.qx=0;
+      const lt=capd?'修為只散失一成（連敗保底）':`修為散失${Math.round(lossR*100)}%`;
+      log(`衝擊元嬰時心魔叢生，神魂震盪！${lt}，經脈重創（傷勢+${addInj}個月），${ge&&xjLoss?'紅塵善念護心，':''}${xjTxt(xjLoss)}。`,'red');
+      modal(`<h3>心魔難破</h3><p>幻境中，你一次次回到那些做過的選擇。${ge?'危急之際，昔日人間的善緣化作一縷暖光穩住了你的道心，免去心境崩潰。':''}等你醒來，已經過去一個月，${lt}，傷勢加重（累積${S.inj}個月），${xjTxt(xjLoss)}。</p>${failFloorNote(rf0)}<p>行善積德、下山遊歷調養心境，心魔就弱；定魂丹亦能護住神魂，切莫帶傷強衝。</p><p>接下來，你打算——</p>
       <div class="pick"><button data-m="heal"><b>閉關療傷</b><small>專心療傷，傷好得比平常快；自己選閉關多久</small></button>
       <button data-m="wander"><b>失意下山</b><small>半年・或有所悟，或遇凶險</small></button></div>`,'big fail');
       return;
@@ -1108,14 +1111,16 @@ function breakThrough(){
     big('win',`晉入${rn()}`,`${from}之軀已成過往。${extra}壽元增至${life()}年。`);
   }else{
     const rf0=S.rf||0,xwBefore=S.xw;
-    S.xw=Math.floor(need()*.7);S.xj=Math.max(0,S.xj-8);S.fails++;S.rf=rf0+1;S.inj=S.realm>=3?(S.inj||0)+12+Math.min(rf0,3)*3:Math.max(S.inj||0,12);
+    const hi=S.realm>=3,capd=hi&&(rf0>=2||S.xw<need()*.7);
+    if(capd)failCapXw();else S.xw=Math.floor(need()*.7);
+    if(hi){failXj(8);failInj(12+Math.min(rf0,3)*3)}else{S.xj=Math.max(0,S.xj-8);S.inj=Math.max(S.inj||0,12)}S.fails++;S.rf=rf0+1;
     let halfHit=false;
-    if(!S.half&&S.realm>0&&Math.random()<.35){S.half=1;halfHit=true;S.xw=Math.floor(need()*.9);log(`雖未功成，卻已半步踏入${REALMS[S.realm+1].n}。下次衝關+15%。`,'gold')}
-    if(S.demon>0){notes=[];const dx=S.qx0?5:10;S.xj=Math.max(0,S.xj-dx);if(S.realm>=3){S.xw=Math.floor(S.xw*.9);notes.push('心魔反噬，修為再損一成。')}if(Math.random()<(S.qx0?.05:.25))backlash();log(`心魔趁衝關時作祟，你在幻境裡看見那些袖手旁觀的時刻。心境再−${dx}。${notes.join('')}`,'red');notes=[]}
+    if(!S.half&&S.realm>0&&Math.random()<.35){S.half=1;halfHit=true;S.xw=Math.max(S.xw,Math.floor(need()*.9));log(`雖未功成，卻已半步踏入${REALMS[S.realm+1].n}。下次衝關+15%。`,'gold')}
+    if(S.demon>0){notes=[];let dx=S.qx0?5:10;if(hi)dx=failXj(dx);else S.xj=Math.max(0,S.xj-dx);if(hi&&!capd){S.xw=Math.floor(S.xw*.9);notes.push('心魔反噬，修為再損一成。')}if(Math.random()<(S.qx0?.05:.25))backlash();log(`心魔趁衝關時作祟，你在幻境裡看見那些袖手旁觀的時刻。${dx?`心境再−${dx}`:'心境已在保底，未再下滑'}。${notes.join('')}`,'red');notes=[]}
     const lostXw=Math.max(0,xwBefore-S.xw);
-    const lossTxt=halfHit?(S.demon>0&&S.realm>=3?`雖半步踏入下境，仍遭心魔反噬，修為折損 ${lostXw}`:`因半步踏入下境，修為僅損一成（−${lostXw}）`):`修為折損 ${lostXw}`;
+    const lossTxt=capd&&!halfHit?`修為只損一成（連敗保底，−${lostXw}）`:halfHit?(S.demon>0&&S.realm>=3?`雖半步踏入下境，仍遭心魔反噬，修為折損 ${lostXw}`:`因半步踏入下境，修為僅損一成（−${lostXw}）`):`修為折損 ${lostXw}`;
     log(`衝關失敗，經脈受創。${lossTxt}，心境受損。`,'red');
-    modal(`<h3>衝關失敗</h3><p>靈氣逆衝，經脈受創，${lossTxt}。屢敗之中亦有所悟，下次衝關把握更大。</p>${S.demon?'<p class="warn">衝關時心魔作祟，心境再受重創。行善積德，或可化解心魔。</p>':''}<p>接下來，你打算——</p>
+    modal(`<h3>衝關失敗</h3><p>靈氣逆衝，經脈受創，${lossTxt}。屢敗之中亦有所悟，下次衝關把握更大。</p>${hi?failFloorNote(rf0):''}${S.demon?'<p class="warn">衝關時心魔作祟，心境再受重創。行善積德，或可化解心魔。</p>':''}<p>接下來，你打算——</p>
     <div class="pick"><button data-m="heal"><b>閉關療傷</b><small>專心療傷，傷好得比平常快；自己選閉關多久</small></button>
     <button data-m="wander"><b>失意下山</b><small>半年・或有所悟，或遇凶險</small></button></div>`,'big fail');
   }
@@ -6004,6 +6009,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>突破失敗</b>：心境下降，但下次成功率提高（最多累積四次）；大境界失敗有機會進入「半步」，下次再加成。</li>
 <li><b>療傷</b>：受傷時修煉速度只剩七成、突破率 −10%，建議先療傷。主畫面紅字後面會出現「閉關療傷」，自己選閉關多久，系統會算出痊癒時間。專心療傷比平常快一倍（金剛天賦再快一倍，在宗門或書院洞府再快三成），但這段時間不增修為。平常閉關、歷練、遊歷時傷也會逐月自然好轉；回春丹一顆減六個月。</li>
 <li><b>根基</b>（0～10）：卡在瓶頸時繼續閉關別急著跳過，打磨根基能直接提高突破成功率、戰鬥靈力上限，並加快傷勢恢復。</li>
+<li><b>衝關連敗保底</b>（金丹以上）：衝關失敗扣心境時最低只扣到 30（已低於 30 的不再扣）；同一個瓶頸連敗時，第 3 敗起每次只損瓶頸修為的一成，心魔反噬也不再另外扣修為；衝關失敗造成的傷勢最多累積 36 個月。衝關成功一次就重算。煉氣、築基與渡天劫失敗不適用。</li>
 <li><b>心境</b>：建議維持在 <b>80 以上</b>（修煉 ×1.1）；太低會拖慢修煉、降低突破率與心魔關把握。掉到 50 以下可下山遊歷行善、靜心或服清心丹回復。</li>
 <li><b>神識</b>：由境界、悟性、功法品階、心紋法寶與神魂宗門共同決定。影響歷練中的神識震懾／感應把握、煉丹畫符精細加成（最多 +10%），並在歷練時有機會額外察覺隱蔽靈草。</li>
 <li><b>衝擊煉虛</b>：化神巔峰後，先要有一道法則「小成」，再過一次心魔關（比元嬰難 10%），最後渡<b>五道天雷</b>（扛不住時一樣兩成身死）。冰之法則、《太陰玄冰錄》提高心魔關；雷之法則、《太霄雷典》減少雷傷；化神丹藥「破虛渡厄丹」兩者都加。煉虛四小層各需 120萬／160萬／210萬／280萬修為，壽元上限約一萬二千年。</li>
@@ -13336,6 +13342,13 @@ function lawB(k){if(!S)return 0;let v=fuseB(k)+dragonB(k);
   if(k==='trib')v+=[0,10,20,30][lawLv('thunder')]+(S.gf==='taixiao'?10:0);
   return v}
 function demon5(){return Math.round(clamp(demonChance()-10+[0,5,10,15][lawLv('ice')]+(S.gf==='taiyin'?5:0)+(S.pxd?.d||0),10,95))}
+// V17.6.19 衝關連敗保底（金丹以上）：心境不低於 30、第 3 敗起修為只損一成、傷勢總量不超過 36
+const FAIL_XJ_FLOOR=30,FAIL_INJ_CAP=36;
+function failXj(d){const a=S.xj,v=a<=FAIL_XJ_FLOOR?a:Math.max(FAIL_XJ_FLOOR,a-d);S.xj=v;return Math.round(a-v)}
+function failInj(add){const a=S.inj||0;if(a<FAIL_INJ_CAP)S.inj=Math.min(FAIL_INJ_CAP,a+add);return (S.inj||0)-a}
+function failCapXw(){S.xw=Math.max(0,Math.floor(S.xw-need()*.1))}
+function failFloorNote(rf0){return `<p class="fl-note">連敗保底：心境不低於 ${FAIL_XJ_FLOOR}${rf0>=2?'，第 3 敗起修為只損一成':''}。</p>`}
+function xjTxt(n){return n>0?`心境−${n}`:'心境已在保底，未再下滑'}
 function xjLossMul(){return S?(lawLv('ice')>=1||S.gf==='taiyin'?.5:1)*(1-fuseB('xj')):1}
 function soulSsMul(){return S?1+[0,.2,.4,.8][lawLv('soul')]+(S.gf==='youming'?.3:0)+fuseB('ss'):1}
 function petLoyD(){return S.gf==='youming'?0:(hasT('tongling')||lawLv('soul')>=1)?1:2}
