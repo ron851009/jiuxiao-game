@@ -309,7 +309,7 @@ with sync_playwright() as p:
     # ===== V17.6.22 江湖委託板、下一步、閉關合併、靈寵丙案、絕境標題 =====
     ev("(()=>{closeModal();S.dead=0;S.realm=1;S.stage=0;S.xw=0;S.inj=0;S.m=12*50;S.stones=100;S.fame=0;S.karma=0;delete S.wt;render();return 0})()"); pg.wait_for_timeout(450)
     r = ev("[...document.querySelectorAll('.acts .grid button')].filter(b=>b.offsetParent).slice(0,3).map(b=>b.firstChild.textContent.trim())")
-    check(r == ['閉關', '委託板', '接江湖委託'], f'主畫面第一行：閉關／委託板／下一步 {r}')
+    check(r == ['閉關', '委託板', '未接委託'], f'主畫面第一行：閉關／委託板／下一步（未接委託）{r}')
     r = ev("({cap:S.wt.cards.reduce((s,c)=>s+c.amt,0),n:S.wt.cards.length,hw:S.wt.cards.filter(c=>c.k[0]==='h').map(c=>c.k),hi:S.wt.cards.filter(c=>c.slot===4).length})")
     check(r['n'] == 3 and r['cap'] <= 132 and r['hw'] == ['h1'] and r['hi'] == 1, f'煉氣：教學三格保留（只先出採藥），總額不超 132、高價一張 {r}')
     r = ev("(()=>{const a=S.wt.cards.map(c=>c.k).join();S.m++;wtS();S.m--;S.wt.m=null;wtS();return a===S.wt.cards.map(c=>c.k).join()})()")
@@ -354,6 +354,21 @@ with sync_playwright() as p:
       S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # V17.6.24：下一步先開說明視窗、挑來得及辦的、三個提示修正
+    r = ev("""(()=>{closeModal();S.realm=1;S.m=12*180;S.day=0;delete S.wt;wtS();render();const nb=[$('bNext').firstChild.textContent,$('nextSub').textContent];$('bNext').getAnimations().forEach(a=>a.finish());const gold0=[$('bNext').className,$('bNext').matches(':hover')?'hover':getComputedStyle($('bNext')).borderColor];
+      wtNextGo();const t0=$('card').innerText;const go0=!!$('card').querySelector('[data-m=wtnxgo]');closeModal();
+      OH.wtacc('h1');closeModal();render();const gold1=$('bNext').classList.contains('nextb');const s1=$('nextSub').textContent;wtNextGo();const t1=$('card').innerText;const steps=$('card').querySelectorAll('.nx-steps li').length,now=$('card').querySelector('.nx-steps li.now')?.innerText||'';
+      OH.wtnxgo('h1');const opened=$('card').innerText.includes('江湖委託')&&!!$('card').querySelector('[data-m=wtgo][data-id=h1]');closeModal();
+      wtAccOf('h1').st=2;render();wtNextGo();const t2=$('card').innerText;closeModal();delete S.wt;return {nb,gold0,gold1,t0,go0,s1,t1:t1.slice(0,60),steps,now,opened,t2:t2.includes('去委託板交付')&&t2.includes('可領 20 靈石')}})()""")
+    check(r['nb'] == ['未接委託', '還未接取江湖委託'] and '幫幫江湖中人！每月委託板都有新的委託' in r['t0'] and r['go0'], f'未接委託：按鈕寫未接委託，視窗只寫幫幫江湖中人 {r}')
+    check('nextb' not in r['gold0'][0] and r['gold0'][1]!='rgb(216, 178, 106)' and r['gold1'], f'未接委託不亮金框，接了委託才亮 {r}')
+    check(r['s1'] == '下一步・0/3' and r['steps'] == 3 and '百草谷' in r['now'] and r['opened'] and r['t2'], f'已接：視窗列三步、現在這步寫去哪，按去做這一步才跳到入口；辦完後寫去交付與可領 {r}')
+    r = ev("""(()=>{closeModal();S.realm=3;S.m=12*181;delete S.wt;wtS();S.wt.cards=[{k:'3-0',slot:2,amt:137},{k:'3-2',slot:3,amt:152}];OH.wtacc('3-0');OH.wtacc('3-2');closeModal();
+      const a=wtAccOf('3-0');S.m=a.m0+1;S.day=19;S.tpNext=0;S.mounts=[];render();const pick=wtPick().k,big=$('bNext').firstChild.textContent;
+      S.m=a.m0;S.day=0;const due1=wtDueTxt(a);S.m=a.m0+1;S.day=19;OH.wtgo('3-0');const lateTxt=$('card').innerText;closeModal();
+      delete S.wt;S.realm=6;wtS();S.wt.cards=[{k:'h12',slot:0,amt:2250,v:'a'}];OH.wtacc('h12');closeModal();const h=wtAccOf('h12');S.m=h.m0+1;S.day=29;wtModal();const fin=$('card').innerText.includes('來不及');closeModal();delete S.wt;
+      return {pick,big,due1,late:lateTxt.includes('本月底前要交')&&!lateTxt.includes('下個月底前要交'),fin}})()""")
+    check(r['pick'] == '3-2' and r['due1'] == '下個月底前要交' and r['late'] and not r['fin'], f'三個提示：下一步挑來得及辦的、來不及視窗照實寫本月底、九幽終局那張不誤判來不及 {r}')
     # 夢夢 16:27：選了傳送但付不起，要照騎乘／步行天數判斷
     r = ev("""(()=>{closeModal();S.realm=3;const run=(stones,day,mount,own)=>{S.m=12*170;delete S.wt;wtS();S.wt.cards=[{k:'3-0',slot:2,amt:137}];OH.wtacc('3-0');closeModal();const a=wtAccOf('3-0');
         S.m=a.m0+1;S.day=day;S.mounts=[];S.mount=null;if(mount){addMount('horse',{loy:90,fed:S.m},true);S.mount=S.mounts[0].u}S.zhen??={};S.zhen.arr??={};if(own)S.zhen.arr.chuansong=1;else delete S.zhen.arr.chuansong;
