@@ -134,10 +134,10 @@ function wtOpen(d){return d.k==='h12'?WT_H12A.o:d.o}
 function wtAccOf(k){return (S.wt?.acc||[]).find(a=>a.k===k)}
 /* 下一步：只指路、不發獎 */
 function wtNext(){if(!S||S.dead)return null;const w=wtS();
-  const ready=w.acc.find(a=>a.st===2);if(ready){const d=wtDef(ready.k);return {big:'回板交付',sub:`下一步・${wtShort(d,ready)}`,go:'board'}}
+  const ready=w.acc.find(a=>a.st===2);if(ready)return {big:'回板交付',sub:`可領 ${ready.amt} 靈石`,go:'board'};
   const a=w.acc[0];
   if(a){const d=wtDef(a.k);let sub;
-    if(d.prog)sub=`下一步・${a.p||0}/${d.prog}`;else if(d.chk)sub=`下一步・${(a.p||0)}/${d.chk.length}`;else if(d.loc&&!(d.k==='h12'&&a.v==='a'))sub=`下一步・到${WT_LOC[d.loc]}`;else sub='下一步・委託';
+    if(d.prog)sub=`下一步・${a.p||0}/${d.prog}`;else if(d.chk)sub=`下一步・${(a.p||0)}/${d.chk.length}`;else if(d.loc&&!(d.k==='h12'&&a.v==='a'))sub=`下一步・${WT_LOC[d.loc]}`;else sub='下一步・委託';
     return {big:wtShort(d,a),sub,go:'acc',k:a.k}}
   if(w.cards.length)return {big:'接江湖委託',sub:`下一步・${w.cards.length} 張可接`,go:'board'};
   return {big:'看仙途指引',sub:'下一步・仙途',go:'guide'}}

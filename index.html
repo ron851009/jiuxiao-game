@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.5";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.6";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -414,6 +414,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 .acts .stone.on{border-color:var(--gold2);color:var(--gold)}
 .acts .stonerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .acts .grid button.nextb{border-color:#d8b26a;box-shadow:0 0 0 1px #d8b26a inset}.acts .grid button.nextb small{color:#d8b26a}
+#nextSub,#wtSub{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wt-list li{align-items:flex-start}.wt-act{display:flex;flex-direction:column;gap:6px;flex:none}.wt-act button{min-width:5.5em}.secq{grid-template-columns:repeat(3,minmax(0,1fr))}
 .acts .stonerow .stone{margin:0}
 .acts .stone.secx{color:#8fe0b5;background:#142420;border-color:#2c4c41;padding:6px 14px;white-space:nowrap}
@@ -25838,10 +25839,10 @@ function wtOpen(d){return d.k==='h12'?WT_H12A.o:d.o}
 function wtAccOf(k){return (S.wt?.acc||[]).find(a=>a.k===k)}
 /* 下一步：只指路、不發獎 */
 function wtNext(){if(!S||S.dead)return null;const w=wtS();
-  const ready=w.acc.find(a=>a.st===2);if(ready){const d=wtDef(ready.k);return {big:'回板交付',sub:`下一步・${wtShort(d,ready)}`,go:'board'}}
+  const ready=w.acc.find(a=>a.st===2);if(ready)return {big:'回板交付',sub:`可領 ${ready.amt} 靈石`,go:'board'};
   const a=w.acc[0];
   if(a){const d=wtDef(a.k);let sub;
-    if(d.prog)sub=`下一步・${a.p||0}/${d.prog}`;else if(d.chk)sub=`下一步・${(a.p||0)}/${d.chk.length}`;else if(d.loc&&!(d.k==='h12'&&a.v==='a'))sub=`下一步・到${WT_LOC[d.loc]}`;else sub='下一步・委託';
+    if(d.prog)sub=`下一步・${a.p||0}/${d.prog}`;else if(d.chk)sub=`下一步・${(a.p||0)}/${d.chk.length}`;else if(d.loc&&!(d.k==='h12'&&a.v==='a'))sub=`下一步・${WT_LOC[d.loc]}`;else sub='下一步・委託';
     return {big:wtShort(d,a),sub,go:'acc',k:a.k}}
   if(w.cards.length)return {big:'接江湖委託',sub:`下一步・${w.cards.length} 張可接`,go:'board'};
   return {big:'看仙途指引',sub:'下一步・仙途',go:'guide'}}

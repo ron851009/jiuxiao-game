@@ -354,6 +354,11 @@ with sync_playwright() as p:
       S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # V17.6.22-test.6：下一步小字不凸出框外、交付時寫可領多少
+    r = ev("""(()=>{closeModal();const out=[];for(const t of [1,2,3,4,5,6])for(const k of WT_SK.map((_,i)=>t+'-'+i).concat(WT_HW_ORDER[t]))for(const st of [0,2]){S.realm=t;delete S.wt;wtS();S.wt.cards=[{k,slot:4,amt:4500}];OH.wtacc(k);closeModal();const a=wtAccOf(k);if(!a)continue;a.st=st;render();
+      const s=$('nextSub'),b=$('bNext');const big=b.firstChild.textContent;out.push([k,st,s.textContent,s.scrollWidth<=s.clientWidth+1,big.length<=6])}
+      delete S.wt;render();return {bad:out.filter(x=>!x[3]||!x[4]),ready:out.find(x=>x[1]===2)[2],n:out.length}})()""")
+    check(not r['bad'] and r['ready'] == '可領 4500 靈石' and r['n'] > 150, f'下一步：所有委託的大字 ≤6 字、小字不超出框，可交付時寫可領多少 {r}')
     # V17.6.22-test.5：月底最後一天採藥、年貢手動已繳與預繳同一套帳
     r = ev("""(()=>{closeModal();S.realm=1;S.m=12*95+4;S.day=29;delete S.wt;wtS();OH.wtacc('h1');const a=wtAccOf('h1');a.m0=S.m-1;const m0=S.m,s0=S.stones;
       OH.wtgo('h1');const same=S.m===m0&&S.day===29;choose(0);closeModal();const st=wtAccOf('h1')?.st;OH.wtpay('h1');OH.wtpay('h1');return {same,st,got:S.stones-s0,done:!!S.wt.done.h1}})()""")
