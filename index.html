@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.7";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.8";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -3444,12 +3444,14 @@ function duesLedger(){const o=S.org;if(!o||!inSect())return;o.preL??=[];
     /* 舊存檔的「預繳 N 年」：照舊價配到接下來還沒繳清的年底，不追扣、不退款 */
     const n=o.pre||0,amt=o.preL.length===n?o.preL.slice():Array(n).fill(o.preQ||0),cur=duesNextE();o.preE=[];o.preL=[];let e=cur,g=0;
     while(o.preE.length<n&&g++<2000){if(duesChg(e)&&!(e===cur&&(o.paid||0)>=quotaAt(e))){o.preE.push(e);o.preL.push(amt[o.preL.length])}e+=12}
-    o.pre=o.preE.length}
+    o.pre=o.preE.length;delete o.preS}
+  /* 每筆預繳各自記住用靈石補了幾點；舊存檔只有總數時，照舊規則算在最晚的幾筆 */
+  if(!Array.isArray(o.preS)||o.preS.length!==o.preE.length){let rest=o.preSt||0;o.preS=o.preL.map(()=>0);for(let i=o.preL.length-1;i>=0&&rest>0;i--){const x=Math.min(o.preL[i],rest);o.preS[i]=x;rest-=x}}
   /* 某個年底沒用到（例：核心免繳的年底）的預繳不會消失，順延到下一個還沒預繳的年底 */
-  const now=duesE??duesNextE();if(o.preE.some(e=>e<now)){const keep=o.preE.map((e,i)=>({e,a:o.preL[i]}));const fut=new Set(keep.filter(x=>x.e>=now).map(x=>x.e));
+  const now=duesE??duesNextE();if(o.preE.some(e=>e<now)){const keep=o.preE.map((e,i)=>({e,a:o.preL[i],s:o.preS[i]}));const fut=new Set(keep.filter(x=>x.e>=now).map(x=>x.e));
     for(const x of keep)if(x.e<now){let e=now,g=0;while((fut.has(e)||!duesChg(e))&&g++<2000)e+=12;x.e=e;fut.add(e)}
-    keep.sort((a,b)=>a.e-b.e);o.preE=keep.map(x=>x.e);o.preL=keep.map(x=>x.a)}
-  o.pre=o.preE.length}
+    keep.sort((a,b)=>a.e-b.e);o.preE=keep.map(x=>x.e);o.preL=keep.map(x=>x.a);o.preS=keep.map(x=>x.s)}
+  o.pre=o.preE.length;o.preSt=o.preS.reduce((x,y)=>x+y,0)}
 const duesCovered=(e=duesE??duesNextE())=>{duesLedger();return !!S.org?.preE?.includes(e)};
 /* 接下來 y 個「還沒繳清、也還沒預繳」的年底各要繳多少；今年已手動繳了一部分時，今年只算差額 */
 function duesSlots(y){duesLedger();const o=S.org,out=[],cur=duesNextE();let e=cur,g=0;
@@ -3470,7 +3472,7 @@ function orgYear0(){
     if(q<=0){S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;S.org.strike=0;log(`年底結算：${rankName()}免繳年貢。${paid?`今年升核心前已繳的 ${paid} 不退。`:''}${S.org.pre?`預繳的 ${S.org.pre} 年沒有用掉，可到執事堂取消報備退回。`:''}`,'dim');return}
     /* 逐年一本帳：這個年底有預繳就用那一筆（今年手動已繳的部分一起算進今年），其他年份的預繳不動 */
     duesLedger();
-    if(S.org.preE[0]===S.m){const a=S.org.preL[0];S.org.preE.shift();S.org.preL.shift();S.org.pre=S.org.preE.length;if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,preTotal());
+    if(S.org.preE[0]===S.m){const a=S.org.preL[0];S.org.preE.shift();S.org.preL.shift();S.org.preS?.shift();S.org.pre=S.org.preE.length;S.org.preSt=(S.org.preS||[]).reduce((x,y)=>x+y,0);
       S.org.paidAll=(S.org.paidAll||0)+paid+a;S.org.paid=0;S.org.strike=0;
       log(`年底結算：今年年貢${q}由閉關報備的預繳抵扣${paid?`（手動已繳 ${paid}＋預繳 ${a}）`:''}${duesHalf(S.m)?'（新弟子半價）':''}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim');return}
     if(paid>=q&&(S.org.pre||0)>0)log(`年底結算：今年年貢已經手動繳清，預繳的 ${S.org.pre} 年留給之後的年份。`,'dim');
@@ -5683,9 +5685,12 @@ const baoSplit=y=>{const need=baoAmts(y).reduce((a,b)=>a+b,0),c=S.org.c||0,uc=Ma
 const baoMaxC=cap=>{let y=0,sum=0;const A=baoAmts(cap);for(const a of A){if(sum+a>(S.org.c||0))break;sum+=a;y++}return y};
 const baoMaxCS=cap=>{let y=0,sum=0;const A=baoAmts(cap),b=(S.org.c||0)+Math.floor((S.stones||0)/DUES_ST);for(const a of A){if(sum+a>b)break;sum+=a;y++}return y};
 function baoBuy(y,stones){const Z=duesSlots(y);if(Z.length<y)return false;const sp=baoSplit(y);if(!stones&&sp.us>0)return false;if((S.org.c||0)<sp.uc||(S.stones||0)<sp.us)return false;
-  const L=S.org.preE.map((e,i)=>({e,a:S.org.preL[i]})).concat(Z).sort((a,b)=>a.e-b.e);S.org.preE=L.map(x=>x.e);S.org.preL=L.map(x=>x.a);
-  S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=L.length;S.org.preQ=Z[Z.length-1].a;S.org.preSt=(S.org.preSt||0)+sp.sc;return sp}
-function baoRefund(){if(!S.org?.pre)return '';const r=preTotal(),sc=Math.min(S.org.preSt||0,r),cc=r-sc;S.org.c+=cc;S.stones=(S.stones||0)+sc*DUES_ST;S.org.pre=0;S.org.preSt=0;S.org.preL=[];S.org.preE=[];return `退回${cc?cc+'貢獻':''}${cc&&sc?'、':''}${sc?sc*DUES_ST+'靈石':''}`}
+  /* 先用貢獻、不夠才用靈石；每一筆各自記住用靈石補了幾點 */
+  let rc=sp.uc;const N=Z.map(z=>{const c=Math.min(z.a,rc);rc-=c;return {e:z.e,a:z.a,s:z.a-c}});
+  const L=S.org.preE.map((e,i)=>({e,a:S.org.preL[i],s:S.org.preS[i]||0})).concat(N).sort((a,b)=>a.e-b.e);
+  S.org.preE=L.map(x=>x.e);S.org.preL=L.map(x=>x.a);S.org.preS=L.map(x=>x.s);S.org.preSt=S.org.preS.reduce((x,y)=>x+y,0);
+  S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=L.length;S.org.preQ=Z[Z.length-1].a;return sp}
+function baoRefund(){if(!S.org?.pre)return '';duesLedger();const r=preTotal(),sc=(S.org.preS||[]).reduce((x,y)=>x+y,0),cc=r-sc;S.org.c+=cc;S.stones=(S.stones||0)+sc*DUES_ST;S.org.pre=0;S.org.preSt=0;S.org.preL=[];S.org.preE=[];S.org.preS=[];return `退回${cc?cc+'貢獻':''}${cc&&sc?'、':''}${sc?sc*DUES_ST+'靈石':''}`}
 /* 逐年金額寫成「50×2＋100×8＝500」 */
 function amtTxt(A){const g=[];for(const a of A){const l=g[g.length-1];if(l&&l[0]===a)l[1]++;else g.push([a,1])}const sum=A.reduce((x,y)=>x+y,0);return g.length===1?`每年 ${g[0][0]}，共 ${sum}`:`${g.map(([a,n])=>n>1?`${a}×${n}`:a).join('＋')}＝${sum}`}
 function baoModal(){

@@ -42,12 +42,14 @@ function duesLedger(){const o=S.org;if(!o||!inSect())return;o.preL??=[];
     /* 舊存檔的「預繳 N 年」：照舊價配到接下來還沒繳清的年底，不追扣、不退款 */
     const n=o.pre||0,amt=o.preL.length===n?o.preL.slice():Array(n).fill(o.preQ||0),cur=duesNextE();o.preE=[];o.preL=[];let e=cur,g=0;
     while(o.preE.length<n&&g++<2000){if(duesChg(e)&&!(e===cur&&(o.paid||0)>=quotaAt(e))){o.preE.push(e);o.preL.push(amt[o.preL.length])}e+=12}
-    o.pre=o.preE.length}
+    o.pre=o.preE.length;delete o.preS}
+  /* 每筆預繳各自記住用靈石補了幾點；舊存檔只有總數時，照舊規則算在最晚的幾筆 */
+  if(!Array.isArray(o.preS)||o.preS.length!==o.preE.length){let rest=o.preSt||0;o.preS=o.preL.map(()=>0);for(let i=o.preL.length-1;i>=0&&rest>0;i--){const x=Math.min(o.preL[i],rest);o.preS[i]=x;rest-=x}}
   /* 某個年底沒用到（例：核心免繳的年底）的預繳不會消失，順延到下一個還沒預繳的年底 */
-  const now=duesE??duesNextE();if(o.preE.some(e=>e<now)){const keep=o.preE.map((e,i)=>({e,a:o.preL[i]}));const fut=new Set(keep.filter(x=>x.e>=now).map(x=>x.e));
+  const now=duesE??duesNextE();if(o.preE.some(e=>e<now)){const keep=o.preE.map((e,i)=>({e,a:o.preL[i],s:o.preS[i]}));const fut=new Set(keep.filter(x=>x.e>=now).map(x=>x.e));
     for(const x of keep)if(x.e<now){let e=now,g=0;while((fut.has(e)||!duesChg(e))&&g++<2000)e+=12;x.e=e;fut.add(e)}
-    keep.sort((a,b)=>a.e-b.e);o.preE=keep.map(x=>x.e);o.preL=keep.map(x=>x.a)}
-  o.pre=o.preE.length}
+    keep.sort((a,b)=>a.e-b.e);o.preE=keep.map(x=>x.e);o.preL=keep.map(x=>x.a);o.preS=keep.map(x=>x.s)}
+  o.pre=o.preE.length;o.preSt=o.preS.reduce((x,y)=>x+y,0)}
 const duesCovered=(e=duesE??duesNextE())=>{duesLedger();return !!S.org?.preE?.includes(e)};
 /* 接下來 y 個「還沒繳清、也還沒預繳」的年底各要繳多少；今年已手動繳了一部分時，今年只算差額 */
 function duesSlots(y){duesLedger();const o=S.org,out=[],cur=duesNextE();let e=cur,g=0;

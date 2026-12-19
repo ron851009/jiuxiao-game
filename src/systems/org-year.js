@@ -7,7 +7,7 @@ function orgYear0(){
     if(q<=0){S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;S.org.strike=0;log(`年底結算：${rankName()}免繳年貢。${paid?`今年升核心前已繳的 ${paid} 不退。`:''}${S.org.pre?`預繳的 ${S.org.pre} 年沒有用掉，可到執事堂取消報備退回。`:''}`,'dim');return}
     /* 逐年一本帳：這個年底有預繳就用那一筆（今年手動已繳的部分一起算進今年），其他年份的預繳不動 */
     duesLedger();
-    if(S.org.preE[0]===S.m){const a=S.org.preL[0];S.org.preE.shift();S.org.preL.shift();S.org.pre=S.org.preE.length;if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,preTotal());
+    if(S.org.preE[0]===S.m){const a=S.org.preL[0];S.org.preE.shift();S.org.preL.shift();S.org.preS?.shift();S.org.pre=S.org.preE.length;S.org.preSt=(S.org.preS||[]).reduce((x,y)=>x+y,0);
       S.org.paidAll=(S.org.paidAll||0)+paid+a;S.org.paid=0;S.org.strike=0;
       log(`年底結算：今年年貢${q}由閉關報備的預繳抵扣${paid?`（手動已繳 ${paid}＋預繳 ${a}）`:''}${duesHalf(S.m)?'（新弟子半價）':''}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim');return}
     if(paid>=q&&(S.org.pre||0)>0)log(`年底結算：今年年貢已經手動繳清，預繳的 ${S.org.pre} 年留給之後的年份。`,'dim');

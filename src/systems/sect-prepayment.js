@@ -8,9 +8,12 @@ const baoSplit=y=>{const need=baoAmts(y).reduce((a,b)=>a+b,0),c=S.org.c||0,uc=Ma
 const baoMaxC=cap=>{let y=0,sum=0;const A=baoAmts(cap);for(const a of A){if(sum+a>(S.org.c||0))break;sum+=a;y++}return y};
 const baoMaxCS=cap=>{let y=0,sum=0;const A=baoAmts(cap),b=(S.org.c||0)+Math.floor((S.stones||0)/DUES_ST);for(const a of A){if(sum+a>b)break;sum+=a;y++}return y};
 function baoBuy(y,stones){const Z=duesSlots(y);if(Z.length<y)return false;const sp=baoSplit(y);if(!stones&&sp.us>0)return false;if((S.org.c||0)<sp.uc||(S.stones||0)<sp.us)return false;
-  const L=S.org.preE.map((e,i)=>({e,a:S.org.preL[i]})).concat(Z).sort((a,b)=>a.e-b.e);S.org.preE=L.map(x=>x.e);S.org.preL=L.map(x=>x.a);
-  S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=L.length;S.org.preQ=Z[Z.length-1].a;S.org.preSt=(S.org.preSt||0)+sp.sc;return sp}
-function baoRefund(){if(!S.org?.pre)return '';const r=preTotal(),sc=Math.min(S.org.preSt||0,r),cc=r-sc;S.org.c+=cc;S.stones=(S.stones||0)+sc*DUES_ST;S.org.pre=0;S.org.preSt=0;S.org.preL=[];S.org.preE=[];return `退回${cc?cc+'貢獻':''}${cc&&sc?'、':''}${sc?sc*DUES_ST+'靈石':''}`}
+  /* 先用貢獻、不夠才用靈石；每一筆各自記住用靈石補了幾點 */
+  let rc=sp.uc;const N=Z.map(z=>{const c=Math.min(z.a,rc);rc-=c;return {e:z.e,a:z.a,s:z.a-c}});
+  const L=S.org.preE.map((e,i)=>({e,a:S.org.preL[i],s:S.org.preS[i]||0})).concat(N).sort((a,b)=>a.e-b.e);
+  S.org.preE=L.map(x=>x.e);S.org.preL=L.map(x=>x.a);S.org.preS=L.map(x=>x.s);S.org.preSt=S.org.preS.reduce((x,y)=>x+y,0);
+  S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=L.length;S.org.preQ=Z[Z.length-1].a;return sp}
+function baoRefund(){if(!S.org?.pre)return '';duesLedger();const r=preTotal(),sc=(S.org.preS||[]).reduce((x,y)=>x+y,0),cc=r-sc;S.org.c+=cc;S.stones=(S.stones||0)+sc*DUES_ST;S.org.pre=0;S.org.preSt=0;S.org.preL=[];S.org.preE=[];S.org.preS=[];return `退回${cc?cc+'貢獻':''}${cc&&sc?'、':''}${sc?sc*DUES_ST+'靈石':''}`}
 /* 逐年金額寫成「50×2＋100×8＝500」 */
 function amtTxt(A){const g=[];for(const a of A){const l=g[g.length-1];if(l&&l[0]===a)l[1]++;else g.push([a,1])}const sum=A.reduce((x,y)=>x+y,0);return g.length===1?`每年 ${g[0][0]}，共 ${sum}`:`${g.map(([a,n])=>n>1?`${a}×${n}`:a).join('＋')}＝${sum}`}
 function baoModal(){

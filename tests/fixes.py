@@ -372,6 +372,11 @@ with sync_playwright() as p:
     check(r['quote'] == [r['full'], r['full']] and r['spent'] == 2*r['full'] and r['E'] == [E1+36, E1+48] and all(x[1] == 0 and x[2] == r['ends'][0][2] for x in r['ends']) and [x[0] for x in r['ends']] == [2, 1, 0],
           f'年貢：最後半價年已繳 → 買兩年報 35＋35，抵接下來兩個原價年底，三個年底都不再扣 {r}')
     check(r['left'] == 0 and r['paid2'] == [True, 0] and r['after2'] == [1, True], f'年貢：先買兩年再進繳費頁，今年已涵蓋不能再付、年底不重扣 {r}')
+    # 夢夢 08:12：先純靈石預繳 10 年、再用貢獻預繳 10 年，過一個年底、存讀檔後取消 → 退 9 年靈石＋10 年貢獻
+    r2 = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={xuesha:1};S.flags.dues1=undefined;S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:0,m0:12*130,joined:12*130,strike:0,best:0,paid:0};S.m=12*135+2;
+      const q=quotaAt(12*136);S.stones=q*10*DUES_ST;baoBuy(10,true);S.org.c=q*10;baoBuy(10,false);S.m=12*136;orgYear();S=JSON.parse(JSON.stringify(S));S.m=12*136+3;
+      const c0=S.org.c,s0=S.stones;baoRefund();const out={q,c:S.org.c-c0,st:S.stones-s0,pre:S.org.pre};S.org=null;S.flags.ban={};return out})()""")
+    check(r2['c'] == r2['q']*10 and r2['st'] == r2['q']*9*ev('DUES_ST') and r2['pre'] == 0, f'年貢：先靈石後貢獻各預繳 10 年，過年底、存讀檔後取消，照原幣別退 9 年靈石＋10 年貢獻 {r2}')
     check(r['q3'] == [r['half'] - 10, r['full']] and r['acc'] == r['half'] and r['mig'] == [E1+36, E1+48], f'年貢：先付 10 只收差額、累計＝整年；舊檔預繳遷移到還沒繳的年份 {r}')
     # V17.6.22-test.6：下一步小字不凸出框外、交付時寫可領多少
     r = ev("""(()=>{closeModal();const out=[];for(const t of [1,2,3,4,5,6])for(const k of WT_SK.map((_,i)=>t+'-'+i).concat(WT_HW_ORDER[t]))for(const st of [0,2]){S.realm=t;delete S.wt;wtS();S.wt.cards=[{k,slot:4,amt:4500}];OH.wtacc(k);closeModal();const a=wtAccOf(k);if(!a)continue;a.st=st;render();
