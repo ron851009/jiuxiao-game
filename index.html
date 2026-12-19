@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.5";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -415,6 +415,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 .acts .stonerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .acts .grid button.nextb{border-color:#d8b26a;box-shadow:0 0 0 1px #d8b26a inset}.acts .grid button.nextb small{color:#d8b26a}
 #nextSub,#wtSub{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-goal{font-size:15px;margin:2px 0 10px}.nx-steps{list-style:none;padding:0;margin:0 0 12px}.nx-steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid #2c332e;border-radius:10px;margin-bottom:6px}.nx-steps li.done{opacity:.55}.nx-steps li.now{border-color:#d8b26a;box-shadow:0 0 0 1px #d8b26a inset}.nx-steps i{font-style:normal;flex:none;width:1.4em;text-align:center}.nx-steps li.now i{color:#d8b26a}.nx-steps small{display:block;opacity:.75;margin-top:2px}
 .wt-list li{align-items:flex-start}.wt-act{display:flex;flex-direction:column;gap:6px;flex:none}.wt-act button{min-width:5.5em}.secq{grid-template-columns:repeat(3,minmax(0,1fr))}
 .acts .stonerow .stone{margin:0}
 .acts .stone.secx{color:#8fe0b5;background:#142420;border-color:#2c4c41;padding:6px 14px;white-space:nowrap}
@@ -545,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.23</span>：九幽之主決戰不再無限重來——界心還在時打贏或逃跑，結果畫面照常可以回洞府；江湖委託出發前先算來回與辦事天數，來不及在期限內辦完就不讓出發（不扣時間與東西）｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.24</span>：「下一步」改成先開說明視窗——列出目標與步驟、做完的打勾、現在這步寫清楚去哪按什麼要幾天，按「去做這一步」才跳過去；下一步先挑來得及辦的委託；來不及提示的交期照實寫本月底或下個月底；九幽終局那張不再誤判來不及｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -6089,7 +6090,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
-<li><b>主畫面第一行</b>：「閉關」「委託板」「下一步」。<b>下一步</b>的大字直接寫你現在該做的事（例：百草谷採藥），小字寫進度；按下去會帶你到要去的地方。它只指路、不發獎。</li>
+<li><b>主畫面第一行</b>：「閉關」「委託板」「下一步」。<b>下一步</b>的大字直接寫你現在該做的事（例：百草谷採藥），小字寫進度；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
 <li><b>江湖委託板</b>：散修也能接的委託，每月初刷新 5 張（舊的未接委託消失），五張全做的靈石上限：煉氣 132、築基 390、金丹 1,140、元嬰 3,000、化神 7,200、煉虛 15,000；每月一張是高價委託。接單時就鎖定報酬，接單當月與下個月都可以交，逾期失效。出發前會先算來回與辦事要幾天，來不及在期限內辦完就不讓出發（不扣時間、不扣東西），入口會寫「來不及在期限內辦完」。做法固定三步：接單 → 到卡上寫的地點（外出歷練或下山遊歷的視窗最上方會出現這張單的入口，一趟約十天）做事 → 回委託板交付領賞。護送、護法、守衛遇到敵人可以繞路或撤退；輸了或撤退只是這張單失效，不扣修為、不掉錢。做完的委託不會再出現，湊不滿五張就少一張。修復類可以選「全領靈石」或「部分靈石＋材料」。</li>
 <li><b>閉關</b>：最穩定的修為來源。主畫面第一行第一顆「閉關」打開閉關面板：上方是<b>一月／一年／十年</b>（化神以後再加五十年／百年）快捷鍵，下方標著預計修為；也可以在下面自訂年數（化神以前 1～10 年，化神以後 1～100 年），送出前會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
 <li><b>每月修為</b>受靈根、悟性、境界、功法、洞府、心境、傷勢影響。受傷時修煉 −30%。歷練、完成任務與耗時百藝可累積長期修煉心得（上限分別 +20%、+15%、+15%），並取得依實際耗時計算的修為；閉關本身也會累積「閉關悟道」心得（每閉關兩年 +1%，上限 +15%）。</li>
@@ -25808,6 +25809,10 @@ const WT_HW={
 const WT_H12A={s:'開九幽終局',o:'委託板最下方壓著一張舊紙，字跡熟悉：「北境裂口的事，該有個了結了。」——這是提醒你主線可以往下走，不是命令。',how:'任務 → 九幽之謎 → 前往北境・開啟九幽終局，真的選了破局之道才算完成；不想去可以放棄這張，不罰。'};
 const WT_HW_ORDER={1:['h1','h2','h3'],2:['h4','h5'],3:['h6','h7'],4:['h8','h9'],5:['h10','h11'],6:['h12','h13']};
 const WT_DAYS=10;
+/* 下一步視窗用的一句話摘要（手寫委託；內容取自定稿） */
+const WT_SM={h1:'一次採齊 3 株，無戰鬥',h4:'繞路拿 62；走近路迎戰劫匪，打退拿 78、名聲 +1',h6:'公布真相 194、名聲 +1；私下交給老兵 155；退出沒有酬勞',
+  h9:'遇到干擾可迎戰或撤退；守滿 720、名聲 +1',h10:'出力調解或代為還清，了結 1,224、因果 +1',h11:'查裂縫、取石料、守著石匠完工，1,440、名聲 +1（無戰鬥）',
+  h12:'把裂口拓圖交給逃難的鐵匠，2,250',h13:'遇襲可迎戰或撤退；守滿 3,600，沒受傷 4,500、名聲 +2'};
 const wtGuard=d=>!!(d.guard||(!d.hw&&['escort','ward','guard'].includes(d.sk.k)));
 const wtBaseDays=d=>d.loc?(TOURS.some(x=>x.id===d.loc)?10:30):0;
 /* 只估算、不動坐騎耐久或騎乘次數（預覽用） */
@@ -25857,33 +25862,59 @@ const wtLocN=d=>d.loc?WT_LOC[d.loc]:'';
 const wtTour=id=>TOURS.findIndex(x=>x.id===id),wtArea=id=>AREAS.findIndex(x=>x.id===id);
 function wtTitle(d,a){if(d.hw)return (a?.v==='a'||d.k==='h12'&&a?.v==='a')?'接續章節':d.n;return `${d.n}・${d.d}`}
 function wtShort(d,a){if(d.k==='h12'&&a?.v==='a')return WT_H12A.s;if(d.hw)return d.s;return d.loc?`前往${WT_LOC[d.loc]}`:d.n}
-function wtHow(d,a){if(d.k==='h12'&&a?.v==='a')return WT_H12A.how;if(d.hw)return d.how;
-  const where=`${d.r==='x'?'外出歷練':'下山遊歷'} → ${WT_LOC[d.loc]}（${wtDaysTxt(d)}）`;
+function wtFx(d){
   const fx={gather:'到了就能取得，無戰鬥。',escort:d.calm?`花十天護送，無戰鬥。`:`花十天護送；遇到${d.foe}可以繞路（拿八成）或迎戰（打退拿全額、名聲 +1）。`,
     catch:'找到人後勸他交還失主，或交給委託人。',fix:'修好器物，材料由委託人供應。',probe:'查清後選擇公布（全額、名聲 +1）或私下了結（八成）。',
     talk:'談到雙方都滿意拿全額，照規矩裁定拿八成。',ward:d.calm?'守十天，無戰鬥。':`守十天；遇到干擾可以迎戰或撤退，守成拿全額、名聲 +1。`,carry:'送到就算完成。',
     slay:`驅退${d.foe}；打贏拿全額、名聲 +1，打輸可以再去。`,seek:'找到後帶回本人（全額、因果 +1），或只替他傳話（八成）。',
     guard:d.calm?'守十天，無戰鬥。':`守十天；遇襲可以迎戰或撤退，守成拿全額、名聲 +1。`,trade:'選擇抽成（全額）或讓利（八成、因果 +1）。'}[d.sk.k];
-  return `${where}，${fx}`}
+  return fx}
+function wtHow(d,a){if(d.k==='h12'&&a?.v==='a')return WT_H12A.how;if(d.hw)return d.how;return `${d.r==='x'?'外出歷練':'下山遊歷'} → ${WT_LOC[d.loc]}（${wtDaysTxt(d)}），${wtFx(d)}`}
 function wtOpen(d){return d.k==='h12'?WT_H12A.o:d.o}
 function wtAccOf(k){return (S.wt?.acc||[]).find(a=>a.k===k)}
 /* 下一步：只指路、不發獎 */
-function wtNext(){if(!S||S.dead)return null;const w=wtS();
-  const ready=w.acc.find(a=>a.st===2);if(ready)return {big:'回板交付',sub:`可領 ${ready.amt} 靈石`,go:'board'};
-  const a=w.acc[0];
-  if(a){const d=wtDef(a.k);let sub;
-    if(d.prog)sub=`下一步・${a.p||0}/${d.prog}`;else if(d.chk)sub=`下一步・${(a.p||0)}/${d.chk.length}`;else if(d.loc&&!(d.k==='h12'&&a.v==='a'))sub=`下一步・${WT_LOC[d.loc]}`;else sub='下一步・委託';
-    return {big:wtShort(d,a),sub,go:'acc',k:a.k}}
-  if(w.cards.length)return {big:'接江湖委託',sub:`下一步・${w.cards.length} 張可接`,go:'board'};
-  return {big:'看仙途指引',sub:'下一步・仙途',go:'guide'}}
-function wtNextGo(){const n=wtNext();if(!n)return;
-  if(n.go==='board')return wtModal();if(n.go==='guide')return questModal('guide');
-  const a=wtAccOf(n.k),d=wtDef(n.k);
+/* V17.6.24：下一步先挑「來得及辦的」那張；全都來不及才退回第一張 */
+const wtIsLate=a=>{const d=wtDef(a.k);return a.st!==2&&!!d.loc&&!(d.k==='h12'&&a.v==='a')&&wtLate(a,d)};
+function wtPick(){const A=S.wt.acc;return A.find(a=>a.st===2)||A.find(a=>!wtIsLate(a))||A[0]||null}
+function wtNext(){if(!S||S.dead)return null;const w=wtS();const a=wtPick();
+  if(a){const d=wtDef(a.k);
+    if(a.st===2)return {big:'回板交付',sub:`可領 ${a.amt} 靈石`,k:a.k};
+    if(wtIsLate(a))return {big:wtShort(d,a).replace(/^前往/,''),sub:'來不及辦完',k:a.k};
+    let sub;if(d.prog)sub=`下一步・${a.p||0}/${d.prog}`;else if(d.chk)sub=`下一步・${(a.p||0)}/${d.chk.length}`;else if(d.loc&&!(d.k==='h12'&&a.v==='a'))sub=`下一步・${WT_LOC[d.loc]}`;else sub='下一步・委託';
+    return {big:wtShort(d,a),sub,k:a.k}}
+  if(wtRealmDone())return {big:'看仙途指引',sub:'下一步・仙途',go:'guide'};
+  return {big:'未接委託',sub:'還未接取江湖委託',go:'none'}}
+/* 交期文字：跟委託板清單同一個判斷 */
+const wtDueTxt=a=>a.m0+2-S.m<=1?'本月底前要交':'下個月底前要交';
+/* 這一步實際要做什麼（給下一步視窗） */
+function wtStepTxt(a,d){
+  if(d.k==='h12'&&a.v==='a')return ['任務 → 九幽之謎 → 前往北境・開啟九幽終局','真的選了破局之道才算完成；不想去可以放棄這張','前往九幽之謎'];
+  if(d.k==='h2')return ['清河坊市 → 買物 → 點開「藥材行」看凝露草單價','不用買東西、不花錢','去清河坊市'];
+  if(d.k==='h3')return ['按主畫面「閉關」，閉關滿一個月','只點按鈕不算，要真的閉滿；出關後回委託板交付','去閉關'];
+  if(d.chk)return [`在委託板${d.k==='h8'?'逐項核對':'依序清點'}：${d.chk.join('、')}`,`已完成 ${a.p||0}/${d.chk.length}・不消耗任何東西`,'去委託板'];
+  if(d.k==='h7')return ['在委託板選一種談法','各退一步／按實力定份額／抽籤定先後，結果各不同','去委託板'];
+  const tour=TOURS.some(x=>x.id===d.loc),ent=wtShort(d,a)==='前往'+WT_LOC[d.loc]?`${WT_LOC[d.loc]}・${d.n}`:wtShort(d,a);
+  return [`${tour?'下山遊歷':'外出歷練'} → ${WT_LOC[d.loc]} → 委託入口「${ent}」`,`${wtDaysTxt(d)}・${d.hw?(WT_SM[d.k]||''):wtFx(d)}`,`前往${WT_LOC[d.loc]}`]}
+function wtNextModal(){const w=wtS(),a=wtPick();
+  if(!a){modal(`<h3>下一步</h3><p>幫幫江湖中人！每月委託板都有新的委託。</p><div class="row"><button class="go" data-m="wtnxgo">前往委託板</button><button data-m="close">關閉</button></div>`);return}
+  const d=wtDef(a.k),late=wtIsLate(a),done=a.st===2,[t2,s2,go2]=wtStepTxt(a,d);
+  const li=(st,ic,b,sm)=>`<li class="${st}"><i>${ic}</i><div>${st==='now'?`<b>${b}</b>`:b}${sm?`<small>${sm}</small>`:''}</div></li>`;
+  const step2=done?li('done','✔',esc(t2.replace(/ → 委託入口.*$/,'')),'')
+    :late?li('now','▶',`<span class="warn">來不及在期限內辦完</span>`,`要 ${wtDaysEst(d)} 天，交期只剩 ${Math.max(0,wtDaysLeft(a))} 天（${wtDueTxt(a)}）。${wtTpShort()&&!wtGuard(d)?`傳送要 ${TP_COST()} 靈石、身上只有 ${S.stones||0}，會改騎乘或步行。`:''}建議放棄這張，下個月再接新的。`)
+    :li('now','▶',esc(t2),esc(s2));
+  const step3=li(done?'now':'','○'.replace('○',done?'▶':'○'),'回委託板交付',`可領 ${a.amt} 靈石${a.mat?`＋${ITEMS[a.mat].n}`:''}・${wtDueTxt(a)}`);
+  const btn=done?'去委託板交付':late?'去委託板放棄':go2;
+  const more=w.acc.length>1?`<p class="small">另外還接了 ${w.acc.length-1} 張，到委託板可以看全部。</p>`:'';
+  modal(`<h3>下一步</h3><p class="nx-goal">替<b>${esc(d.c)}</b>辦「${esc(wtTitle(d,a))}」</p><ol class="nx-steps">${li('done','✔',`接下委託「${esc(wtTitle(d,a))}」`,'')}${step2}${step3}</ol>${more}<div class="row"><button class="go" data-m="wtnxgo" data-id="${a.k}">${btn}</button><button data-m="close">關閉</button></div>`)}
+function wtNextGo(){const n=wtNext();if(!n)return;if(n.go==='guide')return questModal('guide');return wtNextModal()}
+/* 視窗裡的「去做這一步」：這時才真的跳過去 */
+OH.wtnxgo=k=>{closeModal();const a=k?wtAccOf(k):null;if(!a)return wtModal();const d=wtDef(k);
+  if(a.st===2||wtIsLate(a)||d.chk||d.k==='h7')return wtModal();
   if(d.k==='h12'&&a.v==='a')return jiuyouFinaleModal();
   if(d.k==='h2'){shopTab='buy';return shopModal()}
   if(d.k==='h3')return secxOpen();
-  if(d.loc)return WT_LOC[d.loc]&&wtTour(d.loc)>=0?tourModal():areaModal();
-  return wtModal()}
+  if(d.loc)return TOURS.some(x=>x.id===d.loc)?tourModal():areaModal();
+  return wtModal()};
 function wtNextRender(){const b=$('bNext');if(!b||!S)return;const n=wtNext();
   if(!n){b.firstChild.textContent='下一步';$('nextSub').textContent='';return}
   b.firstChild.textContent=n.big;$('nextSub').textContent=n.sub;
@@ -25900,7 +25931,7 @@ function wtModal(){const w=wtS(),t=wtTier(),cap=WT_SLOTS[t].reduce((s,x)=>s+x,0)
     else if(d.k==='h3'){st='還沒閉關滿一個月';btn=`<button class="go" data-m="wtnav" data-id="${a.k}">去閉關</button>`}
     else if(d.prog){st=`採集 ${a.p||0}/${d.prog}・在${WT_LOC[d.loc]}`;btn=`<button class="go" data-m="wtnav" data-id="${a.k}">前往${WT_LOC[d.loc]}</button>`}
     else {st=`在${WT_LOC[d.loc]}`;btn=`<button class="go" data-m="wtnav" data-id="${a.k}">前往${WT_LOC[d.loc]}</button>`}
-    if(d.loc&&a.st!==2&&wtLate(a,d))st+='・<span class="warn">來不及在期限內辦完</span>';
+    if(wtIsLate(a))st+='・<span class="warn">來不及在期限內辦完</span>';
     const left=a.m0+2-S.m;
     return `<li><div><b>${esc(wtTitle(d,a))}</b><span class="sub">${esc(d.c)}・靈石 ${a.amt}${a.mat?`（含${ITEMS[a.mat].n}）`:''}</span><small>${st}・${left<=1?'<span class="warn">本月底前要交</span>':'下個月底前要交'}<br>${esc(wtHow(d,a))}</small></div><div class="wt-act">${btn}<button data-m="wtdrop" data-id="${a.k}">放棄</button></div></li>`}).join('');
   const cardHtml=w.cards.map(c=>{const d=wtDef(c.k),op=wtOpenCard===c.k;
@@ -25996,7 +26027,7 @@ function wtEvent(a,d){const loc=d.loc,F=d.foe,k=a.k,ok=(t,amt,fx)=>{wtDone(k,amt
   return base}
 OH.wtgo=k=>{const a=wtAccOf(k);if(!a||a.st===2||!S||S.dead)return;const d=wtDef(k);
   /* 甲案：來不及就擋下，不扣日數、坐騎、傳送，也不動委託清單 */
-  if(wtLate(a,d)){modal(`<h3>來不及在期限內辦完</h3><p>「${esc(wtTitle(d,a))}」要 ${wtDaysEst(d)} 天才辦得完，但交期只剩 ${Math.max(0,wtDaysLeft(a))} 天（下個月底前要交）。現在出發會在路上過了交期、拿不到報酬，所以先不出發。${wtTpShort()&&!wtGuard(d)?`<br>你選了傳送，但傳送要 ${TP_COST()} 靈石、身上只有 ${S.stones||0}，出發時會改成騎乘或步行，所以照那個天數算。`:''}</p><p class="small">沒有花任何時間或東西。可以放棄這張，或下次早點出發。</p><div class="row"><button data-m="wtback">回委託板</button><button class="go" data-m="close">關閉</button></div>`);return}
+  if(wtLate(a,d)){modal(`<h3>來不及在期限內辦完</h3><p>「${esc(wtTitle(d,a))}」要 ${wtDaysEst(d)} 天才辦得完，但交期只剩 ${Math.max(0,wtDaysLeft(a))} 天（${wtDueTxt(a)}）。現在出發會在路上過了交期、拿不到報酬，所以先不出發。${wtTpShort()&&!wtGuard(d)?`<br>你選了傳送，但傳送要 ${TP_COST()} 靈石、身上只有 ${S.stones||0}，出發時會改成騎乘或步行，所以照那個天數算。`:''}</p><p class="small">沒有花任何時間或東西。可以放棄這張，或下次早點出發。</p><div class="row"><button data-m="wtback">回委託板</button><button class="go" data-m="close">關閉</button></div>`);return}
   closeModal();
   touring=false;const g=wtGuard(d)||d.k==='h1';if(!g)useTp();const td=wtDays(d);if(!g)S.tpNext=0;const started=practiceClock();a.inj0=S.inj||0;if(!passDays(td))return;practiceGain('field',started,.3);
   if(!wtAccOf(k))return;
