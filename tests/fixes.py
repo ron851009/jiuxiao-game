@@ -631,6 +631,22 @@ with sync_playwright() as p:
       S.inj=1;const m0=S.m;passMonth();const roll=chance();S.inj=0;
       return {c0,raw1,pv1,pv2,roll,t1:/本月痊癒/.test(t1)&&!/突破 −10%/.test(t1),t2:/突破 −10%/.test(t2)}})()""")
     check(r['pv1'] == r['c0'] == r['roll'] and r['raw1'] == r['c0'] - 10 and r['pv2'] == r['c0'] - 10 and r['t1'] and r['t2'], f'傷剩 1 個月：衝關預覽等於實際判定（衝關先過一個月已痊癒），提示「傷勢本月痊癒，衝關不扣」；剩 2 個月照扣 10% {r}')
+    # 夢夢 00:57：以「這趟實際抽中」的主線為準；有候選沒抽中時保底續章先出；三種情況 × 墜星湖、百草谷玩家入口；新故事首次暫停不被機緣轉換換掉
+    r = ev("""(()=>{closeModal();const R0=Math.random;const out={};
+      for(const [aid,sid] of [['valley','v2_seed'],['lake','v2_angler']]){const ar=AREAS.find(a=>a.id===aid),ai=AREAS.indexOf(ar);
+        for(const cs of ['hit','miss','none']){S.tn={};S.realm=2;S.stage=0;S.inj=0;S.dead=false;S.m=12*100;S.day=0;while(aid==='lake'&&!lakeOpen())S.m+=12;
+          const s1=svSeg(sid,1);curEv=s1;curArea=ar;s1.ch[0].r();const st=tns(sid);st.v=1;st.d=svClock()-40;
+          const P0=EVENTS.filter(x=>x.pri||x.qo);const sv=P0.map(x=>x.lv);P0.forEach(x=>x.lv=[99,99]);
+          const fake={a:aid,pri:1,w:0,id:'__pri_'+aid,t:'測試主線',ch:[{t:'x',r:()=>''}]};if(cs!=='none')EVENTS.push(fake);
+          Math.random=()=>cs==='hit'?.001:.57;let got=null;try{explore(ai);got=curEv?.id||null}catch(x){got='err:'+x}closeModal();Math.random=R0;
+          if(cs!=='none')EVENTS.splice(EVENTS.indexOf(fake),1);P0.forEach((x,i)=>x.lv=sv[i]);
+          out[aid+'_'+cs]=[got,tns(sid).v||0]}}
+      S.tn={};S.xj=50;const N=TOURS.find(t=>t.id==='north');const e=svSeg('v2_school',1);const pz=e.ch.findIndex(c=>(!c.c||c.c())&&/聽一會兒/.test(typeof c.t==='function'?c.t():c.t));
+      Math.random=()=>.01;curEv=e;curArea=N;choose(pz,true);closeModal();Math.random=R0;out.firstPause=Math.round(S.xj);
+      return out})()""")
+    ok = all(r[f'{a}_hit'][0] == f'__pri_{a}' and r[f'{a}_hit'][1] == 1 for a in ('valley','lake')) and r['valley_miss'][0] == 'tn_v2_seed_2' and r['lake_miss'][0] == 'tn_v2_angler_2' and r['valley_none'][0] == 'tn_v2_seed_2' and r['lake_none'][0] == 'tn_v2_angler_2'
+    check(ok, f'保底續章：主線真的抽中就讓主線（保底留著）；有候選沒抽中、沒有候選都接續章（百草谷、墜星湖從外出歷練入口） {r}')
+    check(r['firstPause'] == 52, f'新故事首次暫停心境 +2 不被通用機緣轉換換掉 {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
