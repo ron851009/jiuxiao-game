@@ -624,6 +624,13 @@ with sync_playwright() as p:
     check(r['xs'] == [52, 52, 52] and r['full'][0] == 100 and r['full'][1] == 0, f'學堂暫停獎只領第一次，之後不被通用出遊獎補上（心境滿格也不補修為） {r}')
     check(r['due'] and r['got'] == 'tn_v2_seed_2' and r['got2'] and not str(r['got2']).startswith('tn_v2') and not str(r['got2']).startswith('err'), f'已保底的續章先於一般奇遇；沒到保底時奇遇照常 {r}')
     check(r['list'], f'人間故人列出「歷練故事」分組 {r}')
+    # 傷剩最後 1 個月：衝關預覽照不帶傷算、提示「本月痊癒」；剩 2 個月照扣；實際判定不變
+    r = ev("""(()=>{closeModal();S.realm=1;S.stage=R().st.length-1;S.xw=need();S.inj=0;S.demon=0;S.qx=0;S._trib=0;S.xj=30;S.base=0;S.rf=0;S.fails=0;S.ins=0;const c0=chance();
+      S.inj=1;const raw1=chance();bkPv=1;const pv1=chance();bkPv=0;preBreak();const t1=$('card').innerText;closeModal();
+      S.inj=2;bkPv=1;const pv2=chance();bkPv=0;preBreak();const t2=$('card').innerText;closeModal();
+      S.inj=1;const m0=S.m;passMonth();const roll=chance();S.inj=0;
+      return {c0,raw1,pv1,pv2,roll,t1:/本月痊癒/.test(t1)&&!/突破 −10%/.test(t1),t2:/突破 −10%/.test(t2)}})()""")
+    check(r['pv1'] == r['c0'] == r['roll'] and r['raw1'] == r['c0'] - 10 and r['pv2'] == r['c0'] - 10 and r['t1'] and r['t2'], f'傷剩 1 個月：衝關預覽等於實際判定（衝關先過一個月已痊癒），提示「傷勢本月痊癒，衝關不扣」；剩 2 個月照扣 10% {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

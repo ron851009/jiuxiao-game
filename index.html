@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.8";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.9";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -546,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。黑霧山脈的黑風蟒、霧影豹打贏後改得二階妖丹兩枚（退走、戰敗不給）。委託板一般委託按「詳情」不再出現 undefined。外出歷練奇遇新增 10 則、墜星湖奇遇新增 7 則（含元嬰起的「回潮的星匣」，大獎整個存檔只領一次），每則寫明出現地點；百年靈潮稀有度不變。新增八則四段故事（每個歷練、遊歷地點一則），前一段的選擇決定後一段，拒絕只是暫停。</p>
+  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。黑霧山脈的黑風蟒、霧影豹打贏後改得二階妖丹兩枚（退走、戰敗不給）。委託板一般委託按「詳情」不再出現 undefined。外出歷練奇遇新增 10 則、墜星湖奇遇新增 7 則（含元嬰起的「回潮的星匣」，大獎整個存檔只領一次），每則寫明出現地點；百年靈潮稀有度不變。新增八則四段故事（每個歷練、遊歷地點一則），前一段的選擇決定後一段，拒絕只是暫停。傷勢只剩最後一個月時，衝關畫面改寫「傷勢本月痊癒，衝關不扣」，成功率照不帶傷算（衝關會先過一個月）。</p>
 </section>
 </div>
 
@@ -798,10 +798,12 @@ function sectRootInfo(sid){
 }
 const sectRootB=()=>sectRootInfo().pct;
 let rate=st=>BASE*rootC()*wxMod()*R().g*gfTierMod()*xjMod()*(hurt()?.7:1)*((S.guilt||0)>0?.85:1)*(1+(gfStat('abs')+ringRate()+caveB()+sectRootB()+((st||secluding)&&S.useStone&&S.stones>=stoneCost()?50+Math.round(zhenB('juling')*.5):0))/100)*(S.realm>=3?DANM[S.dan??1]:1)*(secluding&&hasT('zuowang')?1.1:1)*(1+(lwB('rate')+zhenB('juling')+(secluding?dualB():0))/100)*(1+practiceBonus()/100)*(S.race==='mo'&&S.realm>=2?1.05:1);
+/* 衝關預覽（bkPv）：衝關會先過一個月，傷只剩最後 1 個月時判定時已痊癒，預覽照不帶傷算；實際判定不受影響 */
+let bkPv=0;
 function chance(){
   const x=(S.xj-50)/2;
   const c=S.realm===0?70+S.wx*2+x:S.realm===1?25+S.wx*2+S.gg*1.5+x:S.realm===2?15+S.wx*2+S.gg+x:10+S.wx*2+S.gg+x+[-10,0,10,25][S.dan??1];
-  return Math.round(clamp(c+Math.min(S.rf??S.fails,4)*8+Math.min(S.base||0,10)+Math.min(S.ins||0,40)+(S._trib?10:0)-(hurt()?10:0)-Math.min(S.demon||0,3)*12*(S.qx?.5:1)+(S.qx?Math.round(8*S.qx):0)+(hasT('dao')&&S.realm>0?5:0)+(S.half?15:0)+gfStat('run')+lwB('break')+(inS('hanyue')?5:0)-(S.race==='mo'&&!hasT('kongmo')?(S.mw||0):0),5,95));
+  return Math.round(clamp(c+Math.min(S.rf??S.fails,4)*8+Math.min(S.base||0,10)+Math.min(S.ins||0,40)+(S._trib?10:0)-(hurt()&&!(bkPv&&S.inj<=1&&!S._trib)?10:0)-Math.min(S.demon||0,3)*12*(S.qx?.5:1)+(S.qx?Math.round(8*S.qx):0)+(hasT('dao')&&S.realm>0?5:0)+(S.half?15:0)+gfStat('run')+lwB('break')+(inS('hanyue')?5:0)-(S.race==='mo'&&!hasT('kongmo')?(S.mw||0):0),5,95));
 }
 const WANDER=[
   {k:'gold',big:'大徹大悟',fx:{xj:30,ins:15,heal:1},t:['行至江畔，見大河奔流不回，忽然明白自己差的不是靈力，是放下。胸中鬱結一掃而空，舊傷竟也隨之癒合。','山寺老僧只問了一句「你急什麼」。你在寺外坐了三天三夜，起身時道心通明，經脈中的暗傷不藥而癒。']},
@@ -4269,7 +4271,7 @@ function preBreak(){
   if(!canBreak())return;
   const nextR=rn(S.realm+1)||'下境',ch=chance(),dc=S.realm===3?demonChance():S.realm===5?demon5():null;
   const chips=[`心境 ${Math.round(S.xj)}/100`];
-  if(hurt())chips.push(`<span class="warn">帶傷（突破 −10%）</span>`);
+  if(hurt())chips.push(S.inj<=1?`<span class="gold">傷勢本月痊癒，衝關不扣</span>`:`<span class="warn">帶傷（突破 −10%）</span>`);
   if((S.ins||0)>0)chips.push(`心有所悟 +${Math.min(S.ins,40)}%${S.ins>=40?'（上限）':''}`);
   if(S.qx)chips.push(`清心丹生效`);
   if(S.realm===2&&S.jcd)chips.push(`降塵丹生效（金丹品質↑）`);
@@ -4287,6 +4289,9 @@ function preBreak(){
   modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${skipN}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===5?'闖心魔關・迎天劫':S.realm===4?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
   btMsg='';
 }
+
+{const pb=preBreak;preBreak=function(){bkPv=1;try{return pb.apply(this,arguments)}finally{bkPv=0}}}
+{const r0=render;render=function(){bkPv=1;try{return r0.apply(this,arguments)}finally{bkPv=0}}}
 Object.assign(OH,{
   btuse:id=>{
     if(!canBreak())return;
@@ -4313,6 +4318,7 @@ Object.assign(OH,{
   },
   btgo:()=>{btMsg='';closeModal();breakThrough();if(!S.dead){save();render()}}
 });
+{const bu=OH.btuse;OH.btuse=function(){bkPv=1;try{return bu.apply(this,arguments)}finally{bkPv=0}}}
 Object.assign(GF,{
   tianxu:{n:'太虛九霄經',gr:4,abs:55,qual:20,run:16,cap:10,req:3},
   jianzang:{n:'萬劍朝宗錄',gr:4,abs:45,qual:34,run:8,cap:2,req:3},

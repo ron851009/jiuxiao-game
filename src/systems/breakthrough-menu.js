@@ -9,7 +9,7 @@ function preBreak(){
   if(!canBreak())return;
   const nextR=rn(S.realm+1)||'下境',ch=chance(),dc=S.realm===3?demonChance():S.realm===5?demon5():null;
   const chips=[`心境 ${Math.round(S.xj)}/100`];
-  if(hurt())chips.push(`<span class="warn">帶傷（突破 −10%）</span>`);
+  if(hurt())chips.push(S.inj<=1?`<span class="gold">傷勢本月痊癒，衝關不扣</span>`:`<span class="warn">帶傷（突破 −10%）</span>`);
   if((S.ins||0)>0)chips.push(`心有所悟 +${Math.min(S.ins,40)}%${S.ins>=40?'（上限）':''}`);
   if(S.qx)chips.push(`清心丹生效`);
   if(S.realm===2&&S.jcd)chips.push(`降塵丹生效（金丹品質↑）`);
@@ -27,3 +27,6 @@ function preBreak(){
   modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${skipN}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===5?'闖心魔關・迎天劫':S.realm===4?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
   btMsg='';
 }
+
+{const pb=preBreak;preBreak=function(){bkPv=1;try{return pb.apply(this,arguments)}finally{bkPv=0}}}
+{const r0=render;render=function(){bkPv=1;try{return r0.apply(this,arguments)}finally{bkPv=0}}}
