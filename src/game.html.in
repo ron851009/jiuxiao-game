@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -546,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.24</span>：「下一步」改成先開說明視窗——列出目標與步驟、做完的打勾、現在這步寫清楚去哪按什麼要幾天，按「去做這一步」才跳過去；下一步先挑來得及辦的委託；來不及提示的交期照實寫本月底或下個月底；九幽終局那張不再誤判來不及；還沒接委託時按鈕不亮金框｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。</p>
 </section>
 </div>
 
@@ -1027,13 +1027,10 @@ function pickEvent(area){
   const offers=area.tour?EVENTS.filter(e=>e.qo&&inArea(e,area)&&okEv(e)):[];
   if(offers.length&&Math.random()<((S.fame||0)>=3?.4:.25))return offers[rnd(0,offers.length-1)];
   const pool=EVENTS.filter(e=>(inArea(e,area)||e.a==='any')&&e.w>0&&okEv(e));
-  const wt=e=>e.w*rcPen(e.id)*(e.mat?matF:1)*(e.d>=3?kDanger():1);
-  let t=Math.random()*pool.reduce((s,e)=>s+wt(e),0);
-  return pool.find(e=>(t-=wt(e))<0)||pool[0];
+  return evDraw(pool,e=>e.d>=3?kDanger():1);
 }
 function showEvent(area,ev){
-  if(!ev.id)ev.id=stableEventId(ev);
-  S.recent=[ev.id,...(S.recent||[]).filter(x=>x!==ev.id)].slice(0,30);S.lastMat=!!ev.mat;
+  evMark(ev);
   curEv=ev;curArea=area;S.armed=null;curEl=ev.beast?.el||ev.el||'';
   if(ev.beast&&((lvl()-ev.beast.lv>=4&&Math.random()<.15)||(dragonN()>=3&&Math.random()<.15*dragonMul())||(S.flags?.gPeace&&area.id==='beast'&&Math.random()<.1)||(yaoOut()&&Math.random()<(S.hx==='yao'?.25:.12)+(hasT('tongling')?.1:0)+(S.flags.yKing===1&&area.id==='beast'?.15:0)))){
     curEv=null;notes=[];
@@ -1057,7 +1054,7 @@ function explore(i){
   useTp();const td=travelDays(30);S.tpNext=0;
   const started=practiceClock();if(!passDays(td))return;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
-  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&Math.random()<qyP){const pool=EVENTS.filter(e=>area.id==='lake'?(e.a==='qiyu_lake'||(e.a==='qiyu'&&!/山腹|山澗|鹿精|溪底|落葉|古樹/.test(e.t))):e.a==='qiyu');let t=Math.random()*pool.reduce((s,e)=>s+e.w,0);const ev=pool.find(e=>(t-=e.w)<0)||pool[0];showEvent({...area,n:`${area.n}・奇遇`},ev);return}
+  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
   showEvent(area,pickEvent(area));
 }
 function tourGo(i){
@@ -1857,13 +1854,7 @@ const RV=(a,c,t,ch,x={})=>EVENTS.push({a,w:0,pri:1,c,t,ch,...x});
   return pe(area);
 }}
 const rcPen=id=>{const i=(S.recent||[]).indexOf(id);return i<0?1:i<5?.02:i<15?.15:.45};
-let matF=1;
-{const pe=pickEvent;pickEvent=function(area){
-  const pool=EVENTS.filter(e=>(inArea(e,area)||e.a==='any')&&e.w>0&&okEv(e));
-  const mw=pool.filter(e=>e.mat).reduce((s,e)=>s+e.w,0),tw=pool.reduce((s,e)=>s+e.w,0);
-  matF=mw&&mw/tw>.4?(.4*(tw-mw))/(.6*mw):1;if(S.lastMat)matF*=.5;
-  return pe(area);
-}}
+/* @jx:systems/event-variety */
 /* @jx:passers */
 /* 人際：江湖過客 */
 /* @jx:systems/passer-menu */
@@ -1948,6 +1939,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>三、外出歷練</summary><div class="hb">
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
+<p>抽事件時，沒遇過的事件比較容易出現；同一種做法的事件（例如換個地點的採集、守護獸、遺骸）有別的可抽就不會連著出，最近幾次出現過的也會少見。採材料這類事件大約占兩成。奇遇不會連著遇到同一則（只剩一則可遇時例外）。下山遊歷也照這套抽法。</p>
 <ul>
 <li>百草谷：低危險，隨時可去。</li>
 <li>黑霧山脈：中危險，需煉氣。</li>
@@ -2391,7 +2383,7 @@ function fadeInit(){if(fadeDone||!S)return;fadeDone=1;
     else{const d=Object.getOwnPropertyDescriptor(e,'w');if(d&&d.configurable&&'value' in d){const w0=d.value;Object.defineProperty(e,'w',{get:()=>S&&S.realm>=5?w0*.3:w0,configurable:true,enumerable:true})}}}
   for(const id of ['hn_ershen','hn_tiedan','hn_kong','hn_xinger','hn_nainai','hn_zushu','hn_wangmazi']){const e=EVENTS.find(x=>x.tnId===id&&x.tnSeg===1);if(e){const c0=e.c;e.c=()=>S.realm<5&&c0()}}}
 /* @jx:legacy/purse */
-{const pe=pickEvent;pickEvent=function(area){fadeInit();if(S.realm>=5&&Math.random()<.4){const H=EVENTS.filter(e=>e.hs&&inArea(e,area)&&e.w>0&&okEv(e));if(H.length){const W=e=>e.w*rcPen(e.id);let t=Math.random()*H.reduce((s,e)=>s+W(e),0);return H.find(e=>(t-=W(e))<0)||H[0]}}return pe(area)}}
+{const pe=pickEvent;pickEvent=function(area){fadeInit();if(S.realm>=5&&Math.random()<.4){const H=EVENTS.filter(e=>e.hs&&inArea(e,area)&&e.w>0&&okEv(e));if(H.length){return evDraw(H,()=>1,1)}}return pe(area)}}
 /* 化神以後改字、執念入道的父母設定 */
 const isR5=()=>S.realm>=5,isRev=()=>S.fate?.id==='revenge',isCur=()=>S.fate?.id==='cure',curA=()=>isCur()&&!S.fate.aheDead,curD=()=>isCur()&&!!S.fate.aheDead;
 const cP=()=>cureCast().p,cCall=()=>cureCast().call;

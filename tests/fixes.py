@@ -527,6 +527,30 @@ with sync_playwright() as p:
       const t=baoRefund();const back=S.org.c-c0;S.org.r=1;return {A,pre,core,back}})()""")
     hb2 = -(-35 // 2)
     check(r['A'] == [hb2, hb2, hb2, 35] and r['pre'][0] == 4 and r['core']['pre'] == 4 and r['core']['c'] == 0 and r['core']['paid'] == 0 and r['back'] == 3*hb2+35, f'預繳逐年列金額；升核心年底不扣、不用掉預繳、當年已繳不退；取消報備照逐年退 {r}')
+    # 事件重複先修抽法：套路標記、同套路不連出、材料占比、未見優先、奇遇避重、舊檔
+    r = ev("""(()=>{closeModal();const R0=Math.random;let sd=12345;Math.random=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};const P0=EVENTS.filter(e=>e.pri||e.qo);const sv=P0.map(e=>e.lv);P0.forEach(e=>e.lv=[99,99]);
+      const mats=EVENTS.filter(e=>e.mat);const tps=[...new Set(mats.map(e=>e.tp))].sort();
+      const idKeep=mats.every(e=>stableEventId({...e,tp:undefined})===stableEventId(e))&&EVENTS.filter(e=>e.lw).every(e=>e.tp==='lw');
+      S.realm=2;S.stage=0;const area=AREAS.find(a=>a.id==='mist');const pool=EVENTS.filter(e=>(inArea(e,area)||e.a==='any')&&e.w>0&&okEv(e));
+      S.recent=[];S.rtp=['mat_gather'];S.evSeen={};let gath=0,mat=0;const N=1500;
+      for(let i=0;i<N;i++){const e=evDraw(pool,()=>1);if(e.tp==='mat_gather')gath++;}
+      S.rtp=[];for(let i=0;i<N;i++){const e=evDraw(pool,()=>1);if(e.mat)mat++}
+      const half=pool.filter((e,i)=>i%2);S.evSeen={};half.forEach(e=>S.evSeen[e.id]=4);let seenHit=0;for(let i=0;i<N;i++){const e=evDraw(pool,()=>1);if(e.id in S.evSeen)seenHit++}
+      const lone=[pool.find(e=>e.mat)];S.rtp=[lone[0].tp];const soft=evDraw(lone,()=>1)===lone[0];
+      delete S.rtp;delete S.evSeen;delete S.qyLast;S.recent=[];const ev0=pickEvent(area);evMark(ev0);const old={ok:!!ev0,rtp:S.rtp?.length,seen:S.evSeen?.[ev0.id]};
+      const va=AREAS.find(a=>a.id==='valley');const q0=qyPick(va);qyMark(q0);let qrep=0;for(let i=0;i<300;i++){const q=qyPick(va);if(q.id===S.qyLast)qrep++;qyMark(q)}
+      const lk=AREAS.find(a=>a.id==='lake')||{id:'lake'};S.qyLast=null;let lrep=0;for(let i=0;i<300;i++){const q=qyPick(lk);if(q.id===S.qyLast)lrep++;qyMark(q)}
+      S.evSeen={};for(let i=0;i<1300;i++)S.evSeen['x'+i]=1;evMark(pool[0]);const capN=Object.keys(S.evSeen).length;
+      S.evSeen={};EVENTS.filter(e=>e.w>0).slice(0,1200).forEach(e=>S.evSeen[e.id]=3);const kb=JSON.stringify(S.evSeen).length/1024;
+      delete S.evSeen;delete S.rtp;P0.forEach((e,i)=>e.lv=sv[i]);Math.random=R0;
+      return {tps,idKeep,gath,mat:mat/N,seenHit:seenHit/N,soft,old,qrep,lrep,capN,kb}})()""")
+    check(r['tps'] == ['mat_corpse', 'mat_gather', 'mat_guard', 'mat_hazard', 'mat_sell'] and r['idKeep'], f'材料五種套路、靈物套路已標，事件 ID 不變 {r}')
+    check(r['gath'] == 0 and r['soft'], f'上一次的套路有別的可抽就不連出，只剩一則照常 {r}')
+    check(.17 <= r['mat'] <= .27, f'材料在其他權重算完後限在約兩成 {r}')
+    check(r['seenHit'] < .3 and r['seenHit'] > 0, f'沒看過的優先、看過的仍抽得到 {r}')
+    check(r['old']['ok'] and r['old']['rtp'] == 1 and r['old']['seen'] == 1, f'舊檔沒有新欄位照常抽、出現後補上 {r}')
+    check(r['qrep'] == 0 and r['lrep'] == 0, f'奇遇不連出上一則（湖外、墜星湖） {r}')
+    check(r['capN'] <= 1200 and r['kb'] < 30, f'一生已看最多 1200 筆、存檔增加 {r["kb"]:.1f} KB {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

@@ -384,6 +384,7 @@ SYSTEM_ANCHORS = {
     'passer-catalog': b'function wnLoad(',
     'passer-help': b'function wnChoose(',
     'passer-encounter': b'function wnEvent(',
+    'event-variety': b'const EV_MAT_CAP=',
     'passer-menu': b'function wnList(',
     'mount-catalog': b'const MOUNT=',
     'mounts': b'function curMount(',
