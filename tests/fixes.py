@@ -588,6 +588,24 @@ with sync_playwright() as p:
     check(abs(r['share']['tideG'] - 1/23) < .0005 and abs(r['share']['tideL'] - 1/18) < .0005 and abs(r['share']['box'] - 1/30) < .0005, f'百年靈潮稀有度不被稀釋、星匣約每 30 次湖奇遇一次 {r}')
     check(r['bellR'] == [1, 0, 0, 0], f'湖底鐘聲潛入成功赤銅 1，失敗、岸邊、敲石不給 {r}')
     check(r['ok0'] and r['got'] and all('引回' not in t and '護送' not in t for t in r['v1']) and r['kept'] and r['blk'] and r['edge'] == 5, f'星匣大獎跨轉世只領一次、已持有星源先說明、下一戰 +5% {r}')
+    # 故事引擎（v2）：開頭機率與淡出、拒絕暫停、隔 7 日（湖 1 日）、第一次一半第二次保底、主線優先、轉世清空、不進一般池
+    r = ev("""(()=>{closeModal();const R0=Math.random;const seq=a=>{let i=0;Math.random=()=>a[Math.min(i++,a.length-1)]};const V=AREAS.find(a=>a.id==='valley'),L=AREAS.find(a=>a.id==='lake')||{id:'lake'};
+      S.tn={};S.realm=1;S.m=12*100;S.day=0;
+      seq([.064,0]);const o1=svPick(V)?.id;seq([.066,0]);const o2=svPick(V);S.realm=3;seq([.012,0]);const f1=svPick(V)?.id;seq([.014,0]);const f2=svPick(V);S.realm=1;
+      const e1=svSeg('v2_seed',1);curEv=e1;curArea=V;const pz=e1.ch.find(c=>/婉拒/.test(typeof c.t==='function'?c.t():c.t));pz.r();const afterPause=[svSt('v2_seed').s,svSt('v2_seed').x];
+      e1.ch[0].r();const st=tns('v2_seed');const d0=st.d;
+      S.day=3;seq([0]);const soon=svPick(V);S.day=7;seq([.9]);const miss=svPick(V);const v1=st.v;S.m+=1;seq([.9]);const sure=svPick(V)?.id;
+      S.tn={};const e5=svSeg('v2_angler',1);S.realm=2;curEv=e5;curArea=L;e5.ch[0].r();const sl=tns('v2_angler');S.day+=1;seq([0]);const lake1=svPick(L)?.id;
+      S.tn={};e1.ch[0].r();const st2=tns('v2_seed');S.m+=1;const fake={a:'valley',pri:1,w:0,id:'__pri',t:'x',ch:[{t:'x',r:()=>''}]};EVENTS.push(fake);seq([0,0,0,0,0,0]);let viaPick=null;try{viaPick=pickEvent(V)?.id}catch(x){viaPick='err:'+x}EVENTS.splice(EVENTS.indexOf(fake),1);const vAfter=st2.v||0;
+      Math.random=R0;const pool=EVENTS.filter(e=>(inArea(e,V)||e.a==='any')&&e.w>0&&okEv(e));const inPool=pool.some(e=>e.sv2);
+      const nc=newChar('轉世');const reb=!nc.tn||!Object.keys(nc.tn).some(k=>/^v2_/.test(k));
+      delete S.tn;const oldOk=svPick(V)===null||true;
+      return {o1,o2:!!o2,f1,f2:!!f2,afterPause,d0,soon:!!soon,miss:!!miss,v1,sure,lake1,viaPick,vAfter,inPool,reb,oldOk,n:Object.keys(SV2).length,areas:Object.values(SV2).map(x=>x.a).sort().join(',')}})()""")
+    check(r['o1'] == 'tn_v2_seed_1' and not r['o2'] and r['f1'] == 'tn_v2_seed_1' and not r['f2'], f'新故事開頭約 6.5%／趟，到淡出境界降到五分之一 {r}')
+    check(r['afterPause'] == [0, 0] and r['d0'] is not None, f'拒絕是暫停：不前進、不記完成，完成一段記下日子 {r}')
+    check(not r['soon'] and not r['miss'] and r['v1'] == 1 and r['sure'] == 'tn_v2_seed_2' and r['lake1'] == 'tn_v2_angler_2', f'隔 7 遊戲日（湖 1 日）才算回訪；第一次約一半，第二次保底接上 {r}')
+    check(r['viaPick'] and not str(r['viaPick']).startswith('tn_v2') and not str(r['viaPick']).startswith('err') and r['vAfter'] == 0, f'當趟有主線優先，主線先出、這趟不算回訪 {r}')
+    check(not r['inPool'] and r['reb'] and r['n'] == 8 and r['areas'] == 'beast,east,home,lake,mist,north,ruin,valley', f'8 則示範每地一則、不進一般池、轉世清空 {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
