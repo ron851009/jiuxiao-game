@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -15338,6 +15338,17 @@ C 毀門|你毀掉了九幽之門。從此九霄與九幽，再也沒有關係�
 C 取而代之|你在窗前站了很久，然後轉過身，面向跪了一地的魔。|jylordok jyzhan:lord
 `,{});
 EVENTS.filter(e=>e.tnId==='jy_boss'&&e.tnSeg===2).forEach(e=>{e.jyBoss=1});
+/* ===== 測試站專用（V17.6.23-test.2）：試打九幽之主決戰（界心還在的狀態）。合併正式版前一定要移除 ===== */
+{const isT=()=>document.documentElement.classList.contains('jx-test');
+  function jxTestBoss(win){if(!isT()||!S||S.dead)return;window.__jxSnap=JSON.stringify(S);
+    S.flags??={};delete S.flags.jyHeart2;(S.tn??={}).jy_boss={s:1,m:S.m-5,f:'',x:0,h:['jxtest']};delete S.storyFollow;
+    const e=EVENTS.find(x=>x.tnId==='jy_boss'&&x.tnSeg===2),area=AREAS.find(a=>a.id==='jiuyou');showEvent(area,e);
+    if(win){const j=curEv.ch.findIndex(c=>/決戰/.test(typeof c.t==='function'?c.t():c.t));forcedFight=true;choose(j,true)}
+    $('card')?.insertAdjacentHTML('afterbegin','<p class="warn small">測試站試打：離開這個畫面時，存檔會還原成試打前的樣子。</p>')}
+  /* 離開（回洞府／繼續歷練／繼續遊歷）時還原存檔 */
+  $('card').addEventListener('click',e=>{if(!window.__jxSnap)return;const m=e.target.closest('button')?.dataset.m;if(!['close','area2','tourmore','wtback'].includes(m))return;
+    e.stopImmediatePropagation();S=JSON.parse(window.__jxSnap);delete window.__jxSnap;closeModal();save();render();log('（測試站）試打結束，存檔已還原。','dim')},true);
+  const r0=render;render=function(){const out=r0.apply(this,arguments);try{if(isT()&&!$('jxTestRow')){const g=document.querySelector('section.acts');if(g){g.insertAdjacentHTML('beforeend','<div id="jxTestRow" class="row" style="margin-top:8px"><button type="button" id="jxTb1">測試站：試打九幽之主（直接打贏）</button><button type="button" id="jxTb2">測試站：試打九幽之主（自己打，可逃跑）</button></div>');$('jxTb1').onclick=()=>jxTestBoss(true);$('jxTb2').onclick=()=>jxTestBoss(false)}}}catch(x){}return out}}
 
 /* 成為九幽之主 */
 TNJ(4,'jy_lord','成為九幽之主','九幽界域・九幽魔殿',`
