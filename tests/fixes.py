@@ -354,6 +354,16 @@ with sync_playwright() as p:
       S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # 夢夢 16:27：選了傳送但付不起，要照騎乘／步行天數判斷
+    r = ev("""(()=>{closeModal();S.realm=3;const run=(stones,day,mount,own)=>{S.m=12*170;delete S.wt;wtS();S.wt.cards=[{k:'3-0',slot:2,amt:137}];OH.wtacc('3-0');closeModal();const a=wtAccOf('3-0');
+        S.m=a.m0+1;S.day=day;S.mounts=[];S.mount=null;if(mount){addMount('horse',{loy:90,fed:S.m},true);S.mount=S.mounts[0].u}S.zhen??={};S.zhen.arr??={};if(own)S.zhen.arr.chuansong=1;else delete S.zhen.arr.chuansong;
+        S.tpNext=1;S.stones=stones;const snap=JSON.stringify([S.m,S.day,S.tpNext,S.stones,S.mounts,S.rides||0,S.wt]);OH.wtgo('3-0');const txt=$('card').innerText;
+        const blocked=txt.includes('來不及在期限內辦完'),same=snap===JSON.stringify([S.m,S.day,S.tpNext,S.stones,S.mounts,S.rides||0,S.wt]);closeModal();const went=!blocked&&wtAccOf('3-0')?.st===0&&curEv;
+        const out={blocked,same,why:txt.includes('靈石不夠')||txt.includes('身上只有')};S.mounts=[];S.mount=null;S.tpNext=0;delete S.zhen.arr.chuansong;return out};
+      const c=TP_COST();return {c,poorMount:run(c-1,19,1,0),poorWalk:run(c-1,19,0,0),rich:run(c,28,0,0),own:run(0,28,0,1)}})()""")
+    check(r['poorMount']['blocked'] and r['poorMount']['same'] and r['poorMount']['why'] and r['poorWalk']['blocked'] and r['poorWalk']['same'],
+          f'選了傳送但靈石差 1：照騎乘／步行天數擋下，日期、勾選、靈石、坐騎、清單都不變，並寫明原因 {r}')
+    check(not r['rich']['blocked'] and not r['own']['blocked'], f'付得起傳送、或自有傳送陣：最後一天前仍可出發 {r}')
     # V17.6.23 甲案：出發前算「今天＋來回＋辦事」超過交期就擋下
     r = ev("""(()=>{closeModal();S.realm=6;S.dead=0;S.inj=0;S.m=12*160;delete S.wt;wtS();S.wt.cards=[{k:'h13',slot:4,amt:4500}];OH.wtacc('h13');closeModal();
       const a=wtAccOf('h13');S.m=a.m0+1;S.day=19;S.mounts=[];S.tpNext=0;const s0=S.stones,m0=S.m;
