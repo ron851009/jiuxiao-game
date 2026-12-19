@@ -354,6 +354,22 @@ with sync_playwright() as p:
       S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # V17.6.23 甲案：出發前算「今天＋來回＋辦事」超過交期就擋下
+    r = ev("""(()=>{closeModal();S.realm=6;S.dead=0;S.inj=0;S.m=12*160;delete S.wt;wtS();S.wt.cards=[{k:'h13',slot:4,amt:4500}];OH.wtacc('h13');closeModal();
+      const a=wtAccOf('h13');S.m=a.m0+1;S.day=19;S.mounts=[];S.tpNext=0;const s0=S.stones,m0=S.m;
+      OH.wtgo('h13');const went=S.m===m0&&S.day===29;const e=curEv;forcedFight=true;const j=curEv.ch.findIndex(c=>/守住/.test(typeof c.t==='function'?c.t():c.t));choose(j,true);closeModal();render();
+      const ok=wtAccOf('h13')?.st;OH.wtpay('h13');const g1=S.stones-s0;OH.wtpay('h13');closeModal();return {went,ok,g1,g2:S.stones-s0}})()""")
+    check(r['went'] and r['ok'] == 2 and r['g1'] in (3600, 4500) and r['g2'] == r['g1'], f'守界 10 天：最後可交日剛好辦完可以出發、可交付、只領一次 {r}')
+    r = ev("""(()=>{closeModal();S.realm=6;S.m=12*161;delete S.wt;wtS();S.wt.cards=[{k:'h13',slot:4,amt:4500}];OH.wtacc('h13');closeModal();
+      const a=wtAccOf('h13');S.m=a.m0+1;S.day=20;S.mounts=[];addMount('horse',{loy:90,fed:S.m},true);S.mount=S.mounts[0].u;S.tpNext=1;
+      const snap=JSON.stringify([S.m,S.day,S.mounts,S.tpNext,S.wt,S.stones,S.rides||0]);OH.wtgo('h13');const txt=$('card').innerText;
+      const same=snap===JSON.stringify([S.m,S.day,S.mounts,S.tpNext,S.wt,S.stones,S.rides||0]);closeModal();tourModal();const dis=!!$('card').querySelector('button[disabled]')&&$('card').innerText.includes('來不及');
+      closeModal();S.mounts=[];S.mount=null;S.tpNext=0;return {blocked:txt.includes('來不及在期限內辦完'),same,dis}})()""")
+    check(r['blocked'] and r['same'] and r['dis'], f'守界晚一天：被擋下並提示，不扣日數、坐騎、傳送，不動委託清單；入口也標來不及 {r}')
+    r = ev("""(()=>{closeModal();S.realm=3;S.m=12*162;delete S.wt;wtS();S.wt.cards=[{k:'3-0',slot:2,amt:137}];OH.wtacc('3-0');closeModal();
+      const a=wtAccOf('3-0');S.m=a.m0+1;S.day=19;S.mounts=[];S.tpNext=0;const snap=JSON.stringify([S.m,S.day,S.wt]);OH.wtgo('3-0');
+      const out={blocked:$('card').innerText.includes('來不及'),same:snap===JSON.stringify([S.m,S.day,S.wt]),need:wtDaysEst(wtDef('3-0')),left:wtDaysLeft(a)};closeModal();return out})()""")
+    check(r['blocked'] and r['same'] and r['need'] > r['left'], f'2 月 20 日出發的拓碑單（外出歷練一個月）：先擋下，不再白跑 {r}')
     # V17.6.23：九幽之主（界心還在）打贏或逃跑後，不在同一趟接著出同一場決戰
     for mode in ['win', 'flee']:
         r = ev(f"""(()=>{{closeModal();S.realm=6;S.flags=S.flags||{{}};delete S.flags.jyHeart2;S.tn=S.tn||{{}};S.tn.jy_boss={{s:1,m:S.m-5,f:'',x:0,h:['a']}};delete S.storyFollow;
