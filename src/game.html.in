@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.7";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.8";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -1054,7 +1054,7 @@ function explore(i){
   useTp();const td=travelDays(30);S.tpNext=0;
   const started=practiceClock();if(!passDays(td))return;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
-  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
+  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
   showEvent(area,pickEvent(area));
 }
 function tourGo(i){
@@ -1085,7 +1085,7 @@ function choose(j,force){
   if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
-  if(rewardBefore!==null&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
+  if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
     const room=100-S.xj;
     if(room>0){const gain=Math.min(2,room),beforeR=Math.round(S.xj);S.xj=Math.min(100,S.xj+gain);const showG=Math.max(1,Math.round(S.xj)-beforeR);r+=`\n此行見聞使你有所感觸。心境+${showG}。`}
     else{const gain=Math.max(1,Math.round(rate()*.1));if(!atNeck()){addXw(gain);r+=`\n你將此行見聞化為修行心得。修為+${gain}。`}}

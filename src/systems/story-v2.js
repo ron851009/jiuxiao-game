@@ -10,6 +10,8 @@ function svDef(a,id,name,role,src,o){
   for(const e of EVENTS)if(e.tnId===id){e.w=0;e.sv2=1;const n=e.tnSeg;e.c=()=>{const st=svSt(id);return !st.x&&st.s===n-1}}
 }
 function svActive(area){return Object.keys(SV2).find(id=>SV2[id].a===area.id&&svSt(id).s>0&&!svSt(id).x)}
+/* 這一趟一定會接上的續章（已錯過一次、間隔也夠）：排在一般奇遇前面，不被奇遇吃掉 */
+function svDue(area){const cur=svActive(area);if(!cur)return false;const st=svSt(cur);return (st.v||0)>=1&&svClock()-(st.d??-1e9)>=svGap(area.id)}
 const svSeg=(id,n)=>EVENTS.find(e=>e.tnId===id&&e.tnSeg===n);
 function svPick(area){
   const cur=svActive(area);

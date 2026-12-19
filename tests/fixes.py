@@ -611,6 +611,19 @@ with sync_playwright() as p:
     check(not r['soon'] and not r['miss'] and r['v1'] == 1 and r['sure'] == 'tn_v2_seed_2' and r['lake1'] == 'tn_v2_angler_2', f'隔 7 遊戲日（湖 1 日）才算回訪；第一次約一半，第二次保底接上 {r}')
     check(r['viaPick'] and not str(r['viaPick']).startswith('tn_v2') and not str(r['viaPick']).startswith('err') and r['vAfter'] == 0, f'當趟有主線優先，主線先出、這趟不算回訪 {r}')
     check(not r['inPool'] and r['reb'] and r['n'] == 8 and r['areas'] == 'beast,east,home,lake,mist,north,ruin,valley', f'8 則示範每地一則、不進一般池、轉世清空 {r}')
+    # 夢夢 00:28：暫停不吃通用出遊獎、已保底續章先於奇遇、人間故人列出歷練故事
+    r = ev("""(()=>{closeModal();const R0=Math.random;S.tn={};S.realm=1;S.inj=0;S.dead=false;const N=TOURS.find(t=>t.id==='north');const e=svSeg('v2_school',1);
+      const pz=()=>e.ch.findIndex(c=>(!c.c||c.c())&&/聽一會兒/.test(typeof c.t==='function'?c.t():c.t));const xs=[];S.xj=50;Math.random=()=>.99;
+      for(let i=0;i<3;i++){curEv=e;curArea=N;choose(pz(),true);closeModal();xs.push(Math.round(S.xj))}
+      S.xj=100;const xw0=S.xw;curEv=e;curArea=N;choose(pz(),true);closeModal();const full=[Math.round(S.xj),S.xw-xw0];
+      const lo=AREAS.find(a=>a.id==='valley'),vi=AREAS.indexOf(lo);S.tn={};S.m=12*100;S.day=0;const s1=svSeg('v2_seed',1);curEv=s1;curArea=lo;s1.ch[0].r();const st=tns('v2_seed');st.v=1;S.m+=2;
+      const due=svDue(lo);const P0=EVENTS.filter(x=>x.pri||x.qo);const sv=P0.map(x=>x.lv);P0.forEach(x=>x.lv=[99,99]);Math.random=()=>0;let got=null;try{explore(vi);got=curEv?.id}catch(x){got='err:'+x}closeModal();
+      st.v=0;st.d=svClock()-30;let got2=null;try{explore(vi);got2=curEv?.id||null}catch(x){got2='err:'+x}closeModal();Math.random=R0;P0.forEach((x,i)=>x.lv=sv[i]);
+      tnList();const list=$('card').innerText;closeModal();
+      return {xs,full,due,got,got2,list:/歷練故事/.test(list)&&/藥圃借種人/.test(list)}})()""")
+    check(r['xs'] == [52, 52, 52] and r['full'][0] == 100 and r['full'][1] == 0, f'學堂暫停獎只領第一次，之後不被通用出遊獎補上（心境滿格也不補修為） {r}')
+    check(r['due'] and r['got'] == 'tn_v2_seed_2' and r['got2'] and not str(r['got2']).startswith('tn_v2') and not str(r['got2']).startswith('err'), f'已保底的續章先於一般奇遇；沒到保底時奇遇照常 {r}')
+    check(r['list'], f'人間故人列出「歷練故事」分組 {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

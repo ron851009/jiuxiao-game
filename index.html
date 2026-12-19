@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.7";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.8";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -1759,7 +1759,7 @@ function explore(i){
   useTp();const td=travelDays(30);S.tpNext=0;
   const started=practiceClock();if(!passDays(td))return;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
-  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
+  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
   showEvent(area,pickEvent(area));
 }
 function tourGo(i){
@@ -1790,7 +1790,7 @@ function choose(j,force){
   if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
-  if(rewardBefore!==null&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
+  if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
     const room=100-S.xj;
     if(room>0){const gain=Math.min(2,room),beforeR=Math.round(S.xj);S.xj=Math.min(100,S.xj+gain);const showG=Math.max(1,Math.round(S.xj)-beforeR);r+=`\n此行見聞使你有所感觸。心境+${showG}。`}
     else{const gain=Math.max(1,Math.round(rate()*.1));if(!atNeck()){addXw(gain);r+=`\n你將此行見聞化為修行心得。修為+${gain}。`}}
@@ -11448,7 +11448,7 @@ function tnChoice(line,id,n,last){
   const okStop=/\bstop\b/.test(okF),failStop=/\bstop\b/.test(failF),okPause=/\bpause\b/.test(okF);
   const clean=s=>s==null?s:s.replace(/\s*(set:\w+|stop|pause)\b/g,'').trim();
   const P=p.map(clean);const base=tvChoice(k+' '+P.join('|'));if(!base)return null;
-  const T=base.t,R=base.r,C=base.c;
+  const T=base.t,R=base.r,C=base.c;if(okPause)base.pause=1;
   base.t=()=>TNB(typeof T==='function'?T():T,id);
   base.r=()=>{const st=tns(id);tvLastOk=true;let out=R();out=TNB(out,id);if(!S.dead){const useSets=tvLastOk?okSets:failSets,useStop=tvLastOk?okStop:failStop;for(const c of useSets)if(!st.f.includes(c))st.f+=c;if(tvLastOk&&okPause)return out;if(useStop||last)st.x=1;st.s=n;st.m=S.m;if(TNP[id].v2){st.d=S.m*30+(S.day||0);st.v=0}st.h.push(out.split('\n')[0].slice(0,60))}return out};
   base.c=()=>{const f=tns(id).f;if(req){for(const q of req.split(',')){if(q[0]==='!'?f.includes(q[1]):!f.includes(q))return false}}return C?C():true};
@@ -11477,7 +11477,8 @@ function tnList(){
   const g=Object.keys(TOURN).map(a=>{const L=Object.entries(TNP).filter(([k,p])=>p.a===a&&!p.main&&S.tn?.[k]?.s>0);return L.length?`<h4>${TOURN[a]}（${L.length}）</h4><div class="pick">${L.map(([k,p])=>{const s=S.tn[k];return `<button data-m="tnd" data-id="${k}"><b>${esc(p.n)}</b><small>${esc(p.role)}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段`}</small></button>`}).join('')}</div>`:''}).join('');
   const mlist=(t,f)=>{const M=Object.entries(TNP).filter(([k,p])=>p.main&&f(p.a)&&S.tn?.[k]?.s>0);return M.length?`<h4>${t}（${M.length}）</h4><div class="pick">${M.map(([k,p])=>{const s=S.tn[k];return `<button data-m="tnd" data-id="${k}"><b>${esc(p.n)}</b><small>${TNAREA[p.a]}・${s.x?'已完結':`第 ${s.s}/${p.segs} 段`}</small></button>`}).join('')}</div>`:''};
   const mh=mlist('歷練主線',a=>!TOURN[a])+mlist('遊歷主線',a=>!!TOURN[a]);
-  modal(`<h3>人間故人</h3>${mh}${g||(mh?'':'<p class="empty">還沒有故人。下山遊歷時，會遇到一些一再重逢的人。</p>')}<div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
+  const E=Object.entries(TNP).filter(([k,p])=>!p.main&&!TOURN[p.a]&&S.tn?.[k]?.s>0);const ex=E.length?`<h4>歷練故事（${E.length}）</h4><div class="pick">${E.map(([k,p])=>{const s=S.tn[k];return `<button data-m="tnd" data-id="${k}"><b>${esc(p.n)}</b><small>${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段`}</small></button>`}).join('')}</div>`:'';
+  modal(`<h3>人間故人</h3>${mh}${ex}${g||(mh||ex?'':'<p class="empty">還沒有故人。下山遊歷時，會遇到一些一再重逢的人。</p>')}<div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
 }
 function tnDetail(k){const p=TNP[k],s=S.tn?.[k];if(!p||!s)return tnList();
   modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
@@ -13839,6 +13840,8 @@ function svDef(a,id,name,role,src,o){
   for(const e of EVENTS)if(e.tnId===id){e.w=0;e.sv2=1;const n=e.tnSeg;e.c=()=>{const st=svSt(id);return !st.x&&st.s===n-1}}
 }
 function svActive(area){return Object.keys(SV2).find(id=>SV2[id].a===area.id&&svSt(id).s>0&&!svSt(id).x)}
+/* 這一趟一定會接上的續章（已錯過一次、間隔也夠）：排在一般奇遇前面，不被奇遇吃掉 */
+function svDue(area){const cur=svActive(area);if(!cur)return false;const st=svSt(cur);return (st.v||0)>=1&&svClock()-(st.d??-1e9)>=svGap(area.id)}
 const svSeg=(id,n)=>EVENTS.find(e=>e.tnId===id&&e.tnSeg===n);
 function svPick(area){
   const cur=svActive(area);
