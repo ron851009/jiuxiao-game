@@ -561,6 +561,11 @@ with sync_playwright() as p:
       for(const k of keys){const d=wtDef(k);S.realm=d.t;S.m=12*210;S.day=0;S.wt={m:S.m,cards:[{k,slot:2,amt:100}],acc:[],done:{}};wtOpenCard=k;wtModal();const t=$('card').innerText;if(/undefined|NaN|null/.test(t))bad.push(k);closeModal()}
       wtOpenCard=null;const d=wtDef('h12');return {n:keys.length,bad,sk:wtOpen(wtDef('4-3')),h12:[wtOpen(d,{v:'a'})===WT_H12A.o,wtOpen(d,{})===d.o]}})()""")
     check(r['n'] == 85 and not r['bad'] and r['sk'] and 'undefined' not in r['sk'] and r['h12'] == [True, True], f'85 張委託按詳情都沒有 undefined；一般委託寫「委託人託你：事項」；接續章節開場白照版本 {r}')
+    # 二階妖丹甲案第二入口：霧影豹打贏 2 枚，戰敗、退走不給，事件 ID 不變
+    r = ev("""(()=>{closeModal();const e=EVENTS.find(x=>typeof x.t==='string'&&x.t.startsWith('黑霧深處，一頭霧影豹'));S.realm=1;S.stage=1;curArea=AREAS.find(a=>a.id==='mist');
+      const run=(j,w)=>{curEv=e;S.bag.core2=0;S.inj=0;S.hurt=0;forcedFight=w;e.ch[j].r();forcedFight=null;return [pqCount('core2'),(S.inj||0)+(S.hurt||0)>0]};
+      return {id:e.id,win:run(0,true),lose:run(0,false),flee:run(e.ch.length-1,null)}})()""")
+    check(r['id'] == '黑霧深處，一頭霧影豹' and r['win'][0] == 2 and r['lose'] == [0, True] and r['flee'][0] == 0, f'霧影豹打贏得二階妖丹 2 枚，戰敗受傷不給、退走不給，事件 ID 不變 {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
