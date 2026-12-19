@@ -1,3 +1,4 @@
+import math
 """V17.6.15 修正的重現案例：靈泉之氣忠誠已滿不扣、入宗未滿一年的年底不誤報年貢。
 從儲存庫根目錄執行 python tests/fixes.py [index.html 路徑]。使用合成角色，攔截所有網路請求。"""
 import sys, json
@@ -76,7 +77,7 @@ with sync_playwright() as p:
     check(r['shown'] and r['t'] == '年貢提醒' and r['moved'] == 0 and r['html'], f'會繳不齊時才跳年貢提醒並列出年份 {r}')
     # 壽元提醒：快捷鍵閉關十年、剩 4 年 7 個月
     run("S.org=null;S.age=life()*12-55;render();return 0")
-    q('.acts [data-a=c120]').click()
+    (q('.acts [data-a=secx]').click(), q('#modal [data-m=secq][data-id=c120]').click())
 
     check('改閉關四年' in q('#modal [data-m=lifecut]').inner_text(), '壽元提醒提供改閉關四年')
     q('#modal [data-m=lifecut]').click()
@@ -84,11 +85,11 @@ with sync_playwright() as p:
     check(r['m'] == 48 and not r['dead'], f'改閉關四年後照常出關 {r}')
     # 仍要閉關：要再確認一次，確認後坐化
     run("S.org=null;S.age=life()*12-20;render();return 0")
-    q('.acts [data-a=c120]').click(); q('#modal [data-m=lifego]').click()
+    (q('.acts [data-a=secx]').click(), q('#modal [data-m=secq][data-id=c120]').click()); q('#modal [data-m=lifego]').click()
     check(title() == '確定閉關到坐化？' and not ev("!!S.dead"), '選仍要閉關會再確認一次')
     q('#modal [data-m=close]').click()
     check(not ev("!!S.dead") and ev("S.m") == 12*40+3, '再想想就不閉關')
-    q('.acts [data-a=c120]').click(); q('#modal [data-m=lifego]').click(); q('#modal [data-m=lifego2]').click()
+    (q('.acts [data-a=secx]').click(), q('#modal [data-m=secq][data-id=c120]').click()); q('#modal [data-m=lifego]').click(); q('#modal [data-m=lifego2]').click()
     check(ev("!!S.dead"), '確定後閉關到壽元耗盡坐化')
     pg.evaluate("()=>document.querySelectorAll('#modal[open],dialog[open]').forEach(d=>d.close())")
     # 閉關療傷也會提醒
@@ -96,11 +97,11 @@ with sync_playwright() as p:
     check(r['t'] == '壽元提醒' and r['m'] == 0, f'閉關療傷會壽盡時也先提醒 {r}')
     # 自訂閉關：主畫面入口、壽元上限、送出、繼續閉關
     run("S.org=null;S.age=life()*12-55;render();return 0")
-    q('#bSecx').click()
+    q('.acts [data-a=secx]').click()
     check(title() == '自訂閉關', '主畫面「自訂閉關」打開面板')
     pg.set_viewport_size({'width': 390, 'height': 600}); ev("closeModal();0"); pg.wait_for_timeout(450)
     pg.evaluate("()=>{const f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){return f.call(this)}}")  # 模擬 iPhone 不理會 preventScroll
-    q('#bSecx').click(); pg.wait_for_timeout(200)
+    q('.acts [data-a=secx]').click(); pg.wait_for_timeout(200)
     r = pg.evaluate("()=>{const c=document.getElementById('card'),h=c.querySelector('h3').getBoundingClientRect(),b=c.getBoundingClientRect();return {st:c.scrollTop,sh:c.scrollHeight,ch:c.clientHeight,top:h.top>=b.top}}")
     check(r['st'] == 0 and r['sh'] > r['ch'] and r['top'], f'自訂閉關打開時停在頂部（內容比畫面長） {r}')
     pg.set_viewport_size({'width': 390, 'height': 812})
@@ -305,6 +306,175 @@ with sync_playwright() as p:
         return out
     r = [btlabel(5), btlabel(4), btlabel(3)]
     check(r == ['闖心魔關・迎天劫', '迎戰天劫・衝關', '開始衝關'], f'衝關按鈕：化神寫心魔關＋天劫，元嬰、金丹不變 {r}')
+    # ===== V17.6.22 江湖委託板、下一步、閉關合併、靈寵丙案、絕境標題 =====
+    ev("(()=>{closeModal();S.dead=0;S.realm=1;S.stage=0;S.xw=0;S.inj=0;S.m=12*50;S.stones=100;S.fame=0;S.karma=0;delete S.wt;render();return 0})()"); pg.wait_for_timeout(450)
+    r = ev("[...document.querySelectorAll('.acts .grid button')].filter(b=>b.offsetParent).slice(0,3).map(b=>b.firstChild.textContent.trim())")
+    check(r == ['閉關', '委託板', '接江湖委託'], f'主畫面第一行：閉關／委託板／下一步 {r}')
+    r = ev("({cap:S.wt.cards.reduce((s,c)=>s+c.amt,0),n:S.wt.cards.length,hw:S.wt.cards.filter(c=>c.k[0]==='h').map(c=>c.k),hi:S.wt.cards.filter(c=>c.slot===4).length})")
+    check(r['n'] == 3 and r['cap'] <= 132 and r['hw'] == ['h1'] and r['hi'] == 1, f'煉氣：教學三格保留（只先出採藥），總額不超 132、高價一張 {r}')
+    r = ev("(()=>{const a=S.wt.cards.map(c=>c.k).join();S.m++;wtS();S.m--;S.wt.m=null;wtS();return a===S.wt.cards.map(c=>c.k).join()})()")
+    check(r, '同一個月重抽結果固定（不靠遊戲亂數）')
+    ev("OH.wtacc('h1');0"); pg.wait_for_timeout(450)
+    r = ev("[$('bNext').firstChild.textContent,$('nextSub').textContent]")
+    check(r == ['百草谷採藥', '下一步・0/3'], f'下一步大字寫要做的事、小字寫進度 {r}')
+    ev("closeModal();areaModal();0"); pg.wait_for_timeout(450)
+    check(ev("!!$('card').querySelector('[data-m=wtgo][data-id=h1]')"), '外出歷練視窗出現委託入口')
+    ev("OH.wtgo('h1');0"); pg.wait_for_timeout(450)
+    ev("(()=>{choose(0);return 0})()"); pg.wait_for_timeout(300)
+    r = ev("({st:wtAccOf('h1')?.st,btn:$('card').innerText.includes('回委託板'),next:(render(),$('bNext').firstChild.textContent)})")
+    check(r['st'] == 2 and r['btn'] and r['next'] == '回板交付', f'谷口採集完成、結果有回委託板、下一步改回板交付 {r}')
+    r = ev("(()=>{const s0=S.stones;OH.wtpay('h1');const s1=S.stones;OH.wtpay('h1');return [s1-s0,S.stones-s1,!!S.wt.done.h1]})()")
+    check(r == [20, 0, True], f'交付拿 20 靈石、連點只領一次 {r}')
+    r = ev("(()=>{S.m++;wtS();return S.wt.cards.map(c=>c.k)})()")
+    check('h1' not in r and 'h2' in r, f'做完的不再出現、下個月輪到坊市看價 {r}')
+    ev("closeModal();OH.wtacc('h2');closeModal();shopTab='buy';shopModal();0"); pg.wait_for_timeout(450)
+    ev("(()=>{const d=$('card').querySelector('details[data-shop=herbs]');d.open=true;return 0})()"); pg.wait_for_timeout(200)
+    check(ev("wtAccOf('h2')?.st") == 2, '坊市看價：點開藥材行就算看過')
+    ev("closeModal();OH.wtpay('h2');S.m++;wtS();OH.wtacc('h3');0"); pg.wait_for_timeout(450)
+    ev("closeModal();secxOpen();0"); pg.wait_for_timeout(450)
+    r = ev("[...$('card').querySelectorAll('[data-m=secq]')].map(b=>b.querySelector('b').textContent)")
+    check(r == ['一月', '一年', '十年'], f'閉關面板有一月／一年／十年 {r}')
+    ev("(()=>{$('card').querySelector('[data-m=secq][data-id=c1]').click();return 0})()"); pg.wait_for_timeout(600)
+    ev("closeModal();0"); pg.wait_for_timeout(450)
+    check(ev("wtAccOf('h3')?.st") == 2, '閉關一月：真的閉滿一個月才完成')
+    r = ev("(()=>{const a=wtAccOf('h3');const m0=a.m0;S.m=m0+2;wtS();return !wtAccOf('h3')})()")
+    check(r, '接單當月與下個月都沒交，第三個月失效')
+    # 骨架戰鬥：迎戰輸了＝委託失效、不扣修為；繞路拿八成
+    r = ev("""(()=>{closeModal();S.realm=2;S.stage=0;S.m+=1;delete S.wt;wtS();const k='2-1';S.wt.cards=[{k,slot:2,amt:70}];OH.wtacc(k);const a=wtAccOf(k),d=wtDef(k);
+      curArea={id:'wt',n:'x'};const e=wtEvent(a,d);const xw0=S.xw;forcedFight=false;const t=e.ch[1].r();const gone=!wtAccOf(k);
+      S.wt.cards=[{k,slot:2,amt:70}];OH.wtacc(k);const a2=wtAccOf(k);e.ch.length&&wtEvent(a2,d).ch[0].r();return {gone,xw:S.xw===xw0,amt:a2.amt,st:a2.st}})()""")
+    check(r['gone'] and r['xw'] and r['amt'] == 56 and r['st'] == 2, f'護送：戰敗委託失效不扣修為，繞路拿八成 {r}')
+    r = ev("""(()=>{closeModal();delete S.wt;S.realm=3;wtS();const k='3-3';S.wt.cards=[{k,slot:1,amt:194}];OH.wtacc(k+':m');const a=wtAccOf(k);return [a.amt,a.mat]})()""")
+    check(r == [155, 'core1'], f'修復百藝選材料：155 靈石＋一階妖丹 {r}')
+    # 靈寵乙案：同類型只能帶一隻、不同類型全額
+    r = ev("""(()=>{closeModal();S.realm=3;const mk=(sp,u,act=true)=>({u,sp,st:2,fm:0,lv:35,exp:0,loy:80,age:0,fed:S.m,act});
+      S.pets=[mk('wolf','a'),mk('turtle','b'),mk('fox','c')];const three=[petB(),petArm(),+petQy().toFixed(4),actPet().u];
+      const ex=[Math.round(petFightRaw(S.pets[0])),Math.round(petArmRaw(S.pets[1])),+(petPow(S.pets[2])/200).toFixed(4),'a'];
+      S.pets=[mk('wolf','a'),mk('snake','b',false)];OH.pact('b');const sw=S.pets.map(p=>p.act);
+      S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
+    check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
+    check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # V17.6.22-test.7：年貢逐年一本帳（夢夢 00:12 重現）
+    r = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={};S.flags.dues1=undefined;
+      const mk=(paid=0)=>{S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:447,m0:12*120+3,joined:12*120+3,strike:0,best:0,paid};S.flags.dues1=undefined;S.stones=0;duesFirst()};
+      /* 最後一個半價年（第三個收費年底），已繳清 18 → 買兩年 */
+      mk();const e1=duesE1();S.m=e1+24-6;const half=quotaAt(e1+24),full=quotaAt(e1+36);S.org.paid=half;
+      const quote=duesAmts(2);const c0=S.org.c;baoBuy(2,false);const spent=c0-S.org.c;const E=S.org.preE.slice();
+      const ends=[];for(const e of [e1+24,e1+36,e1+48]){S.m=e;orgYear();ends.push([S.org.pre,S.org.strike,S.org.c])}S.m=e1+48+3;
+      /* 反向：先買兩年再進繳費頁 */
+      mk();S.m=e1+24-6;baoBuy(2,false);const left=duesLeft(),c1=S.org.c;payDues();const paid2=[S.org.c===c1,S.org.paid];S.m=e1+24;orgYear();const after2=[S.org.pre,S.org.c===c1];
+      /* 先付 10 再買兩年：今年只收差額，累計已繳＝整年 */
+      mk(10);S.m=e1+24-6;const q3=duesAmts(2);baoBuy(2,false);const pa0=S.org.paidAll||0;S.m=e1+24;orgYear();const acc=(S.org.paidAll||0)-pa0;
+      /* 舊檔：預繳 2 年、今年已繳清，遷移到接下來兩年 */
+      mk();S.m=e1+24-6;S.org.paid=half;S.org.pre=2;S.org.preQ=35;delete S.org.preE;delete S.org.preL;duesLedger();const mig=S.org.preE.slice();
+      S.org=null;return {half,full,quote,spent,E,e1,ends,left,paid2,after2,q3,acc,mig}})()""")
+    E1 = r['e1']
+    check(r['quote'] == [r['full'], r['full']] and r['spent'] == 2*r['full'] and r['E'] == [E1+36, E1+48] and all(x[1] == 0 and x[2] == r['ends'][0][2] for x in r['ends']) and [x[0] for x in r['ends']] == [2, 1, 0],
+          f'年貢：最後半價年已繳 → 買兩年報 35＋35，抵接下來兩個原價年底，三個年底都不再扣 {r}')
+    check(r['left'] == 0 and r['paid2'] == [True, 0] and r['after2'] == [1, True], f'年貢：先買兩年再進繳費頁，今年已涵蓋不能再付、年底不重扣 {r}')
+    # 夢夢 08:12：先純靈石預繳 10 年、再用貢獻預繳 10 年，過一個年底、存讀檔後取消 → 退 9 年靈石＋10 年貢獻
+    r2 = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={xuesha:1};S.flags.dues1=undefined;S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:0,m0:12*130,joined:12*130,strike:0,best:0,paid:0};S.m=12*135+2;
+      const q=quotaAt(12*136);S.stones=q*10*DUES_ST;baoBuy(10,true);S.org.c=q*10;baoBuy(10,false);S.m=12*136;orgYear();S=JSON.parse(JSON.stringify(S));S.m=12*136+3;
+      const c0=S.org.c,s0=S.stones;baoRefund();const out={q,c:S.org.c-c0,st:S.stones-s0,pre:S.org.pre};S.org=null;S.flags.ban={};return out})()""")
+    check(r2['c'] == r2['q']*10 and r2['st'] == r2['q']*9*ev('DUES_ST') and r2['pre'] == 0, f'年貢：先靈石後貢獻各預繳 10 年，過年底、存讀檔後取消，照原幣別退 9 年靈石＋10 年貢獻 {r2}')
+    # 夢夢 09:05：舊檔（只有「預繳 N 年」、沒有逐年帳）第一次轉換剛好在年底結算當下，要抵正在結算的這一年
+    r3 = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={xuesha:1};S.flags.dues1=undefined;const out={};
+      const mk=paid=>{S.org={t:'sect',sid:'qingyun',r:0,guest:0,c:0,m0:12*140,joined:12*140,strike:2,best:0,paid,pre:2,preQ:15,preSt:30};S.stones=0;S.m=12*150};
+      for(const [k,paid,peek] of [['direct',0,0],['peek',0,1],['paid15',15,0],['paid10',10,0]]){mk(paid);if(peek){S.m=12*150-1;duesForecast(12,false);S.m=12*150}orgYear();
+        out[k]=S.org?[S.org.pre,S.org.strike,S.org.preE.length?S.org.preE[0]-12*150:null]:'expelled'}
+      S.org=null;S.flags.ban={};return out})()""")
+    check(r3['direct'] == [1, 0, 12] and r3['peek'] == [1, 0, 12] and r3['paid15'] == [2, 0, 12] and r3['paid10'] == [1, 0, 12], f'年貢：舊檔預繳在年底結算當下第一次轉換，直接結算與先看預估結果相同、不會被逐出 {r3}')
+    check(r['q3'] == [r['half'] - 10, r['full']] and r['acc'] == r['half'] and r['mig'] == [E1+36, E1+48], f'年貢：先付 10 只收差額、累計＝整年；舊檔預繳遷移到還沒繳的年份 {r}')
+    # V17.6.22-test.6：下一步小字不凸出框外、交付時寫可領多少
+    r = ev("""(()=>{closeModal();const out=[];for(const t of [1,2,3,4,5,6])for(const k of WT_SK.map((_,i)=>t+'-'+i).concat(WT_HW_ORDER[t]))for(const st of [0,2]){S.realm=t;delete S.wt;wtS();S.wt.cards=[{k,slot:4,amt:4500}];OH.wtacc(k);closeModal();const a=wtAccOf(k);if(!a)continue;a.st=st;render();
+      const s=$('nextSub'),b=$('bNext');const big=b.firstChild.textContent;out.push([k,st,s.textContent,s.scrollWidth<=s.clientWidth+1,big.length<=6])}
+      delete S.wt;render();return {bad:out.filter(x=>!x[3]||!x[4]),ready:out.find(x=>x[1]===2)[2],n:out.length}})()""")
+    check(not r['bad'] and r['ready'] == '可領 4500 靈石' and r['n'] > 150, f'下一步：所有委託的大字 ≤6 字、小字不超出框，可交付時寫可領多少 {r}')
+    # V17.6.22-test.5：月底最後一天採藥、年貢手動已繳與預繳同一套帳
+    r = ev("""(()=>{closeModal();S.realm=1;S.m=12*95+4;S.day=29;delete S.wt;wtS();OH.wtacc('h1');const a=wtAccOf('h1');a.m0=S.m-1;const m0=S.m,s0=S.stones;
+      OH.wtgo('h1');const same=S.m===m0&&S.day===29;choose(0);closeModal();const st=wtAccOf('h1')?.st;OH.wtpay('h1');OH.wtpay('h1');return {same,st,got:S.stones-s0,done:!!S.wt.done.h1}})()""")
+    check(r == {'same': True, 'st': 2, 'got': 20, 'done': True}, f'月底最後一天、交付期限最後一天採藥：當天採完不跨月、原單可交、只發一次 {r}')
+    r = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={};S.flags.dues1=null;const mk=()=>{S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:500,m0:12*90,joined:12*90,strike:0,best:0,paid:0,pre:0,preL:[],preSt:0};S.stones=0;S.m=12*110+3};
+      const q=()=>quotaAt(12*111);const out={};
+      mk();S.org.paid=q();baoBuy(2,false);S.m=12*111;orgYear();out.payFirst=[S.org.pre,S.org.paid,S.org.strike];
+      mk();baoBuy(2,false);payDues();const c1=S.org.c;S.m=12*111;orgYear();out.preFirst=[S.org.pre,S.org.paid,S.org.c===c1];
+      mk();S.org.paid=10;baoBuy(2,false);const c2=S.org.c;S.m=12*111;orgYear();out.partial=[S.org.pre,S.org.paid,S.org.c===c2];
+      mk();S.org.paid=q();baoBuy(2,false);S=JSON.parse(JSON.stringify(S));S.m=12*111;orgYear();out.reload=[S.org.pre,S.org.paid];
+      const F=(mk(),S.org.paid=q(),baoBuy(2,false),duesForecast(36,false));out.fc=F.rows.map(r=>r.src.join('+'));
+      S.org=null;return out})()""")
+    check(r['payFirst'] == [2, 0, 0] and r['preFirst'] == [1, 0, True] and r['partial'] == [1, 0, True] and r['reload'] == [2, 0] and r['fc'][:3] == ['已繳', '預繳', '預繳'],
+          f'年貢：先繳後預繳／先預繳再繳（今年已涵蓋、不能再付）／只繳一部分／存檔重開都不雙扣；預估照同一套帳 {r}')
+    # V17.6.22-test.4：夢夢 23:12／23:28 可重現案例
+    r = ev("""(()=>{closeModal();S.realm=2;S.m+=1;delete S.wt;S.mounts=[];addMount('horse',{loy:90,fed:S.m},true);S.tpNext=0;const m=S.mounts[0];S.mount=m.u;const red=mRed();
+      wtS();const k=S.wt.cards.find(c=>c.k[0]!=='h'&&!wtGuard(wtDef(c.k))&&wtDef(c.k).loc)?.k;if(k)OH.wtacc(k);
+      const before=JSON.stringify([m.dur,S.rides||0,S.m,S.day||0,S.bag]);for(let i=0;i<5;i++){wtModal();closeModal();tourModal();closeModal();areaModal();closeModal();render()}
+      const after=JSON.stringify([m.dur,S.rides||0,S.m,S.day||0,S.bag]);S.mounts=[];S.mount=null;return {k,same:before===after,red}})()""")
+    check(r['same'] and r['red'] > 0 and r['k'], f'委託板與入口預覽開關五次，坐騎耐久、騎乘次數、日期、物品都不變 {r}')
+    r = ev("""(()=>{S.realm=1;S.m=12*90+5;S.day=25;delete S.wt;wtS();OH.wtacc('h1');const d=wtDays(wtDef('h1'));const m0=S.m;
+      S.m+=1;wtS();const skip=S.wt.cards.some(c=>c.k==='h2'||c.k==='h3');const kept=!!wtAccOf('h1');
+      S.m=m0;S.day=0;const d0=wtDays(wtDef('h1'));closeModal();return {d,d0,skip,kept}})()""")
+    check(r['d'] <= 4 and r['d0'] <= 5 and not r['skip'] and r['kept'], f'教學採藥不跨月；採藥沒交時跨月也不會先出看價、閉關 {r}')
+    r = ev("""(()=>{S.realm=6;S.bag.zxsha=1;const x=S.xj;S.xj=3;S.jyTrip={L:4,pre:['sand'],lowXj:false};Math.random=()=>0.99;const t=jyErode();const a=[S.xj,S.bag.zxsha||0,t.includes('心境−3')];
+      S.xj=14;S.bag.zxsha=1;S.jyTrip={L:4,pre:['sand'],lowXj:false};const t2=jyErode();const b=[S.xj,S.bag.zxsha||0,t2.includes('心境−12')];S.xj=x;S.bag.zxsha=0;return {a,b}})()""")
+    check(r['a'] == [0, 1, True] and r['b'] == [2, 0, True], f'鎮心砂低心境：跌到 0 不白耗、扣款提示與實際一致；先減再以 0 為底 {r}')
+    r = ev("""(()=>{S.flags.zxsha=0;S.bag.mojing=3;S.jyTrips=1;S.jyTrip={L:1,pre:[],lowXj:false};render();const mid=!!S.flags.zxsha;S.jyTrip=null;render();const back=!!S.flags.zxsha;S.bag.mojing=0;S.flags.zxsha=0;render();return {mid,back}})()""")
+    check(not r['mid'] and r['back'], f'鎮心砂配方：還在九幽途中不解鎖，回來後才解鎖 {r}')
+    # 年貢補驗：換宗不重開半價、存檔重開不變、混用貢獻與靈石取消照原幣別退
+    r = ev("""(()=>{S.realm=2;S.flags.ban={};delete S.flags.dues1;S.m=12*100+3;S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:0,m0:S.m,joined:S.m,strike:0,best:0,paid:0};
+      const e1=duesE1();const h=quotaAt(e1);S.flags.ban={qingyun:1};S.org={t:'sect',sid:'xuesha',r:1,guest:0,c:0,m0:S.m+40,joined:S.m+40,strike:0,best:0,paid:0};
+      const again=[duesE1(),quotaAt(S.m+40+24)===quotaBase(1)];
+      S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:10,m0:12*100+3,joined:12*100+3,strike:0,best:0,paid:0};S.flags.ban={};S.stones=500;S.m=12*101;
+      const sp=baoBuy(3,true);save();const snap=JSON.stringify(S.org);const c0=10-sp.uc,s0=500-sp.us;const t=baoRefund();const back=[S.org.c,S.stones,S.org.pre,S.org.preSt];
+      return {h,e1,again,sp:[sp.uc,sp.us],c0,s0,back,snap:snap.length>0}})()""")
+    check(r['h'] == 18 and r['again'][0] == r['e1'] and r['again'][1] and r['back'] == [10, 500, 0, 0], f'年貢：換宗後半價窗口不重開；貢獻＋靈石預繳取消照原幣別退回 {r}')
+    # V17.6.22-test.3：靈寵四組驗收、墨麟機緣型與奇遇上限、鎮心砂
+    r = ev("""(()=>{closeModal();S.realm=4;const mk=(sp,u,o={})=>({u,sp,st:2,fm:0,lv:40,exp:0,loy:80,age:0,fed:S.m,act:true,...o});
+      const run=L=>{S.pets=L;return {b:petB(),a:petArm(),q:+petQy().toFixed(4),hit:actPet()?.u,rows:petEffRows().map(r=>[r.lb,petN(r.top),r.skip.length])}};
+      const A=run([mk('wolf','a'),mk('turtle','b'),mk('fox','c')]);
+      const B=run([mk('icejiao','a'),mk('turtle','b'),mk('fox','c')]);const turtle=Math.round(petArmRaw(mk('turtle','b'))),ice=Math.round(petArmRaw(mk('icejiao','a')));
+      S.pets=[mk('wolf','a'),mk('snake','b',{act:false})];OH.pact('b');const C=S.pets.map(p=>p.act);closeModal();
+      const yl0=S.tal;S.org={t:'sect',sid:'yushou',r:0,guest:0,c:0,m0:0,joined:0,strike:0,best:0,paid:0};S.flags.yuling=1;
+      const D=run([mk('molin','m'),mk('wolf','w')]);const molinT=PETS.molin.t,xie=fuseB('xie');S.pets=[mk('wolf','w')];const xie0=fuseB('xie');
+      S.org=null;S.pets=[];return {A,B,turtle,ice,C,D,molinT,xie:xie-xie0}})()""")
+    check([x[0] for x in r['A']['rows']] == ['勝算', '減傷', '奇遇'] and [x[2] for x in r['A']['rows']] == [2, 0, 0] and r['A']['hit'] == 'a', f'狼＋龜＋狐：三種效果各一隻提供，龜狐的一般勝算列為未採用 {r["A"]}')
+    check(r['B']['a'] == max(r['turtle'], r['ice']) and r['B']['rows'][1][2] == 1, f'冰蛟＋龜＋狐：減傷取最高、不相加，冰蛟護體列為未採用 {r["B"]} 龜{r["turtle"]} 冰蛟{r["ice"]}')
+    check(r['C'] == [False, True], f'同類兩隻嘗試出戰：換上新的、舊的休息 {r["C"]}')
+    check(r['molinT'] == '緣' and r['D']['q'] <= 0.35 and r['D']['hit'] == 'w' and r['xie'] == 5, f'墨麟機緣型、奇遇封頂 +35、非出擊也有對魔物 +5 {r["D"]} {r["xie"]}')
+    r = ev("""(()=>{closeModal();S.realm=6;S.xj=80;S.flags.zxsha=0;S.bag.zxsha=0;S.bag.mojing=0;S.jyTrips=0;render();const lock=!RECIPES.some(x=>x.id==='zxsha');
+      S.bag.mojing=3;S.jyTrips=1;render();const unl=RECIPES.some(x=>x.id==='zxsha')&&!!S.flags.zxsha;
+      const out=[];for(const L of [1,2,3,4]){for(const use of [false,true]){S.xj=80;S.bag.zxsha=2;S.jyTrip={L,pre:use?['sand']:[],lowXj:false};Math.random=()=>0.99;const t=jyErode();out.push([L,use,80-S.xj,2-(S.bag.zxsha||0)])}}
+      S.xj=80;S.bag.zxsha=1;S.flags.jyRen=0;const ice=S.law;S.law={ice:3};S.jyTrip={L:1,pre:['sand','hus'],lowXj:false};jyErode();const tiny=[80-S.xj,1-(S.bag.zxsha||0)];S.law=ice;
+      S.bag.zxsha=0;S.bag.mojing=0;return {lock,unl,out,tiny}})()""")
+    base = {L: d for L, u, d, c in r['out'] if not u}
+    used = {L: (d, c) for L, u, d, c in r['out'] if u}
+    check(r['lock'] and r['unl'], f'鎮心砂：帶魔晶回來後才解鎖配方 {r["lock"]},{r["unl"]}')
+    check(all(used[L] == (base[L] - min(4, math.floor(base[L]/2+.5), base[L]-1), 1) for L in base), f'鎮心砂：少扣一半最多 4、用掉一份 原{base} 用{used}')
+    check(r['tiny'][0] >= 1 and (r['tiny'][1] == 1 or r['tiny'][0] == 1), f'鎮心砂：原本有扣至少保留 1 點 {r["tiny"]}')
+    # V17.6.22-test.2：夢夢六項
+    r = ev("""(()=>{closeModal();S.realm=4;S.fame=0;delete S.wt;wtS();const D=k=>wtDef(k);
+      return {snow:D('4-10').loc,ward:D('4-6').loc,cart:D('1-1').loc,trade5:D('5-11').loc,g:wtDays(D('4-10')),gT:(S.tpNext=1,wtDays(D('4-10'))),t:(S.tpNext=0,wtDays(D('4-2'))),x:wtDays(D('4-0'))}})()""")
+    check(r['snow'] == 'beast' and r['cart'] == 'home' and r['trade5'] == 'beast' and r['g'] == 10 and r['gT'] == 10 and r['t'] == 10 and r['x'] == 30, f'地點照內容綁定；守類固定十天不受傳送影響，遊歷十天、歷練一個月 {r}')
+    r = ev("""(()=>{S.realm=2;S.m+=1;S.fame=0;delete S.wt;wtS();const lo=S.wt.cards.filter(c=>c.k[0]!=='h').map(c=>[c.slot,c.amt,c.fm]);
+      S.fame=9;S.wt.m=null;wtS();const hi=S.wt.cards.filter(c=>c.k[0]!=='h').map(c=>[c.slot,c.amt,c.fm]);const cards=S.wt.cards.map(c=>c.k).join();S.fame=0;wtS();return {lo,hi,same:cards===S.wt.cards.map(c=>c.k).join()}})()""")
+    caps = [59, 66, 70, 78, 117]
+    check(all(a == math.floor(caps[s]*2/3+.5) and not f for s, a, f in r['lo']) and all(a == min(caps[s], math.floor(math.floor(caps[s]*2/3+.5)*1.5+.5)) and f for s, a, f in r['hi']) and r['same'], f'名聲達標骨架報酬 ×1.5 封頂、抽到就鎖 {r}')
+    r = ev("""(()=>{S.realm=1;S.m+=1;delete S.wt;wtS();const a=S.wt.cards.map(c=>c.k);OH.wtacc('h1');wtAccOf('h1').st=2;OH.wtpay('h1');const b=S.wt.cards.map(c=>[c.k,c.amt]);
+      OH.wtacc('h2');wtDone('h2',22);OH.wtpay('h2');const c=S.wt.cards.map(c=>[c.k,c.amt]);closeModal();return {a,b,c}})()""")
+    check(r['a'][0] == 'h1' and len(r['a']) == 3 and ['h2', 22] in r['b'] and ['h3', 23] in r['c'], f'煉氣教學：交付上一件，當月就在保留格出下一件 {r}')
+    r = ev("""(()=>{S.realm=3;S.m+=1;delete S.wt;wtS();const out=[];for(const i of [0,1,2]){S.wt.acc=[];S.wt.cards=[{k:'h7',slot:4,amt:228}];const f0=S.fame||0;OH.wtacc('h7');OH.wttalk(String(i));const a=wtAccOf('h7');out.push([a?a.st:'gone',(S.fame||0)-f0])}closeModal();return out})()""")
+    check(r == [[2, 1], ['gone', 0], [2, 0]], f'宗門談判三種結果不同（談成名聲+1／談崩／抽籤談成）{r}')
+    # 新版年貢
+    r = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={};delete S.flags.dues1;S.m=12*80+3;S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:0,m0:12*80+3,joined:12*80+3,strike:0,best:0,paid:0};
+      const b=quotaBase(1),e1=duesE1();const L=[e1-12,e1,e1+12,e1+24,e1+36].map(e=>quotaAt(e));
+      S.org.r=2;const core=[quotaAt(e1),quota()];S.org.r=1;
+      S.flags.dues1=undefined;S.flags.ban={xuesha:1};const old=duesFirst();S.flags.ban={};delete S.flags.dues1;return {b,L,core,old,e1,m0:S.org.m0}})()""")
+    hb = -(-r['b'] // 2)
+    check(r['L'][1:] == [hb, hb, hb, r['b']] and r['e1'] == 12*82 and r['core'] == [0, 0] and r['old'] is None, f'前三個結算年底半價、核心免繳、有離宗紀錄的舊檔不給半價 {r}')
+    r = ev("""(()=>{S.m=12*82-2;S.org.c=1000;S.stones=0;S.org.pre=0;S.org.preL=[];const A=baoAmts(4);const sp=baoBuy(4,false);const pre=[S.org.pre,preList().slice()];
+      S.org.r=2;S.org.paid=18;const c0=S.org.c;S.m=12*82;orgYear();const core={pre:S.org.pre,c:S.org.c-c0,paid:S.org.paid,strike:S.org.strike};
+      const t=baoRefund();const back=S.org.c-c0;S.org.r=1;return {A,pre,core,back}})()""")
+    hb2 = -(-35 // 2)
+    check(r['A'] == [hb2, hb2, hb2, 35] and r['pre'][0] == 4 and r['core']['pre'] == 4 and r['core']['c'] == 0 and r['core']['paid'] == 0 and r['back'] == 3*hb2+35, f'預繳逐年列金額；升核心年底不扣、不用掉預繳、當年已繳不退；取消報備照逐年退 {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

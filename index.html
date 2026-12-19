@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.9";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -413,6 +413,9 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 .acts .stone{min-height:44px;font-size:14px;color:var(--dim)}
 .acts .stone.on{border-color:var(--gold2);color:var(--gold)}
 .acts .stonerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.acts .grid button.nextb{border-color:#d8b26a;box-shadow:0 0 0 1px #d8b26a inset}.acts .grid button.nextb small{color:#d8b26a}
+#nextSub,#wtSub{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt-list li{align-items:flex-start}.wt-act{display:flex;flex-direction:column;gap:6px;flex:none}.wt-act button{min-width:5.5em}.secq{grid-template-columns:repeat(3,minmax(0,1fr))}
 .acts .stonerow .stone{margin:0}
 .acts .stone.secx{color:#8fe0b5;background:#142420;border-color:#2c4c41;padding:6px 14px;white-space:nowrap}
 .card .secx-y{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
@@ -501,7 +504,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="acts" aria-label="行動">
   <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">仙途</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
   <button id="fateBar" class="fatebar" type="button"><span class="ftag" id="fTag">主線</span><span class="fmid"><span class="ftxt" id="fTxt">載入中…</span><span class="fsub" id="fSub"></span></span><span class="fact" id="fAct">詳情 ›</span></button>
-  <div class="stonerow"><button id="bStone" class="stone" type="button">靈石輔修：關</button><button id="bSecx" class="stone secx" type="button">自訂閉關 ›</button></div>
+  <div class="stonerow"><button id="bStone" class="stone" type="button">靈石輔修：關</button></div>
   <button id="bBreak" class="break" disabled>嘗試突破<small id="bBreakSub">修為未滿</small></button>
   <div id="longCave" class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px;display:none">
     <button data-a="c600">閉關五十年<small id="p600">+0</small></button>
@@ -509,9 +512,12 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
   </div>
   <div id="aheLine" class="aheline" hidden></div>
   <div class="grid">
-    <button data-a="c1">閉關一月<small id="p1">+0</small></button>
-    <button data-a="c12">閉關一年<small id="p12">+0</small></button>
-    <button data-a="c120">閉關十年<small id="p120">+0</small></button>
+    <button data-a="secx">閉關<small>自訂年月</small></button>
+    <button data-a="wt">委託板<small id="wtSub">江湖委託</small></button>
+    <button data-a="next" id="bNext" class="nextb">下一步<small id="nextSub"></small></button>
+    <button data-a="c1" style="display:none">閉關一月<small id="p1">+0</small></button>
+    <button data-a="c12" style="display:none">閉關一年<small id="p12">+0</small></button>
+    <button data-a="c120" style="display:none">閉關十年<small id="p120">+0</small></button>
     <button data-a="explore">外出歷練<small>一月・機緣與凶險</small></button>
     <button data-a="tour">下山遊歷<small>十日起・人間支線</small></button>
     <button data-a="shop">清河坊市<small>買賣丹藥</small></button>
@@ -539,7 +545,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.21</span>：化神衝煉虛的按鈕改成「闖心魔關・迎天劫」——先過心魔關、再渡天劫，按鈕照實際順序寫｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.22</span>：江湖委託板與「下一步」——主畫面第一行改成閉關、委託板、下一步，委託板每月 5 張、做完不重出；靈寵最多三隻同時出戰（同類型限一隻、不同類型全額生效）；玩法說明補上天地靈物去哪裡得到、法則怎麼領悟；宗門「絕境」任務標題不再顯示 undefined；新版年貢：新弟子前三年半價、核心弟子以上免繳；墨麟改機緣型、靈寵奇遇加成上限 +35；魔晶可煉「鎮心砂」減輕九幽侵蝕｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -630,7 +636,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card #raceSeg button[aria-expanded="true"]::after{transform:translateY(2px) rotate(225deg)}
 .card .btns{display:flex;gap:6px;flex:none}
 .card h3 .dif{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 10px;border-radius:12px;font-size:14px;font-weight:700;letter-spacing:0;border:1px solid}
-.card h3 .d1{color:var(--jade);border-color:var(--jade)}.card h3 .d2{color:var(--gold);border-color:var(--gold2)}.card h3 .d3{color:#e0735f;border-color:var(--red)}.card h3 .d4{background:var(--red);color:#fff;border-color:var(--red)}
+.card h3 .d1{color:var(--jade);border-color:var(--jade)}.card h3 .d2{color:var(--gold);border-color:var(--gold2)}.card h3 .d3{color:#e0735f;border-color:var(--red)}.card h3 .d4{background:var(--red);color:#fff;border-color:var(--red)}.card h3 .d5{background:var(--red);color:#fff;border-color:var(--red)}
 .card .steps{margin:4px 0;padding-left:1.4em}
 .card .steps li{margin:6px 0;color:#d6cfbd}
 .acts small.warn{color:#e0735f}
@@ -886,15 +892,15 @@ function secludeWithDuesCheck(n,fromCave,opt){
     const F=mo>0?duesForecast(mo,S.useStone&&!law&&!E.base&&!E.stall):null;
     if(F&&F.short.length){
       const q=F.q,uncovered=F.rows.filter(r=>!r.covered).length;
-      const canPreY=Math.min(uncovered,Math.floor((S.org.c||0)/q));
-      const canStY=Math.min(uncovered,Math.floor(((S.org.c||0)+Math.floor((S.stones||0)/DUES_ST))/q));
+      const canPreY=baoMaxC(uncovered);
+      const canStY=baoMaxCS(uncovered);
       const stSp=canStY>canPreY?baoSplit(canStY):null;
       modal(`<h3>年貢提醒</h3>
         <p>你即將閉關<b>${secDurTxt(n)}</b>${!law&&(E.neck||E.base)&&mo<n?`（照目前速度約 ${secMoFmt(mo)}後出關）`:''}。</p>
         ${duesFcHtml(F,!E.neck&&!E.base)}
         <p class="small">連續兩年不足會被降級，外門弟子連續三年不足會被逐出宗門。</p>
         <div class="pick">
-          ${canPreY>0?`<button class="go" data-m="ocavepay" data-id="${n}:${fromCave?1:0}:${canPreY}"><b>先以現有貢獻預繳 ${canPreY} 年並閉關</b><small>花費 ${canPreY*q} 貢獻${canPreY<uncovered?`；還有 ${uncovered-canPreY} 年沒預繳，年底照順序自動扣`:''}</small></button>`:''}
+          ${canPreY>0?`<button class="go" data-m="ocavepay" data-id="${n}:${fromCave?1:0}:${canPreY}"><b>先以現有貢獻預繳 ${canPreY} 年並閉關</b><small>花費 ${baoAmts(canPreY).reduce((x,y)=>x+y,0)} 貢獻${canPreY<uncovered?`；還有 ${uncovered-canPreY} 年沒預繳，年底照順序自動扣`:''}</small></button>`:''}
           ${stSp?`<button class="${canPreY>0?'':'go'}" data-m="ocavepst" data-id="${n}:${fromCave?1:0}:${canStY}"><b>以貢獻＋靈石預繳 ${canStY} 年並閉關</b><small>花費${stSp.uc?` ${stSp.uc} 貢獻＋`:' '}${stSp.us} 靈石（每點貢獻 ${DUES_ST} 靈石）${canStY<uncovered?`；還有 ${uncovered-canStY} 年繳不起，那一年年底前會叫醒你一次`:''}</small></button>`:''}
           <button data-m="ocavego" data-id="${n}:${fromCave?1:0}"><b>直接閉關</b><small>年底照預繳、貢獻、靈石的順序自動扣；繳不齊的那一年，年底前叫醒你一次</small></button>
         </div>
@@ -931,25 +937,25 @@ function secxEst(n){
 }
 // 照年底結算的實際規則，推算閉關 mo 個月期間每次年底怎麼扣（預繳 → 貢獻 → 靈石）
 function duesForecast(mo,burn){
-  if(!inSect()||S.org.guest)return null;const q=quota();if(!q)return null;
+  if(!inSect()||S.org.guest)return null;const q=quota();if(!q)return null;duesLedger();
   let c=S.org.c||0,s=S.stones||0,pre=S.org.pre||0,paid=S.org.paid||0,use=!!burn,rk=S.org.r||0,strike=S.org.strike||0,qq=q;const sc=stoneCost(),rows=[];let sUsed=0;
-  const qOf=r=>Math.round(SQUOTA[r]*(SECTS[sid0()].q||1)*(S.race==='mo'&&SECTS[sid0()].evil?.8:1));
   for(let i=1;i<=mo;i++){const m=S.m+i;
     if(use){if(s>=sc)s-=sc;else use=false}
     if(m%12||m-S.org.m0<12)continue;
-    let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||pre>0};paid=0;
-    if(pre>0){pre--;rem=0;r.src.push('預繳')}
+    qq=quotaAt(m,rk);if(qq<=0){paid=0;strike=0;continue}
+    const cov=(S.org.preE||[]).includes(m);let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||cov};
+    if(cov){rem=0;r.src.push('預繳')}else if(rem<=0)r.src.push('已繳');paid=0;
     if(rem>0){const d=Math.min(rem,c);c-=d;rem-=d;if(d)r.src.push('貢獻')}
     if(rem>0){const d=Math.min(rem,Math.floor(s/DUES_ST));s-=d*DUES_ST;sUsed+=d*DUES_ST;rem-=d;if(d)r.src.push('靈石')}
     r.short=rem;rows.push(r);
     // 照年底記過規則：連續兩年不足降級；外門弟子連續三年不足逐出
-    if(rem>0){strike++;if(strike>=2&&rk>0){rk--;strike=0;qq=qOf(rk);r.demote=SRANK[rk];r.newQ=qq}else if(strike>=3){r.expel=1;break}}else strike=0;
+    if(rem>0){strike++;if(strike>=2&&rk>0){rk--;strike=0;r.demote=SRANK[rk];r.newQ=quotaBase(rk)}else if(strike>=3){r.expel=1;break}}else strike=0;
   }
   return {q,rows,k:rows.length,c0:S.org.c||0,s0:S.stones||0,pre0:S.org.pre||0,sUsed,burn:!!burn,short:rows.filter(r=>r.short>0)};
 }
 function duesFcHtml(F,full){
   if(!F||!F.k)return '';const ok=F.rows.filter(r=>!r.short),bad=F.short;
-  return `<h4>宗門年貢（${sectN()}${rankName()}・每年 ${F.q}）</h4><ul class="steps">
+  return `<h4>宗門年貢（${sectN()}${rankName()}・今年 ${F.q}${duesNote()?`・${duesNote()}`:''}）</h4><ul class="steps">
   ${F.rows.filter(r=>r.demote).map(r=>`<li class="warn">連續兩年不足：九霄曆 ${r.y} 年底會被降為${r.demote}（之後每年年貢 ${r.newQ}）。</li>`).join('')}
   ${F.rows.some(r=>r.expel)?`<li class="warn">外門弟子連續三年不足會被逐出宗門：照這樣閉關，九霄曆 ${F.rows.find(r=>r.expel).y} 年底就會被逐出。</li>`:''}
   <li>${full?'若閉滿，':''}會經過 <b class="gold">${F.k}</b> 次年底結算，共應繳 <b>${F.rows.reduce((a,r)=>a+r.q,0)}</b>${F.rows.some(r=>r.expel)?'（算到被逐出那年為止）':''}。</li>
@@ -1388,7 +1394,9 @@ document.querySelector('.acts').addEventListener('click',e=>{
   if(blocked())return;
   if(b.id==='mqBar'){questModal(b.dataset.tab||'guide');return}
   if(b.id==='bStone'){S.useStone=!S.useStone;save();render();return}
-  if(b.id==='bSecx'){secxOpen();return}
+  if(b.id==='bSecx'||a==='secx'){secxOpen();return}
+  if(a==='wt'){wtModal();return}
+  if(a==='next'){wtNextGo();return}
   if(b.id==='bBreak'){preBreak();if(!S.dead){save();render()}return}
   else if(a==='reset'){confirmReset();return}
   else if(a==='tour'){tourModal();return}
@@ -2678,7 +2686,7 @@ EVENTS.push(
 EVENTS.forEach(e=>{e.id=e.t.slice(0,10)});
 
 /* ===== V0.6.6：外出歷練一百則（五地各二十，易中難極難） ===== */
-const DN=['','易','中','難','極難'];
+const DN=['','易','中','難','極難','絕境'];
 const gv=(id,a,b=a)=>{const n=rnd(a,b);give(id,n);return `${ITEMS[id].n}×${n}`};
 const stn=(a,b=a)=>{const n=rnd(a,b);S.stones+=n;return `${n}靈石`};
 const chk=p=>Math.random()*100<p;
@@ -3412,21 +3420,66 @@ const rankName=()=>!S.org?'散修':inAcad()?'天衍書院學子':S.org.guest?'�
 const caveB=()=>!S.org?0:inAcad()?10:S.org.guest?30:SCAVE[S.org.r]+(SECTS[sid0()].cave||0);
 const caveName=()=>inAcad()?'書院學舍':S.org.guest?'客卿洞府':SCAVEN[S.org.r];
 const caveCalm=()=>(inSect()&&(S.org.guest||S.org.r>=2)?.5:1)*(inS('hanyue')?.5:1)*xjLossMul()*(fuseB('cave0')?0:1);
-const quota=()=>inSect()&&!S.org.guest?Math.round(SQUOTA[S.org.r]*(SECTS[sid0()].q||1)*(S.race==='mo'&&SECTS[sid0()].evil?.8:1)):0;
-function payDues(){if(!inSect()||S.org.guest)return;const d=Math.min(quota()-(S.org.paid||0),S.org.c);if(d<=0)return;S.org.c-=d;S.org.paid=(S.org.paid||0)+d;log(`到執事堂繳納年貢${d}。今年已繳${S.org.paid}／${quota()}。`,'dim')}
-const duesLeft=()=>Math.max(0,quota()-(S.org?.paid||0));
+/* V17.6.22 新版年貢（2026-12-18 Ronald 定稿）：
+   1. 新弟子前三個「原本會結算」的年底半價（半點向上取整），從本世第一次入宗算起，一生一次；離宗、換宗不重開。
+   2. 核心弟子以上免繳年貢（不扣、不叫醒、不記過；已預繳的年份不會被用掉）。
+   3. 預繳逐年記金額；內門當年已繳、年底前升核心，已繳的不退。 */
+const quotaBase=r=>Math.round(SQUOTA[r]*(SECTS[sid0()].q||1)*(S.race==='mo'&&SECTS[sid0()].evil?.8:1));
+/* 本世第一次入宗的時間；舊存檔若看得出是第一個宗門（沒有離宗紀錄）就用現在的入宗時間，否則不給半價 */
+function duesFirst(){const f=S.flags??={};if(f.dues1!==undefined)return f.dues1;
+  if(!inSect()||S.org.guest)return null;
+  f.dues1=Object.keys(f.ban||{}).length||f.traitor||S.org.m0==null?null:S.org.m0;return f.dues1}
+/* 第一個原本會結算的年底（入宗滿 12 個月後的第一個年底） */
+const duesE1=()=>{const f=duesFirst();return f==null?null:Math.ceil((f+12)/12)*12};
+const duesHalf=e=>{const e1=duesE1();return e1!=null&&e>=e1&&e<e1+36};
+let duesE=null;
+const duesNextE=()=>S.m-S.m%12+12;
+function quotaAt(e,r=S.org.r){if(!inSect()||S.org.guest||r>=2)return 0;const b=quotaBase(r);return duesHalf(e)?Math.ceil(b/2):b}
+const quota=()=>inSect()&&!S.org.guest?quotaAt(duesE??duesNextE()):0;
+/* 逐年一本帳：S.org.preE[i] 是第 i 筆預繳抵哪一個年底（月份），S.org.preL[i] 是那一筆的金額。
+   購買報價、繳費頁、年底結算、閉關預估都只讀這本帳。 */
+const duesChg=e=>e-(S.org.m0??-1e9)>=12;
+function duesLedger(){const o=S.org;if(!o||!inSect())return;o.preL??=[];
+  if(!Array.isArray(o.preE)||o.preE.length!==(o.pre||0)||o.preL.length!==(o.pre||0)){
+    /* 舊存檔的「預繳 N 年」：照舊價配到接下來還沒繳清的年底，不追扣、不退款 */
+    const n=o.pre||0,amt=o.preL.length===n?o.preL.slice():Array(n).fill(o.preQ||0),cur=duesE??duesNextE();/* 年底結算當下第一次轉換時，從正在結算的這個年底算起 */o.preE=[];o.preL=[];let e=cur,g=0;
+    while(o.preE.length<n&&g++<2000){if(duesChg(e)&&!(e===cur&&(o.paid||0)>=quotaAt(e))){o.preE.push(e);o.preL.push(amt[o.preL.length])}e+=12}
+    o.pre=o.preE.length;delete o.preS}
+  /* 每筆預繳各自記住用靈石補了幾點；舊存檔只有總數時，照舊規則算在最晚的幾筆 */
+  if(!Array.isArray(o.preS)||o.preS.length!==o.preE.length){let rest=o.preSt||0;o.preS=o.preL.map(()=>0);for(let i=o.preL.length-1;i>=0&&rest>0;i--){const x=Math.min(o.preL[i],rest);o.preS[i]=x;rest-=x}}
+  /* 某個年底沒用到（例：核心免繳的年底）的預繳不會消失，順延到下一個還沒預繳的年底 */
+  const now=duesE??duesNextE();if(o.preE.some(e=>e<now)){const keep=o.preE.map((e,i)=>({e,a:o.preL[i],s:o.preS[i]}));const fut=new Set(keep.filter(x=>x.e>=now).map(x=>x.e));
+    for(const x of keep)if(x.e<now){let e=now,g=0;while((fut.has(e)||!duesChg(e))&&g++<2000)e+=12;x.e=e;fut.add(e)}
+    keep.sort((a,b)=>a.e-b.e);o.preE=keep.map(x=>x.e);o.preL=keep.map(x=>x.a);o.preS=keep.map(x=>x.s)}
+  o.pre=o.preE.length;o.preSt=o.preS.reduce((x,y)=>x+y,0)}
+const duesCovered=(e=duesE??duesNextE())=>{duesLedger();return !!S.org?.preE?.includes(e)};
+/* 接下來 y 個「還沒繳清、也還沒預繳」的年底各要繳多少；今年已手動繳了一部分時，今年只算差額 */
+function duesSlots(y){duesLedger();const o=S.org,out=[],cur=duesNextE();let e=cur,g=0;
+  while(out.length<y&&g++<2000){if(duesChg(e)&&!(o.preE||[]).includes(e)){const q=quotaAt(e);if(q<=0){if(o.r>=2)break}else{const a=e===cur?q-(o.paid||0):q;if(a>0)out.push({e,a})}}e+=12}return out}
+const duesAmts=y=>duesSlots(y).map(x=>x.a);
+const duesNote=()=>!inSect()||S.org.guest?'':S.org.r>=2?'核心弟子以上免繳年貢':duesHalf(duesE??duesNextE())?'新弟子前三年半價':'';
+function payDues(){if(!inSect()||S.org.guest||duesCovered())return;const d=Math.min(quota()-(S.org.paid||0),S.org.c);if(d<=0)return;S.org.c-=d;S.org.paid=(S.org.paid||0)+d;log(`到執事堂繳納年貢${d}。今年已繳${S.org.paid}／${quota()}。${S.org.r===1?'（年底前升為核心弟子也不退）':''}`,'dim')}
+const duesLeft=()=>inSect()&&!S.org.guest&&duesCovered()?0:Math.max(0,quota()-(S.org?.paid||0));
 const promoCost=r=>Math.round(SCOST[r]*(hasT('lead')?.8:1)*racePromo());
 function gain(n){if(!S.org)return '';const v=Math.max(1,Math.round(n*tier()*(curTask?.cm||1)*(isEvil()?1.3:1)*(inS('qingyun')?1.1:1)*(hasT('lead')&&inSect()?1.2:1)*(S.race==='ren'&&inSect()?1.15:1)*((S.fame||0)>=15?1.1:1)));S.org.c+=v;S.org.earned=(S.org.earned||0)+v;return `${orgCur()}+${v}。`}
 function lose(n){if(!S.org)return '';const v=Math.min(S.org.c,Math.round(n*tier()));S.org.c-=v;return `${orgCur()}−${v}。`}
-function orgYear(){
+function orgYear(){duesE=S.m;try{return orgYear0()}finally{duesE=null}}
+function orgYear0(){
   if(inSect()&&!S.org.guest){
     if(S.m-S.org.m0<12)return;
     const q=quota();let paid=S.org.paid||0;
-    if((S.org.pre||0)>0){S.org.pre--;if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,S.org.pre*(S.org.preQ||q));paid=Math.max(paid,q);log(`年底結算：閉關報備預繳的年貢抵扣今年${q}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim')}
+    /* 核心弟子以上免繳：不扣、不記過、不用掉預繳；當年已繳的不退 */
+    if(q<=0){S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;S.org.strike=0;log(`年底結算：${rankName()}免繳年貢。${paid?`今年升核心前已繳的 ${paid} 不退。`:''}${S.org.pre?`預繳的 ${S.org.pre} 年沒有用掉，可到執事堂取消報備退回。`:''}`,'dim');return}
+    /* 逐年一本帳：這個年底有預繳就用那一筆（今年手動已繳的部分一起算進今年），其他年份的預繳不動 */
+    duesLedger();
+    if(S.org.preE[0]===S.m){const a=S.org.preL[0];S.org.preE.shift();S.org.preL.shift();S.org.preS?.shift();S.org.pre=S.org.preE.length;S.org.preSt=(S.org.preS||[]).reduce((x,y)=>x+y,0);
+      S.org.paidAll=(S.org.paidAll||0)+paid+a;S.org.paid=0;S.org.strike=0;
+      log(`年底結算：今年年貢${q}由閉關報備的預繳抵扣${paid?`（手動已繳 ${paid}＋預繳 ${a}）`:''}${duesHalf(S.m)?'（新弟子半價）':''}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim');return}
+    if(paid>=q&&(S.org.pre||0)>0)log(`年底結算：今年年貢已經手動繳清，預繳的 ${S.org.pre} 年留給之後的年份。`,'dim');
     if(paid<q){const rem=q-paid,d=Math.min(rem,S.org.c);if(d>0){S.org.c-=d;paid+=d;log(`年底結算：今年年貢沒有繳清，執事堂從你的貢獻帳上代扣${d}。`,'dim')}}
     if(paid<q){const rem=q-paid,d=Math.min(rem,Math.floor((S.stones||0)/DUES_ST));if(d>0){S.stones-=d*DUES_ST;paid+=d;log(`年底結算：貢獻不夠，執事堂以靈石補繳${d}（耗${d*DUES_ST}靈石）。`,'dim')}}
     S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;
-    if(paid>=q){S.org.strike=0;log(`年底結算：今年年貢${q}已繳清。`,'dim')}
+    if(paid>=q){S.org.strike=0;log(`年底結算：今年年貢${q}已繳清${duesHalf(S.m)?'（新弟子半價）':''}。`,'dim')}
     else{
       S.org.strike=(S.org.strike||0)+1;
       if(S.org.strike===1)log(`年底結算：今年年貢只繳了 ${paid}／${q}，已扣的不退，仍被執事堂記過一次。明年再繳不足，${S.org.r>0?'就會被降級':'會再記過一次'}。`,'red');
@@ -3686,13 +3739,13 @@ function orgModal(){
     if(!S.org.guest&&nx<SRANK.length){const need=[];if(!rankOk(nx))need.push(rankReq(nx));if(c<promoCost(nx))need.push(`${promoCost(nx)}貢獻`);if(nx===3&&(S.org.best||0)<2)need.push('大比前三');pr=`<button data-m="opromo" ${need.length?'disabled':''}><b>晉為${SRANK[nx]}</b><small>${need.length?`需${need.join('、')}`:`花費${promoCost(nx)}貢獻・洞府修煉+${SCAVE[nx]}%`}</small></button>`}
     const mc0=masterCrisis(),ms=mc0?`<button data-m="omcrisis" style="border-color:var(--red,#e06c75)"><b style="color:var(--red,#e06c75)">【緊急】師尊遇劫・速往救援（剩 ${Math.max(1,mc0.dl-S.m)} 個月）</b><small>${MASTER_CRISIS[mc0.sid]?.title||'師尊危殆'}・逾期未救恐將隕落</small></button>`:masterDead()?`<button disabled><b>師尊已仙逝</b><small>無法再請教</small></button>`:hasMaster()?`<button data-m="omaster" ${S.org.mY===year()?'disabled':''}><b>上峰請師父指點</b><small>${S.org.mY===year()?'今年已請教過':'一個月・每年一次・衝關與參悟把握提高'}</small></button>`:'';
     modal(`<h3>青雲宗</h3><p>${rankName()}・貢獻 <b class="gold">${c}</b></p>
-    <p class="small">貢獻帳上 ${c}・洞府：${caveName()}，閉關修煉+${caveB()}%${caveCalm()<1?'，心境下降減半':''}。${q?`<br>年貢：今年應繳 ${q}，已繳 <b class="gold">${S.org.paid||0}</b>，年底結算（還有 ${left} 個月）。`:''}<br>累計已繳年貢 ${S.org.paidAll||0}・累計獲得貢獻 ${S.org.earned||0}<br>任務堂與上繳所得的貢獻先記在帳上（年底帳上不夠時，會以靈石補繳，每點 3 靈石），可以到執事堂繳納年貢，或在貢獻堂兌換、晉升。年底沒繳清，執事堂會從帳上代扣；帳上也不夠，就會記過。${S.org.strike?'<br><span class="warn">已被記過一次，今年再繳不足就會被降級。</span>':''}</p>
+    <p class="small">貢獻帳上 ${c}・洞府：${caveName()}，閉關修煉+${caveB()}%${caveCalm()<1?'，心境下降減半':''}。${q?`<br>年貢：今年應繳 ${q}${duesNote()?`（${duesNote()}）`:''}，已繳 <b class="gold">${S.org.paid||0}</b>${duesCovered()?'（今年已由預繳涵蓋）':''}，年底結算（還有 ${left} 個月）。`:S.org.r>=2?'<br>年貢：<span class="gold">核心弟子以上免繳</span>。':''}<br>累計已繳年貢 ${S.org.paidAll||0}・累計獲得貢獻 ${S.org.earned||0}<br>任務堂與上繳所得的貢獻先記在帳上（年底帳上不夠時，會以靈石補繳，每點 3 靈石），可以到執事堂繳納年貢，或在貢獻堂兌換、晉升。年底沒繳清，執事堂會從帳上代扣；帳上也不夠，就會記過。${S.org.strike?'<br><span class="warn">已被記過一次，今年再繳不足就會被降級。</span>':''}</p>
     <h4>洞府修煉</h4><p class="small">你在${caveName()}閉關，修煉+${caveB()}%${caveCalm()<1?'，心境下降減半':''}。主畫面的閉關按鈕也一樣是在這裡閉關。</p>
     <div class="seg"><button data-m="ocave" data-id="1">閉關一月</button><button data-m="ocave" data-id="12">閉關一年</button><button data-m="ocave" data-id="120">閉關十年</button></div>
     <div class="pick">
       <button data-m="otask"><b>任務堂</b><small>一個月・巡山、護送、緝捕……</small></button>
       <button data-m="oturn"><b>上繳所得</b><small>材料換貢獻・不耗時間</small></button>
-      ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>執事堂・繳納年貢</b><small>${duesLeft()?`今年還差 ${duesLeft()}，帳上有 ${c}`:'今年的年貢已經繳清'}</small></button>`:''}${q&&S.realm>=2?`<button data-m="obao"><b>執事堂・閉關報備</b><small>${S.org.pre?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:'金丹以上・一次預繳多年年貢，安心長閉'}</small></button>`:''}
+      ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>執事堂・繳納年貢</b><small>${duesLeft()?`今年還差 ${duesLeft()}，帳上有 ${c}${S.org.r===1?'（年底前升核心也不退）':''}`:duesCovered()?'今年已由預繳涵蓋，不用再繳':'今年的年貢已經繳清'}</small></button>`:''}${(q||S.org.pre)&&S.realm>=2?`<button data-m="obao"><b>執事堂・閉關報備</b><small>${S.org.pre?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:'金丹以上・一次預繳多年年貢，安心長閉'}</small></button>`:''}
       <button data-m="oshop"><b>貢獻堂</b><small>丹藥、功法、法寶</small></button>
       ${ms}${pr}${db}
       <button data-m="oleave"><b>離開青雲宗</b><small>${S.org.guest?'客卿可以自由離去':r<=1?'可以退宗，也可以叛逃':'核心以上不准退宗，只能叛逃'}</small></button>
@@ -3900,8 +3953,8 @@ const OH={
   pcarex:()=>{careCancel();save();render();careModal()},
   pcareb:()=>dfModal(),
   ocavego:id=>{const [n,rep]=id.split(':').map(Number);closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
-  ocavepay:id=>{const [n,rep,yrs]=id.split(':').map(Number);if(inSect()&&!S.org.guest&&yrs>0){const q=quota(),cost=q*yrs;if(S.org.c>=cost){S.org.c-=cost;if(S.org.pre&&S.org.preQ!==q){S.org.c+=S.org.pre*S.org.preQ;S.org.pre=0}S.org.pre=(S.org.pre||0)+yrs;S.org.preQ=q;log(`閉關前於執事堂預繳${yrs}年年貢共${cost}。`,'dim');}}closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
-  ocavepst:id=>{const [n,rep,yrs]=id.split(':').map(Number);if(inSect()&&!S.org.guest&&yrs>0){const q=quota();if(S.org.pre&&S.org.preQ!==q)baoRefund();if(baoCan(yrs)){const sp=baoSplit(yrs);S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=(S.org.pre||0)+yrs;S.org.preQ=q;S.org.preSt=(S.org.preSt||0)+sp.sc;log(`閉關前於執事堂預繳${yrs}年年貢共${q*yrs}${sp.us?`（貢獻${sp.uc}、靈石${sp.us}）`:''}。`,'dim')}}closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
+  ocavepay:id=>{const [n,rep,yrs]=id.split(':').map(Number);if(inSect()&&!S.org.guest&&S.org.r<2&&yrs>0){const A=baoAmts(yrs),sp=baoBuy(yrs,false);if(sp)log(`閉關前於執事堂預繳${yrs}年年貢（${amtTxt(A)}）。`,'dim')}closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
+  ocavepst:id=>{const [n,rep,yrs]=id.split(':').map(Number);if(inSect()&&!S.org.guest&&S.org.r<2&&yrs>0){const A=baoAmts(yrs),sp=baoBuy(yrs,true);if(sp)log(`閉關前於執事堂預繳${yrs}年年貢（${amtTxt(A)}）${sp.us?`（貢獻${sp.uc}、靈石${sp.us}）`:''}。`,'dim')}closeModal();if(careGate(n,rep))return;if(!S.dead){save();render()}},
   lifecut:id=>{const [k,n,rep]=id.split(':');closeModal();lifeRun(k,+n,+rep)},
   lifego:id=>{const [k,n]=id.split(':');modal(`<h3>確定閉關到坐化？</h3><p>你的壽元撐不到出關。閉關${secDurTxt(+n)}，此世會在閉關中結束，一點真靈帶著前世印記遁入輪迴，世界照常延續。</p><div class="row"><button class="go" data-m="close">再想想</button><button data-m="lifego2" data-id="${id}">確定閉關</button></div>`)},
   lifego2:id=>{const [k,n,rep]=id.split(':');closeModal();lifeSkip=true;try{lifeRun(k,+n,+rep)}finally{lifeSkip=false}},
@@ -4550,7 +4603,7 @@ orgModal=function(){
   const mc=masterCrisis(),mcBtn=mc?`<button data-m="omcrisis" style="border-color:var(--red,#e06c75)"><b style="color:var(--red,#e06c75)">【緊急】師尊遇劫・速往救援（剩 ${Math.max(1,mc.dl-S.m)} 個月）</b><small>${MASTER_CRISIS[mc.sid]?.title||'師尊危殆'}・逾期未救恐將隕落</small></button>`:'';
   const ms=mc?`<button disabled><b>上峰請師父指點</b><small>師尊遇劫中，請先前往救援</small></button>`:masterDead()?`<button disabled><b>師尊已仙逝</b><small>無法再請教</small></button>`:hasMaster()?`<button data-m="omaster" ${S.org.mY===yr?'disabled':''}><b>上峰請師父指點</b><small>${S.org.mY===yr?'今年已請教過':'一個月・每年一次'}</small></button>`:'';
   modal(`<h3>${s.n}</h3>
-  <h4>你的狀況</h4><p class="small">${rankName()}・貢獻帳上 <b class="gold">${c}</b>・累計獲得 ${S.org.earned||0}${q?`<br>年貢：今年應繳 ${q}，已繳 <b class="gold">${S.org.paid||0}</b>，年底自動從帳上扣繳（還有 ${left} 個月）。帳上不夠時，執事堂會提前三個月提醒，閉關中也會把你叫醒。<br>累計已繳年貢 ${S.org.paidAll||0}`:''}${S.org.strike?'<br><span class="warn">已被記過一次，今年再繳不足就會被降級。</span>':''}</p>
+  <h4>你的狀況</h4><p class="small">${rankName()}・貢獻帳上 <b class="gold">${c}</b>・累計獲得 ${S.org.earned||0}${!q&&inSect()&&S.org.r>=2?'<br>年貢：<span class="gold">核心弟子以上免繳</span>。':''}${q?`<br>年貢：今年應繳 ${q}${duesNote()?`（${duesNote()}）`:''}，已繳 <b class="gold">${S.org.paid||0}</b>，年底自動從帳上扣繳（還有 ${left} 個月）。帳上不夠時，執事堂會提前三個月提醒，閉關中也會把你叫醒。<br>累計已繳年貢 ${S.org.paidAll||0}`:''}${S.org.strike?'<br><span class="warn">已被記過一次，今年再繳不足就會被降級。</span>':''}</p>
   <div class="pick">
     ${mcBtn}<button data-m="ointro"><b>宗門介紹</b><small>擅長、優劣、${S.org.guest?'客卿待遇':'職位與晉升表'}</small></button>
     <button data-m="ocavem"><b>洞府閉關</b><small>${caveName()}・修煉+${caveB()}%${sectRootB()?`・靈脈+${sectRootB()}%`:''}・閉關、加成、閉關報備</small></button>
@@ -4882,11 +4935,26 @@ const PETS={
 };
 const PLIFE=[40,150,600],PREALM=[0,2,3];
 const petN=p=>PETS[p.sp].f[p.st][p.fm||0];
-const actPet=()=>(S.pets||[]).find(p=>p.act);
+/* V17.6.22 靈寵多隻出戰（乙案，2026-12-18 Ronald 定案）：最多三隻同時出戰，同一類型（戰鬥／守護／機緣）只能帶一隻；
+   不同類型的加成都全額生效。勝算、減傷、機緣各取出戰中最高的那一項（不相加）。「靈寵出擊」每場一次，由勝算加成最高的那隻出手。 */
+const petType=p=>PETS[p.sp]?.t||'戰';
+/* 舊存檔若同類型有兩隻在出戰，只算名單上第一隻 */
+const actPets=()=>{const seen=new Set();return (S.pets||[]).filter(p=>p.act&&!seen.has(petType(p))&&seen.add(petType(p)))};
+const petFightRaw=p=>PETS[p.sp].t==='戰'?petPow(p):petPow(p)/3;
+const actPet=()=>{const L=actPets();return L.length?L.reduce((a,b)=>petFightRaw(b)>petFightRaw(a)?b:a):null};
+const petBest=f=>{const L=actPets();return L.length?Math.max(...L.map(f)):0};
 const petPow=p=>!p?0:(p.lv*.6+p.st*6)*(PETS[p.sp]?.rare?1.5:1)*(hasT('yuling')?1.5:1)*(inS('yushou')?1.25:1)*(p.loy<30?.5:1);
-const petB=()=>{const p=actPet();return p&&PETS[p.sp].t==='戰'?Math.round(petPow(p)):p?Math.round(petPow(p)/3):0};
-const petArm=()=>{const p=actPet();if(!p)return 0;if(p.sp==='icejiao')return Math.round(petPow(p)*.5);return PETS[p.sp].t==='守'?Math.round(petPow(p)*1.2):0};
-const petQy=()=>{const p=actPet();return p&&PETS[p.sp].t==='緣'?petPow(p)/200:0};
+const petB=()=>Math.round(petBest(petFightRaw));
+const petArmRaw=p=>p.sp==='icejiao'?petPow(p)*.5:PETS[p.sp].t==='守'?petPow(p)*1.2:0;
+const petArm=()=>Math.round(petBest(petArmRaw));
+const petQyRaw=p=>PETS[p.sp].t==='緣'?petPow(p)/200:0;
+/* 靈寵提供的額外奇遇封頂 +35 個百分點（只封這一欄，不動地圖與其他加成） */
+const PET_QY_CAP=.35;
+const petQy=()=>Math.min(PET_QY_CAP,petBest(petQyRaw));
+/* 畫面用：每種效果由哪一隻提供、哪些被蓋過（同一效果不相加，只算最高） */
+function petEffRows(){const L=actPets();if(!L.length)return [];const row=(lb,f,fmt)=>{const v=L.map(p=>[p,f(p)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!v.length)return null;
+    return {lb,top:v[0][0],val:fmt(v[0][1]),skip:v.slice(1).map(([p,x])=>`${petN(p)} ${fmt(x)}`)}};
+  return [row('勝算',petFightRaw,x=>`+${Math.round(x)}%`),row('減傷',petArmRaw,x=>`${Math.round(x)}%`),row('奇遇',petQyRaw,x=>`+${+(Math.min(PET_QY_CAP,x)*100).toFixed(1)} 個百分點`)].filter(Boolean)}
 function adopt(sp,src){S.pets??=[];if(S.pets.length>=3)return '你的洞府已經養了三隻靈寵，養不下了。';const p={u:'p'+Date.now().toString(36),sp,st:0,fm:0,lv:1,exp:0,loy:60,age:0,fed:S.m,act:!S.pets.some(x=>x.act)};S.pets.push(p);log(`收養了一隻${PETS[sp].n}${src?'（'+src+'）':''}。`,'gold');return `你收養了一隻${PETS[sp].n}。（洞府經營・靈寵）`}
 function feed(u,id){const p=S.pets?.find(x=>x.u===u);const v={core1:10,core2:30,core3:90,herb:3,honey:4,ginseng:15}[id];if(!p||!v||!has(id))return;take(id);let e=Math.round(v*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,p.loy+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}吃得很開心。經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;awaken('yuling',.02,true);ylAfterFeed(p)}
 function feedDregs(u){const p=S.pets?.find(x=>x.u===u);if(!p||(S.alch?.dregs||0)<1)return;S.alch.dregs--;let e=Math.round(2*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;const prev=p.loy??70;p.loy=Math.min(100,prev+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}舔淨了靈藥渣。忠誠+${p.loy-prev}、經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;ylAfterFeed(p)}
@@ -4986,12 +5054,12 @@ function dfModal(){
   const msg=dfMsg?`<p class="gold">${esc(dfMsg)}</p>`:'';dfMsg='';let b='';
   if(dfTab==='pet'){
     const P=S.pets||[];
-    b=`<p class="small">靈寵有壽元、忠誠與等級。餵妖丹升級，等級與境界夠了可以進化，進化後壽元大增。出戰中的靈寵會在戰鬥中助你一臂之力。最多養三隻。${(S.alch?.dregs||0)>0?`｜靈藥渣 ${S.alch.dregs} 份`:''}${inS('yushou')?'<br>御獸宗弟子：餵養經驗多五成，靈寵不會因冷落而疏遠。':''}</p>
+    b=`<p class="small">靈寵有壽元、忠誠與等級。餵妖丹升級，等級與境界夠了可以進化，進化後壽元大增。最多養三隻，可以同時出戰，但同一類型（戰鬥型加勝算、守護型加減傷、機緣型加奇遇）只能帶一隻；不同類型的加成都全額生效。戰鬥中「出擊」由勝算加成最高的那隻出手。${actPets().length?`<br><span class="gold">目前生效：${petEffRows().map(r=>`${r.lb} ${r.val}（${petN(r.top)}）${r.skip.length?`<span class="small">；${r.skip.join('、')} 本次未採用</span>`:''}`).join('・')}${actPet()?`；戰鬥中出擊：${petN(actPet())}`:''}</span>`:''}${(S.pets||[]).some(p=>p.act&&!actPets().includes(p))?`<br><span class="warn">同類型有兩隻在出戰：${(S.pets||[]).filter(p=>p.act&&!actPets().includes(p)).map(p=>`${petN(p)}未生效（同類型的${petN(actPets().find(x=>petType(x)===petType(p)))}在出戰）`).join('、')}。按「休息」或改派即可。</span>`:''}${(S.alch?.dregs||0)>0?`｜靈藥渣 ${S.alch.dregs} 份`:''}${inS('yushou')?'<br>御獸宗弟子：餵養經驗多五成，靈寵不會因冷落而疏遠。':''}</p>
     <div class="pick"><button data-m="pcare"><b>託人照料</b><small>${(()=>{const L=[...(S.pets||[]),...(S.mounts||[])].filter(careOn);return L.length?`已託付 ${L.length} 隻，最早到九霄曆 ${Math.floor(Math.min(...L.map(o=>o.careUntil))/12)+1} 年`:'閉關前花靈石請人餵養，忠誠不會下降'})()}</small></button></div>
     ${S.flags.petEgg||has('petegg')||has('iceegg')?`<div class="pick">${S.flags.petEgg?'<button data-m="padopt" data-id="wolf"><b>收養阿蠻送的狼崽</b></button>':''}${has('petegg')?'<button data-m="padopt" data-id="egg"><b>孵化靈獸蛋</b></button>':''}${has('iceegg')?'<button data-m="padopt" data-id="iceegg"><b>孵化寒淵冰蛟蛋（奇遇限定靈寵）</b></button>':''}</div>`:''}
     ${P.length?feedAllBtn():''}
-    ${P.length?`<ul class="items">${P.map(p=>{const s=PETS[p.sp],need=petEvolutionOptions(p);return `<li><div><b>${petN(p)}</b><span class="sub">${p.lv}級${p.act?'・出戰中':''}</span><small>${s.t==='戰'?'戰鬥型':s.t==='守'?'守護型':'機緣型'}・忠誠 ${p.loy}・壽 ${Math.floor(p.age/12)}/${PLIFE[p.st]} 年・經驗 ${p.exp}/${p.lv*20}${careTxt(p)}<br>效果：${p.sp==='molin'?`勝算+${Math.round(petPow(p))}%、對九幽魔物勝算再+5%（奇遇限定）${p.st<2?'<br>二次進化為「九霄天麟」後可騎乘（路程縮短 2/3，忠誠 70 以上）':''}`:p.sp==='icejiao'?`勝算+${Math.round(petPow(p))}%、寒氣護體減傷+${Math.round(petPow(p)*.5)}%（奇遇限定）`:s.t==='戰'?`勝算+${Math.round(petPow(p))}%`:s.t==='守'?`減傷+${Math.round(petPow(p)*1.2)}%`:`奇遇機率+${(petPow(p)/2).toFixed(1)}%`}${p.st<2?`<br>進化：需${nmiss(p.lv<10*(p.st+1),`等級 ${p.lv}/${10*(p.st+1)}`)}、${nmiss(S.realm<PREALM[p.st+1],REALMS[PREALM[p.st+1]].n+'期')}、${need.map((n,fi)=>`${p.st===0&&need.length>1?PETS[p.sp].f[1][fi]+'：':''}${matHtml(n)}`).join('；')}`:''}</small>
-      ${petOpen.has(p.u)?`<button type="button" class="ex-det" data-m="pmore" data-id="${p.u}">收起 ▾</button><span class="seg">${['core1','core2','core3','herb','honey'].filter(k=>has(k)).map(k=>`<button data-m="pfeed" data-id="${p.u}:${k}">餵${ITEMS[k].n}</button>`).join('')}${(S.alch?.dregs||0)>0?`<button data-m="pdreg" data-id="${p.u}">餵藥渣</button>`:''}${p.act?'':`<button data-m="pact" data-id="${p.u}">出戰</button>`}<button data-m="pfree" data-id="${p.u}">放生</button>${p.st<2?need.map((n,fi)=>`<button data-m="pevo" data-id="${p.u}:${fi}">進化${p.st===0&&need.length>1?'為'+PETS[p.sp].f[1][fi]:''}</button>`).join(''):''}${careBtn(p,'p')}</span>`:`<span class="seg">${(()=>{const k=petFeedPick();return k?`<button data-m="${k==='dregs'?'pdreg':'pfeed'}" data-id="${k==='dregs'?p.u:p.u+':'+k}">餵養<small>${k==='dregs'?'藥渣':ITEMS[k].n}</small></button>`:'<button disabled>餵養<small>沒有飼料</small></button>'})()}${p.act?'':`<button data-m="pact" data-id="${p.u}">出戰</button>`}<button data-m="pmore" data-id="${p.u}">更多 ▸</button></span>`}</div></li>`}).join('')}</ul>`:'<p class="empty">還沒有靈寵。歷練時可能遇到受傷的幼獸；坊市與御獸宗偶爾有靈獸蛋。</p>'}`;
+    ${P.length?`<ul class="items">${P.map(p=>{const s=PETS[p.sp],need=petEvolutionOptions(p);return `<li><div><b>${petN(p)}</b><span class="sub">${p.lv}級${p.act?(actPets().includes(p)?`・出戰中${p===actPet()?'・出擊':''}`:'・未生效（同類型已有一隻出戰）'):''}</span><small>${s.t==='戰'?'戰鬥型':s.t==='守'?'守護型':'機緣型'}・忠誠 ${p.loy}・壽 ${Math.floor(p.age/12)}/${PLIFE[p.st]} 年・經驗 ${p.exp}/${p.lv*20}${careTxt(p)}<br>效果：${p.sp==='molin'?`勝算+${Math.round(petPow(p))}%、對九幽魔物勝算再+5%（奇遇限定）${p.st<2?'<br>二次進化為「九霄天麟」後可騎乘（路程縮短 2/3，忠誠 70 以上）':''}`:p.sp==='icejiao'?`勝算+${Math.round(petPow(p))}%、寒氣護體減傷+${Math.round(petPow(p)*.5)}%（奇遇限定）`:s.t==='戰'?`勝算+${Math.round(petPow(p))}%`:s.t==='守'?`減傷+${Math.round(petPow(p)*1.2)}%`:`奇遇機率+${(petPow(p)/2).toFixed(1)}%`}${p.st<2?`<br>進化：需${nmiss(p.lv<10*(p.st+1),`等級 ${p.lv}/${10*(p.st+1)}`)}、${nmiss(S.realm<PREALM[p.st+1],REALMS[PREALM[p.st+1]].n+'期')}、${need.map((n,fi)=>`${p.st===0&&need.length>1?PETS[p.sp].f[1][fi]+'：':''}${matHtml(n)}`).join('；')}`:''}</small>
+      ${petOpen.has(p.u)?`<button type="button" class="ex-det" data-m="pmore" data-id="${p.u}">收起 ▾</button><span class="seg">${['core1','core2','core3','herb','honey'].filter(k=>has(k)).map(k=>`<button data-m="pfeed" data-id="${p.u}:${k}">餵${ITEMS[k].n}</button>`).join('')}${(S.alch?.dregs||0)>0?`<button data-m="pdreg" data-id="${p.u}">餵藥渣</button>`:''}<button data-m="pact" data-id="${p.u}">${p.act?'休息':'出戰'}</button><button data-m="pfree" data-id="${p.u}">放生</button>${p.st<2?need.map((n,fi)=>`<button data-m="pevo" data-id="${p.u}:${fi}">進化${p.st===0&&need.length>1?'為'+PETS[p.sp].f[1][fi]:''}</button>`).join(''):''}${careBtn(p,'p')}</span>`:`<span class="seg">${(()=>{const k=petFeedPick();return k?`<button data-m="${k==='dregs'?'pdreg':'pfeed'}" data-id="${k==='dregs'?p.u:p.u+':'+k}">餵養<small>${k==='dregs'?'藥渣':ITEMS[k].n}</small></button>`:'<button disabled>餵養<small>沒有飼料</small></button>'})()}<button data-m="pact" data-id="${p.u}">${p.act?'休息':'出戰'}</button><button data-m="pmore" data-id="${p.u}">更多 ▸</button></span>`}</div></li>`}).join('')}</ul>`:'<p class="empty">還沒有靈寵。歷練時可能遇到受傷的幼獸；坊市與御獸宗偶爾有靈獸蛋。</p>'}`;
   }else if(dfTab==='field'){
     S.field??={n:2,p:[]};const F=S.field,seeds=Object.keys(SEEDS).filter(k=>has(k));
     b=`<p class="small">靈田只會隨時間生長，不必照顧。種子在坊市藥材行買得到，收成時有機會留下種子；偶爾會變異。生長速度 ×${growMul().toFixed(2)}${(S.alch?.dregs||0)>0?`｜靈藥渣 ${S.alch.dregs} 份`:''}。</p><ul class="items">${Array.from({length:F.n},(_,i)=>{const pl=F.p[i];if(!pl)return `<li><div><b>第 ${i+1} 塊靈田</b><span class="sub">空著</span><small>${seeds.length?'選一種種子種下':'身上沒有種子'}</small></div><span class="seg">${seeds.map(s=>`<button data-m="fplant" data-id="${i}:${s}">${ITEMS[s].n.replace('種','')}</button>`).join('')}</span></li>`;const l=plotLeft(pl);return `<li><div><b>第 ${i+1} 塊靈田</b><span class="sub">${ITEMS[SEEDS[pl.s].o].n}</span><small>${l?`還要 ${l} 個月`:'可以收成了'}</small></div><span class="btns">${l&&(S.alch?.dregs||0)>0?`<button data-m="fdreg" data-i="${i}">藥渣催熟</button>`:''}<button data-m="fharv" data-i="${i}" ${l?'disabled':''}>收成</button></span></li>`}).join('')}</ul>${F.n<6?`<div class="row inline"><button data-m="fexp" ${S.stones>=PLOTC[F.n]?'':'disabled'}>開墾第 ${F.n+1} 塊（${stNeedHtml(PLOTC[F.n])}）</button></div>`:''}`;
@@ -5026,7 +5094,7 @@ Object.assign(OH,{
   pdreg:id=>{feedDregs(id);save();render();dfModal()},
   pmore:id=>{const k=S.pets?.find(p=>String(p.u)===String(id))?.u;if(k===undefined)return;if(petOpen.has(k))petOpen.delete(k);else petOpen.add(k);dfModal()},
   pfeedall:()=>{feedAll();save();render();dfModal()},
-  pact:id=>{for(const p of S.pets||[])p.act=p.u===id;save();render();dfModal()},
+  pact:id=>{const p=(S.pets||[]).find(x=>x.u===id);if(!p)return;if(p.act){p.act=false}else{const t=petType(p),o=(S.pets||[]).filter(x=>x.act&&x!==p&&petType(x)===t);for(const x of o)x.act=false;p.act=true;dfMsg=o.length?`同類型只能帶一隻：${o.map(petN).join('、')}改為休息，換${petN(p)}出戰。`:''}save();render();dfModal()},
   pevo:id=>{const [u,fi]=id.split(':');evolve2(u,+fi);save();render();dfModal()},
   fplant:id=>{const [i,s]=id.split(':');plant(+i,s);save();render();dfModal()},
   fdreg:(id,i)=>{dregField(i);save();render();dfModal()},
@@ -5607,18 +5675,36 @@ Object.assign(OH,{
 
 
 /* ===== V1.0.5：閉關報備 ===== */
-const baoCan=y=>{const q=quota(),c=S.org.c||0;return c+Math.floor((S.stones||0)/DUES_ST)>=q*y};
-const baoSplit=y=>{const q=quota(),c=S.org.c||0,need=q*y,uc=Math.min(c,need);return {uc,us:(need-uc)*DUES_ST,sc:need-uc}};
-function baoRefund(){if(!S.org?.pre)return '';const r=S.org.pre*S.org.preQ,sc=Math.min(S.org.preSt||0,r),cc=r-sc;S.org.c+=cc;S.stones=(S.stones||0)+sc*DUES_ST;S.org.pre=0;S.org.preSt=0;return `退回${cc?cc+'貢獻':''}${cc&&sc?'、':''}${sc?sc*DUES_ST+'靈石':''}`}
+/* V17.6.22：預繳逐年記金額（前三年半價、之後原價），年底結算照逐年金額抵扣；核心以上免繳的年底不會用掉預繳 */
+const preList=()=>{duesLedger();return S.org?.preL||[]};
+const preTotal=()=>preList().reduce((a,b)=>a+b,0);
+const baoAmts=y=>duesAmts(y);
+const baoCan=y=>{const A=baoAmts(y);if(A.length<y)return false;const need=A.reduce((a,b)=>a+b,0),c=S.org.c||0;return c+Math.floor((S.stones||0)/DUES_ST)>=need};
+const baoSplit=y=>{const need=baoAmts(y).reduce((a,b)=>a+b,0),c=S.org.c||0,uc=Math.min(c,need);return {uc,us:(need-uc)*DUES_ST,sc:need-uc,need}};
+/* 只用貢獻（不動靈石）最多能預繳幾年 */
+const baoMaxC=cap=>{let y=0,sum=0;const A=baoAmts(cap);for(const a of A){if(sum+a>(S.org.c||0))break;sum+=a;y++}return y};
+const baoMaxCS=cap=>{let y=0,sum=0;const A=baoAmts(cap),b=(S.org.c||0)+Math.floor((S.stones||0)/DUES_ST);for(const a of A){if(sum+a>b)break;sum+=a;y++}return y};
+function baoBuy(y,stones){const Z=duesSlots(y);if(Z.length<y)return false;const sp=baoSplit(y);if(!stones&&sp.us>0)return false;if((S.org.c||0)<sp.uc||(S.stones||0)<sp.us)return false;
+  /* 先用貢獻、不夠才用靈石；每一筆各自記住用靈石補了幾點 */
+  let rc=sp.uc;const N=Z.map(z=>{const c=Math.min(z.a,rc);rc-=c;return {e:z.e,a:z.a,s:z.a-c}});
+  const L=S.org.preE.map((e,i)=>({e,a:S.org.preL[i],s:S.org.preS[i]||0})).concat(N).sort((a,b)=>a.e-b.e);
+  S.org.preE=L.map(x=>x.e);S.org.preL=L.map(x=>x.a);S.org.preS=L.map(x=>x.s);S.org.preSt=S.org.preS.reduce((x,y)=>x+y,0);
+  S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=L.length;S.org.preQ=Z[Z.length-1].a;return sp}
+function baoRefund(){if(!S.org?.pre)return '';duesLedger();const r=preTotal(),sc=(S.org.preS||[]).reduce((x,y)=>x+y,0),cc=r-sc;S.org.c+=cc;S.stones=(S.stones||0)+sc*DUES_ST;S.org.pre=0;S.org.preSt=0;S.org.preL=[];S.org.preE=[];S.org.preS=[];return `退回${cc?cc+'貢獻':''}${cc&&sc?'、':''}${sc?sc*DUES_ST+'靈石':''}`}
+/* 逐年金額寫成「50×2＋100×8＝500」 */
+function amtTxt(A){const g=[];for(const a of A){const l=g[g.length-1];if(l&&l[0]===a)l[1]++;else g.push([a,1])}const sum=A.reduce((x,y)=>x+y,0);return g.length===1?`每年 ${g[0][0]}，共 ${sum}`:`${g.map(([a,n])=>n>1?`${a}×${n}`:a).join('＋')}＝${sum}`}
 function baoModal(){
-  if(!inSect()||S.org.guest)return;const q=quota(),c=S.org.c;
-  modal(`<h3>執事堂・閉關報備</h3><p>築基以上的修士，一閉關往往就是幾十上百年。到執事堂報備，一次預繳多年的年貢，期間年底結算自動抵扣，執事堂也不會傳訊叫醒你。</p><p class="small">今年應繳 ${q}・貢獻帳上 <b class="gold">${c}</b>${S.org.pre?`<br>目前已預繳 ${S.org.pre} 年（每年 ${S.org.preQ}）。`:''}<br>貢獻不夠的部分可以用靈石補（每 1 點貢獻 = ${DUES_ST} 靈石），目前靈石 ${S.stones||0}。<br>預繳期間就算晉升、年貢變多，也照原本的數字抵扣。九幽魔潮這類大事，仍然會把你驚醒。</p>
-  <div class="pick">${[10,30,50,100].map(y=>{const sp=baoSplit(y);return `<button data-m="obaoy" data-id="${y}" ${baoCan(y)?'':'disabled'}><b>報備 ${y} 年</b><small>預繳 ${q*y} 貢獻${sp.us?`（貢獻 ${sp.uc}＋靈石 ${sp.us}）`:''}</small></button>`}).join('')}${S.org.pre?`<button data-m="obaox"><b>取消報備</b><small>退回剩下 ${S.org.pre} 年的年貢（用靈石補的部分退回靈石）</small></button>`:''}</div>
+  if(!inSect()||S.org.guest)return;const q=quota(),c=S.org.c,free=S.org.r>=2;
+  const preTxt=S.org.pre?`<br>目前已預繳 ${S.org.pre} 年（${amtTxt(preList())}）${duesCovered()?'，<b>今年已由預繳涵蓋</b>':''}。`:'';
+  const noteTxt=free?'<br><span class="gold">核心弟子以上免繳年貢</span>：免繳的年底不會用掉預繳，想拿回來就按「取消報備」。'
+    :`<br>${duesHalf(duesNextE())||duesHalf(duesNextE()+24)?'新弟子前三個要繳的年底半價，預繳時逐年照實際金額算。':''}${S.org.r===1?'<span class="warn">注意：今年已繳的年貢，年底前升為核心弟子也不退；預繳的未來年份則可以取消退回。</span>':''}`;
+  modal(`<h3>執事堂・閉關報備</h3><p>築基以上的修士，一閉關往往就是幾十上百年。到執事堂報備，一次預繳多年的年貢，期間年底結算自動抵扣，執事堂也不會傳訊叫醒你。</p><p class="small">今年應繳 ${q}・貢獻帳上 <b class="gold">${c}</b>${preTxt}${noteTxt}<br>貢獻不夠的部分可以用靈石補（每 1 點貢獻 = ${DUES_ST} 靈石），目前靈石 ${S.stones||0}。<br>預繳期間就算晉升、年貢變多，也照原本的數字抵扣。九幽魔潮這類大事，仍然會把你驚醒。</p>
+  <div class="pick">${free?'':[10,30,50,100].map(y=>{const A=baoAmts(y),sp=baoSplit(y);return `<button data-m="obaoy" data-id="${y}" ${baoCan(y)?'':'disabled'}><b>報備 ${y} 年</b><small>預繳 ${amtTxt(A)} 貢獻${sp.us?`（貢獻 ${sp.uc}＋靈石 ${sp.us}）`:''}</small></button>`}).join('')}${S.org.pre?`<button data-m="obaox"><b>取消報備</b><small>退回剩下 ${S.org.pre} 年的年貢共 ${preTotal()}（用靈石補的部分退回靈石）</small></button>`:''}</div>
   <div class="row"><button class="go" data-m="obaob">返回</button></div>`);
 }
 Object.assign(OH,{
   obao:()=>baoModal(),
-  obaoy:y=>{y=+y;const q=quota();if(!inSect()||S.realm<2)return;if(S.org.pre&&S.org.preQ!==q)baoRefund();if(!baoCan(y))return;const sp=baoSplit(y);S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=(S.org.pre||0)+y;S.org.preQ=q;S.org.preSt=(S.org.preSt||0)+sp.sc;log(`到執事堂報備閉關，預繳${y}年年貢共${q*y}${sp.us?`（貢獻${sp.uc}、靈石${sp.us}）`:''}。`,'dim');save();render();orgModal()},
+  obaoy:y=>{y=+y;if(!inSect()||S.realm<2||S.org.r>=2)return;if(!baoCan(y))return;const A=baoAmts(y),sp=baoBuy(y,true);if(!sp)return;log(`到執事堂報備閉關，預繳${y}年年貢（${amtTxt(A)}）${sp.us?`（貢獻${sp.uc}、靈石${sp.us}）`:''}。`,'dim');save();render();orgModal()},
   obaox:()=>{if(!S.org?.pre)return;const t=baoRefund();log(`取消閉關報備，${t}。`,'dim');save();render();orgModal()},
   obaob:()=>orgModal()
 });
@@ -6003,7 +6089,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
-<li><b>閉關</b>（一月／一年／十年）：最穩定的修為來源，按鈕下方會顯示預計修為。按「靈石輔修」旁的<b>自訂閉關</b>可自己選年數（化神以前 1～10 年，化神以後 1～100 年），送出前會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
+<li><b>主畫面第一行</b>：「閉關」「委託板」「下一步」。<b>下一步</b>的大字直接寫你現在該做的事（例：百草谷採藥），小字寫進度；按下去會帶你到要去的地方。它只指路、不發獎。</li>
+<li><b>江湖委託板</b>：散修也能接的委託，每月初刷新 5 張（舊的未接委託消失），五張全做的靈石上限：煉氣 132、築基 390、金丹 1,140、元嬰 3,000、化神 7,200、煉虛 15,000；每月一張是高價委託。接單時就鎖定報酬，接單當月與下個月都可以交，逾期失效。做法固定三步：接單 → 到卡上寫的地點（外出歷練或下山遊歷的視窗最上方會出現這張單的入口，一趟約十天）做事 → 回委託板交付領賞。護送、護法、守衛遇到敵人可以繞路或撤退；輸了或撤退只是這張單失效，不扣修為、不掉錢。做完的委託不會再出現，湊不滿五張就少一張。修復類可以選「全領靈石」或「部分靈石＋材料」。</li>
+<li><b>閉關</b>：最穩定的修為來源。主畫面第一行第一顆「閉關」打開閉關面板：上方是<b>一月／一年／十年</b>（化神以後再加五十年／百年）快捷鍵，下方標著預計修為；也可以在下面自訂年數（化神以前 1～10 年，化神以後 1～100 年），送出前會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
 <li><b>每月修為</b>受靈根、悟性、境界、功法、洞府、心境、傷勢影響。受傷時修煉 −30%。歷練、完成任務與耗時百藝可累積長期修煉心得（上限分別 +20%、+15%、+15%），並取得依實際耗時計算的修為；閉關本身也會累積「閉關悟道」心得（每閉關兩年 +1%，上限 +15%）。</li>
 <li><b>靈石輔修</b>：打開後，閉關時每月耗靈石、修煉 +50% 起（若有聚靈陣，還可額外吃聚靈陣半數加成）。只在閉關時生效。境界越高耗費越多（凡人到煉虛每月 1／2／6／15／35／70／140 靈石）。</li>
 <li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，會先推算這段期間每次年底結算怎麼扣（預繳 → 貢獻 → 靈石，每點貢獻 3 靈石；開著靈石輔修時先扣掉輔修會用的靈石）。只有算出會繳不齊時才跳出提醒，列出哪一年起不足，可以先用貢獻、或貢獻＋靈石預繳幾年再閉關；直接閉關的話，繳不齊的那一年年底前會叫醒你一次。自訂閉關的面板上直接顯示這段預估。</li>
@@ -6037,6 +6125,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），每趟外出歷練約四成機會遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
 <p><b>煉虛期的法則感應</b>：煉虛以後，學過某道法則（小成以上；少數要大成），就會在各地遇到對應的事件：替人擋天劫、冰封的上古修士、守城的千年亡魂、將熄的地火、缺角的星圖等，獎勵以天地靈物、法則參悟進度、古寶等為主。另外三族各有一條成聖短線：人族「煉虛之路」（接著你金丹時守護凡間或斬斷塵緣的選擇）、半妖「妖聖」、古魔遺族「魔聖」，每段相隔約五十年，結局各有專屬稱號。</p>
 <p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
+<p><b>鎮心砂</b>：第一次從九幽帶著魔晶回來後，丹房多一道配方（魔晶 3＋凝露草 2）。出發去九幽前選「帶一份鎮心砂」：本趟地層扣心境時才用掉，少扣一半、最多少扣 4 點（外圍 −4→−2、中層 −8→−4、深處 −12→−8、九幽魔殿 −16→−12，未計其他減免），原本有扣時至少保留 1 點。不防心魔、不擋事件、不減天劫；一趟最多一份，沒扣到心境就不消耗。</p>
 <p><b>寒淵冰蛟蛋</b>：萬妖嶺冰崖的連續故事裡，從黑衣人手中奪回冰蛟的蛋，冰蛟會託付一顆給你帶回洞府孵化（見「洞府經營」）。沒奪回，蛋就沒了。</p>
 <p><b>大比的對手會再遇到</b>：宗門大比交手過的同門勁敵，之後可能在墜星湖秘境與你重逢，邀你聯手退敵、平分寶物。</p>
 <p><b>江湖過客</b>：每個地區有 50 位 NPC，各有個性與心事。多見幾次就會說出心事，幫他們解決會有回報。</p>
@@ -6131,14 +6220,14 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>十、洞府經營</summary><div class="hb">
 <ul>
-<li><b>靈寵</b>：餵養、出戰助攻、兩次進化；可放生。靈寵頁每隻只顯示「餵養」（自動用最便宜的飼料）、「出戰」，其他飼料、進化、放生、託人照料按「更多」展開；上方「全部餵養」一鍵把靈寵和活坐騎各餵一次，先用藥渣、凝露草等最便宜的飼料，按鈕上寫明會用掉什麼。最多養三隻；養滿時收養或孵蛋，會跳出放生選單，選一隻放生（會再確認一次）就能收下，不放生的話蛋會留在行囊。<b>墨麟</b>：化神期萬妖嶺「被捕的幼崽」放走幼崽才會得到，和寒淵冰蛟一樣稀有，對九幽魔物勝算再 +5%，二次進化後可以騎。<b>忠誠</b>：超過一年沒餵，之後每月下降（御獸宗弟子不會）；低於 30 戰力減半，降到 5 以下會離開。</li>
+<li><b>靈寵</b>：餵養、出戰助攻、兩次進化；可放生。<b>最多三隻同時出戰，同一類型只能帶一隻</b>：戰鬥型加勝算、守護型（石龜）加減傷、機緣型（雪狐）加奇遇，不同類型的加成都全額生效；點同類型的另一隻出戰，原本那隻會改為休息。勝算、減傷、奇遇各取出戰中最高的一項，不相加；戰鬥中「出擊」由勝算加成最高的那隻出手。靈寵頁最上面會寫目前真正生效的數字、由哪一隻提供，以及哪隻的同項效果「本次未採用」。靈寵提供的奇遇加成最多 +35 個百分點（地圖與其他加成另算）。靈寵頁每隻只顯示「餵養」（自動用最便宜的飼料）、「出戰」，其他飼料、進化、放生、託人照料按「更多」展開；上方「全部餵養」一鍵把靈寵和活坐騎各餵一次，先用藥渣、凝露草等最便宜的飼料，按鈕上寫明會用掉什麼。最多養三隻；養滿時收養或孵蛋，會跳出放生選單，選一隻放生（會再確認一次）就能收下，不放生的話蛋會留在行囊。<b>墨麟</b>：化神期萬妖嶺「被捕的幼崽」放走幼崽才會得到，和寒淵冰蛟一樣稀有。屬於<b>機緣型</b>：奇遇加成比雪狐高一半（但一般勝算只有戰鬥型的三分之一），出戰時對九幽魔物勝算再 +5%，二次進化後可以騎。<b>忠誠</b>：超過一年沒餵，之後每月下降（御獸宗弟子不會）；低於 30 戰力減半，降到 5 以下會離開。</li>
 <li><b>託人照料</b>：在靈寵頁或坐騎頁花靈石請靈獸師代為餵養靈寵和活的坐騎，期間忠誠不會下降（也不會上升）。每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟、墨麟等稀有靈寵加倍），活坐騎 25 靈石；可一次託 1～100 年，取消時按實際付的靈石退回剩下整年的部分（進化後續託，舊的年數仍按當初的價錢算）。每隻各自託付、續託、取消（託人照料頁每隻一列；靈寵頁、坐騎頁每隻也有「託人照料」按鈕），也可以全部一起託付。閉關一年以上（包括閉關療傷）時，如果靈寵或坐騎會因此掉忠誠、跑掉，或靈寵壽元將盡會在閉關期間老死，會先跳出提醒：可以只託付會受影響的那幾隻再閉關、到託人照料頁逐隻挑選，或直接閉關。託付中的靈寵與坐騎會顯示已照料幾年、還剩幾年。</li>
 <li><b>寒淵冰蛟</b>：奇遇限定的頂級靈寵，只能從萬妖嶺冰崖奇遇得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
-<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，歷練中收服、閉關煉化，最多同時持有三種。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷 +5%、紫電天雷 +7%、九霄神雷 +10%、寂滅黑雷 +13%）。其中<b>星源</b>類（如螢火星砂、北斗星源、天樞星核、太初星髓）煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
-<li><b>參悟法則</b>（化神以後，靈物錄頁）：身上持有某類靈物，就能參悟對應法則——火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
+<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷 +5%、紫電天雷 +7%、九霄神雷 +10%、寂滅黑雷 +13%）。其中<b>星源</b>類（如螢火星砂、北斗星源、天樞星核、太初星髓）煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
+<li><b>參悟法則</b>（化神以後，洞府經營 → 靈物錄 → 參悟法則 → 按「閉關參悟」）：身上持有一縷對應的靈物（不必煉化完）就能參悟——靈火對火、神雷對雷、玄冰對冰、靈魄對魂、星源對星。開始時一次繳清靈石，閉關期間累積進度，同一時間只能參悟一種。已有法則之後，歷練中還會遇到與法則相關的故事，可增加參悟進度或得到靈物。對應法則的效果：火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
 <li><b>法則融合</b>（煉虛以後，靈物錄頁「法則融合」）：兩道都已大成的法則可以融合，閉關二十年（可分次累積）、靈石 30000，<b>每一世只能選一組</b>。原本兩道法則的效果照留，另外加上融合效果：火＋雷「天罰真火」勝算、煉器 +5%；火＋冰「冰火同源」煉丹 +5%、手動控火穩定區加寬；火＋魂「煉魂真火」神識 +20%、丹符器 +3%；火＋星「星火燎原」佈陣、煉器 +5%；雷＋冰「冰雷交徹」勝算 +5%、心境下降再減半；雷＋魂「雷魂」勝算 +8%；雷＋星「星落天雷」天劫雷傷再 −15%、對九幽魔物 +5%；冰＋魂「冰魄凝魂」閉關心境不降、心魔每百年消一層；冰＋星「寒星照影」修煉 +5%；魂＋星「星魂引路」各地奇遇 +20%。</li>
 <li><b>坐騎</b>：縮短出行時間，有的附加勝算或逃跑。活的要餵，法寶類有耐久，低於 50% 要先修。取得方式：坊市、萬妖嶺馴服、靈寵進化後騎乘、宗門貢獻堂、器房煉製、遊歷奇遇。</li>
 </ul>
@@ -6178,7 +6267,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>墜星湖秘境</b>：九霄曆逢 10 的年份開一整年，需築基。閉關錯過，出關時會告訴你。</li>
 <li><b>宗門大比、書院大賽</b>：逢 5 的年份舉行，三輪。進前三才能升真傳弟子，奪魁有名聲與稱號。</li>
 <li><b>坊市拍賣行</b>：每年一次，拍品每年換一批。</li>
-<li><b>宗門年貢</b>：每年年底結算，依序扣預繳、帳上貢獻、靈石（每點貢獻 3 靈石），夠繳就不會叫醒你；入宗未滿一年的那個年底不結算，也不提醒。不夠繳時年底前三個月開始提醒，閉關中同一年最多叫醒一次；年底只繳得出一部分時，已扣的不退，仍會記過一次。</li>
+<li><b>宗門年貢</b>：每年年底結算，依序扣預繳、帳上貢獻、靈石（每點貢獻 3 靈石），夠繳就不會叫醒你；入宗未滿一年的那個年底不結算，也不提醒。不夠繳時年底前三個月開始提醒，閉關中同一年最多叫醒一次；年底只繳得出一部分時，已扣的不退，仍會記過一次。<b>新弟子半價</b>：本世第一次入宗後，前三個要結算的年底只繳一半（半點向上取整，例：15 繳 8、35 繳 18），一生一次，離宗或換宗不會重算。<b>核心弟子以上免繳</b>：不扣、不叫醒、不記過；免繳的年底不會用掉預繳，可到執事堂取消報備退回。內門弟子當年已繳的年貢，年底前升為核心也不退。預繳時會逐年列出金額（半價年份照半價算）。</li>
 </ul>
 <p><b>隨機爆發的大事</b></p>
 <ul>
@@ -13532,9 +13621,10 @@ function dragonB(k){if(!S||!S.eq)return 0;let v=0;const n=dragonN(),m=dragonMul(
   const html=`<h4>龍族秘寶・套裝 ${n}/3</h4><p class="small"><span ${on(n>=2)}>兩件：戰鬥勝算 +${Math.round(5*m)}%</span><br><span ${on(n>=3)}>三件「龍威」：妖獸更常放你一馬（+${Math.round(15*m)}%）、心魔關 +${Math.round(5*m)}%</span>${n<3?`<br><span style="opacity:.5">尚缺：${miss.join('、')}</span>`:''}<br>覺醒龍血者套裝效果 ×1.5（目前${bk()==='long'?'已覺醒':'未覺醒'}）<br>龍族秘寶（道階下品）從奇遇取得，偶爾也會出現在黑市或拍賣；不會損壞、不能賣；可以祭煉為本命法寶。</p>`;
   const h4=[...$('card').querySelectorAll('h4')].find(x=>/本命法寶|儲物/.test(x.textContent));if(h4)h4.insertAdjacentHTML('beforebegin',html)}}
 /* 墨麟 */
-PETS.molin={n:'墨麟',t:'戰',rare:1,f:[['墨麟幼崽'],['玄雷麟'],['九霄天麟']],ev:[[{leimu:4,core2:2}],[{leimu:4,core3:2,star:1}]]};
+/* V17.6.22：墨麟（天麟）改為機緣型：奇遇照雪狐公式、稀有 1.5 倍；一般勝算變成非戰鬥型的三分之一；對魔物 +5% 不變、仍可騎 */
+PETS.molin={n:'墨麟',t:'緣',rare:1,f:[['墨麟幼崽'],['玄雷麟'],['九霄天麟']],ev:[[{leimu:4,core2:2}],[{leimu:4,core3:2,star:1}]]};
 PRIDE.molin=.67;
-{const f0=fuseB;fuseB=function(k){return f0(k)+(k==='xie'&&S&&actPet()?.sp==='molin'?5:0)}}
+{const f0=fuseB;fuseB=function(k){return f0(k)+(k==='xie'&&S&&actPets().some(p=>p.sp==='molin')?5:0)}}
 {const p0=petLoyD;petLoyD=function(){return dragonEq('zhu')?0:p0()}}
 /* 靈寵已滿：放生選單 */
 const PADN=sp=>sp==='?'?'靈獸蛋':PETS[sp]?.f[0][0]||'';
@@ -15642,12 +15732,12 @@ function caveModal(){
   if(S.yl&&S.yl.cult)plus.push('<span class="ylnote">✦ 靈泉引靈：下次閉關的第一年修為 +10%（打磨根基、閉關療傷不算）</span>');
   const ranks=inSect()&&!S.org.guest?`<h4>洞府等級</h4><table style="width:100%;font-size:13px;border-collapse:collapse;margin:6px 0"><tr><th align="left">職位</th><th align="left">洞府</th><th>修煉</th></tr>${SRANK.map((n,i)=>`<tr style="${S.org.r===i?'color:var(--gold)':''}"><td>${n}</td><td>${SCAVEN[i]}</td><td align="center">+${SCAVE[i]+(SECTS[sid0()].cave||0)}%</td></tr>`).join('')}</table><p class="small">晉升職位就能搬進更好的洞府；核心弟子以上，閉關時心境下降減半。</p>`:'';
   const q=inSect()?quota():0;
-  const bao=inSect()&&q?`<h4>長閉：執事堂・閉關報備</h4><div class="pick"><button data-m="obao" ${S.realm>=2?'':'disabled'}><b>閉關報備</b><small>${S.realm<2?'築基以上才能報備':S.org.pre?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:'一次預繳多年年貢，年底自動抵扣，閉關不會被年貢叫醒'}</small></button></div>`:'';
+  const bao=inSect()&&(q||S.org.pre)?`<h4>長閉：執事堂・閉關報備</h4><div class="pick"><button data-m="obao" ${S.realm>=2?'':'disabled'}><b>閉關報備</b><small>${S.realm<2?'築基以上才能報備':S.org.pre?(q?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:`核心以上免繳；預繳的 ${S.org.pre} 年可取消退回`):'一次預繳多年年貢，年底自動抵扣，閉關不會被年貢叫醒'}</small></button></div>`:'';
   modal(`<h3>洞府閉關</h3><p class="small">每月修為約 <b class="gold">${Math.round(rate(true))}</b>（目前的設定下）。</p>
   <div class="seg"><button data-m="ocave" data-id="1">閉關一月</button><button data-m="ocave" data-id="12">閉關一年</button><button data-m="ocave" data-id="120">閉關十年</button></div>
   ${S.realm>=5&&!capDone()?'<div class="seg"><button data-m="ocave" data-id="600">閉關五十年</button><button data-m="ocave" data-id="1200">閉關百年</button></div>':''}
   <div class="seg"><button data-m="secx">自訂閉關年數</button></div>
-  <div class="seg">${(()=>{const bb=inSect()&&!S.org.guest&&quota();const st=bb?' style="flex:1 1 0;min-width:0"':'';return `<button data-m="ostone"${st}>${stOn?'關閉靈石輔修':'打開靈石輔修'}</button>${bb?`<button data-m="obao"${st} ${S.realm>=2?'':'disabled'}>${S.org.pre?`已報備 ${S.org.pre} 年`:'閉關報備'}</button>`:''}`})()}</div>
+  <div class="seg">${(()=>{const bb=inSect()&&!S.org.guest&&(quota()||S.org.pre);const st=bb?' style="flex:1 1 0;min-width:0"':'';return `<button data-m="ostone"${st}>${stOn?'關閉靈石輔修':'打開靈石輔修'}</button>${bb?`<button data-m="obao"${st} ${S.realm>=2?'':'disabled'}>${S.org.pre?`已報備 ${S.org.pre} 年`:'閉關報備'}</button>`:''}`})()}</div>
   <h4>目前的加成</h4><ul class="steps">${plus.map(x=>`<li>${x}</li>`).join('')}</ul>
   <details class="fold" data-fold="cave-help" ${foldO('cave-help',false)}><summary>說明<small>${ranks?'洞府等級、':''}閉關時會發生的事</small></summary>
   ${ranks}
@@ -25638,6 +25728,312 @@ relDetail = function(id) {
 };
 /* === CHAR_ARCS_ENGINE_END === */
 
+/* V17.6.22：江湖委託板第一批（12 種骨架＋13 件手寫，2026-12-18 定稿「江湖委託第一批處理文」）
+   主畫面第一行改成「閉關／委託板／下一步」。每月 5 張、五格上限、接單鎖價、完成不重出、下一步只指路不發獎。 */
+const WT_SLOTS=[null,[20,22,23,27,40],[59,66,70,78,117],[171,194,205,228,342],[450,510,540,600,900],[1080,1224,1296,1440,2160],[2250,2550,2700,3000,4500]];
+const WT_LOC={home:'青石村',east:'清河渡口',north:'邊城荒村',valley:'百草谷',mist:'黑霧山脈',ruin:'古修遺跡',beast:'萬妖嶺'};
+/* 各境界路線：t＝常用路線（下山遊歷的地點、委託人），x＝歷練路線（外出歷練的地點、委託人、會遇到的敵人） */
+const WT_ROUTE={
+  1:{t:['home','村裡的老郎中'],x:['valley','老藥農','花斑蛇']},
+  2:{t:['east','鏢局的老鏢師'],x:['mist','山裡的獵戶','赤練蛇妖']},
+  3:{t:['north','退伍的老兵'],x:['ruin','考據古蹟的老學究','石麒麟']},
+  4:{t:['east','江上的船家'],x:['beast','妖市的狐族商人','冰魄雪狼']},
+  5:{t:['home','村長'],x:['beast','老樹精','黑熊妖王']},
+  6:{t:['north','逃難的鐵匠'],x:['ruin','收破爛的貨郎','魔修殘魂']}
+};
+/* 修復百藝「部分靈石＋材料」：各境界的材料與估值（估值從該格報酬先扣） */
+const WT_MAT={1:['ink',8],2:['herb',13],3:['core1',39],4:['ginseng',125],5:['core2',140],6:['core2',140]};
+/* 每境界、每種骨架各自走哪條路線（t＝常用路線、x＝歷練路線），依內容與委託人綁定，卡面與入口一致 */
+const WT_RT={1:'xtttttttxxtt',2:'xxtxxtxtxxxt',3:'xxtxxtxtxxxt',4:'xxtxtxxtxxxt',5:'xxtxxtxtxxxx',6:'xxtxxxxtxxxt'};
+/* 12 種骨架：k＝做法；d＝六個境界各自的內容（定稿表格） */
+const WT_SK=[
+  {n:'採集',r:'x',k:'gather',d:['取凝露草 1 株','取寒鐵樣礦 1 份','拓碑 1 張','取赤銅樣礦 1 份','拾祭壇落枝 1 束','拓殘陣碑紋 1 張']},
+  {n:'護送',r:'x',k:'escort',d:['引藥車回村','送獵戶出霧','送拓片出遺跡','護送藥箱','帶採集隊撤回','護送修復隊撤回']},
+  {n:'緝拿',r:'t',k:'catch',d:['攔偷藥人','攔冒領貨箱的人','查冒領撫卹者','查換船契者','查私吞井料的管事','查盜賣爐料的人']},
+  {n:'修復百藝',r:'t',k:'fix',d:['修委託藥鋤','修獵戶提燈','補拓碑架','修避寒掛燈','修祭壇風鈴','修測陣盤']},
+  {n:'調查',r:'t',k:'probe',d:['查藥箱短少','查空營地足印','辨拓片遭調包','查兩箱貨的錯簽','辨祭壇破損原由','找出失準陣眼']},
+  {n:'談判',r:'t',k:'talk',d:['談曬藥地共用','談碼頭交貨先後','談流民倉輪用','談礦路輪行','談修井用水','談遺跡通道輪用']},
+  {n:'護法',r:'t',k:'ward',d:['替郎中守藥爐','護獵戶療傷','守學究拓碑','守商人施避寒術','守老樹精療傷','守貨郎封存陣片']},
+  {n:'跑腿交付',r:'t',k:'carry',d:['藥單交老郎中','封貨單交老鏢師','尋人信交老兵','船單交船家','井繩清單交村長','修爐工單交鐵匠']},
+  {n:'除妖',r:'x',k:'slay',d:['驅走藥田的花斑蛇','清礦口的赤練蛇妖','擊退碑旁的石麒麟','擊退雪線的冰魄雪狼','擊退攔路的黑熊妖王','驅散陣邊的魔修殘魂']},
+  {n:'尋人',r:'x',k:'seek',d:['找採藥學徒','找走失的獵戶助手','找抄碑人','找迷路的商隊跑腿','找失聯的採枝工','找失聯的修陣學徒']},
+  {n:'守衛',r:'t',k:'guard',d:['守曬藥架','守霧外路標','守拓片存放處','守雪線貨棧','守祭壇留言處','守封陣路標']},
+  {n:'交易斡旋',r:'t',k:'trade',d:['新草換乾藥','鏢隊併貨','舊鐵換工具','兩船交換艙位','祭壇修材互換','修爐零件互換']}
+];
+/* 13 件手寫委託（短名＝下一步大字） */
+const WT_HW={
+  h1:{t:1,n:'藥鋪採藥',s:'百草谷採藥',c:'藥鋪老掌櫃',loc:'valley',amt:20,prog:3,
+    o:'藥鋪老掌櫃搓著手：「谷口的低階靈草熟了，我這把老骨頭爬不動了。幫我採 3 株回來，工錢照付。」',
+    how:'外出歷練 → 百草谷 → 谷口採集（谷口就在外圍，來回幾天、不會跨月），一次採齊 3 株，回委託板交付。背包裡舊有的靈草不算；無戰鬥。'},
+  h2:{t:1,n:'坊市看價',s:'坊市看價',c:'藥鋪老掌櫃',amt:22,
+    o:'老掌櫃遞來一張紙條：「凝露草最近漲得兇，你去清河坊市幫我看一眼藥材行的牌價，記下來告訴我，我再決定進不進貨。」',
+    how:'清河坊市 → 買物 → 點開「藥材行」看凝露草單價，回委託板交報。不用買東西、不花錢。'},
+  h3:{t:1,n:'閉關一月',s:'閉關一月',c:'不知名的前輩',amt:23,
+    o:'委託板上貼著一張素箋：「修行貴在靜心。閉關滿一月者，贈靈石以資鼓勵。」落款是位不知名的前輩。',
+    how:'按主畫面「閉關」，實際閉關滿一個月（只點按鈕不算），出關後回委託板交付。'},
+  h4:{t:2,n:'護送藥材',s:'護送藥材',c:'鏢局的老鏢師',loc:'east',amt:78,
+    guard:1,o:'清河渡口，老鏢師壓低聲音：「這箱藥材要送到鄰鎮，路上最近不太平。你陪一趟，繞遠路也行，硬闖也行，藥到就好。」',
+    how:'下山遊歷 → 清河渡口，花十天護送。繞路一定拿 62 靈石；走近路迎戰劫匪，打退再多 16（合計 78）、名聲 +1。'},
+  h5:{t:2,n:'清點行囊',s:'清點行囊',c:'一位老散修',amt:59,
+    o:'一位老散修在委託板前嘆氣：「我上次出門忘帶傷藥，差點回不來。替我把行囊清點一遍，列張單子，我照著備。」',
+    how:'在委託板依序清點傷藥、符籙、裝備耐久三項。不用買、不用消耗任何東西。',chk:['傷藥','符籙','裝備耐久']},
+  h6:{t:3,n:'懸賞查案',s:'查清懸賞',c:'退伍的老兵',loc:'north',amt:194,
+    o:'邊城荒村的告示欄貼著懸賞：村裡公倉夜裡少了糧，矛頭指向守倉的老兵之子。退伍的老兵找到你：「我兒子嘴笨，說不清。求你查個明白。」',
+    how:'下山遊歷 → 邊城荒村（約十天）查證。查證完成 155 靈石；公布真相再多 39（合計 194）、名聲 +1；私下交給老兵只拿 155；退出沒有酬勞。'},
+  h7:{t:3,n:'宗門談判',s:'談妥礦脈',c:'兩家小宗門',amt:228,
+    o:'兩家小宗門為一條礦脈的開採順序吵了半年，誰也不服誰，聯名請一位局外人來主持。請帖上寫：「談成，酬謝從優；談崩，絕不怪罪。」',
+    how:'在委託板選一種談法：各退一步會談成（228 靈石、名聲 +1）；抽籤也能談成（228 靈石、名聲不變）；按實力定份額會談崩（委託失效、不扣修為）。不需要加入宗門。'},
+  h8:{t:4,n:'核對備品',s:'核對備品',c:'即將渡劫的道友',amt:450,
+    o:'一位即將渡劫的道友把清單攤在你面前，手有點抖：「護身符、回春丹、避雷的法器……你幫我對一遍，我怕自己漏了什麼。」',
+    how:'在委託板逐項核對委託人的示範備品。不消耗你自己的渡劫用品、不用真的渡劫。',chk:['護身符','回春丹','避雷法器']},
+  h9:{t:4,n:'護法長老',s:'守護長老',c:'閉關療傷的長老',loc:'beast',amt:720,guard:1,
+    o:'萬妖嶺邊，一位長老要在樹洞中閉關十日療傷，托你守在洞口：「這十日我不能動手。有人來擾，替我擋下。」',
+    how:'外出歷練 → 萬妖嶺，守十天；遇干擾者迎戰或撤退。守滿 720 靈石、名聲 +1；撤退或戰敗沒報酬、不扣修為。'},
+  h10:{t:5,n:'人間債',s:'了結舊債',c:'青石村的老婦人',loc:'home',amt:1224,
+    o:'青石村一位老婦人托人帶話：你年輕時受過她家一飯之恩，如今她兒子欠了債主一筆錢，債主天天上門。她不求你還錢，只求「把這樁事了了」。',
+    how:'下山遊歷 → 青石村（約十天）。出力調解或代為還清（錢由委託金直接交給債主，不經你的背包）。了結 1,224 靈石、因果 +1。'},
+  h11:{t:5,n:'修繕老井',s:'修好老井',c:'青石村村長',loc:'home',amt:1440,
+    o:'青石村村長領你到村口老井邊，井壁裂了道縫，水位一天比一天低：「這口井養了村子三代人。石匠在鄰村，料在山上，你幫我把這事張羅完。」',
+    how:'下山遊歷 → 青石村（約十天）：查井壁裂縫、上山取修井石料、守著石匠施工到完工（無戰鬥）。完工 1,440 靈石、名聲 +1。'},
+  h12:{t:6,n:'接續章節',s:'交裂口拓圖',c:'逃難的鐵匠',loc:'north',amt:2250,
+    o:'委託板最下方壓著一張舊紙：北境裂口的拓圖，要交給邊城荒村逃難的鐵匠。',
+    how:'下山遊歷 → 邊城荒村（約十天），把裂口拓圖交給逃難的鐵匠，不進九幽。完成 2,250 靈石。'},
+  h13:{t:6,n:'守界關口',s:'守住界口',c:'守路標的老卒',loc:'north',amt:4500,guard:1,
+    o:'邊城荒村外，守路標的老卒把一盞燈交到你手裡：「這條路是逃難的人進村的唯一通道。我守了三十年，今晚換你守十日，燈不能滅。」',
+    how:'下山遊歷 → 邊城荒村，守十天；遇襲迎戰或撤退。守滿 3,600 靈石；守滿且沒受傷（燈未滅、路標未倒）補到 4,500、名聲 +2。'}
+};
+/* 煉虛「接續章節」：主線九幽終局可開時，改成指路開終局（真的選了結局才算完成） */
+const WT_H12A={s:'開九幽終局',o:'委託板最下方壓著一張舊紙，字跡熟悉：「北境裂口的事，該有個了結了。」——這是提醒你主線可以往下走，不是命令。',how:'任務 → 九幽之謎 → 前往北境・開啟九幽終局，真的選了破局之道才算完成；不想去可以放棄這張，不罰。'};
+const WT_HW_ORDER={1:['h1','h2','h3'],2:['h4','h5'],3:['h6','h7'],4:['h8','h9'],5:['h10','h11'],6:['h12','h13']};
+const WT_DAYS=10;
+const wtGuard=d=>!!(d.guard||(!d.hw&&['escort','ward','guard'].includes(d.sk.k)));
+const wtBaseDays=d=>d.loc?(TOURS.some(x=>x.id===d.loc)?10:30):0;
+/* 只估算、不動坐騎耐久或騎乘次數（預覽用） */
+function wtDaysEst(d){if(!d.loc)return 0;if(wtGuard(d))return WT_DAYS;if(d.k==='h1')return wtTeachDays();const b=wtBaseDays(d);if(S.tpNext||tpOwn())return 1;const r=mRed();return Math.max(1,Math.round(b*(1-r)))}
+/* 真的出發：只在按下入口時呼叫一次 */
+function wtDays(d){if(!d.loc)return 0;if(wtGuard(d))return WT_DAYS;if(d.k==='h1')return wtTeachDays();return travelDays(wtBaseDays(d))}
+/* 煉氣教學採藥：谷口就在百草谷外圍，走一趟不跨月（最多五天） */
+const wtTeachDays=()=>Math.max(0,Math.min(5,29-(S.day||0)));
+function wtDaysTxt(d){const n=wtDaysEst(d);return wtGuard(d)?`守 ${n} 天，固定、不另算路程`:n<1?'當天來回':n<=1?'一日來回':n>=30?'約一個月':`約 ${n} 天`}
+const wtTier=()=>clamp(S.realm||0,1,6);
+const wtFameOk=()=>(S.fame||0)>=8;
+function wtS(){S.wt??={};const w=S.wt;w.cards??=[];w.acc??=[];w.done??={};
+  if(w.m!==S.m)wtRoll();else wtTeach();
+  /* 逾期：接單當月與下一個月都可交，之後失效 */
+  const before=w.acc.length;w.acc=w.acc.filter(a=>S.m<a.m0+2);if(w.acc.length<before)log('有江湖委託逾期未交，已經失效。','dim');
+  return w}
+function wtDef(k){if(WT_HW[k])return {hw:1,...WT_HW[k],k};const [t,i]=k.split('-').map(Number);const sk=WT_SK[i],R=WT_ROUTE[t],r=WT_RT[t][i],rt=R[r];
+  return {k,t,sk,i,r,n:sk.n,c:rt[1],loc:rt[0],foe:R.x[2],d:sk.d[t-1],calm:t===1&&['escort','ward','guard'].includes(sk.k)}}
+/* 煉氣三件教學：上一件交付後，當月就把下一件換進它的格子（替換、不追加；那格已接就等下個月） */
+function wtTeach(){const w=S.wt;if(wtTier()!==1)return;const O=WT_HW_ORDER[1];
+  for(let i=1;i<O.length;i++){const k=O[i];if(w.done[k]||w.cards.some(c=>c.k===k)||w.acc.some(a=>a.k===k))continue;
+    if(!w.done[O[i-1]])return;const amt=WT_HW[k].amt,si=WT_SLOTS[1].indexOf(amt);
+    /* 保留格：直接放進去（萬一那格之前已放了骨架且沒人接，就換掉；已接的不動） */
+    const j=w.cards.findIndex(c=>c.slot===si);if(j>=0)w.cards[j]={k,slot:si,amt};else w.cards.push({k,slot:si,amt});w.cards.sort((a,b)=>a.slot-b.slot);return}}
+/* 還沒輪到的煉氣教學（委託板上顯示鎖著的格子） */
+function wtTeachPending(){if(wtTier()!==1)return [];const w=S.wt;return WT_HW_ORDER[1].filter(k=>!w.done[k]&&!w.cards.some(c=>c.k===k)&&!w.acc.some(a=>a.k===k))}
+function wtRoll(){const w=S.wt,t=wtTier(),caps=WT_SLOTS[t];w.m=S.m;
+  const taken=new Set(w.acc.map(a=>a.k)),free=k=>!w.done[k]&&!taken.has(k);
+  const cards=[],used=new Set();
+  /* 煉氣教學：照順序只出「第一件還沒做完的」；它已接著沒交就不出下一件。還沒輪到的教學格保留、不放骨架 */
+  const first=WT_HW_ORDER[t].find(k=>!w.done[k]);const hk=first&&free(first)?first:null;
+  if(t===1)for(const k of WT_HW_ORDER[1])if(!w.done[k])used.add(WT_SLOTS[1].indexOf(WT_HW[k].amt));
+  if(hk){const amt=WT_HW[hk].amt;let si=caps.findIndex(c=>c===amt);if(si<0)si=caps.findIndex(c=>c>=amt);if(si<0)si=4;used.add(si);
+    const card={k:hk,slot:si,amt};if(hk==='h12'&&typeof jyFinaleReady==='function'&&jyFinaleReady())card.v='a';cards.push(card)}
+  const pool=WT_SK.map((_,i)=>`${t}-${i}`).filter(free);
+  /* 自己的亂數（以月份與境界為種子），不動遊戲本身的亂數 */
+  let sd=(S.m*2654435761+t*97+[...String(S.name||S.n||'')].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,7))>>>0;const rr=()=>((sd=Math.imul(1664525,sd)+1013904223>>>0)/4294967296);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(rr()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const fm=wtFameOk();
+  for(let si=0;si<5&&pool.length;si++){if(used.has(si))continue;const base=Math.round(caps[si]*2/3);cards.push({k:pool.shift(),slot:si,amt:fm?Math.min(caps[si],Math.round(base*1.5)):base,fm:fm?1:0})}
+  w.cards=cards.sort((a,b)=>a.slot-b.slot)}
+const wtHigh=c=>c.slot===4;
+const wtLocN=d=>d.loc?WT_LOC[d.loc]:'';
+const wtTour=id=>TOURS.findIndex(x=>x.id===id),wtArea=id=>AREAS.findIndex(x=>x.id===id);
+function wtTitle(d,a){if(d.hw)return (a?.v==='a'||d.k==='h12'&&a?.v==='a')?'接續章節':d.n;return `${d.n}・${d.d}`}
+function wtShort(d,a){if(d.k==='h12'&&a?.v==='a')return WT_H12A.s;if(d.hw)return d.s;return d.loc?`前往${WT_LOC[d.loc]}`:d.n}
+function wtHow(d,a){if(d.k==='h12'&&a?.v==='a')return WT_H12A.how;if(d.hw)return d.how;
+  const where=`${d.r==='x'?'外出歷練':'下山遊歷'} → ${WT_LOC[d.loc]}（${wtDaysTxt(d)}）`;
+  const fx={gather:'到了就能取得，無戰鬥。',escort:d.calm?`花十天護送，無戰鬥。`:`花十天護送；遇到${d.foe}可以繞路（拿八成）或迎戰（打退拿全額、名聲 +1）。`,
+    catch:'找到人後勸他交還失主，或交給委託人。',fix:'修好器物，材料由委託人供應。',probe:'查清後選擇公布（全額、名聲 +1）或私下了結（八成）。',
+    talk:'談到雙方都滿意拿全額，照規矩裁定拿八成。',ward:d.calm?'守十天，無戰鬥。':`守十天；遇到干擾可以迎戰或撤退，守成拿全額、名聲 +1。`,carry:'送到就算完成。',
+    slay:`驅退${d.foe}；打贏拿全額、名聲 +1，打輸可以再去。`,seek:'找到後帶回本人（全額、因果 +1），或只替他傳話（八成）。',
+    guard:d.calm?'守十天，無戰鬥。':`守十天；遇襲可以迎戰或撤退，守成拿全額、名聲 +1。`,trade:'選擇抽成（全額）或讓利（八成、因果 +1）。'}[d.sk.k];
+  return `${where}，${fx}`}
+function wtOpen(d){return d.k==='h12'?WT_H12A.o:d.o}
+function wtAccOf(k){return (S.wt?.acc||[]).find(a=>a.k===k)}
+/* 下一步：只指路、不發獎 */
+function wtNext(){if(!S||S.dead)return null;const w=wtS();
+  const ready=w.acc.find(a=>a.st===2);if(ready)return {big:'回板交付',sub:`可領 ${ready.amt} 靈石`,go:'board'};
+  const a=w.acc[0];
+  if(a){const d=wtDef(a.k);let sub;
+    if(d.prog)sub=`下一步・${a.p||0}/${d.prog}`;else if(d.chk)sub=`下一步・${(a.p||0)}/${d.chk.length}`;else if(d.loc&&!(d.k==='h12'&&a.v==='a'))sub=`下一步・${WT_LOC[d.loc]}`;else sub='下一步・委託';
+    return {big:wtShort(d,a),sub,go:'acc',k:a.k}}
+  if(w.cards.length)return {big:'接江湖委託',sub:`下一步・${w.cards.length} 張可接`,go:'board'};
+  return {big:'看仙途指引',sub:'下一步・仙途',go:'guide'}}
+function wtNextGo(){const n=wtNext();if(!n)return;
+  if(n.go==='board')return wtModal();if(n.go==='guide')return questModal('guide');
+  const a=wtAccOf(n.k),d=wtDef(n.k);
+  if(d.k==='h12'&&a.v==='a')return jiuyouFinaleModal();
+  if(d.k==='h2'){shopTab='buy';return shopModal()}
+  if(d.k==='h3')return secxOpen();
+  if(d.loc)return WT_LOC[d.loc]&&wtTour(d.loc)>=0?tourModal():areaModal();
+  return wtModal()}
+function wtNextRender(){const b=$('bNext');if(!b||!S)return;const n=wtNext();
+  if(!n){b.firstChild.textContent='下一步';$('nextSub').textContent='';return}
+  b.firstChild.textContent=n.big;$('nextSub').textContent=n.sub;
+  const w=S.wt,sub=$('wtSub');if(sub)sub.textContent=w.acc.length?`已接 ${w.acc.length}・可接 ${w.cards.length}`:`本月 ${w.cards.length} 張・可接 ${w.cards.length}`}
+/* 委託板 */
+let wtOpenCard=null;
+function wtModal(){const w=wtS(),t=wtTier(),cap=WT_SLOTS[t].reduce((s,x)=>s+x,0);
+  const accHtml=w.acc.map(a=>{const d=wtDef(a.k);let st,btn='';
+    if(a.st===2){st='<span class="gold">已完成，可以交付</span>';btn=`<button class="go" data-m="wtpay" data-id="${a.k}">交付・靈石 ${a.amt}</button>`}
+    else if(d.chk){const p=a.p||0;st=`清點 ${p}/${d.chk.length}`;btn=`<button class="go" data-m="wtchk" data-id="${a.k}">${d.chk[p]}${d.k==='h8'?'：核對':'：清點'}</button>`}
+    else if(d.k==='h7'){st='主持兩宗談判';btn=['各退一步、輪流開採','按實力定份額','抽籤定先後'].map((x,i)=>`<button data-m="wttalk" data-id="${i}">${x}</button>`).join('')}
+    else if(d.k==='h12'&&a.v==='a'){st='九幽終局尚未開啟';btn=`<button class="go" data-m="wtnav" data-id="${a.k}">前往九幽之謎</button>`}
+    else if(d.k==='h2'){st='還沒去藥材行看價';btn=`<button class="go" data-m="wtnav" data-id="${a.k}">去清河坊市</button>`}
+    else if(d.k==='h3'){st='還沒閉關滿一個月';btn=`<button class="go" data-m="wtnav" data-id="${a.k}">去閉關</button>`}
+    else if(d.prog){st=`採集 ${a.p||0}/${d.prog}・在${WT_LOC[d.loc]}`;btn=`<button class="go" data-m="wtnav" data-id="${a.k}">前往${WT_LOC[d.loc]}</button>`}
+    else {st=`在${WT_LOC[d.loc]}`;btn=`<button class="go" data-m="wtnav" data-id="${a.k}">前往${WT_LOC[d.loc]}</button>`}
+    const left=a.m0+2-S.m;
+    return `<li><div><b>${esc(wtTitle(d,a))}</b><span class="sub">${esc(d.c)}・靈石 ${a.amt}${a.mat?`（含${ITEMS[a.mat].n}）`:''}</span><small>${st}・${left<=1?'<span class="warn">本月底前要交</span>':'下個月底前要交'}<br>${esc(wtHow(d,a))}</small></div><div class="wt-act">${btn}<button data-m="wtdrop" data-id="${a.k}">放棄</button></div></li>`}).join('');
+  const cardHtml=w.cards.map(c=>{const d=wtDef(c.k),op=wtOpenCard===c.k;
+    const mat=!d.hw&&d.sk.k==='fix'?WT_MAT[d.t]:null;
+    const acc=mat?`<button class="go" data-m="wtacc" data-id="${c.k}">全領靈石 ${c.amt}</button><button data-m="wtacc" data-id="${c.k}:m">靈石 ${c.amt-mat[1]}＋${ITEMS[mat[0]].n}</button>`:`<button class="go" data-m="wtacc" data-id="${c.k}">接單</button>`;
+    return `<li><div><b>${esc(wtTitle(d,c))}</b><span class="sub">${esc(d.c)}・${d.loc?WT_LOC[d.loc]:'委託板'}・靈石 ${c.amt}${c.fm?'<span class="gold">（名聲 ×1.5）</span>':''}${wtHigh(c)?'<span class="gold">（本月高價）</span>':''}</span>
+      <small>${op?`${esc(wtOpen(d))}<br>${esc(wtHow(d,c))}${d.k==='h6'?'<br><span class="warn">選退出就沒有酬勞。</span>':''}`:esc(wtHow(d,c))}</small></div><div class="wt-act">${acc}<button data-m="wtdet" data-id="${c.k}">${op?'收起':'詳情'}</button></div></li>`}).join('');
+  const ym=`九霄曆${Math.floor(S.m/12)+1}年${S.m%12+1}月`;
+  modal(`<h3>江湖委託板</h3><p class="small">${ym}・每月初刷新 5 張，五張全做最多 ${cap} 靈石。接單時就鎖定報酬；接單當月與下個月都可以交，逾期失效。做完的委託不會再出現，湊不滿五張就少一張。</p>
+  ${w.acc.length?`<h4>已接的委託</h4><ul class="items wt-list">${accHtml}</ul>`:''}
+  <h4>本月可接</h4>${wtTeachPending().length?`<p class="small">新手教學依序解鎖：${wtTeachPending().map(k=>`「${WT_HW[k].n}」`).join('→')}，交付上一件後就會出現（這些格子先留著）。</p>`:''}${w.cards.length?`<ul class="items wt-list">${cardHtml}</ul>`:wtRealmDone()?'<p class="small">這個境界的江湖委託你都做完了。可以看看「仙途指引」，或繼續外出歷練、下山遊歷；突破到下一個境界會有新的委託。</p>':'<p class="small">本月的委託都接下了。下個月初會再刷新。</p>'}
+  <div class="row"><button class="go" data-m="close">關閉</button></div>`)}
+function wtRealmDone(){const t=wtTier(),w=S.wt;return WT_SK.every((_,i)=>w.done[`${t}-${i}`])&&WT_HW_ORDER[t].every(k=>w.done[k])}
+function wtDone(k,amt){const a=wtAccOf(k);if(!a||a.st===2)return;a.st=2;if(amt!=null)a.amt=amt}
+function wtFail(k){S.wt.acc=S.wt.acc.filter(a=>a.k!==k)}
+Object.assign(OH,{
+  wtdet:k=>{wtOpenCard=wtOpenCard===k?null:k;wtModal()},
+  wtacc:id=>{const w=wtS(),[k,m]=id.split(':'),i=w.cards.findIndex(c=>c.k===k);if(i<0)return;const c=w.cards[i],d=wtDef(k);
+    const a={k,amt:c.amt,m0:S.m,st:0,v:c.v};
+    if(m==='m'&&!d.hw&&d.sk.k==='fix'){const [id2,val]=WT_MAT[d.t];a.mat=id2;a.amt=c.amt-val}
+    if(k==='h3')a.sec=0;
+    w.cards.splice(i,1);w.acc.push(a);log(`接下江湖委託「${wtTitle(d,a)}」。`,'dim');save();render();wtModal()},
+  wtdrop:k=>{const a=wtAccOf(k);if(!a)return;wtFail(k);log(`放棄了江湖委託「${wtTitle(wtDef(k),a)}」。`,'dim');save();render();wtModal()},
+  wtnav:k=>{closeModal();const a=wtAccOf(k),d=wtDef(k);if(!a)return;
+    if(d.k==='h12'&&a.v==='a')return jiuyouFinaleModal();if(d.k==='h2'){shopTab='buy';return shopModal()}if(d.k==='h3')return secxOpen();
+    if(d.loc)return wtTour(d.loc)>=0?tourModal():areaModal()},
+  wtchk:k=>{const a=wtAccOf(k),d=wtDef(k);if(!a||!d.chk||a.st===2)return;a.p=(a.p||0)+1;if(a.p>=d.chk.length)wtDone(k);save();render();wtModal()},
+  wttalk:i=>{const a=wtAccOf('h7');if(!a||a.st===2)return;i=+i;
+    if(i===1){wtFail('h7');log('你提議按實力定份額。弱的那家當場拂袖而去，談判破裂。委託失效，沒有酬勞，不扣修為。','dim');save();render();wtModal();return}
+    a.ch=i;if(i===0)S.fame=(S.fame||0)+1;wtDone('h7',228);
+    log(i===0?'你讓兩家各退一步、輪流開採，雙方都服氣。談成，名聲+1。':'兩家抽籤定了先後。輸的一方雖不情願，總算照辦。談成（名聲不變）。','gold');save();render();wtModal()},
+  wtpay:k=>{const w=wtS(),a=wtAccOf(k);if(!a||a.st!==2)return;const d=wtDef(k);
+    w.acc=w.acc.filter(x=>x.k!==k);w.done[k]=1;S.stones+=a.amt;if(a.mat)give(a.mat);
+    const extra={h7:'兩宗聯名的感謝回信也送到了。',h10:'過了幾日，老婦人托人捎來一封回信，字歪歪扭扭，只有一句：「了了，謝謝。」'}[k]||'';
+    log(`交付江湖委託「${wtTitle(d,a)}」：靈石 +${a.amt}${a.mat?`、${ITEMS[a.mat].n} ×1`:''}。`,'gold');
+    save();render();wtModal();if(extra)$('card').querySelector('h3').insertAdjacentHTML('afterend',`<p class="gold">${extra}</p>`)}
+});
+/* 地點入口：接了單，到地點的「外出歷練／下山遊歷」視窗最上方會出現這張單專屬的入口 */
+function wtHere(loc){return (S.wt?.acc||[]).filter(a=>a.st!==2&&wtDef(a.k).loc===loc&&!(a.k==='h12'&&a.v==='a'))}
+function wtEntries(ids){const L=ids.flatMap(id=>wtHere(id).map(a=>({a,d:wtDef(a.k),id})));if(!L.length)return '';
+  return `<h4>江湖委託</h4><div class="pick">${L.map(({a,d,id})=>`<button data-m="wtgo" data-id="${a.k}"><b>${esc(wtShort(d,a)==='前往'+WT_LOC[id]?`${WT_LOC[id]}・${d.n}`:wtShort(d,a))}</b><small>${esc(d.c)}・${d.hw?'':esc(d.d)+'・'}${wtDaysTxt(d)}</small></button>`).join('')}</div>`}
+{const a0=areaModal;areaModal=function(){a0();const h=wtEntries(AREAS.map(x=>x.id).filter(id=>WT_LOC[id]&&AREAS.find(x=>x.id===id)?.ok()));if(h)$('card').querySelector('h3').insertAdjacentHTML('afterend',h)}}
+{const t0=tourModal;tourModal=function(){t0();const h=wtEntries(['home','east','north'].filter(id=>wtTour(id)>=0));if(h)$('card').querySelector('h3').insertAdjacentHTML('afterend',h)}}
+function wtFightCh(lbl,win,lose){return {t:()=>`${lbl}（勝算${odds(lvl())}%）`,r:()=>fight(lvl())?win():lose()}}
+function wtEvent(a,d){const loc=d.loc,F=d.foe,k=a.k,ok=(t,amt,fx)=>{wtDone(k,amt);if(fx)fx();return t+'\n委託完成，回委託板交付。'};
+  const fail=t=>{wtFail(k);return t+'\n這張委託失效了（沒有報酬，不扣修為、不掉東西）。'};
+  const fame=n=>()=>{S.fame=(S.fame||0)+n},karma=n=>()=>{S.karma=(S.karma||0)+n};
+  const base={id:'wt_'+k,t:'',ch:[]};
+  if(d.hw){switch(k){
+    case 'h1':return {...base,t:`${d.o}\n\n百草谷口，靈草一叢一叢長在石縫邊。`,ch:[{t:'谷口採集（採 3 株）',r:()=>{a.p=3;return ok('你蹲在谷口，挑了 3 株長得最好的低階靈草，用布包好。',20)}}]};
+    case 'h4':return {...base,foe:'劫匪',t:`${d.o}\n\n往鄰鎮有兩條路：遠路安全，近路聽說有劫匪出沒。`,ch:[
+      {t:'繞遠路走（十天，安全）',r:()=>ok('你們繞了遠路，雖然慢些，藥材一箱不少地送到了鄰鎮。',62)},
+      wtFightCh('走近路，迎戰劫匪',()=>ok('劫匪從林子裡衝出來，被你三兩下打散。藥材準時送到。名聲+1。',78,fame(1)),()=>fail('劫匪人多勢眾，你護著老鏢師退了回來。'))]};
+    case 'h6':return {...base,t:`${d.o}\n\n你查了公倉的門鎖、地上的拖痕和守夜人的口供，真相漸漸清楚。`,ch:[
+      {t:'公布真相',r:()=>ok('你在村口把證據一件一件攤開。老兵之子的冤屈洗清了，真正的偷糧人低下了頭。名聲+1。',194,fame(1))},
+      {t:'把證據私下交給老兵',r:()=>ok('你把證據交給老兵。他捧著那疊紙，說要自己去跟村長談。',155)},
+      {t:'退出不管',r:()=>fail('你把懸賞撕下來還給老兵，說這事你管不了。')}]};
+    case 'h9':return {...base,foe:'來擾的妖修',t:`${d.o}\n\n第七天夜裡，樹林裡有東西在靠近。`,ch:[
+      wtFightCh('迎戰來犯者',()=>ok('你守在洞口，把來犯的妖修打退。十日期滿，長老出關，朝你點了點頭。名聲+1。',720,fame(1)),()=>fail('來犯者太強，你只得撤離。長老被迫提前出關。')),
+      {t:'撤退',r:()=>fail('你沒有冒險，退出了洞口。')}]};
+    case 'h10':return {...base,t:`${d.o}\n\n債主今天又上門了，嗓門大得半條街都聽得見。`,ch:[
+      {t:'出力調解，以工抵債',r:()=>ok('你陪著她兒子去見債主，談定了寬限與以工抵債的辦法。老婦人拉著你的手，半天說不出話。因果+1。',1224,karma(1))},
+      {t:'代為還清（由委託金支付）',r:()=>ok('委託金直接交到債主手上，借據當場燒了。因果+1。',1224,karma(1))},
+      {t:'中途放棄',r:()=>fail('你終究沒有插手這樁家務事。')}]};
+    case 'h11':return {...base,t:`${d.o}\n\n你先查了井壁的裂縫，再上山取了修井的石料，守著石匠一塊一塊砌好。`,ch:[
+      {t:'守著石匠完工',r:()=>ok('井壁補好了，第二天清晨，井水漲回了原來的高度。名聲+1。',1440,fame(1))},
+      {t:'中途放棄',r:()=>fail('你把石料留下，先走了。')}]};
+    case 'h12':return {...base,t:`${d.o}\n\n逃難的鐵匠接過拓圖，對著光看了很久：「是這裡……我們村就是從這道裂口逃出來的。」`,ch:[{t:'把拓圖交給鐵匠',r:()=>ok('鐵匠把拓圖收進懷裡，說要帶給還在找路的鄉親。',2250)}]};
+    case 'h13':return {...base,foe:'夜襲的魔修',t:`${d.o}\n\n第九夜，風裡傳來魔氣。`,ch:[
+      wtFightCh('守住燈與路標',()=>{const clean=(S.inj||0)<=(a.inj0||0);return ok(clean?'你守住了燈，路標一塊沒倒。十日期滿，老卒接過燈，眼眶紅了。名聲+2。':'你守住了界口，但燈滅過一回、你也帶了傷。名聲+2。',clean?4500:3600,fame(2))},()=>fail('魔修太強，你帶著老卒退回村裡。')),
+      {t:'撤退',r:()=>fail('你把燈交還老卒，撤回了村裡。')}]};
+  }}
+  const tx=`${d.c}託你：${d.d}。\n\n（${d.n}・${WT_LOC[loc]}）`,s=d.sk.k,full=a.amt,eight=Math.round(a.amt*.8);
+  switch(s){
+    case 'gather':return {...base,t:tx,ch:[{t:'動手取得',r:()=>ok('東西到手，記在委託紀錄裡，回去交差。',full)}]};
+    case 'carry':return {...base,t:tx,ch:[{t:'送到委託人手上',r:()=>ok(`你把東西交到${d.c}手上。`,full)}]};
+    case 'fix':return {...base,t:tx,ch:[{t:'動手修好',r:()=>ok('委託人備好了材料，你花了些工夫修好了。',full)}]};
+    case 'catch':return {...base,t:tx,ch:[{t:'勸他把東西交還失主',r:()=>ok('你先確認了失主和證據，那人低頭把東西還了回去。',full)},{t:'把人交給委託人',r:()=>ok('證據確鑿，你把人交給了委託人處置。',full)}]};
+    case 'probe':return {...base,t:tx,ch:[{t:'公布查到的真相',r:()=>ok('你把來龍去脈說清楚，大家都服氣。名聲+1。',full,fame(1))},{t:'私下了結',r:()=>ok('你把事情私下處理掉，沒有聲張。',eight)}]};
+    case 'talk':return {...base,t:tx,ch:[{t:'談到雙方都滿意',r:()=>ok('你兩頭奔走，終於談出一個雙方都點頭的辦法。',full)},{t:'照規矩裁定',r:()=>ok('你照規矩定了先後，有一方不太高興，但還是照辦了。',eight)}]};
+    case 'trade':return {...base,t:tx,ch:[{t:'撮合成交，照例抽成',r:()=>ok('買賣談成，你照行規抽了成。',full)},{t:'讓利給雙方',r:()=>ok('你沒拿抽成，把好處讓給了雙方。因果+1。',eight,karma(1))}]};
+    case 'seek':return {...base,t:tx,ch:[{t:'帶回本人',r:()=>ok('你找到了人，一路把他帶回來。家人團聚。因果+1。',full,karma(1))},{t:'只替他傳話',r:()=>ok('你找到了人，他說還不能回去，你替他把話帶到。',eight)}]};
+    case 'slay':return {...base,foe:F,t:tx,ch:[wtFightCh(`驅退${F}`,()=>ok(`你把${F}趕得遠遠的。名聲+1。`,full,fame(1)),()=>{return `${F}比想像中難纏，你先退了回來。這張委託還在，可以再來。`}),{t:'先回去',r:()=>'你決定先回去準備。這張委託還在。'}]};
+    case 'escort':if(d.calm)return {...base,t:tx,ch:[{t:'一路護送（十天）',r:()=>ok('一路平安，順利送到。',full)}]};
+      return {...base,foe:F,t:tx+`\n\n半路上，${F}擋住了去路。`,ch:[{t:'繞路走',r:()=>ok('你們繞了遠路，平安抵達。',eight)},wtFightCh(`迎戰${F}`,()=>ok(`你打退了${F}，護送的人毫髮無傷。名聲+1。`,full,fame(1)),()=>fail(`${F}太強，你護著人退了回去。`))]};
+    case 'ward':case 'guard':if(d.calm)return {...base,t:tx,ch:[{t:'守滿十天',r:()=>ok('十天平平靜靜地過去。',full)}]};
+      return {...base,foe:F,t:tx+`\n\n守到第八天，${F}找上門來。`,ch:[wtFightCh(`迎戰${F}`,()=>ok(`你擋下了${F}，守滿了十天。名聲+1。`,full,fame(1)),()=>fail(`你擋不住${F}，只得撤退。`)),{t:'撤退',r:()=>fail('你沒有冒險，撤了回來。')}]};
+  }
+  return base}
+OH.wtgo=k=>{const a=wtAccOf(k);if(!a||a.st===2||!S||S.dead)return;const d=wtDef(k);closeModal();
+  touring=false;const g=wtGuard(d)||d.k==='h1';if(!g)useTp();const td=wtDays(d);if(!g)S.tpNext=0;const started=practiceClock();a.inj0=S.inj||0;if(!passDays(td))return;practiceGain('field',started,.3);
+  if(!wtAccOf(k))return;
+  log(`前往${WT_LOC[d.loc]}辦江湖委託「${wtTitle(d,a)}」，${wtGuard(d)?`守了${td}日`:td?`來回${td}日`:'當天來回'}。`,'dim');
+  showEvent({id:'wt',n:`江湖委託・${WT_LOC[d.loc]}`},wtEvent(a,d))};
+/* 坊市看價：打開「藥材行」就算看過牌價 */
+document.addEventListener('toggle',e=>{const t=e.target;if(!S||!t?.matches?.('details[data-shop="herbs"]')||!t.open)return;const a=wtAccOf('h2');if(a&&a.st!==2){wtDone('h2',22);log('記下了藥材行凝露草的牌價。回委託板交報。','gold');save();render()}},true);
+/* 閉關一月：接單後真的閉關滿一個月 */
+{const sc=secludeCore;secludeCore=function(){const m0=S?.m;const r=sc.apply(this,arguments);try{if(S&&!S.dead&&S.m>m0){const a=wtAccOf('h3');if(a&&a.st!==2){a.sec=(a.sec||0)+(S.m-m0);if(a.sec>=1){wtDone('h3',23);log('閉關滿一個月，前輩的委託可以交付了。','gold')}}}}catch(e){}return r}}
+/* 煉虛「接續章節」：真的選了破局之道才算完成 */
+{const j0=OH.jyend;OH.jyend=function(){const r=j0.apply(this,arguments);try{const a=wtAccOf('h12');if(a&&a.v==='a'&&getJy().ending)wtDone('h12',2250)}catch(e){}return r}}
+/* 主畫面：閉關面板加上一月／一年／十年（化神後五十年／百年）；下一步按鈕 */
+{const s0=secxModal;secxModal=function(){s0();const h=$('card').querySelector('h3');if(!h)return;
+  const L=[['c1','一月','p1'],['c12','一年','p12'],['c120','十年','p120']];if(S.realm>=5&&!capDone())L.push(['c600','五十年','p600'],['c1200','百年','p1200']);
+  h.insertAdjacentHTML('afterend',`<div class="pick secq">${L.map(([a,n,p])=>{const src=document.querySelector(`.acts [data-a="${a}"]`);return `<button data-m="secq" data-id="${a}" ${src?.disabled?'disabled':''}><b>${n}</b><small>${esc($(p)?.textContent||'')}</small></button>`}).join('')}</div><p class="small">或在下面自訂年數：</p>`)}}
+OH.secq=a=>{closeModal();document.querySelector(`.acts [data-a="${a}"]`)?.click()};
+{const r0=render;render=function(){const out=r0.apply(this,arguments);try{const lc=$('longCave');if(lc)lc.style.display='none';wtNextRender()}catch(e){}return out}}
+/* 委託地點辦完事：結果視窗改成「回委託板／回洞府」 */
+{const rb0=resBtns;resBtns=function(){if(curArea?.id==='wt'&&!S.pendJ)return '<button data-m="wtback">回委託板</button><button class="go" data-m="close">回洞府</button>';return rb0.apply(this,arguments)}}
+OH.wtback=()=>{closeModal();wtModal()};
+/* V17.6.22：魔晶用途「鎮心砂」（2026-12-18 Ronald 定案甲案）
+   魔晶 3＋凝露草 2，丹房煉製；第一次從九幽帶著魔晶回來後解鎖配方。
+   出發去九幽前選用：本趟第一次地層扣心境時才消耗，少扣一半、最多少扣 4 點；原本有扣時至少保留 1 點。
+   不防心魔、不擋事件、不減天劫；一趟最多一份；沒有扣到心境（或取消出發）就不消耗。 */
+const ZXSHA_DEF={dur:3,init:42,ph:[['化開魔晶',30,48],['凝露鎮心',42,60]],c:'#8f86d6',mk:'◈',pt:'rings'};
+Object.assign(ITEMS,{zxsha:{n:'鎮心砂',d:'出發去九幽前選用：本趟地層扣心境減半，最多少扣 4 點；不防心魔、不擋事件、不減天劫。一趟最多一份，沒扣到心境就不消耗。'}});
+DKR.zxsha=ZXSHA_DEF;
+const zxshaOn=()=>!!S?.flags?.zxsha;
+/* 配方只在解鎖後出現在丹房（換存檔槽時跟著存檔走） */
+function zxshaSync(){const i=RECIPES.findIndex(r=>r.id==='zxsha');if(zxshaOn()&&i<0)RECIPES.push({id:'zxsha',lv:0,t:0,mat:{mojing:3,herb:2}});else if(!zxshaOn()&&i>=0){RECIPES.splice(i,1);if(alSel>=RECIPES.length)alSel=0}}
+function zxshaUnlock(){if(!S||zxshaOn()||!has('mojing'))return '';S.flags.zxsha=1;zxshaSync();log('你從九幽帶回了魔晶。想起魔氣蝕心的滋味，你琢磨出一道「鎮心砂」的煉法（丹房：魔晶 3＋凝露草 2）。','gold');return '\n你琢磨出「鎮心砂」的煉法：丹房可用魔晶 3＋凝露草 2 煉製，去九幽前帶上，能少受魔氣侵蝕。'}
+/* 出發選項 */
+{const em=jyEntryModal;jyEntryModal=function(i){if(!has('zxsha'))jyOpt.sand=0;em(i);if(!has('zxsha'))return;
+  const btn=`<button data-m="jyt" data-id="sand" class="${jyOpt.sand?'on':''}">${jyOpt.sand?'已選：':''}帶一份鎮心砂（地層扣心境減半，最多少扣 4）</button>`;
+  const seg=$('card').querySelector('.seg');if(seg)seg.insertAdjacentHTML('beforeend',btn);else $('card').querySelector('.pick')?.insertAdjacentHTML('beforebegin',`<div class="seg">${btn}</div>`)}}
+{const g0=jyGo;jyGo=function(gate,i){const want=!!(jyOpt.sand&&has('zxsha'));const r=g0.apply(this,arguments);jyOpt.sand=0;if(want&&S?.jyTrip&&Array.isArray(S.jyTrip.pre)&&!S.jyTrip.pre.includes('sand'))S.jyTrip.pre.push('sand');return r}}
+/* 侵蝕：照原規則（法則、種族、護身符）先算出這趟該扣多少，再用鎮心砂少扣，最後才以 0 為底結算 */
+{const e0=jyErode;jyErode=function(){const P=S.jyTrip;const sand=P&&typeof P==='object'&&(P.pre||[]).includes('sand')&&has('zxsha');
+  if(!sand)return e0.apply(this,arguments);
+  const x0=S.xj;S.xj=100;let t=e0.apply(this,arguments);const d=Math.round(100-S.xj);
+  const cut=d>0?Math.min(4,Math.round(d/2),d-1):0;
+  const fin=d-cut,low=Math.max(0,x0-d);
+  /* 用了之後結果仍一樣（例如本來就會跌到 0），就不消耗 */
+  const use=cut>0&&Math.max(0,x0-fin)>low;
+  const real=use?fin:d;S.xj=clamp(x0-real,0,100);if(use)take('zxsha');
+  const shown=Math.round(x0-S.xj);
+  return t.replace(`心境−${d}`,use?`心境−${shown}（鎮心砂少扣 ${cut}）`:`心境−${shown}${shown<d?`（本該扣 ${d}，心境已到 0；鎮心砂沒用上，留在身上）`:''}`)}}
+/* 第一次帶著魔晶從九幽回來就解鎖 */
+{const sr=showResult;showResult=function(r){const jy=curArea?.id==='jiuyou'&&!!S?.jyTrip;const out=sr.apply(this,arguments);try{if(jy&&!zxshaOn()&&has('mojing')){const t=zxshaUnlock();if(t){const p=$('card')?.querySelector('p:last-of-type');if(p)p.insertAdjacentHTML('afterend',`<p class="gold">${t.trim()}</p>`)}}}catch(e){}return out}}
+{const r0=render;render=function(){const out=r0.apply(this,arguments);try{if(S&&!S.dead){if(!zxshaOn()&&(S.jyTrips||0)>0&&!S.jyTrip&&!S.jyPend&&has('mojing'))zxshaUnlock();zxshaSync()}}catch(e){}return out}}
 window.claude?.hot?.snapshot?.(()=>creating?draftSnapshot():{S:gameSnapshot()});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 

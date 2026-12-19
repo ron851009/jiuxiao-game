@@ -18,6 +18,16 @@ SLOT = 'jiuxiao_map_rebased_v1_slot_1'
 NAME = '回歸甲'
 
 
+
+def seclude_tap(p, a):
+    """V17.6.22 起閉關快捷鍵收進「閉關」面板；舊版（基準）仍在主畫面。"""
+    loc = p.locator(f'.acts [data-a={a}]')
+    if loc.is_visible():
+        loc.tap()
+    else:
+        p.locator('.acts [data-a=secx]').tap()
+        p.locator(f'#modal [data-m=secq][data-id={a}]').tap()
+
 def check(condition, label):
     if not condition:
         raise AssertionError(label)
@@ -110,7 +120,7 @@ def run(browser, baseline, width):
 
     old = open_game(baseline, False)
     create(old)
-    old.locator('[data-a=c1]').tap()
+    seclude_tap(old, 'c1')
     before = state(old)
     check(before['m'] == 1 and before['xw'] > 0, '基準版閉關一月並寫入第一槽')
     data = old.evaluate('({...localStorage})')
@@ -144,7 +154,7 @@ def run(browser, baseline, width):
         f = state(story)['fate']
         check(f['phase'] == 1 and not f.get('mail') and len(f['hist']) == 1,
               f'{route} 序章重開只結算一次')
-        story.locator('[data-a=c1]').tap()
+        seclude_tap(story, 'c1')
         story.reload()
         after = state(story)
         check(after['m'] == 1 and after['fate']['id'] == route and
@@ -158,11 +168,11 @@ def run(browser, baseline, width):
             parent.update(stage=3, xw=2800000, base=10, talent=['xinhuo'])
         p = open_game(ROOT, True, {**data, SLOT: json.dumps(parent)}, fixture=True)
         if realm == 6:
-            p.locator('[data-a=c120]').tap()
+            seclude_tap(p, 'c120')
             p.locator('[data-m=yuanman]').tap()
         else:
             p.evaluate("prepareCase('age')")
-            p.locator('[data-a=c1]').tap()
+            seclude_tap(p, 'c1')
             # V17.6.16 起閉關會壽盡時先跳壽元提醒，要再確認一次才閉關坐化
             p.locator('[data-m=lifego]').tap()
             p.locator('[data-m=lifego2]').tap()
@@ -222,14 +232,14 @@ def run(browser, baseline, width):
     modal.get_by_text('出符房', exact=True).tap()
     expect(modal).not_to_be_visible()
     check(True, '丹房選丹、符房選符介面可見且能離開')
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     after = state(p)
     check(after['m'] == 2 and after['xw'] > before['xw'] and
           all(after[k] == before[k] for k in ('name','root','gg','wx','stones')),
           '載入基準角色並接續閉關，屬性及靈石保留')
     p.reload()
     expect(modal).not_to_be_visible()
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     check(state(p)['m'] == 3 and state(p)['xw'] > after['xw'], '重開後接續第三個月')
     # 讓第二槽從不同月份開始，避免只驗證畫面上的名字。
     first = state(p)
@@ -246,7 +256,7 @@ def run(browser, baseline, width):
     p.locator('[data-m=begin]').tap()
     p.locator('[data-m=mode_select][data-id=free]').tap()
     p.locator('[data-m=mode_confirm]').tap()
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     other = second()
     check(other['name'] == '回歸乙' and other['m'] == 1 and
           progress(state(p)) == progress(first), '第二槽開局與閉關不覆蓋第一槽')
@@ -260,7 +270,7 @@ def run(browser, baseline, width):
           '拒絕無效存檔碼並保留兩槽進度')
     modal.locator('[data-m=slsw][data-i="1"]').tap()
     expect(p.locator('#nm')).to_have_text(NAME)
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     check(state(p)['m'] == 4 and state(p)['xw'] > first['xw'] and
           progress(second()) == progress(other), '切回第一槽接續第四個月，第二槽不變')
     p.locator('#bSave').tap()
@@ -284,7 +294,7 @@ def run(browser, baseline, width):
     check(code.startswith('JXXL1:') and exported['stones'] == exported['xj'] == 0
           and exported['dead'] is False, '匯出保留零靈石、零心境與存活狀態')
     modal.locator('[data-m=svback]').tap()
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     p.locator('#bSave').tap()
     backup = state(p)
 
@@ -324,7 +334,7 @@ def run(browser, baseline, width):
         };
         window.resumeWrites = () => { Storage.prototype.setItem = write; };
     }''', SLOT)
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     p.locator('#bSave').tap()
     expect(p.locator('#modal')).to_contain_text('尚未儲存')
     check(state(p) == before, '儲存空間不足時保留原存檔並顯示警示')
@@ -771,7 +781,7 @@ def run(browser, baseline, width):
         check(state(p)['bag']['herb'] == (6 if i == 0 else 10), f'靈田第 {i+1} 次收成累計數量正確')
     p.reload()
     check(state(p)['yl'] == {'y': 1, 'cult': 1}, '重開只剩修煉室加成')
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     p.reload()
     check(state(p)['yl'] == {'y': 1} and state(p)['m'] == 4, '閉關一月後修煉室加成消耗一次')
     p.close()
@@ -846,7 +856,7 @@ def run(browser, baseline, width):
             p.locator('#status [data-heal]').tap()
             p.locator('[data-m=healgo][data-id="12"]').tap()
         else:
-            p.locator('[data-a=c12]').tap()
+            seclude_tap(p, 'c12')
         action = 'hcare' if heal else 'ocare'
         p.locator(f'[data-m="{action}"]').tap()
         p.reload()
@@ -915,7 +925,7 @@ def run(browser, baseline, width):
     check([x['sp'] for x in replaced['pets']] == ['snake', 'fox', 'icejiao']
           and [x['u'] for x in replaced['pets'] if x['act']] == [uid] and not replaced['bag']
           and [x['sp'] for x in replaced['freed']] == ['wolf'] and replaced['karma'] == 3
-          and replaced['xj'] == 66 and not replaced.get('padPend'), '放生指定狼崽後孵化冰蛟，重開只扣一次且僅冰蛟出戰')
+          and replaced['xj'] == 66 and not replaced.get('padPend'), '放生指定狼崽後孵化冰蛟，重開只扣一次；冰蛟與青蛇同為戰鬥型，冰蛟出戰、青蛇休息')
     p.close()
 
     p = estate([], {'sd_herb': 1}, realm=0, stones=500, field={'n': 2, 'p': []},
@@ -975,7 +985,7 @@ def run(browser, baseline, width):
     check(state(p)['lw'] == [sand] and 'yinghuo' in state(p)['lwSeen'], '收服螢火星砂並記入靈物榜')
     for month in (1, 2):
         p.evaluate('Math.random = () => 0.8')
-        p.locator('[data-a=c1]').tap()
+        seclude_tap(p, 'c1')
         p.reload()
         check(state(p)['lw'] == [dict(sand, p=month)], f'閉關第 {month} 月重開後保留煉化進度')
         p.locator('[data-a=dongfu]').tap()
@@ -1567,11 +1577,11 @@ def run(browser, baseline, width):
     org_button('qlist').tap()
     expect(org_button('qd', 'escort')).to_contain_text('無期限')
     org_button('close').tap()
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     last = state(p)
     check(last['m'] == due and last['quests'] == seed['quests'] and last['fame'] == 0
           and last['stones'] == seed['stones'] + 80, '支線詳情可返回，期限當月仍有效，重開未重發仙途獎勵')
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     p.reload()
     expired = state(p)
     check(expired['m'] == due + 1 and expired['quests'] == [escort] and
@@ -1587,7 +1597,7 @@ def run(browser, baseline, width):
         button = p.locator('#bBreak')
         expect(button).to_be_disabled()
         check(state(p)['xw'] == 99 and state(p)['realm'] == 0, '差一點修為時不能突破')
-        p.locator('[data-a=c1]').tap()
+        seclude_tap(p, 'c1')
         ready = state(p)
         expect(button).to_be_enabled()
         check(ready['xw'] == 100 and ready['m'] == before['m'] + 1 and
@@ -1742,7 +1752,7 @@ def run(browser, baseline, width):
 
     p = open_game(ROOT, True, data, fixture=True)
     limit = p.evaluate("window.prepareCase('age')")
-    p.locator('[data-a=c1]').tap()
+    seclude_tap(p, 'c1')
     # V17.6.16：先跳壽元提醒，確認兩次才閉關到坐化
     expect(p.locator('#modal')).to_contain_text('壽元提醒')
     check(not state(p).get('dead'), '最後一個月閉關先提醒、尚未坐化')

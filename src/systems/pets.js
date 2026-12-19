@@ -9,11 +9,26 @@ const PETS={
 };
 const PLIFE=[40,150,600],PREALM=[0,2,3];
 const petN=p=>PETS[p.sp].f[p.st][p.fm||0];
-const actPet=()=>(S.pets||[]).find(p=>p.act);
+/* V17.6.22 靈寵多隻出戰（乙案，2026-12-18 Ronald 定案）：最多三隻同時出戰，同一類型（戰鬥／守護／機緣）只能帶一隻；
+   不同類型的加成都全額生效。勝算、減傷、機緣各取出戰中最高的那一項（不相加）。「靈寵出擊」每場一次，由勝算加成最高的那隻出手。 */
+const petType=p=>PETS[p.sp]?.t||'戰';
+/* 舊存檔若同類型有兩隻在出戰，只算名單上第一隻 */
+const actPets=()=>{const seen=new Set();return (S.pets||[]).filter(p=>p.act&&!seen.has(petType(p))&&seen.add(petType(p)))};
+const petFightRaw=p=>PETS[p.sp].t==='戰'?petPow(p):petPow(p)/3;
+const actPet=()=>{const L=actPets();return L.length?L.reduce((a,b)=>petFightRaw(b)>petFightRaw(a)?b:a):null};
+const petBest=f=>{const L=actPets();return L.length?Math.max(...L.map(f)):0};
 const petPow=p=>!p?0:(p.lv*.6+p.st*6)*(PETS[p.sp]?.rare?1.5:1)*(hasT('yuling')?1.5:1)*(inS('yushou')?1.25:1)*(p.loy<30?.5:1);
-const petB=()=>{const p=actPet();return p&&PETS[p.sp].t==='戰'?Math.round(petPow(p)):p?Math.round(petPow(p)/3):0};
-const petArm=()=>{const p=actPet();if(!p)return 0;if(p.sp==='icejiao')return Math.round(petPow(p)*.5);return PETS[p.sp].t==='守'?Math.round(petPow(p)*1.2):0};
-const petQy=()=>{const p=actPet();return p&&PETS[p.sp].t==='緣'?petPow(p)/200:0};
+const petB=()=>Math.round(petBest(petFightRaw));
+const petArmRaw=p=>p.sp==='icejiao'?petPow(p)*.5:PETS[p.sp].t==='守'?petPow(p)*1.2:0;
+const petArm=()=>Math.round(petBest(petArmRaw));
+const petQyRaw=p=>PETS[p.sp].t==='緣'?petPow(p)/200:0;
+/* 靈寵提供的額外奇遇封頂 +35 個百分點（只封這一欄，不動地圖與其他加成） */
+const PET_QY_CAP=.35;
+const petQy=()=>Math.min(PET_QY_CAP,petBest(petQyRaw));
+/* 畫面用：每種效果由哪一隻提供、哪些被蓋過（同一效果不相加，只算最高） */
+function petEffRows(){const L=actPets();if(!L.length)return [];const row=(lb,f,fmt)=>{const v=L.map(p=>[p,f(p)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!v.length)return null;
+    return {lb,top:v[0][0],val:fmt(v[0][1]),skip:v.slice(1).map(([p,x])=>`${petN(p)} ${fmt(x)}`)}};
+  return [row('勝算',petFightRaw,x=>`+${Math.round(x)}%`),row('減傷',petArmRaw,x=>`${Math.round(x)}%`),row('奇遇',petQyRaw,x=>`+${+(Math.min(PET_QY_CAP,x)*100).toFixed(1)} 個百分點`)].filter(Boolean)}
 function adopt(sp,src){S.pets??=[];if(S.pets.length>=3)return '你的洞府已經養了三隻靈寵，養不下了。';const p={u:'p'+Date.now().toString(36),sp,st:0,fm:0,lv:1,exp:0,loy:60,age:0,fed:S.m,act:!S.pets.some(x=>x.act)};S.pets.push(p);log(`收養了一隻${PETS[sp].n}${src?'（'+src+'）':''}。`,'gold');return `你收養了一隻${PETS[sp].n}。（洞府經營・靈寵）`}
 function feed(u,id){const p=S.pets?.find(x=>x.u===u);const v={core1:10,core2:30,core3:90,herb:3,honey:4,ginseng:15}[id];if(!p||!v||!has(id))return;take(id);let e=Math.round(v*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,p.loy+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}吃得很開心。經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;awaken('yuling',.02,true);ylAfterFeed(p)}
 function feedDregs(u){const p=S.pets?.find(x=>x.u===u);if(!p||(S.alch?.dregs||0)<1)return;S.alch.dregs--;let e=Math.round(2*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;const prev=p.loy??70;p.loy=Math.min(100,prev+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}舔淨了靈藥渣。忠誠+${p.loy-prev}、經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;ylAfterFeed(p)}
