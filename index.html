@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.6";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.7";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -937,14 +937,14 @@ function secxEst(n){
 }
 // 照年底結算的實際規則，推算閉關 mo 個月期間每次年底怎麼扣（預繳 → 貢獻 → 靈石）
 function duesForecast(mo,burn){
-  if(!inSect()||S.org.guest)return null;const q=quota();if(!q)return null;
+  if(!inSect()||S.org.guest)return null;const q=quota();if(!q)return null;duesLedger();
   let c=S.org.c||0,s=S.stones||0,pre=S.org.pre||0,paid=S.org.paid||0,use=!!burn,rk=S.org.r||0,strike=S.org.strike||0,qq=q;const sc=stoneCost(),rows=[];let sUsed=0;
   for(let i=1;i<=mo;i++){const m=S.m+i;
     if(use){if(s>=sc)s-=sc;else use=false}
     if(m%12||m-S.org.m0<12)continue;
     qq=quotaAt(m,rk);if(qq<=0){paid=0;strike=0;continue}
-    let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||pre>0};let carry=0;
-    if(rem>0&&pre>0){carry=paid;pre--;rem=0;r.src.push('預繳')}else if(rem<=0)r.src.push('已繳');paid=carry;
+    const cov=(S.org.preE||[]).includes(m);let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||cov};
+    if(cov){rem=0;r.src.push('預繳')}else if(rem<=0)r.src.push('已繳');paid=0;
     if(rem>0){const d=Math.min(rem,c);c-=d;rem-=d;if(d)r.src.push('貢獻')}
     if(rem>0){const d=Math.min(rem,Math.floor(s/DUES_ST));s-=d*DUES_ST;sUsed+=d*DUES_ST;rem-=d;if(d)r.src.push('靈石')}
     r.short=rem;rows.push(r);
@@ -3436,11 +3436,28 @@ let duesE=null;
 const duesNextE=()=>S.m-S.m%12+12;
 function quotaAt(e,r=S.org.r){if(!inSect()||S.org.guest||r>=2)return 0;const b=quotaBase(r);return duesHalf(e)?Math.ceil(b/2):b}
 const quota=()=>inSect()&&!S.org.guest?quotaAt(duesE??duesNextE()):0;
-/* 從下一個要結算的年底起，接下來 y 個會收費的年底各要繳多少（跳過入宗未滿 12 個月、已預繳的年份） */
-function duesAmts(y,skip=S.org?.pre||0){const out=[];let e=duesNextE(),guard=0;while(out.length<y&&guard++<1000){if(e-(S.org.m0??-1e9)>=12){const q=quotaAt(e);if(q>0){if(skip>0)skip--;else out.push(q)}else if(S.org.r>=2)break}e+=12}return out}
+/* 逐年一本帳：S.org.preE[i] 是第 i 筆預繳抵哪一個年底（月份），S.org.preL[i] 是那一筆的金額。
+   購買報價、繳費頁、年底結算、閉關預估都只讀這本帳。 */
+const duesChg=e=>e-(S.org.m0??-1e9)>=12;
+function duesLedger(){const o=S.org;if(!o||!inSect())return;o.preL??=[];
+  if(!Array.isArray(o.preE)||o.preE.length!==(o.pre||0)||o.preL.length!==(o.pre||0)){
+    /* 舊存檔的「預繳 N 年」：照舊價配到接下來還沒繳清的年底，不追扣、不退款 */
+    const n=o.pre||0,amt=o.preL.length===n?o.preL.slice():Array(n).fill(o.preQ||0),cur=duesNextE();o.preE=[];o.preL=[];let e=cur,g=0;
+    while(o.preE.length<n&&g++<2000){if(duesChg(e)&&!(e===cur&&(o.paid||0)>=quotaAt(e))){o.preE.push(e);o.preL.push(amt[o.preL.length])}e+=12}
+    o.pre=o.preE.length}
+  /* 某個年底沒用到（例：核心免繳的年底）的預繳不會消失，順延到下一個還沒預繳的年底 */
+  const now=duesE??duesNextE();if(o.preE.some(e=>e<now)){const keep=o.preE.map((e,i)=>({e,a:o.preL[i]}));const fut=new Set(keep.filter(x=>x.e>=now).map(x=>x.e));
+    for(const x of keep)if(x.e<now){let e=now,g=0;while((fut.has(e)||!duesChg(e))&&g++<2000)e+=12;x.e=e;fut.add(e)}
+    keep.sort((a,b)=>a.e-b.e);o.preE=keep.map(x=>x.e);o.preL=keep.map(x=>x.a)}
+  o.pre=o.preE.length}
+const duesCovered=(e=duesE??duesNextE())=>{duesLedger();return !!S.org?.preE?.includes(e)};
+/* 接下來 y 個「還沒繳清、也還沒預繳」的年底各要繳多少；今年已手動繳了一部分時，今年只算差額 */
+function duesSlots(y){duesLedger();const o=S.org,out=[],cur=duesNextE();let e=cur,g=0;
+  while(out.length<y&&g++<2000){if(duesChg(e)&&!(o.preE||[]).includes(e)){const q=quotaAt(e);if(q<=0){if(o.r>=2)break}else{const a=e===cur?q-(o.paid||0):q;if(a>0)out.push({e,a})}}e+=12}return out}
+const duesAmts=y=>duesSlots(y).map(x=>x.a);
 const duesNote=()=>!inSect()||S.org.guest?'':S.org.r>=2?'核心弟子以上免繳年貢':duesHalf(duesE??duesNextE())?'新弟子前三年半價':'';
-function payDues(){if(!inSect()||S.org.guest)return;const d=Math.min(quota()-(S.org.paid||0),S.org.c);if(d<=0)return;S.org.c-=d;S.org.paid=(S.org.paid||0)+d;log(`到執事堂繳納年貢${d}。今年已繳${S.org.paid}／${quota()}。${S.org.r===1?'（年底前升為核心弟子也不退）':''}`,'dim')}
-const duesLeft=()=>Math.max(0,quota()-(S.org?.paid||0));
+function payDues(){if(!inSect()||S.org.guest||duesCovered())return;const d=Math.min(quota()-(S.org.paid||0),S.org.c);if(d<=0)return;S.org.c-=d;S.org.paid=(S.org.paid||0)+d;log(`到執事堂繳納年貢${d}。今年已繳${S.org.paid}／${quota()}。${S.org.r===1?'（年底前升為核心弟子也不退）':''}`,'dim')}
+const duesLeft=()=>inSect()&&!S.org.guest&&duesCovered()?0:Math.max(0,quota()-(S.org?.paid||0));
 const promoCost=r=>Math.round(SCOST[r]*(hasT('lead')?.8:1)*racePromo());
 function gain(n){if(!S.org)return '';const v=Math.max(1,Math.round(n*tier()*(curTask?.cm||1)*(isEvil()?1.3:1)*(inS('qingyun')?1.1:1)*(hasT('lead')&&inSect()?1.2:1)*(S.race==='ren'&&inSect()?1.15:1)*((S.fame||0)>=15?1.1:1)));S.org.c+=v;S.org.earned=(S.org.earned||0)+v;return `${orgCur()}+${v}。`}
 function lose(n){if(!S.org)return '';const v=Math.min(S.org.c,Math.round(n*tier()));S.org.c-=v;return `${orgCur()}−${v}。`}
@@ -3451,13 +3468,15 @@ function orgYear0(){
     const q=quota();let paid=S.org.paid||0;
     /* 核心弟子以上免繳：不扣、不記過、不用掉預繳；當年已繳的不退 */
     if(q<=0){S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;S.org.strike=0;log(`年底結算：${rankName()}免繳年貢。${paid?`今年升核心前已繳的 ${paid} 不退。`:''}${S.org.pre?`預繳的 ${S.org.pre} 年沒有用掉，可到執事堂取消報備退回。`:''}`,'dim');return}
-    /* 手動已繳與預繳同一套帳：今年已繳清就不動預繳；只繳一部分時用一年預繳補足，已繳的部分記到明年，不退款、不重扣 */
-    let carry=0;
-    if(paid<q&&(S.org.pre||0)>0){carry=paid;S.org.pre--;if(S.org.preL?.length)S.org.preL.shift();const left=preTotal();if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,left);paid=q;log(`年底結算：閉關報備預繳的年貢抵扣今年${q}。${carry?`今年手動已繳的 ${carry} 記到明年的年貢。`:''}${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim')}
-    else if(paid>=q&&(S.org.pre||0)>0)log(`年底結算：今年年貢已經手動繳清，預繳的 ${S.org.pre} 年沒有動用。`,'dim');
+    /* 逐年一本帳：這個年底有預繳就用那一筆（今年手動已繳的部分一起算進今年），其他年份的預繳不動 */
+    duesLedger();
+    if(S.org.preE[0]===S.m){const a=S.org.preL[0];S.org.preE.shift();S.org.preL.shift();S.org.pre=S.org.preE.length;if(S.org.preSt)S.org.preSt=Math.min(S.org.preSt,preTotal());
+      S.org.paidAll=(S.org.paidAll||0)+paid+a;S.org.paid=0;S.org.strike=0;
+      log(`年底結算：今年年貢${q}由閉關報備的預繳抵扣${paid?`（手動已繳 ${paid}＋預繳 ${a}）`:''}${duesHalf(S.m)?'（新弟子半價）':''}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim');return}
+    if(paid>=q&&(S.org.pre||0)>0)log(`年底結算：今年年貢已經手動繳清，預繳的 ${S.org.pre} 年留給之後的年份。`,'dim');
     if(paid<q){const rem=q-paid,d=Math.min(rem,S.org.c);if(d>0){S.org.c-=d;paid+=d;log(`年底結算：今年年貢沒有繳清，執事堂從你的貢獻帳上代扣${d}。`,'dim')}}
     if(paid<q){const rem=q-paid,d=Math.min(rem,Math.floor((S.stones||0)/DUES_ST));if(d>0){S.stones-=d*DUES_ST;paid+=d;log(`年底結算：貢獻不夠，執事堂以靈石補繳${d}（耗${d*DUES_ST}靈石）。`,'dim')}}
-    S.org.paidAll=(S.org.paidAll||0)+paid-carry;S.org.paid=carry;
+    S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;
     if(paid>=q){S.org.strike=0;log(`年底結算：今年年貢${q}已繳清${duesHalf(S.m)?'（新弟子半價）':''}。`,'dim')}
     else{
       S.org.strike=(S.org.strike||0)+1;
@@ -3718,13 +3737,13 @@ function orgModal(){
     if(!S.org.guest&&nx<SRANK.length){const need=[];if(!rankOk(nx))need.push(rankReq(nx));if(c<promoCost(nx))need.push(`${promoCost(nx)}貢獻`);if(nx===3&&(S.org.best||0)<2)need.push('大比前三');pr=`<button data-m="opromo" ${need.length?'disabled':''}><b>晉為${SRANK[nx]}</b><small>${need.length?`需${need.join('、')}`:`花費${promoCost(nx)}貢獻・洞府修煉+${SCAVE[nx]}%`}</small></button>`}
     const mc0=masterCrisis(),ms=mc0?`<button data-m="omcrisis" style="border-color:var(--red,#e06c75)"><b style="color:var(--red,#e06c75)">【緊急】師尊遇劫・速往救援（剩 ${Math.max(1,mc0.dl-S.m)} 個月）</b><small>${MASTER_CRISIS[mc0.sid]?.title||'師尊危殆'}・逾期未救恐將隕落</small></button>`:masterDead()?`<button disabled><b>師尊已仙逝</b><small>無法再請教</small></button>`:hasMaster()?`<button data-m="omaster" ${S.org.mY===year()?'disabled':''}><b>上峰請師父指點</b><small>${S.org.mY===year()?'今年已請教過':'一個月・每年一次・衝關與參悟把握提高'}</small></button>`:'';
     modal(`<h3>青雲宗</h3><p>${rankName()}・貢獻 <b class="gold">${c}</b></p>
-    <p class="small">貢獻帳上 ${c}・洞府：${caveName()}，閉關修煉+${caveB()}%${caveCalm()<1?'，心境下降減半':''}。${q?`<br>年貢：今年應繳 ${q}${duesNote()?`（${duesNote()}）`:''}，已繳 <b class="gold">${S.org.paid||0}</b>，年底結算（還有 ${left} 個月）。`:S.org.r>=2?'<br>年貢：<span class="gold">核心弟子以上免繳</span>。':''}<br>累計已繳年貢 ${S.org.paidAll||0}・累計獲得貢獻 ${S.org.earned||0}<br>任務堂與上繳所得的貢獻先記在帳上（年底帳上不夠時，會以靈石補繳，每點 3 靈石），可以到執事堂繳納年貢，或在貢獻堂兌換、晉升。年底沒繳清，執事堂會從帳上代扣；帳上也不夠，就會記過。${S.org.strike?'<br><span class="warn">已被記過一次，今年再繳不足就會被降級。</span>':''}</p>
+    <p class="small">貢獻帳上 ${c}・洞府：${caveName()}，閉關修煉+${caveB()}%${caveCalm()<1?'，心境下降減半':''}。${q?`<br>年貢：今年應繳 ${q}${duesNote()?`（${duesNote()}）`:''}，已繳 <b class="gold">${S.org.paid||0}</b>${duesCovered()?'（今年已由預繳涵蓋）':''}，年底結算（還有 ${left} 個月）。`:S.org.r>=2?'<br>年貢：<span class="gold">核心弟子以上免繳</span>。':''}<br>累計已繳年貢 ${S.org.paidAll||0}・累計獲得貢獻 ${S.org.earned||0}<br>任務堂與上繳所得的貢獻先記在帳上（年底帳上不夠時，會以靈石補繳，每點 3 靈石），可以到執事堂繳納年貢，或在貢獻堂兌換、晉升。年底沒繳清，執事堂會從帳上代扣；帳上也不夠，就會記過。${S.org.strike?'<br><span class="warn">已被記過一次，今年再繳不足就會被降級。</span>':''}</p>
     <h4>洞府修煉</h4><p class="small">你在${caveName()}閉關，修煉+${caveB()}%${caveCalm()<1?'，心境下降減半':''}。主畫面的閉關按鈕也一樣是在這裡閉關。</p>
     <div class="seg"><button data-m="ocave" data-id="1">閉關一月</button><button data-m="ocave" data-id="12">閉關一年</button><button data-m="ocave" data-id="120">閉關十年</button></div>
     <div class="pick">
       <button data-m="otask"><b>任務堂</b><small>一個月・巡山、護送、緝捕……</small></button>
       <button data-m="oturn"><b>上繳所得</b><small>材料換貢獻・不耗時間</small></button>
-      ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>執事堂・繳納年貢</b><small>${duesLeft()?`今年還差 ${duesLeft()}，帳上有 ${c}${S.org.r===1?'（年底前升核心也不退）':''}`:'今年的年貢已經繳清'}</small></button>`:''}${(q||S.org.pre)&&S.realm>=2?`<button data-m="obao"><b>執事堂・閉關報備</b><small>${S.org.pre?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:'金丹以上・一次預繳多年年貢，安心長閉'}</small></button>`:''}
+      ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>執事堂・繳納年貢</b><small>${duesLeft()?`今年還差 ${duesLeft()}，帳上有 ${c}${S.org.r===1?'（年底前升核心也不退）':''}`:duesCovered()?'今年已由預繳涵蓋，不用再繳':'今年的年貢已經繳清'}</small></button>`:''}${(q||S.org.pre)&&S.realm>=2?`<button data-m="obao"><b>執事堂・閉關報備</b><small>${S.org.pre?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:'金丹以上・一次預繳多年年貢，安心長閉'}</small></button>`:''}
       <button data-m="oshop"><b>貢獻堂</b><small>丹藥、功法、法寶</small></button>
       ${ms}${pr}${db}
       <button data-m="oleave"><b>離開青雲宗</b><small>${S.org.guest?'客卿可以自由離去':r<=1?'可以退宗，也可以叛逃':'核心以上不准退宗，只能叛逃'}</small></button>
@@ -5655,7 +5674,7 @@ Object.assign(OH,{
 
 /* ===== V1.0.5：閉關報備 ===== */
 /* V17.6.22：預繳逐年記金額（前三年半價、之後原價），年底結算照逐年金額抵扣；核心以上免繳的年底不會用掉預繳 */
-const preList=()=>S.org?.preL?.length===(S.org.pre||0)?S.org.preL:Array(S.org?.pre||0).fill(S.org?.preQ||quota());
+const preList=()=>{duesLedger();return S.org?.preL||[]};
 const preTotal=()=>preList().reduce((a,b)=>a+b,0);
 const baoAmts=y=>duesAmts(y);
 const baoCan=y=>{const A=baoAmts(y);if(A.length<y)return false;const need=A.reduce((a,b)=>a+b,0),c=S.org.c||0;return c+Math.floor((S.stones||0)/DUES_ST)>=need};
@@ -5663,14 +5682,15 @@ const baoSplit=y=>{const need=baoAmts(y).reduce((a,b)=>a+b,0),c=S.org.c||0,uc=Ma
 /* 只用貢獻（不動靈石）最多能預繳幾年 */
 const baoMaxC=cap=>{let y=0,sum=0;const A=baoAmts(cap);for(const a of A){if(sum+a>(S.org.c||0))break;sum+=a;y++}return y};
 const baoMaxCS=cap=>{let y=0,sum=0;const A=baoAmts(cap),b=(S.org.c||0)+Math.floor((S.stones||0)/DUES_ST);for(const a of A){if(sum+a>b)break;sum+=a;y++}return y};
-function baoBuy(y,stones){const A=baoAmts(y);if(A.length<y)return false;const sp=baoSplit(y);if(!stones&&sp.us>0)return false;if((S.org.c||0)<sp.uc||(S.stones||0)<sp.us)return false;
-  S.org.preL=preList().concat(A);S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=S.org.preL.length;S.org.preQ=A[A.length-1];S.org.preSt=(S.org.preSt||0)+sp.sc;return sp}
-function baoRefund(){if(!S.org?.pre)return '';const r=preTotal(),sc=Math.min(S.org.preSt||0,r),cc=r-sc;S.org.c+=cc;S.stones=(S.stones||0)+sc*DUES_ST;S.org.pre=0;S.org.preSt=0;S.org.preL=[];return `退回${cc?cc+'貢獻':''}${cc&&sc?'、':''}${sc?sc*DUES_ST+'靈石':''}`}
+function baoBuy(y,stones){const Z=duesSlots(y);if(Z.length<y)return false;const sp=baoSplit(y);if(!stones&&sp.us>0)return false;if((S.org.c||0)<sp.uc||(S.stones||0)<sp.us)return false;
+  const L=S.org.preE.map((e,i)=>({e,a:S.org.preL[i]})).concat(Z).sort((a,b)=>a.e-b.e);S.org.preE=L.map(x=>x.e);S.org.preL=L.map(x=>x.a);
+  S.org.c-=sp.uc;S.stones-=sp.us;S.org.pre=L.length;S.org.preQ=Z[Z.length-1].a;S.org.preSt=(S.org.preSt||0)+sp.sc;return sp}
+function baoRefund(){if(!S.org?.pre)return '';const r=preTotal(),sc=Math.min(S.org.preSt||0,r),cc=r-sc;S.org.c+=cc;S.stones=(S.stones||0)+sc*DUES_ST;S.org.pre=0;S.org.preSt=0;S.org.preL=[];S.org.preE=[];return `退回${cc?cc+'貢獻':''}${cc&&sc?'、':''}${sc?sc*DUES_ST+'靈石':''}`}
 /* 逐年金額寫成「50×2＋100×8＝500」 */
 function amtTxt(A){const g=[];for(const a of A){const l=g[g.length-1];if(l&&l[0]===a)l[1]++;else g.push([a,1])}const sum=A.reduce((x,y)=>x+y,0);return g.length===1?`每年 ${g[0][0]}，共 ${sum}`:`${g.map(([a,n])=>n>1?`${a}×${n}`:a).join('＋')}＝${sum}`}
 function baoModal(){
   if(!inSect()||S.org.guest)return;const q=quota(),c=S.org.c,free=S.org.r>=2;
-  const preTxt=S.org.pre?`<br>目前已預繳 ${S.org.pre} 年（${amtTxt(preList())}）。`:'';
+  const preTxt=S.org.pre?`<br>目前已預繳 ${S.org.pre} 年（${amtTxt(preList())}）${duesCovered()?'，<b>今年已由預繳涵蓋</b>':''}。`:'';
   const noteTxt=free?'<br><span class="gold">核心弟子以上免繳年貢</span>：免繳的年底不會用掉預繳，想拿回來就按「取消報備」。'
     :`<br>${duesHalf(duesNextE())||duesHalf(duesNextE()+24)?'新弟子前三個要繳的年底半價，預繳時逐年照實際金額算。':''}${S.org.r===1?'<span class="warn">注意：今年已繳的年貢，年底前升為核心弟子也不退；預繳的未來年份則可以取消退回。</span>':''}`;
   modal(`<h3>執事堂・閉關報備</h3><p>築基以上的修士，一閉關往往就是幾十上百年。到執事堂報備，一次預繳多年的年貢，期間年底結算自動抵扣，執事堂也不會傳訊叫醒你。</p><p class="small">今年應繳 ${q}・貢獻帳上 <b class="gold">${c}</b>${preTxt}${noteTxt}<br>貢獻不夠的部分可以用靈石補（每 1 點貢獻 = ${DUES_ST} 靈石），目前靈石 ${S.stones||0}。<br>預繳期間就算晉升、年貢變多，也照原本的數字抵扣。九幽魔潮這類大事，仍然會把你驚醒。</p>

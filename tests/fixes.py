@@ -354,6 +354,25 @@ with sync_playwright() as p:
       S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # V17.6.22-test.7：年貢逐年一本帳（夢夢 00:12 重現）
+    r = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={};S.flags.dues1=undefined;
+      const mk=(paid=0)=>{S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:447,m0:12*120+3,joined:12*120+3,strike:0,best:0,paid};S.flags.dues1=undefined;S.stones=0;duesFirst()};
+      /* 最後一個半價年（第三個收費年底），已繳清 18 → 買兩年 */
+      mk();const e1=duesE1();S.m=e1+24-6;const half=quotaAt(e1+24),full=quotaAt(e1+36);S.org.paid=half;
+      const quote=duesAmts(2);const c0=S.org.c;baoBuy(2,false);const spent=c0-S.org.c;const E=S.org.preE.slice();
+      const ends=[];for(const e of [e1+24,e1+36,e1+48]){S.m=e;orgYear();ends.push([S.org.pre,S.org.strike,S.org.c])}S.m=e1+48+3;
+      /* 反向：先買兩年再進繳費頁 */
+      mk();S.m=e1+24-6;baoBuy(2,false);const left=duesLeft(),c1=S.org.c;payDues();const paid2=[S.org.c===c1,S.org.paid];S.m=e1+24;orgYear();const after2=[S.org.pre,S.org.c===c1];
+      /* 先付 10 再買兩年：今年只收差額，累計已繳＝整年 */
+      mk(10);S.m=e1+24-6;const q3=duesAmts(2);baoBuy(2,false);const pa0=S.org.paidAll||0;S.m=e1+24;orgYear();const acc=(S.org.paidAll||0)-pa0;
+      /* 舊檔：預繳 2 年、今年已繳清，遷移到接下來兩年 */
+      mk();S.m=e1+24-6;S.org.paid=half;S.org.pre=2;S.org.preQ=35;delete S.org.preE;delete S.org.preL;duesLedger();const mig=S.org.preE.slice();
+      S.org=null;return {half,full,quote,spent,E,e1,ends,left,paid2,after2,q3,acc,mig}})()""")
+    E1 = r['e1']
+    check(r['quote'] == [r['full'], r['full']] and r['spent'] == 2*r['full'] and r['E'] == [E1+36, E1+48] and all(x[1] == 0 and x[2] == r['ends'][0][2] for x in r['ends']) and [x[0] for x in r['ends']] == [2, 1, 0],
+          f'年貢：最後半價年已繳 → 買兩年報 35＋35，抵接下來兩個原價年底，三個年底都不再扣 {r}')
+    check(r['left'] == 0 and r['paid2'] == [True, 0] and r['after2'] == [1, True], f'年貢：先買兩年再進繳費頁，今年已涵蓋不能再付、年底不重扣 {r}')
+    check(r['q3'] == [r['half'] - 10, r['full']] and r['acc'] == r['half'] and r['mig'] == [E1+36, E1+48], f'年貢：先付 10 只收差額、累計＝整年；舊檔預繳遷移到還沒繳的年份 {r}')
     # V17.6.22-test.6：下一步小字不凸出框外、交付時寫可領多少
     r = ev("""(()=>{closeModal();const out=[];for(const t of [1,2,3,4,5,6])for(const k of WT_SK.map((_,i)=>t+'-'+i).concat(WT_HW_ORDER[t]))for(const st of [0,2]){S.realm=t;delete S.wt;wtS();S.wt.cards=[{k,slot:4,amt:4500}];OH.wtacc(k);closeModal();const a=wtAccOf(k);if(!a)continue;a.st=st;render();
       const s=$('nextSub'),b=$('bNext');const big=b.firstChild.textContent;out.push([k,st,s.textContent,s.scrollWidth<=s.clientWidth+1,big.length<=6])}
@@ -371,8 +390,8 @@ with sync_playwright() as p:
       mk();S.org.paid=q();baoBuy(2,false);S=JSON.parse(JSON.stringify(S));S.m=12*111;orgYear();out.reload=[S.org.pre,S.org.paid];
       const F=(mk(),S.org.paid=q(),baoBuy(2,false),duesForecast(36,false));out.fc=F.rows.map(r=>r.src.join('+'));
       S.org=null;return out})()""")
-    check(r['payFirst'] == [2, 0, 0] and r['preFirst'] == [2, 0, True] and r['partial'] == [1, 10, True] and r['reload'] == [2, 0] and r['fc'][:3] == ['已繳', '預繳', '預繳'],
-          f'年貢：先繳後預繳／先預繳再繳／只繳一部分／存檔重開都不雙扣；預估照同一套帳 {r}')
+    check(r['payFirst'] == [2, 0, 0] and r['preFirst'] == [1, 0, True] and r['partial'] == [1, 0, True] and r['reload'] == [2, 0] and r['fc'][:3] == ['已繳', '預繳', '預繳'],
+          f'年貢：先繳後預繳／先預繳再繳（今年已涵蓋、不能再付）／只繳一部分／存檔重開都不雙扣；預估照同一套帳 {r}')
     # V17.6.22-test.4：夢夢 23:12／23:28 可重現案例
     r = ev("""(()=>{closeModal();S.realm=2;S.m+=1;delete S.wt;S.mounts=[];addMount('horse',{loy:90,fed:S.m},true);S.tpNext=0;const m=S.mounts[0];S.mount=m.u;const red=mRed();
       wtS();const k=S.wt.cards.find(c=>c.k[0]!=='h'&&!wtGuard(wtDef(c.k))&&wtDef(c.k).loc)?.k;if(k)OH.wtacc(k);

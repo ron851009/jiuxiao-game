@@ -34,11 +34,28 @@ let duesE=null;
 const duesNextE=()=>S.m-S.m%12+12;
 function quotaAt(e,r=S.org.r){if(!inSect()||S.org.guest||r>=2)return 0;const b=quotaBase(r);return duesHalf(e)?Math.ceil(b/2):b}
 const quota=()=>inSect()&&!S.org.guest?quotaAt(duesE??duesNextE()):0;
-/* 從下一個要結算的年底起，接下來 y 個會收費的年底各要繳多少（跳過入宗未滿 12 個月、已預繳的年份） */
-function duesAmts(y,skip=S.org?.pre||0){const out=[];let e=duesNextE(),guard=0;while(out.length<y&&guard++<1000){if(e-(S.org.m0??-1e9)>=12){const q=quotaAt(e);if(q>0){if(skip>0)skip--;else out.push(q)}else if(S.org.r>=2)break}e+=12}return out}
+/* 逐年一本帳：S.org.preE[i] 是第 i 筆預繳抵哪一個年底（月份），S.org.preL[i] 是那一筆的金額。
+   購買報價、繳費頁、年底結算、閉關預估都只讀這本帳。 */
+const duesChg=e=>e-(S.org.m0??-1e9)>=12;
+function duesLedger(){const o=S.org;if(!o||!inSect())return;o.preL??=[];
+  if(!Array.isArray(o.preE)||o.preE.length!==(o.pre||0)||o.preL.length!==(o.pre||0)){
+    /* 舊存檔的「預繳 N 年」：照舊價配到接下來還沒繳清的年底，不追扣、不退款 */
+    const n=o.pre||0,amt=o.preL.length===n?o.preL.slice():Array(n).fill(o.preQ||0),cur=duesNextE();o.preE=[];o.preL=[];let e=cur,g=0;
+    while(o.preE.length<n&&g++<2000){if(duesChg(e)&&!(e===cur&&(o.paid||0)>=quotaAt(e))){o.preE.push(e);o.preL.push(amt[o.preL.length])}e+=12}
+    o.pre=o.preE.length}
+  /* 某個年底沒用到（例：核心免繳的年底）的預繳不會消失，順延到下一個還沒預繳的年底 */
+  const now=duesE??duesNextE();if(o.preE.some(e=>e<now)){const keep=o.preE.map((e,i)=>({e,a:o.preL[i]}));const fut=new Set(keep.filter(x=>x.e>=now).map(x=>x.e));
+    for(const x of keep)if(x.e<now){let e=now,g=0;while((fut.has(e)||!duesChg(e))&&g++<2000)e+=12;x.e=e;fut.add(e)}
+    keep.sort((a,b)=>a.e-b.e);o.preE=keep.map(x=>x.e);o.preL=keep.map(x=>x.a)}
+  o.pre=o.preE.length}
+const duesCovered=(e=duesE??duesNextE())=>{duesLedger();return !!S.org?.preE?.includes(e)};
+/* 接下來 y 個「還沒繳清、也還沒預繳」的年底各要繳多少；今年已手動繳了一部分時，今年只算差額 */
+function duesSlots(y){duesLedger();const o=S.org,out=[],cur=duesNextE();let e=cur,g=0;
+  while(out.length<y&&g++<2000){if(duesChg(e)&&!(o.preE||[]).includes(e)){const q=quotaAt(e);if(q<=0){if(o.r>=2)break}else{const a=e===cur?q-(o.paid||0):q;if(a>0)out.push({e,a})}}e+=12}return out}
+const duesAmts=y=>duesSlots(y).map(x=>x.a);
 const duesNote=()=>!inSect()||S.org.guest?'':S.org.r>=2?'核心弟子以上免繳年貢':duesHalf(duesE??duesNextE())?'新弟子前三年半價':'';
-function payDues(){if(!inSect()||S.org.guest)return;const d=Math.min(quota()-(S.org.paid||0),S.org.c);if(d<=0)return;S.org.c-=d;S.org.paid=(S.org.paid||0)+d;log(`到執事堂繳納年貢${d}。今年已繳${S.org.paid}／${quota()}。${S.org.r===1?'（年底前升為核心弟子也不退）':''}`,'dim')}
-const duesLeft=()=>Math.max(0,quota()-(S.org?.paid||0));
+function payDues(){if(!inSect()||S.org.guest||duesCovered())return;const d=Math.min(quota()-(S.org.paid||0),S.org.c);if(d<=0)return;S.org.c-=d;S.org.paid=(S.org.paid||0)+d;log(`到執事堂繳納年貢${d}。今年已繳${S.org.paid}／${quota()}。${S.org.r===1?'（年底前升為核心弟子也不退）':''}`,'dim')}
+const duesLeft=()=>inSect()&&!S.org.guest&&duesCovered()?0:Math.max(0,quota()-(S.org?.paid||0));
 const promoCost=r=>Math.round(SCOST[r]*(hasT('lead')?.8:1)*racePromo());
 function gain(n){if(!S.org)return '';const v=Math.max(1,Math.round(n*tier()*(curTask?.cm||1)*(isEvil()?1.3:1)*(inS('qingyun')?1.1:1)*(hasT('lead')&&inSect()?1.2:1)*(S.race==='ren'&&inSect()?1.15:1)*((S.fame||0)>=15?1.1:1)));S.org.c+=v;S.org.earned=(S.org.earned||0)+v;return `${orgCur()}+${v}。`}
 function lose(n){if(!S.org)return '';const v=Math.min(S.org.c,Math.round(n*tier()));S.org.c-=v;return `${orgCur()}−${v}。`}
