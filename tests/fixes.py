@@ -377,6 +377,13 @@ with sync_playwright() as p:
       const q=quotaAt(12*136);S.stones=q*10*DUES_ST;baoBuy(10,true);S.org.c=q*10;baoBuy(10,false);S.m=12*136;orgYear();S=JSON.parse(JSON.stringify(S));S.m=12*136+3;
       const c0=S.org.c,s0=S.stones;baoRefund();const out={q,c:S.org.c-c0,st:S.stones-s0,pre:S.org.pre};S.org=null;S.flags.ban={};return out})()""")
     check(r2['c'] == r2['q']*10 and r2['st'] == r2['q']*9*ev('DUES_ST') and r2['pre'] == 0, f'年貢：先靈石後貢獻各預繳 10 年，過年底、存讀檔後取消，照原幣別退 9 年靈石＋10 年貢獻 {r2}')
+    # 夢夢 09:05：舊檔（只有「預繳 N 年」、沒有逐年帳）第一次轉換剛好在年底結算當下，要抵正在結算的這一年
+    r3 = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={xuesha:1};S.flags.dues1=undefined;const out={};
+      const mk=paid=>{S.org={t:'sect',sid:'qingyun',r:0,guest:0,c:0,m0:12*140,joined:12*140,strike:2,best:0,paid,pre:2,preQ:15,preSt:30};S.stones=0;S.m=12*150};
+      for(const [k,paid,peek] of [['direct',0,0],['peek',0,1],['paid15',15,0],['paid10',10,0]]){mk(paid);if(peek){S.m=12*150-1;duesForecast(12,false);S.m=12*150}orgYear();
+        out[k]=S.org?[S.org.pre,S.org.strike,S.org.preE.length?S.org.preE[0]-12*150:null]:'expelled'}
+      S.org=null;S.flags.ban={};return out})()""")
+    check(r3['direct'] == [1, 0, 12] and r3['peek'] == [1, 0, 12] and r3['paid15'] == [2, 0, 12] and r3['paid10'] == [1, 0, 12], f'年貢：舊檔預繳在年底結算當下第一次轉換，直接結算與先看預估結果相同、不會被逐出 {r3}')
     check(r['q3'] == [r['half'] - 10, r['full']] and r['acc'] == r['half'] and r['mig'] == [E1+36, E1+48], f'年貢：先付 10 只收差額、累計＝整年；舊檔預繳遷移到還沒繳的年份 {r}')
     # V17.6.22-test.6：下一步小字不凸出框外、交付時寫可領多少
     r = ev("""(()=>{closeModal();const out=[];for(const t of [1,2,3,4,5,6])for(const k of WT_SK.map((_,i)=>t+'-'+i).concat(WT_HW_ORDER[t]))for(const st of [0,2]){S.realm=t;delete S.wt;wtS();S.wt.cards=[{k,slot:4,amt:4500}];OH.wtacc(k);closeModal();const a=wtAccOf(k);if(!a)continue;a.st=st;render();

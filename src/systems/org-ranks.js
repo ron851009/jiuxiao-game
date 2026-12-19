@@ -40,7 +40,7 @@ const duesChg=e=>e-(S.org.m0??-1e9)>=12;
 function duesLedger(){const o=S.org;if(!o||!inSect())return;o.preL??=[];
   if(!Array.isArray(o.preE)||o.preE.length!==(o.pre||0)||o.preL.length!==(o.pre||0)){
     /* 舊存檔的「預繳 N 年」：照舊價配到接下來還沒繳清的年底，不追扣、不退款 */
-    const n=o.pre||0,amt=o.preL.length===n?o.preL.slice():Array(n).fill(o.preQ||0),cur=duesNextE();o.preE=[];o.preL=[];let e=cur,g=0;
+    const n=o.pre||0,amt=o.preL.length===n?o.preL.slice():Array(n).fill(o.preQ||0),cur=duesE??duesNextE();/* 年底結算當下第一次轉換時，從正在結算的這個年底算起 */o.preE=[];o.preL=[];let e=cur,g=0;
     while(o.preE.length<n&&g++<2000){if(duesChg(e)&&!(e===cur&&(o.paid||0)>=quotaAt(e))){o.preE.push(e);o.preL.push(amt[o.preL.length])}e+=12}
     o.pre=o.preE.length;delete o.preS}
   /* 每筆預繳各自記住用靈石補了幾點；舊存檔只有總數時，照舊規則算在最晚的幾筆 */
