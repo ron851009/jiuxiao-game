@@ -566,6 +566,28 @@ with sync_playwright() as p:
       const run=(j,w)=>{curEv=e;S.bag.core2=0;S.inj=0;S.hurt=0;forcedFight=w;e.ch[j].r();forcedFight=null;return [pqCount('core2'),(S.inj||0)+(S.hurt||0)>0]};
       return {id:e.id,win:run(0,true),lose:run(0,false),flee:run(e.ch.length-1,null)}})()""")
     check(r['id'] == '黑霧深處，一頭霧影豹' and r['win'][0] == 2 and r['lose'] == [0, True] and r['flee'][0] == 0, f'霧影豹打贏得二階妖丹 2 枚，戰敗受傷不給、退走不給，事件 ID 不變 {r}')
+    # 奇遇擴池 17 則：明寫適用地點、湖邊 14 則、百年靈潮稀有度、鐘聲赤銅、星匣跨轉世一次、下一戰 +5%
+    r = ev("""(()=>{closeModal();const R0=Math.random;const A=id=>AREAS.find(a=>a.id===id)||{id};
+      const old=EVENTS.filter(e=>e.a==='qiyu'&&!/^qy2_/.test(e.id));const oldLake=old.filter(e=>!/山腹|山澗|鹿精|溪底|落葉|古樹/.test(e.t)).map(e=>e.id).sort();
+      S.realm=4;const lake=qyPool(A('lake'));S.realm=2;const lake2=qyPool(A('lake')).length;S.realm=4;
+      const g={};for(const id of ['valley','mist','ruin','beast'])g[id]=qyPool(A(id)).length;
+      const newG=EVENTS.filter(e=>/^qy2_/.test(e.id));const shr=(a,e)=>{const P=qyPool(A(a)),w=qyW(P,A(a));return w[P.indexOf(e)]/w.reduce((s,x)=>s+x,0)};
+      const tide=EVENTS.find(e=>e.a==='qiyu'&&e.t.startsWith('萬籟俱寂'));const box=EVENTS.find(e=>e.id==='qiyu_lake_10');
+      const share={tideG:Math.max(...['valley','mist','ruin','beast'].map(a=>Math.abs(shr(a,tide)-1/23)))+1/23,tideL:shr('lake',tide),box:shr('lake',box)};
+      const bell=EVENTS.find(e=>e.id==='qiyu_lake_6');const bt=(j,v)=>{S.bag.copper=0;Math.random=()=>v;bell.ch[j].r();Math.random=R0;return pqCount('copper')};
+      const bellR=[bt(0,0),bt(0,.99),bt(1,0),bt(2,0)];
+      delete S.world;S.lw=[];const ok0=!xbClaimed();const vis=()=>box.ch.filter(c=>!c.c||c.c()).map(c=>typeof c.t==='function'?c.t():c.t);const v0=vis();
+      Math.random=()=>0;box.ch[0].r();Math.random=R0;const got=(S.lw||[]).some(x=>x.id==='beidou');const v1=vis();
+      const W=worldSnap();S.world={lives:[]};pendW=W;applyWorld();const kept=xbClaimed();
+      delete S.world.xbox;const blk=(xbStarBlock()!=='')&&!box.ch[0].c();S.lw=[];
+      S.qyEdge=1;const e1=lwB('fight');delete S.qyEdge;const e0=lwB('fight');
+      return {lakeN:lake.length,lake2,oldLakeSame:JSON.stringify(oldLake)===JSON.stringify(EVENTS.filter(e=>e.ql).map(e=>e.id).sort()),newLakeIn:lake.filter(e=>/^qiyu_lake_/.test(e.id)).length,
+        g,newG:newG.length,allQa:newG.every(e=>Array.isArray(e.qa)&&!e.qa.includes('lake')),share,bellR,ok0,v0n:v0.length,got,v1,kept,blk,edge:e1-e0}})()""")
+    check(r['lakeN'] == 14 and r['lake2'] == 13 and r['oldLakeSame'] and r['newLakeIn'] == 10, f'墜星湖可遇 14 則（湖專屬 10＋舊通用 4，星匣元嬰起），舊歸屬不變 {r}')
+    check(r['newG'] == 10 and r['allQa'] and all(10 < n <= 20 for n in r['g'].values()), f'一般奇遇新增 10 則，每則明寫地點、不進湖池 {r}')
+    check(abs(r['share']['tideG'] - 1/23) < .0005 and abs(r['share']['tideL'] - 1/18) < .0005 and abs(r['share']['box'] - 1/30) < .0005, f'百年靈潮稀有度不被稀釋、星匣約每 30 次湖奇遇一次 {r}')
+    check(r['bellR'] == [1, 0, 0, 0], f'湖底鐘聲潛入成功赤銅 1，失敗、岸邊、敲石不給 {r}')
+    check(r['ok0'] and r['got'] and all('引回' not in t and '護送' not in t for t in r['v1']) and r['kept'] and r['blk'] and r['edge'] == 5, f'星匣大獎跨轉世只領一次、已持有星源先說明、下一戰 +5% {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

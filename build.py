@@ -401,6 +401,7 @@ SYSTEM_ANCHORS = {
     'save-resume-tour': b'function restoreTour(',
     'acquaintance-stories': b'function tnChoice(',
     'acquaintance-menu': b'function tnDetail(',
+    'qiyu-expand': b'const QY2_AREAS=',
     'pill-grades': b'const PQM=',
     'law-catalog': b'const LAWK=',
     'breakthrough-demon': b'function demon5(',

@@ -26,10 +26,14 @@ function evMark(ev){
     m[ev.id]=(m[ev.id]||0)+1;
   }
 }
+/* 奇遇池：每則明寫適用地點。湖邊＝湖專屬＋標 ql 的通用奇遇；其他地點＝一般奇遇（qa 沒寫的舊奇遇照舊四地都可遇） */
+function qyPool(area){const ok=e=>!e.c||e.c();return EVENTS.filter(e=>area.id==='lake'?(e.a==='qiyu_lake'||(e.a==='qiyu'&&e.ql))&&ok(e):e.a==='qiyu'&&(!e.qa||e.qa.includes(area.id))&&ok(e))}
 /* 奇遇：有別則合格就不連出上一則，只剩一則照舊；觸發率不動 */
 function qyPick(area){
-  let pool=EVENTS.filter(e=>area.id==='lake'?(e.a==='qiyu_lake'||(e.a==='qiyu'&&!/山腹|山澗|鹿精|溪底|落葉|古樹/.test(e.t))):e.a==='qiyu');
+  let pool=qyPool(area);
   if(S.qyLast&&pool.some(e=>e.id!==S.qyLast))pool=pool.filter(e=>e.id!==S.qyLast);
-  let t=Math.random()*pool.reduce((s,e)=>s+e.w,0);return pool.find(e=>(t-=e.w)<0)||pool[0];
+  const w=qyW(pool,area);let t=Math.random()*w.reduce((s,x)=>s+x,0);for(let i=0;i<pool.length;i++)if((t-=w[i])<0)return pool[i];return pool[0];
 }
+/* 權重：標了 qs 的（百年靈潮、星匣）照固定占比算，池子變大也不會被稀釋 */
+function qyW(pool,area){const F=pool.reduce((s,e)=>s+(e.qs?e.qs(area):0),0),base=pool.reduce((s,e)=>s+(e.qs?0:e.w),0);return pool.map(e=>e.qs?e.qs(area)*base/Math.max(.01,1-F):e.w)}
 function qyMark(ev){S.qyLast=ev.id}

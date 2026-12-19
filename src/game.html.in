@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.4";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.5";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -546,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。黑霧山脈的黑風蟒、霧影豹打贏後改得二階妖丹兩枚（退走、戰敗不給）。委託板一般委託按「詳情」不再出現 undefined。</p>
+  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。黑霧山脈的黑風蟒、霧影豹打贏後改得二階妖丹兩枚（退走、戰敗不給）。委託板一般委託按「詳情」不再出現 undefined。外出歷練奇遇新增 10 則、墜星湖奇遇新增 7 則（含元嬰起的「回潮的星匣」，大獎整個存檔只領一次），每則寫明出現地點；百年靈潮稀有度不變。</p>
 </section>
 </div>
 
@@ -1940,6 +1940,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>三、外出歷練</summary><div class="hb">
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
 <p>抽事件時，沒遇過的事件比較容易出現；同一種做法的事件（例如換個地點的採集、守護獸、遺骸）有別的可抽就不會連著出，最近幾次出現過的也會少見。採材料這類事件大約占兩成。奇遇不會連著遇到同一則（只剩一則可遇時例外）。下山遊歷也照這套抽法。</p>
+<p>外出歷練的江湖奇遇共 20 則，每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。奇遇觸發的機會沒有變，百年靈潮也一樣稀有。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
 <ul>
 <li>百草谷：低危險，隨時可去。</li>
 <li>黑霧山脈：中危險，需煉氣。</li>
@@ -2262,6 +2263,7 @@ const LAKEBAN=/村|城|坊市|凡人|士兵|守軍|墳|山坳|山谷|山壁|林�
   const ban=EVENTS.filter(e=>(e.a==='any'||e.a==='*')&&e.foe!=='九幽魔將'&&typeof e.t==='string'&&LAKEBAN.test(e.t));const sv=ban.map(e=>e.lv);
   ban.forEach(e=>e.lv=[99,99]);try{return pe(area)}finally{ban.forEach((e,i)=>e.lv=sv[i])}}}
 /* @jx:legacy/lake-fortune */
+/* @jx:systems/qiyu-expand */
 
 /* @jx:systems/pill-grades */
 
