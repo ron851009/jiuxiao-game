@@ -354,6 +354,17 @@ with sync_playwright() as p:
       S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # V17.6.23：九幽之主（界心還在）打贏或逃跑後，不在同一趟接著出同一場決戰
+    for mode in ['win', 'flee']:
+        r = ev(f"""(()=>{{closeModal();S.realm=6;S.flags=S.flags||{{}};delete S.flags.jyHeart2;S.tn=S.tn||{{}};S.tn.jy_boss={{s:1,m:S.m-5,f:'',x:0,h:['a']}};delete S.storyFollow;
+          const e=EVENTS.find(x=>x.tnId==='jy_boss'&&x.tnSeg===2);const area=AREAS.find(a=>a.id==='jiuyou');curArea=area;showEvent(area,e);
+          const j=curEv.ch.findIndex(c=>/決戰/.test(typeof c.t==='function'?c.t():c.t));
+          {'forcedFight=true;choose(j,true);' if mode=='win' else "settleStorySegment(curEv);showResult('你抓住空隙抽身而退，對手沒有追上來。');if(S.storyFollow)continueStory('你抓住空隙抽身而退');"}
+          const t=$('card').innerText;const out={{again:/轉過身來/.test(t),home:[...$('card').querySelectorAll('button')].some(b=>/回洞府/.test(b.textContent)),follow:!!S.storyFollow,seg:S.tn.jy_boss.s}};closeModal();delete S.tn.jy_boss;return out}})()""")
+        check(not r['again'] and r['home'] and not r['follow'] and r['seg'] == 1, f'九幽之主決戰（{mode}）：不再立刻重來、可以回洞府、下次再戰 {r}')
+    # 正常推進的故事仍會在同一趟接著出下一段
+    r = ev("""(()=>{closeModal();const segs=EVENTS.filter(e=>e.tnId&&e.tnSeg===1&&EVENTS.some(n=>n.tnId===e.tnId&&n.tnSeg===2&&!(n.tnGap>1)));return segs.length})()""")
+    check(r > 0, f'仍有可在同一趟接續的故事 {r}')
     # V17.6.22-test.7：年貢逐年一本帳（夢夢 00:12 重現）
     r = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={};S.flags.dues1=undefined;
       const mk=(paid=0)=>{S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:447,m0:12*120+3,joined:12*120+3,strike:0,best:0,paid};S.flags.dues1=undefined;S.stones=0;duesFirst()};

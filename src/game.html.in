@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.9";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -545,7 +545,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.22</span>：江湖委託板與「下一步」——主畫面第一行改成閉關、委託板、下一步，委託板每月 5 張、做完不重出；靈寵最多三隻同時出戰（同類型限一隻、不同類型全額生效）；玩法說明補上天地靈物去哪裡得到、法則怎麼領悟；宗門「絕境」任務標題不再顯示 undefined；新版年貢：新弟子前三年半價、核心弟子以上免繳；墨麟改機緣型、靈寵奇遇加成上限 +35；魔晶可煉「鎮心砂」減輕九幽侵蝕｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.23</span>：九幽之主決戰不再無限重來——界心還在時打贏或逃跑，結果畫面照常可以回洞府；先處理界心再回魔殿決戰｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -2955,6 +2955,8 @@ function settleStorySegment(event){
   }
   const next=EVENTS.find(e=>e.tnId===id&&e.tnSeg===state.s+1);
   if(!next){delete S.storyFollow;return}
+  /* V17.6.23：這一段沒有往前推進（打贏但被設成「下次再來」、逃跑、戰敗），就不在同一趟接著出同一段，避免無限重來 */
+  if(next.tnSeg<=(event.tnSeg||0)){delete S.storyFollow;return}
   const txt=typeof next.t==='string'?next.t:'';
   const longGap=(next.tnGap||0)>1||/(?:[一二三四五六七八九十百兩幾數多]+年後|第二年|隔年|來年)/.test(txt);
   if(longGap){delete S.storyFollow;return}
