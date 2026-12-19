@@ -556,6 +556,11 @@ with sync_playwright() as p:
       const run=(j,w)=>{curEv=e;S.bag.core2=0;S.bag.calm=0;S.inj=0;S.hurt=0;forcedFight=w;const r=e.ch[j].r();forcedFight=null;return [pqCount('core2'),pqCount('calm'),(S.inj||0)+(S.hurt||0)>0]};
       return {id:e.id,sid:'黑風蟒盤踞在山澗，鱗',win:run(0,true),lose:run(0,false),flee:run(1,null)}})()""")
     check(r['id'] == r['sid'] and r['win'][:2] == [2, 1] and r['lose'][:2] == [0, 0] and r['lose'][2] and r['flee'][:2] == [0, 0], f'黑風蟒打贏得二階妖丹 2 枚＋清心丹，戰敗受傷不給、退走不給，事件 ID 不變 {r}')
+    # 一般委託按詳情不出 undefined；接續章節開場白照版本
+    r = ev("""(()=>{closeModal();const bad=[];const keys=[...Object.keys(WT_HW)];for(let t=1;t<=6;t++)for(let i=0;i<12;i++)keys.push(t+'-'+i);
+      for(const k of keys){const d=wtDef(k);S.realm=d.t;S.m=12*210;S.day=0;S.wt={m:S.m,cards:[{k,slot:2,amt:100}],acc:[],done:{}};wtOpenCard=k;wtModal();const t=$('card').innerText;if(/undefined|NaN|null/.test(t))bad.push(k);closeModal()}
+      wtOpenCard=null;const d=wtDef('h12');return {n:keys.length,bad,sk:wtOpen(wtDef('4-3')),h12:[wtOpen(d,{v:'a'})===WT_H12A.o,wtOpen(d,{})===d.o]}})()""")
+    check(r['n'] == 85 and not r['bad'] and r['sk'] and 'undefined' not in r['sk'] and r['h12'] == [True, True], f'85 張委託按詳情都沒有 undefined；一般委託寫「委託人託你：事項」；接續章節開場白照版本 {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

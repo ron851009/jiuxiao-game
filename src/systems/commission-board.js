@@ -137,7 +137,8 @@ function wtFx(d){
     guard:d.calm?'守十天，無戰鬥。':`守十天；遇襲可以迎戰或撤退，守成拿全額、名聲 +1。`,trade:'選擇抽成（全額）或讓利（八成、因果 +1）。'}[d.sk.k];
   return fx}
 function wtHow(d,a){if(d.k==='h12'&&a?.v==='a')return WT_H12A.how;if(d.hw)return d.how;return `${d.r==='x'?'外出歷練':'下山遊歷'} → ${WT_LOC[d.loc]}（${wtDaysTxt(d)}），${wtFx(d)}`}
-function wtOpen(d){return d.k==='h12'?WT_H12A.o:d.o}
+/* 詳情第一行：手寫委託用原文；一般委託沒有開場白，用委託人與要辦的事湊一句 */
+function wtOpen(d,a){if(d.k==='h12'&&a?.v==='a')return WT_H12A.o;if(d.o)return d.o;return d.c&&d.d?`${d.c}託你：${d.d}。`:''}
 function wtAccOf(k){return (S.wt?.acc||[]).find(a=>a.k===k)}
 /* 下一步：只指路、不發獎 */
 /* V17.6.24：下一步先挑「來得及辦的」那張；全都來不及才退回第一張 */
@@ -205,7 +206,7 @@ function wtModal(){const w=wtS(),t=wtTier(),cap=WT_SLOTS[t].reduce((s,x)=>s+x,0)
     const mat=!d.hw&&d.sk.k==='fix'?WT_MAT[d.t]:null;
     const acc=mat?`<button class="go" data-m="wtacc" data-id="${c.k}">全領靈石 ${c.amt}</button><button data-m="wtacc" data-id="${c.k}:m">靈石 ${c.amt-mat[1]}＋${ITEMS[mat[0]].n}</button>`:`<button class="go" data-m="wtacc" data-id="${c.k}">接單</button>`;
     return `<li><div><b>${esc(wtTitle(d,c))}</b><span class="sub">${esc(d.c)}・${d.loc?WT_LOC[d.loc]:'委託板'}・靈石 ${c.amt}${c.fm?'<span class="gold">（名聲 ×1.5）</span>':''}${wtHigh(c)?'<span class="gold">（本月高價）</span>':''}</span>
-      <small>${op?`${esc(wtOpen(d))}<br>${esc(wtHow(d,c))}${d.k==='h6'?'<br><span class="warn">選退出就沒有酬勞。</span>':''}`:esc(wtHow(d,c))}</small></div><div class="wt-act">${acc}<button data-m="wtdet" data-id="${c.k}">${op?'收起':'詳情'}</button></div></li>`}).join('');
+      <small>${op?`${wtOpen(d,c)?esc(wtOpen(d,c))+'<br>':''}${esc(wtHow(d,c))}${d.k==='h6'?'<br><span class="warn">選退出就沒有酬勞。</span>':''}`:esc(wtHow(d,c))}</small></div><div class="wt-act">${acc}<button data-m="wtdet" data-id="${c.k}">${op?'收起':'詳情'}</button></div></li>`}).join('');
   const ym=`九霄曆${Math.floor(S.m/12)+1}年${S.m%12+1}月`;
   modal(`<h3>江湖委託板</h3><p class="small">${ym}・每月初刷新 5 張，五張全做最多 ${cap} 靈石。接單時就鎖定報酬；接單當月與下個月都可以交，逾期失效。做完的委託不會再出現，湊不滿五張就少一張。</p>
   ${w.acc.length?`<h4>已接的委託</h4><ul class="items wt-list">${accHtml}</ul>`:''}
