@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -546,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。</p>
+  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。黑霧山脈的黑風蟒打贏後改得二階妖丹兩枚（退走、戰敗不給）。</p>
 </section>
 </div>
 
@@ -1516,7 +1516,7 @@ const EVENTS=[
     {t:()=>win(3),r:()=>{if(fight(3)){const n=rnd(2,3),g=rnd(10,30);give('core1',n);S.stones+=g;return `斬殺妖狼，取得一階妖丹${n}枚，又在狼穴拾得${g}塊靈石。`}wound(8);return '寡不敵眾，負傷突圍。'}},
     {t:'轉身就逃',r:()=>{if(Math.random()*100<50+S.gg*4)return '你一路狂奔，甩掉了狼群。';wound(4);return '逃得狼狽，被狼爪劃傷。'}}]},
   {a:'mist',w:2,t:'黑風蟒盤踞在山澗，鱗片在霧中泛著冷光。牠還沒發現你。',ch:[
-    {t:()=>win(5),r:()=>{if(fight(5)){give('core2');give('calm');return '一番死鬥，你斬下蟒首，取得二階妖丹，又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
+    {t:()=>win(5),r:()=>{if(fight(5)){give('core2',2);give('calm');return '一番死鬥，你斬下蟒首，取得二階妖丹兩枚（蟒腹一枚、巢中蛻皮裡還裹著一枚），又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
     {t:'悄悄退走',r:()=>'你屏住氣息，退出了山澗。'}]},
   {a:'mist',w:3,t:'三名劫修攔住去路：「留下靈石，饒你不死。」',ch:[
     {t:()=>`交出一半靈石（${Math.floor(S.stones/2)}）`,r:()=>{const n=Math.floor(S.stones/2);S.stones-=n;S.xj=Math.max(0,S.xj-3);return `你交出${n}塊靈石，忍氣吞聲地離開。`}},

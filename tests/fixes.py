@@ -551,6 +551,11 @@ with sync_playwright() as p:
     check(r['old']['ok'] and r['old']['rtp'] == 1 and r['old']['seen'] == 1, f'舊檔沒有新欄位照常抽、出現後補上 {r}')
     check(r['qrep'] == 0 and r['lrep'] == 0, f'奇遇不連出上一則（湖外、墜星湖） {r}')
     check(r['capN'] <= 1200 and r['kb'] < 30, f'一生已看最多 1200 筆、存檔增加 {r["kb"]:.1f} KB {r}')
+    # 二階妖丹乙案第一入口：黑風蟒打贏 2 枚，戰敗、退走不補，事件 ID 不變
+    r = ev("""(()=>{closeModal();const e=EVENTS.find(x=>typeof x.t==='string'&&x.t.startsWith('黑風蟒盤踞'));S.realm=1;S.stage=1;curArea=AREAS.find(a=>a.id==='mist');
+      const run=(j,w)=>{curEv=e;S.bag.core2=0;S.bag.calm=0;S.inj=0;S.hurt=0;forcedFight=w;const r=e.ch[j].r();forcedFight=null;return [pqCount('core2'),pqCount('calm'),(S.inj||0)+(S.hurt||0)>0]};
+      return {id:e.id,sid:'黑風蟒盤踞在山澗，鱗',win:run(0,true),lose:run(0,false),flee:run(1,null)}})()""")
+    check(r['id'] == r['sid'] and r['win'][:2] == [2, 1] and r['lose'][:2] == [0, 0] and r['lose'][2] and r['flee'][:2] == [0, 0], f'黑風蟒打贏得二階妖丹 2 枚＋清心丹，戰敗受傷不給、退走不給，事件 ID 不變 {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
