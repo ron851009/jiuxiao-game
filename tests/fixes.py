@@ -573,7 +573,8 @@ with sync_playwright() as p:
       const g={};for(const id of ['valley','mist','ruin','beast'])g[id]=qyPool(A(id)).length;
       const newG=EVENTS.filter(e=>/^qy2_/.test(e.id));const shr=(a,e)=>{const P=qyPool(A(a)),w=qyW(P,A(a));return w[P.indexOf(e)]/w.reduce((s,x)=>s+x,0)};
       const tide=EVENTS.find(e=>e.a==='qiyu'&&e.t.startsWith('萬籟俱寂'));const box=EVENTS.find(e=>e.id==='qiyu_lake_10');
-      const share={tideG:Math.max(...['valley','mist','ruin','beast'].map(a=>Math.abs(shr(a,tide)-1/23)))+1/23,tideL:shr('lake',tide),box:shr('lake',box)};
+      let sd=777;Math.random=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};const lr=(a,e)=>{S.qyLast=null;let n=0;const N=20000;for(let i=0;i<N;i++){const x=qyPick(A(a));qyMark(x);if(x===e)n++}return n/N};
+      const share={tideG:Math.max(...['valley','mist','ruin','beast'].map(a=>Math.abs(lr(a,tide)-.0468)))+.0468,tideL:lr('lake',tide),box:lr('lake',box)};Math.random=R0;S.qyLast=null;
       const bell=EVENTS.find(e=>e.id==='qiyu_lake_6');const bt=(j,v)=>{S.bag.copper=0;Math.random=()=>v;bell.ch[j].r();Math.random=R0;return pqCount('copper')};
       const bellR=[bt(0,0),bt(0,.99),bt(1,0),bt(2,0)];
       delete S.world;S.lw=[];const ok0=!xbClaimed();const vis=()=>box.ch.filter(c=>!c.c||c.c()).map(c=>typeof c.t==='function'?c.t():c.t);const v0=vis();
@@ -585,8 +586,12 @@ with sync_playwright() as p:
         g,newG:newG.length,allQa:newG.every(e=>Array.isArray(e.qa)&&!e.qa.includes('lake')),share,bellR,ok0,v0n:v0.length,got,v1,kept,blk,edge:e1-e0}})()""")
     check(r['lakeN'] == 14 and r['lake2'] == 13 and r['oldLakeSame'] and r['newLakeIn'] == 10, f'墜星湖可遇 14 則（湖專屬 10＋舊通用 4，星匣元嬰起），舊歸屬不變 {r}')
     check(r['newG'] == 10 and r['allQa'] and all(10 < n <= 20 for n in r['g'].values()), f'一般奇遇新增 10 則，每則明寫地點、不進湖池 {r}')
-    check(abs(r['share']['tideG'] - 1/23) < .0005 and abs(r['share']['tideL'] - 1/18) < .0005 and abs(r['share']['box'] - 1/30) < .0005, f'百年靈潮稀有度不被稀釋、星匣約每 30 次湖奇遇一次 {r}')
+    check(abs(r['share']['tideG'] - .0468) < .004 and abs(r['share']['tideL'] - .062) < .005 and abs(r['share']['box'] - 1/30) < .004, f'百年靈潮長期占比維持擴池前（四地約 4.68%、湖約 6.2%，含不連出）、星匣約 1/30 {r}')
     check(r['bellR'] == [1, 0, 0, 0], f'湖底鐘聲潛入成功赤銅 1，失敗、岸邊、敲石不給 {r}')
+    r2 = ev("""(()=>{closeModal();const box=EVENTS.find(e=>e.id==='qiyu_lake_10');S.world={lives:[]};S.lw=[{id:'beidou'}];const t1=box.t;S.lw=[];S.world.xbox={n:'x'};const t2=box.t;delete S.world.xbox;const t0=box.t;
+      const crane=EVENTS.find(e=>e.id==='qy2_crane');S.bag.herb=0;crane.ch[0].r();const sp=EVENTS.find(e=>e.id==='qy2_spring').ch.map(c=>typeof c.t==='function'?c.t():c.t);
+      return {t1:/已有北斗星源/.test(t1),t2:/得過一次/.test(t2),t0:!/已有|得過/.test(t0),herb:pqCount('herb'),met:EVENTS.find(e=>e.id==='qiyu_lake_7').w,sp}})()""")
+    check(r2['t1'] and r2['t2'] and r2['t0'] and r2['herb'] == 1 and r2['met'] == 1 and '取水洗傷' in r2['sp'], f'星匣不能領時正文寫明原因；引路鶴靈草入帳；湖畔隕鐵改少見；溫泉改「取水洗傷」 {r2}')
     check(r['ok0'] and r['got'] and all('引回' not in t and '護送' not in t for t in r['v1']) and r['kept'] and r['blk'] and r['edge'] == 5, f'星匣大獎跨轉世只領一次、已持有星源先說明、下一戰 +5% {r}')
     # 故事引擎（v2）：開頭機率與淡出、拒絕暫停、隔 7 日（湖 1 日）、第一次一半第二次保底、主線優先、轉世清空、不進一般池
     r = ev("""(()=>{closeModal();const R0=Math.random;const seq=a=>{let i=0;Math.random=()=>a[Math.min(i++,a.length-1)]};const V=AREAS.find(a=>a.id==='valley'),L=AREAS.find(a=>a.id==='lake')||{id:'lake'};
