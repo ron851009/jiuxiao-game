@@ -354,6 +354,43 @@ with sync_playwright() as p:
       S.pets=[mk('wolf','a'),mk('snake','b')];const old=[actPets().map(p=>p.u),petB()===Math.round(petFightRaw(S.pets[0]))];closeModal();S.pets=[];return {three,ex,sw,old}})()""")
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
+    # 夢夢 16:27：選了傳送但付不起，要照騎乘／步行天數判斷
+    r = ev("""(()=>{closeModal();S.realm=3;const run=(stones,day,mount,own)=>{S.m=12*170;delete S.wt;wtS();S.wt.cards=[{k:'3-0',slot:2,amt:137}];OH.wtacc('3-0');closeModal();const a=wtAccOf('3-0');
+        S.m=a.m0+1;S.day=day;S.mounts=[];S.mount=null;if(mount){addMount('horse',{loy:90,fed:S.m},true);S.mount=S.mounts[0].u}S.zhen??={};S.zhen.arr??={};if(own)S.zhen.arr.chuansong=1;else delete S.zhen.arr.chuansong;
+        S.tpNext=1;S.stones=stones;const snap=JSON.stringify([S.m,S.day,S.tpNext,S.stones,S.mounts,S.rides||0,S.wt]);OH.wtgo('3-0');const txt=$('card').innerText;
+        const blocked=txt.includes('來不及在期限內辦完'),same=snap===JSON.stringify([S.m,S.day,S.tpNext,S.stones,S.mounts,S.rides||0,S.wt]);closeModal();const went=!blocked&&wtAccOf('3-0')?.st===0&&curEv;
+        const out={blocked,same,why:txt.includes('靈石不夠')||txt.includes('身上只有')};S.mounts=[];S.mount=null;S.tpNext=0;delete S.zhen.arr.chuansong;return out};
+      const c=TP_COST();return {c,poorMount:run(c-1,19,1,0),poorWalk:run(c-1,19,0,0),rich:run(c,28,0,0),own:run(0,28,0,1)}})()""")
+    check(r['poorMount']['blocked'] and r['poorMount']['same'] and r['poorMount']['why'] and r['poorWalk']['blocked'] and r['poorWalk']['same'],
+          f'選了傳送但靈石差 1：照騎乘／步行天數擋下，日期、勾選、靈石、坐騎、清單都不變，並寫明原因 {r}')
+    check(not r['rich']['blocked'] and not r['own']['blocked'], f'付得起傳送、或自有傳送陣：最後一天前仍可出發 {r}')
+    # V17.6.23 甲案：出發前算「今天＋來回＋辦事」超過交期就擋下
+    r = ev("""(()=>{closeModal();S.realm=6;S.dead=0;S.inj=0;S.m=12*160;delete S.wt;wtS();S.wt.cards=[{k:'h13',slot:4,amt:4500}];OH.wtacc('h13');closeModal();
+      const a=wtAccOf('h13');S.m=a.m0+1;S.day=19;S.mounts=[];S.tpNext=0;const s0=S.stones,m0=S.m;
+      OH.wtgo('h13');const went=S.m===m0&&S.day===29;const e=curEv;forcedFight=true;const j=curEv.ch.findIndex(c=>/守住/.test(typeof c.t==='function'?c.t():c.t));choose(j,true);closeModal();render();
+      const ok=wtAccOf('h13')?.st;OH.wtpay('h13');const g1=S.stones-s0;OH.wtpay('h13');closeModal();return {went,ok,g1,g2:S.stones-s0}})()""")
+    check(r['went'] and r['ok'] == 2 and r['g1'] in (3600, 4500) and r['g2'] == r['g1'], f'守界 10 天：最後可交日剛好辦完可以出發、可交付、只領一次 {r}')
+    r = ev("""(()=>{closeModal();S.realm=6;S.m=12*161;delete S.wt;wtS();S.wt.cards=[{k:'h13',slot:4,amt:4500}];OH.wtacc('h13');closeModal();
+      const a=wtAccOf('h13');S.m=a.m0+1;S.day=20;S.mounts=[];addMount('horse',{loy:90,fed:S.m},true);S.mount=S.mounts[0].u;S.tpNext=1;
+      const snap=JSON.stringify([S.m,S.day,S.mounts,S.tpNext,S.wt,S.stones,S.rides||0]);OH.wtgo('h13');const txt=$('card').innerText;
+      const same=snap===JSON.stringify([S.m,S.day,S.mounts,S.tpNext,S.wt,S.stones,S.rides||0]);closeModal();tourModal();const dis=!!$('card').querySelector('button[disabled]')&&$('card').innerText.includes('來不及');
+      closeModal();S.mounts=[];S.mount=null;S.tpNext=0;return {blocked:txt.includes('來不及在期限內辦完'),same,dis}})()""")
+    check(r['blocked'] and r['same'] and r['dis'], f'守界晚一天：被擋下並提示，不扣日數、坐騎、傳送，不動委託清單；入口也標來不及 {r}')
+    r = ev("""(()=>{closeModal();S.realm=3;S.m=12*162;delete S.wt;wtS();S.wt.cards=[{k:'3-0',slot:2,amt:137}];OH.wtacc('3-0');closeModal();
+      const a=wtAccOf('3-0');S.m=a.m0+1;S.day=19;S.mounts=[];S.tpNext=0;const snap=JSON.stringify([S.m,S.day,S.wt]);OH.wtgo('3-0');
+      const out={blocked:$('card').innerText.includes('來不及'),same:snap===JSON.stringify([S.m,S.day,S.wt]),need:wtDaysEst(wtDef('3-0')),left:wtDaysLeft(a)};closeModal();return out})()""")
+    check(r['blocked'] and r['same'] and r['need'] > r['left'], f'2 月 20 日出發的拓碑單（外出歷練一個月）：先擋下，不再白跑 {r}')
+    # V17.6.23：九幽之主（界心還在）打贏或逃跑後，不在同一趟接著出同一場決戰
+    for mode in ['win', 'flee']:
+        r = ev(f"""(()=>{{closeModal();S.realm=6;S.flags=S.flags||{{}};delete S.flags.jyHeart2;S.tn=S.tn||{{}};S.tn.jy_boss={{s:1,m:S.m-5,f:'',x:0,h:['a']}};delete S.storyFollow;
+          const e=EVENTS.find(x=>x.tnId==='jy_boss'&&x.tnSeg===2);const area=AREAS.find(a=>a.id==='jiuyou');curArea=area;showEvent(area,e);
+          const j=curEv.ch.findIndex(c=>/決戰/.test(typeof c.t==='function'?c.t():c.t));
+          {'forcedFight=true;choose(j,true);' if mode=='win' else "settleStorySegment(curEv);showResult('你抓住空隙抽身而退，對手沒有追上來。');if(S.storyFollow)continueStory('你抓住空隙抽身而退');"}
+          const t=$('card').innerText;const out={{again:/轉過身來/.test(t),home:[...$('card').querySelectorAll('button')].some(b=>/回洞府/.test(b.textContent)),follow:!!S.storyFollow,seg:S.tn.jy_boss.s}};closeModal();delete S.tn.jy_boss;return out}})()""")
+        check(not r['again'] and r['home'] and not r['follow'] and r['seg'] == 1, f'九幽之主決戰（{mode}）：不再立刻重來、可以回洞府、下次再戰 {r}')
+    # 正常推進的故事仍會在同一趟接著出下一段
+    r = ev("""(()=>{closeModal();const segs=EVENTS.filter(e=>e.tnId&&e.tnSeg===1&&EVENTS.some(n=>n.tnId===e.tnId&&n.tnSeg===2&&!(n.tnGap>1)));return segs.length})()""")
+    check(r > 0, f'仍有可在同一趟接續的故事 {r}')
     # V17.6.22-test.7：年貢逐年一本帳（夢夢 00:12 重現）
     r = ev("""(()=>{closeModal();S.realm=2;S.flags.ban={};S.flags.dues1=undefined;
       const mk=(paid=0)=>{S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:447,m0:12*120+3,joined:12*120+3,strike:0,best:0,paid};S.flags.dues1=undefined;S.stones=0;duesFirst()};
