@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -546,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.24</span>：「下一步」改成先開說明視窗——列出目標與步驟、做完的打勾、現在這步寫清楚去哪按什麼要幾天，按「去做這一步」才跳過去；下一步先挑來得及辦的委託；來不及提示的交期照實寫本月底或下個月底；九幽終局那張不再誤判來不及｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.24</span>：「下一步」改成先開說明視窗——列出目標與步驟、做完的打勾、現在這步寫清楚去哪按什麼要幾天，按「去做這一步」才跳過去；下一步先挑來得及辦的委託；來不及提示的交期照實寫本月底或下個月底；九幽終局那張不再誤判來不及；還沒接委託時按鈕不亮金框｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
 </section>
 </div>
 
@@ -25916,8 +25916,8 @@ OH.wtnxgo=k=>{closeModal();const a=k?wtAccOf(k):null;if(!a)return wtModal();cons
   if(d.loc)return TOURS.some(x=>x.id===d.loc)?tourModal():areaModal();
   return wtModal()};
 function wtNextRender(){const b=$('bNext');if(!b||!S)return;const n=wtNext();
-  if(!n){b.firstChild.textContent='下一步';$('nextSub').textContent='';return}
-  b.firstChild.textContent=n.big;$('nextSub').textContent=n.sub;
+  if(!n){b.classList.add('nextb');b.firstChild.textContent='下一步';$('nextSub').textContent='';return}
+  b.firstChild.textContent=n.big;$('nextSub').textContent=n.sub;b.classList.toggle('nextb',n.go!=='none');
   const w=S.wt,sub=$('wtSub');if(sub)sub.textContent=w.acc.length?`已接 ${w.acc.length}・可接 ${w.cards.length}`:`本月 ${w.cards.length} 張・可接 ${w.cards.length}`}
 /* 委託板 */
 let wtOpenCard=null;

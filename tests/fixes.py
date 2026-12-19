@@ -355,12 +355,13 @@ with sync_playwright() as p:
     check(r['three'] == r['ex'] and r['sw'] == [False, True] and r['old'] == [['a'], True], f'靈寵乙案：三型全額、同型換人、舊檔同型兩隻只算一隻 {r}')
     check(ev("DN[5]") == '絕境', '絕境任務標題不再是 undefined')
     # V17.6.24：下一步先開說明視窗、挑來得及辦的、三個提示修正
-    r = ev("""(()=>{closeModal();S.realm=1;S.m=12*180;S.day=0;delete S.wt;wtS();render();const nb=[$('bNext').firstChild.textContent,$('nextSub').textContent];
+    r = ev("""(()=>{closeModal();S.realm=1;S.m=12*180;S.day=0;delete S.wt;wtS();render();const nb=[$('bNext').firstChild.textContent,$('nextSub').textContent];$('bNext').getAnimations().forEach(a=>a.finish());const gold0=[$('bNext').className,$('bNext').matches(':hover')?'hover':getComputedStyle($('bNext')).borderColor];
       wtNextGo();const t0=$('card').innerText;const go0=!!$('card').querySelector('[data-m=wtnxgo]');closeModal();
-      OH.wtacc('h1');closeModal();render();const s1=$('nextSub').textContent;wtNextGo();const t1=$('card').innerText;const steps=$('card').querySelectorAll('.nx-steps li').length,now=$('card').querySelector('.nx-steps li.now')?.innerText||'';
+      OH.wtacc('h1');closeModal();render();const gold1=$('bNext').classList.contains('nextb');const s1=$('nextSub').textContent;wtNextGo();const t1=$('card').innerText;const steps=$('card').querySelectorAll('.nx-steps li').length,now=$('card').querySelector('.nx-steps li.now')?.innerText||'';
       OH.wtnxgo('h1');const opened=$('card').innerText.includes('江湖委託')&&!!$('card').querySelector('[data-m=wtgo][data-id=h1]');closeModal();
-      wtAccOf('h1').st=2;render();wtNextGo();const t2=$('card').innerText;closeModal();delete S.wt;return {nb,t0,go0,s1,t1:t1.slice(0,60),steps,now,opened,t2:t2.includes('去委託板交付')&&t2.includes('可領 20 靈石')}})()""")
+      wtAccOf('h1').st=2;render();wtNextGo();const t2=$('card').innerText;closeModal();delete S.wt;return {nb,gold0,gold1,t0,go0,s1,t1:t1.slice(0,60),steps,now,opened,t2:t2.includes('去委託板交付')&&t2.includes('可領 20 靈石')}})()""")
     check(r['nb'] == ['未接委託', '還未接取江湖委託'] and '幫幫江湖中人！每月委託板都有新的委託' in r['t0'] and r['go0'], f'未接委託：按鈕寫未接委託，視窗只寫幫幫江湖中人 {r}')
+    check('nextb' not in r['gold0'][0] and r['gold0'][1]!='rgb(216, 178, 106)' and r['gold1'], f'未接委託不亮金框，接了委託才亮 {r}')
     check(r['s1'] == '下一步・0/3' and r['steps'] == 3 and '百草谷' in r['now'] and r['opened'] and r['t2'], f'已接：視窗列三步、現在這步寫去哪，按去做這一步才跳到入口；辦完後寫去交付與可領 {r}')
     r = ev("""(()=>{closeModal();S.realm=3;S.m=12*181;delete S.wt;wtS();S.wt.cards=[{k:'3-0',slot:2,amt:137},{k:'3-2',slot:3,amt:152}];OH.wtacc('3-0');OH.wtacc('3-2');closeModal();
       const a=wtAccOf('3-0');S.m=a.m0+1;S.day=19;S.tpNext=0;S.mounts=[];render();const pick=wtPick().k,big=$('bNext').firstChild.textContent;

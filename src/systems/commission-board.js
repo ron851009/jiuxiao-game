@@ -183,8 +183,8 @@ OH.wtnxgo=k=>{closeModal();const a=k?wtAccOf(k):null;if(!a)return wtModal();cons
   if(d.loc)return TOURS.some(x=>x.id===d.loc)?tourModal():areaModal();
   return wtModal()};
 function wtNextRender(){const b=$('bNext');if(!b||!S)return;const n=wtNext();
-  if(!n){b.firstChild.textContent='下一步';$('nextSub').textContent='';return}
-  b.firstChild.textContent=n.big;$('nextSub').textContent=n.sub;
+  if(!n){b.classList.add('nextb');b.firstChild.textContent='下一步';$('nextSub').textContent='';return}
+  b.firstChild.textContent=n.big;$('nextSub').textContent=n.sub;b.classList.toggle('nextb',n.go!=='none');
   const w=S.wt,sub=$('wtSub');if(sub)sub.textContent=w.acc.length?`已接 ${w.acc.length}・可接 ${w.cards.length}`:`本月 ${w.cards.length} 張・可接 ${w.cards.length}`}
 /* 委託板 */
 let wtOpenCard=null;
