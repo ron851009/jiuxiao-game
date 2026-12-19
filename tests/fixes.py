@@ -647,6 +647,10 @@ with sync_playwright() as p:
     ok = all(r[f'{a}_hit'][0] == f'__pri_{a}' and r[f'{a}_hit'][1] == 1 for a in ('valley','lake')) and r['valley_miss'][0] == 'tn_v2_seed_2' and r['lake_miss'][0] == 'tn_v2_angler_2' and r['valley_none'][0] == 'tn_v2_seed_2' and r['lake_none'][0] == 'tn_v2_angler_2'
     check(ok, f'保底續章：主線真的抽中就讓主線（保底留著）；有候選沒抽中、沒有候選都接續章（百草谷、墜星湖從外出歷練入口） {r}')
     check(r['firstPause'] == 52, f'新故事首次暫停心境 +2 不被通用機緣轉換換掉 {r}')
+    # P0 手機可讀性：境界字有暗底、提示提亮；頂端固定列不透明且讓開安全區
+    r = ev("""(()=>{closeModal();const rc=document.querySelector('.rc'),bf=getComputedStyle(rc,'::before'),mi=getComputedStyle(document.querySelector('.mini')),hi=getComputedStyle(document.querySelector('.rc .hint'));
+      return {bg:bf.backgroundImage.includes('radial'),mini:mi.backgroundColor,pad:document.querySelector('.mini').style.paddingTop||mi.paddingTop,hint:hi.color}})()""")
+    check(r['bg'] and r['mini'] == 'rgb(13, 15, 14)' and r['hint'] == 'rgb(221, 211, 184)', f'主畫面境界字加暗底、「點看境界」提亮，頂端固定列完全不透明 {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
