@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.4";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.5";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -1087,15 +1087,15 @@ function choose(j,force){
   const xj0=S.xj,e0=S.org?.earned||0,inj0=S.inj||0;
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
   let r=c.r();curEv=null;S.armed=null;lastFoeK=null;
-  if(!S.dead)r+=craftFixAfter(label,r,cfx0);
+  if(!S.dead&&!ev.sv32)r+=craftFixAfter(label,r,cfx0);
   const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0){S.org.completed=(S.org.completed||0)+1;(S.cnt??={}).fateTk=(S.cnt.fateTk||0)+1}
   if(!S.dead&&curTask)r+=taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0);
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
-  if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
+  if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&!ev.sv32&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
     const room=100-S.xj;
     if(room>0){const gain=Math.min(2,room),beforeR=Math.round(S.xj);S.xj=Math.min(100,S.xj+gain);const showG=Math.max(1,Math.round(S.xj)-beforeR);r+=`\n此行見聞使你有所感觸。心境+${showG}。`}
     else{const gain=Math.max(1,Math.round(rate()*.1));if(!atNeck()){addXw(gain);r+=`\n你將此行見聞化為修行心得。修為+${gain}。`}}

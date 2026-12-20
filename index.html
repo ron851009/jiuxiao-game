@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.4";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.5";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -1794,15 +1794,15 @@ function choose(j,force){
   const xj0=S.xj,e0=S.org?.earned||0,inj0=S.inj||0;
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
   let r=c.r();curEv=null;S.armed=null;lastFoeK=null;
-  if(!S.dead)r+=craftFixAfter(label,r,cfx0);
+  if(!S.dead&&!ev.sv32)r+=craftFixAfter(label,r,cfx0);
   const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0){S.org.completed=(S.org.completed||0)+1;(S.cnt??={}).fateTk=(S.cnt.fateTk||0)+1}
   if(!S.dead&&curTask)r+=taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0);
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
-  if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
+  if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&!ev.sv32&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
     const room=100-S.xj;
     if(room>0){const gain=Math.min(2,room),beforeR=Math.round(S.xj);S.xj=Math.min(100,S.xj+gain);const showG=Math.max(1,Math.round(S.xj)-beforeR);r+=`\n此行見聞使你有所感觸。心境+${showG}。`}
     else{const gain=Math.max(1,Math.round(rate()*.1));if(!atNeck()){addXw(gain);r+=`\n你將此行見聞化為修行心得。修為+${gain}。`}}
@@ -14077,6 +14077,7 @@ C[d] 聽老人們說話|老人們講起她爹年輕時的事，講到天黑都�
 C[e] 看著那尊半身像|半身像只有肩膀和臉，臉上帶著笑。村裡人說，這樣才像他——他一輩子都在扛石頭。|karma+2 xj+4 xw3
 `,{r:1,fade:3});
 const SV2_TALES=32;
+const SV2_DEMO=new Set(Object.keys(SV2));
 /* 故事線 32 則（冠霖 2026-12-20 定稿「故事線32則合併版」），每地 4 則，照定稿四批依序加入。
    共用規則照 story-v2.js：同地同時一條、開頭約 6.5%/趟、隔 7 遊戲日（湖 1 日）、第一次一半第二次保底、拒絕是暫停（零獎、不記完成）。
    記號（set:）一律單一字母；結局照定稿的優先序用記號判斷。實物對照：藥材／靈草一份＝凝露草×3（煉氣、築基）、百年紫參（金丹）、火靈芝（元嬰以上）；
@@ -14174,14 +14175,19 @@ C 打聽市集的主人是誰|小妖們的臉色一下子變了，沒有人回�
 
 # 3
 席間，一隻老狐狸攤主和一隻小妖各備了一份禮，想聽你講人間市集的故事。
-C 講故事，收下老狐狸的靈草|老狐狸聽得瞇起眼睛，把一株百年紫參推到你面前。|i:ginseng xw3 set:g
-C 講故事，收下小妖的夜明石|小妖捧出一塊會發光的石頭。拿到手才發現，是塊含光的赤銅礦。|i:copper xw3 xj+2 set:g
+C 講故事，換老狐狸的靈草|老狐狸聽得瞇起眼睛，說天亮散場時把靈草給你。|xw3 set:g set:h
+C 講故事，換小妖那塊發光的礦石|小妖聽得入迷，說天亮散場時把礦石給你。|xw3 xj+2 set:g set:c
 C 什麼都不換，只吃宴席、聽妖市的見聞|你吃了一整夜，聽了一整夜。|xw5 xj+3 set:n
 
 # 4
 天亮散場。老狐狸送你到林口：「下次來，帶點人間的糖。」
-C[q] 向老狐狸道別|老狐狸看了你一眼：「好奇心在嶺裡活不久。」|xw3 xj+2
-C[!q,g] 向老狐狸道別|老狐狸點點頭。以後你在嶺裡的市場遇到牠，牠都會跟你打聲招呼。|xw4 karma+1 xj+4
+C[q,h] 收下靈草，向老狐狸道別|老狐狸把一株百年紫參交給你，看了你一眼：「好奇心在嶺裡活不久。」|i:ginseng xw3 xj+2
+C[q,c] 收下礦石，向老狐狸道別|小妖把那塊發光的礦石交給你——是塊含光的赤銅。老狐狸看了你一眼：「好奇心在嶺裡活不久。」|i:copper xw3 xj+2
+C[q,!g] 向老狐狸道別|老狐狸看了你一眼：「好奇心在嶺裡活不久。」|xw3 xj+2
+C[!q,h] 收下靈草，向老狐狸道別|老狐狸把一株百年紫參交給你，點點頭。以後你在嶺裡的妖市遇到牠，牠都會跟你打聲招呼。|i:ginseng xw4 karma+1 xj+4
+C[!q,c] 收下礦石，向老狐狸道別|小妖把那塊發光的礦石交給你——是塊含光的赤銅。老狐狸點點頭。以後你在嶺裡的妖市遇到牠，牠都會跟你打聲招呼。|i:copper xw4 karma+1 xj+4
+C[q,g,!h,!c] 向老狐狸道別|老狐狸看了你一眼：「好奇心在嶺裡活不久。」|xw3 xj+2
+C[!q,g,!h,!c] 向老狐狸道別|老狐狸點點頭。以後你在嶺裡的妖市遇到牠，牠都會跟你打聲招呼。|xw4 karma+1 xj+4
 C[!q,n] 向老狐狸道別|小妖塞給你一包山果，你邊走邊吃，吃完了才走出林子。|xw4 xj+5
 `,{r:3,fade:5});
 
@@ -14224,12 +14230,13 @@ C 教她看水流，選放燈的位置|你教她看哪裡的水往河心走。�
 # 3
 上游傳來消息：有條船在淺灘擱淺了，船上的人都平安，正在等水漲。
 C 用河燈標出回航的水線|你在深水道兩邊排上河燈。天黑時燈光連成一線，船上的人看清了路。|xw4 set:a
-C 帶女孩去上游看船|女孩一眼就認出來了：那是爹的船。|xw2 karma+1 set:a
+C 帶女孩去上游看船|女孩一眼就認出來了：那是爹的船。她在岸上拚命揮手，船上的人也揮手回應。|xw2 karma+1 set:k
 S gg 25|下水幫船上的人拉縴脫淺|你們喊著號子，船終於動了。|xw4 set:b|船紋絲不動。你們只好坐在岸邊，等水漲。|xw2 set:c
 
 # 4
-船靠了岸，女孩撲進爹的懷裡。爹說，他們在淺灘困了十天，是靠河燈的光找到方向的。
+船靠了岸，女孩撲進爹的懷裡。⟦a:爹說，他們在淺灘困了十天，是靠那一排河燈，才找到回航的水道。¦k:爹說，他們在淺灘困了十天，看見女兒在岸上揮手，大家才撐了下來。¦b:爹說，多虧你們幫忙拉縴，船才脫了淺。¦c:水漲了，船自己浮了起來，慢慢靠了岸。爹說，困了十天，總算等到水漲。⟧
 C[a] 收下女孩送的新河燈，當場放回河裡|你把燈放回河上。燈一路漂下去，漂得很遠。|xw4 xj+5 karma+2
+C[k] 收下女孩送的新河燈，當場放回河裡|你把燈放回河上。燈一路漂下去，漂得很遠。|xw4 xj+5 karma+2
 C[b] 收下船上的人湊的謝禮|船上的人湊了 40 靈石塞給你。|st+40 xw4 xj+4 karma+2
 C[c] 在岸邊看著|父女倆抱在一起。你坐在岸邊，看著河上的燈。|xw3 xj+5 karma+1
 `,{r:1,fade:3});
@@ -14282,7 +14289,7 @@ C 在樹下給孩子們講外面的故事|孩子們圍成一圈，聽得眼睛�
 # 4
 那天夜裡，樹靈託夢給你：那罈酒是建村的人埋的，說好村子滿一百年時開罈共飲。現在還差十年。
 C[w] 把酒罈埋回去，向老槐賠罪|你把酒罈埋回原處，磕了一個頭。⟦t:旁邊的孩子說起你講過的故事。¦*:⟧|xw3 xj+3 karma+1
-C[!w,t] 聽孩子們說話|孩子們說，長大以後要去看外面的世界。一陣風吹過，槐花落進你懷裡，你收了一捧。|xw4 xj+5 karma+2 i:herb*3
+C[!w,t] 聽孩子們說話|孩子們說，長大以後要去看外面的世界。一陣風吹過，槐花落了你滿身。散場時，村民送你三株凝露草，說是老槐樹下長的。|xw4 xj+5 karma+2 i:herb*3
 C[!w,p] 答應十年後回來看看|槐花落在你的肩上。|xw4 xj+5 karma+2
 `,{r:1,fade:3});
 
@@ -14796,7 +14803,7 @@ C 明確選邊，坐到一邊的席上|你坐了下來，另一邊的大妖瞇�
 宴到一半，兩頭大妖隔著溪對峙，都看著你。
 S[c,!p] wx 45|出面調停，劃分水源和獵場（查清了源頭，比較好談）|兩邊都點了頭。|xw3 karma+1 set:a|談不攏，約好改日再談。|xw1 set:d
 S[!c,!p] wx 30|出面調停，劃分水源和獵場|兩邊都點了頭。|xw3 karma+1 set:a|談不攏，約好改日再談。|xw1 set:d
-S[c,p] wx 30|出面調停，劃分水源和獵場（你偏向過一邊，比較難談）|兩邊都點了頭。|xw3 karma+1 set:a|談不攏，約好改日再談。|xw1 set:d
+S[c,p] wx 30|出面調停，劃分水源和獵場（查清了源頭，但偏向過一邊，兩者相抵）|兩邊都點了頭。|xw3 karma+1 set:a|談不攏，約好改日再談。|xw1 set:d
 S[!c,p] wx 15|出面調停，劃分水源和獵場（你偏向過一邊，比較難談）|兩邊都點了頭。|xw3 karma+1 set:a|談不攏，約好改日再談。|xw1 set:d
 C 選邊相助，壓服另一邊|另一邊被你壓了下去。|xw3 karma-1 set:b
 C 兩邊都不幫，守著宴席，不讓小妖受傷|你站在溪邊，誰也沒能越過去。|xw2 xj+3 set:e
@@ -14878,9 +14885,9 @@ C 去村外探查來者的動向|來的確實是流寇，接應的人被擋在�
 
 # 3
 夜裡，流寇摸到了村外。接應的火把還在遠處。⟦z:村民只能按臨時路線撤。¦*:⟧
-C 照撤離順序，護送老弱先走，青壯殿後|你走在隊伍最後面。|xw2 karma+1 set:b
-S[!m] wx 30|佯裝接應已到：點火敲鑼，裝作援軍進村|流寇退走了。|xw2 xj+2 set:c|被識破了，只好照順序撤離。|xw1 set:d
-S[m] wx 45|佯裝接應已到：點火敲鑼，裝作援軍進村（摸清了流寇的動向，比較好騙）|流寇退走了。|xw2 xj+2 set:c|被識破了，只好照順序撤離。|xw1 set:d
+C ⟦z:按臨時路線¦*:照撤離順序⟧，護送老弱先走，青壯殿後|你走在隊伍最後面。|xw2 karma+1 set:b
+S[!m] wx 30|佯裝接應已到：點火敲鑼，裝作援軍進村|流寇退走了。|xw2 xj+2 set:c|被識破了，只好⟦z:按臨時路線¦*:照順序⟧撤離。|xw1 set:d
+S[m] wx 45|佯裝接應已到：點火敲鑼，裝作援軍進村（摸清了流寇的動向，比較好騙）|流寇退走了。|xw2 xj+2 set:c|被識破了，只好⟦z:按臨時路線¦*:照順序⟧撤離。|xw1 set:d
 C 留在交接點等接應，替撤離的人爭取時間|你守在交接點，一動也不動。|xw3 xj+2 set:a
 
 # 4
@@ -14888,7 +14895,7 @@ C 留在交接點等接應，替撤離的人爭取時間|你守在交接點，�
 C[a] 和村民會合|接應趕到時，你還守在交接點。村民一個不少地會合了。|xw4 karma+2 xj+4 fame+1
 C[b] 和村民會合|老弱都平安，接應的人接手了村子。|xw4 karma+2 xj+5
 C[c] 和村民會合|流寇被鑼聲嚇退了。村民笑著說，這一夜像在唱戲。|xw4 xj+4 karma+1
-C[d] 和村民會合|大家照順序撤到交接點會合，只是多繞了一段路，沒有人受傷。|xw3 xj+4 karma+1
+C[d] 和村民會合|大家⟦z:按臨時路線¦*:照順序⟧撤到交接點會合，只是多繞了一段路，沒有人受傷。|xw3 xj+4 karma+1
 `,{r:4});
 
 svDef('home','v2_annals','青石鎮志','編鎮志的老秀才',`
@@ -14916,6 +14923,13 @@ C[a,!v] 聽他讀|已知的都記下了，缺的地方留白，註明「待考�
 C[k] 聽他讀|鎮志寫得很扎實。老秀才說，經得起後人查。|xw4 xj+4
 C[c] 聽他讀|鎮志留了一欄異說，讓後人自己判斷。|xw4 xj+5
 `,{r:4});
+
+/* 只屬於這 32 則（不含示範 8 則）：choose() 不再把心境轉成通用機緣、不加此行見聞與百藝補經驗，獎勵照定稿 */
+for(const e of EVENTS)if(e.sv2&&!SV2_DEMO.has(e.tnId))e.sv32=1;
+/* 妖市夜宴：守規矩又收了禮，既有的「山坳妖市」偶遇多一句問候（不開新入口） */
+/* test.4 舊檔：第 3 段已當場給過禮、只記 g；此時第 4 段走不再發禮的道別 */
+const svFeastHi=()=>{const t=S?.tn?.v2_feast;return !!(t&&t.x&&/[ghc]/.test(t.f||'')&&!/q/.test(t.f||''))};
+{const re=renderEvent;renderEvent=function(){const ev=curEv;if(ev&&ev.a==='beast'&&typeof ev.t==='string'&&ev.t.startsWith('山坳裡藏著一座妖市')&&svFeastHi()){const t0=ev.t;ev.t=t0+'\n攤位後面的老狐狸認出了你，點點頭：「守規矩的客人，又來了。」';try{return re.apply(this,arguments)}finally{ev.t=t0}}return re.apply(this,arguments)}}
 /* 化神以後改字、執念入道的父母設定 */
 const isR5=()=>S.realm>=5,isRev=()=>S.fate?.id==='revenge',isCur=()=>S.fate?.id==='cure',curA=()=>isCur()&&!S.fate.aheDead,curD=()=>isCur()&&!!S.fate.aheDead;
 const cP=()=>cureCast().p,cCall=()=>cureCast().call;

@@ -20,7 +20,7 @@
     "jiuyou": 76
   },
   "events": 2767,
-  "choices": 6941,
+  "choices": 6947,
   "duplicates": {},
   "missing": 0,
   "stories": 154,
@@ -28,5 +28,5 @@
   "tasks": 390,
   "guests": 250,
   "trials": 17,
-  "digest": "79826f30c9063850e7aa21093aab14f445dbc0033585ef562ecf0ad7ce5ff3e9"
+  "digest": "c940d9d451875fa99acc0e82115c133ad307908186b5ba3c80216a87ef88cf8e"
 }
