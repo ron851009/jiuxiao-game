@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.3";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -546,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.27</span>：新增四段故事 16 則（第一批：谷口的採藥兄妹、斷崖鐵索、殘卷拼圖、妖市夜宴、濕透的航海圖、河燈祈願、井繩與水脈、村口老槐；第二批：百年何首烏、黑霧獸王、地宮水道、狼群報恩、霧中無人廟、沉貨打撈、夜巡更夫、曬鹽灘的鹹泉），每個歷練、遊歷地點各兩則；前一段的選擇決定後一段和結局，拒絕只是暫停。</p>
+  <p class="foot"><span class="jx-release">V17.6.27</span>：新增四段故事 24 則（第一批：谷口的採藥兄妹、斷崖鐵索、殘卷拼圖、妖市夜宴、濕透的航海圖、河燈祈願、井繩與水脈、村口老槐；第二批：百年何首烏、黑霧獸王、地宮水道、狼群報恩、霧中無人廟、沉貨打撈、夜巡更夫、曬鹽灘的鹹泉；第三批：瘴市、山腹礦脈、劍鳴夜話、雷雨夜護妖、星墜之夜、河妖傳聞、荒村義莊、歸鄉的鏢師），每個歷練、遊歷地點各三則；前一段的選擇決定後一段和結局，拒絕只是暫停。</p>
 </section>
 </div>
 
