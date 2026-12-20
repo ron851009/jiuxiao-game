@@ -25,7 +25,8 @@ function svPick(area){
 /* 先照原本順序抽一次：這趟真的抽中主線／找孩子／九幽魔將就照出、不算回訪；沒抽中才看故事（不重抽主線、不改它的機率） */
 {const pe=pickEvent;pickEvent=function(area){
   const e=pe(area);if(e&&(e.pri||e===CHILDEV))return e;
-  return svPick(area)||e;
+  const echoId=echoFor(area,e);
+  return echoId?{echoId}:svPick(area)||e;
 }}
 
 svDef('valley','v2_seed','藥圃借種人','谷中的老人',`

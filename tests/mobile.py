@@ -101,7 +101,7 @@ def run(browser, baseline, width):
         page.goto(url)
         expect(page.locator('.plq h1')).to_have_text('九霄修仙錄')
         badge = page.locator('.plq .rule').first.evaluate("e=>getComputedStyle(e,'::after').content")
-        check(('測試版' in badge) == test, '測試站標示' if test else '正式站隱藏標示')
+        check('測試版' not in badge, '正式候選與正式站均無測試標示')
         return page
 
     def create(page):

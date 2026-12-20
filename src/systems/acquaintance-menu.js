@@ -9,5 +9,47 @@ function tnList(){
   modal(`<h3>人間故人</h3>${mh}${ex}${g||(mh||ex?'':'<p class="empty">還沒有故人。下山遊歷時，會遇到一些一再重逢的人。</p>')}<div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
 }
 function tnDetail(k){const p=TNP[k],s=S.tn?.[k];if(!p||!s)return tnList();
-  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
+  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.echoBook?.[k]?`<button data-m="echo" data-id="${k}">相關往事</button>`:''}<div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
 Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
+
+// 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
+const ECHO_DAYS=7;
+const ECHOES={
+  v2_school:{segment:4,choice:'把字帖掛回教室',text:'你推開學堂的門。窗紙換過了，那張舊字帖還掛在牆上，紙角被小手仔細地抹平了。'},
+  v2_ferry:{segment:2,choice:'陪他等一個傍晚',text:'兩位老人並肩坐在船尾。老伯挪了挪，給你讓出一個位置：「上回你陪我等，這回坐一會吧。」'}
+};
+function echoReady(id){
+  const rec=S.echoBook?.[id],st=svSt(id);
+  return !!rec&&rec.seen==null&&st.x&&svClock()-st.d>=ECHO_DAYS;
+}
+function echoFor(area,event){
+  if(!area.tour||event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svActive(area))return;
+  return Object.keys(ECHOES).find(id=>SV2[id].a===area.id&&echoReady(id));
+}
+function echoLink(id){
+  const rec=S.echoBook[id];
+  const label=rec.seen==null?'已記入因果簿：':'已補記回音・';
+  const tail=rec.seen==null?rec.choice:TNP[id].n;
+  const row=$('card').querySelector('.row');
+  if(row)row.insertAdjacentHTML('beforebegin',`<p class="echo-note">${label}<wbr><span class="echo-tail">${esc(tail)}<button class="echo-view" data-m="echo" data-id="${id}">查看</button></span></p>`);
+}
+function echoRecord(ev,label){
+  const id=ev.tnId,d=ECHOES[id];
+  if(!d||S.echoBook?.[id]||ev.tnSeg!==d.segment||label!==d.choice||svSt(id).s!==d.segment)return;
+  (S.echoBook??={})[id]={choice:label,day:svClock()};
+  echoLink(id);
+}
+function echoShow(area,id){
+  curArea=area;curEv=null;notes=[];
+  showResult(ECHOES[id].text);
+  S.echoBook[id].seen=svClock();
+  echoLink(id);
+}
+let echoBack='';
+OH.echo=id=>{
+  const rec=S.echoBook?.[id];if(!rec)return;
+  echoBack=$('card').innerHTML;
+  const state=rec.seen!=null?'已親眼看到回音':echoReady(id)?'可回訪':svSt(id).x?'未了・過些時日再去看看':'未了・故事尚未完結';
+  modal(`<h3>因果簿・${TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${TNAREA[SV2[id].a]}・${state}</p>${rec.seen!=null?`<p>${ECHOES[id].text}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
+};
+OH.echoBack=()=>{modal(echoBack);echoBack=''};
