@@ -1,0 +1,57 @@
+"""Isolated touch tests on the test branch origin. No network or player saves."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+url='https://test.jiuxiao-test.pages.dev/'
+html=Path('index.html').read_text().replace('function startBattle(j,fe){','window.inspectGame=s=>eval(s);function startBattle(j,fe){',1)
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    p=b.new_page(viewport=dict(width=375,height=812),is_mobile=True,has_touch=True,service_workers='block')
+    p.set_default_timeout(3500)
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html;charset=utf-8') if r.request.url==url else r.abort())
+    p.goto(url)
+    def tap(q): p.locator(q).first.tap()
+    def ev(s): return p.evaluate("s=>window.inspectGame(s)",s)
+    tap('[data-m=introok]')
+    p.fill('#nmIn','初行')
+    for k in ['begin','mode_select][data-id=free','mode_confirm']: tap('[data-m='+k+']')
+    p.wait_for_timeout(500)
+    ev("closeModal();render()")
+    def panel(k,t):
+        snap="JSON.stringify([S.m,S.day,S.bag,S.stones,S.inj,S.xw])"
+        before=ev(snap)
+        tap('#xtAdvice [data-xtgo='+k+']')
+        assert t in p.inner_text('#card'),p.inner_text('#card')[:120]
+        assert ev(snap)==before
+    panel('rest','閉關')
+    ev('closeModal();seclude(120);render()')
+    panel('break','衝關')
+    ev('window.random0=Math.random;Math.random=()=>0.01')
+    tap('[data-m=btgo]')
+    ev('Math.random=random0;closeModal();render()')
+    assert ev('S.realm')==1
+    panel('field','外出歷練')
+    ev("closeModal();Math.random=()=>0.9;explore(0);choose(0,true);Math.random=random0;save();render()")
+    print(ev("[$('card').innerText.slice(-70),S.flags.xtPrep]"))
+    tap('[data-m=close]')
+    ev("S.inj=5;S.bag={heal:1};render()")
+    panel('bag','丹藥・靈果')
+    assert p.locator('[data-bag=pills][open]').count()
+    ev('closeModal();S.bag={};render()')
+    panel('heal','痊癒')
+    ev('closeModal();S.inj=0;S.stones=0;render()')
+    panel('rest','閉關')
+    ev('closeModal();render()')
+    tap('#xtAdvice [data-xtgo=skip]')
+    ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal();render()")
+    assert not ev('xtAdvice()') and ev('!!xtAdvice(true)')
+    for rng in [.99,.01]:
+        ev("S.flags.xtPrep=true;S.bag={herb:2};S.stones=10;S.inj=0;render()")
+        panel('pill','聚氣丹')
+        ev(f"Math.random=()=>{rng};brew(alSel);Math.random=random0;save();closeModal();render()")
+        assert ev('!xtAdvice()&&S.alch.xp>0&&(pqCount("qi")>0)')==(rng<.5)
+        assert not ev('xtAdvice()')
+    assert not errors,errors
+    print('PASS A')
