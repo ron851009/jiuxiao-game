@@ -6,7 +6,7 @@ const SV2={},SV2_OPEN=.065;
 const svGap=a=>a==='lake'?1:7,svClock=()=>S.m*30+(S.day||0);
 const svSt=id=>S.tn?.[id]||{s:0,x:0,f:''};
 function svDef(a,id,name,role,src,o){
-  const _r=TN(a,id,name,role,src,{});TNP[id].v2=1;SV2[id]={a,r:o.r,fade:o.fade};
+  const _r=TN(a,id,name,role,src,{});TNP[id].v2=1;SV2[id]={a,r:o.r,st:o.st||0,fade:o.fade};
   for(const e of EVENTS)if(e.tnId===id){e.w=0;e.sv2=1;const n=e.tnSeg;e.c=()=>{const st=svSt(id);return !st.x&&st.s===n-1}}
 }
 function svActive(area){return Object.keys(SV2).find(id=>SV2[id].a===area.id&&svSt(id).s>0&&!svSt(id).x)}
@@ -17,7 +17,7 @@ function svPick(area){
   const cur=svActive(area);
   if(cur){const st=tns(cur);if(svClock()-(st.d??-1e9)<svGap(area.id))return null;
     if((st.v||0)>=1||Math.random()<.5){st.v=0;return svSeg(cur,st.s+1)||null}st.v=1;return null}
-  const L=Object.keys(SV2).filter(id=>SV2[id].a===area.id&&!svSt(id).x&&svSt(id).s===0&&S.realm>=SV2[id].r);if(!L.length)return null;
+  const L=Object.keys(SV2).filter(id=>SV2[id].a===area.id&&!svSt(id).x&&svSt(id).s===0&&(S.realm>SV2[id].r||S.realm===SV2[id].r&&(S.stage||0)>=SV2[id].st));if(!L.length)return null;
   const W=L.map(id=>SV2[id].fade!=null&&S.realm>=SV2[id].fade?.2:1),tw=W.reduce((s,x)=>s+x,0);
   if(Math.random()>=SV2_OPEN*tw/L.length)return null;
   let t=Math.random()*tw;for(let i=0;i<L.length;i++)if((t-=W[i])<0)return svSeg(L[i],1);return svSeg(L[0],1);

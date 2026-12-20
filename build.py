@@ -419,6 +419,7 @@ SYSTEM_ANCHORS = {
     'pet-adoption': b'function adoptOrAsk(',
     'law-insight': b'function lawCapped(',
     'story-v2': b'const SV2={},SV2_OPEN=',
+    'story-v2-tales': b'const SV2_TALES=',
     'abyss-combat': b"if(k==='fight'&&S){if(curArea?.id==='jiuyou')",
     'abyss-artifacts': b'const JYANC=',
     'quest-abyss-intro': b'{const qm=questModal;questModal=function(tab){qm(tab)',
