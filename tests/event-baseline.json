@@ -1,15 +1,15 @@
 {
   "areas": {
-    "valley": 127,
-    "mist": 125,
-    "ruin": 130,
+    "valley": 143,
+    "mist": 141,
+    "ruin": 146,
     "*": 19,
-    "home": 343,
-    "east": 338,
-    "north": 330,
+    "home": 359,
+    "east": 354,
+    "north": 346,
     "tour": 9,
-    "beast": 127,
-    "lake": 121,
+    "beast": 143,
+    "lake": 137,
     "any": 24,
     "qiyu": 20,
     "sect": 556,
@@ -19,14 +19,14 @@
     "qiyu_lake": 10,
     "jiuyou": 76
   },
-  "events": 2639,
-  "choices": 6558,
+  "events": 2767,
+  "choices": 6947,
   "duplicates": {},
   "missing": 0,
-  "stories": 122,
-  "segments": 464,
+  "stories": 154,
+  "segments": 592,
   "tasks": 390,
   "guests": 250,
   "trials": 17,
-  "digest": "f7d28afa6d7686bf5e83c4f7626e3726b833fad75f0998584f0f174eb419adf3"
+  "digest": "c940d9d451875fa99acc0e82115c133ad307908186b5ba3c80216a87ef88cf8e"
 }

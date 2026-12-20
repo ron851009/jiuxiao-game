@@ -595,7 +595,7 @@ with sync_playwright() as p:
     check(r['ok0'] and r['got'] and all('引回' not in t and '護送' not in t for t in r['v1']) and r['kept'] and r['blk'] and r['edge'] == 5, f'星匣大獎跨轉世只領一次、已持有星源先說明、下一戰 +5% {r}')
     # 故事引擎（v2）：開頭機率與淡出、拒絕暫停、隔 7 日（湖 1 日）、第一次一半第二次保底、主線優先、轉世清空、不進一般池
     r = ev("""(()=>{closeModal();const R0=Math.random;const seq=a=>{let i=0;Math.random=()=>a[Math.min(i++,a.length-1)]};const V=AREAS.find(a=>a.id==='valley'),L=AREAS.find(a=>a.id==='lake')||{id:'lake'};
-      S.tn={};S.realm=1;S.m=12*100;S.day=0;
+      S.tn={};for(const k in SV2)if(SV2[k].a==='valley'&&k!=='v2_seed')S.tn[k]={s:4,x:1,f:'',h:[]};S.realm=1;S.m=12*100;S.day=0;
       seq([.064,0]);const o1=svPick(V)?.id;seq([.066,0]);const o2=svPick(V);S.realm=3;seq([.012,0]);const f1=svPick(V)?.id;seq([.014,0]);const f2=svPick(V);S.realm=1;
       const e1=svSeg('v2_seed',1);curEv=e1;curArea=V;const pz=e1.ch.find(c=>/婉拒/.test(typeof c.t==='function'?c.t():c.t));pz.r();const afterPause=[svSt('v2_seed').s,svSt('v2_seed').x];
       e1.ch[0].r();const st=tns('v2_seed');const d0=st.d;
@@ -605,8 +605,8 @@ with sync_playwright() as p:
       Math.random=R0;const pool=EVENTS.filter(e=>(inArea(e,V)||e.a==='any')&&e.w>0&&okEv(e));const inPool=pool.some(e=>e.sv2);
       const nc=newChar('轉世');const reb=!nc.tn||!Object.keys(nc.tn).some(k=>/^v2_/.test(k));
       delete S.tn;const oldOk=svPick(V)===null||true;
-      return {o1,o2:!!o2,f1,f2:!!f2,afterPause,d0,soon:!!soon,miss:!!miss,v1,sure,lake1,viaPick,vAfter,inPool,reb,oldOk,n:Object.keys(SV2).length,areas:Object.values(SV2).map(x=>x.a).sort().join(',')}})()""")
-    check(r['o1'] == 'tn_v2_seed_1' and not r['o2'] and r['f1'] == 'tn_v2_seed_1' and not r['f2'], f'新故事開頭約 6.5%／趟，到淡出境界降到五分之一 {r}')
+      return {o1,o2:!!o2,f1,f2:!!f2,afterPause,d0,soon:!!soon,miss:!!miss,v1,sure,lake1,viaPick,vAfter,inPool,reb,oldOk,n:Object.keys(SV2).filter(k=>['v2_seed','v2_bell','v2_lion','v2_imp','v2_angler','v2_ferry','v2_school','v2_mason'].includes(k)).length,areas:['v2_seed','v2_bell','v2_lion','v2_imp','v2_angler','v2_ferry','v2_school','v2_mason'].map(k=>SV2[k].a).sort().join(',')}})()""")
+    check(r['o1'] == 'tn_v2_seed_1' and not r['o2'] and r['f1'] == 'tn_v2_seed_1' and not r['f2'], f'新故事開頭約 6.5%／趟，到淡出境界降到五分之一（同地其他故事先標完成） {r}')
     check(r['afterPause'] == [0, 0] and r['d0'] is not None, f'拒絕是暫停：不前進、不記完成，完成一段記下日子 {r}')
     check(not r['soon'] and not r['miss'] and r['v1'] == 1 and r['sure'] == 'tn_v2_seed_2' and r['lake1'] == 'tn_v2_angler_2', f'隔 7 遊戲日（湖 1 日）才算回訪；第一次約一半，第二次保底接上 {r}')
     check(r['viaPick'] and not str(r['viaPick']).startswith('tn_v2') and not str(r['viaPick']).startswith('err') and r['vAfter'] == 0, f'當趟有主線優先，主線先出、這趟不算回訪 {r}')
@@ -667,6 +667,90 @@ with sync_playwright() as p:
       const logs=S.log.map(x=>x.s).join('\\n');const NL=S.log.length;S.log=LOG0;
       return {help:miss(h,'說明'),log:miss(logs,'紀事'),star:h.includes('北斗星源（九霄靈物榜第 12）'),nlog:NL,logs}})()""")
     check(not r['help'] and not r['log'] and r['star'] and r['nlog'] >= 3, f'玩法說明與紀事裡的靈物名都帶完整九霄靈物榜排名（含回潮的星匣北斗星源第 12） {r}')
+    # 江湖委託全面掃描：85 張 × 委託板收起／詳情、已接四種狀態、下一步、主畫面按鈕、來不及視窗、地點入口、舊檔、事件正文／每個選項勝敗／交付，畫面不得出現 undefined／NaN／null
+    r = ev(r"""(()=>{closeModal();const BAD=/undefined|NaN|\bnull\b|\[object/;const bad=[];const seen=new Set();let screens=0;
+const chk=(k,where,txt)=>{screens++;if(BAD.test(txt)){const m=txt.match(new RegExp('.{0,40}('+BAD.source+').{0,20}'));const key=k+'|'+where;if(!seen.has(key)){seen.add(key);bad.push([k,where,m?m[0]:txt.slice(0,60)])}}};
+const keys=[...Object.keys(WT_HW)];for(let t=1;t<=6;t++)for(let i=0;i<12;i++)keys.push(t+'-'+i);
+const R0=Math.random;
+for(const k of keys){const d=wtDef(k);const vs=d.k==='h12'?['a','b']:[undefined];
+ for(const v of vs)for(const fm of [0,1])for(const mat of [0,1]){
+  if(mat&&!( !d.hw&&d.sk&&d.sk.k==='fix'))continue;
+  const base=()=>{S.realm=d.t;S.stage=0;S.m=12*210;S.day=3;S.dead=false;S.inj=0;S.stones=9999;S.fame=fm?10:0;S.wt={m:S.m,cards:[{k,slot:2,amt:200,fm,v}],acc:[],done:{}}};
+  base();wtOpenCard=null;wtModal();chk(k,'板・收起',$('card').innerText);wtOpenCard=k;wtModal();chk(k,'板・詳情',$('card').innerText);closeModal();wtOpenCard=null;
+  OH.wtacc(mat?k+':m':k);closeModal();const a=wtAccOf(k);if(!a){bad.push([k,'接不了','']);continue}if(v)a.v=v;
+  for(const st of ['go','p1','ready','late']){
+    a.st=st==='ready'?2:0;a.p=st==='p1'?1:0;if(st==='late'){S.m=a.m0+1;S.day=29}else{S.m=a.m0;S.day=3}
+    wtModal();chk(k,'板・已接・'+st,$('card').innerText);closeModal();
+    try{wtNextModal();chk(k,'下一步・'+st,$('card').innerText)}catch(x){bad.push([k,'下一步例外',String(x)])}closeModal();
+    try{render();chk(k,'主畫面按鈕・'+st,($('bNext')?.innerText||'')+' '+($('nextSub')?.innerText||''))}catch(x){bad.push([k,'render例外',String(x)])}
+    if(st==='late'&&d.loc){try{OH.wtgo(k);chk(k,'來不及視窗',$('card').innerText)}catch(x){bad.push([k,'wtgo例外',String(x)])}closeModal()}
+  }
+  // 地點入口按鈕
+  if(d.loc){S.m=a.m0;S.day=3;a.st=0;for(let i=0;i<AREAS.length;i++){try{areaModal(i);if($('card').innerText.includes(wtTitle(d,a).slice(0,4)))chk(k,'歷練入口',$('card').innerText)}catch(x){}closeModal()}
+    for(let i=0;i<TOURS.length;i++){try{tourModal(i);if($('card').innerText.includes(wtTitle(d,a).slice(0,4)))chk(k,'遊歷入口',$('card').innerText)}catch(x){}closeModal()}}
+  // 舊存檔：卡片與已接缺 fm／amt／v／mat
+  {const sv=JSON.stringify(S.wt);S.wt={m:S.m,cards:[{k,slot:2,amt:180}],acc:[{k,m0:S.m,st:0,amt:180}],done:{}};try{wtOpenCard=k;wtModal();chk(k,'舊檔缺欄位',$('card').innerText);wtNextModal();chk(k,'舊檔下一步',$('card').innerText)}catch(x){bad.push([k,'舊檔例外',String(x)])}closeModal();wtOpenCard=null;S.wt=JSON.parse(sv)}
+  // 事件：每個選項、勝敗各一次
+  if(d.loc||d.k==='h12'){for(let j=0;j<8;j++)for(const win of [true,false]){
+    S.m=a.m0;S.day=3;a.st=0;a.p=0;S.inj=0;S.dead=false;
+    let ev;try{ev=wtEvent(a,d)}catch(x){bad.push([k,'wtEvent例外',String(x)]);break}
+    if(!ev)break;if(j===0&&win)chk(k,'事件正文',typeof ev.t==='function'?ev.t():ev.t);
+    const C=(ev.ch||[]);if(j>=C.length)break;const c=C[j];
+    const lb=typeof c.t==='function'?c.t():c.t;chk(k,'事件選項'+j,lb||'');
+    curEv=ev;curArea=AREAS[0];forcedFight=win;Math.random=()=>win?0:.999;let r='';try{r=c.r()}catch(x){bad.push([k,'選項例外'+j,String(x)])}Math.random=R0;forcedFight=null;
+    chk(k,'事件結果'+j+(win?'勝':'敗'),String(r));
+    if(a.st===2){const L0=S.log.length;try{OH.wtpay(k);chk(k,'交付結果',$('card').innerText+' '+(S.log[0]?.s||''))}catch(x){bad.push([k,'交付例外',String(x)])}closeModal();
+      if(!wtAccOf(k)){S.wt.acc=[];base();OH.wtacc(mat?k+':m':k);closeModal();}}
+  }}
+  closeModal();
+ }}
+return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})})()""")
+    import json as _j
+    r = _j.loads(r)
+    check(r['n'] == 85 and r['screens'] > 4000 and r['nb'] == 0, f"江湖委託 {r['n']} 張、{r['screens']} 個畫面都沒有 undefined／NaN／null {r['bad'][:5]}")
+    # 故事線 32 則（逐批加入）：每則各境界隨機走——修為不超過約 12 個月、實物至多一份、暫停零獎、不卡死、無亂碼
+    r = ev("(()=>{const f=(ONLY)=>{closeModal();const out={};const R=rate;const BAD=/undefined|NaN|⟦|⟧|\\bnull\\b/;\nfor(const id of Object.keys(SV2)){if(ONLY&&!ONLY.includes(id))continue;const res={runs:0,maxM:0,maxItems:0,bad:[],ends:{},pauses:0,pauseGain:0,stuck:0,realms:{}};\n  for(const realm of [SV2[id].r,Math.min(SV2[id].r+1,7),Math.max(SV2[id].r,2)])for(let k=0;k<200;k++){delete S.tn?.[id];S.realm=realm;S.stage=3;S.stones=9999;S.bag={heal:k%2};S.xw=0;S.inj=0;S.dead=false;S.karma=0;S.xj=50;\n    let months=0,items=0,stoneGain=false,steps=0,path=[];\n    while(steps++<20){const st=svSt(id);if(st.x)break;const ev=svSeg(id,st.s+1);if(!ev||!ev.c()){res.stuck++;break}\n      curEv=ev;curArea={id:SV2[id].a};const t=typeof ev.t==='function'?ev.t():ev.t;if(BAD.test(t))res.bad.push(ev.id+':t');\n      const C=ev.ch.filter(c=>!c.c||c.c());if(!C.length){res.bad.push(ev.id+':無選項:'+st.f);break}\n      const pick=C[Math.floor(Math.random()*C.length)];const lb=typeof pick.t==='function'?pick.t():pick.t;if(BAD.test(lb))res.bad.push(ev.id+':lb:'+lb);\n      forcedFight=Math.random()<.5;const x0=S.xw,s0=S.stones,b0=Object.entries(S.bag).filter(([k])=>k!=='heal').reduce((s,[,x])=>s+x,0),ss=st.s,k0=S.karma;\n      let r='';try{r=pick.r()}catch(e){res.bad.push(ev.id+':例外:'+e)}forcedFight=null;if(BAD.test(r))res.bad.push(ev.id+':r:'+r.slice(0,40));\n      const dm=(S.xw-x0)/R(),b1=Object.entries(S.bag).filter(([k])=>k!=='heal').reduce((s,[,x])=>s+x,0);\n      if(svSt(id).s===ss&&!svSt(id).x){res.pauses++;if(dm>0||b1>b0||S.stones>s0||S.karma!==k0)res.pauseGain++;break}\n      months+=dm;if(b1>b0)items+=1;if(S.stones>s0){items+=1}path.push(svSt(id).s+':'+lb.slice(0,8))}\n    res.runs++;if(svSt(id).x){const e=svSt(id).f.split('').sort().join('')+'|'+(path[path.length-1]||'');res.ends[e]=(res.ends[e]||0)+1}res.maxM=Math.max(res.maxM,Math.round(months*10)/10);res.maxItems=Math.max(res.maxItems,items)}\n  res.bad=[...new Set(res.bad)].slice(0,6);out[id]=res}\nreturn JSON.stringify(out)};return f(null)})()")
+    import json as _j2
+    r = _j2.loads(r)
+    _demo = ['v2_seed','v2_bell','v2_lion','v2_imp','v2_angler','v2_ferry','v2_school','v2_mason']
+    tales = {k:v for k,v in r.items() if k not in _demo}
+    badt = {k:(v['maxM'],v['maxItems'],v['pauseGain'],v['stuck'],v['bad']) for k,v in tales.items() if v['maxM']>12.5 or v['maxItems']>1 or v['pauseGain'] or v['stuck'] or v['bad']}
+    check(len(tales) >= 8 and not badt, f'故事線 {len(tales)} 則：修為 ≤ 約 12 個月、實物 ≤ 1、暫停零獎、不卡死、無亂碼 {badt}')
+    r = ev("(()=>{closeModal();S.tn={};S.realm=1;S.stage=2;const e2=svSeg('v2_scroll',2),e3=svSeg('v2_scroll',3);tns('v2_scroll').s=1;const lab=e=>e.ch.filter(c=>!c.c||c.c()).map(c=>typeof c.t==='function'?c.t():c.t);const q1=lab(e2);tns('v2_scroll').s=2;const f1=lab(e3);S.realm=2;const f2=lab(e3);tns('v2_scroll').s=1;const q2=lab(e2);S.tn={v2_bell:{s:4,x:1,f:'',h:[]}};S.realm=1;S.stage=1;const R0=Math.random;Math.random=()=>0;const ar=AREAS.find(a=>a.id==='mist');let o1=null;for(let i=0;i<5;i++){const x=svPick(ar);if(x){o1=x.tnId;break}}S.stage=2;let o2=null;for(let i=0;i<8;i++){const x=svPick(ar);if(x&&x.tnId==='v2_chain'){o2=x.tnId;break}}Math.random=R0;S.tn={};return {q1:q1.some(t=>/回頭/.test(t)),q2:q2.some(t=>/回頭/.test(t)),f1:f1.some(t=>/正面打倒/.test(t)),f2:f2.some(t=>/正面打倒/.test(t)),o1,o2}})()")
+    check(not r['q1'] and r['q2'] and not r['f1'] and r['f2'] and r['o1'] != 'v2_chain' and r['o2'] == 'v2_chain', f'故事的築基選項煉氣看不到（含戰鬥選項）；斷崖鐵索煉氣後期才開頭 {r}')
+    # V17.6.27-test.5：32 則故事走 choose() 不再被通用補益加獎；妖市第 3 段只記選擇、第 4 段才發一份
+    r = ev(r"""(()=>{closeModal();const R0=Math.random;const A=AREAS.find(a=>a.id==='beast');const sr=showResult;let txt='';showResult=x=>{txt=x};
+      const pick=(seg,lab)=>{const e=svSeg('v2_feast',seg);curEv=e;curArea=A;renderEvent();const j=e.ch.findIndex(c=>(!c.c||c.c())&&(typeof c.t==='function'?c.t():c.t).includes(lab));closeModal();Math.random=()=>.01;try{choose(j)}finally{Math.random=R0}closeModal();return j};
+      const items=()=>Object.keys(S.bag).filter(k=>k!=='heal'&&S.bag[k]>0).map(k=>k+S.bag[k]).sort().join(',');
+      const run=(q)=>{S.tn={};S.realm=3;S.stage=0;S.bag={};S.stones=100;S.xj=50;pick(1,'空手');pick(2,q?'打聽':'照規矩');const lb3=svSeg('v2_feast',3).ch.map(c=>typeof c.t==='function'?c.t():c.t).join('/');
+        pick(3,'發光的礦石');const b3=items(),t3=txt;const L4=svSeg('v2_feast',4).ch.filter(c=>!c.c||c.c()).map(c=>typeof c.t==='function'?c.t():c.t);curEv=svSeg('v2_feast',4);curArea=A;renderEvent();closeModal();Math.random=()=>.01;try{choose(svSeg('v2_feast',4).ch.findIndex(c=>!c.c||c.c()))}finally{Math.random=R0}closeModal();
+        return {lb3,b3,t3,L4,b4:items(),t4:txt,f:svSt('v2_feast').f}};
+      const ok=run(false),q=run(true);
+      /* test.4 舊檔：第 3 段已給過禮、只記 g */
+      S.tn={v2_feast:{s:3,m:S.m,f:'g',x:0,h:[],d:0,v:0}};S.bag={copper:1};const L4o=svSeg('v2_feast',4).ch.filter(c=>!c.c||c.c()).map(c=>typeof c.t==='function'?c.t():c.t);
+      curEv=svSeg('v2_feast',4);curArea=A;renderEvent();closeModal();Math.random=()=>.01;try{choose(svSeg('v2_feast',4).ch.findIndex(c=>!c.c||c.c()))}finally{Math.random=R0}closeModal();const old=items();
+      /* 既有妖市偶遇的問候：守規矩又收禮才有 */
+      const mk=EVENTS.find(e=>e.a==='beast'&&typeof e.t==='string'&&e.t.startsWith('山坳裡藏著一座妖市'));const hi=f=>{S.tn={v2_feast:{s:4,x:f===null?0:1,f:f||'',h:[]}};curEv=mk;curArea=A;renderEvent();const t=document.querySelector('#modal[open]')?.innerText||'';closeModal();curEv=null;return /守規矩的客人/.test(t)};
+      const greet=[hi('gc'),hi('gh'),hi('gcq'),hi('n'),hi(null),mk.t.includes('守規矩')];showResult=sr;return {ok,q,L4o,old,greet}})()""")
+    ok, q = r['ok'], r['q']
+    check('發光的礦石' in ok['lb3'] and '夜明石' not in ok['lb3'] and ok['b3'] == '' and '赤銅' not in ok['t3'] and '機緣' not in ok['t3'] and ok['b4'] == 'copper1' and '機緣' not in ok['t4']
+          and q['b3'] == '' and q['b4'] == 'copper1' and len(q['L4']) == 1 and len(ok['L4']) == 1, f'妖市夜宴第 3 段只記選擇、第 4 段才發赤銅一份（含探問主人），不再加凝元丹 {r}')
+    check(r['L4o'] == ['向老狐狸道別'] and r['old'] == 'copper1' and r['greet'] == [True, True, False, False, False, False], f'妖市 test.4 舊檔可走完不重發；既有妖市偶遇只在守規矩收禮後多一句問候 {r}')
+    # 台詞與分支對齊：河燈、老槐、援軍、停戰宴
+    r = ev(r"""(()=>{closeModal();const T=(id,seg,f)=>{S.tn={[id]:{s:seg-1,x:0,f,h:[]}};const e=svSeg(id,seg);const L=e.ch.filter(c=>!c.c||c.c());return {t:typeof e.t==='function'?e.t():e.t,L:L.map(c=>typeof c.t==='function'?c.t():c.t),R:L.map(c=>{const s=JSON.stringify(S);Math.random=()=>.99;let x='';try{x=c.r()}catch(e){}S=JSON.parse(s);return x})}};
+      const R0=Math.random;const lamp=['a','k','b','c'].map(f=>T('v2_lamp',4,f).t);const loc=T('v2_locust',4,'t');
+      const rz3=T('v2_relief',3,'z'),rz4=T('v2_relief',4,'zd'),r3=T('v2_relief',3,''),r4=T('v2_relief',4,'d');const tr=T('v2_truce',3,'cp');Math.random=R0;
+      return {lamp,loc:loc.R.join('|'),rz3:rz3.t+rz3.L.join('/')+rz3.R.join('/'),rz4:rz4.R.join('/'),r3:r3.L.join('/')+r3.R.join('/'),r4:r4.R.join('/'),tr:tr.L.join('/')}})()""")
+    lp = r['lamp']
+    check('河燈' in lp[0] and all('河燈' not in x for x in lp[1:]) and '揮手' in lp[1] and '拉縴' in lp[2] and '水漲' in lp[3], f'河燈祈願：只有標航道才說靠燈回航，看船／拉縴／等水漲各自合理 {lp}')
+    check('凝露草' in r['loc'] and '槐花' in r['loc'], f'村口老槐：保留槐花畫面，明寫送凝露草 ×3 {r["loc"]}')
+    check('臨時路線' in r['rz3'] and '照撤離順序' not in r['rz3'] and '照順序' not in r['rz3'] and '臨時路線' in r['rz4'] and '照順序' not in r['rz4']
+          and '照撤離順序' in r['r3'] and '照順序' in r['r4'], f'援軍未到：沒定好順序時第 3、4 段都改說臨時路線 {r}')
+    check('兩者相抵' in r['tr'] and '比較難談）' not in r['tr'].split('兩者相抵')[0][-8:], f'嶺中停戰宴：查清源頭＋偏向一方提示寫兩者相抵 {r["tr"]}')
+    # 32 則全分支照玩家點選流程走（renderEvent → choose，打鬥照 endBattle），含存讀檔：另由工具窮舉
+    import subprocess as _sp
+    _o = _sp.run([sys.executable, str(Path(__file__).parent / 'tools' / 'story_choose_walk.py'), str(Path(__file__).parent.parent / 'index.html')], capture_output=True, text=True, timeout=580).stdout.strip().splitlines()
+    check(bool(_o) and _o[-1].startswith('全部 PASS 32 則'), f'32 則故事 choose() 全分支：每條實物或謝禮至多一份、修為 ≤ 約 12 個月、名聲 ≤ +1、不解鎖物品、暫停零獎、存讀檔不重發 {[x[:160] for x in _o if not x.startswith("PASS")][:4]}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
