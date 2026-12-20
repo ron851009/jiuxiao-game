@@ -7,12 +7,12 @@ function tnChoice(line,id,n,last){
   const k=m[1],req=m[3]||'',p=tnSplit(m[4]);
   const okF=(k==='C'?p[2]:p[3])||'',failF=(k==='C'?'':p[5])||'';
   const okSets=[...okF.matchAll(/set:(\w+)/g)].flatMap(x=>[...x[1]]),failSets=[...failF.matchAll(/set:(\w+)/g)].flatMap(x=>[...x[1]]);
-  const okStop=/\bstop\b/.test(okF),failStop=/\bstop\b/.test(failF);
-  const clean=s=>s==null?s:s.replace(/\s*(set:\w+|stop)\b/g,'').trim();
+  const okStop=/\bstop\b/.test(okF),failStop=/\bstop\b/.test(failF),okPause=/\bpause\b/.test(okF);
+  const clean=s=>s==null?s:s.replace(/\s*(set:\w+|stop|pause)\b/g,'').trim();
   const P=p.map(clean);const base=tvChoice(k+' '+P.join('|'));if(!base)return null;
-  const T=base.t,R=base.r,C=base.c;
+  const T=base.t,R=base.r,C=base.c;if(okPause)base.pause=1;
   base.t=()=>TNB(typeof T==='function'?T():T,id);
-  base.r=()=>{const st=tns(id);tvLastOk=true;let out=R();out=TNB(out,id);if(!S.dead){const useSets=tvLastOk?okSets:failSets,useStop=tvLastOk?okStop:failStop;for(const c of useSets)if(!st.f.includes(c))st.f+=c;if(useStop||last)st.x=1;st.s=n;st.m=S.m;st.h.push(out.split('\n')[0].slice(0,60))}return out};
+  base.r=()=>{const st=tns(id);tvLastOk=true;let out=R();out=TNB(out,id);if(!S.dead){const useSets=tvLastOk?okSets:failSets,useStop=tvLastOk?okStop:failStop;for(const c of useSets)if(!st.f.includes(c))st.f+=c;if(tvLastOk&&okPause)return out;if(useStop||last)st.x=1;st.s=n;st.m=S.m;if(TNP[id].v2){st.d=S.m*30+(S.day||0);st.v=0}st.h.push(out.split('\n')[0].slice(0,60))}return out};
   base.c=()=>{const f=tns(id).f;if(req){for(const q of req.split(',')){if(q[0]==='!'?f.includes(q[1]):!f.includes(q))return false}}return C?C():true};
   return base;
 }

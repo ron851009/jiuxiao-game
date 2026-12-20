@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.11";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -546,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.24</span>：「下一步」改成先開說明視窗——列出目標與步驟、做完的打勾、現在這步寫清楚去哪按什麼要幾天，按「去做這一步」才跳過去；下一步先挑來得及辦的委託；來不及提示的交期照實寫本月底或下個月底；九幽終局那張不再誤判來不及；還沒接委託時按鈕不亮金框｜手機網頁版（含離線 PWA）：自動存檔在本機瀏覽器中。</p>
+  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。黑霧山脈的黑風蟒、霧影豹打贏後改得二階妖丹兩枚（退走、戰敗不給）。委託板一般委託按「詳情」不再出現 undefined。外出歷練奇遇新增 10 則、墜星湖奇遇新增 7 則（含元嬰起的「回潮的星匣」，大獎整個存檔只領一次），每則寫明出現地點；百年靈潮稀有度不變。新增八則四段故事（每個歷練、遊歷地點一則），前一段的選擇決定後一段，拒絕只是暫停。傷勢只剩最後一個月時，衝關畫面改寫「傷勢本月痊癒，衝關不扣」，成功率照不帶傷算（衝關會先過一個月）。手機可讀性：主畫面境界字加暗底、修為數字與「點看境界」提亮；捲動時頂端固定列完全不透明並讓開瀏海。</p>
 </section>
 </div>
 
@@ -716,6 +716,12 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .rc .stg,.rc .eqr,.rc .xw{text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.85)}
 .rc .hint{color:#bdb59f;opacity:1;text-shadow:0 1px 3px #000}
 .card h3,.card .items b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* P0 手機可讀性：境界字後墊暗底、數字與提示提亮；頂端固定列不透明並讓開瀏海 */
+.rc{isolation:isolate}
+.rc::before{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(8,10,9,.78) 0,rgba(8,10,9,.55) 55%,rgba(8,10,9,0) 72%);z-index:-1;pointer-events:none}
+.rc .xw{color:#ece3cc}
+.rc .hint{color:#ddd3b8}
+.mini{background:#0d0f0e;padding-top:env(safe-area-inset-top);box-shadow:0 2px 10px rgba(0,0,0,.6)}
 </style>
 <dialog class="modal" id="hmodal" aria-label="玩法說明"><div class="card hcard" id="hcard"></div></dialog>
 
@@ -1027,13 +1033,10 @@ function pickEvent(area){
   const offers=area.tour?EVENTS.filter(e=>e.qo&&inArea(e,area)&&okEv(e)):[];
   if(offers.length&&Math.random()<((S.fame||0)>=3?.4:.25))return offers[rnd(0,offers.length-1)];
   const pool=EVENTS.filter(e=>(inArea(e,area)||e.a==='any')&&e.w>0&&okEv(e));
-  const wt=e=>e.w*rcPen(e.id)*(e.mat?matF:1)*(e.d>=3?kDanger():1);
-  let t=Math.random()*pool.reduce((s,e)=>s+wt(e),0);
-  return pool.find(e=>(t-=wt(e))<0)||pool[0];
+  return evDraw(pool,e=>e.d>=3?kDanger():1);
 }
 function showEvent(area,ev){
-  if(!ev.id)ev.id=stableEventId(ev);
-  S.recent=[ev.id,...(S.recent||[]).filter(x=>x!==ev.id)].slice(0,30);S.lastMat=!!ev.mat;
+  evMark(ev);
   curEv=ev;curArea=area;S.armed=null;curEl=ev.beast?.el||ev.el||'';
   if(ev.beast&&((lvl()-ev.beast.lv>=4&&Math.random()<.15)||(dragonN()>=3&&Math.random()<.15*dragonMul())||(S.flags?.gPeace&&area.id==='beast'&&Math.random()<.1)||(yaoOut()&&Math.random()<(S.hx==='yao'?.25:.12)+(hasT('tongling')?.1:0)+(S.flags.yKing===1&&area.id==='beast'?.15:0)))){
     curEv=null;notes=[];
@@ -1057,7 +1060,7 @@ function explore(i){
   useTp();const td=travelDays(30);S.tpNext=0;
   const started=practiceClock();if(!passDays(td))return;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
-  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&Math.random()<qyP){const pool=EVENTS.filter(e=>area.id==='lake'?(e.a==='qiyu_lake'||(e.a==='qiyu'&&!/山腹|山澗|鹿精|溪底|落葉|古樹/.test(e.t))):e.a==='qiyu');let t=Math.random()*pool.reduce((s,e)=>s+e.w,0);const ev=pool.find(e=>(t-=e.w)<0)||pool[0];showEvent({...area,n:`${area.n}・奇遇`},ev);return}
+  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
   showEvent(area,pickEvent(area));
 }
 function tourGo(i){
@@ -1085,10 +1088,10 @@ function choose(j,force){
   if(!S.dead&&curTask)r+=taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0);
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
-  if(rewardBefore!==null&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
+  if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
     const room=100-S.xj;
     if(room>0){const gain=Math.min(2,room),beforeR=Math.round(S.xj);S.xj=Math.min(100,S.xj+gain);const showG=Math.max(1,Math.round(S.xj)-beforeR);r+=`\n此行見聞使你有所感觸。心境+${showG}。`}
     else{const gain=Math.max(1,Math.round(rate()*.1));if(!atNeck()){addXw(gain);r+=`\n你將此行見聞化為修行心得。修為+${gain}。`}}
@@ -1857,13 +1860,7 @@ const RV=(a,c,t,ch,x={})=>EVENTS.push({a,w:0,pri:1,c,t,ch,...x});
   return pe(area);
 }}
 const rcPen=id=>{const i=(S.recent||[]).indexOf(id);return i<0?1:i<5?.02:i<15?.15:.45};
-let matF=1;
-{const pe=pickEvent;pickEvent=function(area){
-  const pool=EVENTS.filter(e=>(inArea(e,area)||e.a==='any')&&e.w>0&&okEv(e));
-  const mw=pool.filter(e=>e.mat).reduce((s,e)=>s+e.w,0),tw=pool.reduce((s,e)=>s+e.w,0);
-  matF=mw&&mw/tw>.4?(.4*(tw-mw))/(.6*mw):1;if(S.lastMat)matF*=.5;
-  return pe(area);
-}}
+/* @jx:systems/event-variety */
 /* @jx:passers */
 /* 人際：江湖過客 */
 /* @jx:systems/passer-menu */
@@ -1948,6 +1945,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>三、外出歷練</summary><div class="hb">
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
+<p>抽事件時，沒遇過的事件比較容易出現；同一種做法的事件（例如換個地點的採集、守護獸、遺骸）有別的可抽就不會連著出，最近幾次出現過的也會少見。採材料這類事件大約占兩成。奇遇不會連著遇到同一則（只剩一則可遇時例外）。下山遊歷也照這套抽法。</p>
+<p>外出歷練的江湖奇遇共 20 則，每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。奇遇觸發的機會沒有變，百年靈潮也一樣稀有。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
+<p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有一則新的四段故事（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。到了那個地點、而且那裡沒有進行中的新故事時，每趟約有 6.5% 的機會遇到開頭；境界高了以後，還沒開頭的故事會比較少遇到，但已經開頭的一定走得完。一段結束後，至少過 7 天（墜星湖 1 天）再回到同一個地點：第一次約一半機會接下一段，第二次一定接上；那一趟若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。拒絕或離開只是暫停，之後還能再遇到開頭。轉世後故事重新開始。</p>
 <ul>
 <li>百草谷：低危險，隨時可去。</li>
 <li>黑霧山脈：中危險，需煉氣。</li>
@@ -2270,6 +2270,7 @@ const LAKEBAN=/村|城|坊市|凡人|士兵|守軍|墳|山坳|山谷|山壁|林�
   const ban=EVENTS.filter(e=>(e.a==='any'||e.a==='*')&&e.foe!=='九幽魔將'&&typeof e.t==='string'&&LAKEBAN.test(e.t));const sv=ban.map(e=>e.lv);
   ban.forEach(e=>e.lv=[99,99]);try{return pe(area)}finally{ban.forEach((e,i)=>e.lv=sv[i])}}}
 /* @jx:legacy/lake-fortune */
+/* @jx:systems/qiyu-expand */
 
 /* @jx:systems/pill-grades */
 
@@ -2391,7 +2392,8 @@ function fadeInit(){if(fadeDone||!S)return;fadeDone=1;
     else{const d=Object.getOwnPropertyDescriptor(e,'w');if(d&&d.configurable&&'value' in d){const w0=d.value;Object.defineProperty(e,'w',{get:()=>S&&S.realm>=5?w0*.3:w0,configurable:true,enumerable:true})}}}
   for(const id of ['hn_ershen','hn_tiedan','hn_kong','hn_xinger','hn_nainai','hn_zushu','hn_wangmazi']){const e=EVENTS.find(x=>x.tnId===id&&x.tnSeg===1);if(e){const c0=e.c;e.c=()=>S.realm<5&&c0()}}}
 /* @jx:legacy/purse */
-{const pe=pickEvent;pickEvent=function(area){fadeInit();if(S.realm>=5&&Math.random()<.4){const H=EVENTS.filter(e=>e.hs&&inArea(e,area)&&e.w>0&&okEv(e));if(H.length){const W=e=>e.w*rcPen(e.id);let t=Math.random()*H.reduce((s,e)=>s+W(e),0);return H.find(e=>(t-=W(e))<0)||H[0]}}return pe(area)}}
+{const pe=pickEvent;pickEvent=function(area){fadeInit();if(S.realm>=5&&Math.random()<.4){const H=EVENTS.filter(e=>e.hs&&inArea(e,area)&&e.w>0&&okEv(e));if(H.length){return evDraw(H,()=>1,1)}}return pe(area)}}
+/* @jx:systems/story-v2 */
 /* 化神以後改字、執念入道的父母設定 */
 const isR5=()=>S.realm>=5,isRev=()=>S.fate?.id==='revenge',isCur=()=>S.fate?.id==='cure',curA=()=>isCur()&&!S.fate.aheDead,curD=()=>isCur()&&!!S.fate.aheDead;
 const cP=()=>cureCast().p,cCall=()=>cureCast().call;

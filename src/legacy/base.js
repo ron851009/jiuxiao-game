@@ -25,7 +25,7 @@ const EVENTS=[
     {t:()=>win(3),r:()=>{if(fight(3)){const n=rnd(2,3),g=rnd(10,30);give('core1',n);S.stones+=g;return `斬殺妖狼，取得一階妖丹${n}枚，又在狼穴拾得${g}塊靈石。`}wound(8);return '寡不敵眾，負傷突圍。'}},
     {t:'轉身就逃',r:()=>{if(Math.random()*100<50+S.gg*4)return '你一路狂奔，甩掉了狼群。';wound(4);return '逃得狼狽，被狼爪劃傷。'}}]},
   {a:'mist',w:2,t:'黑風蟒盤踞在山澗，鱗片在霧中泛著冷光。牠還沒發現你。',ch:[
-    {t:()=>win(5),r:()=>{if(fight(5)){give('core2');give('calm');return '一番死鬥，你斬下蟒首，取得二階妖丹，又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
+    {t:()=>win(5),r:()=>{if(fight(5)){give('core2',2);give('calm');return '一番死鬥，你斬下蟒首，取得二階妖丹兩枚（蟒腹一枚、巢中蛻皮裡還裹著一枚），又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
     {t:'悄悄退走',r:()=>'你屏住氣息，退出了山澗。'}]},
   {a:'mist',w:3,t:'三名劫修攔住去路：「留下靈石，饒你不死。」',ch:[
     {t:()=>`交出一半靈石（${Math.floor(S.stones/2)}）`,r:()=>{const n=Math.floor(S.stones/2);S.stones-=n;S.xj=Math.max(0,S.xj-3);return `你交出${n}塊靈石，忍氣吞聲地離開。`}},

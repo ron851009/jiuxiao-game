@@ -24,3 +24,4 @@ Object.assign(OH,{
   },
   btgo:()=>{btMsg='';closeModal();breakThrough();if(!S.dead){save();render()}}
 });
+{const bu=OH.btuse;OH.btuse=function(){bkPv=1;try{return bu.apply(this,arguments)}finally{bkPv=0}}}
