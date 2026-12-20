@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.6";color:#ffab52}
-html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準備。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.7";color:#ffab52}
+html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準備。人間故人新增兩段因果回音。";display:block}
 </style>
 </head>
 <body>
@@ -1079,7 +1079,9 @@ function tourGo(i){
   if(!fast){const started=practiceClock();if(!passDays(td))return;practiceGain('field',started,.3)}
   xtDeparture(false);touring=true;tripDays=td;tripClock0=clk0;tripXj=S.xj;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;{const c=curMount();if(c&&c.xj&&!fast&&!mWeak(c))S.xj=clamp(S.xj+c.xj,0,100)}
   log(`${area.n}，${fast?shxNote+'以神行符代步，當日往返':td<=1?'走傳送陣，一日來回':`路上${td}日`}。`,'dim');
-  showEvent(area,pickEvent(area));
+  const event=pickEvent(area);
+  if(event.echoId)return echoShow(area,event.echoId);
+  showEvent(area,event);
 }
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
@@ -1128,6 +1130,7 @@ function choose(j,force){
   }
   if(ev.tnId)settleStorySegment(ev);
   showResult(r);
+  if(ev.tnId)echoRecord(ev,label);
 }
 function travelOutcome(){
   const {xj,xw,stage,stones,bag,karma,fame,inj,ins,demon,flags,fav,quests,gfp,gfs,arts,base,guilt,wx,gg,talent}=S;

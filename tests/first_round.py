@@ -55,3 +55,29 @@ with sync_playwright() as pw:
         assert not ev('xtAdvice()')
     assert not errors,errors
     print('PASS A')
+    for story in ['v2_school','v2_ferry']:
+        for yes in [False,True]:
+            ev(f"window.sid='{story}';S.tn={{}};S.echoBook={{}};S.stones=100;S.storyFollow=null;curArea=TOURS.find(a=>a.id===SV2[sid].a)")
+            for n in range(1,5):
+                ev(f'curEv=svSeg(sid,{n});renderEvent()')
+                j=1 if yes and ev('ECHOES[sid].segment')==n else 0
+                if story=='v2_ferry' and n==4: j=int(yes)
+                tap(f'[data-m=ch][data-i="{j}"]')
+                if yes and n==ev('ECHOES[sid].segment'):
+                    result=p.inner_text('#card')
+                    tap('[data-m=echo]')
+                    assert '未了' in p.inner_text('#card') and not ev("$('card').innerText.includes(ECHOES[sid].text)")
+                    tap('[data-m=echoBack]')
+                    assert result==p.inner_text('#card')
+            assert ev('!!S.echoBook[sid]')==yes
+            if not yes: continue
+            assert ev('S.day+=6;!echoReady(sid)')
+            assert ev('S.day++;echoReady(sid)&&!echoFor(curArea,{pri:1})&&!echoFor(curArea,{tnSeg:2})')
+            ev('Math.random=()=>.99;S.shxFree=1;tourGo(TOURS.indexOf(curArea));Math.random=random0;save()')
+            assert ev('Object.keys(S.echoBook).length===1&&S.echoBook[sid].seen!=null')
+            ev('loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));tnDetail(sid)')
+            tap('[data-m=echo]')
+            assert ev("!echoReady(sid)&&$('card').innerText.includes(ECHOES[sid].text)")
+            ev('closeModal()')
+    assert not errors,errors
+    print('PASS B')
