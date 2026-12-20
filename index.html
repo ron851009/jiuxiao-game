@@ -93,13 +93,24 @@ body{min-height:100dvh;touch-action:manipulation}
 html,body{height:auto;min-height:100dvh}
 .wrap{max-width:440px;padding:var(--safe-top) max(12px,var(--safe-r)) calc(36px + var(--safe-bot)) max(12px,var(--safe-l))}
 .mini .in{max-width:440px;padding:calc(6px + var(--safe-top)) max(12px,var(--safe-r)) 8px max(12px,var(--safe-l))}
-</style><script>
-if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) document.documentElement.classList.add('jx-test');
-</script>
-<style>
-html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.5";color:#ffab52}
-html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
+#xtAdvice .xt-prep{border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
+.xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
+.xt-prep small{font-size:14px;color:var(--dim)}
+#xtAdvice .xt-prep small{display:block;color:var(--gold);letter-spacing:.07em}
+.xt-line,.xt-actions{display:flex;align-items:baseline;gap:8px}
+.xt-line span{flex:1;min-width:0;overflow-wrap:anywhere}
+#card .xt-prep button,#xtAdvice .xt-prep button{appearance:none;flex:none;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#c6bba6;font-size:14px;line-height:1.45}
+#card .xt-line button,#xtAdvice .xt-line button{font-size:16px;color:var(--gold)}
+#card .xt-actions{justify-content:center}
+.xt-actions [data-xtgo=skip]{margin-left:auto}
+.xt-prep button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.xt-prep button:active{opacity:.8}
+#card button.huamian-letter{background:#aa4f77;color:#fff;border-color:transparent;border-radius:999px}
+#card .echo-note{margin-bottom:16px}
+#card .echo-tail{white-space:nowrap}
+#card button.echo-view{scroll-margin-block:16px 100px;display:inline-block;position:relative;overflow:visible;appearance:none;background:transparent;border:0;box-shadow:none;color:var(--gold);font-size:14px;min-width:44px;min-height:0;height:auto;line-height:1.3;padding:0 6px;vertical-align:baseline;white-space:nowrap}
+#card button.echo-view::after{content:"";position:absolute;inset:50% 0 auto;height:44px;transform:translateY(-50%)}
+#card button.echo-view:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -503,6 +514,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 .modal.closing .card{animation:fadeOutCard .38s ease forwards !important}
 </style>
 <section class="acts" aria-label="行動">
+  <div id="xtAdvice" class="pick" hidden></div>
   <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">仙途</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
   <button id="fateBar" class="fatebar" type="button"><span class="ftag" id="fTag">主線</span><span class="fmid"><span class="ftxt" id="fTxt">載入中…</span><span class="fsub" id="fSub"></span></span><span class="fact" id="fAct">詳情 ›</span></button>
   <div class="stonerow"><button id="bStone" class="stone" type="button">靈石輔修：關</button></div>
@@ -546,7 +558,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.27</span>：新增四段故事 32 則（第一批：谷口的採藥兄妹、斷崖鐵索、殘卷拼圖、妖市夜宴、濕透的航海圖、河燈祈願、井繩與水脈、村口老槐；第二批：百年何首烏、黑霧獸王、地宮水道、狼群報恩、霧中無人廟、沉貨打撈、夜巡更夫、曬鹽灘的鹹泉；第三批：瘴市、山腹礦脈、劍鳴夜話、雷雨夜護妖、星墜之夜、河妖傳聞、荒村義莊、歸鄉的鏢師；第四批：藥王遺方、霧散見古道、遺跡主人、嶺中停戰宴、湖底古城、大水將至、援軍未到、青石鎮志），每個歷練、遊歷地點各四則；前一段的選擇決定後一段和結局，拒絕只是暫停。</p>
+  <p class="foot"><span class="jx-release">V17.6.28</span>：仙途指引新增初次歷練與回府準備。人間故人新增《荒村學堂》與《渡船老伯》的因果簿回音。花眠會因往日牽掛來訪，錯過見面仍可在人際讀取口信。</p>
 </section>
 </div>
 
@@ -862,6 +874,7 @@ function seclude(n){
   const st={m:S.m,y:year(),L0:S.log[0],inj:S.inj||0,repeat:caveRepeat?n:0};
   DW=[];secYrs=0;secluding=true;secLong=n>=120;st.long=secLong;
   try{secludeCore(n)}finally{secluding=false}
+  if(S.m>st.m&&!st.inj)delete S.flags.xtPrep;
   if(S.dead)return;
   if(S.wake){st.woke=S.wake;S.wake=0;chuguan(st);return}
   if(S.m-st.m>=12){const y=(S.m-st.m)/12;if(Math.random()<Math.min(.5,.1+y*.04)){cgSt=st;showEvent({n:'閉關・心境試煉',trial:1},trialPick());save();return}chuguan(st)}else if(st.repeat&&S.org)chuguan(st);
@@ -1332,8 +1345,12 @@ function confirmReset(){
 }
 
 $('card').addEventListener('click',e=>{
-  const m=e.target.closest('button')?.dataset.m;if(!m)return;
-  if(m==='close'){closeModal();render();return}
+  const m=e.target.closest('button')?.dataset.m;
+  const xt=e.target.closest('button')?.dataset.xtgo;if(xt)return xtGo(xt);if(!m)return;
+  if(m==='close'){
+    if($('card').querySelector('[data-m=area2],[data-m=tourmore]')&&visitRead(true))return;
+    closeModal();render();return
+  }
   if(m==='rolltip'){const ov=$('rollTipOv');if(ov)ov.hidden=false;return}
   if(m==='heal'||m==='wander'){m==='heal'?heal():wander();if(!S.dead){save();render()}}
   if(m==='reroll'){if(!creating||rollCount>=MAX_ROLLS)return;rollCount++;const n=$('nmIn').value;draft=applyMark(newChar(n));draft.sex=pickSex;draft.race=pickRace;S=draft;showRoll();render();persistDraft()}
@@ -1405,6 +1422,7 @@ document.querySelector('.acts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!S||S.dead)return;
   const a=b.dataset.a;
   if(blocked())return;
+  if(b.dataset.xtgo)return xtGo(b.dataset.xtgo);
   if(b.id==='mqBar'){questModal(b.dataset.tab||'guide');return}
   if(b.id==='bStone'){S.useStone=!S.useStone;save();render();return}
   if(b.id==='bSecx'||a==='secx'){secxOpen();return}
@@ -1769,7 +1787,7 @@ function explore(i){
   const area=AREAS[i];if(!area.ok())return;
   touring=false;
   useTp();const td=travelDays(30);S.tpNext=0;
-  const started=practiceClock();if(!passDays(td))return;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
+  const started=practiceClock();if(!passDays(td))return;xtDeparture(!xtExplored());delete S.flags.xtTripPending;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
   if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
   showEvent(area,pickEvent(area));
@@ -1781,9 +1799,11 @@ function tourGo(i){
   const clk0=practiceClock();
   if(!fast)useTp();const td=fast?0:travelDays(10);S.tpNext=0;
   if(!fast){const started=practiceClock();if(!passDays(td))return;practiceGain('field',started,.3)}
-  touring=true;tripDays=td;tripClock0=clk0;tripXj=S.xj;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;{const c=curMount();if(c&&c.xj&&!fast&&!mWeak(c))S.xj=clamp(S.xj+c.xj,0,100)}
+  xtDeparture(false);touring=true;tripDays=td;tripClock0=clk0;tripXj=S.xj;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;{const c=curMount();if(c&&c.xj&&!fast&&!mWeak(c))S.xj=clamp(S.xj+c.xj,0,100)}
   log(`${area.n}，${fast?shxNote+'以神行符代步，當日往返':td<=1?'走傳送陣，一日來回':`路上${td}日`}。`,'dim');
-  showEvent(area,pickEvent(area));
+  const event=pickEvent(area);
+  if(event.echoId)return echoShow(area,event.echoId);
+  showEvent(area,event);
 }
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
@@ -1831,7 +1851,8 @@ function choose(j,force){
     }
   }
   if(ev.tnId)settleStorySegment(ev);
-  showResult(r);
+  showResult(r,{main:ev.pri||TNP[ev.tnId]?.main||ev===CHILDEV});
+  if(ev.tnId)echoRecord(ev,label);
 }
 function travelOutcome(){
   const {xj,xw,stage,stones,bag,karma,fame,inj,ins,demon,flags,fav,quests,gfp,gfs,arts,base,guilt,wx,gg,talent}=S;
@@ -1846,7 +1867,7 @@ function resBtns(){
   if(curArea.org)return '<button data-m="otask">回任務清單</button><button class="go" data-m="org">回宗門</button>';
   return (curArea.tour?'<button data-m="tourmore">繼續遊歷</button>':'<button data-m="area2">繼續歷練</button>')+'<button class="go" data-m="close">回洞府</button>';
 }
-function showResult(r){quickF=0;
+function showResult(r,context={}){quickF=0;
   curEl='';r=gx(r);
   const autoFollow=!!(S.storyFollow&&!S.pendJ&&!curArea?.flee&&!curArea?.trial&&!curArea?.jud&&!curArea?.dabi);
   if(!autoFollow&&touring&&curArea?.tour){
@@ -1864,7 +1885,10 @@ function showResult(r){quickF=0;
   notes=[];
   if(autoFollow){continueStory(r);return}
   const paras=esc(r).split('\n').map(x=>`<p>${x}</p>`).join('');
-  modal(`<h3>${curArea.n}</h3>${paras}<div class="row">${resBtns()}</div>`);
+  const buttons=resBtns();
+  const normal=!context.main&&/data-m="(area2|tourmore)"/.test(buttons)&&[...AREAS,...TOURS].some(a=>a.id===curArea.id);
+  const notice=normal?visitDeliver():'';
+  modal(`<h3>${curArea.n}</h3>${paras}${notice}<div class="row">${buttons}</div>`);
 }
 function karmaText(){const k=S.karma||0;return k>=8?'善緣深厚':k>=3?'小有善緣':k>-3?'因果平平':k>-8?'業障纏身':'惡業深重'}
 function karmaDesc(){const k=S.karma||0,q=Math.round(kQy()*1000)/10,d=kDanger();return `因果 ${k}：歷練奇遇基本機率 ${q}%；凶險（難、極難）事件${d<1?`減少${Math.round((1-d)*100)}%`:d>1?`增加${Math.round((d-1)*100)}%`:'不受影響'}${k>=5?'；會遇到善有善報':''}${k<=-5?'；會遇到惡有惡報':''}。`}
@@ -3370,7 +3394,7 @@ const favTier=v=>v<=-50?'仇深似海':v<=-20?'心存芥蒂':v<10?'點頭之交'
 const loveStage=v=>v<30?'萍水相逢，還談不上什麼':v<60?'對你頗有好感，常常想起你':v<85?'心有所屬，只差一個契機':'情根深種（結為道侶將於 V1.0 開放）';
 function relModal(){
   const L=Object.entries(NPC).filter(([id,p])=>p.met());
-  modal(`<h3>人際</h3><p class="small">點人物查看詳情、喜好與攻略。好感範圍 −100 到 100：進度條以中線為 0，往右為好感（異性粉色、同性藍色），往左紅色是惡感。</p>${L.length?`<div class="pick">${L.map(([id,p])=>{const v=favGet(id);return `<button data-m="rd" data-id="${id}"><b>${p.n}${S.dao?.id===id||(p.romance()&&!p.dead()&&npcSex(id)&&!isSameSex(id))?' <span class="heart">♡</span>':''}${p.dead()?' <span class="small">（已故）</span>':''}</b><small>${p.role()}・好感 ${v}・${favTier(v)}</small>${favBar(v,0,id)}</button>`}).join('')}</div>`:'<p class="empty">還沒有結識任何人。歷練和遊歷中，會遇到許多人。</p>'}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
+  modal(`<h3>人際</h3>${visitInbox()}<p class="small">點人物查看詳情、喜好與攻略。好感範圍 −100 到 100：進度條以中線為 0，往右為好感（異性粉色、同性藍色），往左紅色是惡感。</p>${L.length?`<div class="pick">${L.map(([id,p])=>{const v=favGet(id);return `<button data-m="rd" data-id="${id}"><b>${p.n}${S.dao?.id===id||(p.romance()&&!p.dead()&&npcSex(id)&&!isSameSex(id))?' <span class="heart">♡</span>':''}${p.dead()?' <span class="small">（已故）</span>':''}</b><small>${p.role()}・好感 ${v}・${favTier(v)}</small>${favBar(v,0,id)}</button>`}).join('')}</div>`:'<p class="empty">還沒有結識任何人。歷練和遊歷中，會遇到許多人。</p>'}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
 }
 function relDetail(id){
   const p=NPC[id];if(!p)return relModal();
@@ -3388,6 +3412,47 @@ function giveGift(arg){
   const [id,k]=arg.split(':');const g=GIFT[id];if(!g||!has(k)||NPC[id].dead()||(S.giftCD?.[id]??-99)+6>S.m)return;
   take(k);const n=g.love.includes(k)?15:8;favAdd(id,n);S.giftCD??={};S.giftCD[id]=S.m;
   log(`托人將${ITEMS[k].n}送給${NPC[id].n}。好感+${n}。`,'dim');
+}
+
+// 依首次符合的順序排隊。同一次來訪的兩種來意只在送達時定案。
+const VISIT_DAYS=30;
+function visitReason(){
+  const id='huamian',r=S.rom?.[id];
+  if(!(r?.stg>=2)||!romOk(id)||isSameSex(id)||(S.dao&&S.dao.id!==id))return '';
+  return r.f?.plantedSeeds?'sprout':r.f?.moonWatch?'moon':'';
+}
+function visitSync(){
+  const list=S.visits||[];
+  for(const v of list)if(v.state==='waiting'&&svClock()-v.sent>=VISIT_DAYS)v.state='letter';
+  if(visitReason()&&!list.some(v=>v.id==='huamian'&&v.event==='spring')){
+    (S.visits??=[]).push({id:'huamian',event:'spring',state:'queued',queued:svClock()});
+  }
+}
+function visitDeliver(){
+  visitSync();
+  const list=S.visits||[];
+  if(list.some(v=>v.state==='waiting'))return '';
+  const v=list.find(v=>v.state==='queued'&&v.id==='huamian'&&v.event==='spring'&&visitReason());
+  if(!v)return '';
+  Object.assign(v,{state:'waiting',sent:svClock(),reason:visitReason()});
+  return '<p class="gold">洞府外有人留了口信</p>';
+}
+function visitPending(){
+  visitSync();
+  return S.visits?.find(v=>v.id==='huamian'&&v.event==='spring'&&['waiting','letter'].includes(v.state));
+}
+function visitInbox(){
+  const v=visitPending();
+  return v?`<button data-m="visitRead"${v.state==='letter'?' class="huamian-letter"':''}>花眠・${v.state==='letter'?'讀口信':'洞府外的來訪'}</button>`:'';
+}
+function visitRead(home=false){
+  const v=visitPending();if(!v||home&&v.state!=='waiting')return false;
+  const letter=v.state==='letter';
+  const lead=letter?'花眠留下了一張折好的花箋。':'花眠坐在洞府外的石階上，見你回來，笑著站起身。';
+  const text=v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
+  v.state='read';save();render();
+  modal(`<h3>花眠・${letter?'口信':'來訪'}</h3><p>${lead}</p><p>${text}</p><div class="row"><button data-m="${home?'close':'rlist'}">${home?'回洞府':'返回人際'}</button></div>`);
+  return true;
 }
 {
   const pf=(start,idx,fn)=>{const ev=EVENTS.find(e=>e.t.startsWith(start));const c=ev&&ev.ch[idx];if(!c)return;const o=c.r;c.r=()=>{const r=o();if(!S.dead)fn(r);return r}};
@@ -5512,6 +5577,7 @@ EVENTS.push({a:'tour',w:0,pri:1,c:()=>{const L=prevLife();return L?.dao&&!S.flag
   ${dead?'':`<div class="row inline"><button data-m="romm" data-id="${id}">相處（十日）</button>${!isDao&&!S.dao?`<button data-m="romp" data-id="${id}" ${can?'':'disabled'}>求結為道侶</button>`:''}</div>`}`)}}
 Object.assign(OH,{romm:id=>{romMeet(id);if(!S.dead){save();render()}},romc:(id,i)=>{romChoose(i);save();render()},romp:id=>{propose(id);if(!S.dead){save();render()}}});
 TITLES.push(['道侶同心','結為道侶',()=>!!S.dao]);
+OH.visitRead=()=>visitRead();
 
 /* ===== V1.0.2：靈寵放生 ===== */
 let pFreeAsk=null;
@@ -11403,6 +11469,8 @@ brew=timedCraft(brew);drawTal=timedCraft(drawTal);forge=timedCraft(forge);buildZ
 
 function gameSnapshot(){
   if(!S||S.dead)return S;
+  visitSync();
+  if(S.flags?.xtPrep&&XIANTU_STEPS.find(x=>x.id==="xt3b").ok())delete S.flags.xtPrep;
   if(TB&&Number.isInteger(TB.n)&&TB.n>=0&&TB.n<tribL().length)return {...S,pendingTrib:TB};
   if(!curArea||!curEv)return S;
   if(curArea.trial)return {...S,pendingTour:{kind:'trial',areaN:curArea.n,event:curEv.id,cgSt,battle:BT}};
@@ -11500,8 +11568,50 @@ function tnList(){
   modal(`<h3>人間故人</h3>${mh}${ex}${g||(mh||ex?'':'<p class="empty">還沒有故人。下山遊歷時，會遇到一些一再重逢的人。</p>')}<div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
 }
 function tnDetail(k){const p=TNP[k],s=S.tn?.[k];if(!p||!s)return tnList();
-  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
+  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.echoBook?.[k]?`<button data-m="echo" data-id="${k}">相關往事</button>`:''}<div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
 Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
+
+// 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
+const ECHO_DAYS=7;
+const ECHOES={
+  v2_school:{segment:4,choice:'把字帖掛回教室',text:'你推開學堂的門。窗紙換過了，那張舊字帖還掛在牆上，紙角被小手仔細地抹平了。'},
+  v2_ferry:{segment:2,choice:'陪他等一個傍晚',text:'兩位老人並肩坐在船尾。老伯挪了挪，給你讓出一個位置：「上回你陪我等，這回坐一會吧。」'}
+};
+function echoReady(id){
+  const rec=S.echoBook?.[id],st=svSt(id);
+  return !!rec&&rec.seen==null&&st.x&&svClock()-st.d>=ECHO_DAYS;
+}
+function echoFor(area,event){
+  if(!area.tour||event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svActive(area))return;
+  return Object.keys(ECHOES).find(id=>SV2[id].a===area.id&&echoReady(id));
+}
+function echoLink(id){
+  const rec=S.echoBook[id];
+  const label=rec.seen==null?'已記入因果簿：':'已補記回音・';
+  const tail=rec.seen==null?rec.choice:TNP[id].n;
+  const row=$('card').querySelector('.row');
+  if(row)row.insertAdjacentHTML('beforebegin',`<p class="echo-note">${label}<wbr><span class="echo-tail">${esc(tail)}<button class="echo-view" data-m="echo" data-id="${id}">查看</button></span></p>`);
+}
+function echoRecord(ev,label){
+  const id=ev.tnId,d=ECHOES[id];
+  if(!d||S.echoBook?.[id]||ev.tnSeg!==d.segment||label!==d.choice||svSt(id).s!==d.segment)return;
+  (S.echoBook??={})[id]={choice:label,day:svClock()};
+  echoLink(id);
+}
+function echoShow(area,id){
+  curArea=area;curEv=null;notes=[];
+  showResult(ECHOES[id].text);
+  S.echoBook[id].seen=svClock();
+  echoLink(id);
+}
+let echoBack='';
+OH.echo=id=>{
+  const rec=S.echoBook?.[id];if(!rec)return;
+  echoBack=$('card').innerHTML;
+  const state=rec.seen!=null?'已親眼看到回音':echoReady(id)?'可回訪':svSt(id).x?'未了・過些時日再去看看':'未了・故事尚未完結';
+  modal(`<h3>因果簿・${TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${TNAREA[SV2[id].a]}・${state}</p>${rec.seen!=null?`<p>${ECHOES[id].text}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
+};
+OH.echoBack=()=>{modal(echoBack);echoBack=''};
 
 TN('east','em_salt','渡口鹽幫','清河渡口的地頭勢力',`
 # 1
@@ -13874,7 +13984,8 @@ function svPick(area){
 /* 先照原本順序抽一次：這趟真的抽中主線／找孩子／九幽魔將就照出、不算回訪；沒抽中才看故事（不重抽主線、不改它的機率） */
 {const pe=pickEvent;pickEvent=function(area){
   const e=pe(area);if(e&&(e.pri||e===CHILDEV))return e;
-  return svPick(area)||e;
+  const echoId=echoFor(area,e);
+  return echoId?{echoId}:svPick(area)||e;
 }}
 
 svDef('valley','v2_seed','藥圃借種人','谷中的老人',`
@@ -15989,7 +16100,7 @@ function jyErode(){
   if(P.lowXj&&Math.random()<.3){wound(6);const g=Math.min(S.xw||0,Math.max(1,Math.round(rate()*12)));S.xw=(S.xw||0)-g;t+=`\n心境太低，魔氣入心：你受了傷，修為−${g}。`}
   return t;
 }
-{const sr=showResult;showResult=function(r){if(S&&S.jyTrip&&curArea?.id==='jiuyou'){const t=jyErode();if(t)notes.push(t)}return sr(r)}}
+{const sr=showResult;showResult=function(r){if(S&&S.jyTrip&&curArea?.id==='jiuyou'){const t=jyErode();if(t)notes.push(t)}return sr.apply(this,arguments)}}
 Object.assign(OH,{
   jyt:k=>{jyOpt[k]=jyOpt[k]?0:1;const i=AREAS.findIndex(a=>a.id==='jiuyou');jyEntryModal(i)},
   jygo:(id,i)=>{jyGo(id,i);if(!S.dead){save();render()}},
@@ -16411,7 +16522,7 @@ function jyZhan(k){if(jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.fl
   let ex='';if(k==='seal'){S.karma=(S.karma||0)+5;ex='你把願意走的九幽子民帶出了裂口。因果+5。'}if(k==='break'){S.fame=(S.fame||0)+10;ex='名聲+10。'}if(k==='lord'){S.demon=(S.demon||0)+3;ex='心魔+3。'}
   log(`【斬主平幽】你斬殺了九幽之主，選擇「${JYZ[k][0]}」。獲得靈石 +2000、神識 +50、稱號「${tt}」，並已收錄進永久結局圖鑑。`,'gold');
   S.jyZhanAsk=1;return `\n【斬主平幽・${JYZ[k][0]}】靈石 +2000、神識 +50、稱號「${tt}」。${ex}${k==='lord'?'\n從此九霄再也不會自己迎來魔潮——要不要發動，由你決定。':'\n這一世，九霄不會再有魔潮。'}`}
-{const sr=showResult;showResult=function(r){jyMigrate();const out=sr(r);if(S&&S.jyZhanAsk){delete S.jyZhanAsk;const body=$('card').innerHTML;
+{const sr=showResult;showResult=function(r){jyMigrate();const out=sr.apply(this,arguments);if(S&&S.jyZhanAsk){delete S.jyZhanAsk;const body=$('card').innerHTML;
   modal(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanman">圓滿坐化・入輪迴</button></div>`,'big gold')}return out}}
 /* 新標記 */
 {const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
@@ -17260,13 +17371,13 @@ const XIANTU_STEPS=[
   {id:'xt2',req:1,stage:'煉氣',n:'初入仙門',d:'外出歷練至少 1 次，並拜入任一宗門或天衍書院（散修則完成 3 件支線任務）。',rw:'靈石 +80、回春丹 ×1',
     ok:()=>(!!S.flags.explored||(S.practice?.field||0)>0)&&(!!S.org||Object.values(S.qdone||{}).filter(v=>v===1).length>=3),
     claim:()=>{S.stones+=80;give('heal',1);return '靈石 +80、回春丹 ×1'}},
-  {id:'xt2b',req:1,stage:'煉氣',n:'宗門試煉',d:'完成至少 1 次宗門或書院任務，熟悉貢獻與靈石津貼。',rw:'靈石 +80、聚氣丹 ×1',
+  {id:'xt2b',req:1,stage:'煉氣',n:'宗門試煉（宗門／書院路線）',d:'完成至少 1 次宗門或書院任務，熟悉貢獻與靈石津貼。',rw:'靈石 +80、聚氣丹 ×1',
     ok:()=>(S.cnt?.task||0)>=1||(S.org?.completed||0)>=1||(S.practice?.task||0)>0,
     claim:()=>{S.stones+=80;give('qi',1);return '靈石 +80、聚氣丹 ×1'}},
   {id:'xt3',req:1,stage:'煉氣',n:'聚靈輔修',d:'在洞府佈置「聚靈陣」，或開啟「靈石輔修」實際閉關至少 1 個月。',rw:'靈石 +100、修行心得 +3%',
     ok:()=>(S.zhen?.arr?.juling||0)>0||!!S.flags.usedStone,
     claim:()=>{S.stones+=100;S.practice??={};S.practice.sec=Math.min(360,(S.practice.sec||0)+72);return '靈石 +100、修行心得 +3%'}},
-  {id:'xt3b',req:1,stage:'煉氣',n:'初涉百藝',d:'煉丹、畫符、煉器或佈陣任一項成功 1 次。',rw:'靈石 +100、清心丹 ×1',
+  {id:'xt3b',req:1,stage:'煉氣',n:'初涉百藝',d:'累積任一百藝經驗（煉丹、畫符、煉器或佈陣）。',rw:'靈石 +100、清心丹 ×1',
     ok:()=>(S.alch?.xp||0)>0||(S.tal?.xp||0)>0||(S.qi?.xp||0)>0||(S.zhen?.xp||0)>0||(S.practice?.craft||0)>0,
     claim:()=>{S.stones+=100;give('calm',1);return '靈石 +100、清心丹 ×1'}},
   {id:'xt4',req:2,stage:'築基',n:'築基換功',d:'突破築基期，並修習一部中階（玄階）以上功法。',rw:'靈石 +140、培元丹 ×1',
@@ -17382,7 +17493,7 @@ function questModal(tab){
       const stLbl=claimed?'已領取':!unl?`需達${REALMS[st.req]?.n||st.stage}期`:can?'可領獎':'進行中';
       return `<div class="mq-item ${claimed||!unl?'done':can?'claim':''}" data-xt="${st.id}">
         <div class="mq-hd"><b>【${st.stage}】${st.n}</b><span class="mq-st">${stLbl}</span></div>
-        <div class="mq-d">${st.d}</div>
+        <div class="mq-d">${st.id==='xt2'?`${xtField()?'✓':'○'} 曾歷練<br>${S.org||Object.values(S.qdone||{}).filter(v=>v===1).length>=3?'✓':'○'} 拜入宗門／書院，或散修完成 3 件支線`:st.d}</div>
         <div class="mq-rw">獎勵：${st.rw}</div>
         ${can?`<button type="button" class="mq-btn" data-m="xtclaim" data-id="${st.id}">領取獎勵</button>`:''}
       </div>`};
@@ -17390,7 +17501,7 @@ function questModal(tab){
     for(const st of XIANTU_STEPS){const claimed=!!doneMap[st.id],unl=xtUnlocked(st);
       G[claimed?'got':!unl?'later':st.ok()?'claim':(st.req??0)>=S.realm?'now':'early'].push(st)}
     const fold=(k,t)=>G[k].length?(xtOpen.has(k)?`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>收起 ▾</span></button>${G[k].map(card).join('')}`:`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>展開 ▸</span></button>`):'';
-    body=`<p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
+    body=`<div class="pick">${xtAdvice(true)}</div><p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
     ${G.claim.length?`<div class="pick"><button class="go" data-m="xtall"><b>全部領取（${G.claim.length}）</b><small>一次領完所有可領的仙途獎勵</small></button></div>`:''}
     <div class="mq-list">${[...G.claim,...G.now].map(card).join('')}${G.claim.length+G.now.length?'':'<p class="empty">目前境界的目標都完成了。</p>'}
     ${fold('early','較早境界未完成')}${fold('later','之後的目標（境界未到）')}${fold('got','已領取')}</div>`;
@@ -17431,7 +17542,10 @@ function jiuyouFinaleModal(){
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const cl=xtClaimable(),cur=xtCurrent(),jy=getJy(),jyReady=jyFinaleReady();
+  const hint=$('xtAdvice'),html=xtAdvice();
+  hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
+  const visible=s=>S.org||s.id!=='xt2b';
+  const cl=xtClaimable().filter(visible),cur=XIANTU_STEPS.find(s=>visible(s)&&!xtClaimed()[s.id]&&xtUnlocked(s)),jy=getJy(),jyReady=jyFinaleReady();
   bar.classList.remove('ready','jy');
   if(cl.length){
     bar.classList.add('ready');bar.dataset.tab='guide';
@@ -17439,6 +17553,8 @@ function renderMqBar(){
   }else if(jyReady){
     bar.classList.add('ready','jy');bar.dataset.tab='jiuyou';
     tag.textContent='九幽';txt.textContent='三道線索已齊・九幽終局已解鎖';act.textContent='開啟 ›';
+   }else if(html||cur?.id==='xt3'||!cur&&!S.flags.xtDone){
+    bar.dataset.tab='guide';tag.textContent='仙途';txt.textContent='查看里程碑與獎勵';act.textContent='查看 ›';
   }else if(cur){
     bar.dataset.tab='guide';
     tag.textContent='仙途';txt.textContent=`【${cur.stage}】${cur.n}：${cur.d}`;act.textContent='查看 ›';
@@ -17450,18 +17566,73 @@ function renderMqBar(){
   }
 }
 
+function xtField(){return !!(S.flags.explored||S.practice?.field>0||S.flags.xt?.xt2)}
+// field 也來自遊歷，只供十四階認列。舊檔已領 xt2 時不重教。
+function xtExplored(){return !!(S.flags.explored||(S.flags.xt?.xt2&&!S.flags.xtTripPending))}
+function xtDeparture(first){
+  if(first&&S.realm===1&&!S.flags.xt?.xt3b&&!XIANTU_STEPS.find(x=>x.id==='xt3b').ok())S.flags.xtPrep=true;
+  else delete S.flags.xtPrep;
+}
+function xtRecipe(){
+  return RECIPES.findIndex(r=>['heal','qi'].includes(r.id)&&!r.cure&&!rLock(r)&&hasMat(r));
+}
+function xtAdvice(manual=false){
+  if(S.dead)return '';
+  const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
+  if(!S.realm)return canBreak()?btn('break','引氣入體・查看突破機會'):btn('rest','引氣入體・選擇閉關多久');
+  if(!xtExplored()&&S.realm===1)return btn('field','初次歷練・選個去處，結算後回洞府');
+  if(!xtExplored()||(!manual&&!S.flags.xtPrep))return '';
+  const field=btn('field','再去歷練');
+  let detail,primary,alternative;
+  if(hurt()){
+    const pill=pqCount('heal')>0;
+    detail=pill?'可服回春丹減輕傷勢':`閉關療傷約需 ${healNeed()} 個月`;
+    primary=pill?btn('bag','查看行囊 ›'):btn('heal','閉關療傷 ›');
+    alternative=S.useStone?'':btn('rest','一般閉關');
+  }else{
+    const r=RECIPES[xtRecipe()];
+    if(r){
+      const mats=Object.entries(r.mat).map(([k,n])=>(n===2?'兩':n===1?'一':n)+itemUnit(k)+ITEMS[k].n).join('和');
+      detail=`${mats}可煉${ITEMS[r.id].n}`;
+      primary=btn('pill','去丹房 ›');
+    }else{
+      detail=S.useStone?'可再出門尋找煉丹材料':'可先閉關，不耗靈石';
+      primary=S.useStone?btn('field','再去歷練 ›'):btn('rest','去閉關 ›');
+    }
+    alternative=r||!S.useStone?field:'';
+  }
+  return `<div class="xt-prep">${manual?'':'<small>仙途指引</small>'}
+    <div class="xt-line"><span>${manual?'<small>下一步：</small>':''}${esc(detail)}</span>${primary}</div>
+    <div class="xt-actions">${alternative}${manual?'':btn('skip','略過')}</div></div>`;
+}
+function xtGo(k){
+  if(k==='skip'){delete S.flags.xtPrep;save();render();return}
+  if(k==='bag'){bagOpenCats.add('pills');bagModal()}
+  if(k==='heal')healModal();
+  if(k==='rest')secxOpen();
+  if(k==='field')areaModal();
+  if(k==='break')preBreak();
+  if(k==='pill'&&xtRecipe()>=0){alSel=xtRecipe();alchModal()}
+}
+
+// 新版可先靠遊歷取得 xt2。領獎不應替玩家走完首次外出。
+function xtTakeReward(st,cl){
+  if(st.id==='xt2'&&!S.flags.explored&&S.realm===1)S.flags.xtTripPending=true;
+  cl[st.id]=1;
+  return st.claim();
+}
 Object.assign(OH,{
   mqtab:id=>{questModal(id)},
   xtclaim:id=>{
     const st=XIANTU_STEPS.find(x=>x.id===id);if(!st)return;
     const cl=xtClaimed();if(cl[id]||!xtUnlocked(st)||!st.ok())return;
-    cl[id]=1;const got=st.claim();
+    const got=xtTakeReward(st,cl);
     log(`完成仙途指引「${st.n}」，獲得：${got}。`,'gold');
     save();render();questModal('guide');
   },
   xtall:()=>{
     const cl=xtClaimed(),got=[];
-    for(const st of XIANTU_STEPS){if(cl[st.id]||!xtUnlocked(st)||!st.ok())continue;cl[st.id]=1;const g=st.claim();got.push(`${st.n}（${g}）`);log(`完成仙途指引「${st.n}」，獲得：${g}。`,'gold')}
+    for(const st of XIANTU_STEPS){if(cl[st.id]||!xtUnlocked(st)||!st.ok())continue;const g=xtTakeReward(st,cl);got.push(`${st.n}（${g}）`);log(`完成仙途指引「${st.n}」，獲得：${g}。`,'gold')}
     save();render();questModal('guide');if(got.length)$('card').scrollTop=0;
   },
   xtfold:id=>{if(xtOpen.has(id))xtOpen.delete(id);else xtOpen.add(id);questModal('guide')},

@@ -1,15 +1,21 @@
+// 新版可先靠遊歷取得 xt2。領獎不應替玩家走完首次外出。
+function xtTakeReward(st,cl){
+  if(st.id==='xt2'&&!S.flags.explored&&S.realm===1)S.flags.xtTripPending=true;
+  cl[st.id]=1;
+  return st.claim();
+}
 Object.assign(OH,{
   mqtab:id=>{questModal(id)},
   xtclaim:id=>{
     const st=XIANTU_STEPS.find(x=>x.id===id);if(!st)return;
     const cl=xtClaimed();if(cl[id]||!xtUnlocked(st)||!st.ok())return;
-    cl[id]=1;const got=st.claim();
+    const got=xtTakeReward(st,cl);
     log(`完成仙途指引「${st.n}」，獲得：${got}。`,'gold');
     save();render();questModal('guide');
   },
   xtall:()=>{
     const cl=xtClaimed(),got=[];
-    for(const st of XIANTU_STEPS){if(cl[st.id]||!xtUnlocked(st)||!st.ok())continue;cl[st.id]=1;const g=st.claim();got.push(`${st.n}（${g}）`);log(`完成仙途指引「${st.n}」，獲得：${g}。`,'gold')}
+    for(const st of XIANTU_STEPS){if(cl[st.id]||!xtUnlocked(st)||!st.ok())continue;const g=xtTakeReward(st,cl);got.push(`${st.n}（${g}）`);log(`完成仙途指引「${st.n}」，獲得：${g}。`,'gold')}
     save();render();questModal('guide');if(got.length)$('card').scrollTop=0;
   },
   xtfold:id=>{if(xtOpen.has(id))xtOpen.delete(id);else xtOpen.add(id);questModal('guide')},
