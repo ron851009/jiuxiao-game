@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.11";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.1";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -546,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。黑霧山脈的黑風蟒、霧影豹打贏後改得二階妖丹兩枚（退走、戰敗不給）。委託板一般委託按「詳情」不再出現 undefined。外出歷練奇遇新增 10 則、墜星湖奇遇新增 7 則（含元嬰起的「回潮的星匣」，大獎整個存檔只領一次），每則寫明出現地點；百年靈潮稀有度不變。新增八則四段故事（每個歷練、遊歷地點一則），前一段的選擇決定後一段，拒絕只是暫停。傷勢只剩最後一個月時，衝關畫面改寫「傷勢本月痊癒，衝關不扣」，成功率照不帶傷算（衝關會先過一個月）。手機可讀性：主畫面境界字加暗底、修為數字與「點看境界」提亮；捲動時頂端固定列完全不透明並讓開瀏海。</p>
+  <p class="foot"><span class="jx-release">V17.6.26</span>：天地靈物在哪裡出現都標出九霄靈物榜排名（收服、反噬、閉關煉化完成、回潮的星匣）；摺疊標題右邊的「＋／－」固定在右側，不會再被長標題擠到下一行。</p>
 </section>
 </div>
 
@@ -697,6 +697,10 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .hcard summary::-webkit-details-marker,.card details.fold > summary::-webkit-details-marker,.shop-buy > details > summary::-webkit-details-marker,.bag-cats > details > summary::-webkit-details-marker,.zhen-cats > details > summary::-webkit-details-marker{display:none}
 .hcard summary::after,.card details.fold > summary::after,.shop-buy > details > summary::after,.bag-cats > details > summary::after,.zhen-cats > details > summary::after{content:'＋';float:right;color:var(--dim);font-weight:400}
 .hcard details[open] summary::after,.card details.fold[open] > summary::after,.shop-buy > details[open] summary::after,.bag-cats > details[open] summary::after,.zhen-cats > details[open] summary::after{content:'－'}
+/* 摺疊標題的＋／－固定在右側中間，標題字再長也不會被擠到下一行 */
+.card details.fold[data-fold=law] > summary small{display:block;margin:3px 0 0}
+.hcard summary,.card details.fold > summary,.shop-buy > details > summary,.bag-cats > details > summary,.zhen-cats > details > summary{position:relative;padding-right:30px}
+.hcard summary::after,.card details.fold > summary::after,.shop-buy > details > summary::after,.bag-cats > details > summary::after,.zhen-cats > details > summary::after{float:none;position:absolute;right:10px;top:50%;transform:translateY(-50%)}
 .shop-buy > details > .items,.bag-cats > details > .items,.zhen-cats > details > .zhen-in{padding:0 14px 10px}
 .qty-act{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:88px;flex:none}
 .qty-box{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);border-radius:6px;background:#121614;overflow:hidden}

@@ -67,7 +67,7 @@ const QY2=[
     {t:'埋葬舟中人，把星圖板立在墳前',r:()=>{S.karma+=2;goodDeed();return '你在湖邊替他挖了墳，把星圖板立在墳前。因果+2。'+XJ(4)+'\n'+qy(.17)}},
     {t:'抄下星圖板上的紋路研究',r:()=>S.wx>=6?'星圖畫的是一條你沒見過的星路，你抄了整整一夜。\n'+qy(.29):'星圖太深，你只看懂了一半。\n'+qy(.17)}]},
   {id:'qiyu_lake_10',a:'qiyu_lake',w:1,c:()=>S.realm>=4,t:'退潮的夜裡，湖心浮起一只被星光裹住的匣子，隨回潮緩緩漂向岸邊，匣縫裡漏出的光把湖面照出一條銀路。',ch:[
-    {t:()=>xbStarBlock()?`引回星流（${xbStarBlock()}）`:'引回星流（約六成）',c:()=>!xbClaimed()&&!xbStarBlock(),r:()=>{if(chk(60)){(S.lw??=[]).push({id:'beidou',r:12,c:'star',p:0,need:Math.ceil(lwPow(12)*2*(hasT('naling')?.5:1))});xbClaim('北斗星源');log('回潮的星匣：引回星流，得北斗星源一縷。','gold');return '星流順著銀路流進你的掌心，凝成一縷北斗星源。還要在閉關中慢慢煉化，才能為你所用。（洞府經營・靈物錄）'}return '星流在半路散了，匣子沉回湖裡。'+XJ(2)+'\n'+qy(.17)}},
+    {t:()=>xbStarBlock()?`引回星流（${xbStarBlock()}）`:`引回星流：${lwRk({id:'beidou'})}（約六成）`,c:()=>!xbClaimed()&&!xbStarBlock(),r:()=>{if(chk(60)){(S.lw??=[]).push({id:'beidou',r:12,c:'star',p:0,need:Math.ceil(lwPow(12)*2*(hasT('naling')?.5:1))});xbClaim('北斗星源');log(`回潮的星匣：引回星流，得${lwRk({id:'beidou'})}一縷。`,'gold');return `星流順著銀路流進你的掌心，凝成一縷${lwRk({id:'beidou'})}。還要在閉關中慢慢煉化，才能為你所用。（洞府經營・靈物錄）`}return '星流在半路散了，匣子沉回湖裡。'+XJ(2)+'\n'+qy(.17)}},
     {t:'護送星匣上岸（約六成）',c:()=>!xbClaimed(),r:()=>{if(chk(60)){const a=giveAnc();xbClaim(a.n);log(`回潮的星匣：護送上岸，得古寶「${a.n}」。`,'gold');return `你踩著回潮把星匣推上岸。匣蓋自己打開了，裡面是一件古寶：「${a.n}」。（法寶）`}return '浪頭一翻，匣子沉回湖裡。\n'+qy(.17)}},
     {t:'看著星匣漂遠',c:()=>xbClaimed(),r:()=>'星匣在你面前停了停，又隨潮水漂遠了。你已經從它那裡得過一次東西。'+XJ(2)+'\n'+qy(.08)},
     {t:'讓它留在湖中，不取',r:()=>{S.karma+=2;return '你看著銀路慢慢暗下去。因果+2。'+XJ(5)}}]}
@@ -79,7 +79,7 @@ for(const e of EVENTS)if(e.a==='qiyu'&&typeof e.t==='string'&&/^(一株異果樹
 /* 星匣大獎：整個存檔跨轉世最多一次，記在世界資料 S.world.xbox */
 function xbClaimed(){return !!S.world?.xbox}
 function xbClaim(n){S.world??={lives:[]};S.world.xbox={m:S.m,n,who:S.name}}
-function xbStarBlock(){if((S.lw||[]).some(x=>x.id==='beidou'))return '你已有北斗星源，無法再收';if((S.lw||[]).length>=3)return '靈物錄已滿三縷，無法再收';return ''}
+function xbStarBlock(){if((S.lw||[]).some(x=>x.id==='beidou'))return `你已有${lwRk({id:'beidou'})}，無法再收`;if((S.lw||[]).length>=3)return '靈物錄已滿三縷，無法再收';return ''}
 {const ws=worldSnap;worldSnap=function(){const w=ws.apply(this,arguments);if(S.world?.xbox)w.xbox=S.world.xbox;return w}}
 {const aw=applyWorld;applyWorld=function(){const xb=pendW?.xbox;const r=aw.apply(this,arguments);if(xb&&S.world)S.world.xbox=xb;return r}}
 /* 奇遇給的「下一場戰鬥勝算 +5%」：用在下一個選了戰鬥的選項 */
