@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.11";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.2";color:#ffab52}
 html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支需要的材料。";display:block}
 </style>
 </head>
@@ -546,7 +546,7 @@ html.jx-test .foot::before{content:"靈寵第二次進化只顯示所選分支�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.25</span>：外出歷練、下山遊歷的事件比較不會重複——沒遇過的事件比較容易出現，同一種做法的事件（例如換地點的採集）不會連著出，採材料類事件從約四成降到約兩成；奇遇不會連著遇到同一則。黑霧山脈的黑風蟒、霧影豹打贏後改得二階妖丹兩枚（退走、戰敗不給）。委託板一般委託按「詳情」不再出現 undefined。外出歷練奇遇新增 10 則、墜星湖奇遇新增 7 則（含元嬰起的「回潮的星匣」，大獎整個存檔只領一次），每則寫明出現地點；百年靈潮稀有度不變。新增八則四段故事（每個歷練、遊歷地點一則），前一段的選擇決定後一段，拒絕只是暫停。傷勢只剩最後一個月時，衝關畫面改寫「傷勢本月痊癒，衝關不扣」，成功率照不帶傷算（衝關會先過一個月）。手機可讀性：主畫面境界字加暗底、修為數字與「點看境界」提亮；捲動時頂端固定列完全不透明並讓開瀏海。</p>
+  <p class="foot"><span class="jx-release">V17.6.26</span>：天地靈物在哪裡出現都標出九霄靈物榜排名（收服、反噬、閉關煉化完成、收服紀事、回潮的星匣與玩法說明）；摺疊標題右邊的「＋／－」固定在右側，不會再被長標題擠到下一行。</p>
 </section>
 </div>
 
@@ -697,6 +697,10 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .hcard summary::-webkit-details-marker,.card details.fold > summary::-webkit-details-marker,.shop-buy > details > summary::-webkit-details-marker,.bag-cats > details > summary::-webkit-details-marker,.zhen-cats > details > summary::-webkit-details-marker{display:none}
 .hcard summary::after,.card details.fold > summary::after,.shop-buy > details > summary::after,.bag-cats > details > summary::after,.zhen-cats > details > summary::after{content:'＋';float:right;color:var(--dim);font-weight:400}
 .hcard details[open] summary::after,.card details.fold[open] > summary::after,.shop-buy > details[open] summary::after,.bag-cats > details[open] summary::after,.zhen-cats > details[open] summary::after{content:'－'}
+/* 摺疊標題的＋／－固定在右側中間，標題字再長也不會被擠到下一行 */
+.card details.fold[data-fold=law] > summary small{display:block;margin:3px 0 0}
+.hcard summary,.card details.fold > summary,.shop-buy > details > summary,.bag-cats > details > summary,.zhen-cats > details > summary{position:relative;padding-right:30px}
+.hcard summary::after,.card details.fold > summary::after,.shop-buy > details > summary::after,.bag-cats > details > summary::after,.zhen-cats > details > summary::after{float:none;position:absolute;right:10px;top:50%;transform:translateY(-50%)}
 .shop-buy > details > .items,.bag-cats > details > .items,.zhen-cats > details > .zhen-in{padding:0 14px 10px}
 .qty-act{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:88px;flex:none}
 .qty-box{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);border-radius:6px;background:#121614;overflow:hidden}
@@ -1946,7 +1950,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>三、外出歷練</summary><div class="hb">
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
 <p>抽事件時，沒遇過的事件比較容易出現；同一種做法的事件（例如換個地點的採集、守護獸、遺骸）有別的可抽就不會連著出，最近幾次出現過的也會少見。採材料這類事件大約占兩成。奇遇不會連著遇到同一則（只剩一則可遇時例外）。下山遊歷也照這套抽法。</p>
-<p>外出歷練的江湖奇遇共 20 則，每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。奇遇觸發的機會沒有變，百年靈潮也一樣稀有。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
+<p>外出歷練的江湖奇遇共 20 則，每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。奇遇觸發的機會沒有變，百年靈潮也一樣稀有。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
 <p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有一則新的四段故事（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。到了那個地點、而且那裡沒有進行中的新故事時，每趟約有 6.5% 的機會遇到開頭；境界高了以後，還沒開頭的故事會比較少遇到，但已經開頭的一定走得完。一段結束後，至少過 7 天（墜星湖 1 天）再回到同一個地點：第一次約一半機會接下一段，第二次一定接上；那一趟若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。拒絕或離開只是暫停，之後還能再遇到開頭。轉世後故事重新開始。</p>
 <ul>
 <li>百草谷：低危險，隨時可去。</li>
@@ -2062,7 +2066,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
-<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷 +5%、紫電天雷 +7%、九霄神雷 +10%、寂滅黑雷 +13%）。其中<b>星源</b>類（如螢火星砂、北斗星源、天樞星核、太初星髓）煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
+<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷（九霄靈物榜第 17） +5%、紫電天雷（九霄靈物榜第 13） +7%、九霄神雷（九霄靈物榜第 8） +10%、寂滅黑雷（九霄靈物榜第 3） +13%）。其中<b>星源</b>類（如螢火星砂（九霄靈物榜第 24）、北斗星源（九霄靈物榜第 12）、天樞星核（九霄靈物榜第 6）、太初星髓（九霄靈物榜第 1））煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
 <li><b>參悟法則</b>（化神以後，洞府經營 → 靈物錄 → 參悟法則 → 按「閉關參悟」）：身上持有一縷對應的靈物（不必煉化完）就能參悟——靈火對火、神雷對雷、玄冰對冰、靈魄對魂、星源對星。開始時一次繳清靈石，閉關期間累積進度，同一時間只能參悟一種。已有法則之後，歷練中還會遇到與法則相關的故事，可增加參悟進度或得到靈物。對應法則的效果：火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
 <li><b>法則融合</b>（煉虛以後，靈物錄頁「法則融合」）：兩道都已大成的法則可以融合，閉關二十年（可分次累積）、靈石 30000，<b>每一世只能選一組</b>。原本兩道法則的效果照留，另外加上融合效果：火＋雷「天罰真火」勝算、煉器 +5%；火＋冰「冰火同源」煉丹 +5%、手動控火穩定區加寬；火＋魂「煉魂真火」神識 +20%、丹符器 +3%；火＋星「星火燎原」佈陣、煉器 +5%；雷＋冰「冰雷交徹」勝算 +5%、心境下降再減半；雷＋魂「雷魂」勝算 +8%；雷＋星「星落天雷」天劫雷傷再 −15%、對九幽魔物 +5%；冰＋魂「冰魄凝魂」閉關心境不降、心魔每百年消一層；冰＋星「寒星照影」修煉 +5%；魂＋星「星魂引路」各地奇遇 +20%。</li>
 <li><b>坐騎</b>：縮短出行時間，有的附加勝算或逃跑。活的要餵，法寶類有耐久，低於 50% 要先修。取得方式：坊市、萬妖嶺馴服、靈寵進化後騎乘、宗門貢獻堂、器房煉製、遊歷奇遇。</li>
@@ -2444,7 +2448,7 @@ const TXR=[
 /* ===== v17.6.3：遊歷新內容、煉虛法則事件、三族短線的機制 ===== */
 function TVL(a,law,lv,src){const n0=EVENTS.length;TVH(a,src);for(const e of EVENTS.slice(n0)){const c0=e.c;e.c=()=>lawLv(law)>=lv&&c0()}}
 const LWO=()=>LW.map(x=>Array.isArray(x)?{id:x[0],n:x[1],c:x[2],r:x[3]}:x);
-function lwGiveRand(c){if((S.lw||[]).length>=3)return lawAddMo(c,24).replace(/^/,'靈物錄已滿，你改以它參悟法則：');const L=LWO().filter(x=>x.c===c&&x.r>=8&&x.r<=17&&!(S.lw||[]).some(y=>y.id===x.id));if(!L.length)return lawAddMo(c,24);const e=L[rnd(0,L.length-1)];(S.lw??=[]).push({id:e.id,r:e.r,c:e.c,p:0,need:Math.ceil(lwPow(e.r)*2*(hasT('naling')?.5:1))});log(`收服天地靈物「${e.n}」（榜第${e.r}）。`,'gold');return `得到天地靈物「${e.n}」（九霄靈物榜第 ${e.r}），還要在閉關中煉化（洞府經營・靈物錄）。`}
+function lwGiveRand(c){if((S.lw||[]).length>=3)return lawAddMo(c,24).replace(/^/,'靈物錄已滿，你改以它參悟法則：');const L=LWO().filter(x=>x.c===c&&x.r>=8&&x.r<=17&&!(S.lw||[]).some(y=>y.id===x.id));if(!L.length)return lawAddMo(c,24);const e=L[rnd(0,L.length-1)];(S.lw??=[]).push({id:e.id,r:e.r,c:e.c,p:0,need:Math.ceil(lwPow(e.r)*2*(hasT('naling')?.5:1))});log(`收服天地靈物「${e.n}」（九霄靈物榜第 ${e.r}）。`,'gold');return `得到天地靈物「${e.n}」（九霄靈物榜第 ${e.r}），還要在閉關中煉化（洞府經營・靈物錄）。`}
 function bestNpc(){let b=null,v=-1e9;for(const [id,n] of Object.entries(S.npc||{})){if(!n.alive||!NPC[id])continue;const f=S.fav?.[id]??0;if(f>v){v=f;b=id}}return b}
 TITLES.push(['人間香火','煉虛人族：受凡間香火',()=>(S.tgot||[]).includes('人間香火')],['超然物外','煉虛人族：讓新朝拆了你的廟',()=>(S.tgot||[]).includes('超然物外')],['萬妖共主','煉虛半妖：在人妖衝突中站在妖族',()=>(S.tgot||[]).includes('萬妖共主')],['人妖之橋','煉虛半妖：在人妖衝突中站在人族',()=>(S.tgot||[]).includes('人妖之橋')],['鎮魔之聖','煉虛古魔：鎮守九幽之門',()=>(S.tgot||[]).includes('鎮魔之聖')],['九幽魔聖','煉虛古魔：打開九幽之門',()=>(S.tgot||[]).includes('九幽魔聖')]);
 {const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];

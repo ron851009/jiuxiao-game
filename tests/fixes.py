@@ -590,7 +590,7 @@ with sync_playwright() as p:
     check(r['bellR'] == [1, 0, 0, 0], f'湖底鐘聲潛入成功赤銅 1，失敗、岸邊、敲石不給 {r}')
     r2 = ev("""(()=>{closeModal();const box=EVENTS.find(e=>e.id==='qiyu_lake_10');S.world={lives:[]};S.lw=[{id:'beidou'}];const t1=box.t;S.lw=[];S.world.xbox={n:'x'};const t2=box.t;delete S.world.xbox;const t0=box.t;
       const crane=EVENTS.find(e=>e.id==='qy2_crane');S.bag.herb=0;crane.ch[0].r();const sp=EVENTS.find(e=>e.id==='qy2_spring').ch.map(c=>typeof c.t==='function'?c.t():c.t);
-      return {t1:/已有北斗星源/.test(t1),t2:/得過一次/.test(t2),t0:!/已有|得過/.test(t0),herb:pqCount('herb'),met:EVENTS.find(e=>e.id==='qiyu_lake_7').w,sp}})()""")
+      return {t1:/已有「北斗星源」（九霄靈物榜第 12）/.test(t1),t2:/得過一次/.test(t2),t0:!/已有|得過/.test(t0),herb:pqCount('herb'),met:EVENTS.find(e=>e.id==='qiyu_lake_7').w,sp}})()""")
     check(r2['t1'] and r2['t2'] and r2['t0'] and r2['herb'] == 1 and r2['met'] == 1 and '取水洗傷' in r2['sp'], f'星匣不能領時正文寫明原因；引路鶴靈草入帳；湖畔隕鐵改少見；溫泉改「取水洗傷」 {r2}')
     check(r['ok0'] and r['got'] and all('引回' not in t and '護送' not in t for t in r['v1']) and r['kept'] and r['blk'] and r['edge'] == 5, f'星匣大獎跨轉世只領一次、已持有星源先說明、下一戰 +5% {r}')
     # 故事引擎（v2）：開頭機率與淡出、拒絕暫停、隔 7 日（湖 1 日）、第一次一半第二次保底、主線優先、轉世清空、不進一般池
@@ -651,6 +651,22 @@ with sync_playwright() as p:
     r = ev("""(()=>{closeModal();const rc=document.querySelector('.rc'),bf=getComputedStyle(rc,'::before'),mi=getComputedStyle(document.querySelector('.mini')),hi=getComputedStyle(document.querySelector('.rc .hint'));
       return {bg:bf.backgroundImage.includes('radial'),mini:mi.backgroundColor,pad:document.querySelector('.mini').style.paddingTop||mi.paddingTop,hint:hi.color}})()""")
     check(r['bg'] and r['mini'] == 'rgb(13, 15, 14)' and r['hint'] == 'rgb(221, 211, 184)', f'主畫面境界字加暗底、「點看境界」提亮，頂端固定列完全不透明 {r}')
+    # 天地靈物出現處都標榜位；摺疊標題的＋固定在右側
+    r = ev("""(()=>{closeModal();const R0=Math.random;S.lw=[];S.realm=6;S.inj=0;const ev=EVENTS.find(e=>e.id==='lw_xuangui');curEv=ev;
+      Math.random=()=>0;const ok=ev.ch[0].r();S.lw=[];Math.random=()=>.999;const bad=ev.ch[0].r();Math.random=R0;S.inj=0;
+      S.lw=[{id:'xuangui',r:20,c:'soul',p:0,need:1}];const L0=S.log.length;lwTick();const tick=S.log[0].s;
+      S.lw=[];delete S.world?.xbox;const box=EVENTS.find(e=>e.id==='qiyu_lake_10');const lab=box.ch[0].t();
+      S.realm=6;dfTab='lw';dfModal();const sm=$('card').querySelector('details.fold[data-fold=law] > summary');const af=sm?getComputedStyle(sm,'::after'):null;const out={ok,bad,tick,lab,pos:af?.position,fl:af?.cssFloat,txt:ev.t.includes('九霄靈物榜第 20')};closeModal();return out})()""")
+    check(all('九霄靈物榜第 20' in r[k] for k in ('ok','bad','tick')) and '九霄靈物榜第 12' in r['lab'] and r['txt'], f'天地靈物在遭遇、收服、反噬、煉化完成、星匣都標九霄靈物榜排名 {r}')
+    check(r['pos'] == 'absolute' and r['fl'] == 'none', f'摺疊標題的＋固定在右側，不被長標題擠到下一行 {r}')
+    # 說明頁與紀事：出現靈物名都要帶完整「九霄靈物榜第 N」
+    r = ev("""(()=>{closeModal();const R0=Math.random;const miss=(txt,where)=>{const o=[];for(const e of LW){let i=-1;while((i=txt.indexOf(e.n,i+1))>=0){const tail=txt.slice(i+e.n.length,i+e.n.length+14);if(!/^」?（九霄靈物榜第 \\d+）/.test(tail))o.push(where+':'+e.n+'→'+tail)}}return o};
+      helpOpen();const h=$('hcard').textContent;try{$('hmodal').close()}catch(x){}
+      S.lw=[];S.realm=6;S.inj=0;const LOG0=S.log;S.log=[];const ev=EVENTS.find(e=>e.id==='lw_xuangui');curEv=ev;Math.random=()=>0;ev.ch[0].r();Math.random=R0;
+      S.lw=[];lwGiveRand('fire');S.lw=[{id:'xuangui',r:20,c:'soul',p:0,need:1}];lwTick();S.lw=[];
+      const logs=S.log.map(x=>x.s).join('\\n');const NL=S.log.length;S.log=LOG0;
+      return {help:miss(h,'說明'),log:miss(logs,'紀事'),star:h.includes('北斗星源（九霄靈物榜第 12）'),nlog:NL,logs}})()""")
+    check(not r['help'] and not r['log'] and r['star'] and r['nlog'] >= 3, f'玩法說明與紀事裡的靈物名都帶完整九霄靈物榜排名（含回潮的星匣北斗星源第 12） {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
