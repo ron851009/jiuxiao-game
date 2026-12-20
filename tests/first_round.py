@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-url='https://test.jiuxiao-test.pages.dev/'
+url='https://jiuxiao-test.pages.dev/'
 html=Path('index.html').read_text().replace('function startBattle(j,fe){','window.inspectGame=s=>eval(s);function startBattle(j,fe){',1)
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -110,3 +110,17 @@ with sync_playwright() as pw:
     assert ev("S.dao?.id==='huamian'")
     assert not errors,errors
     print('PASS C')
+    # Reopen the guide after a skip, and verify existing claim records survive.
+    ev("closeModal();S.org=null;S.flags.xt={};S.flags.explored=1;S.qdone={};S.inj=0;OH.xtclaim('xt1')")
+    assert ev("!XIANTU_STEPS[1].ok()&&!!$('card').querySelector('[data-xtgo=field]')")
+    assert ev("window.coins=S.stones;OH.xtclaim('xt1');S.stones===coins")
+    ev("closeModal();S.qdone={a:1,b:1,c:1};S.flags.xt.xt2=1;save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));render()")
+    assert ev("!xtAdvice()&&!$('mqTxt').innerText.includes('宗門試煉')&&xtClaimed().xt1&&XIANTU_STEPS[1].ok()")
+    ev("delete S.echoBook;save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));tnDetail('v2_ferry')")
+    assert ev("!S.echoBook&&!$('card').innerText.includes('相關往事')")
+    ev("S.echoBook={v2_ferry:{choice:ECHOES.v2_ferry.choice,day:1}};S.flags.xtPrep=true;S.dead=true;deathModal()")
+    tap('[data-m=reborn]')
+    tap('[data-m=begin]')
+    assert ev('!S.visits&&!S.echoBook&&!S.flags.xtPrep&&!S.flags.xt?.xt1')
+    assert not errors,errors
+    print('PASS legacy claims, no inferred choice, rebirth')
