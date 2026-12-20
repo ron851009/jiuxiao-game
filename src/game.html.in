@@ -98,8 +98,18 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.13";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.14";color:#ffab52}
 html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準備。人間故人新增兩段因果回音。花眠會因往日牽掛來訪。";display:block}
+#xtAdvice .xt-prep{min-width:0;padding:10px 14px 8px;border:1px solid #937538;border-radius:10px;background:linear-gradient(110deg,#1d1d15,#161914);line-height:1.5;overflow-wrap:anywhere}
+#xtAdvice .xt-prep small{display:block;color:var(--gold);font-size:14px;letter-spacing:.07em}
+#xtAdvice .xt-prep strong{display:block;margin:2px 0;color:#f7efdb;font-size:clamp(19px,5.6vw,22px);line-height:1.45}
+#xtAdvice .xt-prep p{text-wrap:balance;margin:3px 0 6px;color:#ded5c2;font-size:15px}
+#xtAdvice .xt-actions{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px}
+#xtAdvice .xt-actions button{flex:1 0 auto;min-width:44px;min-height:44px;padding:4px 6px;font-size:15px;line-height:1.4;border:0;background:transparent;color:#eee6d5}
+#xtAdvice .xt-actions button:first-child{flex-grow:2;font-weight:700;font-size:16px;color:#201707;background:#d5b36d}
+#xtAdvice .xt-actions button[data-xtgo=skip]{color:#c6bba6}
+#xtAdvice .xt-actions button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#xtAdvice .xt-actions button:active{opacity:.8}
 #card button.huamian-letter{background:#aa4f77;color:#fff;border-color:transparent;border-radius:999px}
 #card .echo-note{margin-bottom:16px}
 #card .echo-tail{white-space:nowrap}
