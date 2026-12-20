@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.9";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.10";color:#ffab52}
 html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準備。人間故人新增兩段因果回音。花眠會因往日牽掛來訪。";display:block}
 </style>
 </head>
@@ -1069,7 +1069,7 @@ function explore(i){
   const area=AREAS[i];if(!area.ok())return;
   touring=false;
   useTp();const td=travelDays(30);S.tpNext=0;
-  const started=practiceClock();if(!passDays(td))return;xtDeparture(!xtField());S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
+  const started=practiceClock();if(!passDays(td))return;xtDeparture(!xtExplored());delete S.flags.xtTripPending;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
   if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
   showEvent(area,pickEvent(area));

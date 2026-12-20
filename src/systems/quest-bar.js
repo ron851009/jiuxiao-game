@@ -26,20 +26,21 @@ function renderMqBar(){
 }
 
 function xtField(){return !!(S.flags.explored||S.practice?.field>0||S.flags.xt?.xt2)}
+// field 也來自遊歷，只供十四階認列。舊檔已領 xt2 時不重教。
+function xtExplored(){return !!(S.flags.explored||(S.flags.xt?.xt2&&!S.flags.xtTripPending))}
 function xtDeparture(first){
   if(first&&S.realm===1&&!S.flags.xt?.xt3b&&!XIANTU_STEPS.find(x=>x.id==='xt3b').ok())S.flags.xtPrep=true;
   else delete S.flags.xtPrep;
 }
 function xtRecipe(){
-  if(!S.stones)return -1;
   return RECIPES.findIndex(r=>['heal','qi'].includes(r.id)&&!r.cure&&!rLock(r)&&hasMat(r));
 }
 function xtAdvice(manual=false){
   if(S.dead)return '';
   const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
   if(!S.realm)return canBreak()?btn('break','引氣入體・查看突破機會'):btn('rest','引氣入體・選擇閉關多久');
-  if(!xtField()&&S.realm===1)return btn('field','初次歷練・選個去處，結算後回洞府');
-  if(!xtField()||(!manual&&!S.flags.xtPrep))return '';
+  if(!xtExplored()&&S.realm===1)return btn('field','初次歷練・選個去處，結算後回洞府');
+  if(!xtExplored()||(!manual&&!S.flags.xtPrep))return '';
   const rest=S.useStone?'':btn('rest','一般閉關・不用靈石');
   let action;
   if(hurt())action=(pqCount('heal')?btn('bag','先療傷・查看行囊中的回春丹'):btn('heal',`閉關療傷・約 ${healNeed()} 個月`))+rest;

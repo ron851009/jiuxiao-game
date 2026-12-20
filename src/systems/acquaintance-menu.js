@@ -27,8 +27,10 @@ function echoFor(area,event){
   return Object.keys(ECHOES).find(id=>SV2[id].a===area.id&&echoReady(id));
 }
 function echoLink(id){
+  const rec=S.echoBook[id];
+  const line=rec.seen==null?'已記入因果簿：'+esc(rec.choice):'已補記回音・'+esc(TNP[id].n);
   const row=$('card').querySelector('.row');
-  if(row)row.insertAdjacentHTML('beforebegin',`<p>已記入因果簿：${TNP[id].n} <button data-m="echo" data-id="${id}">查看</button></p>`);
+  if(row)row.insertAdjacentHTML('beforebegin',`<p>${line}<button data-m="echo" data-id="${id}">〔查看〕</button></p>`);
 }
 function echoRecord(ev,label){
   const id=ev.tnId,d=ECHOES[id];
