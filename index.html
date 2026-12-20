@@ -98,9 +98,12 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.11";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.12";color:#ffab52}
 html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準備。人間故人新增兩段因果回音。花眠會因往日牽掛來訪。";display:block}
-#card button.echo-view{appearance:none;background:transparent;border:0;box-shadow:none;color:var(--gold);font-size:14px;min-width:44px;min-height:44px;padding:0 6px;vertical-align:middle;white-space:nowrap}
+#card .echo-note{margin-bottom:16px}
+#card .echo-tail{white-space:nowrap}
+#card button.echo-view{scroll-margin-block:16px 100px;display:inline-block;position:relative;overflow:visible;appearance:none;background:transparent;border:0;box-shadow:none;color:var(--gold);font-size:14px;min-width:44px;min-height:0;height:auto;line-height:1.3;padding:0 6px;vertical-align:baseline;white-space:nowrap}
+#card button.echo-view::after{content:"";position:absolute;inset:50% 0 auto;height:44px;transform:translateY(-50%)}
 #card button.echo-view:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 </style>
 </head>
@@ -11657,9 +11660,10 @@ function echoFor(area,event){
 }
 function echoLink(id){
   const rec=S.echoBook[id];
-  const line=rec.seen==null?'已記入因果簿：'+esc(rec.choice):'已補記回音・'+esc(TNP[id].n);
+  const label=rec.seen==null?'已記入因果簿：':'已補記回音・';
+  const tail=rec.seen==null?rec.choice:TNP[id].n;
   const row=$('card').querySelector('.row');
-  if(row)row.insertAdjacentHTML('beforebegin',`<p>${line}<button class="echo-view" data-m="echo" data-id="${id}">查看</button></p>`);
+  if(row)row.insertAdjacentHTML('beforebegin',`<p class="echo-note">${label}<wbr><span class="echo-tail">${esc(tail)}<button class="echo-view" data-m="echo" data-id="${id}">查看</button></span></p>`);
 }
 function echoRecord(ev,label){
   const id=ev.tnId,d=ECHOES[id];

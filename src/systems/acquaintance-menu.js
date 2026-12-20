@@ -28,9 +28,10 @@ function echoFor(area,event){
 }
 function echoLink(id){
   const rec=S.echoBook[id];
-  const line=rec.seen==null?'已記入因果簿：'+esc(rec.choice):'已補記回音・'+esc(TNP[id].n);
+  const label=rec.seen==null?'已記入因果簿：':'已補記回音・';
+  const tail=rec.seen==null?rec.choice:TNP[id].n;
   const row=$('card').querySelector('.row');
-  if(row)row.insertAdjacentHTML('beforebegin',`<p>${line}<button class="echo-view" data-m="echo" data-id="${id}">查看</button></p>`);
+  if(row)row.insertAdjacentHTML('beforebegin',`<p class="echo-note">${label}<wbr><span class="echo-tail">${esc(tail)}<button class="echo-view" data-m="echo" data-id="${id}">查看</button></span></p>`);
 }
 function echoRecord(ev,label){
   const id=ev.tnId,d=ECHOES[id];
