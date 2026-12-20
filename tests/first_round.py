@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     p=b.new_page(viewport=dict(width=375,height=812),is_mobile=True,has_touch=True,service_workers='block')
     p.set_default_timeout(3500)
     errors=[]
-    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.on('pageerror',lambda e:errors.append(str(e)) or print(e))
     p.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html;charset=utf-8') if r.request.url==url else r.abort())
     p.goto(url)
     def tap(q): p.locator(q).first.tap()
@@ -81,3 +81,32 @@ with sync_playwright() as pw:
             ev('closeModal()')
     assert not errors,errors
     print('PASS B')
+    ev("S.sex='m';S.flags.huamian=1;S.fav.huamian=90;curArea=AREAS[0];S.storyFollow=null;notes=[]")
+    for sex,stage,flags,reason in [('f',2,3,''),('m',1,3,''),('m',2,0,''),('m',2,1,'sprout'),('m',3,2,'moon'),('m',3,3,'sprout')]:
+        ev(f"curArea=AREAS[0];S.sex='{sex}';S.visits=[];S.rom??={{}};S.rom.huamian={{tr:80,stg:{stage},f:{{plantedSeeds:{flags&1},moonWatch:{flags&2}}}}};visitSync()")
+        ev("showResult('主線',{main:true})")
+        assert '口信' not in p.inner_text('#card')
+        ev("showResult('歷練');save()")
+        assert ev("S.visits[0]?.reason||''")==reason
+        if not reason: continue
+        assert '洞府外有人留了口信' in p.inner_text('#card')
+        ev("loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));curArea=AREAS[0];showResult('繼續')")
+        assert '口信' not in p.inner_text('#card')
+        snap="JSON.stringify([S.rom,S.fav,S.stones,S.xw,S.bag])"
+        before=ev(snap)
+        if flags==2:
+            ev('S.m++;relModal()')
+            tap('[data-m=visitRead]')
+            assert '好好睡' in p.inner_text('#card')
+        else:
+            tap('[data-m=close]')
+            assert '嫩芽' in p.inner_text('#card')
+        assert before==ev(snap)
+        ev('save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))))')
+        assert ev("S.visits.length===1&&S.visits[0].state==='read'&&!visitDeliver()")
+    assert ev("S.visits=[{id:'fixture',event:'prior',state:'waiting',sent:svClock()}];!visitDeliver()&&S.visits.length===2")
+    assert ev("S.m++;!!visitDeliver()&&S.visits[0].state==='letter'")
+    ev("propose('huamian')")
+    assert ev("S.dao?.id==='huamian'")
+    assert not errors,errors
+    print('PASS C')

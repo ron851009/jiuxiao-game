@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.7";color:#ffab52}
-html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準備。人間故人新增兩段因果回音。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.8";color:#ffab52}
+html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準備。人間故人新增兩段因果回音。花眠會因往日牽掛來訪。";display:block}
 </style>
 </head>
 <body>
@@ -912,7 +912,10 @@ function big(kind,title,text){
 $('card').addEventListener('click',e=>{
   const m=e.target.closest('button')?.dataset.m;
   const xt=e.target.closest('button')?.dataset.xtgo;if(xt)return xtGo(xt);if(!m)return;
-  if(m==='close'){closeModal();render();return}
+  if(m==='close'){
+    if($('card').querySelector('[data-m=area2],[data-m=tourmore]')&&visitRead(true))return;
+    closeModal();render();return
+  }
   if(m==='rolltip'){const ov=$('rollTipOv');if(ov)ov.hidden=false;return}
   if(m==='heal'||m==='wander'){m==='heal'?heal():wander();if(!S.dead){save();render()}}
 /* @jx:systems/rebirth-controls */
@@ -1129,7 +1132,7 @@ function choose(j,force){
     }
   }
   if(ev.tnId)settleStorySegment(ev);
-  showResult(r);
+  showResult(r,{main:ev.pri||TNP[ev.tnId]?.main||ev===CHILDEV});
   if(ev.tnId)echoRecord(ev,label);
 }
 function travelOutcome(){
@@ -1145,7 +1148,7 @@ function resBtns(){
   if(curArea.org)return '<button data-m="otask">回任務清單</button><button class="go" data-m="org">回宗門</button>';
   return (curArea.tour?'<button data-m="tourmore">繼續遊歷</button>':'<button data-m="area2">繼續歷練</button>')+'<button class="go" data-m="close">回洞府</button>';
 }
-function showResult(r){quickF=0;
+function showResult(r,context={}){quickF=0;
   curEl='';r=gx(r);
   const autoFollow=!!(S.storyFollow&&!S.pendJ&&!curArea?.flee&&!curArea?.trial&&!curArea?.jud&&!curArea?.dabi);
   if(!autoFollow&&touring&&curArea?.tour){
@@ -1163,7 +1166,10 @@ function showResult(r){quickF=0;
   notes=[];
   if(autoFollow){continueStory(r);return}
   const paras=esc(r).split('\n').map(x=>`<p>${x}</p>`).join('');
-  modal(`<h3>${curArea.n}</h3>${paras}<div class="row">${resBtns()}</div>`);
+  const buttons=resBtns();
+  const normal=!context.main&&/data-m="(area2|tourmore)"/.test(buttons)&&[...AREAS,...TOURS].some(a=>a.id===curArea.id);
+  const notice=normal?visitDeliver():'';
+  modal(`<h3>${curArea.n}</h3>${paras}${notice}<div class="row">${buttons}</div>`);
 }
 function karmaText(){const k=S.karma||0;return k>=8?'善緣深厚':k>=3?'小有善緣':k>-3?'因果平平':k>-8?'業障纏身':'惡業深重'}
 function karmaDesc(){const k=S.karma||0,q=Math.round(kQy()*1000)/10,d=kDanger();return `因果 ${k}：歷練奇遇基本機率 ${q}%；凶險（難、極難）事件${d<1?`減少${Math.round((1-d)*100)}%`:d>1?`增加${Math.round((d-1)*100)}%`:'不受影響'}${k>=5?'；會遇到善有善報':''}${k<=-5?'；會遇到惡有惡報':''}。`}
@@ -2577,7 +2583,7 @@ function jyErode(){
   if(P.lowXj&&Math.random()<.3){wound(6);const g=Math.min(S.xw||0,Math.max(1,Math.round(rate()*12)));S.xw=(S.xw||0)-g;t+=`\n心境太低，魔氣入心：你受了傷，修為−${g}。`}
   return t;
 }
-{const sr=showResult;showResult=function(r){if(S&&S.jyTrip&&curArea?.id==='jiuyou'){const t=jyErode();if(t)notes.push(t)}return sr(r)}}
+{const sr=showResult;showResult=function(r){if(S&&S.jyTrip&&curArea?.id==='jiuyou'){const t=jyErode();if(t)notes.push(t)}return sr.apply(this,arguments)}}
 Object.assign(OH,{
   jyt:k=>{jyOpt[k]=jyOpt[k]?0:1;const i=AREAS.findIndex(a=>a.id==='jiuyou');jyEntryModal(i)},
   jygo:(id,i)=>{jyGo(id,i);if(!S.dead){save();render()}},
@@ -2723,7 +2729,7 @@ function jyZhan(k){if(jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.fl
   let ex='';if(k==='seal'){S.karma=(S.karma||0)+5;ex='你把願意走的九幽子民帶出了裂口。因果+5。'}if(k==='break'){S.fame=(S.fame||0)+10;ex='名聲+10。'}if(k==='lord'){S.demon=(S.demon||0)+3;ex='心魔+3。'}
   log(`【斬主平幽】你斬殺了九幽之主，選擇「${JYZ[k][0]}」。獲得靈石 +2000、神識 +50、稱號「${tt}」，並已收錄進永久結局圖鑑。`,'gold');
   S.jyZhanAsk=1;return `\n【斬主平幽・${JYZ[k][0]}】靈石 +2000、神識 +50、稱號「${tt}」。${ex}${k==='lord'?'\n從此九霄再也不會自己迎來魔潮——要不要發動，由你決定。':'\n這一世，九霄不會再有魔潮。'}`}
-{const sr=showResult;showResult=function(r){jyMigrate();const out=sr(r);if(S&&S.jyZhanAsk){delete S.jyZhanAsk;const body=$('card').innerHTML;
+{const sr=showResult;showResult=function(r){jyMigrate();const out=sr.apply(this,arguments);if(S&&S.jyZhanAsk){delete S.jyZhanAsk;const body=$('card').innerHTML;
   modal(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanman">圓滿坐化・入輪迴</button></div>`,'big gold')}return out}}
 /* 新標記 */
 {const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
