@@ -1,0 +1,79 @@
+// 僅限本期測試。整筆試玩提交須排除於正式發行之外。
+// 只傳遞一次場景名稱。試玩中整個遊戲區塊的儲存介面使用記憶體，重開即回正常資料。
+const previewHost=['test.jiuxiao-test.pages.dev','jiuxiao-test.pages.dev'].includes(location.hostname);
+const previewKey='jx-first-round-preview';
+const previewScenes=['herbs','empty','injury','school','ferry','visit'];
+const previewScene=(()=>{
+  if(!previewHost)return '';
+  try{
+    const k=sessionStorage.getItem(previewKey);
+    sessionStorage.removeItem(previewKey);
+    return previewScenes.includes(k)?k:'';
+  }catch{return ''}
+})();
+const localStorage=(()=>{
+  if(!previewScene){try{return window.localStorage}catch{return null}}
+  const data=new Map();
+  return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
+})();
+if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
+  const launch=k=>{
+    try{sessionStorage.setItem(previewKey,k)}catch{alert('請允許此分頁使用暫存空間後再試。');return}
+    location.reload();
+  };
+  const chooser=document.createElement('dialog');
+  chooser.className='modal';
+  chooser.innerHTML=`<div class="card"><h3>本版功能試玩</h3>
+    <p class="small">獨立試玩角色，不占存檔槽。重新整理就回到原遊戲。</p>
+    <div class="pick"><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-scene="visit">花眠來訪・歷練結算</button></div>
+    <div id="previewChoices" class="pick"></div><div class="row"><button data-dismiss>返回</button></div></div>`;
+  document.body.append(chooser);
+  chooser.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.scene)return launch(b.dataset.scene);
+    if(b.hasAttribute('data-dismiss'))return chooser.close();
+    const list=b.dataset.group==='a'?[['herbs','有料回府'],['empty','沒料沒錢'],['injury','帶傷回府']]:[['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']];
+    chooser.querySelector('#previewChoices').innerHTML=list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join('');
+  };
+  const addControls=el=>{
+    const row=document.createElement('div');row.className='row';row.dataset.preview='1';
+    const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=e=>{e.stopPropagation();fn()};row.append(b)};
+    add(previewScene?'切換試玩':'本版功能試玩',()=>chooser.showModal());
+    if(previewScene){add('重置試玩',()=>launch(previewScene));add('退出試玩',()=>location.reload())}
+    el.prepend(row);
+  };
+  addControls(document.querySelector('.acts'));
+  const card=$('card');
+  const decorate=()=>{
+    if(!card.querySelector('h3')||card.querySelector('[data-preview]'))return;
+    if(previewScene||card.querySelector('[data-m=introok],[data-m=begin]'))addControls(card);
+  };
+  new MutationObserver(decorate).observe(card,{childList:true});decorate();
+  if(!previewScene)return;
+  closeModal();
+  const actor=Object.assign(newChar('試玩・青禾'),{sex:'m',race:'ren',realm:1,m:12,age:204,day:0,
+    flags:{explored:1},fate:{id:'free',done:true,mail:null,hist:[],nextDailyM:9999999}});
+  start({S:actor});
+  if(previewScene==='school'){
+    S.tn={v2_school:{s:3,x:0,f:'a',h:['幫忙修屋頂','出錢買瓦','認真回答他'],m:11,d:330,v:1}};
+    showEvent(TOURS.find(a=>a.id==='north'),svSeg('v2_school',4));
+  }else if(previewScene==='ferry'){
+    S.tn={v2_ferry:{s:4,x:1,f:'bc',h:['幫他撐一趟船','陪他等一個傍晚','替他撐船去接人','兩位老人自己撐船過河。'],m:11,d:330,v:0}};
+    S.echoBook={v2_ferry:{choice:ECHOES.v2_ferry.choice,day:270}};
+    const area=TOURS.find(a=>a.id==='east');
+    curArea=area;
+    modal('<h3>重回渡口</h3><p>過了些時日，你又來到清河渡口。</p><div class="row"><button data-m="echo" data-id="v2_ferry">先看原筆</button><button data-m="previewEcho">走到船邊</button></div>');
+    OH.previewEcho=()=>{const id=echoFor(area,null);if(id)echoShow(area,id)};
+  }else if(previewScene==='visit'){
+    S.flags.huamian=1;S.rom={huamian:{stg:2,tr:65,arc:2,f:{plantedSeeds:1}}};S.fav.huamian=55;
+    curArea=AREAS[0];notes=[];showResult('你沿著山徑走出百草谷，回望時，谷口已起了薄霧。');
+    card.querySelector('.row').insertAdjacentHTML('afterend',`<button data-m="previewLater">試玩・過 ${VISIT_DAYS} 日再回，前往人際</button>`);
+    OH.previewLater=()=>{if(passDays(VISIT_DAYS)){save();render();relModal()}};
+  }else{
+    S.flags.xtPrep=true;
+    if(previewScene==='herbs')S.bag.herb=2;
+    if(previewScene==='empty')S.stones=0;
+    if(previewScene==='injury'){S.inj=6;S.bag.heal=1}
+  }
+  save();render();
+});

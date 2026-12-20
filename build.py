@@ -207,6 +207,7 @@ def legacy_scripts(template, source):
 
 # 系統仍在原作用域初始化，保留對既有函式加掛處理的順序。
 SYSTEM_ANCHORS = {
+    'test-preview': b'const previewHost=',
     'realm-catalog': b'const REALMS=[',
     'character-roots': b'const ROOTS=[',
     'character-roll': b'function rollRoot(',

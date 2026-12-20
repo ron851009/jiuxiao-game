@@ -1,0 +1,76 @@
+import json
+"""Touch the packaged preview in isolated origins, without injecting game code."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import os
+html=Path('index.html').read_text()
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    errors=[]
+    def page(url,body=html):
+        p=b.new_page(viewport=dict(width=360,height=740),is_mobile=True,has_touch=True,service_workers='block')
+        p.on('pageerror',lambda err:errors.append(str(err)) or print(err))
+        p.set_default_timeout(4500)
+        p.route('**/*',lambda r:r.fulfill(body=body,content_type='text/html;charset=utf-8') if r.request.url==url.split('#')[0] else r.abort())
+        p.goto(url)
+        return p
+    for host in ('ron851009.github.io/jiuxiao-game','localhost'):
+        p=page('https://'+host+'/?preview=visit#visit')
+        p.evaluate("sessionStorage.setItem('jx-first-round-preview','visit')")
+        p.reload()
+        assert p.locator('[data-m=introok]').is_visible() and not p.locator('[data-preview],[data-scene]').count()
+        p.close()
+    print('PASS production guards')
+    p=page('https://jiuxiao-test.pages.dev/')
+    def tap(q):p.locator(q).first.tap()
+    def rotate():
+        for w,h in [(740,360),(360,740)]:
+            p.set_viewport_size(dict(width=w,height=h))
+            p.wait_for_timeout(170)
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            assert p.evaluate("!document.querySelector('#modal[open]')||document.querySelector('#card').scrollWidth<=document.querySelector('#card').clientWidth+1")
+    def snapshot():return p.evaluate('JSON.stringify(Object.entries(window.localStorage).sort())')
+    tap('[data-m=introok]')
+    p.fill('#nmIn','原進度')
+    for k in ['begin','mode_select][data-id=free','mode_confirm']:tap('[data-m='+k+']')
+    p.wait_for_timeout(700)
+    p.evaluate("localStorage.setItem('setting','unchanged');localStorage.setItem('jiuxiao_map_rebased_v1_slot_4',localStorage.getItem('jiuxiao_map_rebased_v1_slot_1'))")
+    before=snapshot()
+    assert '原進度' in before
+    for scene,group,action in [('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('visit','','now'),('visit','','later')]:
+        tap('.acts [data-preview] button')
+        if group:tap('[data-group='+group+']')
+        with p.expect_navigation():tap('[data-scene='+scene+']')
+        rotate()
+        if group=='a':
+            tap('#xtAdvice [data-xtgo='+action+']')
+        elif group=='b':
+            if scene=='school':tap('[data-m=ch][data-i="1"]')
+            else:
+                tap('[data-m=echo]')
+                assert '可回訪' in p.inner_text('#card')
+                tap('[data-m=echoBack]')
+                tap('[data-m=previewEcho]')
+            tap('[data-m=echo]')
+            assert ('已親眼看到回音' if scene=='ferry' else '把字帖掛回教室') in p.inner_text('#card')
+        else:
+            assert '洞府外有人留了口信' in p.inner_text('#card')
+            if action=='now':tap('[data-m=close]')
+            else:
+                tap('[data-m=previewLater]')
+                tap('[data-m=visitRead]')
+            assert '嫩芽' in p.inner_text('#card')
+        rotate()
+        if before!=snapshot():
+            old,new=dict(json.loads(before)),dict(json.loads(snapshot()))
+            print([(k,len(old.get(k,"")),len(new.get(k,"")),new.get(k,"")[:100]) for k in old.keys()|new.keys() if old.get(k)!=new.get(k)])
+        assert before==snapshot()
+        if scene=='herbs':
+            with p.expect_navigation():p.locator('#card [data-preview] button').nth(1).tap()
+            assert p.locator('[data-xtgo=pill]').is_visible()
+        if scene=='school':p.reload()
+        else:
+            with p.expect_navigation():p.locator('[data-preview] button:visible').filter(has_text='退出試玩').last.tap()
+        assert before==snapshot() and '原進度' in p.inner_text('body')
+        print('PASS',scene,action)
+    assert not errors,errors

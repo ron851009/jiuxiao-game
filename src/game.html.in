@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.8";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.9";color:#ffab52}
 html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準備。人間故人新增兩段因果回音。花眠會因往日牽掛來訪。";display:block}
 </style>
 </head>
@@ -732,6 +732,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 
 <script>
 {
+/* @jx:systems/test-preview */
 /* @jx:systems/realm-catalog */
 /* @jx:systems/character-roots */
 const SEASON=['洞外落了一場大雪。','山下桃花開了又謝。','有雀鳥在洞口築了巢。','聽聞清河坊市新開了一家丹鋪。','夜半風雷大作，你心神不動。','一隻山貓在洞外徘徊數日後離去。','石壁滲出的泉水結了薄冰。'];
