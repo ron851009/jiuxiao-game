@@ -49,7 +49,7 @@ function visitPending(){
 }
 function visitInbox(){
   const v=visitPending();
-  return v?`<button data-m="visitRead">花眠・${v.state==='letter'?'讀口信':'洞府外的來訪'}</button>`:'';
+  return v?`<button data-m="visitRead"${v.state==='letter'?' class="huamian-letter"':''}>花眠・${v.state==='letter'?'讀口信':'洞府外的來訪'}</button>`:'';
 }
 function visitRead(home=false){
   const v=visitPending();if(!v||home&&v.state!=='waiting')return false;
