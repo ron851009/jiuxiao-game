@@ -659,6 +659,14 @@ with sync_playwright() as p:
       S.realm=6;dfTab='lw';dfModal();const sm=$('card').querySelector('details.fold[data-fold=law] > summary');const af=sm?getComputedStyle(sm,'::after'):null;const out={ok,bad,tick,lab,pos:af?.position,fl:af?.cssFloat,txt:ev.t.includes('九霄靈物榜第 20')};closeModal();return out})()""")
     check(all('九霄靈物榜第 20' in r[k] for k in ('ok','bad','tick')) and '九霄靈物榜第 12' in r['lab'] and r['txt'], f'天地靈物在遭遇、收服、反噬、煉化完成、星匣都標九霄靈物榜排名 {r}')
     check(r['pos'] == 'absolute' and r['fl'] == 'none', f'摺疊標題的＋固定在右側，不被長標題擠到下一行 {r}')
+    # 說明頁與紀事：出現靈物名都要帶完整「九霄靈物榜第 N」
+    r = ev("""(()=>{closeModal();const R0=Math.random;const miss=(txt,where)=>{const o=[];for(const e of LW){let i=-1;while((i=txt.indexOf(e.n,i+1))>=0){const tail=txt.slice(i+e.n.length,i+e.n.length+14);if(!/^」?（九霄靈物榜第 \\d+）/.test(tail))o.push(where+':'+e.n+'→'+tail)}}return o};
+      helpOpen();const h=$('hcard').textContent;try{$('hmodal').close()}catch(x){}
+      S.lw=[];S.realm=6;S.inj=0;const LOG0=S.log;S.log=[];const ev=EVENTS.find(e=>e.id==='lw_xuangui');curEv=ev;Math.random=()=>0;ev.ch[0].r();Math.random=R0;
+      S.lw=[];lwGiveRand('fire');S.lw=[{id:'xuangui',r:20,c:'soul',p:0,need:1}];lwTick();S.lw=[];
+      const logs=S.log.map(x=>x.s).join('\\n');const NL=S.log.length;S.log=LOG0;
+      return {help:miss(h,'說明'),log:miss(logs,'紀事'),star:h.includes('北斗星源（九霄靈物榜第 12）'),nlog:NL,logs}})()""")
+    check(not r['help'] and not r['log'] and r['star'] and r['nlog'] >= 3, f'玩法說明與紀事裡的靈物名都帶完整九霄靈物榜排名（含回潮的星匣北斗星源第 12） {r}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
