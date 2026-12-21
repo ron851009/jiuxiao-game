@@ -52,7 +52,22 @@ with sync_playwright() as pw:
             assert p.locator(accept).is_visible()
             with p.expect_navigation():tap('#card [data-preview] button:nth-child(2)')
             assert before==snapshot()
-            for m in ['wtacc','wtnav','wtgo']:tap(f'[data-m={m}][data-id={action}]')
+            # 歸頂後第二下可能落在「放棄」，用相同螢幕座標連點。
+            w,h={'migration':(320,640),'migrationHigh':(640,320),'apprentice':(390,844)}[scene]
+            p.set_viewport_size(dict(width=w,height=h))
+            p.wait_for_timeout(500)
+            el=p.locator(accept)
+            el.evaluate("e=>e.scrollIntoView({block:'center'})")
+            p.wait_for_timeout(200)
+            rect=el.bounding_box()
+            assert p.locator('#card').evaluate('c=>c.scrollTop')>0
+            for _ in range(2):
+                p.touchscreen.tap(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
+            p.wait_for_timeout(250)
+            assert p.locator('#card').evaluate('c=>!c.scrollTop&&!c.parentElement.scrollTop')
+            assert p.locator('[data-m=wtdrop]').count()==1 and p.locator('.wt-locked li').count()==4
+            assert not p.locator('[data-m=wtacc]:enabled').count()
+            for m in ['wtnav','wtgo']:tap(f'[data-m={m}][data-id={action}]')
             assert p.locator('[data-m=ch]').count()==3
             tap('[data-m=ch][data-i="0"]')
             tap('[data-m=wtback]')

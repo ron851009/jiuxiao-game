@@ -363,7 +363,7 @@ with sync_playwright() as p:
     check(r['nb'] == ['未接委託', '還未接取江湖委託'] and '幫幫江湖中人！每月委託板都有新的委託' in r['t0'] and r['go0'], f'未接委託：按鈕寫未接委託，視窗只寫幫幫江湖中人 {r}')
     check('nextb' not in r['gold0'][0] and r['gold0'][1]!='rgb(216, 178, 106)' and r['gold1'], f'未接委託不亮金框，接了委託才亮 {r}')
     check(r['s1'] == '下一步・0/3' and r['steps'] == 3 and '百草谷' in r['now'] and r['opened'] and r['t2'], f'已接：視窗列三步、現在這步寫去哪，按去做這一步才跳到入口；辦完後寫去交付與可領 {r}')
-    r = ev("""(()=>{closeModal();S.realm=3;S.m=12*181;delete S.wt;wtS();S.wt.cards=[{k:'3-0',slot:2,amt:137},{k:'3-2',slot:3,amt:152}];OH.wtacc('3-0');OH.wtacc('3-2');closeModal();
+    r = ev("""(()=>{closeModal();S.realm=3;S.m=12*181;delete S.wt;wtS();S.wt.cards=[];S.wt.acc=[{k:'3-0',m0:S.m,amt:137,st:0},{k:'3-2',m0:S.m,amt:152,st:0}]; // 舊版同時接了兩件
       const a=wtAccOf('3-0');S.m=a.m0+1;S.day=19;S.tpNext=0;S.mounts=[];render();const pick=wtPick().k,big=$('bNext').firstChild.textContent;
       S.m=a.m0;S.day=0;const due1=wtDueTxt(a);S.m=a.m0+1;S.day=19;OH.wtgo('3-0');const lateTxt=$('card').innerText;closeModal();
       delete S.wt;S.realm=6;wtS();S.wt.cards=[{k:'h12',slot:0,amt:2250,v:'a'}];OH.wtacc('h12');closeModal();const h=wtAccOf('h12');S.m=h.m0+1;S.day=29;wtModal();const fin=$('card').innerText.includes('來不及');closeModal();delete S.wt;

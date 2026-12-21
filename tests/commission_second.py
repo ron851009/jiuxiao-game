@@ -63,6 +63,13 @@ with sync_playwright() as pw:
         layout()
         button('wtdet')
         button('wtacc')
+        # 手機上「前往」可能移到剛才接單的座標，等同點連按保護結束再前往。
+        p.wait_for_timeout(450)
+        assert ev('''(()=>{
+          const before=JSON.stringify(S.wt);
+          for(const c of [...S.wt.cards]){OH.wtacc(c.k);OH.wtacc(c.k+':m')}
+          return S.wt.acc.length===1&&JSON.stringify(S.wt)===before
+        })()''')
         assert ev('S.wt.acc[0].amt')==((1440 if f>=8 else 960) if beast else 2700)
         ev(f'S.fame={15-f};save()')
         button('wtnav')
@@ -84,12 +91,16 @@ with sync_playwright() as pw:
                 if not ev('!!BT'):break
             if loss:
                 assert ev('!S.wt.acc.length&&!S.wt.done.h14') and '失效' in p.inner_text('#card'),p.inner_text('#card')
-                print('PASS combat defeat')
+                tap('[data-m=wtback]')
+                tap('[data-m=wtacc]:enabled')
+                assert ev("S.wt.acc.length===1")
+                print('PASS combat defeat and next acceptance')
                 return
             assert '你趕走的是渴' in p.inner_text('#card')
         assert ev("30*S.m+S.day")==stamp+(3 if beast and choice==0 else 0)
         assert ev("[S.fame,S.karma||0]")==[before[0]+(choice==1),before[1]+(choice==0)-(beast and choice==1)]
         tap('[data-m=wtback]')
+        assert not p.locator('[data-m=wtacc]:enabled').count()
         base=ev("window.readySave=JSON.stringify(S);[S.stones,S.bag]")
         button('wtpay')
         layout()

@@ -247,27 +247,39 @@ function wtModal(){const w=wtS(),t=wtTier(),cap=WT_SLOTS[t].reduce((s,x)=>s+x,0)
     if(wtIsLate(a))st+='・<span class="warn">來不及在期限內辦完</span>';
     const left=a.m0+2-S.m;
     return `<li><div><b>${esc(wtTitle(d,a))}</b><span class="sub">${esc(d.c)}・${wtPrize(a)}${a.mat?`（含${ITEMS[a.mat].n}）`:''}</span><small>${st}・${left<=1?'<span class="warn">本月底前要交</span>':'下個月底前要交'}<br>${esc(wtHow(d,a))}</small></div><div class="wt-act">${btn}<button data-m="wtdrop" data-id="${a.k}">放棄</button></div></li>`}).join('');
+  const locked=w.acc.length>0;
+  const acceptAttrs='data-m="wtacc"'+(locked?' disabled':'');
   const cardHtml=w.cards.map(raw=>{const c=wtQuote(raw),d=wtDef(c.k),op=wtOpenCard===c.k;
     const mat=!d.hw&&d.sk.k==='fix'?WT_MAT[d.t]:null;
-    const acc=mat?`<button class="go" data-m="wtacc" data-id="${c.k}">全領靈石 ${c.amt}</button><button data-m="wtacc" data-id="${c.k}:m">靈石 ${c.amt-mat[1]}＋${ITEMS[mat[0]].n}</button>`:`<button class="go" data-m="wtacc" data-id="${c.k}">接單</button>`;
+    const acc=mat?`<button class="go" ${acceptAttrs} data-id="${c.k}">全領靈石 ${c.amt}</button><button ${acceptAttrs} data-id="${c.k}:m">靈石 ${c.amt-mat[1]}＋${ITEMS[mat[0]].n}</button>`:`<button class="go" ${acceptAttrs} data-id="${c.k}">接單</button>`;
     return `<li><div><b>${esc(wtTitle(d,c))}</b><span class="sub">${esc(d.c)}・${d.loc?WT_LOC[d.loc]:'委託板'}・${wtPrize(c)}${c.fm?'<span class="gold">（名聲 ×1.5）</span>':''}${wtHigh(c)?'<span class="gold">（本月高價）</span>':''}</span>
       <small>${op?`${wtOpen(d,c)?esc(wtOpen(d,c))+'<br>':''}${esc(wtHow(d,c))}${d.k==='h6'?'<br><span class="warn">選退出就沒有酬勞。</span>':''}`:esc(wtHow(d,c))}</small></div><div class="wt-act">${acc}<button data-m="wtdet" data-id="${c.k}">${op?'收起':'詳情'}</button></div></li>`}).join('');
   const ym=`九霄曆${Math.floor(S.m/12)+1}年${S.m%12+1}月`;
   modal(`<h3>江湖委託板</h3><p class="small">${ym}・每月初刷新 5 張，五張全做最多 ${cap} 靈石。接單時就鎖定報酬；接單當月與下個月都可以交，逾期失效。做完的委託不會再出現，湊不滿五張就少一張。</p>
-  ${w.acc.length?`<h4>已接的委託</h4><ul class="items wt-list">${accHtml}</ul>`:''}
-  <h4>本月可接</h4>${wtTeachPending().length?`<p class="small">新手教學依序解鎖：${wtTeachPending().map(k=>`「${WT_HW[k].n}」`).join('→')}，交付上一件後就會出現（這些格子先留著）。</p>`:''}${w.cards.length?`<ul class="items wt-list">${cardHtml}</ul>`:wtRealmDone()?'<p class="small">這個境界的江湖委託你都做完了。可以看看「仙途指引」，或繼續外出歷練、下山遊歷；突破到下一個境界會有新的委託。</p>':'<p class="small">本月的委託都接下了。下個月初會再刷新。</p>'}
+  ${w.acc.length?`<h4 class="wt-active">已接的委託</h4><ul class="items wt-list">${accHtml}</ul>`:''}
+  <h4>本月可接</h4>${locked?'<p class="small">一次只能接一件，交付、放棄或失敗後可接下一件</p>':''}${wtTeachPending().length?`<p class="small">新手教學依序解鎖：${wtTeachPending().map(k=>`「${WT_HW[k].n}」`).join('→')}，交付上一件後就會出現（這些格子先留著）。</p>`:''}${w.cards.length?`<ul class="items wt-list${locked?' wt-locked':''}">${cardHtml}</ul>`:wtRealmDone()?'<p class="small">這個境界的江湖委託你都做完了。可以看看「仙途指引」，或繼續外出歷練、下山遊歷；突破到下一個境界會有新的委託。</p>':'<p class="small">本月的委託都接下了。下個月初會再刷新。</p>'}
   <div class="row"><button class="go" data-m="close">關閉</button></div>`)}
 function wtRealmDone(){const t=wtTier(),w=S.wt;return WT_SK.every((_,i)=>w.done[`${t}-${i}`])&&WT_HW_ORDER[t].every(k=>w.done[k])&&(!WT_EXTRA[t]||w.done[WT_EXTRA[t]])}
 function wtDone(k,amt){const a=wtAccOf(k);if(!a||a.st===2)return;a.st=2;if(amt!=null)a.amt=amt}
 function wtFail(k){S.wt.acc=S.wt.acc.filter(a=>a.k!==k)}
 Object.assign(OH,{
   wtdet:k=>{wtOpenCard=wtOpenCard===k?null:k;wtModal()},
-  wtacc:id=>{const w=wtS(),[k,m]=id.split(':'),i=w.cards.findIndex(c=>c.k===k);if(i<0)return;const c=wtQuote(w.cards[i]),d=wtDef(k);
+  wtacc:(id,click)=>{const w=wtS();if(w.acc.length)return;
+    const [k,m]=id.split(':'),i=w.cards.findIndex(c=>c.k===k);if(i<0)return;const c=wtQuote(w.cards[i]),d=wtDef(k);
     const a={k,amt:c.amt,m0:S.m,st:0,v:c.v};
     if(k==='h14')a.fm=c.fm;
     if(m==='m'&&!d.hw&&d.sk.k==='fix'){const [id2,val]=WT_MAT[d.t];a.mat=id2;a.amt=c.amt-val}
     if(k==='h3')a.sec=0;
-    w.cards.splice(i,1);w.acc.push(a);log(`接下江湖委託「${wtTitle(d,a)}」。`,'dim');save();render();wtModal()},
+    w.cards.splice(i,1);w.acc.push(a);log(`接下江湖委託「${wtTitle(d,a)}」。`,'dim');save();render();
+    // 同標題的視窗會保留原捲動位置，僅接單成功時先歸零。
+    $('card').scrollTop=0;$('modal').scrollTop=0;wtModal();
+    // 歸頂後「放棄」或「前往」可能移到原接單位置，只擋原處連點。
+    if(click?.detail){
+      const {clientX,clientY}=click,until=performance.now()+400;
+      $('card').querySelector('.wt-list .wt-act')?.addEventListener('click',e=>{
+        if(e.detail&&!$('card').scrollTop&&performance.now()<until&&Math.hypot(e.clientX-clientX,e.clientY-clientY)<8)e.stopPropagation();
+      });
+    }},
   wtdrop:k=>{const a=wtAccOf(k);if(!a)return;wtFail(k);log(`放棄了江湖委託「${wtTitle(wtDef(k),a)}」。`,'dim');save();render();wtModal()},
   wtnav:k=>{closeModal();const a=wtAccOf(k),d=wtDef(k);if(!a)return;
     if(d.k==='h12'&&a.v==='a')return jiuyouFinaleModal();if(d.k==='h2'){shopTab='buy';return shopModal()}if(d.k==='h3')return secxOpen();

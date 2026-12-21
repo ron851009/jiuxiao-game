@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.21";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.22";color:#ffab52}
 html.jx-test .foot::before{content:"江湖委託新增《查獸群遷徙》《鐵匠傳藝》，同月盡量分散相似玩法。";display:block}
 #xtAdvice .xt-prep{border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
@@ -437,6 +437,10 @@ html.jx-test .foot::before{content:"江湖委託新增《查獸群遷徙》《�
 .acts .grid button.nextb{border-color:#d8b26a;box-shadow:0 0 0 1px #d8b26a inset}.acts .grid button.nextb small{color:#d8b26a}
 #nextSub,#wtSub{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nx-goal{font-size:15px;margin:2px 0 10px}.nx-steps{list-style:none;padding:0;margin:0 0 12px}.nx-steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid #2c332e;border-radius:10px;margin-bottom:6px}.nx-steps li.done{opacity:.55}.nx-steps li.now{border-color:#d8b26a;box-shadow:0 0 0 1px #d8b26a inset}.nx-steps i{font-style:normal;flex:none;width:1.4em;text-align:center}.nx-steps li.now i{color:#d8b26a}.nx-steps small{display:block;opacity:.75;margin-top:2px}
+@media(max-height:390px){.card h4.wt-active{margin:4px 0 0}}
+.wt-list.wt-locked li{filter:grayscale(1)}
+.wt-list.wt-locked li>div:first-child{opacity:.8}
+.card .wt-locked .wt-act button:disabled{opacity:.55}
 .wt-list li{align-items:flex-start}.wt-act{display:flex;flex-direction:column;gap:6px;flex:none}.wt-act button{min-width:5.5em}.secq{grid-template-columns:repeat(3,minmax(0,1fr))}
 .acts .stonerow .stone{margin:0}
 .acts .stone.secx{color:#8fe0b5;background:#142420;border-color:#2c4c41;padding:6px 14px;white-space:nowrap}
@@ -947,6 +951,7 @@ $('card').addEventListener('click',e=>{
     if(!S||S.dead||!destination?.ok())return;
     S.tpNext=travel==='array'?1:0;
   }
+  if(m==='wtacc')return OH.wtacc(id,e);
   if(OH[m]){OH[m](id,i);return}
   if(m==='area'){explore(i);if(!S.dead){save();render()}}
   if(m==='tab-alch')alchModal();
