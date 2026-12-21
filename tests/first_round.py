@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         assert t in p.inner_text('#card'),p.inner_text('#card')[:120]
         assert ev(snap)==before
     panel('rest','閉關')
-    ev('closeModal();seclude(120);render()')
+    ev('closeModal();window.tmpR=Math.random;Math.random=()=>.9;seclude(120);Math.random=tmpR;render()')
     panel('break','衝關')
     ev('window.random0=Math.random;Math.random=()=>0.01')
     tap('[data-m=btgo]')
@@ -94,6 +94,28 @@ with sync_playwright() as pw:
         assert not ev('xtAdvice()')
     assert not errors,errors
     print('PASS A')
+    ev("closeModal();S.flags.xt={};S.qdone={};S.org=null;delete S.flags.xtPathSeen;render()")
+    assert ev("XIANTU_STEPS.length===14&&!!xtPath()&&!xtAdvice()")
+    tap('#xtAdvice [data-xtgo=pathSkip]')
+    assert ev('!xtPath()&&!!xtPath(true)')
+    for k,t in [('sect','宗門・書院'),('tour','下山遊歷')]:
+        tap('#mqBar')
+        tap('#card .xt-path summary')
+        before=ev('JSON.stringify([S.stones,S.m,S.day,S.bag,S.qdone])')
+        tap('#card [data-xtgo='+k+']')
+        assert t in p.inner_text('#card') and before==ev('JSON.stringify([S.stones,S.m,S.day,S.bag,S.qdone])')
+        tap('[data-m=close]')
+    ev('delete S.flags.xtPathSeen;render()')
+    p.locator('#xtAdvice .xt-path').scroll_into_view_if_needed()
+    p.wait_for_function("window.inspectGame('!!S.flags.xtPathSeen')")
+    ev("loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal();render()")
+    assert ev('!xtPath()&&!!xtPath(true)')
+    assert ev('S.qdone={a:1,b:1,c:1};!xtPath(true)')
+    assert ev("S.qdone={};S.realm=2;!xtPath(true)")
+    assert ev("S.realm=1;S.flags.xt.xt2=1;!xtPath(true)")
+    assert ev("S.flags.xt={};S.flags.xtPrep=true;!xtPath(true)")
+    ev('delete S.flags.xtPrep')
+    print('PASS A2')
     for story in ['v2_school','v2_ferry']:
         for yes in [False,True]:
             ev(f"window.sid='{story}';S.tn={{}};S.echoBook={{}};S.stones=100;S.storyFollow=null;curArea=TOURS.find(a=>a.id===SV2[sid].a)")

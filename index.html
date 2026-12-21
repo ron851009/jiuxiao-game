@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.15";color:#ffab52}
-html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準備。人間故人新增兩段因果回音。花眠會因往日牽掛來訪。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.16";color:#ffab52}
+html.jx-test .foot::before{content:"仙途指引新增入宗與散修路線提示。";display:block}
 #xtAdvice .xt-prep{border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -109,7 +109,10 @@ html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準�
 #card .xt-prep button,#xtAdvice .xt-prep button{appearance:none;flex:none;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#c6bba6;font-size:14px;line-height:1.45}
 #card .xt-line button,#xtAdvice .xt-line button{font-size:16px;color:var(--gold)}
 #card .xt-actions{justify-content:center}
-.xt-actions [data-xtgo=skip]{margin-left:auto}
+.xt-path .xt-actions{flex-wrap:wrap;gap:0 10px}
+#card .xt-path button:first-child,#xtAdvice .xt-path button:first-child{color:var(--gold)}
+.xt-path summary{cursor:pointer;color:var(--gold);line-height:44px}
+.xt-actions [data-xtgo=pathSkip],.xt-actions [data-xtgo=skip]{margin-left:auto}
 .xt-prep button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .xt-prep button:active{opacity:.8}
 #card button.huamian-letter{background:#aa4f77;color:#fff;border-color:transparent;border-radius:999px}
@@ -565,7 +568,7 @@ html.jx-test .foot::before{content:"仙途指引新增初次歷練與回府準�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.27</span>：新增四段故事 32 則（第一批：谷口的採藥兄妹、斷崖鐵索、殘卷拼圖、妖市夜宴、濕透的航海圖、河燈祈願、井繩與水脈、村口老槐；第二批：百年何首烏、黑霧獸王、地宮水道、狼群報恩、霧中無人廟、沉貨打撈、夜巡更夫、曬鹽灘的鹹泉；第三批：瘴市、山腹礦脈、劍鳴夜話、雷雨夜護妖、星墜之夜、河妖傳聞、荒村義莊、歸鄉的鏢師；第四批：藥王遺方、霧散見古道、遺跡主人、嶺中停戰宴、湖底古城、大水將至、援軍未到、青石鎮志），每個歷練、遊歷地點各四則；前一段的選擇決定後一段和結局，拒絕只是暫停。</p>
+  <p class="foot"><span class="jx-release">V17.6.28</span>：仙途指引新增初次歷練與回府準備。人間故人新增《荒村學堂》與《渡船老伯》的因果簿回音。花眠會因往日牽掛來訪，錯過見面仍可在人際讀取口信。</p>
 </section>
 </div>
 
@@ -17580,6 +17583,7 @@ function questModal(tab){
       return `<div class="mq-item ${claimed||!unl?'done':can?'claim':''}" data-xt="${st.id}">
         <div class="mq-hd"><b>【${st.stage}】${st.n}</b><span class="mq-st">${stLbl}</span></div>
         <div class="mq-d">${st.id==='xt2'?`${xtField()?'✓':'○'} 曾歷練<br>${S.org||Object.values(S.qdone||{}).filter(v=>v===1).length>=3?'✓':'○'} 拜入宗門／書院，或散修完成 3 件支線`:st.d}</div>
+        ${st.id==='xt2'?xtPath(true):''}
         <div class="mq-rw">獎勵：${st.rw}</div>
         ${can?`<button type="button" class="mq-btn" data-m="xtclaim" data-id="${st.id}">領取獎勵</button>`:''}
       </div>`};
@@ -17628,8 +17632,9 @@ function jiuyouFinaleModal(){
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=xtAdvice();
+  const hint=$('xtAdvice'),html=xtAdvice()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
+  xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
   const cl=xtClaimable().filter(visible),cur=XIANTU_STEPS.find(s=>visible(s)&&!xtClaimed()[s.id]&&xtUnlocked(s)),jy=getJy(),jyReady=jyFinaleReady();
   bar.classList.remove('ready','jy');
@@ -17656,6 +17661,7 @@ function xtField(){return !!(S.flags.explored||S.practice?.field>0||S.flags.xt?.
 // field 也來自遊歷，只供十四階認列。舊檔已領 xt2 時不重教。
 function xtExplored(){return !!(S.flags.explored||(S.flags.xt?.xt2&&!S.flags.xtTripPending))}
 function xtDeparture(first){
+  xtPathOwner=null;
   if(first&&S.realm===1&&!S.flags.xt?.xt3b&&!XIANTU_STEPS.find(x=>x.id==='xt3b').ok())S.flags.xtPrep=true;
   else delete S.flags.xtPrep;
 }
@@ -17691,7 +17697,45 @@ function xtAdvice(manual=false){
     <div class="xt-line"><span>${manual?'<small>下一步：</small>':''}${esc(detail)}</span>${primary}</div>
     <div class="xt-actions">${alternative}${manual?'':btn('skip','略過')}</div></div>`;
 }
+// 真正外出過才接續，不能拿下山遊歷的 field 代替首次外出。
+let xtPathOwner=null,xtObserver;
+function xtPath(manual=false){
+  if(S.dead||S.realm!==1||!S.flags.explored||S.flags.xtPrep||S.org||S.flags.xt?.xt2||
+    Object.values(S.qdone||{}).filter(v=>v===1).length>=3)return '';
+  if(!manual&&((S.flags.xtPathSeen&&xtPathOwner!==S)||S.visits?.some(v=>v.state==='waiting')))return '';
+  const body=`想拜入宗門或書院，可先去看看；想當散修，就下山遊歷完成 3 件支線。江湖委託不計入。
+    <div class="xt-actions"><button type="button" data-xtgo="sect">宗門／書院 ›</button><button type="button" data-xtgo="tour">下山遊歷</button>${manual?'':'<button type="button" data-xtgo="pathSkip">略過</button>'}</div>`;
+  return manual?`<details class="xt-prep xt-path"><summary>入宗與散修指引</summary>${body}</details>`:
+    `<div class="xt-prep xt-path"><small>仙途指引</small>${body}</div>`;
+}
+// 只在主畫面看得見時記一次，彈窗底下的 render 不算曝光。
+function xtWatchPath(hint){
+  xtObserver?.disconnect();
+  const el=hint.querySelector('.xt-path');
+  if(!el||S.flags.xtPathSeen)return;
+  const owner=S;
+  const mark=()=>{
+    if(owner!==S||!el.isConnected||document.hidden||document.querySelector('dialog[open]'))return;
+    const rect=el.getBoundingClientRect();
+    if(rect.height&&rect.top>=0&&rect.top+rect.height/2<=innerHeight){
+      owner.flags.xtPathSeen=1;xtPathOwner=owner;xtObserver?.disconnect();save();
+    }
+  };
+  if(!xtObserver){
+    document.addEventListener('close',()=>xtObserver?.check?.(),true);
+    document.addEventListener('visibilitychange',()=>xtObserver?.check?.());
+  }
+  xtObserver=new IntersectionObserver(mark,{threshold:[0,.5,1]});
+  xtObserver.check=mark;
+  xtObserver.observe(el);
+}
 function xtGo(k){
+  if(['pathSkip','sect','tour'].includes(k)){
+    S.flags.xtPathSeen=1;xtPathOwner=null;save();render();
+    if(k==='sect')orgModal();
+    if(k==='tour')tourModal();
+    return;
+  }
   if(k==='skip'){delete S.flags.xtPrep;save();render();return}
   if(k==='bag'){bagOpenCats.add('pills');bagModal()}
   if(k==='heal')healModal();
