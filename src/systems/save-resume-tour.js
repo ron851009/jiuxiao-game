@@ -4,6 +4,13 @@ function restoreTour(pending){
     if(battle&&Number.isInteger(battle.j)&&ev.ch[battle.j]&&Array.isArray(battle.log)&&battle.intent){BT=battle;renderBattle()}
     else renderEvent();
   };
+  if(pending.area==='wt'&&['wt_h14','wt_h15'].includes(pending.event)){
+    const k=pending.event.slice(3),a=wtAccOf(k);
+    if(!a||a.st===2||S.m>=a.m0+2)return;
+    curArea={id:'wt',n:'江湖委託・'+WT_LOC[WT_HW[k].loc]};
+    curEv=wtEvent(a,wtDef(k));curEl='';touring=false;
+    restoreEvOrBattle(curEv,pending.battle);return;
+  }
   if(pending.kind==='trial'){
     const ev=TRIAL.find(e=>e.id===pending.event);
     if(!ev)return;
