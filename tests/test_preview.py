@@ -20,6 +20,11 @@ with sync_playwright() as pw:
         p.reload()
         assert p.locator('[data-m=introok]').is_visible() and not p.locator('[data-preview],[data-scene]').count()
         p.close()
+        p=page('https://'+host+'/?preview=migration#apprentice')
+        p.evaluate("sessionStorage.setItem('jx-first-round-preview','apprentice')")
+        p.reload()
+        assert p.locator('[data-m=introok]').is_visible() and not p.locator('[data-preview],[data-scene],[data-m=wtacc]').count()
+        p.close()
     print('PASS production guards')
     p=page('https://jiuxiao-test.pages.dev/')
     def tap(q):p.locator(q).first.tap()
@@ -37,12 +42,25 @@ with sync_playwright() as pw:
     p.evaluate("localStorage.setItem('setting','unchanged');localStorage.setItem('jiuxiao_map_rebased_v1_slot_4',localStorage.getItem('jiuxiao_map_rebased_v1_slot_1'))")
     before=snapshot()
     assert '原進度' in before
-    for scene,group,action in [('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
+    for scene,group,action in [('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
         tap('.acts [data-preview] button')
         if group:tap('[data-group='+group+']')
         with p.expect_navigation():tap('[data-scene='+scene+']')
         rotate()
-        if group=='a':
+        if group=='d':
+            accept=f'[data-m=wtacc][data-id={action}]'
+            assert p.locator(accept).is_visible()
+            with p.expect_navigation():tap('#card [data-preview] button:nth-child(2)')
+            assert before==snapshot()
+            for m in ['wtacc','wtnav','wtgo']:tap(f'[data-m={m}][data-id={action}]')
+            assert p.locator('[data-m=ch]').count()==3
+            tap('[data-m=ch][data-i="0"]')
+            tap('[data-m=wtback]')
+            tap(f'[data-m=wtpay][data-id={action}]')
+            assert p.locator('[data-m=wtpick]').count()==dict(migration=3,migrationHigh=4,apprentice=2)[scene]
+            tap(f'[data-m=wtpick][data-id="{action}:0"]')
+            assert not p.locator(accept).count() and not p.locator('[data-m=wtpay]').count()
+        elif group=='a':
             tap('#xtAdvice [data-xtgo='+action+']')
             if scene=='path':assert ('宗門・書院' if action=='sect' else '下山遊歷') in p.inner_text('#card')
         elif scene=='mason':
@@ -82,7 +100,7 @@ with sync_playwright() as pw:
         if scene=='herbs':
             with p.expect_navigation():p.locator('#card [data-preview] button').nth(1).tap()
             assert p.locator('[data-xtgo=pill]').is_visible()
-        if scene=='school':p.reload()
+        if scene in ('school','apprentice'):p.reload()
         else:
             with p.expect_navigation():p.locator('[data-preview] button:visible').filter(has_text='退出試玩').last.tap()
         assert before==snapshot() and '原進度' in p.inner_text('body')

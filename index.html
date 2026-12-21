@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.20";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.21";color:#ffab52}
 html.jx-test .foot::before{content:"江湖委託新增《查獸群遷徙》《鐵匠傳藝》，同月盡量分散相似玩法。";display:block}
 #xtAdvice .xt-prep{border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
@@ -757,7 +757,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 // 只傳遞一次場景名稱。試玩中整個遊戲區塊的儲存介面使用記憶體，重開即回正常資料。
 const previewHost=['test.jiuxiao-test.pages.dev','jiuxiao-test.pages.dev'].includes(location.hostname);
 const previewKey='jx-first-round-preview';
-const previewScenes=['herbs','empty','injury','school','ferry','visit','path','mason','season','rain'];
+const previewScenes=['herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
 const previewScene=(()=>{
   if(!previewHost)return '';
   try{
@@ -780,7 +780,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   chooser.className='modal';
   chooser.innerHTML=`<div class="card"><h3>本版功能試玩</h3>
     <p class="small">獨立試玩角色，不占存檔槽。重新整理就回到原遊戲。</p>
-    <div class="pick"><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button></div>
+    <div class="pick"><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button></div>
     <div id="previewChoices" class="pick"></div><div class="row"><button data-dismiss>返回</button></div></div>`;
   document.body.append(chooser);
   chooser.onclick=e=>{
@@ -790,6 +790,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     const list={
       a:[['path','入宗與散修・回府準備後'],['herbs','有料回府'],['empty','沒料沒錢'],['injury','帶傷回府']],
       b:[['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
+      d:[['migration','化神・查獸群遷徙（標準）'],['migrationHigh','化神・查獸群遷徙（高名聲）'],['apprentice','煉虛・鐵匠傳藝']],
       c:[['season','花眠再訪・藥廬'],['rain','莫問初訪・荒坡撐傘'],['visit','花眠初訪・歷練結算']]
     }[b.dataset.group];
     chooser.querySelector('#previewChoices').innerHTML=list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join('');
@@ -818,8 +819,15 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   closeModal();
   const actor=Object.assign(newChar('試玩・青禾'),{sex:'m',race:'ren',realm:1,m:12,age:204,day:0,
     flags:{explored:1},fate:{id:'free',done:true,mail:null,hist:[],nextDailyM:9999999}});
+  const order={migration:'h14',migrationHigh:'h14',apprentice:'h15'}[previewScene];
+  if(order)Object.assign(actor,{realm:WT_HW[order].t,fame:previewScene==='migrationHigh'?8:7});
   start({S:actor});
-  if(previewScene==='mason'){
+  if(order){
+    // 真實月板、接單與交付，僅展開並定位指定委託。
+    wtOpenCard=order;
+    wtModal();
+    requestAnimationFrame(()=>card.querySelector(`[data-m="wtacc"][data-id="${order}"]`)?.closest('li')?.scrollIntoView({block:'center'}));
+  }else if(previewScene==='mason'){
     S.tn={v2_mason:{s:3,x:0,f:'he',h:['幫她找好一點的石料','你自己上山去搬','就用這半塊刻個半身像'],m:11,d:330,v:0}};
     const area=TOURS.find(a=>a.id==='home');
     OH.previewMason=()=>{
