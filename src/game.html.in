@@ -427,6 +427,10 @@ html,body{height:auto;min-height:100dvh}
 .acts .grid button.nextb{border-color:#d8b26a;box-shadow:0 0 0 1px #d8b26a inset}.acts .grid button.nextb small{color:#d8b26a}
 #nextSub,#wtSub{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nx-goal{font-size:15px;margin:2px 0 10px}.nx-steps{list-style:none;padding:0;margin:0 0 12px}.nx-steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid #2c332e;border-radius:10px;margin-bottom:6px}.nx-steps li.done{opacity:.55}.nx-steps li.now{border-color:#d8b26a;box-shadow:0 0 0 1px #d8b26a inset}.nx-steps i{font-style:normal;flex:none;width:1.4em;text-align:center}.nx-steps li.now i{color:#d8b26a}.nx-steps small{display:block;opacity:.75;margin-top:2px}
+@media(max-height:390px){.card h4.wt-active{margin:4px 0 0}}
+.wt-list.wt-locked li{filter:grayscale(1)}
+.wt-list.wt-locked li>div:first-child{opacity:.8}
+.card .wt-locked .wt-act button:disabled{opacity:.55}
 .wt-list li{align-items:flex-start}.wt-act{display:flex;flex-direction:column;gap:6px;flex:none}.wt-act button{min-width:5.5em}.secq{grid-template-columns:repeat(3,minmax(0,1fr))}
 .acts .stonerow .stone{margin:0}
 .acts .stone.secx{color:#8fe0b5;background:#142420;border-color:#2c4c41;padding:6px 14px;white-space:nowrap}
@@ -558,7 +562,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.29</span>：江湖委託新增化神《查獸群遷徙》與煉虛《鐵匠傳藝》。交付時可選實物或靈石，每月委託板也會盡量分散相似玩法。</p>
+  <p class="foot"><span class="jx-release">V17.6.30</span>：江湖委託一次只能接一件。接單後自動回到板頂，其他委託仍可查看詳情。舊存檔已接的委託都會保留。</p>
 </section>
 </div>
 
@@ -936,6 +940,7 @@ $('card').addEventListener('click',e=>{
     if(!S||S.dead||!destination?.ok())return;
     S.tpNext=travel==='array'?1:0;
   }
+  if(m==='wtacc')return OH.wtacc(id,e);
   if(OH[m]){OH[m](id,i);return}
   if(m==='area'){explore(i);if(!S.dead){save();render()}}
   if(m==='tab-alch')alchModal();
