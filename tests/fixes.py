@@ -560,7 +560,7 @@ with sync_playwright() as p:
     r = ev("""(()=>{closeModal();const bad=[];const keys=[...Object.keys(WT_HW)];for(let t=1;t<=6;t++)for(let i=0;i<12;i++)keys.push(t+'-'+i);
       for(const k of keys){const d=wtDef(k);S.realm=d.t;S.m=12*210;S.day=0;S.wt={m:S.m,cards:[{k,slot:2,amt:100}],acc:[],done:{}};wtOpenCard=k;wtModal();const t=$('card').innerText;if(/undefined|NaN|null/.test(t))bad.push(k);closeModal()}
       wtOpenCard=null;const d=wtDef('h12');return {n:keys.length,bad,sk:wtOpen(wtDef('4-3')),h12:[wtOpen(d,{v:'a'})===WT_H12A.o,wtOpen(d,{})===d.o]}})()""")
-    check(r['n'] == 85 and not r['bad'] and r['sk'] and 'undefined' not in r['sk'] and r['h12'] == [True, True], f'85 張委託按詳情都沒有 undefined；一般委託寫「委託人託你：事項」；接續章節開場白照版本 {r}')
+    check(r['n'] == 87 and not r['bad'] and r['sk'] and 'undefined' not in r['sk'] and r['h12'] == [True, True], f'87 張委託按詳情都沒有 undefined；一般委託寫「委託人託你：事項」；接續章節開場白照版本 {r}')
     # 二階妖丹甲案第二入口：霧影豹打贏 2 枚，戰敗、退走不給，事件 ID 不變
     r = ev("""(()=>{closeModal();const e=EVENTS.find(x=>typeof x.t==='string'&&x.t.startsWith('黑霧深處，一頭霧影豹'));S.realm=1;S.stage=1;curArea=AREAS.find(a=>a.id==='mist');
       const run=(j,w)=>{curEv=e;S.bag.core2=0;S.inj=0;S.hurt=0;forcedFight=w;e.ch[j].r();forcedFight=null;return [pqCount('core2'),(S.inj||0)+(S.hurt||0)>0]};
@@ -667,7 +667,7 @@ with sync_playwright() as p:
       const logs=S.log.map(x=>x.s).join('\\n');const NL=S.log.length;S.log=LOG0;
       return {help:miss(h,'說明'),log:miss(logs,'紀事'),star:h.includes('北斗星源（九霄靈物榜第 12）'),nlog:NL,logs}})()""")
     check(not r['help'] and not r['log'] and r['star'] and r['nlog'] >= 3, f'玩法說明與紀事裡的靈物名都帶完整九霄靈物榜排名（含回潮的星匣北斗星源第 12） {r}')
-    # 江湖委託全面掃描：85 張 × 委託板收起／詳情、已接四種狀態、下一步、主畫面按鈕、來不及視窗、地點入口、舊檔、事件正文／每個選項勝敗／交付，畫面不得出現 undefined／NaN／null
+    # 江湖委託全面掃描：87 張 × 委託板收起／詳情、已接四種狀態、下一步、主畫面按鈕、來不及視窗、地點入口、舊檔、事件正文／每個選項勝敗／交付，畫面不得出現 undefined／NaN／null
     r = ev(r"""(()=>{closeModal();const BAD=/undefined|NaN|\bnull\b|\[object/;const bad=[];const seen=new Set();let screens=0;
 const chk=(k,where,txt)=>{screens++;if(BAD.test(txt)){const m=txt.match(new RegExp('.{0,40}('+BAD.source+').{0,20}'));const key=k+'|'+where;if(!seen.has(key)){seen.add(key);bad.push([k,where,m?m[0]:txt.slice(0,60)])}}};
 const keys=[...Object.keys(WT_HW)];for(let t=1;t<=6;t++)for(let i=0;i<12;i++)keys.push(t+'-'+i);
@@ -707,7 +707,7 @@ for(const k of keys){const d=wtDef(k);const vs=d.k==='h12'?['a','b']:[undefined]
 return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})})()""")
     import json as _j
     r = _j.loads(r)
-    check(r['n'] == 85 and r['screens'] > 4000 and r['nb'] == 0, f"江湖委託 {r['n']} 張、{r['screens']} 個畫面都沒有 undefined／NaN／null {r['bad'][:5]}")
+    check(r['n'] == 87 and r['screens'] > 4000 and r['nb'] == 0, f"江湖委託 {r['n']} 張、{r['screens']} 個畫面都沒有 undefined／NaN／null {r['bad'][:5]}")
     # 故事線 32 則（逐批加入）：每則各境界隨機走——修為不超過約 12 個月、實物至多一份、暫停零獎、不卡死、無亂碼
     r = ev("(()=>{const f=(ONLY)=>{closeModal();const out={};const R=rate;const BAD=/undefined|NaN|⟦|⟧|\\bnull\\b/;\nfor(const id of Object.keys(SV2)){if(ONLY&&!ONLY.includes(id))continue;const res={runs:0,maxM:0,maxItems:0,bad:[],ends:{},pauses:0,pauseGain:0,stuck:0,realms:{}};\n  for(const realm of [SV2[id].r,Math.min(SV2[id].r+1,7),Math.max(SV2[id].r,2)])for(let k=0;k<200;k++){delete S.tn?.[id];S.realm=realm;S.stage=3;S.stones=9999;S.bag={heal:k%2};S.xw=0;S.inj=0;S.dead=false;S.karma=0;S.xj=50;\n    let months=0,items=0,stoneGain=false,steps=0,path=[];\n    while(steps++<20){const st=svSt(id);if(st.x)break;const ev=svSeg(id,st.s+1);if(!ev||!ev.c()){res.stuck++;break}\n      curEv=ev;curArea={id:SV2[id].a};const t=typeof ev.t==='function'?ev.t():ev.t;if(BAD.test(t))res.bad.push(ev.id+':t');\n      const C=ev.ch.filter(c=>!c.c||c.c());if(!C.length){res.bad.push(ev.id+':無選項:'+st.f);break}\n      const pick=C[Math.floor(Math.random()*C.length)];const lb=typeof pick.t==='function'?pick.t():pick.t;if(BAD.test(lb))res.bad.push(ev.id+':lb:'+lb);\n      forcedFight=Math.random()<.5;const x0=S.xw,s0=S.stones,b0=Object.entries(S.bag).filter(([k])=>k!=='heal').reduce((s,[,x])=>s+x,0),ss=st.s,k0=S.karma;\n      let r='';try{r=pick.r()}catch(e){res.bad.push(ev.id+':例外:'+e)}forcedFight=null;if(BAD.test(r))res.bad.push(ev.id+':r:'+r.slice(0,40));\n      const dm=(S.xw-x0)/R(),b1=Object.entries(S.bag).filter(([k])=>k!=='heal').reduce((s,[,x])=>s+x,0);\n      if(svSt(id).s===ss&&!svSt(id).x){res.pauses++;if(dm>0||b1>b0||S.stones>s0||S.karma!==k0)res.pauseGain++;break}\n      months+=dm;if(b1>b0)items+=1;if(S.stones>s0){items+=1}path.push(svSt(id).s+':'+lb.slice(0,8))}\n    res.runs++;if(svSt(id).x){const e=svSt(id).f.split('').sort().join('')+'|'+(path[path.length-1]||'');res.ends[e]=(res.ends[e]||0)+1}res.maxM=Math.max(res.maxM,Math.round(months*10)/10);res.maxItems=Math.max(res.maxItems,items)}\n  res.bad=[...new Set(res.bad)].slice(0,6);out[id]=res}\nreturn JSON.stringify(out)};return f(null)})()")
     import json as _j2

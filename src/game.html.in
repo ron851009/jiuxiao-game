@@ -558,7 +558,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.28</span>：仙途指引新增初次歷練與回府準備。人間故人新增《荒村學堂》與《渡船老伯》的因果簿回音。花眠會因往日牽掛來訪，錯過見面仍可在人際讀取口信。</p>
+  <p class="foot"><span class="jx-release">V17.6.29</span>：江湖委託新增化神《查獸群遷徙》與煉虛《鐵匠傳藝》。交付時可選實物或靈石，每月委託板也會盡量分散相似玩法。</p>
 </section>
 </div>
 
