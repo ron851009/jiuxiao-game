@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     p=page('https://jiuxiao-test.pages.dev/')
     def tap(q):p.locator(q).first.tap()
     def rotate():
-        for w,h in [(740,360),(360,740)]:
+        for w,h in [(320,640),(640,320),(390,844),(844,390),(430,932),(932,430),(360,740)]:
             p.set_viewport_size(dict(width=w,height=h))
             p.wait_for_timeout(170)
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
@@ -37,13 +37,27 @@ with sync_playwright() as pw:
     p.evaluate("localStorage.setItem('setting','unchanged');localStorage.setItem('jiuxiao_map_rebased_v1_slot_4',localStorage.getItem('jiuxiao_map_rebased_v1_slot_1'))")
     before=snapshot()
     assert '原進度' in before
-    for scene,group,action in [('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('visit','','now'),('visit','','later')]:
+    for scene,group,action in [('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
         tap('.acts [data-preview] button')
         if group:tap('[data-group='+group+']')
         with p.expect_navigation():tap('[data-scene='+scene+']')
         rotate()
         if group=='a':
             tap('#xtAdvice [data-xtgo='+action+']')
+            if scene=='path':assert ('宗門・書院' if action=='sect' else '下山遊歷') in p.inner_text('#card')
+        elif scene=='mason':
+            tap('[data-m=ch][data-i="2"]')
+            assert '看著那尊半身像' in p.inner_text('#card')
+            tap('[data-m=echo]')
+            assert '石紋' not in p.inner_text('#card')
+            tap('[data-m=echoBack]')
+            tap('#card [data-preview] button')
+            assert p.locator('[data-group=a]').is_visible()
+            tap('[data-dismiss]')
+            tap('[data-m=previewMason]')
+            assert '已補記回音' in p.inner_text('#card')
+            tap('[data-m=echo]')
+            assert '石紋' in p.inner_text('#card')
         elif group=='b':
             if scene=='school':tap('[data-m=ch][data-i="1"]')
             else:
@@ -59,7 +73,7 @@ with sync_playwright() as pw:
             else:
                 tap('[data-m=previewLater]')
                 tap('[data-m=visitRead]')
-            assert '嫩芽' in p.inner_text('#card')
+            assert {'visit':'嫩芽','season':'藥廬','rain':'下次下雨，換我撐傘'}[scene] in p.inner_text('#card')
         rotate()
         if before!=snapshot():
             old,new=dict(json.loads(before)),dict(json.loads(snapshot()))

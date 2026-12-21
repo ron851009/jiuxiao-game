@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.18";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.19";color:#ffab52}
 html.jx-test .foot::before{content:"仙途指引新增入宗與散修路線提示。因果簿新增《石匠的女兒》回音。新增花眠第二次來訪與莫問初訪。";display:block}
 #xtAdvice .xt-prep{border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
@@ -757,7 +757,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 // 只傳遞一次場景名稱。試玩中整個遊戲區塊的儲存介面使用記憶體，重開即回正常資料。
 const previewHost=['test.jiuxiao-test.pages.dev','jiuxiao-test.pages.dev'].includes(location.hostname);
 const previewKey='jx-first-round-preview';
-const previewScenes=['herbs','empty','injury','school','ferry','visit'];
+const previewScenes=['herbs','empty','injury','school','ferry','visit','path','mason','season','rain'];
 const previewScene=(()=>{
   if(!previewHost)return '';
   try{
@@ -780,14 +780,18 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   chooser.className='modal';
   chooser.innerHTML=`<div class="card"><h3>本版功能試玩</h3>
     <p class="small">獨立試玩角色，不占存檔槽。重新整理就回到原遊戲。</p>
-    <div class="pick"><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-scene="visit">花眠來訪・歷練結算</button></div>
+    <div class="pick"><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button></div>
     <div id="previewChoices" class="pick"></div><div class="row"><button data-dismiss>返回</button></div></div>`;
   document.body.append(chooser);
   chooser.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.scene)return launch(b.dataset.scene);
     if(b.hasAttribute('data-dismiss'))return chooser.close();
-    const list=b.dataset.group==='a'?[['herbs','有料回府'],['empty','沒料沒錢'],['injury','帶傷回府']]:[['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']];
+    const list={
+      a:[['path','入宗與散修・回府準備後'],['herbs','有料回府'],['empty','沒料沒錢'],['injury','帶傷回府']],
+      b:[['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
+      c:[['season','花眠再訪・藥廬'],['rain','莫問初訪・荒坡撐傘'],['visit','花眠初訪・歷練結算']]
+    }[b.dataset.group];
     chooser.querySelector('#previewChoices').innerHTML=list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join('');
   };
   const addControls=el=>{
@@ -800,6 +804,12 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   addControls(document.querySelector('.acts'));
   const card=$('card');
   const decorate=()=>{
+    // 從因果簿返回會重建結算 HTML，原本控制列的點擊處理不會隨 HTML 還原。
+    const row=card.querySelector('[data-preview]');
+    if(row&&!row.firstElementChild?.onclick)row.remove();
+    if(previewScene==='mason'&&S?.echoBook?.v2_mason?.seen==null&&card.querySelector('.echo-note')&&!card.querySelector('[data-m=previewMason]')){
+      card.querySelector('.row').insertAdjacentHTML('afterend',`<button data-m="previewMason">試玩・過 ${ECHO_DAYS} 日再到青石村</button>`);
+    }
     if(!card.querySelector('h3')||card.querySelector('[data-preview]'))return;
     if(previewScene||card.querySelector('[data-m=introok],[data-m=begin]'))addControls(card);
   };
@@ -809,7 +819,16 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   const actor=Object.assign(newChar('試玩・青禾'),{sex:'m',race:'ren',realm:1,m:12,age:204,day:0,
     flags:{explored:1},fate:{id:'free',done:true,mail:null,hist:[],nextDailyM:9999999}});
   start({S:actor});
-  if(previewScene==='school'){
+  if(previewScene==='mason'){
+    S.tn={v2_mason:{s:3,x:0,f:'he',h:['幫她找好一點的石料','你自己上山去搬','就用這半塊刻個半身像'],m:11,d:330,v:0}};
+    const area=TOURS.find(a=>a.id==='home');
+    OH.previewMason=()=>{
+      if(!passDays(ECHO_DAYS))return;
+      const id=echoFor(area,null);
+      if(id){echoShow(area,id);save();render()}
+    };
+    showEvent(area,svSeg('v2_mason',4));
+  }else if(previewScene==='school'){
     S.tn={v2_school:{s:3,x:0,f:'a',h:['幫忙修屋頂','出錢買瓦','認真回答他'],m:11,d:330,v:1}};
     showEvent(TOURS.find(a=>a.id==='north'),svSeg('v2_school',4));
   }else if(previewScene==='ferry'){
@@ -819,12 +838,21 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     curArea=area;
     modal('<h3>重回渡口</h3><p>過了些時日，你又來到清河渡口。</p><div class="row"><button data-m="echo" data-id="v2_ferry">先看原筆</button><button data-m="previewEcho">走到船邊</button></div>');
     OH.previewEcho=()=>{const id=echoFor(area,null);if(id)echoShow(area,id)};
-  }else if(previewScene==='visit'){
-    S.flags.huamian=1;S.rom={huamian:{stg:2,tr:65,arc:2,f:{plantedSeeds:1}}};S.fav.huamian=55;
+  }else if(['visit','season','rain'].includes(previewScene)){
+    if(previewScene==='rain'){
+      S.sex='f';S.flags.mowen=1;S.rom={mowen:{stg:2,tr:65,f:{visitedGrave:1}}};S.fav.mowen=55;
+    }else{
+      S.flags.huamian=1;S.rom={huamian:{stg:2,tr:65,arc:2,f:{plantedSeeds:1}}};S.fav.huamian=55;
+      if(previewScene==='season'){
+        S.rom.huamian.stg=3;
+        const day=svClock()-HERB_VISIT_DAYS;
+        S.visits=[{id:'huamian',event:'spring',state:'read',reason:'sprout',queued:day,sent:day,readDay:day,readVia:'meet'}];
+      }
+    }
     curArea=AREAS[0];notes=[];showResult('你沿著山徑走出百草谷，回望時，谷口已起了薄霧。');
     card.querySelector('.row').insertAdjacentHTML('afterend',`<button data-m="previewLater">試玩・過 ${VISIT_DAYS} 日再回，前往人際</button>`);
     OH.previewLater=()=>{if(passDays(VISIT_DAYS)){save();render();relModal()}};
-  }else{
+  }else if(previewScene!=='path'){
     S.flags.xtPrep=true;
     if(previewScene==='herbs')S.bag.herb=2;
     if(previewScene==='empty')S.stones=0;
