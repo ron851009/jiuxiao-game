@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.16";color:#ffab52}
-html.jx-test .foot::before{content:"仙途指引新增入宗與散修路線提示。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.17";color:#ffab52}
+html.jx-test .foot::before{content:"仙途指引新增入宗與散修路線提示。因果簿新增《石匠的女兒》回音。";display:block}
 #xtAdvice .xt-prep{border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -11663,6 +11663,7 @@ Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
 const ECHO_DAYS=7;
 const ECHOES={
+  v2_mason:{segment:4,choice:'看著那尊半身像',text:'再到青石村，半身像底座多了一圈細刻的石紋。她把鑿子往掌心一轉，說：「這回，我敢接別人託我刻的像了。」'},
   v2_school:{segment:4,choice:'把字帖掛回教室',text:'你推開學堂的門。窗紙換過了，那張舊字帖還掛在牆上，紙角被小手仔細地抹平了。'},
   v2_ferry:{segment:2,choice:'陪他等一個傍晚',text:'兩位老人並肩坐在船尾。老伯挪了挪，給你讓出一個位置：「上回你陪我等，這回坐一會吧。」'}
 };
