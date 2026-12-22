@@ -1,8 +1,9 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=xtAdvice();
+  const hint=$('xtAdvice'),html=xtAdvice()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
+  xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
   const cl=xtClaimable().filter(visible),cur=XIANTU_STEPS.find(s=>visible(s)&&!xtClaimed()[s.id]&&xtUnlocked(s)),jy=getJy(),jyReady=jyFinaleReady();
   bar.classList.remove('ready','jy');
@@ -29,6 +30,7 @@ function xtField(){return !!(S.flags.explored||S.practice?.field>0||S.flags.xt?.
 // field 也來自遊歷，只供十四階認列。舊檔已領 xt2 時不重教。
 function xtExplored(){return !!(S.flags.explored||(S.flags.xt?.xt2&&!S.flags.xtTripPending))}
 function xtDeparture(first){
+  xtPathOwner=null;
   if(first&&S.realm===1&&!S.flags.xt?.xt3b&&!XIANTU_STEPS.find(x=>x.id==='xt3b').ok())S.flags.xtPrep=true;
   else delete S.flags.xtPrep;
 }
@@ -64,7 +66,45 @@ function xtAdvice(manual=false){
     <div class="xt-line"><span>${manual?'<small>下一步：</small>':''}${esc(detail)}</span>${primary}</div>
     <div class="xt-actions">${alternative}${manual?'':btn('skip','略過')}</div></div>`;
 }
+// 真正外出過才接續，不能拿下山遊歷的 field 代替首次外出。
+let xtPathOwner=null,xtObserver;
+function xtPath(manual=false){
+  if(S.dead||S.realm!==1||!S.flags.explored||S.flags.xtPrep||S.org||S.flags.xt?.xt2||
+    Object.values(S.qdone||{}).filter(v=>v===1).length>=3)return '';
+  if(!manual&&((S.flags.xtPathSeen&&xtPathOwner!==S)||S.visits?.some(v=>v.state==='waiting')))return '';
+  const body=`想拜入宗門或書院，可先去看看；想當散修，就下山遊歷完成 3 件支線。江湖委託不計入。
+    <div class="xt-actions"><button type="button" data-xtgo="sect">宗門／書院 ›</button><button type="button" data-xtgo="tour">下山遊歷</button>${manual?'':'<button type="button" data-xtgo="pathSkip">略過</button>'}</div>`;
+  return manual?`<details class="xt-prep xt-path"><summary>入宗與散修指引</summary>${body}</details>`:
+    `<div class="xt-prep xt-path"><small>仙途指引</small>${body}</div>`;
+}
+// 只在主畫面看得見時記一次，彈窗底下的 render 不算曝光。
+function xtWatchPath(hint){
+  xtObserver?.disconnect();
+  const el=hint.querySelector('.xt-path');
+  if(!el||S.flags.xtPathSeen)return;
+  const owner=S;
+  const mark=()=>{
+    if(owner!==S||!el.isConnected||document.hidden||document.querySelector('dialog[open]'))return;
+    const rect=el.getBoundingClientRect();
+    if(rect.height&&rect.top>=0&&rect.top+rect.height/2<=innerHeight){
+      owner.flags.xtPathSeen=1;xtPathOwner=owner;xtObserver?.disconnect();save();
+    }
+  };
+  if(!xtObserver){
+    document.addEventListener('close',()=>xtObserver?.check?.(),true);
+    document.addEventListener('visibilitychange',()=>xtObserver?.check?.());
+  }
+  xtObserver=new IntersectionObserver(mark,{threshold:[0,.5,1]});
+  xtObserver.check=mark;
+  xtObserver.observe(el);
+}
 function xtGo(k){
+  if(['pathSkip','sect','tour'].includes(k)){
+    S.flags.xtPathSeen=1;xtPathOwner=null;save();render();
+    if(k==='sect')orgModal();
+    if(k==='tour')tourModal();
+    return;
+  }
   if(k==='skip'){delete S.flags.xtPrep;save();render();return}
   if(k==='bag'){bagOpenCats.add('pills');bagModal()}
   if(k==='heal')healModal();

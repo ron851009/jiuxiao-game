@@ -5,4 +5,4 @@
   ${dead?'':`<div class="row inline"><button data-m="romm" data-id="${id}">相處（十日）</button>${!isDao&&!S.dao?`<button data-m="romp" data-id="${id}" ${can?'':'disabled'}>求結為道侶</button>`:''}</div>`}`)}}
 Object.assign(OH,{romm:id=>{romMeet(id);if(!S.dead){save();render()}},romc:(id,i)=>{romChoose(i);save();render()},romp:id=>{propose(id);if(!S.dead){save();render()}}});
 TITLES.push(['道侶同心','結為道侶',()=>!!S.dao]);
-OH.visitRead=()=>visitRead();
+OH.visitRead=key=>visitRead(false,key);

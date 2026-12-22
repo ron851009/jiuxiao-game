@@ -6,6 +6,8 @@ function start(d){
   if(d&&d.S&&Array.isArray(d.S.log))S=d.S;
   else{S=readSlotData(curSlot);if(!S){for(let k=1;k<=SLOT_MAX;k++){const o=readSlotData(k);if(o){setCurSlot(k);S=o;break}}}}
   if(!S||S.v!==1){S=null;introThen(()=>creation());return}
+  // 在拆出待續行程前保存舊檔第一次確認的遊戲日，避免重開重算。
+  if(!S.dead&&S.flags&&visitSync())writeSlot(curSlot,S);
   const pendingTrib=S.pendingTrib;delete S.pendingTrib;
   const pendingTour=S.pendingTour;delete S.pendingTour;settleDog();
   curEv=curArea=BT=TB=curTask=cgSt=null;curEl='';touring=false;notes=[];

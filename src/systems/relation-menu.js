@@ -20,43 +20,89 @@ function giveGift(arg){
   log(`托人將${ITEMS[k].n}送給${NPC[id].n}。好感+${n}。`,'dim');
 }
 
-// 依首次符合的順序排隊。同一次來訪的兩種來意只在送達時定案。
-const VISIT_DAYS=30;
-function visitReason(){
-  const id='huamian',r=S.rom?.[id];
-  if(!(r?.stg>=2)||!romOk(id)||isSameSex(id)||(S.dao&&S.dao.id!==id))return '';
-  return r.f?.plantedSeeds?'sprout':r.f?.moonWatch?'moon':'';
+// 每個角色與事件各存一筆。已送達的信件不再重判關係，也不重選來意。
+const VISIT_DAYS=30,HERB_VISIT_DAYS=90;
+const visitKey=v=>v.id+':'+v.event;
+const visitEvents=[
+  {id:'huamian',event:'spring',reason:r=>r?.stg>=2?(r.f?.plantedSeeds?'sprout':r.f?.moonWatch?'moon':''):''},
+  {id:'huamian',event:'herbs',reason:r=>{
+    const first=S.visits?.find(v=>visitKey(v)==='huamian:spring'&&v.state==='read');
+    if(!first||!(r?.stg>=3||S.dao?.id==='huamian'))return '';
+    const known=visitReadKnown(first);
+    const since=known?first.readDay:first.confirmedDay;
+    if(!Number.isFinite(since)||svClock()-since<HERB_VISIT_DAYS)return '';
+    return known&&first.readVia==='meet'&&first.reason==='sprout'?'bud':'season';
+  }},
+  {id:'mowen',event:'rain',reason:r=>r?.stg>=2&&r.f?.visitedGrave?'umbrella':''}
+];
+function visitReadKnown(v){
+  return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
+}
+function visitReason(def){
+  const id=def.id;
+  if(!romOk(id)||isSameSex(id)||(S.dao&&S.dao.id!==id))return '';
+  return def.reason(S.rom?.[id]);
 }
 function visitSync(){
-  const list=S.visits||[];
-  for(const v of list)if(v.state==='waiting'&&svClock()-v.sent>=VISIT_DAYS)v.state='letter';
-  if(visitReason()&&!list.some(v=>v.id==='huamian'&&v.event==='spring')){
-    (S.visits??=[]).push({id:'huamian',event:'spring',state:'queued',queued:svClock()});
+  const list=S.visits||[],now=svClock();
+  let changed=false;
+  for(const v of list){
+    if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
+    // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
+    if(visitKey(v)==='huamian:spring'&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+      v.confirmedDay=now;changed=true;
+    }
   }
+  for(const def of visitEvents){
+    if(list.some(v=>visitKey(v)===visitKey(def))||!visitReason(def))continue;
+    list.push({id:def.id,event:def.event,state:'queued',queued:now});changed=true;
+  }
+  if(changed)S.visits=list;
+  return changed;
 }
 function visitDeliver(){
   visitSync();
   const list=S.visits||[];
   if(list.some(v=>v.state==='waiting'))return '';
-  const v=list.find(v=>v.state==='queued'&&v.id==='huamian'&&v.event==='spring'&&visitReason());
-  if(!v)return '';
-  Object.assign(v,{state:'waiting',sent:svClock(),reason:visitReason()});
-  return '<p class="gold">洞府外有人留了口信</p>';
+  for(const v of list){
+    if(v.state!=='queued')continue;
+    const def=visitEvents.find(d=>visitKey(d)===visitKey(v));
+    const reason=def&&visitReason(def);
+    if(!reason)continue;
+    Object.assign(v,{state:'waiting',sent:svClock(),reason});
+    return '<p class="gold">洞府外有人留了口信</p>';
+  }
+  return '';
 }
 function visitPending(){
   visitSync();
-  return S.visits?.find(v=>v.id==='huamian'&&v.event==='spring'&&['waiting','letter'].includes(v.state));
+  return (S.visits||[]).filter(v=>['waiting','letter'].includes(v.state)&&visitEvents.some(d=>visitKey(d)===visitKey(v)));
 }
 function visitInbox(){
-  const v=visitPending();
-  return v?`<button data-m="visitRead"${v.state==='letter'?' class="huamian-letter"':''}>花眠・${v.state==='letter'?'讀口信':'洞府外的來訪'}</button>`:'';
+  const pending=visitPending();
+  return pending.map(v=>{
+    const letter=v.state==='letter';
+    const which=pending.some(w=>w!==v&&w.id===v.id)?(v.event==='spring'?'初訪・':'藥廬・'):'';
+    return `<button data-m="visitRead" data-id="${visitKey(v)}"${letter&&v.id==='huamian'?' class="huamian-letter"':''}>${NPC[v.id].n}・${which}${letter?'讀口信':'洞府外的來訪'}</button>`;
+  }).join(' ');
 }
-function visitRead(home=false){
-  const v=visitPending();if(!v||home&&v.state!=='waiting')return false;
-  const letter=v.state==='letter';
-  const lead=letter?'花眠留下了一張折好的花箋。':'花眠坐在洞府外的石階上，見你回來，笑著站起身。';
-  const text=v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
-  v.state='read';save();render();
-  modal(`<h3>花眠・${letter?'口信':'來訪'}</h3><p>${lead}</p><p>${text}</p><div class="row"><button data-m="${home?'close':'rlist'}">${home?'回洞府':'返回人際'}</button></div>`);
+function visitText(v,letter){
+  if(v.event==='rain')return '「那天在荒坡上，你把傘往我這邊挪，自己倒淋濕了半邊肩膀。我一直記得。下次下雨，換我撐傘。」';
+  if(v.event==='herbs'){
+    const memory=v.reason==='bud'?'「還記得咱們蹲在石階旁看嫩芽的那天嗎？」':'';
+    return memory+'「我想去照看一季藥廬，試試自己從育苗到收藥，能把一畦草藥照料成什麼樣。還沒動身，想先告訴你一聲。等我回來，再慢慢說給你聽。」';
+  }
+  return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
+}
+function visitRead(home=false,key){
+  const v=visitPending().find(v=>home?v.state==='waiting':visitKey(v)===key);
+  if(!v)return false;
+  const letter=v.state==='letter',name=NPC[v.id].n;
+  const lead=v.id==='mowen'?(letter?'莫問留了一張折成三折的紙箋。':'莫問倚在洞府門邊，見你回來，直起身笑了笑。'):
+    (letter?'花眠留下了一張折好的花箋。':'花眠坐在洞府外的石階上，見你回來，笑著站起身。');
+  const text=visitText(v,letter);
+  Object.assign(v,{state:'read',readDay:svClock(),readVia:letter?'letter':'meet'});
+  save();render();
+  modal(`<h3>${name}・${letter?'口信':'來訪'}</h3><p>${lead}</p><p>${text}</p><div class="row"><button data-m="${home?'close':'rlist'}">${home?'回洞府':'返回人際'}</button></div>`);
   return true;
 }
