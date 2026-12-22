@@ -1,7 +1,7 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=xtAdvice()||xtPath();
+  const hint=$('xtAdvice'),html=xtAdvice()||xtFoundation()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -98,7 +98,54 @@ function xtWatchPath(hint){
   xtObserver.check=mark;
   xtObserver.observe(el);
 }
+// 最後一層八成起提示。首次失敗後修為可能跌出門檻，仍能查看復原方法。
+function xtFoundation(manual=false){
+  if(S.dead||S.realm!==1||!lastStage()||!xtExplored()||S.flags.xtPrep||(!S.rf&&S.xw<need()*.8))return '';
+  if(!manual&&(S.flags.xtFoundationSkip||S.visits?.some(v=>v.state==='waiting')))return '';
+  const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
+  const r=RECIPES.find(r=>r.id==='zjd'),cost=price('zjd');
+  let detail,go,alt='';
+  if(hurt()){
+    detail=S.rf?'衝關未成，先養好傷勢，再補回修為。':'衝關前可先養好傷勢。';
+    go=btn('heal','閉關療傷 ›');
+    if(has('heal'))alt=btn('bag','查看回春丹');
+  }else if(S.rf&&S.xw<need()*.8){
+    detail=S.useStone?'傷勢已癒，可閉關補回修為。靈石輔修已開。':'傷勢已癒，可先免費閉關補回修為。';
+    go=btn('rest','去閉關 ›');
+  }else if(S.zjdN||S.ins>=40){
+    detail=S.zjdN?'築基丹藥力尚在，連服效果遞減。':'心有所悟已達上限，無需再服築基丹。';
+    go=canBreak()?btn('break','查看衝關 ›'):btn('rest','查看閉關 ›');
+  }else if(has('zjd')){
+    detail='行囊已有築基丹，衝關前可服用提升把握。';
+    go=btn('bag','查看行囊 ›');
+  }else if(!rLock(r)&&hasMat(r)){
+    detail='材料已齊，可試煉築基丹輔助衝關。';
+    go=btn('foundationPill','去丹房 ›');
+  }else{
+    const buy=SHOP.includes('zjd')&&S.stones>=cost;
+    const missing=Object.entries(r.mat).filter(([k,n])=>!has(k,n))
+      .map(([k,n])=>ITEMS[k].n+'×'+(n-pqCount(k)));
+    detail=buy?`築基丹可助衝關，清河坊市丹鋪售 ${cost} 靈石。`:
+      rLock(r)?`煉築基丹需${ATITLE[r.lv]}或對應丹方，可先歷練累積資源。`:
+      `煉築基丹還缺${missing.join('、')}。`;
+    go=buy?btn('foundationShop','去坊市 ›'):btn('field','外出歷練 ›');
+    if(missing.length)alt=btn('foundationSource','材料來源');
+  }
+  return `<div class="xt-prep"><small>${BRK[rk()][1]}・丹藥可選</small>
+    <div class="xt-line"><span>${esc(detail)}</span>${go}</div>
+    <div class="xt-actions">${alt}${manual?'':btn('foundationSkip','略過')}</div></div>`;
+}
 function xtGo(k){
+  if(k==='foundationSkip'){S.flags.xtFoundationSkip=1;save();render();return}
+  if(k==='foundationPill'){alSel=RECIPES.findIndex(r=>r.id==='zjd');alchModal();return}
+  if(k==='foundationShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=pills]').open=true;return}
+  if(k==='foundationSource'){
+    const source={herb:'百草谷採集',ginseng:'百草谷尋找紫參',core2:'黑霧山脈挑戰黑風蟒，有戰敗風險'};
+    const rows=Object.entries(RECIPES.find(r=>r.id==='zjd').mat).filter(([k,n])=>!has(k,n))
+      .map(([k,n])=>`<p>${ITEMS[k].n}・缺 ${n-pqCount(k)}<br>${source[k]}</p>`).join('');
+    modal(`<h3>築基丹・材料來源</h3>${rows}<p class="small">歷練途中有機會遇見，未必每趟都有。</p><div class="row"><button data-xtgo="field">選歷練地點</button><button data-m="close">回洞府</button></div>`);
+    return;
+  }
   if(['pathSkip','sect','tour'].includes(k)){
     S.flags.xtPathSeen=1;xtPathOwner=null;save();render();
     if(k==='sect')orgModal();
