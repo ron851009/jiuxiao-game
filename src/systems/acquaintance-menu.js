@@ -20,8 +20,14 @@ const ECHOES={
   v2_school:{segment:4,choice:'把字帖掛回教室',text:'你推開學堂的門。窗紙換過了，那張舊字帖還掛在牆上，紙角被小手仔細地抹平了。'},
   v2_ferry:{segment:2,choice:'陪他等一個傍晚',text:'兩位老人並肩坐在船尾。老伯挪了挪，給你讓出一個位置：「上回你陪我等，這回坐一會吧。」'}
 };
+// 林口的燈只認本世相處當下的選擇，獨立於遊歷的四段故事。
+const LAMP_ECHO={n:'林口的長明燈',text:'黑霧裡，一點燈火穩穩地亮著。一名年輕散修循光走出山林，回身朝老槐樹行了一禮。「也不知是哪位前輩留下的燈。若非這點光，今夜怕是走不出來了。」他從你身旁走過。燈座下那枚聚靈陣石，正映著一彎月牙。'};
+function lampReady(area){
+  return area.id==='mist'&&!area.tour&&!S.storyFollow&&!S.pendJ&&!svActive(area)&&echoReady('linLamp');
+}
 function echoReady(id){
   const rec=S.echoBook?.[id],st=svSt(id);
+  if(id==='linLamp')return !!rec&&rec.seen==null&&svClock()-rec.day>=ECHO_DAYS;
   return !!rec&&rec.seen==null&&st.x&&svClock()-st.d>=ECHO_DAYS;
 }
 function echoFor(area,event){
@@ -31,7 +37,7 @@ function echoFor(area,event){
 function echoLink(id){
   const rec=S.echoBook[id];
   const label=rec.seen==null?'已記入因果簿：':'已補記回音・';
-  const tail=rec.seen==null?rec.choice:TNP[id].n;
+  const tail=rec.seen==null?rec.choice:id==='linLamp'?LAMP_ECHO.n:TNP[id].n;
   const row=$('card').querySelector('.row');
   if(row)row.insertAdjacentHTML('beforebegin',`<p class="echo-note">${label}<wbr><span class="echo-tail">${esc(tail)}<button class="echo-view" data-m="echo" data-id="${id}">查看</button></span></p>`);
 }
@@ -43,7 +49,7 @@ function echoRecord(ev,label){
 }
 function echoShow(area,id){
   curArea=area;curEv=null;notes=[];
-  showResult(ECHOES[id].text);
+  showResult((id==='linLamp'?LAMP_ECHO:ECHOES[id]).text);
   S.echoBook[id].seen=svClock();
   echoLink(id);
 }
@@ -51,7 +57,8 @@ let echoBack='';
 OH.echo=id=>{
   const rec=S.echoBook?.[id];if(!rec)return;
   echoBack=$('card').innerHTML;
-  const state=rec.seen!=null?'已親眼看到回音':echoReady(id)?'可回訪':svSt(id).x?'未了・過些時日再去看看':'未了・故事尚未完結';
-  modal(`<h3>因果簿・${TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${TNAREA[SV2[id].a]}・${state}</p>${rec.seen!=null?`<p>${ECHOES[id].text}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
+  const lamp=id==='linLamp';
+  const state=rec.seen!=null?'已親眼看到回音':echoReady(id)?'可回訪':lamp||svSt(id).x?'未了・過些時日再去看看':'未了・故事尚未完結';
+  modal(`<h3>因果簿・${lamp?LAMP_ECHO.n:TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${lamp?'黑霧山脈・外出歷練':TNAREA[SV2[id].a]}・${state}</p>${rec.seen!=null?`<p>${lamp?LAMP_ECHO.text:ECHOES[id].text}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
 };
 OH.echoBack=()=>{modal(echoBack);echoBack=''};
