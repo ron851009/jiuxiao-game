@@ -45,7 +45,11 @@ const visitEvents=[
   {id:'su',event:'dayOff',reason:r=>visitAgain('su','tea',r)?'rest':''},
   {id:'lin',event:'homeward',reason:r=>visitAgain('lin','lamp',r)?'return':''},
   {id:'lian',event:'porridge',reason:r=>r?.stg>=2&&r.f?.drankNightTea?'breakfast':''},
-  {id:'qin',event:'spar',reason:r=>r?.stg>=2&&r.f?.quietTea?'sword':''}
+  {id:'qin',event:'spar',reason:r=>r?.stg>=2&&r.f?.quietTea?'sword':''},
+  {id:'lian',event:'solo',reason:r=>visitAgain('lian','porridge',r)?'herbsRoad':''},
+  {id:'qin',event:'fear',reason:r=>visitAgain('qin','spar',r)?'confide':''},
+  {id:'lu',event:'cloudSea',reason:r=>r?.stg>=2&&r.f?.askedSeaTrip?'sea':''},
+  {id:'xu',event:'river',reason:r=>r?.stg>=2&&r.f?.wroteBlankPage?'page':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -61,7 +65,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -99,6 +103,18 @@ function visitInbox(){
   }).join(' ');
 }
 function visitText(v,letter){
+  if(v.event==='solo')return letter?
+    '「我想獨自走一趟山路，從採藥到曬藥，自己做完一整帖。竹簍都背上了，還是忍不住繞來告訴你。等我回來，說給你聽。」':
+    '「這一趟，我想獨自去採藥。」你剛要起身，小蓮就笑著把你按回石凳上。「從認葉子到曬乾，整帖藥我都想自己來。你等著聽我講就好。」';
+  if(v.event==='fear')return letter?
+    '「有件事，提筆幾次才寫得下來。我也會怕。每回身後有人要護，我就怕自己慢了半步。這句話，我頭一次說給人聽。」':
+    '「我也會怕。」秦霜低頭看著自己的手。「身後有人的時候，總怕這一劍慢了半步。」她沉默了一會兒，輕輕吐了口氣。「頭一次把這話說出口，倒比練劍還難。」';
+  if(v.event==='cloudSea')return letter?
+    '「還記得你問我幾時去東海嗎？山後有道石脊，雨歇天晴，能看見雲海漫過群峰，像極了潮頭。下回遇上這樣的天氣，咱們一道去看可好？」':
+    '「東海的事我可記著呢。」陸行舟指向山後。「有道石脊，雨後初晴才看得到雲海翻過山口，一浪接一浪。我頭一回見，就想著該帶你也去看看。」';
+  if(v.event==='river')return letter?
+    '「你寫下要一起去看大江大河的那頁紙，我翻了好多回。有句話當時沒好意思寫在旁邊。我最盼著的，其實是那兩個字——一起。」':
+    '「那頁紙上，你寫了大江大河。」許知意攤開書，指尖卻停在前頭。「一直想告訴你，我偷偷讀得最多的，是這兩個字。」你低頭一看，是『一起』。';
   if(v.event==='dayOff')return letter?
     '「我在帳本上給自己圈了一天空白。以往歇一天，總想著要少做幾筆生意。這回我想去河堤看人放紙鳶。你哪天也得空，咱們就挑那天。日子好商量，這一筆我可不打算抹掉。」':
     '「有樁事想同你商量。」她翻開隨身的小曆，指著一個空圈。「那天我給自己放個假，想去河堤放紙鳶。你要是也得空，肯不肯替我牽一會兒線？」她抿嘴笑了。「我會算風向，偏偏一個人放，跑得再快也飛不起來。」';
@@ -131,7 +147,11 @@ function visitRead(home=false,key){
   const v=visitPending().find(v=>home?v.state==='waiting':visitKey(v)===key);
   if(!v)return false;
   const letter=v.state==='letter',name=NPC[v.id].n;
-  const lead=v.event==='dayOff'?(letter?'蘇晚晴在信角畫了一隻小紙鳶。':'蘇晚晴今日兩手空空，連算盤也沒帶。'):
+  const lead=v.event==='solo'?(letter?'紙角黏著一小片藥葉。':'小蓮背著竹簍，鞋帶紮得緊緊的。'):
+    v.event==='fear'?(letter?'秦霜的信上，頭一行有幾道淡淡的劃痕。':'秦霜在門檻旁坐下，把劍擱在膝上。'):
+    v.event==='cloudSea'?(letter?'陸行舟在信末畫了幾筆山勢。':'陸行舟遠遠就朝你揮手。'):
+    v.event==='river'?(letter?'許知意寄來一張夾過書的薄箋。':'許知意抱著一本舊書，頁間露出一角紙。'):
+    v.event==='dayOff'?(letter?'蘇晚晴在信角畫了一隻小紙鳶。':'蘇晚晴今日兩手空空，連算盤也沒帶。'):
     v.event==='homeward'?(letter?'林玄風的信背面，畫著一條蜿蜒的小徑。':'林玄風坐在石階上，手裡握著一卷山圖。'):
     v.id==='lian'?(letter?'小蓮的字擠到紙邊，最後一行又折了回去。':'小蓮抱著一隻裹了布巾的小陶罐，笑得眉眼彎彎。'):
     v.id==='qin'?(letter?'秦霜留下的短箋，折得方方正正。':'秦霜倚在門旁，臂彎裡多了一柄木劍。'):
