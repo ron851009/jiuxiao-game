@@ -149,7 +149,7 @@ def run(browser, width, height):
         check('主線' in title(), '主線頁')
         p.locator(f'#modal [data-m=h2go][data-id={k}]').tap()
         check(want in title() and '九幽之謎' not in p.locator('#modal').inner_text(), f'主線頁 → {want}')
-        p.locator('#modal [data-m=h2go][data-id=fate]').tap()
+        p.locator('#modal [data-m=close]').tap()
         check('主線' in title(), f'{want}可返回主線')
         close()
     ev("give('ginseng');openFateModal();0")

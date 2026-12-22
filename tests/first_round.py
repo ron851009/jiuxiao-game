@@ -821,6 +821,8 @@ with sync_playwright() as pw:
         tap('#card [data-xtgo='+k+']')
         assert t in p.inner_text('#card') and before==ev('JSON.stringify([S.stones,S.m,S.day,S.bag,S.qdone])')
         tap('[data-m=close]')
+        assert '任務' in p.inner_text('#card h3')  # 關閉回到來處
+        tap('[data-m=close]')
     ev('delete S.flags.xtPathSeen;render()')
     p.locator('#xtAdvice .xt-path').scroll_into_view_if_needed()
     p.wait_for_function("window.inspectGame('!!S.flags.xtPathSeen')")

@@ -326,7 +326,12 @@ def play(ctx, url, update, people):
     modal = page.locator('#modal')
     expect(modal).to_contain_text('好感 17')
     expect(modal).to_contain_text('（已了）')
+    # 逐層返回：人物 → 江湖過客 → 人際 → 主畫面
+    for back in ('江湖過客', '人際'):
+        act('close')
+        expect(modal.locator('h3')).to_have_text(back)
     act('close')
+    expect(modal).not_to_be_visible()
 
     def meet():
         page.locator('[data-a=rel]').tap()

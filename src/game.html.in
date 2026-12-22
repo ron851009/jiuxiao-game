@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.37";color:#ffab52}
+html.jx-test .foot .jx-release::after{content:"-test.38";color:#ffab52}
 html.jx-test .foot::before{content:"首頁改版第三階段（一）・歷練、遊歷、煉丹、坊市、委託板換新樣式。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
@@ -684,7 +684,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.42</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、煉丹、坊市、委託板也換成新樣式。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.43</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、煉丹、坊市、委託板也換成新樣式。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -1092,7 +1092,7 @@ $('card').addEventListener('click',e=>{
   const xt=e.target.closest('button')?.dataset.xtgo;if(xt)return xtGo(xt);if(!m)return;
   if(m==='close'){
     if($('card').querySelector('[data-m=area2],[data-m=tourmore]')&&visitRead(true))return;
-    closeModal();render();return
+    navClose();render();return
   }
   if(m==='rolltip'){const ov=$('rollTipOv');if(ov)ov.hidden=false;return}
   if(m==='heal'||m==='wander'){m==='heal'?heal():wander();if(!S.dead){save();render()}}
@@ -1237,11 +1237,11 @@ function showEvent(area,ev){
 }
 function areaTripInfo(){const tp=tpOwn()||S.tpNext;const base=tp?`本趟走${tpOwn()?'洞府':''}傳送陣出行，一日來回（一般步行耗時一個月），可能有收穫，也可能負傷。`:`每次歷練耗時一個月，可能有收穫，也可能負傷。${rideTxt()?'<br><span class="gold">'+rideTxt()+'</span>':''}`;return `<p>${base}${hurt()?'<br><span class="warn">你帶傷在身，更容易重傷。</span>':''}</p>`}
 function areaModal(){
-  modal(`<h3>外出歷練</h3>${areaTripInfo()}${tpBtn()}<div class="pick">${AREAS.map((a,i)=>`<button data-m="area" data-i="${i}" ${a.ok()?'':'disabled'}><b>${a.n}</b><small>${a.ok()?a.d:(typeof a.why==='function'?a.why():a.why)}</small></button>`).join('')}</div><div class="row"><button data-m="close">回洞府</button></div>`);
+  modal(`<h3>外出歷練</h3>${areaTripInfo()}${tpBtn()}<div class="pick">${AREAS.map((a,i)=>`<button data-m="area" data-i="${i}" ${a.ok()?'':'disabled'}><b>${a.n}</b><small>${a.ok()?a.d:(typeof a.why==='function'?a.why():a.why)}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
 }
 function tourTripInfo(){const tp=tpOwn()||S.tpNext;const base=tp?`本趟走${tpOwn()?'洞府':''}傳送陣出行，一日來回（一般遊歷十日）；`:`每趟遊歷十日（坐騎、飛行法寶可縮短，傳送陣一日來回）；`;return `<p>${base}遇到的事若選擇多留，會再多花時間。行善幫人越多，心境成長越多；袖手旁觀，可能種下心魔、心境下滑。${S.shxFree?'<br><span class="gold">上品神行符的餘力未散，此行不耗時間。</span>':has('shx')?`<br><span class="gold">身上有神行符，此行不耗時間${pqGrade(pqBestKey('shx'))===1?'（下品，七成機會）':pqGrade(pqBestKey('shx'))===3?'（上品，連下一趟也免）':''}。</span>`:''}${!tp&&rideTxt()?'<br><span class="gold">'+rideTxt()+'</span>':''}</p>`}
 function tourModal(){
-  modal(`<h3>下山遊歷</h3>${tourTripInfo()}${tpBtn()}<div class="pick">${TOURS.map((a,i)=>`<button data-m="tourgo" data-i="${i}"><b>${a.n}</b><small>${a.d}</small></button>`).join('')}</div><div class="row"><button data-m="close">留在洞府</button></div>`);
+  modal(`<h3>下山遊歷</h3>${tourTripInfo()}${tpBtn()}<div class="pick">${TOURS.map((a,i)=>`<button data-m="tourgo" data-i="${i}"><b>${a.n}</b><small>${a.d}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
 }
 function explore(i){
   const area=AREAS[i];if(!area.ok())return;
@@ -2123,7 +2123,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
 <li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。受傷、被追捕、被記過、心中有愧時會出現紅框，只顯示最急的一件，其餘點「全部狀態」。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
-<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
+<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
 <li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
 <li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成，達成後變成領獎，領完換下一項；不想做可按「略過這一項」。有接江湖委託時，先顯示委託的<b>下一步</b>，直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
@@ -4864,7 +4864,7 @@ function openFateModal() {
     ? `<div class="mail-hist">${f.hist.slice().reverse().map(x => { const [a, r] = fateRewSplit(x); return r ? `<div>${esc(a)}<br><span style="color:var(--gold,#d8b06a)">${esc(r)}</span></div>` : `<div>${esc(x)}</div>`; }).join('')}</div>`
     : '<p style="font-size:12.5px;color:var(--dim)">尚無章回紀錄。</p>';
   modal(`<h3>主線・${def ? def.n : ''}</h3><p style="font-size:14px;line-height:1.6">${status}</p>${f.id === 'cure' && !f.done ? cureActions(f) : ''}${histHtml}
-    <div class="row"><button type="button" class="go" data-m="close">回洞府</button></div>`);
+    <div class="row"><button type="button" class="go" data-m="close">返回</button></div>`);
   blurModalFocus();
 }
 
@@ -5055,6 +5055,7 @@ Object.assign(OH,{
 
 /* @jx:systems/home */
 /* @jx:systems/pages */
+/* @jx:systems/nav */
 
 }
 </script>

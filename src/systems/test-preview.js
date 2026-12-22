@@ -51,7 +51,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     <div id="previewChoices" class="pick"></div><div class="row"><button data-dismiss>返回</button></div></div>`;
   document.body.append(chooser);
   chooser.onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;
+    const b=e.target.closest('button');if(!b)return e.target===chooser&&chooser.close();
     if(b.dataset.scene)return launch(b.dataset.scene);
     if(b.hasAttribute('data-dismiss'))return chooser.close();
     const list={

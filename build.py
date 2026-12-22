@@ -473,6 +473,7 @@ SYSTEM_ANCHORS = {
     'set-events': b"else if(t==='xhjia')",
     'home': b'function h2Render(',
     'pages': b'function pgShell(',
+    'nav': b'function navBack(',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]
 SYSTEM_TOKEN = re.compile(rb'^/\* @jx:systems/[^\n]+ \*/\n', re.M)

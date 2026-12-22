@@ -228,7 +228,7 @@ function h2Show(k){h2Open=k;h2Draw()}
 function h2Hide(){h2Open='';$('h2Sheet').hidden=true;$('h2Dim').hidden=true;for(const e of $('h2Nav').children)e.classList.remove('on')}
 
 /* 第二層頁面 */
-const h2Foot=(t='返回首頁')=>`<div class="row"><button class="go" data-m="close">${t}</button></div>`;
+const h2Foot=(t='返回')=>`<div class="row"><button class="go" data-m="close">${t}</button></div>`;
 function h2All(){
   const G={r:[],g:[],'':[]};
   for(const e of $('status').querySelectorAll(':scope>span')){const c=e.cloneNode(true),heal=!!c.querySelector('[data-heal]');c.querySelectorAll('button').forEach(b=>b.remove());
@@ -257,7 +257,7 @@ function h2Fated(){
     <button data-m="h2go" data-id="miles"><b>里程碑獎勵${cl?`<span class="gold">・可領 ${cl}</span>`:''}</b><small>修行路上自動達成</small></button>
     <button data-m="h2go" data-id="hist"><b>章回紀錄・${(f.hist||[]).length} 則</b><small>回看走過的劇情</small></button></div>${h2Foot()}`);
 }
-function h2Hist(){const H=S.fate.hist||[];modal(`<h3>章回紀錄</h3>${H.length?`<div class="mail-hist h2-hist">${H.slice().reverse().map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'<p class="empty">尚無章回紀錄。</p>'}<div class="row"><button class="go" data-m="h2go" data-id="fate">返回主線</button></div>`)}
+function h2Hist(){const H=S.fate.hist||[];modal(`<h3>章回紀錄</h3>${H.length?`<div class="mail-hist h2-hist">${H.slice().reverse().map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'<p class="empty">尚無章回紀錄。</p>'}${h2Foot()}`)}
 
 /* 所有入口 */
 const H2_GO={
@@ -319,8 +319,7 @@ OH.h2go=k=>{if(k!=='heal'&&!H2_FREE.includes(k)&&blocked())return;H2_GO[k]?.()};
 {const v0=visitDeliver;visitDeliver=function(){return h2Quiet()?'':v0.apply(this,arguments)}}
 {const p0=visitPending;visitPending=function(){return h2Quiet()?[]:p0.apply(this,arguments)}}
 {const q0=questModal;questModal=function(){const r=q0.apply(this,arguments);
-  if(h2Quiet()){const c=$('card');c.querySelector('.seg')?.remove();c.querySelectorAll('.xt-prep').forEach(e=>e.remove());c.querySelector('h3').textContent=mqTab==='side'?'支線':'里程碑獎勵';
-    c.querySelector('.row')?.insertAdjacentHTML('afterbegin','<button data-m="h2go" data-id="fate">返回主線</button>')}return r}}
+  if(h2Quiet()){const c=$('card');c.querySelector('.seg')?.remove();c.querySelectorAll('.xt-prep').forEach(e=>e.remove());c.querySelector('h3').textContent=mqTab==='side'?'支線':'里程碑獎勵'}return r}}
 {const d0=relDetail;relDetail=function(){const r=d0.apply(this,arguments);if(h2Quiet())$('card').querySelector('[data-m=rlist]')?.remove();return r}}
 /* 未開放的功能從別的頁面（指引、行囊）也進不去 */
 {const G=(fn,k)=>function(){const lk=h2Lock(k);if(lk){if($('modal').open)closeModal();return h2Tip(lk)}return fn.apply(this,arguments)};

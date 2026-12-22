@@ -19,6 +19,12 @@ NAME = '回歸甲'
 
 
 
+def home_close(html):
+    """這套檢查寫在「關閉就回主畫面」的時期；逐層返回與點空白由 tests/nav.py 驗證。"""
+    return (html.replace(b'function navBack(){', b"function navBack(){navStack=[];navRoot='';", 1)
+            .replace(b'function navTidy(){', b'function navTidy(){return;', 1))
+
+
 def seclude_tap(p, a):
     """V17.6.22 起閉關快捷鍵收進「閉關」面板；舊版（基準）仍在主畫面。"""
     loc = p.locator(f'.acts [data-a={a}]')
@@ -51,6 +57,7 @@ def run(browser, baseline, width):
         url = ('https://jiuxiao-test.pages.dev/' if test else
                'https://ron851009.github.io/jiuxiao-game/')
         html = (root / 'index.html').read_bytes()
+        html = home_close(html)
         if fixture:
             anchor = b'function startBattle(j,fe){'
             assert html.count(anchor) == 1
@@ -219,7 +226,7 @@ def run(browser, baseline, width):
     expect(modal).not_to_be_visible()
     expect(p.get_by_text(NAME, exact=True).first).to_be_visible()
     check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), '手機首頁無水平溢出')
-    for action, title, close in [('explore', '百草谷', '回洞府'), ('tour', '邊城荒村', '留在洞府')]:
+    for action, title, close in [('explore', '百草谷', '關閉'), ('tour', '邊城荒村', '關閉')]:
         p.locator(f'[data-a={action}]').tap()
         expect(modal).to_contain_text(title)
         modal.get_by_text(close, exact=True).tap()

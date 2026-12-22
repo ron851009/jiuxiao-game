@@ -153,7 +153,8 @@ def verify_events(browser, mode='test'):
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.set_default_timeout(6000)
     p.set_default_navigation_timeout(30000)
-    html = (HERE.parent / 'index.html').read_text(encoding='utf8')
+    html = (HERE.parent / 'index.html').read_text(encoding='utf8').replace(
+        'function navBack(){', "function navBack(){navStack=[];navRoot='';", 1).replace('function navTidy(){', 'function navTidy(){return;', 1)
     anchor = 'function startBattle(j,fe){'
     if html.count(anchor) != 1:
         raise AssertionError('請更新測試注入位置')
