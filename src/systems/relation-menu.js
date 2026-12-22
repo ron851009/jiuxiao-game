@@ -65,7 +65,11 @@ const visitEvents=[
   {id:'guyan',event:'signature',reason:r=>visitAgain('guyan','lastStroke',r)?'name':''},
   {id:'yuejian',event:'stoneSeat',reason:r=>visitAgain('yuejian','warmTea',r)?'sun':''},
   {id:'hongxiao',event:'honeyShare',reason:r=>r?.stg>=2&&r.f?.honeySecret?'honey':''},
-  {id:'fangcun',event:'slowPetal',reason:r=>r?.stg>=2&&r.f?.praisedLotus?'gear':''}
+  {id:'fangcun',event:'slowPetal',reason:r=>r?.stg>=2&&r.f?.praisedLotus?'gear':''},
+  {id:'hongxiao',event:'myShare',reason:r=>visitAgain('hongxiao','honeyShare',r)?'sesame':''},
+  {id:'fangcun',event:'twoStools',reason:r=>visitAgain('fangcun','slowPetal',r)?'seat':''},
+  {id:'xieqx',event:'restDay',reason:r=>r?.stg>=2&&r.f?.sharedRaincoat?'sunshine':''},
+  {id:'wuming',event:'twoKnocks',reason:r=>r?.stg>=2&&r.f?.blankPlaque?'knock':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -81,7 +85,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf','guyan:lastStroke','yuejian:warmTea'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf','guyan:lastStroke','yuejian:warmTea','hongxiao:honeyShare','fangcun:slowPetal'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -160,6 +164,52 @@ function visitText(v,letter){
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
 const visitStories={
+  'hongxiao:myShare':{
+    title:'這一塊歸我',
+    meet:['紅綃在石桌上攤開一張油紙。裡頭一塊芝麻糖，比她的手掌還大。',
+      '「別找了，今天就我一個。也沒人託我帶話。」',
+      '她說山下出了個新糖攤。排到跟前，攤主問她家裡幾個孩子，好替她分好。她張口就要報數，忽然改了主意。',
+      '「我說，一個都沒有。這一塊歸我。」',
+      '她笑得眼睛都彎了，拿刀背敲開脆糖，挑了芝麻最多的一角。',
+      '「先說好。我肯分你一半，是因為今兒想跟你一塊吃。」'],
+    letter:['「今日買糖，頭一回只照自己的口味挑。芝麻多，蜜少，咬起來喀嚓響。」',
+      '「原打算留半塊等你。走到半路，沒忍住。」',
+      '「下回一塊去吧。你挑你愛的，我也想嚐一口。」','——紅綃']
+  },
+  'fangcun:twoStools':{
+    title:'第二張凳子',
+    meet:['方寸一手提著張小凳，一手拎著工具箱。你剛要讓他進門，他已經蹲下來，仔細量起你常坐的那張凳子。',
+      '「差了兩寸。難怪。」',
+      '他說工坊添了張凳子，擺在他旁邊。試坐了幾回，總覺得哪裡不對。',
+      '「我坐著剛好。換你坐，手肘就得一直抬著。」',
+      '他把兩張凳子並起來，示意你坐下。這一回，他終於沒忍住，問出了口。',
+      '「往後你來工坊，願不願意坐我旁邊？」'],
+    letter:['「工坊裡多了張小凳。原先擺在案子對面，坐下去，正好被一疊圖紙擋住。」',
+      '「我把它挪到旁邊了。來的時候，替我試試高矮。」','——方寸',
+      '紙上畫了兩張凳子。兩張之間的距離，改了又改。']
+  },
+  'xieqx:restDay':{
+    title:'粥棚今日歇半晌',
+    meet:['謝清虛臂彎裡搭著兩件乾透的蓑衣。天上連一片雲也沒有。',
+      '「還記得咱們一同分粥那日麼？最後來取粥的那位老丈，今日把我的勺子收走了。」',
+      '你一怔。他笑著補了一句：「說我盛了這麼多碗，偏偏沒給自己留一碗。趕我出來歇半晌，他替我守棚。」',
+      '他將一件蓑衣鋪在草坡上，另一件並排鋪好。',
+      '「那日只顧著替人遮雨。今日天好，想請你一道曬曬太陽。」'],
+    letter:['「粥棚有人替手，偷得半日閒。帶了兩件蓑衣來，挑了好一會兒，才挑中一處向陽的草坡。」',
+      '「原來蓑衣鋪在地上，比坐在棚裡的木板凳上舒服得多。下回你也來試試。」','——謝清虛']
+  },
+  'wuming:twoKnocks':{
+    title:'叩兩聲門',
+    meet:['門上輕輕響了兩聲。你等了一會兒，門外的人也在等。',
+      '你照樣在門上叩了兩下。門外傳來一聲很輕的笑。',
+      '「那天你說，木牌上寫什麼，可以等我自己想好。」',
+      '無名攤開手，指節上沾著一點門漆。「回去以後，我想先自己挑一個敲門的法子。」',
+      '「往後我來，就敲兩聲。你若方便，也回我兩聲。」',
+      '他退到門外，抬起手，眼裡有了些許期待。「能不能……再試一回？」'],
+    letter:['「我來過。在門上敲了兩聲，隔了一會兒，又敲了兩聲。」',
+      '「木牌的事，你肯讓我自己想。這回我想好了，以後來找你，就這麼敲門。」',
+      '「聽見了，若你也想見我，就回兩聲。」','——無名']
+  },
   'guyan:signature':{
     title:'第一張落款',
     meet:['顧言從袖裡取出兩張符樣，並排放在石桌上。你一眼就認出了左邊那道微微上挑的彎。',

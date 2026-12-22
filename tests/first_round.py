@@ -400,6 +400,48 @@ with sync_playwright() as pw:
     assert ev("!xtLateGuide()&&!!xtLateGuide(true)")
     ev("closeModal();loadSave(JSON.parse(pre3b));render()")
     print('PASS 3G five strikes, recovery, fusion cost, continuation and skips')
+    # 3H: approach the cap, actually seclude, then use the original xt8 reward.
+    for race in ['ren','yao','mo']:
+        ev(f"""closeModal();loadSave(JSON.parse(pre3b));S.race='{race}';S.realm=6;S.stage=3;S.m=108;S.xw=need()*.79;
+          S.flags.xt=Object.fromEntries(XIANTU_STEPS.filter(x=>x.id!=='xt8').map(x=>[x.id,1]));
+          S.talent=[];S.lawFuse='fire+ice';S.law={{fire:2,ice:2}};S.stones=0;S.fate=null;S.base=0;S.xj=99;render()""")
+        assert not ev("xtLateGuide()")
+        ev("S.xw=need()*.8;S.useStone=1;render()")
+        assert '靈石輔修已開' in p.inner_text('#xtAdvice')
+        panel('rest','自訂閉關')
+        ev("closeModal();S.xw=need();S.useStone=0;S.base=9.5;S.visits=[{state:'waiting'}];render()")
+        assert ev("!xtLateGuide()&&xtLateGuide(true).includes('6 個月')")
+        ev("S.visits=[];S.lawStudy={k:'soul',p:40};S.lawFuse=null;render()")
+        assert '正在參悟' in p.inner_text('#xtAdvice')
+        ev("S.lawStudy=null;S.flags.xtFuseSkip=1;render()")
+        assert '6 個月' in p.inner_text('#xtAdvice')
+        tap('#xtAdvice [data-xtgo=summitSkip]')
+        ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));render()")
+        assert not ev("xtLateGuide()")
+        tap('#mqBar')
+        assert not p.locator('#card [data-xtgo=summitSkip]').count()
+        tap('#card [data-xtgo=rest]')
+        assert '打磨根基' in p.inner_text('#card')
+        assert ev('S.base===9.5&&S.m===108&&S.stones===0')
+        ev("Math.random=()=>.99")
+        tap('[data-m=secxgo]')
+        ev("Math.random=rng3b;closeModal();render()")
+        assert ev("capDone()&&S.m===114&&S.stones===0&&!S.flags.xt.xt8&&xtClaimable().length===1&&!xtLateGuide()")
+        tap('#mqBar')
+        ev('window.lastReward=[S.m,S.ssB||0,S.stones]')
+        tap('[data-m=xtall]' if race=='yao' else '[data-m=xtclaim][data-id=xt8]')
+        assert ev("S.flags.xt.xt8&&S.flags.xtDone&&S.stones===lastReward[2]+50&&S.ssB===lastReward[1]+20&&S.m===lastReward[0]")
+        assert ev("loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));OH.xtclaim('xt8');OH.xtall();S.stones===lastReward[2]+50&&S.ssB===lastReward[1]+20&&XIANTU_STEPS.length===14")
+    ev("closeModal();delete S.flags.xtSummitSkip;S.base=0;render()")
+    assert '九霄圓滿' not in p.inner_text('#xtAdvice')
+    ev("delete S.flags.xt.xt8;delete S.flags.xtDone;S.base=9.99;S.age=life()*12-10;render()")
+    panel('bag','行囊')
+    ev("closeModal();S.age=200;render()")
+    assert '1 個月' in p.inner_text('#xtAdvice')
+    ev("S.base=9;S.age=life()*12-15;S.talent=['dao'];render()")
+    assert '6 個月' in p.inner_text('#xtAdvice')
+    ev("closeModal();loadSave(JSON.parse(pre3b));render()")
+    print('PASS 3H summit, all races, time, manual return, lifespan and rewards')
     for person,sex,arc,flag in [('lu','f',3,'askedSeaTrip'),('xu','m',2,'wroteBlankPage')]:
         for choice in (1,0):
             ev(f"loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=2;S.flags.{person}=1;S.fav.{person}=65;S.rom={{{person}:{{arc:{arc},stg:2,tr:66,f:{{}}}}}}")
@@ -409,15 +451,16 @@ with sync_playwright() as pw:
             assert ev("!!visitDeliver()")== (choice==0)
         assert ev("S.day+=30;visitSync();S.visits[0].state==='letter'")
     print('PASS 3C choices')
-    # 3D / 3E / 3F / 3G first visits require the real reply. No gift-only, same-sex or other-spouse delivery.
+    # 3D / 3E / 3F / 3G / 3H first visits require the real reply. No gift-only, same-sex or other-spouse delivery.
     for person,arc,flag,answer in [('ying',1,'sharedRack',0),('han',3,'taughtKnot',1),
                                      ('helian',1,'respectedPride',0),('aman',0,'pettedWolf',0),
                                      ('guyan',1,'woreGuyanTalisman',0),('yuejian',0,'quietLake',0),
-                                     ('hongxiao',0,'honeySecret',0),('fangcun',0,'praisedLotus',0)]:
+                                     ('hongxiao',0,'honeySecret',0),('fangcun',0,'praisedLotus',0),
+                                     ('xieqx',0,'sharedRaincoat',0),('wuming',0,'blankPlaque',0)]:
         sex,other=('m','f') if person in ('helian','aman','hongxiao') else ('f','m')
         for choice in (0,1,2):
             ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=3;S.flags.{person}=1;S.fav.{person}=75;S.rom={{{person}:{{arc:{arc},stg:2,tr:66,f:{{}}}}}}")
-            ev(f"window.cost3e=arcReq(CHAR_ARCS.{person}[{arc}].ch[{choice}].l);if(cost3e?.it)S.bag[cost3e.it]=1")
+            ev(f"window.cost3e=arcReq(CHAR_ARCS.{person}[{arc}].ch[{choice}].l);if(cost3e?.it)S.bag[cost3e.it]=1;if(cost3e?.st)S.stones=cost3e.st")
             assert not ev("visitDeliver()")
             answer3b(person,choice)
             assert ev(f"!!S.rom.{person}.f.{flag}")== (choice==answer)
@@ -437,7 +480,8 @@ with sync_playwright() as pw:
     for person,first,second,sex in [('lu','cloudSea','freeDay','f'),('xu','river','firstHill','m'),
                                     ('ying','swordRack','quietDay','f'),('han','tassel','safeReturn','f'),
                                     ('helian','myTurn','fiveSteps','m'),('aman','whiteWolf','ownTrail','m'),
-                                    ('guyan','lastStroke','signature','f'),('yuejian','warmTea','stoneSeat','f')]:
+                                    ('guyan','lastStroke','signature','f'),('yuejian','warmTea','stoneSeat','f'),
+                                    ('hongxiao','honeyShare','myShare','m'),('fangcun','slowPetal','twoStools','f')]:
         ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=3;S.flags.{person}=1;S.rom={{{person}:{{stg:3,tr:75,f:{{}}}}}};S.m=100;S.day=0;S.visits=[{{id:'{person}',event:'{first}',state:'letter',sent:0}}]")
         assert ev("!visitDeliver()&&visitRead(false,visitKey(S.visits[0]))")
         assert ev("S.m+=2;S.day=29;!visitDeliver()")
@@ -446,12 +490,27 @@ with sync_playwright() as pw:
         assert ev("visitRead(true);!visitDeliver()&&S.visits.length===2")
     # The first visit's delivery date is not its reading date, including on a legacy save.
     for who,first in [('ying','swordRack'),('han','tassel'),('helian','myTurn'),('aman','whiteWolf'),
-                      ('guyan','lastStroke'),('yuejian','warmTea')]:
-        sex,other=('m','f') if who in ('helian','aman') else ('f','m')
+                      ('guyan','lastStroke'),('yuejian','warmTea'),
+                      ('hongxiao','honeyShare'),('fangcun','slowPetal')]:
+        sex,other=('m','f') if who in ('helian','aman','hongxiao') else ('f','m')
         ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=3;S.flags.{who}=1;S.rom={{{who}:{{stg:3}}}};S.visits=[{{id:'{who}',event:'{first}',state:'read',sent:0}}];S.m=100;S.day=0")
         assert ev('!visitDeliver()&&S.visits[0].confirmedDay===svClock()&&!S.visits[0].readDay')
         assert ev(f"S.m+=3;S.sex='{other}';!visitDeliver()")
         assert ev(f"S.sex='{sex}';!!visitDeliver()&&S.visits.length===2")
+    # 3H: a genuine earlier qualification wins even when the catalogue order differs.
+    ev("""closeModal();loadSave(JSON.parse(pre3b));S.realm=4;S.sex='f';S.m=100;S.day=0;
+        S.flags.wuming=S.flags.xieqx=S.flags.fangcun=1;
+        S.rom={wuming:{stg:2,f:{blankPlaque:1}},fangcun:{stg:3},xieqx:{stg:1,f:{sharedRaincoat:1}}};
+        S.visits=[{id:'fangcun',event:'slowPetal',state:'read',readDay:svClock()-89,readVia:'letter'}]""")
+    assert ev("!!visitDeliver()&&S.visits[1].event==='twoKnocks'")
+    assert ev("S.day++;!visitDeliver()&&S.visits[2].event==='twoStools'")
+    assert ev("S.day++;S.rom.xieqx.stg=2;!visitDeliver()&&S.visits[3].event==='restDay'")
+    assert ev("S.m++;S.day=0;!!visitDeliver()&&S.visits[1].state==='letter'&&S.visits[2].state==='waiting'")
+    assert ev("S.m++;!!visitDeliver()&&S.visits[3].state==='waiting'&&visitPending().length===3")
+    assert ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));!visitDeliver()&&visitRead(true)")
+    assert ev("visitRead(false,'wuming:twoKnocks')&&visitRead(false,'fangcun:twoStools')&&!visitDeliver()&&S.visits.length===4")
+    assert ev("new Set(visitEvents.map(v=>v.id)).size===18&&new Set(visitEvents.map(visitKey)).size===34")
+    print('PASS 3H three visitors in order and 18 characters / 34 visits')
     # A returning visitor and a new eligible visitor can each leave a letter.
     ev("""closeModal();loadSave(JSON.parse(pre3b));S.sex='f';S.realm=4;S.m=108;S.day=0;
         S.flags.guyan=S.flags.fangcun=1;S.rom={guyan:{stg:3},fangcun:{stg:2,f:{praisedLotus:1}}};
@@ -466,7 +525,7 @@ with sync_playwright() as pw:
     assert ev("S.m++;visitSync();save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));visitPending().length===2")
     assert ev("visitRead(false,'helian:myTurn')&&visitRead(false,'aman:whiteWolf')&&!visitDeliver()&&!visitPending().length&&S.visits.length===2")
     ev('closeModal();loadSave(JSON.parse(pre3b));render()')
-    print('PASS 3D / 3E / 3F / 3G eligibility, letters, spouse, 89/90 days and no extra rewards')
+    print('PASS 3D / 3E / 3F / 3G / 3H eligibility, letters, spouse, 89/90 days and no extra rewards')
     for i in range(3):
         ev("loadSave(JSON.parse(pre3b));S.sex='m';S.flags.lin={s:'saved',m:0};S.flags.explored=1;S.realm=1;S.rom={lin:{stg:2,tr:70,f:{}}};S.fav.lin=65")
         answer3b('lin',i)
