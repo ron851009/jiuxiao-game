@@ -93,7 +93,7 @@ body{min-height:100dvh;touch-action:manipulation}
 html,body{height:auto;min-height:100dvh}
 .wrap{max-width:440px;padding:var(--safe-top) max(12px,var(--safe-r)) calc(36px + var(--safe-bot)) max(12px,var(--safe-l))}
 .mini .in{max-width:440px;padding:calc(6px + var(--safe-top)) max(12px,var(--safe-r)) 8px max(12px,var(--safe-l))}
-#xtAdvice .xt-prep{border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
+#xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
 #xtAdvice .xt-prep small{display:block;color:var(--gold);letter-spacing:.07em}
@@ -565,7 +565,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.32</span>：仙途指引新增築基準備與衝關失敗提示。因果簿新增《井繩與水脈》回音。情緣來訪新增莫問再訪、蘇晚晴與林玄風初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.33</span>：仙途指引新增築基換功、法寶與參悟提示。因果簿新增林口長明燈回音。蘇晚晴與林玄風再訪，小蓮與秦霜初訪。</p>
 </section>
 </div>
 
@@ -1088,9 +1088,12 @@ function explore(i){
   touring=false;
   useTp();const td=travelDays(30);S.tpNext=0;
   const started=practiceClock();if(!passDays(td))return;xtDeparture(!xtExplored());delete S.flags.xtTripPending;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
+  const lamp=lampReady(area);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
-  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
-  showEvent(area,pickEvent(area));
+  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!lamp&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
+  const event=pickEvent(area);
+  if(lamp&&!event?.pri&&!(event?.tnSeg>1)&&event!==CHILDEV)return echoShow(area,'linLamp');
+  showEvent(area,event);
 }
 function tourGo(i){
   const area=TOURS[i];

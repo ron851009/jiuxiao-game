@@ -10,6 +10,7 @@ function relDetail(id){
   <h4>好感</h4><p><b class="gold">${v}・${favTier(v)}</b></p>${favBar(v,1,id)}
   <h4>喜好</h4><p>喜歡：${g.like.map(k=>ITEMS[k].n).join('、')}<br>最愛：${g.love.map(k=>ITEMS[k].n).join('、')}</p>
   ${p.dead()?'':`<h4>贈禮</h4>${cd>0?`<p class="small">剛送過禮，${cd}個月後才能再送。</p>`:owned.length?`<ul class="items">${owned.map(k=>`<li><div><b>${ITEMS[k].n}</b><span class="sub">持有 ×${pqCount(k)}</span><small>${g.love.includes(k)?'最愛・好感+15':'喜歡・好感+8'}</small></div><button data-m="gift" data-id="${id}:${k}">贈送</button></li>`).join('')}</ul>`:'<p class="small">身上沒有對方喜歡的東西。</p>'}`}
+  ${id==='lin'&&S.echoBook?.linLamp?'<button data-m="echo" data-id="linLamp">相關往事・林口的長明燈</button>':''}
   <h4>往事</h4>${p.log().length?`<ol class="steps">${p.log().map(x=>`<li>${x}</li>`).join('')}</ol>`:'<p class="small">—</p>'}
   ${p.romance()?`<h4>情緣攻略${S.dao?.id===id?' <span class="heart">♡</span>':''}</h4><p>目前：${p.dead()?'斯人已逝。':loveStage(v)}</p><p class="small">${p.tip}</p>`:''}
   <div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
@@ -40,7 +41,11 @@ const visitEvents=[
   {id:'mowen',event:'rain',reason:r=>r?.stg>=2&&r.f?.visitedGrave?'umbrella':''},
   {id:'mowen',event:'journey',reason:r=>visitAgain('mowen','rain',r)?'farewell':''},
   {id:'su',event:'tea',reason:r=>r?.stg>=2&&r.f?.healedCold?'warm':''},
-  {id:'lin',event:'lamp',reason:r=>r?.stg>=2&&r.f?.tendedLamp?'dusk':''}
+  {id:'lin',event:'lamp',reason:r=>r?.stg>=2&&r.f?.tendedLamp?'dusk':''},
+  {id:'su',event:'dayOff',reason:r=>visitAgain('su','tea',r)?'rest':''},
+  {id:'lin',event:'homeward',reason:r=>visitAgain('lin','lamp',r)?'return':''},
+  {id:'lian',event:'porridge',reason:r=>r?.stg>=2&&r.f?.drankNightTea?'breakfast':''},
+  {id:'qin',event:'spar',reason:r=>r?.stg>=2&&r.f?.quietTea?'sword':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -56,7 +61,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -94,6 +99,18 @@ function visitInbox(){
   }).join(' ');
 }
 function visitText(v,letter){
+  if(v.event==='dayOff')return letter?
+    '「我在帳本上給自己圈了一天空白。以往歇一天，總想著要少做幾筆生意。這回我想去河堤看人放紙鳶。你哪天也得空，咱們就挑那天。日子好商量，這一筆我可不打算抹掉。」':
+    '「有樁事想同你商量。」她翻開隨身的小曆，指著一個空圈。「那天我給自己放個假，想去河堤放紙鳶。你要是也得空，肯不肯替我牽一會兒線？」她抿嘴笑了。「我會算風向，偏偏一個人放，跑得再快也飛不起來。」';
+  if(v.event==='homeward')return letter?
+    '「往常出門，我只在圖上畫去路。這回收拾行囊，竟先沿著山脊畫了一條回程的小徑。筆停下來時，才發覺畫到了你門前。若你也喜歡這條路，改日一起走走。」':
+    '他將山圖攤在膝上。「從前出門，總想著往哪裡去，走到哪裡算哪裡。這回我先畫了歸途。」你順著墨線望去，那一筆恰好停在洞府門前。他有些不好意思地笑了。「想給自己留一條回家的路。往後走到這裡，我可以敲門嗎？」';
+  if(v.event==='porridge')return letter?
+    '「你上回在丹坊喝完藥茶，叫我別熬夜等。我聽進去啦，現在早起還趕得上熬一鍋爺爺教的栗子粥。今早去敲門，你出門了。下回你來，我再煮熱的，鍋底那層最甜。」':
+    '「上回喝完藥茶，你叫我別熬夜等。瞧，今天我改趕早啦。」她揭開蓋子，栗香混著熱氣湧出來。「小時候爺爺上山前，總把栗子壓碎了熬進粥裡。我試了好幾回，今天終於像了。你嚐嚐？」';
+  if(v.event==='spar')return letter?
+    '「那日你在劍坪喝完茶，說火候正好。我近來練了一式慢劍，收勢總嫌早了半息，想請你陪我拆幾招。你得空再來，茶我會等你到了才泡。秦霜」':
+    '「那日你喝完茶，說火候正好。」她將兩柄木劍並在掌上，讓你先挑。「我新練的一式，收勢總嫌早了半息。想請你陪我拆幾招，替我看看火候。」她頓了頓。「練完，一起喝茶。」';
   if(v.event==='journey')return letter?
     '「我要出趟遠門。走了半天，又折回來給你留這張紙。從前去哪裡，從來不必跟誰說。如今想想，還是想讓你知道。別擔心，這次我知道自己要回哪裡。」':
     '「我要出一趟遠門。」他轉著舊酒壺，像是覺得自己有些好笑。「以前去哪裡，從來不必跟誰說。現在倒好，走了半天，又覺得該回來告訴你一聲。」他抬眼望著你。「別擔心，這次我知道自己要回哪裡。」';
@@ -114,7 +131,11 @@ function visitRead(home=false,key){
   const v=visitPending().find(v=>home?v.state==='waiting':visitKey(v)===key);
   if(!v)return false;
   const letter=v.state==='letter',name=NPC[v.id].n;
-  const lead=v.id==='su'?(letter?'蘇晚晴的信箋上，印著一圈淡淡的茶漬。':'蘇晚晴提著一只小茶壺站在門外。'):
+  const lead=v.event==='dayOff'?(letter?'蘇晚晴在信角畫了一隻小紙鳶。':'蘇晚晴今日兩手空空，連算盤也沒帶。'):
+    v.event==='homeward'?(letter?'林玄風的信背面，畫著一條蜿蜒的小徑。':'林玄風坐在石階上，手裡握著一卷山圖。'):
+    v.id==='lian'?(letter?'小蓮的字擠到紙邊，最後一行又折了回去。':'小蓮抱著一隻裹了布巾的小陶罐，笑得眉眼彎彎。'):
+    v.id==='qin'?(letter?'秦霜留下的短箋，折得方方正正。':'秦霜倚在門旁，臂彎裡多了一柄木劍。'):
+    v.id==='su'?(letter?'蘇晚晴的信箋上，印著一圈淡淡的茶漬。':'蘇晚晴提著一只小茶壺站在門外。'):
     v.id==='lin'?(letter?'林玄風留了張便箋，字跡端正。':'林玄風來時，天色還沒有完全暗下來。'):
     v.id==='mowen'?(letter?'莫問留了一張折成三折的紙箋。':'莫問倚在洞府門邊，見你回來，直起身笑了笑。'):
     (letter?'花眠留下了一張折好的花箋。':'花眠坐在洞府外的石階上，見你回來，笑著站起身。');
