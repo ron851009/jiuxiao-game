@@ -2,7 +2,12 @@
 // 只傳遞一次場景名稱。試玩中整個遊戲區塊的儲存介面使用記憶體，重開即回正常資料。
 const previewHost=['test.jiuxiao-test.pages.dev','jiuxiao-test.pages.dev'].includes(location.hostname);
 const previewKey='jx-first-round-preview';
-const previewScenes=['manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
+const previewTales={
+  v2_lamp:['',['問她許了什麼願','教她看水流，選放燈的位置']],
+  v2_locust:['t',['問村民老槐的來歷','不動酒，替樹澆水、培土','在樹下給孩子們講外面的故事']],
+  v2_watch:['b',['跟上去，問他在喊誰','陪他走完今晚這一圈','陪他在屋前坐一會兒，聽他講往事']]
+};
+const previewScenes=[...Object.keys(previewTales),'lake','ruin','dan','solo','fear','cloudSea','river','manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
 const previewScene=(()=>{
   if(!previewHost)return '';
   try{
@@ -33,10 +38,10 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     if(b.dataset.scene)return launch(b.dataset.scene);
     if(b.hasAttribute('data-dismiss'))return chooser.close();
     const list={
-      a:[['manual','築基換功・尋找玄階功法'],['equip','初得法寶・裝備'],['study','功法參悟・中篇'],['foundation','築基準備・有料煉丹'],['recover','首次衝關失敗後・養傷'],['path','入宗與散修・回府準備後'],['herbs','有料回府'],['empty','沒料沒錢'],['injury','帶傷回府']],
-      b:[['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
+      a:[['lake','初探秘境・墜星湖開啟'],['ruin','初探秘境・湖未開'],['dan','結丹準備・降塵丹'],['manual','築基換功・尋找玄階功法'],['equip','初得法寶・裝備'],['study','功法參悟・中篇'],['foundation','築基準備・有料煉丹'],['recover','首次衝關失敗後・養傷'],['path','入宗與散修・回府準備後'],['herbs','有料回府'],['empty','沒料沒錢'],['injury','帶傷回府']],
+      b:[['v2_lamp','河燈祈願・標出水線'],['v2_locust','村口老槐・聽孩子們說話'],['v2_watch','夜巡更夫・聽他說話'],['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
       d:[['migration','化神・查獸群遷徙（標準）'],['migrationHigh','化神・查獸群遷徙（高名聲）'],['apprentice','煉虛・鐵匠傳藝']],
-      c:[['kite','蘇晚晴再訪・放紙鳶'],['mapHome','林玄風再訪・歸途'],['porridge','小蓮初訪・栗子粥'],['spar','秦霜初訪・慢劍'],['journey','莫問再訪・遠行之前'],['tea','蘇晚晴初訪・溫茶'],['lamp','林玄風初訪・晚霞'],['season','花眠再訪・藥廬'],['rain','莫問初訪・荒坡撐傘'],['visit','花眠初訪・歷練結算']]
+      c:[['solo','小蓮再訪・獨自採藥'],['fear','秦霜再訪・半步'],['cloudSea','陸行舟初訪・雲海'],['river','許知意初訪・書頁'],['kite','蘇晚晴再訪・放紙鳶'],['mapHome','林玄風再訪・歸途'],['porridge','小蓮初訪・栗子粥'],['spar','秦霜初訪・慢劍'],['journey','莫問再訪・遠行之前'],['tea','蘇晚晴初訪・溫茶'],['lamp','林玄風初訪・晚霞'],['season','花眠再訪・藥廬'],['rain','莫問初訪・荒坡撐傘'],['visit','花眠初訪・歷練結算']]
     }[b.dataset.group];
     chooser.querySelector('#previewChoices').innerHTML=list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join('');
   };
@@ -53,6 +58,11 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     // 從因果簿返回會重建結算 HTML，原本控制列的點擊處理不會隨 HTML 還原。
     const row=card.querySelector('[data-preview]');
     if(row&&!row.firstElementChild?.onclick)row.remove();
+    if(previewTales[previewScene]&&card.querySelector('[data-m=close]')&&!card.querySelector('[data-m=previewTale]')){
+      const st=svSt(previewScene),rec=S.echoBook?.[previewScene];
+      if(st.s===3&&!st.x||st.x&&rec&&rec.seen==null)
+        card.querySelector('.row')?.insertAdjacentHTML('afterend',`<button data-m="previewTale">試玩・過 ${ECHO_DAYS} 日回${TNAREA[SV2[previewScene].a]}</button>`);
+    }
     if(previewScene==='lantern'&&S?.echoBook?.linLamp?.seen==null&&card.querySelector('.echo-note')&&!card.querySelector('[data-m=previewLantern]')){
       card.querySelector('.row').insertAdjacentHTML('afterend',`<button data-m="previewLantern">試玩・過 ${ECHO_DAYS} 日回黑霧山脈</button>`);
     }
@@ -81,6 +91,20 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     wtOpenCard=order;
     wtModal();
     requestAnimationFrame(()=>card.querySelector(`[data-m="wtacc"][data-id="${order}"]`)?.closest('li')?.scrollIntoView({block:'center'}));
+  }else if(['lake','ruin','dan'].includes(previewScene)){
+    S.realm=2;S.flags.xt={xt4:1,xt4b:1,xt4c:1};
+    if(previewScene==='lake')S.m=108;
+    if(previewScene==='dan'){S.stage=R().st.length-1;S.xw=need();S.bag.jcd=1}
+  }else if(previewTales[previewScene]){
+    const id=previewScene,[f,h]=previewTales[id],area=TOURS.find(a=>a.id===SV2[id].a);
+    S.realm=2;S.tn={[id]:{s:h.length,x:0,f,h:[...h],m:11,d:330,v:0}};
+    OH.previewTale=()=>{
+      if(!passDays(ECHO_DAYS))return;
+      if(!svSt(id).x)showEvent(area,svSeg(id,4));
+      else if(echoFor(area,null)===id)echoShow(area,id);
+      save();render();
+    };
+    showEvent(area,svSeg(id,h.length+1));
   }else if(['manual','equip','study'].includes(previewScene)){
     S.realm=2;
     if(previewScene!=='manual'){
@@ -133,17 +157,26 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     curArea=area;
     modal('<h3>重回渡口</h3><p>過了些時日，你又來到清河渡口。</p><div class="row"><button data-m="echo" data-id="v2_ferry">先看原筆</button><button data-m="previewEcho">走到船邊</button></div>');
     OH.previewEcho=()=>{const id=echoFor(area,null);if(id)echoShow(area,id)};
-  }else if(['visit','season','rain','journey','tea','lamp','kite','mapHome','porridge','spar'].includes(previewScene)){
-    if(previewScene==='kite'||previewScene==='mapHome'){
+  }else if(['visit','season','rain','journey','tea','lamp','kite','mapHome','porridge','spar','solo','fear','cloudSea','river'].includes(previewScene)){
+    if(previewScene==='cloudSea'||previewScene==='river'){
+      const lu=previewScene==='cloudSea',id=lu?'lu':'xu';
+      S.sex=lu?'f':'m';S.realm=2;S.flags[id]=1;
+      S.rom={[id]:{stg:2,tr:65,arc:lu?4:3,f:lu?{askedSeaTrip:1}:{wroteBlankPage:1}}};S.fav[id]=55;
+    }else if(previewScene==='kite'||previewScene==='mapHome'){
       const su=previewScene==='kite',id=su?'su':'lin',day=svClock()-REVISIT_DAYS;
       S.sex=su?'m':'f';S.flags[id]=su?{ok:1}:{s:'saved',m:1};
       S.rom={[id]:{stg:3,tr:75,arc:3,f:su?{healedCold:1}:{tendedLamp:1}}};S.fav[id]=75;
       S.visits=[{id,event:su?'tea':'lamp',state:'read',reason:su?'warm':'dusk',queued:day,sent:day,readDay:day,readVia:'meet'}];
-    }else if(previewScene==='porridge'||previewScene==='spar'){
-      const lian=previewScene==='porridge',id=lian?'lian':'qin';
+    }else if(['porridge','spar','solo','fear'].includes(previewScene)){
+      const lian=['porridge','solo'].includes(previewScene),id=lian?'lian':'qin';
       S.realm=2;
       if(lian){S.flags.oldman={q:2};S.flags.lian2=1}else S.flags.qin=1;
       S.rom={[id]:{stg:2,tr:65,arc:1,f:lian?{drankNightTea:1}:{quietTea:1}}};S.fav[id]=55;
+      if(['solo','fear'].includes(previewScene)){
+        const day=svClock()-REVISIT_DAYS;
+        S.rom[id].stg=3;
+        S.visits=[{id,event:lian?'porridge':'spar',state:'read',reason:lian?'breakfast':'sword',queued:day,sent:day,readDay:day,readVia:'meet'}];
+      }
     }else if(previewScene==='tea'||previewScene==='lamp'){
       const tea=previewScene==='tea',id=tea?'su':'lin';
       S.sex=tea?'m':'f';S.flags[id]=tea?{fate:'ally'}:{s:'saved',m:1};
