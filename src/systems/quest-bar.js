@@ -1,7 +1,7 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
+  const hint=$('xtAdvice'),html=S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -141,7 +141,6 @@ function xtZhuji(id){
   const step=XIANTU_STEPS.find(s=>['xt4','xt4b','xt4c','xt5'].includes(s.id)&&(!id||id===s.id)&&!S.flags.xt?.[s.id]&&!s.ok());
   if(!step)return '';
   let detail,action,label;
-  const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
   if(step.id==='xt4'){
     const lake=AREAS.find(a=>a.id==='lake');
     detail=lake?.ok()&&!S.flags.starArt?'墜星湖已開，遇到石碑可試悟玄階《星衍訣》。':'歷練有機會得到玄階功法，學會即達標，無須改修。';
@@ -170,9 +169,48 @@ function xtZhuji(id){
     else detail='基礎吐納術無篇章，先學其他功法再參悟。';
     action=S.gf==='tuna'&&!alt?'field':'manuals';label=action==='field'?'選歷練地':'看功法';
   }
+  return xtStageHint(step,id,'zhujiSkip',detail,action,label);
+}
+function xtStageHint(step,manual,skip,detail,action,label){
+  const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
   const line=`<div class="xt-line"><span>${esc(detail)}</span>${btn(action,label+' ›')}</div>`;
-  return id?`<details class="xt-prep xt-path"><summary>查看指引</summary>${line}</details>`:
-    `<div class="xt-prep"><small>仙途指引・${step.n}</small>${line}<div class="xt-actions">${btn('zhujiSkip','略過')}</div></div>`;
+  return manual?`<details class="xt-prep xt-path"><summary>查看指引</summary>${line}</details>`:
+    `<div class="xt-prep"><small>仙途指引・${step.n}</small>${line}<div class="xt-actions">${btn(skip,'略過')}</div></div>`;
+}
+// 金丹：優先給能當下行動的建議；任務頁按原階段查閱，不代為祭煉或佈陣。
+function xtGold(id){
+  if(S.dead||S.realm!==3||(!id&&(S.flags.xtGoldSkip||S.visits?.some(v=>v.state==='waiting'))))return '';
+  const pending=k=>XIANTU_STEPS.find(s=>s.id===k&&(!id||id===k)&&!S.flags.xt?.[k]&&!s.ok());
+  const natal=pending('xt6a'),spirit=pending('xt6'),arrays=pending('xt6b');
+  const hint=(s,...args)=>xtStageHint(s,id,'goldSkip',...args);
+  if(spirit&&hurt())return hint(spirit,'收服靈物可能遭到反噬，建議先養好傷勢。','heal','閉關療傷');
+  if(natal){
+    if(['wpn','arm','acc'].some(eqA))return hint(natal,'可將一件法寶祭煉為本命，一經選定便無法更改。','equip','查看祭煉');
+    if(S.arts.some(a=>S.realm>=REQR[a.gr]))return hint(natal,'先裝備心儀的法寶，再考慮祭煉本命。','equip','看法寶');
+    if(matOk(QMATS[1]))return hint(natal,'可先煉製一件適合自己的法寶。','forgeArt','去煉器');
+  }
+  let missing;
+  if(arrays){
+    const arr=S.zhen?.arr||{},plans=zKnownPlans();
+    const known=Object.entries(ZF).filter(([k])=>!arr[k]&&plans.includes(k)).map(([,f])=>f);
+    const trained=known.filter(f=>zhenLv()>=f.need);
+    const ready=trained.find(f=>matOk(f.cost[0])&&S.stones>=f.st[0]);
+    if(ready){
+      const detail=Object.values(arr).some(v=>v>0)?`再佈置一種不同的陣法即可達標，可試${ready.n}。`:
+        ready===ZF.juling?'可先佈置聚靈陣，提升洞府修煉效率。':`可先佈置${ready.n}，累計兩種不同陣法即可達標。`;
+      return hint(arrays,detail,'arrays','查看陣法');
+    }
+    if(!known.length)missing=hint(arrays,'還需學會另一種洞府大陣，升層不算新陣法。','plans','查看陣圖');
+    else if(!trained.length)missing=hint(arrays,'陣道品級尚不足，可先查看佈陣要求。','arrays','查看陣法');
+    else if(trained.some(f=>matOk(f.cost[0])))missing=hint(arrays,'材料已齊，靈石尚不足，可先查看佈陣費用。','arrays','查看陣法');
+    else missing=hint(arrays,'佈陣材料尚未備齊，可先查看所需材料。','arrays','查看材料');
+  }
+  if(spirit){
+    const area=AREAS.find(a=>a.ok()&&LW.some(e=>lwArea(e.r)===a.id&&S.realm>=lwReq(e.r)));
+    if(area)return hint(spirit,`到${area.n}歷練有機會遇見天地靈物，可嘗試收服。`,'field','選歷練地');
+  }
+  if(natal)return hint(natal,'尚無可裝備的法寶，可先到器房查看所需材料。','forgeArt','去煉器');
+  return missing||'';
 }
 function xtNearDan(){
   return !S.dead&&S.realm===2&&lastStage()&&(S.rf||S.xw>=need()*.8);
@@ -202,6 +240,8 @@ function xtJindan(manual=false){
     ${manual?'':'<div class="xt-actions"><button type="button" data-xtgo="danSkip">略過</button></div>'}</div>`;
 }
 function xtGo(k){
+  if(k==='goldSkip'){S.flags.xtGoldSkip=1;save();render();return}
+  if(k==='arrays'||k==='plans'){zhenOpenCats.add(k==='plans'?'tu':'arr');return zhenModal()}
   if(k==='danSkip'){S.flags.xtDanSkip=1;save();render();return}
   if(k==='danPill'){alSel=RECIPES.findIndex(r=>r.id==='jcd');alchModal();return}
   if(k==='zhujiSkip'){S.flags.xtZhujiSkip=1;save();render();return}

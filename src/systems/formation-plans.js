@@ -1,7 +1,17 @@
 const ZTU={juling:'聚靈陣',yangling:'養靈陣',hushan:'護山陣',mizong:'迷蹤陣',chuansong:'傳送陣',zp1:'困敵陣盤',zp2:'殺陣陣盤',zp3:'守陣陣盤',zp4:'隱匿陣盤',zp5:'破禁陣盤'};
+// 指引也要讀取舊檔可用陣圖，查看時不建立或更動存檔欄位。
+function zKnownPlans(){
+  if(S.zhen?.tu)return S.zhen.tu;
+  const tu=['juling','zp1'];
+  if(S.zhen)for(const [k,f] of Object.entries(ZF)){
+    if(!tu.includes(k)&&(S.zhen.arr?.[k]||f.r.every(r=>S.tal?.runes?.includes(r))))tu.push(k);
+  }
+  return tu;
+}
 function zInit(){
-  const old=S.zhen&&!S.zhen.tu;S.zhen??={xp:0,arr:{}};
-  if(!S.zhen.tu){S.zhen.tu=['juling','zp1'];if(old)for(const k of Object.keys(ZF))if((S.zhen.arr[k]||ZF[k].r.every(r=>S.tal?.runes?.includes(r)))&&!S.zhen.tu.includes(k))S.zhen.tu.push(k)}
+  const tu=zKnownPlans();
+  S.zhen??={xp:0,arr:{}};
+  S.zhen.tu=tu;
   return S.zhen;
 }
 const knowZ=k=>zInit().tu.includes(k);

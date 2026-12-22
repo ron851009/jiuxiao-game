@@ -565,7 +565,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.34</span>：仙途指引新增初探秘境與結丹準備。因果簿新增《河燈祈願》《村口老槐》《夜巡更夫》回音。小蓮與秦霜再訪，陸行舟與許知意初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.35</span>：仙途指引新增金丹期本命法寶、天地靈物與洞府陣法提示。因果簿新增《河妖傳聞》《曬鹽灘的鹹泉》《荒村義莊》回音。陸行舟與許知意再訪，應無塵與韓烈初訪。</p>
 </section>
 </div>
 
@@ -3454,7 +3454,11 @@ const visitEvents=[
   {id:'lian',event:'solo',reason:r=>visitAgain('lian','porridge',r)?'herbsRoad':''},
   {id:'qin',event:'fear',reason:r=>visitAgain('qin','spar',r)?'confide':''},
   {id:'lu',event:'cloudSea',reason:r=>r?.stg>=2&&r.f?.askedSeaTrip?'sea':''},
-  {id:'xu',event:'river',reason:r=>r?.stg>=2&&r.f?.wroteBlankPage?'page':''}
+  {id:'xu',event:'river',reason:r=>r?.stg>=2&&r.f?.wroteBlankPage?'page':''},
+  {id:'lu',event:'freeDay',reason:r=>visitAgain('lu','cloudSea',r)?'leisure':''},
+  {id:'xu',event:'firstHill',reason:r=>visitAgain('xu','river',r)?'outing':''},
+  {id:'ying',event:'swordRack',reason:r=>r?.stg>=2&&r.f?.sharedRack?'space':''},
+  {id:'han',event:'tassel',reason:r=>r?.stg>=2&&r.f?.taughtKnot?'knot':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -3470,7 +3474,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -3548,10 +3552,60 @@ function visitText(v,letter){
   }
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
-function visitRead(home=false,key){
-  const v=visitPending().find(v=>home?v.state==='waiting':visitKey(v)===key);
-  if(!v)return false;
-  const letter=v.state==='letter',name=NPC[v.id].n;
+const visitStories={
+  'lu:freeDay':{
+    title:'留給自己的一日',
+    meet:['陸行舟難得沒有穿著那身整整齊齊的宗門弟子服。他靠在洞府外的樹下，嘴裡叼著一根草葉，見你回來，笑著抬了抬手。',
+      '「今天我把該交代的事情都交代完了。」',
+      '「師弟們問我去哪兒，我說不知道。」',
+      '他自己說著說著，竟笑出了聲。',
+      '「以前總覺得，若是哪天真能閒下來，一定要走得遠遠的。」',
+      '他轉過頭看你。「結果真有這麼一天，我倒先走到你這兒來了。」',
+      '「今日有空嗎？陪我坐一會兒就好。」'],
+    letter:['「難得給自己留了一日清閒，原想四處走走，走著走著，竟到了你這裡。」',
+      '「你不在，我便在樹下睡了一覺。」','「睡得很好。」',
+      '「下回若你也有空，咱們一起偷個閒。」','——陸行舟']
+  },
+  'xu:firstHill':{
+    title:'寫給自己的那一頁',
+    meet:['許知意抱著一本新冊子，站在洞府門前。',
+      '「還記得那張寫著大江大河的紙嗎？」',
+      '她翻開冊子的第一頁。上面記著幾處山川的名字，旁邊還畫了歪歪斜斜的小路。',
+      '「從前總想著，等什麼都準備好了，再去看看外面的世界。」',
+      '「可我發現，想去的地方愈來愈多，準備好的那一天卻總也等不到。」',
+      '她抬起頭，眼睛亮亮的。「所以我決定，先從最近的那座山開始。」',
+      '「我想自己去看看。回來以後，第一個說給你聽。」'],
+    letter:['「我替自己寫了一張出遊的單子。」','「第一處地方離書院不遠，走上半日便到了。」',
+      '「這一次，我想先自己去。」','「等我回來，再告訴你，那裡的山水與書上寫的究竟有什麼不同。」','——許知意']
+  },
+  'ying:swordRack':{
+    title:'空著的半尺',
+    meet:['應無塵站在洞府外，手裡提著劍。你問他是不是有事。',
+      '「沒有。」','他答得極快，卻也沒有離開的意思。過了好一會兒，他才開口。',
+      '「前些日子，我重新整理了劍架。」','「有人問我，明明只用一柄劍，為何還要空出半尺。」',
+      '你看著他，等他繼續說。應無塵別開視線。','「我說，有人偶爾會來。」',
+      '山風拂過，他握劍的手指微微收緊。','「那個位置，還給你留著。」'],
+    letter:['「劍架修好了。」','「原先那半尺，沒有動。」','「若路過，隨時可以來。」','——應無塵',
+      '紙箋背後似乎還寫過一句話，又被他仔細劃去了。']
+  },
+  'han:tassel':{
+    title:'最後一扣',
+    meet:['韓烈一見到你，便把藏在背後的手伸了出來。掌心裡躺著一條編得整整齊齊的劍穗。',
+      '「你看看！這回最後一扣，總沒繞反吧？」',
+      '你仔細看了看，果然一絲不差。他頓時咧嘴笑了起來。',
+      '「我就說嘛，連那麼難的劍招我都能練會，還能輸給幾根線？」',
+      '說完，他又小聲嘀咕了一句。「就是拆了二十多回……」',
+      '見你笑了，他抓了抓後腦勺。「答應過你的事，總得做好才成。」'],
+    letter:['「上回你教我的繩結，我總算學會了！」','「最後一扣繞過去，再從底下穿回來，對吧？」',
+      '「這次我自己看了好幾遍，肯定沒錯。」','「等下回見面，我再拿給你瞧瞧！」','——韓烈']
+  }
+};
+function visitBody(v,letter){
+  const story=visitStories[visitKey(v)];
+  if(story){
+    const lines=letter?story.letter:story.meet;
+    return `<h4>${story.title}</h4>`+lines.map(t=>`<p>${esc(t)}</p>`).join('');
+  }
   const lead=v.event==='solo'?(letter?'紙角黏著一小片藥葉。':'小蓮背著竹簍，鞋帶紮得緊緊的。'):
     v.event==='fear'?(letter?'秦霜的信上，頭一行有幾道淡淡的劃痕。':'秦霜在門檻旁坐下，把劍擱在膝上。'):
     v.event==='cloudSea'?(letter?'陸行舟在信末畫了幾筆山勢。':'陸行舟遠遠就朝你揮手。'):
@@ -3565,9 +3619,16 @@ function visitRead(home=false,key){
     v.id==='mowen'?(letter?'莫問留了一張折成三折的紙箋。':'莫問倚在洞府門邊，見你回來，直起身笑了笑。'):
     (letter?'花眠留下了一張折好的花箋。':'花眠坐在洞府外的石階上，見你回來，笑著站起身。');
   const text=visitText(v,letter);
+  return `<p>${lead}</p><p>${text}</p>`;
+}
+function visitRead(home=false,key){
+  const v=visitPending().find(v=>home?v.state==='waiting':visitKey(v)===key);
+  if(!v)return false;
+  const letter=v.state==='letter',name=NPC[v.id].n;
+  const body=visitBody(v,letter);
   Object.assign(v,{state:'read',readDay:svClock(),readVia:letter?'letter':'meet'});
   save();render();
-  modal(`<h3>${name}・${letter?'口信':'來訪'}</h3><p>${lead}</p><p>${text}</p><div class="row"><button data-m="${home?'close':'rlist'}">${home?'回洞府':'返回人際'}</button></div>`);
+  modal(`<h3>${name}・${letter?'口信':'來訪'}</h3>${body}<div class="row"><button data-m="${home?'close':'rlist'}">${home?'回洞府':'返回人際'}</button></div>`);
   return true;
 }
 {
@@ -5723,9 +5784,19 @@ Object.assign(OH,{
 
 /* ===== V1.0.3：陣道百藝（洞府大陣、戰鬥陣盤、宗門陣法）、典籍與失傳之學 ===== */
 const ZTU={juling:'聚靈陣',yangling:'養靈陣',hushan:'護山陣',mizong:'迷蹤陣',chuansong:'傳送陣',zp1:'困敵陣盤',zp2:'殺陣陣盤',zp3:'守陣陣盤',zp4:'隱匿陣盤',zp5:'破禁陣盤'};
+// 指引也要讀取舊檔可用陣圖，查看時不建立或更動存檔欄位。
+function zKnownPlans(){
+  if(S.zhen?.tu)return S.zhen.tu;
+  const tu=['juling','zp1'];
+  if(S.zhen)for(const [k,f] of Object.entries(ZF)){
+    if(!tu.includes(k)&&(S.zhen.arr?.[k]||f.r.every(r=>S.tal?.runes?.includes(r))))tu.push(k);
+  }
+  return tu;
+}
 function zInit(){
-  const old=S.zhen&&!S.zhen.tu;S.zhen??={xp:0,arr:{}};
-  if(!S.zhen.tu){S.zhen.tu=['juling','zp1'];if(old)for(const k of Object.keys(ZF))if((S.zhen.arr[k]||ZF[k].r.every(r=>S.tal?.runes?.includes(r)))&&!S.zhen.tu.includes(k))S.zhen.tu.push(k)}
+  const tu=zKnownPlans();
+  S.zhen??={xp:0,arr:{}};
+  S.zhen.tu=tu;
   return S.zhen;
 }
 const knowZ=k=>zInit().tu.includes(k);
@@ -11702,6 +11773,9 @@ Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
 const ECHO_DAYS=7;
 const ECHOES={
+  v2_turtle:{segment:3,choice:'回岸上叫船戶一起來幫忙',text:'再到渡口時，你發現河面多了幾根繫著紅布的木樁。\n一艘漁船正要出航，掌舵的少年嫌繞路麻煩，想從深水處穿過。老船夫敲了敲他的腦袋。\n「那是人家的地方，咱們說好了的。」\n遠處的水面忽然泛起一圈漣漪。一顆碩大的龜首探出水面，朝漁船的方向望了一眼，又慢慢沉了下去。'},
+  v2_salt:{segment:3,choice:'試曬一小盤，把鹹水槽搬到舊鹽棚',text:'舊鹽棚換了新瓦，棚前整整齊齊地排著幾只淺盤。一名婦人正把曬好的鹽仔細收進陶罐裡。見你走近，她笑著揭開罐蓋。\n「還記得當初那一小盤嗎？我們照著試了好多回，總算摸清了些門道。」\n她往村裡指了指。「如今各家灶頭上的鹽，已經不用全往鎮上買了。」\n不遠處，孩子們正提著水桶，從清澈的飲水溝旁嬉笑著跑過。'},
+  v2_coffin:{segment:3,choice:'停下來對棺木說話，安撫亡者',text:'義莊門前，守莊老人正在替一具無人認領的棺木整理白布。他俯下身子，輕輕拍了拍棺蓋。\n「別急，天亮了，老頭子送你走一程。」\n見你站在門口，他有些不好意思地笑了。\n「上回看你那樣做，便也學著說上幾句。」\n他低頭把白布最後一角掖好。「活著的時候沒人惦記，走的時候，總該有人跟他說說話。」\n屋外的風漸漸停了。'},
   v2_lamp:{segment:3,choice:'用河燈標出回航的水線',text:'渡口起了薄霧。女孩蹲在岸邊，一盞一盞地分河燈。船家問她許什麼願，她指了指河心：「這幾盞不許願，給晚歸的船認路。」'},
   v2_locust:{segment:4,choice:'聽孩子們說話',text:'老槐樹下，孩子們拿樹枝在泥地上畫了一幅地圖。村口那條小路一直畫到你腳下。「再往前呢？」一雙雙眼睛都望著你，樹枝也遞到了你手裡。'},
   v2_watch:{segment:4,choice:'聽他說話',text:'梆聲到了村尾，停了一停。更夫往長凳那頭挪了挪。「上回忘了說，她年輕時也打過更。論起嗓門，我可遠不及她。」說到這裡，他自己先笑了。'},
@@ -11728,8 +11802,10 @@ function echoLink(id){
   const rec=S.echoBook[id];
   const label=rec.seen==null?'已記入因果簿：':'已補記回音・';
   const tail=rec.seen==null?rec.choice:id==='linLamp'?LAMP_ECHO.n:TNP[id].n;
+  // 長選項可在逗號後換行，末句和「查看」仍共用基線。
+  const split=tail.length>11?tail.lastIndexOf('，')+1:0;
   const row=$('card').querySelector('.row');
-  if(row)row.insertAdjacentHTML('beforebegin',`<p class="echo-note">${label}<wbr><span class="echo-tail">${esc(tail)}<button class="echo-view" data-m="echo" data-id="${id}">查看</button></span></p>`);
+  if(row)row.insertAdjacentHTML('beforebegin',`<p class="echo-note">${label}<wbr>${esc(tail.slice(0,split))}<span class="echo-tail">${esc(tail.slice(split))}<button class="echo-view" data-m="echo" data-id="${id}">查看</button></span></p>`);
 }
 function echoRecord(ev,label){
   const id=ev.tnId,d=ECHOES[id];
@@ -11749,7 +11825,7 @@ OH.echo=id=>{
   echoBack=$('card').innerHTML;
   const lamp=id==='linLamp';
   const state=rec.seen!=null?'已親眼看到回音':echoReady(id)?'可回訪':lamp||svSt(id).x?'未了・過些時日再去看看':'未了・故事尚未完結';
-  modal(`<h3>因果簿・${lamp?LAMP_ECHO.n:TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${lamp?'黑霧山脈・外出歷練':TNAREA[SV2[id].a]}・${state}</p>${rec.seen!=null?`<p>${lamp?LAMP_ECHO.text:ECHOES[id].text}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
+  modal(`<h3>因果簿・${lamp?LAMP_ECHO.n:TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${lamp?'黑霧山脈・外出歷練':TNAREA[SV2[id].a]}・${state}</p>${rec.seen!=null?`<p style="white-space:pre-line">${esc(lamp?LAMP_ECHO.text:ECHOES[id].text)}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
 };
 OH.echoBack=()=>{modal(echoBack);echoBack=''};
 
@@ -17634,7 +17710,7 @@ function questModal(tab){
       return `<div class="mq-item ${claimed||!unl?'done':can?'claim':''}" data-xt="${st.id}">
         <div class="mq-hd"><b>【${st.stage}】${st.n}</b><span class="mq-st">${stLbl}</span></div>
         <div class="mq-d">${st.id==='xt2'?`${xtField()?'✓':'○'} 曾歷練<br>${S.org||Object.values(S.qdone||{}).filter(v=>v===1).length>=3?'✓':'○'} 拜入宗門／書院，或散修完成 3 件支線`:st.d}</div>
-        ${st.id==='xt2'?xtPath(true):xtZhuji(st.id)}
+        ${st.id==='xt2'?xtPath(true):S.realm===3?xtGold(st.id):xtZhuji(st.id)}
         <div class="mq-rw">獎勵：${st.rw}</div>
         ${can?`<button type="button" class="mq-btn" data-m="xtclaim" data-id="${st.id}">領取獎勵</button>`:''}
       </div>`};
@@ -17642,7 +17718,7 @@ function questModal(tab){
     for(const st of XIANTU_STEPS){const claimed=!!doneMap[st.id],unl=xtUnlocked(st);
       G[claimed?'got':!unl?'later':st.ok()?'claim':(st.req??0)>=S.realm?'now':'early'].push(st)}
     const fold=(k,t)=>G[k].length?(xtOpen.has(k)?`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>收起 ▾</span></button>${G[k].map(card).join('')}`:`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>展開 ▸</span></button>`):'';
-    body=`<div class="pick">${S.realm===2?xtJindan(true):xtFoundation(true)||xtAdvice(true)}</div><p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
+    body=`<div class="pick">${S.realm===3?'':S.realm===2?xtJindan(true):xtFoundation(true)||xtAdvice(true)}</div><p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
     ${G.claim.length?`<div class="pick"><button class="go" data-m="xtall"><b>全部領取（${G.claim.length}）</b><small>一次領完所有可領的仙途獎勵</small></button></div>`:''}
     <div class="mq-list">${[...G.claim,...G.now].map(card).join('')}${G.claim.length+G.now.length?'':'<p class="empty">目前境界的目標都完成了。</p>'}
     ${fold('early','較早境界未完成')}${fold('later','之後的目標（境界未到）')}${fold('got','已領取')}</div>`;
@@ -17683,7 +17759,7 @@ function jiuyouFinaleModal(){
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
+  const hint=$('xtAdvice'),html=S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -17823,7 +17899,6 @@ function xtZhuji(id){
   const step=XIANTU_STEPS.find(s=>['xt4','xt4b','xt4c','xt5'].includes(s.id)&&(!id||id===s.id)&&!S.flags.xt?.[s.id]&&!s.ok());
   if(!step)return '';
   let detail,action,label;
-  const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
   if(step.id==='xt4'){
     const lake=AREAS.find(a=>a.id==='lake');
     detail=lake?.ok()&&!S.flags.starArt?'墜星湖已開，遇到石碑可試悟玄階《星衍訣》。':'歷練有機會得到玄階功法，學會即達標，無須改修。';
@@ -17852,9 +17927,48 @@ function xtZhuji(id){
     else detail='基礎吐納術無篇章，先學其他功法再參悟。';
     action=S.gf==='tuna'&&!alt?'field':'manuals';label=action==='field'?'選歷練地':'看功法';
   }
+  return xtStageHint(step,id,'zhujiSkip',detail,action,label);
+}
+function xtStageHint(step,manual,skip,detail,action,label){
+  const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
   const line=`<div class="xt-line"><span>${esc(detail)}</span>${btn(action,label+' ›')}</div>`;
-  return id?`<details class="xt-prep xt-path"><summary>查看指引</summary>${line}</details>`:
-    `<div class="xt-prep"><small>仙途指引・${step.n}</small>${line}<div class="xt-actions">${btn('zhujiSkip','略過')}</div></div>`;
+  return manual?`<details class="xt-prep xt-path"><summary>查看指引</summary>${line}</details>`:
+    `<div class="xt-prep"><small>仙途指引・${step.n}</small>${line}<div class="xt-actions">${btn(skip,'略過')}</div></div>`;
+}
+// 金丹：優先給能當下行動的建議；任務頁按原階段查閱，不代為祭煉或佈陣。
+function xtGold(id){
+  if(S.dead||S.realm!==3||(!id&&(S.flags.xtGoldSkip||S.visits?.some(v=>v.state==='waiting'))))return '';
+  const pending=k=>XIANTU_STEPS.find(s=>s.id===k&&(!id||id===k)&&!S.flags.xt?.[k]&&!s.ok());
+  const natal=pending('xt6a'),spirit=pending('xt6'),arrays=pending('xt6b');
+  const hint=(s,...args)=>xtStageHint(s,id,'goldSkip',...args);
+  if(spirit&&hurt())return hint(spirit,'收服靈物可能遭到反噬，建議先養好傷勢。','heal','閉關療傷');
+  if(natal){
+    if(['wpn','arm','acc'].some(eqA))return hint(natal,'可將一件法寶祭煉為本命，一經選定便無法更改。','equip','查看祭煉');
+    if(S.arts.some(a=>S.realm>=REQR[a.gr]))return hint(natal,'先裝備心儀的法寶，再考慮祭煉本命。','equip','看法寶');
+    if(matOk(QMATS[1]))return hint(natal,'可先煉製一件適合自己的法寶。','forgeArt','去煉器');
+  }
+  let missing;
+  if(arrays){
+    const arr=S.zhen?.arr||{},plans=zKnownPlans();
+    const known=Object.entries(ZF).filter(([k])=>!arr[k]&&plans.includes(k)).map(([,f])=>f);
+    const trained=known.filter(f=>zhenLv()>=f.need);
+    const ready=trained.find(f=>matOk(f.cost[0])&&S.stones>=f.st[0]);
+    if(ready){
+      const detail=Object.values(arr).some(v=>v>0)?`再佈置一種不同的陣法即可達標，可試${ready.n}。`:
+        ready===ZF.juling?'可先佈置聚靈陣，提升洞府修煉效率。':`可先佈置${ready.n}，累計兩種不同陣法即可達標。`;
+      return hint(arrays,detail,'arrays','查看陣法');
+    }
+    if(!known.length)missing=hint(arrays,'還需學會另一種洞府大陣，升層不算新陣法。','plans','查看陣圖');
+    else if(!trained.length)missing=hint(arrays,'陣道品級尚不足，可先查看佈陣要求。','arrays','查看陣法');
+    else if(trained.some(f=>matOk(f.cost[0])))missing=hint(arrays,'材料已齊，靈石尚不足，可先查看佈陣費用。','arrays','查看陣法');
+    else missing=hint(arrays,'佈陣材料尚未備齊，可先查看所需材料。','arrays','查看材料');
+  }
+  if(spirit){
+    const area=AREAS.find(a=>a.ok()&&LW.some(e=>lwArea(e.r)===a.id&&S.realm>=lwReq(e.r)));
+    if(area)return hint(spirit,`到${area.n}歷練有機會遇見天地靈物，可嘗試收服。`,'field','選歷練地');
+  }
+  if(natal)return hint(natal,'尚無可裝備的法寶，可先到器房查看所需材料。','forgeArt','去煉器');
+  return missing||'';
 }
 function xtNearDan(){
   return !S.dead&&S.realm===2&&lastStage()&&(S.rf||S.xw>=need()*.8);
@@ -17884,6 +17998,8 @@ function xtJindan(manual=false){
     ${manual?'':'<div class="xt-actions"><button type="button" data-xtgo="danSkip">略過</button></div>'}</div>`;
 }
 function xtGo(k){
+  if(k==='goldSkip'){S.flags.xtGoldSkip=1;save();render();return}
+  if(k==='arrays'||k==='plans'){zhenOpenCats.add(k==='plans'?'tu':'arr');return zhenModal()}
   if(k==='danSkip'){S.flags.xtDanSkip=1;save();render();return}
   if(k==='danPill'){alSel=RECIPES.findIndex(r=>r.id==='jcd');alchModal();return}
   if(k==='zhujiSkip'){S.flags.xtZhujiSkip=1;save();render();return}

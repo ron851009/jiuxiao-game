@@ -84,6 +84,54 @@ with sync_playwright() as pw:
     ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));questModal('guide')")
     assert p.locator('#card [data-xtgo=heal]').count() and not ev('xtJindan()')
     print('PASS 3C guide')
+    # 3D: real actions from a synthetic golden core state, including missing legacy fields.
+    ev("closeModal();loadSave(JSON.parse(pre3b));S.realm=3;S.flags.xt={};S.inj=0;S.bag={iron:3,core1:1};S.stones=0;delete S.zhen;render()")
+    assert ev("!S.zhen&&xtGold('xt6b').includes('靈石尚不足')")
+    panel('forgeArt','煉器')
+    ev("closeModal();S.arts=[mkArt('jian',2,0)];render()")
+    panel('equip','裝備')
+    tap('[data-m=eq]')
+    ev('closeModal();render()')
+    assert '無法更改' in p.inner_text('#xtAdvice')
+    panel('equip','本命法寶')
+    assert not ev("S.arts[0].natal")
+    tap('[data-m=natal]')
+    assert ev("S.arts[0].natal&&!xtGold('xt6a')")
+    ev('closeModal();S.inj=10;render()')
+    panel('heal','療傷')
+    ev('closeModal();S.inj=0;render()')
+    panel('field','百草谷')
+    assert ev("EVENTS.some(e=>e.lw&&e.a==='valley'&&e.c())")
+    ev("closeModal();S.lw=[{id:'canglang',r:22,c:'soul',p:0,need:6}];S.stones=300;render()")
+    assert not ev("xtGold('xt6')")
+    panel('arrays','聚靈陣')
+    assert p.locator('[data-zhen=arr][open] [data-m=zbuild][data-id=juling]').is_enabled()
+    ev("closeModal();S.zhen.arr.juling=2;render()")
+    panel('plans','已學陣圖')
+    assert p.locator('[data-zhen=tu][open]').count()
+    ev("closeModal();learnZ('yangling');render()")
+    assert '品級' in p.inner_text('#xtAdvice')
+    ev('S.zhen.xp=ZLV[1];render()')
+    assert '材料尚未備齊' in p.inner_text('#xtAdvice')
+    ev('S.bag.herb=5;render()')
+    assert '養靈陣' in p.inner_text('#xtAdvice')
+    panel('arrays','養靈陣')
+    assert p.locator('[data-m=zbuild][data-id=yangling]').is_enabled()
+    ev("closeModal();S.visits=[{state:'waiting'}];render()")
+    assert not ev("xtGold()")
+    ev("S.visits=[];render()")
+    tap('#xtAdvice [data-xtgo=goldSkip]')
+    ev("loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));render()")
+    assert not ev("xtGold()")
+    tap('[data-a=quest]')
+    tap('[data-m=mqtab][data-id=guide]')
+    tap('[data-xt=xt6b] summary')
+    tap('#card [data-xtgo=arrays]')
+    assert p.locator('[data-zhen=arr][open]').count()
+    assert ev("S.zhen.arr.yangling=1;!xtGold('xt6b')")
+    assert ev("delete S.flags.xtGoldSkip;S.zhen.arr={};S.flags.xt.xt6b=1;!xtGold()")
+    ev("closeModal();loadSave(JSON.parse(pre3b));render()")
+    print('PASS 3D guide')
     for person,sex,arc,flag in [('lu','f',3,'askedSeaTrip'),('xu','m',2,'wroteBlankPage')]:
         for choice in (1,0):
             ev(f"loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=2;S.flags.{person}=1;S.fav.{person}=65;S.rom={{{person}:{{arc:{arc},stg:2,tr:66,f:{{}}}}}}")
@@ -93,6 +141,35 @@ with sync_playwright() as pw:
             assert ev("!!visitDeliver()")== (choice==0)
         assert ev("S.day+=30;visitSync();S.visits[0].state==='letter'")
     print('PASS 3C choices')
+    # 3D first visits require the real reply. No gift-only, same-sex or other-spouse delivery.
+    for person,arc,flag,answer in [('ying',1,'sharedRack',0),('han',3,'taughtKnot',1)]:
+        for choice in (0,1,2):
+            ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='f';S.realm=3;S.flags.{person}=1;S.fav.{person}=75;S.rom={{{person}:{{arc:{arc},stg:2,tr:66,f:{{}}}}}}")
+            assert not ev("visitDeliver()")
+            answer3b(person,choice)
+            assert ev(f"!!S.rom.{person}.f.{flag}")== (choice==answer)
+            assert ev("S.sex='m';!visitDeliver()")
+            assert ev("S.sex='f';S.dao={id:'lu'};!visitDeliver()")
+            assert ev(f"delete S.dao;S.rom.{person}.stg=1;!visitDeliver()")
+            assert ev(f"S.rom.{person}.stg=2;!!visitDeliver()")== (choice==answer)
+            if choice==answer:
+                assert ev("S.day+=29;visitSync();S.visits[0].state==='waiting'")
+                assert ev("S.day++;visitSync();S.visits[0].state==='letter'")
+                assert ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));!visitDeliver()&&S.visits.length===1")
+                stats='JSON.stringify([S.bag,S.stones,S.rom,S.fav,S.xw,S.m,S.day])'
+                before=ev(stats)
+                assert ev("visitRead(false,visitKey(S.visits[0]))")
+                assert ev(stats)==before
+                assert ev("S.visits[0].readVia==='letter'&&!visitDeliver()")
+    for person,first,second,sex in [('lu','cloudSea','freeDay','f'),('xu','river','firstHill','m')]:
+        ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=3;S.flags.{person}=1;S.rom={{{person}:{{stg:3,tr:75,f:{{}}}}}};S.m=100;S.day=0;S.visits=[{{id:'{person}',event:'{first}',state:'letter',sent:0}}]")
+        assert ev("!visitDeliver()&&visitRead(false,visitKey(S.visits[0]))")
+        assert ev("S.m+=2;S.day=29;!visitDeliver()")
+        assert ev(f"S.day++;S.rom.{person}.stg=2;!visitDeliver()")
+        assert ev(f"S.dao={{id:'{person}'}};!!visitDeliver()&&S.visits[1].event==='{second}'")
+        assert ev("visitRead(true);!visitDeliver()&&S.visits.length===2")
+    ev('closeModal();loadSave(JSON.parse(pre3b));render()')
+    print('PASS 3D eligibility, letters, spouse, 89/90 days and no extra rewards')
     for i in range(3):
         ev("loadSave(JSON.parse(pre3b));S.sex='m';S.flags.lin={s:'saved',m:0};S.flags.explored=1;S.realm=1;S.rom={lin:{stg:2,tr:70,f:{}}};S.fav.lin=65")
         answer3b('lin',i)
@@ -130,8 +207,8 @@ with sync_playwright() as pw:
         assert ev("S.sex='f';!visitDeliver()")
         assert ev(f"S.sex='m';!!visitDeliver()&&S.visits[0].id==='{person}'")
         assert ev("S.day+=30;visitSync();S.visits[0].state==='letter'")
-    for person,event,second,sex in [('su','tea','dayOff','m'),('lin','lamp','homeward','f'),('lian','porridge','solo','m'),('qin','spar','fear','m')]:
-        ev(f"""loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=2;S.flags={{lin:{{s:'saved'}},su:{{ok:1}},oldman:{{q:2}},lian2:1,qin:1}};S.rom={{{person}:{{stg:2,tr:65,f:{{}}}}}};S.visits=[{{id:'{person}',event:'{event}',state:'read',sent:0}}];S.m=100;S.day=0""")
+    for person,event,second,sex in [('su','tea','dayOff','m'),('lin','lamp','homeward','f'),('lian','porridge','solo','m'),('qin','spar','fear','m'),('lu','cloudSea','freeDay','f'),('xu','river','firstHill','m')]:
+        ev(f"""loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=2;S.flags={{lin:{{s:'saved'}},su:{{ok:1}},oldman:{{q:2}},lian2:1,qin:1,lu:1,xu:1}};S.rom={{{person}:{{stg:2,tr:65,f:{{}}}}}};S.visits=[{{id:'{person}',event:'{event}',state:'read',sent:0}}];S.m=100;S.day=0""")
         assert ev("!visitDeliver()&&S.visits[0].confirmedDay===svClock()")
         assert ev(f"S.rom.{person}.stg=3;S.m+=2;S.day+=29;!visitDeliver()")
         assert ev(f"S.day++;!!visitDeliver()&&S.visits[1].event==='{second}'"),ev("[svClock(),S.visits,S.rom]")
@@ -286,14 +363,19 @@ with sync_playwright() as pw:
     assert ev("S.flags.xt={};S.flags.xtPrep=true;!xtPath(true)")
     ev('delete S.flags.xtPrep')
     print('PASS A2')
-    for story in ['v2_school','v2_ferry','v2_lamp','v2_locust','v2_watch']:
-        for yes in [False,True]:
+    echo3d={'v2_turtle':(1,0),'v2_salt':(1,0,2),'v2_coffin':(0,1,2)}
+    for story in ['v2_school','v2_ferry','v2_lamp','v2_locust','v2_watch',*echo3d]:
+        for variant in reversed(range(len(echo3d.get(story,(0,1))))):
+            yes=variant==0
             ev(f"window.sid='{story}';S.tn={{}};S.echoBook={{}};S.stones=100;S.storyFollow=null;curArea=TOURS.find(a=>a.id===SV2[sid].a)")
             for n in range(1,5):
                 ev(f'curEv=svSeg(sid,{n});renderEvent()')
                 j=1 if yes and ev('ECHOES[sid].segment')==n else 0
                 if story in ('v2_lamp','v2_locust','v2_watch'):
                     j={'v2_lamp':int(not yes),'v2_locust':int(yes),'v2_watch':1 if yes else 2}[story] if n==3 else 0
+                    if n==4:j=int(p.locator('[data-m=ch]:visible').first.get_attribute('data-i'))
+                if story in echo3d:
+                    if n==3:j=echo3d[story][variant]
                     if n==4:j=int(p.locator('[data-m=ch]:visible').first.get_attribute('data-i'))
                 if story=='v2_ferry' and n==4: j=int(yes)
                 tap(f'[data-m=ch][data-i="{j}"]')
@@ -307,7 +389,9 @@ with sync_playwright() as pw:
                     tap('[data-m=echoBack]')
                     assert result==p.inner_text('#card')
             assert ev('!!S.echoBook[sid]')==yes
-            if not yes: continue
+            if not yes:
+                assert ev('S.day+=7;!echoReady(sid)')
+                continue
             assert ev('S.day+=6;!echoReady(sid)')
             assert ev('S.day++;echoReady(sid)&&!echoFor(curArea,{pri:1})&&!echoFor(curArea,{tnSeg:2})')
             ev('Math.random=()=>.99;S.shxFree=1;tourGo(TOURS.indexOf(curArea));Math.random=random0;save()')

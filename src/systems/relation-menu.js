@@ -49,7 +49,11 @@ const visitEvents=[
   {id:'lian',event:'solo',reason:r=>visitAgain('lian','porridge',r)?'herbsRoad':''},
   {id:'qin',event:'fear',reason:r=>visitAgain('qin','spar',r)?'confide':''},
   {id:'lu',event:'cloudSea',reason:r=>r?.stg>=2&&r.f?.askedSeaTrip?'sea':''},
-  {id:'xu',event:'river',reason:r=>r?.stg>=2&&r.f?.wroteBlankPage?'page':''}
+  {id:'xu',event:'river',reason:r=>r?.stg>=2&&r.f?.wroteBlankPage?'page':''},
+  {id:'lu',event:'freeDay',reason:r=>visitAgain('lu','cloudSea',r)?'leisure':''},
+  {id:'xu',event:'firstHill',reason:r=>visitAgain('xu','river',r)?'outing':''},
+  {id:'ying',event:'swordRack',reason:r=>r?.stg>=2&&r.f?.sharedRack?'space':''},
+  {id:'han',event:'tassel',reason:r=>r?.stg>=2&&r.f?.taughtKnot?'knot':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -65,7 +69,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -143,10 +147,60 @@ function visitText(v,letter){
   }
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
-function visitRead(home=false,key){
-  const v=visitPending().find(v=>home?v.state==='waiting':visitKey(v)===key);
-  if(!v)return false;
-  const letter=v.state==='letter',name=NPC[v.id].n;
+const visitStories={
+  'lu:freeDay':{
+    title:'留給自己的一日',
+    meet:['陸行舟難得沒有穿著那身整整齊齊的宗門弟子服。他靠在洞府外的樹下，嘴裡叼著一根草葉，見你回來，笑著抬了抬手。',
+      '「今天我把該交代的事情都交代完了。」',
+      '「師弟們問我去哪兒，我說不知道。」',
+      '他自己說著說著，竟笑出了聲。',
+      '「以前總覺得，若是哪天真能閒下來，一定要走得遠遠的。」',
+      '他轉過頭看你。「結果真有這麼一天，我倒先走到你這兒來了。」',
+      '「今日有空嗎？陪我坐一會兒就好。」'],
+    letter:['「難得給自己留了一日清閒，原想四處走走，走著走著，竟到了你這裡。」',
+      '「你不在，我便在樹下睡了一覺。」','「睡得很好。」',
+      '「下回若你也有空，咱們一起偷個閒。」','——陸行舟']
+  },
+  'xu:firstHill':{
+    title:'寫給自己的那一頁',
+    meet:['許知意抱著一本新冊子，站在洞府門前。',
+      '「還記得那張寫著大江大河的紙嗎？」',
+      '她翻開冊子的第一頁。上面記著幾處山川的名字，旁邊還畫了歪歪斜斜的小路。',
+      '「從前總想著，等什麼都準備好了，再去看看外面的世界。」',
+      '「可我發現，想去的地方愈來愈多，準備好的那一天卻總也等不到。」',
+      '她抬起頭，眼睛亮亮的。「所以我決定，先從最近的那座山開始。」',
+      '「我想自己去看看。回來以後，第一個說給你聽。」'],
+    letter:['「我替自己寫了一張出遊的單子。」','「第一處地方離書院不遠，走上半日便到了。」',
+      '「這一次，我想先自己去。」','「等我回來，再告訴你，那裡的山水與書上寫的究竟有什麼不同。」','——許知意']
+  },
+  'ying:swordRack':{
+    title:'空著的半尺',
+    meet:['應無塵站在洞府外，手裡提著劍。你問他是不是有事。',
+      '「沒有。」','他答得極快，卻也沒有離開的意思。過了好一會兒，他才開口。',
+      '「前些日子，我重新整理了劍架。」','「有人問我，明明只用一柄劍，為何還要空出半尺。」',
+      '你看著他，等他繼續說。應無塵別開視線。','「我說，有人偶爾會來。」',
+      '山風拂過，他握劍的手指微微收緊。','「那個位置，還給你留著。」'],
+    letter:['「劍架修好了。」','「原先那半尺，沒有動。」','「若路過，隨時可以來。」','——應無塵',
+      '紙箋背後似乎還寫過一句話，又被他仔細劃去了。']
+  },
+  'han:tassel':{
+    title:'最後一扣',
+    meet:['韓烈一見到你，便把藏在背後的手伸了出來。掌心裡躺著一條編得整整齊齊的劍穗。',
+      '「你看看！這回最後一扣，總沒繞反吧？」',
+      '你仔細看了看，果然一絲不差。他頓時咧嘴笑了起來。',
+      '「我就說嘛，連那麼難的劍招我都能練會，還能輸給幾根線？」',
+      '說完，他又小聲嘀咕了一句。「就是拆了二十多回……」',
+      '見你笑了，他抓了抓後腦勺。「答應過你的事，總得做好才成。」'],
+    letter:['「上回你教我的繩結，我總算學會了！」','「最後一扣繞過去，再從底下穿回來，對吧？」',
+      '「這次我自己看了好幾遍，肯定沒錯。」','「等下回見面，我再拿給你瞧瞧！」','——韓烈']
+  }
+};
+function visitBody(v,letter){
+  const story=visitStories[visitKey(v)];
+  if(story){
+    const lines=letter?story.letter:story.meet;
+    return `<h4>${story.title}</h4>`+lines.map(t=>`<p>${esc(t)}</p>`).join('');
+  }
   const lead=v.event==='solo'?(letter?'紙角黏著一小片藥葉。':'小蓮背著竹簍，鞋帶紮得緊緊的。'):
     v.event==='fear'?(letter?'秦霜的信上，頭一行有幾道淡淡的劃痕。':'秦霜在門檻旁坐下，把劍擱在膝上。'):
     v.event==='cloudSea'?(letter?'陸行舟在信末畫了幾筆山勢。':'陸行舟遠遠就朝你揮手。'):
@@ -160,8 +214,15 @@ function visitRead(home=false,key){
     v.id==='mowen'?(letter?'莫問留了一張折成三折的紙箋。':'莫問倚在洞府門邊，見你回來，直起身笑了笑。'):
     (letter?'花眠留下了一張折好的花箋。':'花眠坐在洞府外的石階上，見你回來，笑著站起身。');
   const text=visitText(v,letter);
+  return `<p>${lead}</p><p>${text}</p>`;
+}
+function visitRead(home=false,key){
+  const v=visitPending().find(v=>home?v.state==='waiting':visitKey(v)===key);
+  if(!v)return false;
+  const letter=v.state==='letter',name=NPC[v.id].n;
+  const body=visitBody(v,letter);
   Object.assign(v,{state:'read',readDay:svClock(),readVia:letter?'letter':'meet'});
   save();render();
-  modal(`<h3>${name}・${letter?'口信':'來訪'}</h3><p>${lead}</p><p>${text}</p><div class="row"><button data-m="${home?'close':'rlist'}">${home?'回洞府':'返回人際'}</button></div>`);
+  modal(`<h3>${name}・${letter?'口信':'來訪'}</h3>${body}<div class="row"><button data-m="${home?'close':'rlist'}">${home?'回洞府':'返回人際'}</button></div>`);
   return true;
 }
