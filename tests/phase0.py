@@ -236,7 +236,7 @@ def play(ctx, url, update, people):
     errors = []
     ctx.set_default_timeout(15000)
     ctx.on('weberror', lambda e: errors.append(str(e.error)))
-    ctx.add_init_script("""let seed=42;
+    ctx.add_init_script("""try{localStorage.setItem('jx_home','old')}catch{} let seed=42;
         Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);""")
 
     def slot(n):

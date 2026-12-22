@@ -471,6 +471,7 @@ SYSTEM_ANCHORS = {
     'dragon-migration': b'function xsMigrate(',
     'set-market': b'function xsPool(',
     'set-events': b"else if(t==='xhjia')",
+    'home': b'function h2Render(',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]
 SYSTEM_TOKEN = re.compile(rb'^/\* @jx:systems/[^\n]+ \*/\n', re.M)

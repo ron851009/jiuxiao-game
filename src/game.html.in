@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.32";color:#ffab52}
-html.jx-test .foot::before{content:"第三期 3I・謝清虛與無名再訪，十八位情緣各有兩段來訪。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.33";color:#ffab52}
+html.jx-test .foot::before{content:"首頁改版第一階段・新首頁與第一層選單。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -134,6 +134,93 @@ html.jx-test .foot::before{content:"第三期 3I・謝清虛與無名再訪，�
 .mini .tr i{background:var(--gold)}
 .mini .details{font-size:13px;min-width:0}
 </style>
+<style>
+/* V17.6.41 新首頁（#h2）與第一層選單 */
+#h2[hidden],#h2 [hidden]{display:none!important}
+html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
+#h2{position:relative;max-width:440px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:clip;--box:#171d1a;--in:#232b27;--r:#f08a7b;--g:#8ecfae;--nav:calc(76px + var(--safe-bot));padding-bottom:var(--nav)}
+#h2 button{font:inherit;color:inherit;text-align:inherit;touch-action:manipulation}
+#h2 .r,.h2-box .r{color:var(--r,#f08a7b)}#h2 .g{color:var(--g)}#h2 .au{color:var(--gold)}#h2 q{quotes:none}#h2 i,#h2 em{font-style:normal}
+.h2-bg{position:absolute;inset:0 0 auto;aspect-ratio:1170/1340;pointer-events:none}
+.h2-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.h2-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0f0ecc,#0d0f0e00 26%,#0d0f0e00 70%,var(--bg) 99%)}
+#h2Main{position:relative;flex:1;display:flex;flex-direction:column;padding:max(12px,calc(var(--safe-top) + 6px)) max(16px,var(--safe-r)) 10px max(16px,var(--safe-l))}
+.h2-top{display:flex;align-items:center;gap:8px}
+.h2-who{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;line-height:1.3;text-shadow:0 1px 6px #000}
+.h2-who b{display:block;font-size:19px;font-weight:900;color:#f3ead2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-who b i{margin-left:8px;font-weight:400;color:var(--dim)}
+.h2-who small{font-size:13px;color:#cfc8b8;white-space:nowrap}
+.h2-st{font-size:13px;color:#cfc8b8;white-space:nowrap;text-shadow:0 1px 6px #000}.h2-st b{font-size:18px;color:#f3ead2;font-weight:700}
+.h2-sq{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #6b706a;border-radius:10px;background:#1a1f1ccc}
+.h2-sq svg{width:24px;height:24px;fill:#f3ead2}
+.h2-tide{align-self:flex-start;min-height:44px;padding:0;border:0;background:none}
+#h2 .h2-tide{color:#ffb3a6;font-size:13px;padding:6px 12px;min-height:36px;margin-top:6px;border:1px solid #8a3a30;border-radius:8px;background:#3a1512e6}
+.h2-low{position:relative;margin-top:auto;display:grid;gap:9px;padding-top:70px}
+.h2-low::before{content:"";position:absolute;inset:30px -16px -10px;background:linear-gradient(#0d0f0e00,var(--bg) 96px);z-index:-1}
+#h2Main{isolation:isolate}
+.h2-realm{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0;border:0;background:none;line-height:1.15}
+.h2-realm b{font-size:36px;font-weight:900;color:#f3ead2;letter-spacing:.04em;text-shadow:0 2px 10px #000}.h2-realm i{margin-left:10px;font-size:17px;color:var(--gold)}
+#h2 .h2-xw{text-align:right;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.h2-xw small{display:block;font-size:13px;color:#cfc8b8;margin-bottom:4px}
+.h2-bar{height:6px;border-radius:3px;background:#343b37;overflow:hidden}.h2-bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.h2-sub{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim)}.h2-sub b{margin-left:8px;color:var(--ink);font-weight:400}
+.h2-box{width:100%;border:1px solid transparent;border-radius:12px;background:var(--box,#171d1a);padding:12px 14px;margin:0}
+.h2-warn{background:#331a17;border-color:#8a3a30}
+#h2 .h2-warn{padding:0}.h2-warn>div:first-child{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px}.h2-warn p{flex:1;margin:0;line-height:1.35}
+.h2-warn p b{display:block;font-size:16px;color:#ff9c8c}.h2-warn p small{font-size:13px;color:#dcbab2}
+.h2-warn>div button{flex:none;min-height:44px;padding:0 14px;border:1px solid #b0564a;border-radius:9px;background:none}
+.h2-all{width:100%;display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center;padding:0 14px;border:0;border-top:1px solid #6d332b;background:none;font-size:14px;color:#e8c8c0}.h2-all span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-all em{flex:none}
+.h2-line{display:flex;align-items:center;gap:10px;min-height:52px;padding:7px 14px;line-height:1.35}
+.h2-line>i{flex:none;font-size:13px;padding:2px 8px;border-radius:5px;background:#332712;color:var(--gold)}
+.h2-line>span{flex:1;min-width:0}.h2-line b{font-weight:400;font-size:15.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.h2-line b em{color:var(--gold);white-space:nowrap}
+.h2-line small{display:block;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h2-line>em{flex:none;color:var(--gold);font-size:15px}
+.h2-line.gold{border-color:#a07a3c;background:#241c10}.h2-line.red{border-color:#b0564a;background:#331a17}.h2-line.red>i{background:#4a221d;color:#ffb3a6}
+.h2-ahe{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:6px 14px;font-size:14.5px}.h2-ahe .r{font-size:13.5px}
+.h2-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.h2-hd b{font-size:18px;font-weight:900}.h2-hd span{font-size:14.5px;text-align:right}
+.h2-cond{display:flex;justify-content:space-between;gap:6px;margin:-2px 0 10px;font-size:14px;white-space:nowrap}
+.h2-big{display:block;width:100%;min-height:62px;margin-bottom:10px;padding:8px;border:1px solid var(--gold);border-radius:11px;background:var(--gold)}
+#h2 .h2-big{color:#1a1408;text-align:center}.h2-big b{display:block;font-size:21px;font-weight:900;letter-spacing:.24em;margin-right:-.24em;line-height:1.3}.h2-big small{font-size:13px;opacity:.85}
+#h2 .h2-big.line{background:#1f180d;color:var(--gold)}#h2 .h2-big.line small{color:var(--ink)}
+.h2-big.one{min-height:52px;margin:0}.h2-big.one b{font-size:18px;letter-spacing:.06em;margin:0}.h2-big:disabled{opacity:.4}
+.h2-three{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.h2-three button{min-height:62px;padding:6px 2px;border:1px solid #5c635e;border-radius:11px;background:var(--in);line-height:1.3}
+#h2 .h2-three button{text-align:center}.h2-three b{display:block;font-size:18px;font-weight:900;letter-spacing:.06em}.h2-three small{font-size:13px;color:var(--dim)}
+.h2-three .go{background:var(--gold);border-color:var(--gold)}#h2 .h2-three .go{color:#1a1408}.h2-three .go small{color:#4a3a18}#h2 .h2-three .go small.r{color:#8c1d10}
+.h2-log{display:flex;align-items:center;gap:12px;min-height:44px;width:100%;padding:0 2px;border:0;background:none;font-size:14px;color:#cfc8b8}.h2-log span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-log i,.h2-log em{flex:none;color:var(--dim)}
+.h2-nav{position:fixed;z-index:4;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);height:var(--nav);padding:6px 8px var(--safe-bot);display:grid;grid-template-columns:repeat(5,1fr);background:#121614;border-top:1px solid #2f3632}
+.h2-nav button{position:relative;padding:0;border:0;background:none;font-size:14px;line-height:1.3}#h2 .h2-nav button{text-align:center}
+.h2-nav .h2-ic{display:block;width:44px;height:44px;margin:0 auto}#h2 .h2-nav .on{color:var(--gold)}
+.h2-nav u{position:absolute;top:3px;right:calc(50% - 27px);width:9px;height:9px;border-radius:50%;background:#e8604c}
+.h2-dim{position:fixed;inset:0;z-index:2;background:rgba(6,7,6,.68)}
+.h2-sheet{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:var(--nav);width:min(440px,100%);max-height:calc(100dvh - var(--nav) - var(--safe-top) - 12px);display:flex;flex-direction:column;background:#161b19;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;padding:16px 16px 0}
+.h2-shd{flex:none;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.h2-shd b{font-size:21px;font-weight:900}.h2-shd span{font-size:14px;color:var(--dim)}
+.h2-body{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:9px}
+.h2-close{flex:none;min-height:48px;border:0;background:none;font-size:16px}#h2 .h2-close{text-align:center}
+.h2-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:7px 12px;border:1px solid transparent;border-radius:12px;background:var(--in);line-height:1.35}
+.h2-row .h2-ic{width:48px;height:48px;flex:none}.h2-row span{flex:1;min-width:0}.h2-row b{display:block;font-size:17px}.h2-row small{font-size:13px;color:var(--dim)}.h2-row small q,.h2-row em{font-size:14px}.h2-row small q{font-size:13px}.h2-row em{flex:none;color:#cfc8b8;max-width:46%}
+.h2-row.bad{border-color:#8a3a30;background:#331a17}.h2-row.bad b,.h2-row.bad em{color:#ff9c8c}.h2-row.bad small{color:#dcbab2}
+.h2-org button{flex:none;min-height:44px;padding:0 12px;border:1px solid #6b706a;border-radius:9px;background:none;font-size:15px}
+.h2-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.h2-tile{padding:12px 14px;border:0;border-radius:12px;background:var(--in);line-height:1.35}.h2-tile .h2-ic{display:block;width:52px;height:52px;margin-bottom:4px}.h2-tile b{display:block;font-size:17px}.h2-tile small{font-size:13px;color:var(--dim)}
+.h2-ic{-webkit-user-drag:none;object-fit:contain}
+.h2-box.in{background:#232b27}.h2-six{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.h2-six button{min-height:44px;padding:0;border:1px solid #454d48;border-radius:9px;background:#1a201d}#h2 .h2-six button{text-align:center}#h2 .h2-six .on{border-color:var(--gold);background:#2c2413;color:var(--gold)}
+.h2-tog{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:4px 0;padding:0;border:0;background:none}.h2-tog b{font-weight:400}.h2-tog small{flex:1;font-size:13px;color:var(--dim)}
+.h2-bad{margin:0 0 10px;padding-left:18px;font-size:13.5px;line-height:1.45;color:#f08a7b}.h2-tip{margin:8px 0 0;font-size:13px;color:var(--dim)}
+.h2-xj b{display:block;font-weight:400;font-size:14.5px}.h2-xj small{font-size:13px;color:var(--dim)}
+.h2-note{margin:2px 0;font-size:15px;color:#cfc8b8}
+.h2-guide .xt-prep{font-size:16px}.h2-guide>button,.h2-guide .xt-prep button{min-height:44px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:var(--in)}.h2-guide>button,.h2-guide .xt-line{width:100%}.h2-guide .xt-line{flex-direction:column;align-items:stretch;gap:10px}.h2-guide .xt-line button,.h2-guide>button{background:var(--gold);border-color:var(--gold);font-weight:700}#h2 .h2-guide .xt-line button,#h2 .h2-guide>button{color:#1a1408;text-align:center}.h2-guide .xt-actions{margin-top:10px;flex-wrap:wrap}.h2-guide small{display:block;color:var(--gold)}.h2-guide .xt-path>small{display:none}
+.h2-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;margin:10px 0;text-align:center}.h2-kv dt{font-size:13px;color:var(--dim)}.h2-kv dd{margin:2px 0 0;font-weight:700}
+.card .chron .h2-chron{max-height:none;border-top:0}.h2-hist.mail-hist{max-height:none;font-size:14px;border:0}
+.card .h2-box p{margin:4px 0 10px}.card .h2-box small{font-size:13px;color:var(--dim)}.card .h2-box small.gold{color:var(--gold)}.card .h2-box .h2-sub{margin:6px 0}.card .h2-warn>small,.card .h2-warn>p{display:block}
+#bNewHome{border-color:var(--gold2);color:var(--gold)}
+</style>
+<main id="h2" hidden>
+  <div class="h2-bg" aria-hidden="true"><img id="h2Art" alt="" draggable="false"></div>
+  <div id="h2Main"></div>
+  <div class="h2-dim" id="h2Dim" hidden></div>
+  <section class="h2-sheet" id="h2Sheet" role="dialog" hidden></section>
+  <nav class="h2-nav" id="h2Nav" aria-label="主選單"></nav>
+</main>
 <div class="mini" id="mini" aria-hidden="true"><div class="in"><b id="mRealm">凡人</b><span class="xwm" id="mXw">0 / 100</span><div class="details"><span id="mSub"></span></div><span class="balance" id="mStones">靈石 20</span><div class="tr"><i id="mBar"></i></div></div></div>
 <div class="wrap">
 
@@ -528,6 +615,7 @@ html.jx-test .foot::before{content:"第三期 3I・謝清虛與無名再訪，�
 .modal.closing .card{animation:fadeOutCard .38s ease forwards !important}
 </style>
 <section class="acts" aria-label="行動">
+  <button id="bNewHome" class="stone" type="button">換成新版首頁</button>
   <div id="xtAdvice" class="pick" hidden></div>
   <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">仙途</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
   <button id="fateBar" class="fatebar" type="button"><span class="ftag" id="fTag">主線</span><span class="fmid"><span class="ftxt" id="fTxt">載入中…</span><span class="fsub" id="fSub"></span></span><span class="fact" id="fAct">詳情 ›</span></button>
@@ -572,7 +660,7 @@ html.jx-test .foot::before{content:"第三期 3I・謝清虛與無名再訪，�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.39</span>：仙途指引新增煉虛巔峰打磨根基與九霄圓滿提示。紅綃與方寸再訪，謝清虛與無名初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.41</span>：首頁全新改版，換上水墨插畫與彩繪圖示。閉關、歷練、遊歷放在首頁，其餘收進下方五格：百藝、江湖、洞府、宗門、行囊。執念未了結前只看主線，委託板、任務、人際了結後開放。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -1953,6 +2041,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>以五段序章開場，男角、女角各有不同的對象、信物與稱呼。</li>
 <li>主畫面會出現「主線」橫條：平時低調，達成條件或有新劇情時亮起金框，點進去接著走。</li>
+<li><b>執念未了結前</b>（新版首頁）：畫面只留主線要用的功能。底部第二格是「坊市」；委託板、仙途指引、任務、人際先不出現，訪客與口信也先不來，歷練中遇到的人好感照記。了結後全部開放，第二格變回「江湖」。支線、里程碑獎勵、續命與章回紀錄都在「主線」頁；已有道侶時，點名字可以找到道侶。</li>
 <li>煉氣、築基、金丹各有主線小任務，突破築基、金丹會觸發大境界事件；沿途另有 10 則江湖奇遇，輪完前不重複。</li>
 <li>修到金丹中期還沒了結恩怨，會遇到「心結瓶頸」：橫條亮紅框，修為卡在九成（這段期間閉關，修為不再增加的月份不扣輔修靈石），要依提示完成主線（悔婚雪恥是赴青雲台了斷；奇藥救親依進度是赴血丹窟、回丹房煉九陽續髓丹，或替阿禾討回公道）才能繼續突破。</li>
 <li><b>略過小任務</b>：小任務沒做完也可以直接突破（煉氣→築基、築基→金丹），金丹中期也會直接進入終章。突破前的「衝關之前」視窗、金丹初期的主線橫條與終章來信，會列出將被略過的任務與少拿的獎勵（任務完成獎勵、該階段最後一項的丹藥，以及可能拿到的破綻）。</li>
@@ -1969,16 +2058,18 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
-<li><b>主畫面第一行</b>：「閉關」「委託板」「下一步」。<b>下一步</b>的大字直接寫你現在該做的事（例：百草谷採藥），小字寫進度；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
+<li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。受傷、被追捕、被記過、心中有愧時會出現紅框，只顯示最急的一件，其餘點「全部狀態」。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
+<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
+<li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。平時顯示<b>下一步</b>，直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
 <li><b>江湖委託板</b>：散修也能接的委託，每月初刷新 5 張（舊的未接委託消失），五張全做的靈石上限：煉氣 132、築基 390、金丹 1,140、元嬰 3,000、化神 7,200、煉虛 15,000；每月一張是高價委託。接單時就鎖定報酬，接單當月與下個月都可以交，逾期失效。出發前會先算來回與辦事要幾天，來不及在期限內辦完就不讓出發（不扣時間、不扣東西），入口會寫「來不及在期限內辦完」。做法固定三步：接單 → 到卡上寫的地點（外出歷練或下山遊歷的視窗最上方會出現這張單的入口，一趟約十天）做事 → 回委託板交付領賞。護送、護法、守衛遇到敵人可以繞路或撤退；輸了或撤退只是這張單失效，不扣修為、不掉錢。做完的委託不會再出現，湊不滿五張就少一張。修復類可以選「全領靈石」或「部分靈石＋材料」。</li>
-<li><b>閉關</b>：最穩定的修為來源。主畫面第一行第一顆「閉關」打開閉關面板：上方是<b>一月／一年／十年</b>（化神以後再加五十年／百年）快捷鍵，下方標著預計修為；也可以在下面自訂年數（化神以前 1～10 年，化神以後 1～100 年），送出前會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
+<li><b>閉關</b>：最穩定的修為來源。首頁的「閉關」打開修煉面板：先選<b>一月／一年／三年／五年／十年</b>（化神以後是一月／一年／十年／五十年／百年），右上標著預計修為，再按「開始閉關」；也可以選「自訂」（化神以前 1～10 年，化神以後 1～100 年），自訂面板會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
 <li><b>每月修為</b>受靈根、悟性、境界、功法、洞府、心境、傷勢影響。受傷時修煉 −30%。歷練、完成任務與耗時百藝可累積長期修煉心得（上限分別 +20%、+15%、+15%），並取得依實際耗時計算的修為；閉關本身也會累積「閉關悟道」心得（每閉關兩年 +1%，上限 +15%）。</li>
 <li><b>靈石輔修</b>：打開後，閉關時每月耗靈石、修煉 +50% 起（若有聚靈陣，還可額外吃聚靈陣半數加成）。只在閉關時生效。境界越高耗費越多（凡人到煉虛每月 1／2／6／15／35／70／140 靈石）。</li>
 <li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，會先推算這段期間每次年底結算怎麼扣（預繳 → 貢獻 → 靈石，每點貢獻 3 靈石；開著靈石輔修時先扣掉輔修會用的靈石）。只有算出會繳不齊時才跳出提醒，列出哪一年起不足，可以先用貢獻、或貢獻＋靈石預繳幾年再閉關；直接閉關的話，繳不齊的那一年年底前會叫醒你一次。自訂閉關的面板上直接顯示這段預估。</li>
 <li><b>瓶頸</b>：修為滿了不會再增加，要按「嘗試突破」。按鈕會顯示成功率。</li>
-<li><b>境界表</b>：點主畫面的境界大圓圈，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神、化神參悟、衝煉虛等大關的提醒（含目前心魔關成功率）。</li>
+<li><b>境界表</b>：點首頁的境界名稱，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神、化神參悟、衝煉虛等大關的提醒（含目前心魔關成功率）。</li>
 <li><b>突破失敗</b>：心境下降，但下次成功率提高（最多累積四次）；大境界失敗有機會進入「半步」，下次再加成。</li>
-<li><b>療傷</b>：受傷時修煉速度只剩七成、突破率 −10%，建議先療傷。主畫面紅字後面會出現「閉關療傷」，自己選閉關多久，系統會算出痊癒時間。專心療傷比平常快一倍（金剛天賦再快一倍，在宗門或書院洞府再快三成），但這段時間不增修為。平常閉關、歷練、遊歷時傷也會逐月自然好轉；回春丹一顆減六個月。</li>
+<li><b>療傷</b>：受傷時修煉速度只剩七成、突破率 −10%，建議先療傷。首頁紅框裡有「療傷」，自己選閉關多久，系統會算出痊癒時間。專心療傷比平常快一倍（金剛天賦再快一倍，在宗門或書院洞府再快三成），但這段時間不增修為。平常閉關、歷練、遊歷時傷也會逐月自然好轉；回春丹一顆減六個月。</li>
 <li><b>根基</b>（0～10）：卡在瓶頸時繼續閉關別急著跳過，打磨根基能直接提高突破成功率、戰鬥靈力上限，並加快傷勢恢復。</li>
 <li><b>衝關連敗保底</b>（金丹以上）：衝關失敗扣心境時最低只扣到 30（已低於 30 的不再扣）；同一個瓶頸連敗時，第 3 敗起每次只損瓶頸修為的一成，心魔反噬也不再另外扣修為；衝關失敗造成的傷勢最多累積 36 個月。衝關成功一次就重算。煉氣、築基與渡天劫失敗不適用。</li>
 <li><b>心境</b>：建議維持在 <b>80 以上</b>（修煉 ×1.1）；太低會拖慢修煉、降低突破率與心魔關把握。掉到 50 以下可下山遊歷行善、靜心或服清心丹回復。</li>
@@ -4895,6 +4986,8 @@ Object.assign(OH,{
   hcare:id=>{const [n,y]=id.split(':').map(Number);careBuyRisk(n,y);closeModal();healOk=1;healGo(n)}
 });
 {const c0=closeModal;closeModal=function(){careCtx=null;careOpen=null;return c0.apply(this,arguments)}}
+
+/* @jx:systems/home */
 
 }
 </script>

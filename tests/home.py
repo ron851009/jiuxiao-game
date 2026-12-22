@@ -1,0 +1,191 @@
+"""V17.6.41 新首頁：版面、入口、執念期間收起的功能、切換舊版。從儲存庫根目錄執行 python tests/home.py"""
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+URL = 'https://ron851009.github.io/jiuxiao-game/'
+ANCHOR = 'function startBattle(j,fe){'
+
+
+def check(ok, label):
+    if not ok:
+        raise AssertionError(label)
+    print('PASS', label, flush=True)
+
+
+def run(browser, width, height):
+    print(f'--- {width}x{height} ---', flush=True)
+    html = (ROOT / 'index.html').read_text(encoding='utf8')
+    assert html.count(ANCHOR) == 1
+    html = html.replace(ANCHOR, 'window.__ev=s=>eval(s);' + ANCHOR)
+    ctx = browser.new_context(viewport={'width': width, 'height': height}, has_touch=True, is_mobile=True, service_workers='block')
+
+    def serve(route):
+        u = route.request.url
+        f = ROOT / u.replace(URL, '')
+        if u == URL:
+            route.fulfill(body=html, content_type='text/html; charset=utf-8')
+        elif u.startswith(URL) and f.is_file():
+            route.fulfill(path=str(f))
+        else:
+            route.abort()
+    ctx.route('**/*', serve)
+    p = ctx.new_page()
+    p.set_default_timeout(5000)
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.goto(URL)
+
+    def ev(s):
+        return json.loads(p.evaluate('s=>{const r=window.__ev(s);return JSON.stringify(r===undefined?null:r)}', s))
+
+    def char(x):
+        ev("S=Object.assign(newChar('甲'),{sex:'m',race:'ren'});S.fate={id:'free'};creating=false;delete S.needMode;log('入山修行');h2Hide();"
+           + x + ";closeModal();render();0")
+
+    def tap(q):
+        p.locator(q).tap()
+
+    def title():
+        return ev("$('modal').open?$('card').querySelector('h3,h2')?.textContent||$('card').innerText.slice(0,12):''")
+
+    def close():
+        ev('closeModal();h2Hide();render();0')
+
+    # 版面：不橫向溢出；一般狀態不用捲動；七境界插畫都在
+    for r in range(7):
+        char(f"S.realm={r};S.stage=0;S.xw=10")
+        check(ev("document.documentElement.scrollWidth<=innerWidth"), f'境界 {r} 不橫向溢出')
+        p.wait_for_function("document.querySelector('#h2Art').complete&&document.querySelector('#h2Art').naturalWidth>0")
+    if height >= 740:
+        for x in ("S.realm=1;S.xw=24;S.inj=2",
+                  "S.realm=4;S.stage=R().st.length-1;S.xw=need();S.demon=2;S.ins=38;S.stones=4911",
+                  "S.realm=1;S.stage=1;S.xw=210;S.fate={id:'cure',phase:13,advCnt:7,advSnap:0,flaw:1,sick:28,hist:[]}"):
+            char(x)
+            check(ev("document.documentElement.scrollHeight<=innerHeight+1"), '首頁不用捲動')
+    check(ev("[...document.querySelectorAll('#h2 button')].filter(b=>b.offsetParent&&b.getBoundingClientRect().height<36).length") == 0, '按鈕高度足夠')
+
+    # 自由問道：每個入口都開得到正確頁面
+    base = "S.realm=2;S.xw=24;S.flags.explored=1;S.stones=9999"
+    pages = {'craft': {'alch': '丹房', 'tal': '符', 'qi': '器', 'zhen': '陣'},
+             'world': {'wt': '委託', 'shop': '坊市', 'quest': '任務', 'rel': '人際'},
+             'cave': {'df-field': '洞府', 'df-pet': '洞府', 'array': '洞府大陣', 'df-lw': '洞府', 'df-mount': '洞府'},
+             'bag': {'bag': '行囊', 'art': '法寶', 'talent': '天賦'}}
+    for t, items in pages.items():
+        for k, want in items.items():
+            char(base)
+            tap(f'#h2 [data-t={t}]')
+            tap(f'#h2Sheet [data-h={k}]')
+            check(want in title(), f'{t} → {k} 開啟「{title()}」')
+            close()
+    for k, want in (('explore', '歷練'), ('tour', '遊歷'), ('me', '甲'), ('log', '紀事'), ('realm', '')):
+        char(base)
+        p.locator(f'#h2 [data-h={k}]').first.tap()
+        check(title() and want in title(), f'首頁 → {k} 開啟「{title()}」')
+        close()
+    char(base)
+    tap('#h2 [data-t=sect]')
+    check('宗門' in title(), '沒加入宗門直接看清單')
+    close()
+    org = base + ";S.org={t:'sect',r:1,guest:0,c:300,m0:S.m,joined:S.m,strike:0,best:0}"
+    for k in ('org', 'task', 'trade', 'hall'):
+        char(org)
+        tap('#h2 [data-t=sect]')
+        tap(f'#h2Sheet [data-h={k}]')
+        check(bool(title()), f'宗門 → {k} 開啟「{title()}」')
+        close()
+
+    # 閉關：六格、時間與修為都照原規則推進
+    for realm, first in ((1, ['一月', '一年', '三年', '五年', '十年', '自訂']), (5, ['一月', '一年', '十年', '五十年', '百年', '自訂'])):
+        char(f"S.realm={realm};S.xw=0;S.age=20*12")
+        tap('#h2 [data-h=sec]')
+        check(ev("[...document.querySelectorAll('.h2-six button')].map(b=>b.textContent)") == first, f'閉關六格 {first}')
+    char("S.realm=1;S.xw=0;S.stage=0")
+    m, xw = ev('S.m'), ev('S.xw')
+    tap('#h2 [data-h=sec]')
+    tap('#h2 [data-h=mo-1]')
+    tap('#h2 [data-h=start]')
+    check(ev('S.m') == m + 1 and ev('S.xw') > xw, '閉關一月推進一個月並增加修為')
+    close()
+    char("S.realm=1;S.xw=0;S.age=life()*12-20")
+    tap('#h2 [data-h=sec]')
+    tap('#h2 [data-h=mo-120]')
+    check('壽元' in p.locator('#h2Sheet').inner_text(), '壽元不足時面板有紅字')
+    m = ev('S.m')
+    tap('#h2 [data-h=start]')
+    check('壽元提醒' in title() and ev('S.m') == m, '壽元不足先提醒，時間不動')
+    close()
+
+    # 突破與圓滿坐化
+    char("S.realm=1;S.stage=R().st.length-1;S.xw=need()")
+    tap('#h2 [data-h=break]')
+    check(bool(title()) and ev('S.realm') == 1, f'突破先開啟「{title()}」')
+    close()
+    char("S.realm=6;S.stage=R().st.length-1;S.xw=need();S.base=10")
+    tap('#h2 [data-h=cap]')
+    check('圓滿坐化' in title() and not ev('!!S.dead'), '圓滿坐化先跳確認')
+    close()
+
+    # 紅框順序：受傷最先，其餘收到全部狀態
+    char("S.realm=2;S.inj=3;S.guilt=2;S.org={t:'sect',r:1,c:0,m0:S.m,joined:S.m,strike:1,best:0}")
+    t = p.locator('.h2-warn').inner_text()
+    check(t.index('傷勢未癒') < t.index('已被記過') < t.index('心中有愧'), '紅框先受傷、再記過、再心中有愧')
+    tap('#h2 [data-h=all]')
+    check('傷勢未癒' in p.locator('#modal').inner_text(), '全部狀態列得出傷勢')
+    close()
+
+    # 執念期間：委託板、任務、人際收起；主線頁保留支線、里程碑、章回；了結後開放一次
+    fate = "S.realm=1;S.stage=1;S.xw=10;S.fate={id:'cure',phase:13,advCnt:7,advSnap:0,flaw:1,sick:28,hist:['第 1 年・測試']}"
+    char(fate)
+    nav = p.locator('#h2Nav').inner_text()
+    check('坊市' in nav and '江湖' not in nav, '執念期間第二格是坊市')
+    tap('#h2 [data-t=world]')
+    check('坊市' in title(), '坊市直接進入')
+    close()
+    check('主線 +1' in p.locator('.h2-three').inner_text() and '最多 2 年' in p.locator('.h2-three').inner_text(), '按鈕提示主線與閉關上限')
+    for k, want in (('side', '支線'), ('miles', '里程碑'), ('hist', '章回')):
+        tap('#h2 [data-h=line]')
+        check('主線' in title(), '主線頁')
+        p.locator(f'#modal [data-m=h2go][data-id={k}]').tap()
+        check(want in title() and '九幽之謎' not in p.locator('#modal').inner_text(), f'主線頁 → {want}')
+        p.locator('#modal [data-m=h2go][data-id=fate]').tap()
+        check('主線' in title(), f'{want}可返回主線')
+        close()
+    ev("give('ginseng');openFateModal();0")
+    p.locator('#modal [data-m=cure_give][data-id=ginseng]').tap()
+    check(ev('S.fate.sick') == 52 and '主線' in title(), '主線頁可送藥續命')
+    close()
+    check(ev('visitDeliver()') == '' and ev('visitPending().length') == 0, '執念期間訪客與口信先不來')
+    char(fate + ";S.org={t:'sect',r:1,guest:0,c:0,m0:S.m,joined:S.m,strike:0,best:0};S.flags.shen=1;(S.npc??={})[masterId()]={rl:4,alive:1,st:1,inj:3,age:3000}")
+    tap('#h2 [data-t=sect]')
+    tap('#h2Sheet [data-h=mentor]')
+    check('送丹相救' in p.locator('#modal').inner_text(), '師尊重傷可從宗門頁送丹')
+    close()
+    char(fate)
+    ev('S.fate.done=true;S.fate.mail=null;render();0')
+    check('執念了結' in p.locator('#h2Sheet').inner_text() and '江湖' in p.locator('#h2Nav').inner_text(), '了結後跳一次新開放')
+    tap('#h2Sheet [data-h=x]')
+    ev('render();0')
+    check(p.locator('#h2Sheet').is_hidden(), '新開放只跳一次')
+
+    # 切回舊版，再切回來，重開仍記得
+    char(base)
+    tap('#h2 [data-h=menu]')
+    tap('#h2Sheet [data-h=old]')
+    check(p.locator('.acts [data-a=explore]').is_visible() and p.locator('#h2').is_hidden(), '可切回舊版首頁')
+    ev('save();0')
+    p.reload()
+    check(p.locator('#h2').is_hidden(), '重開後記得舊版選擇')
+    p.locator('#bNewHome').tap()
+    check(p.locator('#h2').is_visible() and p.locator('.wrap').is_hidden(), '可換回新版首頁')
+    check(not errors, f'無未捕捉腳本錯誤 {errors}')
+    ctx.close()
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for w, h in ((360, 740), (390, 844), (430, 932), (375, 667)):
+            run(b, w, h)
+        b.close()

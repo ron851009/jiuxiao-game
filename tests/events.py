@@ -160,7 +160,7 @@ def verify_events(browser, mode='test'):
     html = html.replace(anchor, HOOK + anchor)
     p.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html; charset=utf-8')
             if r.request.url == URL else r.abort())
-    p.add_init_script("(()=>{let s=42;Math.random=()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296)})()")
+    p.add_init_script("try{localStorage.setItem('jx_home','old')}catch{} (()=>{let s=42;Math.random=()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296)})()")
     p.goto(URL)
     data = json.loads(p.evaluate('JSON.stringify(inventory())'))
     stats = summary(data)

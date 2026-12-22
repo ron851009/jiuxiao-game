@@ -12,6 +12,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda err:errors.append(str(err)) or print(err))
         p.set_default_timeout(4500)
         p.route('**/*',lambda r:r.fulfill(body=body,content_type='text/html;charset=utf-8') if r.request.url==url.split('#')[0] else r.abort())
+        p.add_init_script("try{localStorage.setItem('jx_home','old')}catch{}")
         p.goto(url)
         return p
     for host in ('ron851009.github.io/jiuxiao-game','localhost'):

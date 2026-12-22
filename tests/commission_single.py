@@ -15,6 +15,7 @@ with sync_playwright() as pw:
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html;charset=utf-8') if r.request.url==url else r.abort())
+        p.add_init_script("try{localStorage.setItem('jx_home','old')}catch{}")
         p.goto(url)
         def press(selector):
             el=p.locator(selector).first

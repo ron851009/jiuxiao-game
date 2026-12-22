@@ -92,7 +92,7 @@ def run(browser, baseline, width):
             """.encode() + anchor)
         page.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html; charset=utf-8')
                    if r.request.url == url else r.abort())
-        page.add_init_script("""let seed=42;
+        page.add_init_script("""try{localStorage.setItem('jx_home','old')}catch{} let seed=42;
             Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);""")
         if data:
             page.route(url + 'seed', lambda r: r.fulfill(body='<html></html>', content_type='text/html'))
