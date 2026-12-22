@@ -4,5 +4,5 @@
     const inhKeys=new Set([inherit?.k,inherit?.extra?.k,inherit?.extra2?.k].filter(Boolean));S.race=pickRace;if(S.race==='yao'){if(!inhKeys.has('gg'))S.gg=Math.min(12,S.gg+2);if(!inhKeys.has('wx'))S.wx=Math.max(1,S.wx-1);S.fame=-1}
     log(`${S.name}，${S.sex==='f'?'女':'男'}，${RACE[S.race][0]}，年方十六，身具${S.root.n}（${S.root.els}），自青石村入山修行。`,'gold');
     applyWorld();if(S.world)S.world.t0=S.m+24;
-    S.needMode=1;save();clearDraft();render();openModePick();
+    if(!inherit&&(S.gen||1)<2)S.unl={};S.needMode=1;save();clearDraft();render();openModePick();
   }

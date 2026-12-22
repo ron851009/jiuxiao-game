@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.34";color:#ffab52}
-html.jx-test .foot::before{content:"首頁改版第一階段・姓名列下移，避開 iPhone 狀態列的模糊。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.35";color:#ffab52}
+html.jx-test .foot::before{content:"首頁改版第二階段・分階段開放、快突破光效。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -142,7 +142,26 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 #h2 button{font:inherit;color:inherit;text-align:inherit;touch-action:manipulation}
 #h2 .r,.h2-box .r{color:var(--r,#f08a7b)}#h2 .g{color:var(--g)}#h2 .au{color:var(--gold)}#h2 q{quotes:none}#h2 i,#h2 em{font-style:normal}
 .h2-bg{position:absolute;inset:0 0 auto;aspect-ratio:1170/1340;pointer-events:none}
-.h2-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.h2-bg{overflow:hidden;isolation:isolate}#h2Art{width:100%;height:100%;object-fit:cover;display:block}
+/* 快突破光效：黑底圖用濾色疊加，人物與懸崖蓋在光的前面 */
+.h2-bg>i,.h2-bg>.fx-vortex,.h2-bg>.fx-bolt{position:absolute;display:none}
+.fx>.fx-dark,.fx>.fx-beam,.fx>.fx-fig,.fx>.fx-vortex{display:block!important}
+.fx-dark,.fx-fig{inset:0}.fx-dark{background:radial-gradient(circle at 50% 36%,#0a0c0b00 16%,#070908b8 74%);opacity:.35}.fx.full .fx-dark{opacity:1}
+.fx-vortex{left:-1%;top:-11.500%;width:102%;aspect-ratio:1;mix-blend-mode:screen;opacity:.5;animation:h2spin 70s linear infinite}.fx.full .fx-vortex{opacity:.95}
+.fx-beam{left:28%;top:30%;width:44%;height:52%;mix-blend-mode:screen;opacity:.25;background:radial-gradient(ellipse 48% 50% at 50% 50%,#cdb98a88,#cdb98a33 50%,#0000 100%);animation:h2glow 5s ease-in-out infinite}.fx.full .fx-beam{opacity:.9}
+.fx-fig{background-size:100% 100%;-webkit-mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat;mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat}.fx.full .fx-fig{filter:brightness(.92)}
+.fx.r3 .fx-vortex,.fx.r5 .fx-vortex{top:-24%;opacity:.16}.fx.full.r3 .fx-vortex,.fx.full.r5 .fx-vortex{opacity:.38}.fx.full.r4 .fx-vortex{opacity:.36}.fx.full.r6 .fx-vortex{opacity:.6}.fx.r4 .fx-dark,.fx.r5 .fx-dark,.fx.r3 .fx-dark{background:radial-gradient(ellipse at 50% 40%,#0000 30%,#070908b8 80%)}
+.fx.r3 .fx-beam,.fx.r4 .fx-beam,.fx.r5 .fx-beam{display:none!important}
+.fx.full.r4 .fx-bolt{display:block;left:0;top:-3%;width:100%;mix-blend-mode:screen;animation:h2bolt 7s linear infinite}
+@keyframes h2spin{to{transform:rotate(-360deg)}}
+@keyframes h2glow{50%{filter:brightness(.62)}}
+@keyframes h2bolt{0%,100%{opacity:.22}46%{opacity:.18}48%{opacity:1}49.500%{opacity:.35}51%{opacity:.95}56%{opacity:.3}}
+/* 未開放：變暗加小鎖 */
+.h2-lk{width:15px;height:15px;fill:#d8d2c2}.h2-nav .h2-lk{position:absolute;top:8px;right:calc(50% - 30px)}
+.h2-nav .lock,.h2-tile.lock,.h2-row.lock{color:#7d7f78!important}.lock .h2-ic{filter:grayscale(1) brightness(.5)}
+.h2-tile{position:relative}.h2-tile .h2-lk{position:absolute;top:14px;right:14px}.h2-tile.lock small,.h2-row.lock small{color:#b99a5c}
+.h2-tile.lock,.h2-row.lock{background:#1b211e}#h2 .h2-three .lock{background:none;border-color:#3a413c;color:#7d7f78}
+.h2-tip-pop{position:fixed;z-index:6;left:50%;bottom:calc(var(--nav) + 14px);transform:translateX(-50%);margin:0;padding:10px 18px;border:1px solid var(--gold2);border-radius:10px;background:#241c10;color:#f3ead2;font-size:15px;white-space:nowrap;box-shadow:0 4px 18px #000a}
 .h2-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0f0ecc,#0d0f0e00 26%,#0d0f0e00 70%,var(--bg) 99%)}
 #h2Main{position:relative;flex:1;display:flex;flex-direction:column;padding:max(36px,calc(var(--safe-top) + 28px)) max(16px,var(--safe-r)) 10px max(16px,var(--safe-l))}
 .h2-top{display:flex;align-items:center;gap:8px}
@@ -217,10 +236,12 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 #bNewHome{border-color:var(--gold2);color:var(--gold)}
 </style>
 <main id="h2" hidden>
-  <div class="h2-bg" aria-hidden="true"><img id="h2Art" alt="" draggable="false"></div>
+  <div class="h2-bg" id="h2Bg" aria-hidden="true"><img id="h2Art" alt="" draggable="false">
+    <i class="fx-dark"></i><i class="fx-beam"></i><img class="fx-vortex" data-src="./img/art/fx_vortex.webp" alt="" draggable="false"><img class="fx-bolt" id="h2Bolt" data-src="./img/art/fx_thunder.webp" alt="" draggable="false"><i class="fx-fig" id="h2Fig"></i></div>
   <div id="h2Main"></div>
   <div class="h2-dim" id="h2Dim" hidden></div>
   <section class="h2-sheet" id="h2Sheet" role="dialog" hidden></section>
+  <p class="h2-tip-pop" id="h2Tip" role="status" hidden></p>
   <nav class="h2-nav" id="h2Nav" aria-label="主選單"></nav>
 </main>
 <div class="mini" id="mini" aria-hidden="true"><div class="in"><b id="mRealm">凡人</b><span class="xwm" id="mXw">0 / 100</span><div class="details"><span id="mSub"></span></div><span class="balance" id="mStones">靈石 20</span><div class="tr"><i id="mBar"></i></div></div></div>
@@ -662,7 +683,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.41</span>：首頁全新改版，換上水墨插畫與彩繪圖示。閉關、歷練、遊歷放在首頁，其餘收進下方五格：百藝、江湖、洞府、宗門、行囊。執念未了結前只看主線，委託板、任務、人際了結後開放。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.41</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -919,7 +940,7 @@ function careRisk(n){const R=[],end=S.m+n;
   return R}
 function careGate(n,rep){
   if(n>=12){const R=careRisk(n),C=(typeof cureRisk==='function')?cureRisk(n):[];if(R.length||C.length){const y=Math.ceil(n/12),A=careRiskObj(n),c=A.reduce((s,t)=>s+t.rate*y,0);
-    modal(`<h3>閉關前提醒</h3>${C.length?`<p><b class="warn">主線・阿禾</b></p><ul>${C.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">可以先到「主線」送續命藥材或續棺，再來閉關。</p>`:''}${R.length?`<p>這次閉關期間沒人餵養，下面的靈寵與坐騎會受影響：</p><ul>${R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">可以花靈石請靈獸師代為照料，期間忠誠不會下降。目前靈石 ${S.stones||0}。</p>`:''}
+    modal(`<h3>閉關前提醒</h3>${C.length?`<p><b class="warn">主線・阿禾</b></p><ul>${C.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">${h2Lock('shop')?'可以改選短一點的閉關。':'可以先到「主線」送續命藥材或續棺，再來閉關。'}</p>`:''}${R.length?`<p>這次閉關期間沒人餵養，下面的靈寵與坐騎會受影響：</p><ul>${R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">可以花靈石請靈獸師代為照料，期間忠誠不會下降。目前靈石 ${S.stones||0}。</p>`:''}
       <div class="pick">${A.length?`<button class="go" data-m="ocare" data-id="${n}:${rep?1:0}:${y}" ${c&&(S.stones||0)>=c?'':'disabled'}><b>${careOnlyTxt(A)} ${y} 年並閉關</b><small>${careNames(A)}・花費 ${c} 靈石${(S.stones||0)<c?'（靈石不足）':''}</small></button><button data-m="pcpick" data-id="${n}:${rep?1:0}:0"><b>逐隻挑選</b><small>到託人照料頁自己決定託哪幾隻、託幾年</small></button>`:''}
       <button data-m="ocarego" data-id="${n}:${rep?1:0}"><b>直接閉關</b><small>照上面的情況變化</small></button></div>
       <div class="row"><button data-m="close">取消，先去處理</button></div>`);return true}}
@@ -2043,7 +2064,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>以五段序章開場，男角、女角各有不同的對象、信物與稱呼。</li>
 <li>主畫面會出現「主線」橫條：平時低調，達成條件或有新劇情時亮起金框，點進去接著走。</li>
-<li><b>執念未了結前</b>（新版首頁）：畫面只留主線要用的功能。底部第二格是「坊市」；委託板、仙途指引、任務、人際先不出現，訪客與口信也先不來，歷練中遇到的人好感照記。了結後全部開放，第二格變回「江湖」。支線、里程碑獎勵、續命與章回紀錄都在「主線」頁；已有道侶時，點名字可以找到道侶。</li>
+<li><b>執念未了結前</b>（新版首頁）：畫面只留主線要用的功能。底部第二格是「坊市」；委託板、仙途指引、任務、人際先不出現，訪客與口信也先不來，歷練中遇到的人好感照記。了結後全部開放，第二格變回「江湖」。支線、里程碑獎勵、續命與章回紀錄都在「主線」頁（奇藥救親要踏入煉氣、坊市開放後，才能送藥回鄉）；已有道侶時，點名字可以找到道侶。</li>
 <li>煉氣、築基、金丹各有主線小任務，突破築基、金丹會觸發大境界事件；沿途另有 10 則江湖奇遇，輪完前不重複。</li>
 <li>修到金丹中期還沒了結恩怨，會遇到「心結瓶頸」：橫條亮紅框，修為卡在九成（這段期間閉關，修為不再增加的月份不扣輔修靈石），要依提示完成主線（悔婚雪恥是赴青雲台了斷；奇藥救親依進度是赴血丹窟、回丹房煉九陽續髓丹，或替阿禾討回公道）才能繼續突破。</li>
 <li><b>略過小任務</b>：小任務沒做完也可以直接突破（煉氣→築基、築基→金丹），金丹中期也會直接進入終章。突破前的「衝關之前」視窗、金丹初期的主線橫條與終章來信，會列出將被略過的任務與少拿的獎勵（任務完成獎勵、該階段最後一項的丹藥，以及可能拿到的破綻）。</li>
@@ -2062,6 +2083,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。受傷、被追捕、被記過、心中有愧時會出現紅框，只顯示最急的一件，其餘點「全部狀態」。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
 <li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
+<li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
+<li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
 <li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。平時顯示<b>下一步</b>，直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
 <li><b>江湖委託板</b>：散修也能接的委託，每月初刷新 5 張（舊的未接委託消失），五張全做的靈石上限：煉氣 132、築基 390、金丹 1,140、元嬰 3,000、化神 7,200、煉虛 15,000；每月一張是高價委託。接單時就鎖定報酬，接單當月與下個月都可以交，逾期失效。出發前會先算來回與辦事要幾天，來不及在期限內辦完就不讓出發（不扣時間、不扣東西），入口會寫「來不及在期限內辦完」。做法固定三步：接單 → 到卡上寫的地點（外出歷練或下山遊歷的視窗最上方會出現這張單的入口，一趟約十天）做事 → 回委託板交付領賞。護送、護法、守衛遇到敵人可以繞路或撤退；輸了或撤退只是這張單失效，不扣修為、不掉錢。做完的委託不會再出現，湊不滿五張就少一張。修復類可以選「全領靈石」或「部分靈石＋材料」。</li>
 <li><b>閉關</b>：最穩定的修為來源。首頁的「閉關」打開修煉面板：先選<b>一月／一年／三年／五年／十年</b>（化神以後是一月／一年／十年／五十年／百年），右上標著預計修為，再按「開始閉關」；也可以選「自訂」（化神以前 1～10 年，化神以後 1～100 年），自訂面板會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
@@ -2918,7 +2941,7 @@ Object.assign(OH,{
 /* 救親第一封家書：列出續命的辦法 */
 function cureWaysTxt(){const g=MSHOP.find(v=>v.id==='ginseng'),gp=g?mprice(g):0,hp=price('heal')*2,st=S.stones||0;
   const L=[`百年紫參（坊市藥材行約 ${gp} 靈石，也能種在靈田）：多撐 2 年${gp&&st>=gp?'・你現在買得起':''}`,`回春丹兩顆（坊市丹鋪約 ${hp} 靈石）：多撐 1 年${st>=hp?'・你現在買得起':''}`,'火靈芝（黑霧山脈、靈田）：多撐 4 年'];
-  return `\n\n——續命的辦法：到「主線」把藥送回青石村。\n${L.map(x=>'・'+x).join('\n')}\n病勢最多能壓到 10 年。`}
+  return `\n\n——續命的辦法：${h2Lock('shop')?'踏入煉氣、坊市開放後，':''}到「主線」把藥送回青石村。\n${L.map(x=>'・'+x).join('\n')}\n病勢最多能壓到 10 年。`}
 
 /* ===== v17.6.7：半妖修煉人族功法較慢 ===== */
 /* @jx:systems/race-cultivation */
@@ -4031,7 +4054,7 @@ function cureGuide(f, dAdv, dCraft, dTask) {
   if (fateBlocked() && !f.gumuGot && S.m < (f.finalNextM || 0)) return { txt: `血丹窟一戰負傷，九霄曆 ${Math.floor(f.finalNextM / 12) + 1} 年後可再戰`, sub: '金丹中期瓶頸鎖定' };
   if (fateBlocked()) return { txt: f.aheDead ? '已至金丹中期、修為受阻！點擊主線赴血丹窟，替阿禾討回公道' : (f.gumuGot ? '蠱母已到手！到「百藝・丹房」親手控火煉製九陽續髓丹' : '已至金丹中期、修為受阻！點擊主線赴血丹窟奪取蠱母'), sub: '金丹中期瓶頸鎖定' };
   const P = f.phase;
-  if (P === 1) return S.xw >= need() ? { txt: '靈氣已盈，請在洞府按「嘗試突破」踏入煉氣期', sub: '凡人篇・引氣入體' } : { txt: f.aheDead ? '閉關引氣入體、突破煉氣' : '閉關引氣入體、突破煉氣；別忘了到「主線」送藥回鄉續命', sub: '凡人篇・引氣入體' };
+  if (P === 1) return S.xw >= need() ? { txt: '靈氣已盈，請在洞府按「嘗試突破」踏入煉氣期', sub: '凡人篇・引氣入體' } : { txt: f.aheDead ? '閉關引氣入體、突破煉氣' : '閉關引氣入體、突破煉氣'+(h2Lock('shop')?'':'；別忘了到「主線」送藥回鄉續命'), sub: '凡人篇・引氣入體' };
   if (P === 11) return S.org ? { txt: `在「宗門・書院」完成任務・${Math.min(10, dTask)}/10 則`, sub: '煉氣小任務 1/5・藥房的門' } : { txt: '先拜入宗門或書院，並完成 10 則任務', sub: '煉氣小任務 1/5・藥房的門' };
   if (P === 12) return { txt: `在「百藝」親手煉製成品・${Math.min(5, dCraft)}/5 件（煉丹最好）`, sub: '煉氣小任務 2/5・第一爐藥' };
   if (P === 13) return { txt: `「外出歷練」或「下山遊歷」・${Math.min(15, dAdv)}/15 次`, sub: '煉氣小任務 3/5・蠱的痕跡' };
@@ -4312,7 +4335,7 @@ function cureResolve(fn, f, needS) {
   const go = p => { f.phase = p; snapFateProgress(f); };
   let res = '';
   switch (fn) {
-    case 'cur_p0': f.phase = 1; f.sick = CURE_START; res = '你踏上了青雲山的石階。阿禾的病勢開始倒數：還能撐 6 年。到「主線」可以送續命藥材回鄉。請先閉關引氣入體，踏入煉氣期。'; break;
+    case 'cur_p0': f.phase = 1; f.sick = CURE_START; res = '你踏上了青雲山的石階。阿禾的病勢開始倒數：還能撐 6 年。'+(h2Lock('shop')?'請先閉關引氣入體。踏入煉氣、坊市開放後，就能送續命藥材回鄉。':'到「主線」可以送續命藥材回鄉。請先閉關引氣入體，踏入煉氣期。'); break;
     case 'cur_p1_a': go(11); XJ_(5); res = '你把信貼身收好，心境 +5。煉氣小任務 1/5 開啟：拜入宗門或書院，完成 10 則任務。'; break;
     case 'cur_p1_b': if ((S.stones || 0) < 30) return { lackSt: 30 }; go(11); S.stones -= 30; sick(6); res = '你把身上所有的錢都換成了一株紫參，托商隊寄了回去。病勢多撐 6 個月。煉氣小任務 1/5 開啟：拜入宗門或書院，完成 10 則任務。'; break;
     case 'cur_q11_a': go(12); f.flaw++; XJ_(3); res = '「血煞宗。」那三個字你記住了。破綻 +1、心境 +3。下一任務：在「百藝」親手煉製 5 件成品。'; break;

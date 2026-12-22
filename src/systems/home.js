@@ -6,8 +6,11 @@ const H2_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'];
 const H2_TABS=[['craft','百藝'],['world','江湖'],['cave','洞府'],['sect','宗門'],['bag','行囊']];
 const h2Ic=k=>`<img class="h2-ic" src="./img/icons/${k}.webp" alt="" width="48" height="48" draggable="false">`;
 // 執念未了結：委託板、仙途指引、任務、人際先不出現，了結後開放
-const h2Fate=()=>{const f=S?.fate;return !!(f&&f.id!=='free'&&!f.done)};
-const h2Quiet=()=>h2On&&h2Fate();
+// 讀檔時別的系統會先呼叫，所以用函式宣告；h2Ready 之前一律視為不限制
+var h2Ready;
+function h2Fate(){const f=S?.fate;return !!(f&&f.id!=='free'&&!f.done)}
+function h2Quiet(){return !!h2Ready&&h2On&&h2Fate()}
+const H2_KEYHOLE='<svg class="h2-lk" viewBox="0 0 24 24" aria-label="未開放"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.500v11h-13V10zm2.200 0h5.600V7a2.800 2.800 0 0 0-5.600 0z"/></svg>';
 const h2Old=a=>document.querySelector(`.acts [data-a="${a}"]`)?.click();
 const h2Num=v=>Math.round(v*10)/10;
 const h2Alert=()=>{
@@ -26,6 +29,28 @@ const h2Ahe=()=>{const f=S.fate;return !f||f.id!=='cure'||f.done||f.aheDead||f.p
 const h2AheTxt=m=>`阿禾${S.fate.sleep?'的玉棺':''}還能撐 ${secMoFmt(m)}`;
 function h2Adv(){const g=h2Fate()&&!S.fate.mail?fateCurrentGuide():null,p=g&&fateProg(g.txt);return !!(p&&p.a<p.b&&g.txt.includes('外出歷練'))}
 
+/* 分階段開放：只有第一世新角色有 S.unl；第二世、舊存檔沒有這個欄位，全部開放。開過就不再鎖回。切到舊版首頁時照舊規則，不上鎖 */
+const H2_LOCK={lq:'踏入煉氣後開放',home:'第一次歷練回來後開放',zhen:'得到陣圖後開放',rel:'遇見第一位故人後開放',lw:'遇見第一縷靈物後開放',mount:'得到第一匹坐騎後開放'};
+const H2_NEED={explore:'lq',tour:'lq',world:'lq',wt:'lq',shop:'lq',quest:'lq',join:'lq',art:'lq',craft:'home',alch:'home',tal:'home',qi:'home',cave:'home','df-field':'home','df-pet':'home',array:'home',zhen:'zhen',rel:'rel','df-lw':'lw','df-mount':'mount'};
+function h2Lock(k){if(!h2Ready)return '';const n=H2_NEED[k];return h2On&&S?.unl&&n&&!S.unl[n]?H2_LOCK[n]:''}
+const H2_WHEN={
+  lq:()=>S.realm>=1,home:()=>!!S.flags.explored,
+  zhen:()=>zKnownPlans().length>2||(S.zhen?.xp||0)>0||['zpu','canpan','zp1','zp2','zp3','zp4','zp5'].some(k=>has(k)),
+  rel:()=>Object.values(NPC).some(n=>n.met?.())||Object.values(S.wn||{}).some(w=>w.k>0)||Object.values(S.tn||{}).some(t=>t?.s>0),
+  lw:()=>!!(S.lw?.length||S.lwSeen?.length),mount:()=>!!(S.mounts?.length||S.ride)
+};
+const H2_NEWS={home:'初次歷練歸來，百藝與洞府已開放。',zhen:'得到陣圖，百藝的陣法已開放。',lw:'見過天地靈物，洞府的靈物錄已開放。',mount:'有了坐騎，洞府的坐騎已開放。'};
+function h2Unlock(){
+  if(!S?.unl||S.dead||creating||S.needMode||$('modal').open)return;
+  let hit='';
+  for(const k in H2_WHEN){if(S.unl[k]||!H2_WHEN[k]())continue;S.unl[k]=1;hit=k==='lq'?k:hit||k;if(h2On&&H2_NEWS[k])log(H2_NEWS[k],'gold')}
+  if(!hit)return;
+  if(hit==='lq'&&h2On&&S.fate?.id==='cure'&&!S.fate.done&&!S.fate.aheDead)log('【主線】坊市與歷練已開放，可以為阿禾尋藥了。到「主線」送續命藥材回青石村。','gold');
+  save();if(hit==='lq'&&h2On)h2Open='newqi';
+}
+let h2TipT=0;
+function h2Tip(t){const e=$('h2Tip');e.textContent=t;e.hidden=false;clearTimeout(h2TipT);h2TipT=setTimeout(()=>{e.hidden=true},2600)}
+
 /* 指引固定一行：主線 → 可領獎 → 仙途指引 → 下一步 */
 function h2Line(){
   const f=S.fate;
@@ -40,7 +65,7 @@ function h2Line(){
   if(bar.classList.contains('ready')){const m=$('mqTxt').textContent.match(/^【.*?】(.+) 已達成（(.+)）$/);return {tag:$('mqTag').textContent,t:m?m[1]+'・已達成':$('mqTxt').textContent,s:m?'獎勵：'+m[2]:'',go:'mq',act:$('mqAct').textContent.replace(/\s*›/,''),c:'gold'}}
   const hint=$('xtAdvice');
   if(hint.innerHTML){
-    const t=hint.querySelector('.xt-path')?'選一條路：宗門或散修':(!S.realm&&!canBreak())?'先閉關，修滿就能引氣入體':
+    const t=hint.querySelector('.xt-path')?'選一條路：宗門或散修':!S.realm?(canBreak()?'突破後開放歷練與江湖':'先閉關，修滿就能引氣入體'):
       (hint.querySelector('.xt-line span')||hint.querySelector('button')).textContent;
     return {tag:'指引',t,go:'guide',act:'看看',c:S.flags.h2seen===t?'':'gold',key:t};
   }
@@ -75,7 +100,7 @@ function h2Panel(){
   if(stall)sec=['修為停滯','r'];else if(cap)sec=['已無寸進',''];else if(a!==null&&a<=secxCap()*12)sec=[a>12?`最多 ${Math.floor((a-1)/12)} 年`:a>1?`最多 ${a-1} 個月`:'先續命','r'];
   else if(atNeck())sec=['打磨根基',''];else if(S.realm>=5)sec=['最長百年',''];
   const ex=hurt()?['帶傷易重傷','r']:adv?['主線 +1','au']:['一月',''],to=adv?['主線 +1','au']:['十日起',''];
-  const b=(k,n,[s,c],go)=>`<button type="button" class="${go?'go':''}" data-h="${k}"><b>${n}</b><small class="${c}">${s}</small></button>`;
+  const b=(k,n,[s,c],go)=>{const lk=h2Lock(k);return `<button type="button" class="${lk?'lock':go?'go':''}" data-h="${k}"><b>${n}</b><small class="${lk?'':c}">${lk?'煉氣開放':s}</small></button>`};
   return `<section class="h2-box h2-act"><div class="h2-hd"><b>${title}</b>${info}</div>${row}${big}<div class="h2-three">${b('sec','閉關',sec,!big&&!stall)}${b('explore','歷練',ex)}${b('tour','遊歷',to)}</div></section>`;
 }
 function h2Render(){
@@ -84,6 +109,13 @@ function h2Render(){
   if(!h2On||!S)return;
   const n=need(),rt=rate(true),A=h2Alert(),L=h2Line(),ahe=h2Ahe(),x=S.log[0];
   const art=`./img/art/${H2_ART[S.realm]||'mortal'}.webp`,im=$('h2Art');if(im.getAttribute('src')!==art)im.src=art;
+  // 快突破：大境界前修為九成起淡淡漩渦，修滿全亮；元嬰衝化神另加天雷
+  const full=atNeck(),near=lastStage()&&(full||S.xw>=n*.9)&&!S.dead,bg=$('h2Bg');
+  bg.className='h2-bg'+(near?` fx r${S.realm}${full?' full':''}`:'');
+  if(near){
+    for(const e of bg.querySelectorAll('img[data-src]')){if(e.id==='h2Bolt'&&S.realm!==4)continue;e.src=e.dataset.src;e.removeAttribute('data-src')}
+    $('h2Fig').style.backgroundImage=`url("${art}")`;
+  }
   const more=A.slice(1).map(a=>a[0].split('・')[0]);if(A.length&&S.demon>0)more.push(`心魔 ×${S.demon}`);
   $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small></button>
     <span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span>
@@ -99,7 +131,7 @@ function h2Render(){
     ${h2Panel()}
     <button type="button" class="h2-log" id="h2Log" data-h="log"><i>紀事</i><span>${esc(x?x.s:'')}</span><em>全部 ›</em></button></div>`;
   const fate=h2Fate(),dot={world:!fate&&(h2Urgent()||visitPending().length>0),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
-  $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
+  $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Lock(k)?'lock':h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${h2Lock(k)?H2_KEYHOLE:dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
   // 紀事放得下才出現
   root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&root.scrollHeight>innerHeight+1)lg.hidden=true;
   if(root.scrollHeight>innerHeight+1)root.classList.add('tight');
@@ -109,8 +141,9 @@ function h2Render(){
 }
 
 /* 第一層選單 */
-const h2Row=(ic,h,n,s,r='')=>`<button type="button" class="h2-row" data-h="${h}">${ic?h2Ic(ic):''}<span><b>${n}</b><small>${s}</small></span><em>${r} ›</em></button>`;
-const h2Tile=(ic,h,n,s)=>`<button type="button" class="h2-tile" data-h="${h}">${h2Ic(ic)}<b>${n}</b><small>${s}</small></button>`;
+const h2Row=(ic,h,n,s,r='')=>{const lk=h2Lock(h);return `<button type="button" class="h2-row${lk?' lock':''}" data-h="${h}">${ic?h2Ic(ic):''}<span><b>${n}</b><small>${lk||s}</small></span><em>${lk?H2_KEYHOLE:r+' ›'}</em></button>`};
+const h2Tile=(ic,h,n,s)=>{const lk=h2Lock(h);return `<button type="button" class="h2-tile${lk?' lock':''}" data-h="${h}">${h2Ic(ic)}<b>${n}</b><small>${lk||s}</small>${lk?H2_KEYHOLE:''}</button>`};
+const h2New=L=>L.map(([i,n,s])=>`<div class="h2-row flat">${h2Ic(i)}<span><b>${n}</b><small>${s}</small></span></div>`).join('');
 const H2_SHEET={
   craft:()=>['百藝','丹・符・器・陣',`<div class="h2-grid">${h2Tile('pill','alch','煉丹','開爐煉製丹藥')}${h2Tile('talis','tal','制符','繪製符籙')}${h2Tile('forge','qi','煉器','鍛造法寶')}${h2Tile('array','zhen','陣法','佈陣、升層')}</div>`],
   world:()=>{const v=visitPending().length,w=S.wt;return ['江湖',`名聲 ${S.fame||0}`,
@@ -132,7 +165,8 @@ const H2_SHEET={
     +h2Row('','old','切回舊版首頁','隨時可以再切回來')+h2Row('','reset','<q class="r">重新開始</q>','放棄目前角色')]},
   sec:h2Sec,
   guide:()=>{const L=h2Line();return ['仙途指引',rn(),`<div class="h2-guide">${$('xtAdvice').innerHTML}</div>${h2Row('','mq','里程碑與獎勵','達成就能領取')}`]},
-  opened:()=>['執念了結','新開放',[['world','江湖','「坊市」變回「江湖」'],['wt','委託板','接江湖委託，賺靈石'],['rel','人際','遇過的人，好感都還記著'],['quest','任務','仙途指引、九幽之謎']].map(([i,n,s])=>`<div class="h2-row flat">${h2Ic(i)}<span><b>${n}</b><small>${s}</small></span></div>`).join('')+'<p class="h2-note">往後和自由問道一樣</p>'],
+  newqi:()=>{const f=h2Fate(),a=h2Ahe();return ['踏入煉氣期','新開放',h2New([['mount','歷練、遊歷','出門找機緣、遇見人'],f?['shop','坊市','買賣丹藥、藥材、書籍']:['world','江湖','委託板、坊市、任務'],['sect','拜入宗門','先前只能看，現在可以拜師'],['art','法寶','在行囊裡裝備'],...(a!==null?[['pill','送藥回鄉',h2AheTxt(a)+'，到「主線」送藥']]:[])])+'<p class="h2-note">第一次歷練回來，再開放百藝與洞府</p>']},
+  opened:()=>['執念了結','新開放',h2New([['world','江湖','「坊市」變回「江湖」'],['wt','委託板','接江湖委託，賺靈石'],['rel','人際','遇過的人，好感都還記著'],['quest','任務','仙途指引、九幽之謎']])+'<p class="h2-note">往後和自由問道一樣</p>'],
   tide:()=>['九幽魔潮',`剩 ${S.mo.end-S.m} 個月`,'<p class="h2-note">九幽之門的封印鬆動，魔物從北境裂口湧出。這段期間外出會遇到魔物攻村、小城求援；故人與師尊也可能負傷。守住的村、城越多，魔潮的後患越小。</p>']
 };
 function h2SecOpts(){return S.realm>=5?[1,12,120,600,1200]:[1,12,36,60,120]}
@@ -194,7 +228,7 @@ function h2Array(){
 function h2Fated(){
   const f=S.fate,g=fateCurrentGuide(),p=g&&fateProg(g.txt),ahe=h2Ahe(),L=questList(),cl=xtClaimable().length;
   modal(`<h3>主線・${getFateDefs()[f.id]?.n||''}</h3><div class="h2-box in ${fateBlocked()?'h2-warn':''}"><small class="gold">${g?esc(g.sub):''}</small><p>${g?esc(p?g.txt.replace(p.full,''):g.txt):'持續推進中'}</p>${p?`<div class="h2-bar"><i style="width:${clamp(p.a/p.b*100,0,100)}%"></i></div><div class="h2-sub"><span>已完成 ${p.a} ${p.u}</span>${p.a<p.b?`<span class="r">還差 ${p.b-p.a} ${p.u}</span>`:'<span class="g">已達成</span>'}</div>`:''}<small>已握破綻 ${f.flaw||0} 條・金丹中期須了結執念，否則修為難以寸進</small></div>
-    ${ahe!==null?`<p><b class="${ahe<=36?'warn':'gold'}">${h2AheTxt(ahe)}</b></p>${cureActions(f)}`:''}
+    ${ahe!==null?`<p><b class="${ahe<=36?'warn':'gold'}">${h2AheTxt(ahe)}</b></p>${h2Lock('shop')?'<p class="small">踏入煉氣、坊市與歷練開放後，就能送藥回鄉續命。</p>':cureActions(f)}`:''}
     <div class="pick"><button data-m="h2go" data-id="side"><b>支線${L.length?`・${L.length} 件`:''}</b><small>${h2Urgent()?'<span class="warn">有支線快到期</span>':'遊歷時接下的請託'}</small></button>
     <button data-m="h2go" data-id="miles"><b>里程碑獎勵${cl?`<span class="gold">・可領 ${cl}</span>`:''}</b><small>修行路上自動達成</small></button>
     <button data-m="h2go" data-id="hist"><b>章回紀錄・${(f.hist||[]).length} 則</b><small>回看走過的劇情</small></button></div>${h2Foot()}`);
@@ -222,6 +256,7 @@ function h2Go(k){
   if(k==='x')return h2Hide();
   if(k==='menu'||k==='tide')return h2Show(k);
   if(S.dead&&!H2_FREE.includes(k)&&!k.startsWith('pv-'))return;
+  const lk=h2Lock(k);if(lk)return h2Tip(lk);
   if(k==='sec')return blocked()||h2Show('sec');
   if(k==='line'){const L=h2Line();if(L.go!=='guide')return h2Go(L.go);S.flags.h2seen=L.key;save();h2Show('guide');return h2Render()}
   if(k==='stone'){S.useStone=!S.useStone;save();return render()}
@@ -240,6 +275,7 @@ $('h2').addEventListener('click',e=>{
   const t=b.dataset.t;
   if(b.dataset.xtgo){h2Hide();if(!blocked())xtGo(b.dataset.xtgo);return}
   if(!t){if(b.dataset.h)h2Go(b.dataset.h);return}
+  if(h2Lock(t))return h2Tip(h2Lock(t));
   if(h2Open===t)return h2Hide();
   if(S.dead||blocked())return;
   if(t==='world'&&h2Fate()){h2Hide();return shopModal()}
@@ -257,7 +293,19 @@ OH.h2go=k=>{if(k!=='heal'&&!H2_FREE.includes(k)&&blocked())return;H2_GO[k]?.()};
   if(h2Quiet()){const c=$('card');c.querySelector('.seg')?.remove();c.querySelectorAll('.xt-prep').forEach(e=>e.remove());c.querySelector('h3').textContent=mqTab==='side'?'支線':'里程碑獎勵';
     c.querySelector('.row')?.insertAdjacentHTML('afterbegin','<button data-m="h2go" data-id="fate">返回主線</button>')}return r}}
 {const d0=relDetail;relDetail=function(){const r=d0.apply(this,arguments);if(h2Quiet())$('card').querySelector('[data-m=rlist]')?.remove();return r}}
-{const r0=render;render=function(){const out=r0.apply(this,arguments);h2Render();return out}}
-{const c0=closeModal;closeModal=function(){const r=c0.apply(this,arguments);if(h2On&&S&&!creating)h2Render();return r}}
+/* 未開放的功能從別的頁面（指引、行囊）也進不去 */
+{const G=(fn,k)=>function(){const lk=h2Lock(k);if(lk){if($('modal').open)closeModal();return h2Tip(lk)}return fn.apply(this,arguments)};
+  areaModal=G(areaModal,'explore');tourModal=G(tourModal,'tour');shopModal=G(shopModal,'shop');wtModal=G(wtModal,'wt');artModal=G(artModal,'art');
+  alchModal=G(alchModal,'alch');talModal=G(talModal,'tal');qiModal=G(qiModal,'qi');zhenModal=G(zhenModal,'zhen')}
+{const o0=orgModal;orgModal=function(...A){const r=o0.apply(this,A);if(!S.org&&h2Lock('join')){const c=$('card');
+  for(const b of c.querySelectorAll('[data-m=ojoin],[data-m=oexam]')){if(b.closest('.seg,.pick'))b.disabled=true;else b.outerHTML='<em class="warn">煉氣後可拜入</em>'}
+  c.querySelector('h3')?.insertAdjacentHTML('afterend','<p class="warn">踏入煉氣後才能拜入，現在可以先看看各宗的長短處。</p>')}return r}}
+for(const k of ['ojoin','oexam']){const f0=OH[k];OH[k]=function(){if(!S.org&&h2Lock('join'))return;return f0.apply(this,arguments)}}
+{const d0=dfModal;dfModal=function(){const r=d0.apply(this,arguments);for(const b of $('card').querySelectorAll('.tabs [data-m=dft]')){if({lw:h2Lock('df-lw'),mount:h2Lock('df-mount')}[b.dataset.id])b.remove()}return r}}
+{const g0=careGate;careGate=function(){const r=g0.apply(this,arguments);if(r&&h2Lock('shop'))$('card').querySelector('[data-m=cureq]')?.remove();return r}}
+{const r0=render;render=function(){h2Unlock();const out=r0.apply(this,arguments);h2Render();return out}}
+{const c0=closeModal;closeModal=function(){const r=c0.apply(this,arguments);if(S&&!creating){h2Unlock();if(h2On)h2Render()}return r}}
 addEventListener('resize',()=>{if(h2On&&S&&!creating)h2Render()});
+h2Ready=true;
+if(S&&!creating)h2Unlock();
 h2Render();
