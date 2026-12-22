@@ -307,8 +307,24 @@ function xtVoidGuide(manual){
   const tip=S.pxd?'破虛渡厄丹已生效。':has('hus')?'可備好護身符抵雷。':'';
   return canBreak()?hint(gate+tip,'break','查看衝關'):hint(gate+'可先閉關補足修為。'+(S.useStone?'靈石輔修已開。':''),'rest','去閉關');
 }
+// 修為到頂的那一次會出關，下次閉關才開始打磨。領獎只看原 xt8。
+function xtSummit(manual){
+  if(!manual&&(S.flags.xtSummitSkip||S.visits?.some(v=>v.state==='waiting')))return '';
+  const hint=(detail,route='rest',label='看閉關')=>xtGateHint(manual,'九霄圓滿','summitSkip',detail,route,label);
+  const left=lifeLeft();
+  if(left<=12)return hint(`壽元僅餘 ${secMoFmt(Math.max(0,left))}，不宜整年閉關。可先找找延壽之物。`,'bag','看行囊');
+  if(!atRealmCap())return hint('先將巔峰修為修滿。到瓶頸出關後，再閉關才會打磨根基。'+(S.useStone?'靈石輔修已開。':''));
+  const mo=secxEst(120).mo;
+  return hint(`已到瓶頸，再閉關約需 ${secMoFmt(mo)} 打磨根基至 10/10。`+
+    (left<=mo?'剩餘壽元不足，先留意年限。':'可分次進行。'));
+}
 function xtLateGuide(manual=false){
   if(S.dead)return '';
+  if(S.realm===6&&lastStage()&&S.xw>=need()*.8&&!S.lawStudy){
+    const final=XIANTU_STEPS.find(st=>st.id==='xt8');
+    if(!S.flags.xt?.xt8&&!S.flags.xtDone&&!final.ok())return xtSummit(manual);
+    if(!manual&&capDone())return '';
+  }
   if(S.realm===6||S.realm===5&&lawAny())return xtVoidGuide(manual);
   const law=S.realm===5;
   if(!law&&!(S.realm===4&&lastStage()&&(S.rf||S.xw>=need()*.8)))return xtYing(manual);
@@ -349,6 +365,7 @@ function xtLateGuide(manual=false){
   return hint(gate+tip,ready?'break':'rest',ready?'查看衝關':'看閉關');
 }
 function xtGo(k){
+  if(k==='summitSkip'){S.flags.xtSummitSkip=1;save();render();return}
   if(k==='voidPill'){
     const key=pqBestKey('poxu');
     if(key)bagOpenCats.add(bagCat(key));
