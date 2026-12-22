@@ -57,7 +57,11 @@ const visitEvents=[
   {id:'ying',event:'quietDay',reason:r=>visitAgain('ying','swordRack',r)?'company':''},
   {id:'han',event:'safeReturn',reason:r=>visitAgain('han','tassel',r)?'safe':''},
   {id:'helian',event:'myTurn',reason:r=>r?.stg>=2&&r.f?.respectedPride?'watch':''},
-  {id:'aman',event:'whiteWolf',reason:r=>r?.stg>=2&&r.f?.pettedWolf?'wolf':''}
+  {id:'aman',event:'whiteWolf',reason:r=>r?.stg>=2&&r.f?.pettedWolf?'wolf':''},
+  {id:'helian',event:'fiveSteps',reason:r=>visitAgain('helian','myTurn',r)?'near':''},
+  {id:'aman',event:'ownTrail',reason:r=>visitAgain('aman','whiteWolf',r)?'alone':''},
+  {id:'guyan',event:'lastStroke',reason:r=>r?.stg>=2&&r.f?.woreGuyanTalisman?'brush':''},
+  {id:'yuejian',event:'warmTea',reason:r=>r?.stg>=2&&r.f?.quietLake?'lake':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -73,7 +77,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -152,6 +156,46 @@ function visitText(v,letter){
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
 const visitStories={
+  'helian:fiveSteps':{
+    title:'這回不必退了',
+    meet:['赫連驕在石階上挑了個位置坐下，拿掌心的火烘著兩隻涼透的茶盞。',
+      '「今日練功又出了岔子？」你正要依著舊例走開幾步，袖口卻被她一把攥住。',
+      '「站住。我好端端的。」','她鬆了手，將一隻暖好的茶盞推到身旁。',
+      '「你這人，叫你退五步，你就記得退五步。也不問問我，今日想不想有人坐近些。」',
+      '你在她身邊坐下。她低著頭吹茶，耳尖比掌心的火還紅。'],
+    letter:['「我在你門前坐了一會兒。石階夠寬，坐兩個人綽綽有餘。」',
+      '「下次見我坐在那兒，別又規規矩矩地退開五步。」','「旁邊的位置，給你留的。」','——赫連驕']
+  },
+  'aman:ownTrail':{
+    title:'今天我自己來',
+    meet:['門外響起一聲輕快的招呼。你探頭往阿蠻身後看了看，她立刻伸開雙臂擋住你的視線。',
+      '「別找了，大白在山裡帶小狼呢！」','她拉著你走到山徑旁，蹲下來指著一排淺淺的爪印。那串腳印到了岔口，便拐向另一頭。',
+      '「以前每到這兒，我都說，大白，咱們去看他吧。」','她用指尖沿著自己的鞋印，一路畫到你腳邊。',
+      '「今天牠不來，我才發現，原來我一個人也把這條路走得這麼熟。」'],
+    letter:['「今天沒帶大白，牠忙著教小狼認路。」','「我走到岔口，還是習慣喊了牠一聲。喊完才想起來，今天是我自己想來看你。」',
+      '「所以這回的信，只有我一個人的名字。」','——阿蠻']
+  },
+  'guyan:lastStroke':{
+    title:'最後那一筆',
+    meet:['顧言攤開一張薄紙。紙上只有一道彎彎的墨痕，末尾俐落地往上一挑。',
+      '「上回那張護身符，你一下就收進衣襟裡了。其實，我差一點就把它揉掉了。」',
+      '他指著紙上的墨痕。「師兄們收筆都很直，我一緊張，就會在這裡拐個小彎。」',
+      '「今日師父把一疊符混在一塊兒，我一眼就認出自己畫的那張。」',
+      '他抬起頭，這次沒急著問你好不好看。','「以後，我想把這一筆留下來。」'],
+    letter:['「你收下的那張護身符，最後一筆是歪的。我一直想找機會跟你說。」',
+      '「今天又畫了一張，這回是我故意讓它彎的。」','「下次若在一堆符裡認出我的筆跡，記得告訴我。」','——顧言',
+      '落款的最後一筆，輕輕向上挑了個彎。']
+  },
+  'yuejian:warmTea':{
+    title:'等茶涼的人',
+    meet:['月見清來時，壺口竟冒著熱氣。','你接過茶盞，忍不住笑了。「我還以為寒月宮的茶，生來就是冷的。」',
+      '「起初也是熱的。」他垂眼看了看杯裡的茶葉。「從前在湖邊，常常坐著坐著，就忘了喝。」',
+      '你們靜靜地喝完一盞。他提起茶壺，又替你續上。','「那天你陪我坐了一刻鐘。」',
+      '「我回去才發覺，那是我頭一回，盼著茶涼得慢一些。」'],
+    letter:['「今日帶了熱茶來。等了一陣，茶又涼成了那晚冰湖邊的滋味。」',
+      '「這才想起，上回只問你喜不喜歡湖邊的清靜，倒忘了問你，茶愛喝熱的，還是涼的？」',
+      '「下回見面，再答我就好。」','——月見清']
+  },
   'ying:quietDay':{
     title:'今日不練劍',
     meet:['應無塵來時，手裡沒提劍。','你往他身後看了一眼。他說：「留在劍架上了。」',

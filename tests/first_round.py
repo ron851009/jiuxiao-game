@@ -213,6 +213,112 @@ with sync_playwright() as pw:
                 panel('rest','閉關')
     ev("closeModal();loadSave(JSON.parse(pre3b));render()")
     print('PASS 3E guide')
+    # 3F: the other outcomes also get actual choice results, never a fabricated echo.
+    for story,options in [('v2_sib',(1,0,2)),('v2_salvage',(1,0,2)),('v2_escort',(4,0,1,2))]:
+        for variant,j in enumerate(options):
+            ev(f"""closeModal();loadSave(JSON.parse(pre3b));S.realm=3;S.flags.explored=1;S.m=100;S.day=0;S.bag={{heal:1}};S.storyFollow=null;
+               window.sid='{story}';S.tn={{}};S.echoBook={{}};curArea=[...AREAS,...TOURS].find(a=>a.id===SV2[sid].a);touring=!!curArea.tour""")
+            if story=='v2_escort':
+                flag='xabc'[variant]
+                ev(f"S.tn[sid]={{s:3,x:0,f:'{flag}',h:[],m:99,d:2970}}")
+            else:
+                ev("S.tn[sid]={s:2,x:0,f:'',h:[],m:99,d:2970}")
+            ev("curEv=svSeg(sid,ECHOES[sid].segment);renderEvent()")
+            tap(f'[data-m=ch][data-i="{j}"]')
+            assert bool(p.locator('[data-m=echo]').count())==(variant==0)
+            if variant==0:
+                tap('[data-m=echo]')
+                assert ev("!$('card').innerText.includes(ECHOES[sid].text)")
+                tap('[data-m=echoBack]')
+            if story!='v2_escort':
+                assert not ev('echoReady(sid)')
+                ev("curEv=svSeg(sid,4);renderEvent()")
+                tap('[data-m=ch]:visible')
+            assert ev("!!svSt(sid).x")
+            assert ev("S.day+=6;!echoReady(sid)")
+            assert ev("S.day++;!!echoReady(sid)")== (variant==0)
+            if variant:continue
+            assert ev("!echoFor(curArea,{pri:1})&&!echoFor(curArea,CHILDEV)&&!echoFor(curArea,{tnSeg:2})")
+            assert ev("S.storyFollow={};!echoFor(curArea,null)")
+            assert ev("S.storyFollow=null;S.pendJ=1;!echoFor(curArea,null)")
+            assert ev("S.pendJ=0;echoFor(curArea,null)===sid")
+            if story=='v2_sib':
+                assert ev("S.tn.v2_seed={s:1,x:0};!echoFor(curArea,null)")
+                ev("delete S.tn.v2_seed;Math.random=()=>.99;explore(AREAS.indexOf(curArea));Math.random=rng3b")
+                assert ev("curEv.tnId==='xm_zhang'&&echoReady(sid)")
+                tap('[data-m=ch][data-i="2"]')
+                assert ev("S.tn.xm_zhang.s===1&&echoReady(sid)")
+                # Same pending entry once the valley's main stories have ended.
+                ev("closeModal();S.storyFollow=null;for(const [k,t] of Object.entries(TNP))if(t.main&&t.a==='valley')S.tn[k]={s:t.segs,x:1};Math.random=()=>.99;explore(0);Math.random=rng3b")
+            else:
+                ev('Math.random=()=>.99;S.shxFree=1;tourGo(TOURS.indexOf(curArea));Math.random=rng3b')
+            assert '已補記回音' in p.inner_text('#card')
+            tap('[data-m=echo]')
+            assert ev("$('card').innerText.includes(ECHOES[sid].text)")
+            assert ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));!echoReady(sid)&&Object.keys(S.echoBook).length===1")
+            assert ev("delete S.echoBook;!echoReady(sid)")
+    ev("closeModal();loadSave(JSON.parse(pre3b));render()")
+    print('PASS 3F valley, salvage and escort, alternate endings, priority and reload')
+    # 3F: advice must open a panel without spending supplies or starting a tribulation.
+    ev("""closeModal();loadSave(JSON.parse(pre3b));S.realm=4;S.stage=R().st.length-1;S.xw=need()*.79;
+       S.bag={};S.stones=0;S.flags.xt={xt7:1};S.tal.known=[];S.arts=[];S.eq={};S.rf=0;S.inj=0;render()""")
+    assert not ev("xtLateGuide()")
+    ev("S.xw=need()*.8;render()")
+    panel('rest','閉關')
+    ev("closeModal();S.bag={'hus~1':1};render()")
+    assert '可能失手' in p.inner_text('#xtAdvice')
+    panel('yingTalisman','護身符')
+    ev("closeModal();S.bag={fz2:1,ink:1};S.tal.known=['hus'];render()")
+    panel('ward','護身符')
+    assert p.locator('[data-m=draw][data-id=hus]').is_enabled()
+    ev("closeModal();S.bag={};S.stones=mprice(FSHOP.find(t=>t.id==='hus'));S.mstock={y:year()-1,hus:1};render()")
+    assert ev("S.mstock.y===year()-1")
+    panel('wardShop','護身符')
+    assert p.locator('[data-shop=talismans][open]').count()
+    ev("closeModal();S.mstock.hus=1;S.xw=need();render()")
+    assert '運功護體' in p.inner_text('#xtAdvice')
+    panel('break','三道天雷')
+    ev("closeModal();S.stones=0;S.bag.heal=1;render()")
+    assert '回春丹' in p.inner_text('#xtAdvice')
+    ev("S.bag={};S.arts=[mkArt('jie',3,0),mkArt('jia',3,0)];render()")
+    panel('equip','玄鐵甲')
+    ev("closeModal();S.eq.arm=S.arts[1].u;S.arts[1].natal=1;render()")
+    assert '不耗耐久' in p.inner_text('#xtAdvice')
+    assert ev("S.arts[1].dur=0;S.visits=[{state:'waiting'}];!xtLateGuide()&&xtLateGuide(true).includes('運功護體')")
+    ev("S.visits=[];S.inj=24;S.rf=1;S.xw=need()*.5;render()")
+    panel('heal','療傷')
+    ev("closeModal();S.inj=0;render()")
+    assert '補回修為' in p.inner_text('#xtAdvice')
+    tap('#xtAdvice [data-xtgo=tribSkip]')
+    ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));questModal('guide')")
+    assert not ev("xtLateGuide()") and p.locator('#card [data-xtgo=rest]').count()
+    ev("closeModal();delete S.flags.xtTribSkip;S.rf=0;S.xw=need();S.bag={hus:3};S.xj=95;S.gg=9;S.race='ren';S.m=14;render()")
+    assert '七成傷害' in p.inner_text('#xtAdvice')
+    panel('break','三道天雷')
+    ev('Math.random=()=>.1')
+    tap('[data-m=btgo]')
+    for strike in range(3):
+        assert ev('TB.n')==strike
+        tap('[data-m=tb][data-id=hus]')
+    ev('Math.random=rng3b')
+    assert ev('S.realm===5&&!has("hus")&&XIANTU_STEPS.length===14')
+    tap('[data-m=close]')
+    panel('field','外出歷練')
+    ev("closeModal();S.lw=[{...lwOf('canglang'),p:0,need:6}];S.stones=0;render()")
+    assert '尚不足' in p.inner_text('#xtAdvice')
+    panel('laws','參悟法則')
+    assert p.locator('[data-fold=law][open]').count() and not ev('S.lawStudy')
+    ev("closeModal();S.stones=LAWCOST[0];render()")
+    assert '無須先煉化' in p.inner_text('#xtAdvice')
+    panel('laws','參悟法則')
+    assert not ev('S.lawStudy')
+    ev("closeModal();S.lawPick=1;render()")
+    assert '玉簡' in p.inner_text('#xtAdvice')
+    tap('#xtAdvice [data-xtgo=lawSkip]')
+    assert ev("!xtLateGuide()&&!!xtLateGuide(true)")
+    assert ev("S.law={fire:1};!xtLateGuide(true)")
+    ev("closeModal();loadSave(JSON.parse(pre3b));render()")
+    print('PASS 3F guide, three strikes, stock, quality, law and skips')
     for person,sex,arc,flag in [('lu','f',3,'askedSeaTrip'),('xu','m',2,'wroteBlankPage')]:
         for choice in (1,0):
             ev(f"loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=2;S.flags.{person}=1;S.fav.{person}=65;S.rom={{{person}:{{arc:{arc},stg:2,tr:66,f:{{}}}}}}")
@@ -222,9 +328,10 @@ with sync_playwright() as pw:
             assert ev("!!visitDeliver()")== (choice==0)
         assert ev("S.day+=30;visitSync();S.visits[0].state==='letter'")
     print('PASS 3C choices')
-    # 3D / 3E first visits require the real reply. No gift-only, same-sex or other-spouse delivery.
+    # 3D / 3E / 3F first visits require the real reply. No gift-only, same-sex or other-spouse delivery.
     for person,arc,flag,answer in [('ying',1,'sharedRack',0),('han',3,'taughtKnot',1),
-                                     ('helian',1,'respectedPride',0),('aman',0,'pettedWolf',0)]:
+                                     ('helian',1,'respectedPride',0),('aman',0,'pettedWolf',0),
+                                     ('guyan',1,'woreGuyanTalisman',0),('yuejian',0,'quietLake',0)]:
         sex,other=('m','f') if person in ('helian','aman') else ('f','m')
         for choice in (0,1,2):
             ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=3;S.flags.{person}=1;S.fav.{person}=75;S.rom={{{person}:{{arc:{arc},stg:2,tr:66,f:{{}}}}}}")
@@ -246,7 +353,8 @@ with sync_playwright() as pw:
                 assert ev(stats)==before
                 assert ev("S.visits[0].readVia==='letter'&&!visitDeliver()")
     for person,first,second,sex in [('lu','cloudSea','freeDay','f'),('xu','river','firstHill','m'),
-                                    ('ying','swordRack','quietDay','f'),('han','tassel','safeReturn','f')]:
+                                    ('ying','swordRack','quietDay','f'),('han','tassel','safeReturn','f'),
+                                    ('helian','myTurn','fiveSteps','m'),('aman','whiteWolf','ownTrail','m')]:
         ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=3;S.flags.{person}=1;S.rom={{{person}:{{stg:3,tr:75,f:{{}}}}}};S.m=100;S.day=0;S.visits=[{{id:'{person}',event:'{first}',state:'letter',sent:0}}]")
         assert ev("!visitDeliver()&&visitRead(false,visitKey(S.visits[0]))")
         assert ev("S.m+=2;S.day=29;!visitDeliver()")
@@ -254,18 +362,19 @@ with sync_playwright() as pw:
         assert ev(f"S.dao={{id:'{person}'}};!!visitDeliver()&&S.visits[1].event==='{second}'")
         assert ev("visitRead(true);!visitDeliver()&&S.visits.length===2")
     # The first visit's delivery date is not its reading date, including on a legacy save.
-    for who,first in [('ying','swordRack'),('han','tassel')]:
-        ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='f';S.realm=3;S.flags.{who}=1;S.rom={{{who}:{{stg:3}}}};S.visits=[{{id:'{who}',event:'{first}',state:'read',sent:0}}];S.m=100;S.day=0")
+    for who,first in [('ying','swordRack'),('han','tassel'),('helian','myTurn'),('aman','whiteWolf')]:
+        sex,other=('m','f') if who in ('helian','aman') else ('f','m')
+        ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=3;S.flags.{who}=1;S.rom={{{who}:{{stg:3}}}};S.visits=[{{id:'{who}',event:'{first}',state:'read',sent:0}}];S.m=100;S.day=0")
         assert ev('!visitDeliver()&&S.visits[0].confirmedDay===svClock()&&!S.visits[0].readDay')
-        assert ev("S.m+=3;S.sex='m';!visitDeliver()")
-        assert ev("S.sex='f';!!visitDeliver()&&S.visits.length===2")
+        assert ev(f"S.m+=3;S.sex='{other}';!visitDeliver()")
+        assert ev(f"S.sex='{sex}';!!visitDeliver()&&S.visits.length===2")
     ev("closeModal();loadSave(JSON.parse(pre3b));S.sex='m';S.realm=3;S.flags.aman=S.flags.helian=1;S.rom={aman:{stg:2,f:{pettedWolf:1}},helian:{stg:1,f:{respectedPride:1}}};visitSync();S.rom.helian.stg=2")
     assert ev("!!visitDeliver()&&S.visits[0].id==='aman'&&!visitDeliver()&&S.visits[1].state==='queued'")
     assert ev("S.m++;!!visitDeliver()&&S.visits[1].id==='helian'&&S.visits[0].state==='letter'")
     assert ev("S.m++;visitSync();save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));visitPending().length===2")
     assert ev("visitRead(false,'helian:myTurn')&&visitRead(false,'aman:whiteWolf')&&!visitDeliver()&&!visitPending().length&&S.visits.length===2")
     ev('closeModal();loadSave(JSON.parse(pre3b));render()')
-    print('PASS 3D / 3E eligibility, letters, spouse, 89/90 days and no extra rewards')
+    print('PASS 3D / 3E / 3F eligibility, letters, spouse, 89/90 days and no extra rewards')
     for i in range(3):
         ev("loadSave(JSON.parse(pre3b));S.sex='m';S.flags.lin={s:'saved',m:0};S.flags.explored=1;S.realm=1;S.rom={lin:{stg:2,tr:70,f:{}}};S.fav.lin=65")
         answer3b('lin',i)
