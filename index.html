@@ -565,7 +565,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.35</span>：仙途指引新增金丹期本命法寶、天地靈物與洞府陣法提示。因果簿新增《河妖傳聞》《曬鹽灘的鹹泉》《荒村義莊》回音。陸行舟與許知意再訪，應無塵與韓烈初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.36</span>：仙途指引新增衝擊元嬰與元神出竅提示。因果簿新增《大水將至》《援軍未到》《青石鎮志》回音。應無塵與韓烈再訪，赫連驕與阿蠻初訪。</p>
 </section>
 </div>
 
@@ -3458,7 +3458,11 @@ const visitEvents=[
   {id:'lu',event:'freeDay',reason:r=>visitAgain('lu','cloudSea',r)?'leisure':''},
   {id:'xu',event:'firstHill',reason:r=>visitAgain('xu','river',r)?'outing':''},
   {id:'ying',event:'swordRack',reason:r=>r?.stg>=2&&r.f?.sharedRack?'space':''},
-  {id:'han',event:'tassel',reason:r=>r?.stg>=2&&r.f?.taughtKnot?'knot':''}
+  {id:'han',event:'tassel',reason:r=>r?.stg>=2&&r.f?.taughtKnot?'knot':''},
+  {id:'ying',event:'quietDay',reason:r=>visitAgain('ying','swordRack',r)?'company':''},
+  {id:'han',event:'safeReturn',reason:r=>visitAgain('han','tassel',r)?'safe':''},
+  {id:'helian',event:'myTurn',reason:r=>r?.stg>=2&&r.f?.respectedPride?'watch':''},
+  {id:'aman',event:'whiteWolf',reason:r=>r?.stg>=2&&r.f?.pettedWolf?'wolf':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -3474,7 +3478,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -3553,6 +3557,43 @@ function visitText(v,letter){
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
 const visitStories={
+  'ying:quietDay':{
+    title:'今日不練劍',
+    meet:['應無塵來時，手裡沒提劍。','你往他身後看了一眼。他說：「留在劍架上了。」',
+      '「今日不練劍？」','他點了點頭，在你身旁坐下。遠處松濤一陣一陣，誰也沒再開口。',
+      '直到一片落葉打著旋兒飄進茶盞，你才想起還沒問他來意。','「我想來陪你坐一會兒。」',
+      '他伸手拈去那片葉子。','「已經坐了好一會兒了。」你笑道。','「嗯。」他把茶又添滿了。「再坐一會兒。」'],
+    letter:['「今日不練劍，便想來陪你坐一會兒。」','「在門前石階上坐了半晌，才發現從這裡能聽見兩處松濤，遠近各一道。」',
+      '「下回，你也聽聽。」','——應無塵']
+  },
+  'han:safeReturn':{
+    title:'沒說出口的擔心',
+    meet:['「來來來，陪我過兩招！」','韓烈隔著老遠便喊了起來。可等你擺好架勢，他反倒繞著你走了一圈。',
+      '「手抬高點。嗯……這邊呢？動著疼不疼？」','你收了招。「你究竟是來切磋，還是來探傷的？」',
+      '「誰說我……」韓烈噎了一下，伸手撥了撥劍穗，末了自己先笑了。',
+      '「好吧。我聽說你出門了，總想親眼看看你平安回來。」','「看見了。這下能回去睡個好覺啦！」'],
+    letter:['「我來找你切磋。你若回來了，記得捎個信。」','底下又添了幾個大字。','「不切磋也成！」',
+      '「就寫個『安』字，讓我知道你好好的。」','——韓烈']
+  },
+  'helian:myTurn':{
+    title:'這次換我來',
+    meet:['赫連驕站在洞府前，抬手指了指背風的石凳。「坐。趕了這麼久的路，歇一歇。」',
+      '還沒等你答話，她已走開五步，背過身去。','你看著她的背影，忽然想起火山靈脈旁，那瓶擱在地上的燙傷膏。',
+      '「怎麼，連幾步都記得？」','「你那時候倒是很懂得替人留面子。」',
+      '她一揚下巴，守在山徑口。「這次換我來。你只管歇著，誰來我都替你擋了。」'],
+    letter:['「上回在火山邊，你放下藥就退開五步。別以為我沒數。」',
+      '「你若也有哪天累了，來找我。我替你守著，半句都不問。」','「五步，絕不偷看。」','——赫連驕']
+  },
+  'aman:whiteWolf':{
+    title:'大白想你了',
+    meet:['門外先探進來一顆毛茸茸的腦袋。你才伸手，大白便熟門熟路地把下巴擱進你掌心。',
+      '「大白想你了，非拉著我往這兒跑！」阿蠻從牠背後探出頭來。',
+      '你撓著大白的下巴，隨口問：「那牠怎麼知道我住哪兒？」',
+      '「我帶的路呀，我一早就想來……」','阿蠻忽然住了口。大白抖抖耳朵，仰頭看她。',
+      '「好啦，是我也想你了！」她蹲到你身邊，笑著揉亂了大白一身銀毛。'],
+    letter:['「大白想你了。今天到了你門口，怎麼哄都不肯走。」','「牠還記得你撓下巴的手法呢。」',
+      '紙上印著一枚沾墨的爪印，旁邊擠著小小一行字。','「還有，我也想你了。」','——阿蠻']
+  },
   'lu:freeDay':{
     title:'留給自己的一日',
     meet:['陸行舟難得沒有穿著那身整整齊齊的宗門弟子服。他靠在洞府外的樹下，嘴裡叼著一根草葉，見你回來，笑著抬了抬手。',
@@ -11773,6 +11814,9 @@ Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
 const ECHO_DAYS=7;
 const ECHOES={
+  v2_flood:{segment:3,choice:'護送老弱遷移到高處',text:'渡口後頭多了一道石階，曲曲折折，一直通到高處。你走上幾步，認出這正是洪水那夜，你背著老人走過的小路。\n一位老婦人拄著杖，走到半途，坐在石階旁的矮凳上歇腳。\n「石頭是各家湊的。起先他們砌得高，我試走一回，又叫他們拆了重砌。」\n她用杖尖點了點腳下。「這回水再來，我自個兒就走得上去啦。」'},
+  v2_relief:{segment:3,choice:'留在交接點等接應，替撤離的人爭取時間',text:'荒村外，幾個鄰村人正趕著牛車往回走。岔路口還留著一盞燈。\n提燈的青年認出了你。「那晚我坐在糧車上，回頭看了好幾趟。每回看，你都還站在這兒。」\n遠處傳來車輪輾過碎石的聲響。他把燈舉高了些。\n「還有一車，載著幾位走不快的老人家。這回換我等他們。」'},
+  v2_annals:{segment:3,choice:'兩種說法都記下，註明異說，不刪',text:'青石村口，兩個孩子攤開鎮志，正拿紙拓碑上的字。建村那一頁，兩種說法旁邊都畫了小圈。\n「碑上只刻了三戶人家，怎麼老人家說的還多一戶？」\n「去問問那一家的後人呀。祠堂裡說不定還留著族譜。」\n兩人把紙捲好，抱著書跑遠了。那一欄「異說」底下，多了一行歪歪斜斜的小字。\n「等查到了，再回來寫。」'},
   v2_turtle:{segment:3,choice:'回岸上叫船戶一起來幫忙',text:'再到渡口時，你發現河面多了幾根繫著紅布的木樁。\n一艘漁船正要出航，掌舵的少年嫌繞路麻煩，想從深水處穿過。老船夫敲了敲他的腦袋。\n「那是人家的地方，咱們說好了的。」\n遠處的水面忽然泛起一圈漣漪。一顆碩大的龜首探出水面，朝漁船的方向望了一眼，又慢慢沉了下去。'},
   v2_salt:{segment:3,choice:'試曬一小盤，把鹹水槽搬到舊鹽棚',text:'舊鹽棚換了新瓦，棚前整整齊齊地排著幾只淺盤。一名婦人正把曬好的鹽仔細收進陶罐裡。見你走近，她笑著揭開罐蓋。\n「還記得當初那一小盤嗎？我們照著試了好多回，總算摸清了些門道。」\n她往村裡指了指。「如今各家灶頭上的鹽，已經不用全往鎮上買了。」\n不遠處，孩子們正提著水桶，從清澈的飲水溝旁嬉笑著跑過。'},
   v2_coffin:{segment:3,choice:'停下來對棺木說話，安撫亡者',text:'義莊門前，守莊老人正在替一具無人認領的棺木整理白布。他俯下身子，輕輕拍了拍棺蓋。\n「別急，天亮了，老頭子送你走一程。」\n見你站在門口，他有些不好意思地笑了。\n「上回看你那樣做，便也學著說上幾句。」\n他低頭把白布最後一角掖好。「活著的時候沒人惦記，走的時候，總該有人跟他說說話。」\n屋外的風漸漸停了。'},
@@ -17718,7 +17762,7 @@ function questModal(tab){
     for(const st of XIANTU_STEPS){const claimed=!!doneMap[st.id],unl=xtUnlocked(st);
       G[claimed?'got':!unl?'later':st.ok()?'claim':(st.req??0)>=S.realm?'now':'early'].push(st)}
     const fold=(k,t)=>G[k].length?(xtOpen.has(k)?`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>收起 ▾</span></button>${G[k].map(card).join('')}`:`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>展開 ▸</span></button>`):'';
-    body=`<div class="pick">${S.realm===3?'':S.realm===2?xtJindan(true):xtFoundation(true)||xtAdvice(true)}</div><p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
+    body=`<div class="pick">${S.realm===3||S.realm===4?xtYing(true):S.realm===2?xtJindan(true):xtFoundation(true)||xtAdvice(true)}</div><p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
     ${G.claim.length?`<div class="pick"><button class="go" data-m="xtall"><b>全部領取（${G.claim.length}）</b><small>一次領完所有可領的仙途獎勵</small></button></div>`:''}
     <div class="mq-list">${[...G.claim,...G.now].map(card).join('')}${G.claim.length+G.now.length?'':'<p class="empty">目前境界的目標都完成了。</p>'}
     ${fold('early','較早境界未完成')}${fold('later','之後的目標（境界未到）')}${fold('got','已領取')}</div>`;
@@ -17759,7 +17803,7 @@ function jiuyouFinaleModal(){
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
+  const hint=$('xtAdvice'),html=xtNearYing()||S.realm===4?xtYing():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -17997,7 +18041,48 @@ function xtJindan(manual=false){
     <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
     ${manual?'':'<div class="xt-actions"><button type="button" data-xtgo="danSkip">略過</button></div>'}</div>`;
 }
+function xtNearYing(){
+  return S.realm===3&&lastStage()&&(S.rf||S.xw>=need()*.8);
+}
+function xtYing(manual=false){
+  const soul=S.realm===4;
+  if(S.dead||(!soul&&!xtNearYing()))return '';
+  const skipped=soul?S.flags.xtSoulSkip||S.flags.xt?.xt7:S.flags.xtYingSkip;
+  if(!manual&&(skipped||S.visits?.some(v=>v.state==='waiting')))return '';
+  const title=soul?'元神出竅':rk()==='ren'?'斬魔成嬰':BRK[rk()][3];
+  const hint=(detail,action,label)=>`<div class="xt-prep"><small>仙途指引・${title}</small>
+    <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
+    ${manual?'':`<div class="xt-actions"><button type="button" data-xtgo="${soul?'soulSkip':'yingSkip'}">略過</button></div>`}</div>`;
+  if(soul)return hint(S.ysUsed?'本世已用過元神出竅，往後遇險要多留心。':
+    '遇致命一擊時，元神可出竅保命一次，代價是重傷三年、當前修為減半。','soul','看境界表');
+  if(hurt())return hint(S.rf?'衝關失利，先養好傷勢再作打算。':'帶傷衝關會降低突破機會，宜先療傷。','heal','閉關療傷');
+  const ready=canBreak();
+  if(S.rf&&!ready)return hint(S.useStone?'可閉關補回修為，靈石輔修已開。':'可先免費閉關補回修為。','rest','去閉關');
+  if(S.xj<50){
+    const tip=hasT('calm')?'靜心天賦能讓遊歷回復的心境加倍。':'下山遊歷可舒緩心緒。';
+    return hint('心境偏低，'+tip+(!S.qx&&has('calm')?'衝關前也可服清心丹。':''),'yingTour','下山遊歷');
+  }
+  const dc=demonChance();
+  if(S.demon&&dc<95)return hint(`心魔尚有 ${S.demon} 層。遊歷行善有機會化解心魔，提高過關把握。`,'yingTour','下山遊歷');
+  const gate=`先過心魔關，再判定${rk()==='ren'?'成嬰':rn(4)}。`;
+  if(dc<95&&!S.dh){
+    const aid=has('dhd')?'定魂丹':has('dhf')?'定魂符':'';
+    if(aid)return hint(gate+`衝關前可用行囊裡的${aid}助過心魔關。`,ready?'break':has('dhd')?'bag':'yingTalisman',ready?'查看衝關':'查看行囊');
+    const recipe=RECIPES.find(r=>r.id==='dhd');
+    if(!rLock(recipe)&&hasMat(recipe))return hint('材料已齊，可試煉定魂丹，提高心魔關的成功率。','yingPill','去丹房');
+    const cost=price('dhd');
+    if(S.stones>=cost)return hint(`清河坊市丹鋪有定魂丹，售 ${cost} 靈石，可助過心魔關。`,'foundationShop','去坊市');
+  }
+  const note=dc>=95?'心魔關成功率已達上限。':S.dh?'定魂加成已生效。':'定魂丹並非必需。';
+  return ready?hint(gate+note+`合計成功率 ${chanceTotal3()}%。`,'break','查看衝關'):
+    hint(gate+'可先閉關累積修為。','rest','查看閉關');
+}
 function xtGo(k){
+  if(k==='yingSkip'||k==='soulSkip'){S.flags[k==='yingSkip'?'xtYingSkip':'xtSoulSkip']=1;save();render();return}
+  if(k==='yingTour')return tourModal();
+  if(k==='yingTalisman'){bagOpenCats.add('tal');return bagModal()}
+  if(k==='yingPill'){alSel=RECIPES.findIndex(r=>r.id==='dhd');alchModal();return}
+  if(k==='soul')return realmTableModal();
   if(k==='goldSkip'){S.flags.xtGoldSkip=1;save();render();return}
   if(k==='arrays'||k==='plans'){zhenOpenCats.add(k==='plans'?'tu':'arr');return zhenModal()}
   if(k==='danSkip'){S.flags.xtDanSkip=1;save();render();return}

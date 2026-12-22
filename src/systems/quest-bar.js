@@ -1,7 +1,7 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
+  const hint=$('xtAdvice'),html=xtNearYing()||S.realm===4?xtYing():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -239,7 +239,48 @@ function xtJindan(manual=false){
     <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
     ${manual?'':'<div class="xt-actions"><button type="button" data-xtgo="danSkip">略過</button></div>'}</div>`;
 }
+function xtNearYing(){
+  return S.realm===3&&lastStage()&&(S.rf||S.xw>=need()*.8);
+}
+function xtYing(manual=false){
+  const soul=S.realm===4;
+  if(S.dead||(!soul&&!xtNearYing()))return '';
+  const skipped=soul?S.flags.xtSoulSkip||S.flags.xt?.xt7:S.flags.xtYingSkip;
+  if(!manual&&(skipped||S.visits?.some(v=>v.state==='waiting')))return '';
+  const title=soul?'元神出竅':rk()==='ren'?'斬魔成嬰':BRK[rk()][3];
+  const hint=(detail,action,label)=>`<div class="xt-prep"><small>仙途指引・${title}</small>
+    <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
+    ${manual?'':`<div class="xt-actions"><button type="button" data-xtgo="${soul?'soulSkip':'yingSkip'}">略過</button></div>`}</div>`;
+  if(soul)return hint(S.ysUsed?'本世已用過元神出竅，往後遇險要多留心。':
+    '遇致命一擊時，元神可出竅保命一次，代價是重傷三年、當前修為減半。','soul','看境界表');
+  if(hurt())return hint(S.rf?'衝關失利，先養好傷勢再作打算。':'帶傷衝關會降低突破機會，宜先療傷。','heal','閉關療傷');
+  const ready=canBreak();
+  if(S.rf&&!ready)return hint(S.useStone?'可閉關補回修為，靈石輔修已開。':'可先免費閉關補回修為。','rest','去閉關');
+  if(S.xj<50){
+    const tip=hasT('calm')?'靜心天賦能讓遊歷回復的心境加倍。':'下山遊歷可舒緩心緒。';
+    return hint('心境偏低，'+tip+(!S.qx&&has('calm')?'衝關前也可服清心丹。':''),'yingTour','下山遊歷');
+  }
+  const dc=demonChance();
+  if(S.demon&&dc<95)return hint(`心魔尚有 ${S.demon} 層。遊歷行善有機會化解心魔，提高過關把握。`,'yingTour','下山遊歷');
+  const gate=`先過心魔關，再判定${rk()==='ren'?'成嬰':rn(4)}。`;
+  if(dc<95&&!S.dh){
+    const aid=has('dhd')?'定魂丹':has('dhf')?'定魂符':'';
+    if(aid)return hint(gate+`衝關前可用行囊裡的${aid}助過心魔關。`,ready?'break':has('dhd')?'bag':'yingTalisman',ready?'查看衝關':'查看行囊');
+    const recipe=RECIPES.find(r=>r.id==='dhd');
+    if(!rLock(recipe)&&hasMat(recipe))return hint('材料已齊，可試煉定魂丹，提高心魔關的成功率。','yingPill','去丹房');
+    const cost=price('dhd');
+    if(S.stones>=cost)return hint(`清河坊市丹鋪有定魂丹，售 ${cost} 靈石，可助過心魔關。`,'foundationShop','去坊市');
+  }
+  const note=dc>=95?'心魔關成功率已達上限。':S.dh?'定魂加成已生效。':'定魂丹並非必需。';
+  return ready?hint(gate+note+`合計成功率 ${chanceTotal3()}%。`,'break','查看衝關'):
+    hint(gate+'可先閉關累積修為。','rest','查看閉關');
+}
 function xtGo(k){
+  if(k==='yingSkip'||k==='soulSkip'){S.flags[k==='yingSkip'?'xtYingSkip':'xtSoulSkip']=1;save();render();return}
+  if(k==='yingTour')return tourModal();
+  if(k==='yingTalisman'){bagOpenCats.add('tal');return bagModal()}
+  if(k==='yingPill'){alSel=RECIPES.findIndex(r=>r.id==='dhd');alchModal();return}
+  if(k==='soul')return realmTableModal();
   if(k==='goldSkip'){S.flags.xtGoldSkip=1;save();render();return}
   if(k==='arrays'||k==='plans'){zhenOpenCats.add(k==='plans'?'tu':'arr');return zhenModal()}
   if(k==='danSkip'){S.flags.xtDanSkip=1;save();render();return}
