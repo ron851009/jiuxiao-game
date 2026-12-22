@@ -565,7 +565,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.37</span>：仙途指引新增渡劫化神與參悟法則提示。因果簿新增《谷口的採藥兄妹》《沉貨打撈》《歸鄉的鏢師》回音。赫連驕與阿蠻再訪，顧言與月見清初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.38</span>：仙途指引新增衝擊煉虛與法則融合提示。因果簿新增《斷崖鐵索》《殘卷拼圖》《濕透的航海圖》回音。顧言與月見清再訪，紅綃與方寸初訪。</p>
 </section>
 </div>
 
@@ -3467,7 +3467,11 @@ const visitEvents=[
   {id:'helian',event:'fiveSteps',reason:r=>visitAgain('helian','myTurn',r)?'near':''},
   {id:'aman',event:'ownTrail',reason:r=>visitAgain('aman','whiteWolf',r)?'alone':''},
   {id:'guyan',event:'lastStroke',reason:r=>r?.stg>=2&&r.f?.woreGuyanTalisman?'brush':''},
-  {id:'yuejian',event:'warmTea',reason:r=>r?.stg>=2&&r.f?.quietLake?'lake':''}
+  {id:'yuejian',event:'warmTea',reason:r=>r?.stg>=2&&r.f?.quietLake?'lake':''},
+  {id:'guyan',event:'signature',reason:r=>visitAgain('guyan','lastStroke',r)?'name':''},
+  {id:'yuejian',event:'stoneSeat',reason:r=>visitAgain('yuejian','warmTea',r)?'sun':''},
+  {id:'hongxiao',event:'honeyShare',reason:r=>r?.stg>=2&&r.f?.honeySecret?'honey':''},
+  {id:'fangcun',event:'slowPetal',reason:r=>r?.stg>=2&&r.f?.praisedLotus?'gear':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -3483,7 +3487,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf','guyan:lastStroke','yuejian:warmTea'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -3562,6 +3566,49 @@ function visitText(v,letter){
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
 const visitStories={
+  'guyan:signature':{
+    title:'第一張落款',
+    meet:['顧言從袖裡取出兩張符樣，並排放在石桌上。你一眼就認出了左邊那道微微上挑的彎。',
+      '「我就知道你認得。」他笑起來，這才把壓在紙角的手挪開。',
+      '底下端端正正寫著「顧言」兩個字。',
+      '「明日要下山教人畫符。以往發給大家的符樣，我總怕寫上名字，叫人挑出錯來。」',
+      '他把筆蘸飽了墨，往你身邊挪了挪。「借我一刻鐘好不好？我想先講給你聽。」'],
+    letter:['「明日頭一回下山教人畫符。我在符樣上落了款，寫了兩遍，頭一遍竟把自己的名字寫錯了。」',
+      '「紙背畫了兩道符，猜猜哪道是我畫的？不許先翻過來看名字。」','——顧言',
+      '紙背兩道符，收筆處都帶著一個熟悉的小彎。']
+  },
+  'yuejian:stoneSeat':{
+    title:'石上半日晴',
+    meet:['月見清走到窗邊，側過頭看了一會兒日影。「還趕得上。」',
+      '他領你繞到洞府背後。原本冰涼的石頭曬透了，坐上去，暖意一點點透過衣裳。',
+      '「前些天經過這裡，我一個人坐到日落。」',
+      '你問他今日可帶了茶。他搖頭，往旁邊讓了半個身位。',
+      '「上回只顧著等茶涼，沒留神你坐的地方背著風沒有。今日我試過了，這邊暖。」'],
+    letter:['「洞府後有塊平石，午後有日頭，山風也吹不到。你得空時，去坐一坐。」',
+      '「若見我在那裡，不必回去取茶。等你取來，最暖的那一刻便過了。」','——月見清']
+  },
+  'hongxiao:honeyShare':{
+    title:'多算了一份',
+    meet:['紅綃坐在門檻上，低著頭，拿刀尖挑一個打死了的繩結。',
+      '「上回你說封口鬆。瞧，這回誰也別想打開了。」',
+      '結一鬆，罐底滾出兩顆歪歪扭扭的蜜糖。她拈起一顆，自己先咬了一口。',
+      '「那幫小鬼學會熬糖了。分糖時硬把我也算進去，還問那個替我保密的人愛不愛吃甜。」',
+      '她把另一顆推到你手邊。「我哪知道。這不，來問你了。」'],
+    letter:['「孩子們把靈蜂蜜熬成了糖，分的時候，連你那份都算了。」',
+      '「不許笑。我只說有個人替我撿過蜜罐，嘴很嚴。你愛不愛吃甜？下回親口告訴我。」','——紅綃',
+      '紙角畫了個罐子，封口上足足繞了七圈繩。']
+  },
+  'fangcun:slowPetal':{
+    title:'慢一拍的花瓣',
+    meet:['方寸把一朵拆去半邊外殼的赤銅蓮擱在桌上。「上回你說想看清齒輪……」',
+      '他想了想，又改口。「是我想拆給你看。」',
+      '他扳動小簧。花瓣依次張開，最後一片等了片刻，才輕輕落到你指尖。',
+      '「這裡多加了一齒。試了三晚，才讓它慢這一拍。」',
+      '你問為什麼。他伸指輕輕碰了碰那片花瓣。「上回開得太快。你低下頭的時候，已經開完了。」'],
+    letter:['「新做的赤銅蓮，末一瓣開得慢些。我把齒輪畫在紙上，這回你能看清它怎麼咬合了。」',
+      '「圖上還少了一齒。那一齒，我想等你來，當面裝上去。」','——方寸',
+      '圖紙一角，細細描著兩張並排的小凳。']
+  },
   'helian:fiveSteps':{
     title:'這回不必退了',
     meet:['赫連驕在石階上挑了個位置坐下，拿掌心的火烘著兩隻涼透的茶盞。',
@@ -11859,6 +11906,9 @@ Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
 const ECHO_DAYS=7;
 const ECHOES={
+  v2_chain:{segment:3,field:true,choice:'用側索慢慢修，等野獸走遠',text:'黑霧裡傳來兩聲脆響。斷崖那頭，採藥人正拿石子輕敲側索。\n這頭的小徒弟也敲了兩下，才把背簍掛上去。藥簍貼著崖壁，穩穩滑過了深澗。\n「你教我的慢法子，」他隔著霧笑喊，「現在天天都用得上！」'},
+  v2_scroll:{segment:4,field:true,choice:'把殘卷放回原處，留給有緣人',altChoice:'把抄本放回原處，留給有緣人',text:'古修遺跡裡，那只石匣仍在。你刻下的「留給後來的人」旁邊，多了一行端端正正的小字。\n「試了七回，有一句勉強說得通，寫在背面了。」\n你把紙翻過來。那一句旁邊，又有三個人用不同的筆跡，各添了一個解法。'},
+  v2_chart:{segment:4,field:true,choice:'把標好的航道圖交給漁會',text:'墜星湖邊，幾個年輕船工正蹲在沙地上，用碎石擺出湖心的暗礁。\n一個小姑娘拿草葉當船，繞過最後一塊石頭，得意地伸出手。老船主當真把舵交給了她。\n你認出船頭那張圖。沿著你畫的航道，密密記滿了不同水位的走法。'},
   v2_sib:{segment:3,field:true,choice:'跟大夫學辨草，慢慢採',text:'走到百草谷口，你看見兄妹倆蹲在一個小藥童身旁。面前兩株草，葉子幾乎長得一模一樣。\n小藥童正要伸手，妹妹輕輕按住他的手背。「慢一點。先看葉子背面，再說給我聽。」\n哥哥認出你，往旁邊讓了個位置。「上回你跟大夫學的時候，她也趴在窗邊看呢。」\n這一回，誰也沒有催誰。'},
   v2_salvage:{segment:3,choice:'請貨主當面同意，或等官差到場，再開箱驗看',text:'渡口的貨主正把單子攤在船板上，逐件念給船工聽。念到底艙那一欄，他停下來，把筆遞給一個年輕人。\n「這只箱子，你接的。誰託的，交給誰，當面問明白再落筆。」\n年輕人小聲問，船要是趕不上潮水怎麼辦。\n貨主抬頭望了一眼河面。「下一潮還會來。」'},
   v2_escort:{segment:4,choice:'不迎戰，掩護村民撤走',text:'青石村後山的小徑旁，隔幾十步就繫著一截白布。你循著白布走到山坳，看見幾名村民正往石棚裡搬水缸。\n「那天夜裡，全靠你領著走。要是再有事，總不能回回盼你剛好路過。」\n說話的婦人把最矮的那截白布又往下挪了一點。\n「這樣，就連孩子也認得路了。」'},
@@ -11901,7 +11951,7 @@ function echoLink(id){
 }
 function echoRecord(ev,label){
   const id=ev.tnId,d=ECHOES[id];
-  if(!d||S.echoBook?.[id]||ev.tnSeg!==d.segment||label!==d.choice||svSt(id).s!==d.segment)return;
+  if(!d||S.echoBook?.[id]||ev.tnSeg!==d.segment||!(label===d.choice||d.altChoice&&label===d.altChoice)||svSt(id).s!==d.segment)return;
   (S.echoBook??={})[id]={choice:label,day:svClock()};
   echoLink(id);
 }
@@ -18128,14 +18178,43 @@ function xtGateHint(manual,title,skip,detail,action,label){
     <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
     ${manual?'':`<div class="xt-actions"><button type="button" data-xtgo="${skip}">略過</button></div>`}</div>`;
 }
+// 一道法則小成即可衝關。融合是突破後的選擇，分開記錄兩次略過。
+function xtVoidGuide(manual){
+  const fusion=S.realm===6;
+  if(!manual&&(S.visits?.some(v=>v.state==='waiting')||(fusion?S.flags.xtFuseSkip:S.flags.xtVoidSkip)))return '';
+  const hint=(...info)=>xtGateHint(manual,fusion?'法則融合':BRK[rk()][5],fusion?'fuseSkip':'voidSkip',...info);
+  if(fusion){
+    if(S.lawFuse)return '';
+    const st=S.lawStudy;
+    if(st?.k?.startsWith('fuse:')){
+      const name=FUSE[st.k.slice(5)]?.n||'法則';
+      return hint(`${name}已融合 ${st.p||0}／240 個月，可分次閉關，不必再繳靈石。`,'fusion','看進度');
+    }
+    if(st)return hint(`正在參悟${LAWN[st.k]}。先完成這一層，再考慮融合。`,'laws','看進度');
+    const pair=Object.keys(FUSE).find(key=>key.split('+').every(k=>lawLv(k)>=2));
+    if(!pair){
+      const count=lawHi().length;
+      return hint(`兩道法則達到大成才能融合。${count?'已有一道大成，可再選一道參悟。':'每世最多兩道大成，先看看各自的效果。'}`,'laws','看法則');
+    }
+    const need=`融合「${FUSE[pair].n}」需 ${FUSE_COST} 靈石`;
+    return hint(need+(S.stones<FUSE_COST?'，目前尚不足。每世只能選一組。':'、閉關二十年。每世只能選一組。'),'fusion','看融合');
+  }
+  if(!lastStage()||(!S.rf&&S.xw<need()*.8))return '';
+  if(hurt())return hint('先養好傷，再闖心魔關、渡五道天雷。','heal','閉關療傷');
+  if(S.rf&&!canBreak())return hint('上回衝關失利，可先閉關補回修為。'+(S.useStone?'靈石輔修已開。':''),'rest','去閉關');
+  const gate='先過心魔關，再渡五道天雷，最後判定突破。';
+  if(!S.pxd&&has('poxu'))return hint('行囊裡的破虛渡厄丹可助過心魔關，並減輕五道天雷的傷害。','voidPill','看丹藥');
+  const tip=S.pxd?'破虛渡厄丹已生效。':has('hus')?'可備好護身符抵雷。':'';
+  return canBreak()?hint(gate+tip,'break','查看衝關'):hint(gate+'可先閉關補足修為。'+(S.useStone?'靈石輔修已開。':''),'rest','去閉關');
+}
 function xtLateGuide(manual=false){
   if(S.dead)return '';
+  if(S.realm===6||S.realm===5&&lawAny())return xtVoidGuide(manual);
   const law=S.realm===5;
   if(!law&&!(S.realm===4&&lastStage()&&(S.rf||S.xw>=need()*.8)))return xtYing(manual);
   if(!manual&&(S.visits?.some(v=>v.state==='waiting')||(law?S.flags.xtLawSkip:S.flags.xtTribSkip)))return '';
   const hint=(...info)=>xtGateHint(manual,law?'參悟法則':BRK[rk()][4],law?'lawSkip':'tribSkip',...info);
   if(law){
-    if(lawAny())return '';
     const held=LAWK.find(lawHeld);
     if(S.lawPick>0)return hint('玉簡裡留有感悟，可選一道法則直接修至小成。','laws','看法則');
     if(S.lawStudy)return hint('已有法則在參悟中。閉關可分次進行，先查看進度。','laws','看進度');
@@ -18170,13 +18249,25 @@ function xtLateGuide(manual=false){
   return hint(gate+tip,ready?'break':'rest',ready?'查看衝關':'看閉關');
 }
 function xtGo(k){
+  if(k==='voidPill'){
+    const key=pqBestKey('poxu');
+    if(key)bagOpenCats.add(bagCat(key));
+    bagModal();
+    $('card').querySelector(`[data-m=use][data-id="${key}"]`)?.closest('li')?.scrollIntoView({block:'center'});
+    return;
+  }
+  if(k==='voidSkip'||k==='fuseSkip'){S.flags[k==='voidSkip'?'xtVoidSkip':'xtFuseSkip']=1;save();render();return}
   if(k==='tribSkip'||k==='lawSkip'){S.flags[k==='tribSkip'?'xtTribSkip':'xtLawSkip']=1;save();render();return}
   if(k==='ward')return talModal();
   if(k==='wardShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=talismans]').open=true;return}
-  if(k==='laws'){
+  if(k==='laws'||k==='fusion'){
     dfTab='lw';dfModal();
     const fold=$('card').querySelector('[data-fold=law]');
-    if(fold){fold.open=true;fold.scrollIntoView({block:'start'})}
+    if(fold){
+      fold.open=true;
+      const row=k==='fusion'&&fold.querySelector('[data-m=fusego]:enabled')?.closest('li');
+      (row||fold).scrollIntoView({block:row?'center':'start'});
+    }
     return;
   }
   if(k==='yingSkip'||k==='soulSkip'){S.flags[k==='yingSkip'?'xtYingSkip':'xtSoulSkip']=1;save();render();return}

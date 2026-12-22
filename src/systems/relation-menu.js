@@ -61,7 +61,11 @@ const visitEvents=[
   {id:'helian',event:'fiveSteps',reason:r=>visitAgain('helian','myTurn',r)?'near':''},
   {id:'aman',event:'ownTrail',reason:r=>visitAgain('aman','whiteWolf',r)?'alone':''},
   {id:'guyan',event:'lastStroke',reason:r=>r?.stg>=2&&r.f?.woreGuyanTalisman?'brush':''},
-  {id:'yuejian',event:'warmTea',reason:r=>r?.stg>=2&&r.f?.quietLake?'lake':''}
+  {id:'yuejian',event:'warmTea',reason:r=>r?.stg>=2&&r.f?.quietLake?'lake':''},
+  {id:'guyan',event:'signature',reason:r=>visitAgain('guyan','lastStroke',r)?'name':''},
+  {id:'yuejian',event:'stoneSeat',reason:r=>visitAgain('yuejian','warmTea',r)?'sun':''},
+  {id:'hongxiao',event:'honeyShare',reason:r=>r?.stg>=2&&r.f?.honeySecret?'honey':''},
+  {id:'fangcun',event:'slowPetal',reason:r=>r?.stg>=2&&r.f?.praisedLotus?'gear':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -77,7 +81,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf','guyan:lastStroke','yuejian:warmTea'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -156,6 +160,49 @@ function visitText(v,letter){
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
 const visitStories={
+  'guyan:signature':{
+    title:'第一張落款',
+    meet:['顧言從袖裡取出兩張符樣，並排放在石桌上。你一眼就認出了左邊那道微微上挑的彎。',
+      '「我就知道你認得。」他笑起來，這才把壓在紙角的手挪開。',
+      '底下端端正正寫著「顧言」兩個字。',
+      '「明日要下山教人畫符。以往發給大家的符樣，我總怕寫上名字，叫人挑出錯來。」',
+      '他把筆蘸飽了墨，往你身邊挪了挪。「借我一刻鐘好不好？我想先講給你聽。」'],
+    letter:['「明日頭一回下山教人畫符。我在符樣上落了款，寫了兩遍，頭一遍竟把自己的名字寫錯了。」',
+      '「紙背畫了兩道符，猜猜哪道是我畫的？不許先翻過來看名字。」','——顧言',
+      '紙背兩道符，收筆處都帶著一個熟悉的小彎。']
+  },
+  'yuejian:stoneSeat':{
+    title:'石上半日晴',
+    meet:['月見清走到窗邊，側過頭看了一會兒日影。「還趕得上。」',
+      '他領你繞到洞府背後。原本冰涼的石頭曬透了，坐上去，暖意一點點透過衣裳。',
+      '「前些天經過這裡，我一個人坐到日落。」',
+      '你問他今日可帶了茶。他搖頭，往旁邊讓了半個身位。',
+      '「上回只顧著等茶涼，沒留神你坐的地方背著風沒有。今日我試過了，這邊暖。」'],
+    letter:['「洞府後有塊平石，午後有日頭，山風也吹不到。你得空時，去坐一坐。」',
+      '「若見我在那裡，不必回去取茶。等你取來，最暖的那一刻便過了。」','——月見清']
+  },
+  'hongxiao:honeyShare':{
+    title:'多算了一份',
+    meet:['紅綃坐在門檻上，低著頭，拿刀尖挑一個打死了的繩結。',
+      '「上回你說封口鬆。瞧，這回誰也別想打開了。」',
+      '結一鬆，罐底滾出兩顆歪歪扭扭的蜜糖。她拈起一顆，自己先咬了一口。',
+      '「那幫小鬼學會熬糖了。分糖時硬把我也算進去，還問那個替我保密的人愛不愛吃甜。」',
+      '她把另一顆推到你手邊。「我哪知道。這不，來問你了。」'],
+    letter:['「孩子們把靈蜂蜜熬成了糖，分的時候，連你那份都算了。」',
+      '「不許笑。我只說有個人替我撿過蜜罐，嘴很嚴。你愛不愛吃甜？下回親口告訴我。」','——紅綃',
+      '紙角畫了個罐子，封口上足足繞了七圈繩。']
+  },
+  'fangcun:slowPetal':{
+    title:'慢一拍的花瓣',
+    meet:['方寸把一朵拆去半邊外殼的赤銅蓮擱在桌上。「上回你說想看清齒輪……」',
+      '他想了想，又改口。「是我想拆給你看。」',
+      '他扳動小簧。花瓣依次張開，最後一片等了片刻，才輕輕落到你指尖。',
+      '「這裡多加了一齒。試了三晚，才讓它慢這一拍。」',
+      '你問為什麼。他伸指輕輕碰了碰那片花瓣。「上回開得太快。你低下頭的時候，已經開完了。」'],
+    letter:['「新做的赤銅蓮，末一瓣開得慢些。我把齒輪畫在紙上，這回你能看清它怎麼咬合了。」',
+      '「圖上還少了一齒。那一齒，我想等你來，當面裝上去。」','——方寸',
+      '圖紙一角，細細描著兩張並排的小凳。']
+  },
   'helian:fiveSteps':{
     title:'這回不必退了',
     meet:['赫連驕在石階上挑了個位置坐下，拿掌心的火烘著兩隻涼透的茶盞。',
