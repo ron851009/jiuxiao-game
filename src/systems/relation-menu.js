@@ -21,19 +21,26 @@ function giveGift(arg){
 }
 
 // 每個角色與事件各存一筆。已送達的信件不再重判關係，也不重選來意。
-const VISIT_DAYS=30,HERB_VISIT_DAYS=90;
+const VISIT_DAYS=30,REVISIT_DAYS=90;
 const visitKey=v=>v.id+':'+v.event;
+function visitAgain(id,event,r){
+  if(!(r?.stg>=3||S.dao?.id===id))return;
+  const v=S.visits?.find(v=>v.id===id&&v.event===event&&v.state==='read');
+  if(!v)return;
+  const since=visitReadKnown(v)?v.readDay:v.confirmedDay;
+  if(Number.isFinite(since)&&svClock()-since>=REVISIT_DAYS)return v;
+}
 const visitEvents=[
   {id:'huamian',event:'spring',reason:r=>r?.stg>=2?(r.f?.plantedSeeds?'sprout':r.f?.moonWatch?'moon':''):''},
   {id:'huamian',event:'herbs',reason:r=>{
-    const first=S.visits?.find(v=>visitKey(v)==='huamian:spring'&&v.state==='read');
-    if(!first||!(r?.stg>=3||S.dao?.id==='huamian'))return '';
-    const known=visitReadKnown(first);
-    const since=known?first.readDay:first.confirmedDay;
-    if(!Number.isFinite(since)||svClock()-since<HERB_VISIT_DAYS)return '';
-    return known&&first.readVia==='meet'&&first.reason==='sprout'?'bud':'season';
+    const first=visitAgain('huamian','spring',r);
+    if(!first)return '';
+    return visitReadKnown(first)&&first.readVia==='meet'&&first.reason==='sprout'?'bud':'season';
   }},
-  {id:'mowen',event:'rain',reason:r=>r?.stg>=2&&r.f?.visitedGrave?'umbrella':''}
+  {id:'mowen',event:'rain',reason:r=>r?.stg>=2&&r.f?.visitedGrave?'umbrella':''},
+  {id:'mowen',event:'journey',reason:r=>visitAgain('mowen','rain',r)?'farewell':''},
+  {id:'su',event:'tea',reason:r=>r?.stg>=2&&r.f?.healedCold?'warm':''},
+  {id:'lin',event:'lamp',reason:r=>r?.stg>=2&&r.f?.tendedLamp?'dusk':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -49,7 +56,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(visitKey(v)==='huamian:spring'&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -87,6 +94,15 @@ function visitInbox(){
   }).join(' ');
 }
 function visitText(v,letter){
+  if(v.event==='journey')return letter?
+    '「我要出趟遠門。走了半天，又折回來給你留這張紙。從前去哪裡，從來不必跟誰說。如今想想，還是想讓你知道。別擔心，這次我知道自己要回哪裡。」':
+    '「我要出一趟遠門。」他轉著舊酒壺，像是覺得自己有些好笑。「以前去哪裡，從來不必跟誰說。現在倒好，走了半天，又覺得該回來告訴你一聲。」他抬眼望著你。「別擔心，這次我知道自己要回哪裡。」';
+  if(v.event==='tea')return letter?
+    '「你替我驅寒那天，手腕上那股暖意，我一直記得。今日提了壺茶來，偏巧你出門了。下回得空，換我給你溫一杯。說好了，那天不談買賣。」':
+    '「先說好，今天不談買賣。」她斟了杯茶，將茶盞往你面前推了推。「上次你替我驅寒的事，我可沒忘。」她捧起自己的杯子，輕輕吹了口氣。「這回，換我替你暖暖手。」';
+  if(v.event==='lamp')return letter?
+    '「那天咱們一同剪過燈芯，後來我每回點燈，總會想起你。今日有人替我守著林口，原想邀你坐到天黑。等下回得閒，我們再一起看晚霞吧。」':
+    '「還記得咱們一起剪燈芯的那盞燈嗎？今日林口有人替我照看。」他望著漸沉的夕陽。「往常到了這個時辰，我總惦記著還有誰沒有下山。今天難得空下來，便想來看看你。」他笑了笑。「可願陪我坐到天黑？」';
   if(v.event==='rain')return '「那天在荒坡上，你把傘往我這邊挪，自己倒淋濕了半邊肩膀。我一直記得。下次下雨，換我撐傘。」';
   if(v.event==='herbs'){
     const memory=v.reason==='bud'?'「還記得咱們蹲在石階旁看嫩芽的那天嗎？」':'';
@@ -98,7 +114,9 @@ function visitRead(home=false,key){
   const v=visitPending().find(v=>home?v.state==='waiting':visitKey(v)===key);
   if(!v)return false;
   const letter=v.state==='letter',name=NPC[v.id].n;
-  const lead=v.id==='mowen'?(letter?'莫問留了一張折成三折的紙箋。':'莫問倚在洞府門邊，見你回來，直起身笑了笑。'):
+  const lead=v.id==='su'?(letter?'蘇晚晴的信箋上，印著一圈淡淡的茶漬。':'蘇晚晴提著一只小茶壺站在門外。'):
+    v.id==='lin'?(letter?'林玄風留了張便箋，字跡端正。':'林玄風來時，天色還沒有完全暗下來。'):
+    v.id==='mowen'?(letter?'莫問留了一張折成三折的紙箋。':'莫問倚在洞府門邊，見你回來，直起身笑了笑。'):
     (letter?'花眠留下了一張折好的花箋。':'花眠坐在洞府外的石階上，見你回來，笑著站起身。');
   const text=visitText(v,letter);
   Object.assign(v,{state:'read',readDay:svClock(),readVia:letter?'letter':'meet'});

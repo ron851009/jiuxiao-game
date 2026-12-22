@@ -565,7 +565,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.31</span>：仙途指引新增入宗與散修路線。因果簿新增《石匠的女兒》回音。情緣來訪新增花眠再訪與莫問初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.32</span>：仙途指引新增築基準備與衝關失敗提示。因果簿新增《井繩與水脈》回音。情緣來訪新增莫問再訪、蘇晚晴與林玄風初訪。</p>
 </section>
 </div>
 
@@ -1160,7 +1160,7 @@ function breakThrough(){
     const lostXw=Math.max(0,xwBefore-S.xw);
     const lossTxt=capd&&!halfHit?`修為只損一成（連敗保底，−${lostXw}）`:halfHit?(S.demon>0&&S.realm>=3?`雖半步踏入下境，仍遭心魔反噬，修為折損 ${lostXw}`:`因半步踏入下境，修為僅損一成（−${lostXw}）`):`修為折損 ${lostXw}`;
     log(`衝關失敗，經脈受創。${lossTxt}，心境受損。`,'red');
-    modal(`<h3>衝關失敗</h3><p>靈氣逆衝，經脈受創，${lossTxt}。屢敗之中亦有所悟，下次衝關把握更大。</p>${hi?failFloorNote(rf0):''}${S.demon?'<p class="warn">衝關時心魔作祟，心境再受重創。行善積德，或可化解心魔。</p>':''}<p>接下來，你打算——</p>
+    modal(`<h3>衝關失敗</h3><p>靈氣逆衝，經脈受創，${lossTxt}。屢敗之中亦有所悟，下次衝關把握更大。</p>${hi?failFloorNote(rf0):''}${S.demon?'<p class="warn">衝關時心魔作祟，心境再受重創。行善積德，或可化解心魔。</p>':''}${S.realm===1&&!rf0?'<p class="small">先養好傷勢，再閉關補回修為。下次衝關前可備築基丹，無丹也能再試。</p>':''}<p>接下來，你打算——</p>
     <div class="pick"><button data-m="heal"><b>閉關療傷</b><small>專心療傷，傷好得比平常快；自己選閉關多久</small></button>
     <button data-m="wander"><b>失意下山</b><small>半年・或有所悟，或遇凶險</small></button></div>`,'big fail');
   }
@@ -3423,19 +3423,26 @@ function giveGift(arg){
 }
 
 // 每個角色與事件各存一筆。已送達的信件不再重判關係，也不重選來意。
-const VISIT_DAYS=30,HERB_VISIT_DAYS=90;
+const VISIT_DAYS=30,REVISIT_DAYS=90;
 const visitKey=v=>v.id+':'+v.event;
+function visitAgain(id,event,r){
+  if(!(r?.stg>=3||S.dao?.id===id))return;
+  const v=S.visits?.find(v=>v.id===id&&v.event===event&&v.state==='read');
+  if(!v)return;
+  const since=visitReadKnown(v)?v.readDay:v.confirmedDay;
+  if(Number.isFinite(since)&&svClock()-since>=REVISIT_DAYS)return v;
+}
 const visitEvents=[
   {id:'huamian',event:'spring',reason:r=>r?.stg>=2?(r.f?.plantedSeeds?'sprout':r.f?.moonWatch?'moon':''):''},
   {id:'huamian',event:'herbs',reason:r=>{
-    const first=S.visits?.find(v=>visitKey(v)==='huamian:spring'&&v.state==='read');
-    if(!first||!(r?.stg>=3||S.dao?.id==='huamian'))return '';
-    const known=visitReadKnown(first);
-    const since=known?first.readDay:first.confirmedDay;
-    if(!Number.isFinite(since)||svClock()-since<HERB_VISIT_DAYS)return '';
-    return known&&first.readVia==='meet'&&first.reason==='sprout'?'bud':'season';
+    const first=visitAgain('huamian','spring',r);
+    if(!first)return '';
+    return visitReadKnown(first)&&first.readVia==='meet'&&first.reason==='sprout'?'bud':'season';
   }},
-  {id:'mowen',event:'rain',reason:r=>r?.stg>=2&&r.f?.visitedGrave?'umbrella':''}
+  {id:'mowen',event:'rain',reason:r=>r?.stg>=2&&r.f?.visitedGrave?'umbrella':''},
+  {id:'mowen',event:'journey',reason:r=>visitAgain('mowen','rain',r)?'farewell':''},
+  {id:'su',event:'tea',reason:r=>r?.stg>=2&&r.f?.healedCold?'warm':''},
+  {id:'lin',event:'lamp',reason:r=>r?.stg>=2&&r.f?.tendedLamp?'dusk':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -3451,7 +3458,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(visitKey(v)==='huamian:spring'&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -3489,6 +3496,15 @@ function visitInbox(){
   }).join(' ');
 }
 function visitText(v,letter){
+  if(v.event==='journey')return letter?
+    '「我要出趟遠門。走了半天，又折回來給你留這張紙。從前去哪裡，從來不必跟誰說。如今想想，還是想讓你知道。別擔心，這次我知道自己要回哪裡。」':
+    '「我要出一趟遠門。」他轉著舊酒壺，像是覺得自己有些好笑。「以前去哪裡，從來不必跟誰說。現在倒好，走了半天，又覺得該回來告訴你一聲。」他抬眼望著你。「別擔心，這次我知道自己要回哪裡。」';
+  if(v.event==='tea')return letter?
+    '「你替我驅寒那天，手腕上那股暖意，我一直記得。今日提了壺茶來，偏巧你出門了。下回得空，換我給你溫一杯。說好了，那天不談買賣。」':
+    '「先說好，今天不談買賣。」她斟了杯茶，將茶盞往你面前推了推。「上次你替我驅寒的事，我可沒忘。」她捧起自己的杯子，輕輕吹了口氣。「這回，換我替你暖暖手。」';
+  if(v.event==='lamp')return letter?
+    '「那天咱們一同剪過燈芯，後來我每回點燈，總會想起你。今日有人替我守著林口，原想邀你坐到天黑。等下回得閒，我們再一起看晚霞吧。」':
+    '「還記得咱們一起剪燈芯的那盞燈嗎？今日林口有人替我照看。」他望著漸沉的夕陽。「往常到了這個時辰，我總惦記著還有誰沒有下山。今天難得空下來，便想來看看你。」他笑了笑。「可願陪我坐到天黑？」';
   if(v.event==='rain')return '「那天在荒坡上，你把傘往我這邊挪，自己倒淋濕了半邊肩膀。我一直記得。下次下雨，換我撐傘。」';
   if(v.event==='herbs'){
     const memory=v.reason==='bud'?'「還記得咱們蹲在石階旁看嫩芽的那天嗎？」':'';
@@ -3500,7 +3516,9 @@ function visitRead(home=false,key){
   const v=visitPending().find(v=>home?v.state==='waiting':visitKey(v)===key);
   if(!v)return false;
   const letter=v.state==='letter',name=NPC[v.id].n;
-  const lead=v.id==='mowen'?(letter?'莫問留了一張折成三折的紙箋。':'莫問倚在洞府門邊，見你回來，直起身笑了笑。'):
+  const lead=v.id==='su'?(letter?'蘇晚晴的信箋上，印著一圈淡淡的茶漬。':'蘇晚晴提著一只小茶壺站在門外。'):
+    v.id==='lin'?(letter?'林玄風留了張便箋，字跡端正。':'林玄風來時，天色還沒有完全暗下來。'):
+    v.id==='mowen'?(letter?'莫問留了一張折成三折的紙箋。':'莫問倚在洞府門邊，見你回來，直起身笑了笑。'):
     (letter?'花眠留下了一張折好的花箋。':'花眠坐在洞府外的石階上，見你回來，笑著站起身。');
   const text=visitText(v,letter);
   Object.assign(v,{state:'read',readDay:svClock(),readVia:letter?'letter':'meet'});
@@ -11635,6 +11653,7 @@ Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
 const ECHO_DAYS=7;
 const ECHOES={
+  v2_well:{segment:3,choice:'不動裂縫，只把井繩修好',text:'再到荒村時，老井旁已架起遮陽的竹棚。你當年修好的井繩還在，上頭又多了幾個結。一個孩子正費力地拉著水桶，老人笑著提醒他：「慢些，水雖不多，總是有的。」井水依舊滲得慢，村裡人卻早已摸清了它的脾氣。'},
   v2_mason:{segment:4,choice:'看著那尊半身像',text:'再到青石村，半身像底座多了一圈細刻的石紋。她把鑿子往掌心一轉，說：「這回，我敢接別人託我刻的像了。」'},
   v2_school:{segment:4,choice:'把字帖掛回教室',text:'你推開學堂的門。窗紙換過了，那張舊字帖還掛在牆上，紙角被小手仔細地抹平了。'},
   v2_ferry:{segment:2,choice:'陪他等一個傍晚',text:'兩位老人並肩坐在船尾。老伯挪了挪，給你讓出一個位置：「上回你陪我等，這回坐一會吧。」'}
@@ -17564,7 +17583,7 @@ function questModal(tab){
     for(const st of XIANTU_STEPS){const claimed=!!doneMap[st.id],unl=xtUnlocked(st);
       G[claimed?'got':!unl?'later':st.ok()?'claim':(st.req??0)>=S.realm?'now':'early'].push(st)}
     const fold=(k,t)=>G[k].length?(xtOpen.has(k)?`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>收起 ▾</span></button>${G[k].map(card).join('')}`:`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>展開 ▸</span></button>`):'';
-    body=`<div class="pick">${xtAdvice(true)}</div><p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
+    body=`<div class="pick">${xtFoundation(true)||xtAdvice(true)}</div><p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
     ${G.claim.length?`<div class="pick"><button class="go" data-m="xtall"><b>全部領取（${G.claim.length}）</b><small>一次領完所有可領的仙途獎勵</small></button></div>`:''}
     <div class="mq-list">${[...G.claim,...G.now].map(card).join('')}${G.claim.length+G.now.length?'':'<p class="empty">目前境界的目標都完成了。</p>'}
     ${fold('early','較早境界未完成')}${fold('later','之後的目標（境界未到）')}${fold('got','已領取')}</div>`;
@@ -17605,7 +17624,7 @@ function jiuyouFinaleModal(){
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=xtAdvice()||xtPath();
+  const hint=$('xtAdvice'),html=xtAdvice()||xtFoundation()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -17702,7 +17721,54 @@ function xtWatchPath(hint){
   xtObserver.check=mark;
   xtObserver.observe(el);
 }
+// 最後一層八成起提示。首次失敗後修為可能跌出門檻，仍能查看復原方法。
+function xtFoundation(manual=false){
+  if(S.dead||S.realm!==1||!lastStage()||!xtExplored()||S.flags.xtPrep||(!S.rf&&S.xw<need()*.8))return '';
+  if(!manual&&(S.flags.xtFoundationSkip||S.visits?.some(v=>v.state==='waiting')))return '';
+  const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
+  const r=RECIPES.find(r=>r.id==='zjd'),cost=price('zjd');
+  let detail,go,alt='';
+  if(hurt()){
+    detail=S.rf?'衝關未成，先養好傷勢，再補回修為。':'衝關前可先養好傷勢。';
+    go=btn('heal','閉關療傷 ›');
+    if(has('heal'))alt=btn('bag','查看回春丹');
+  }else if(S.rf&&S.xw<need()*.8){
+    detail=S.useStone?'傷勢已癒，可閉關補回修為。靈石輔修已開。':'傷勢已癒，可先免費閉關補回修為。';
+    go=btn('rest','去閉關 ›');
+  }else if(S.zjdN||S.ins>=40){
+    detail=S.zjdN?'築基丹藥力尚在，連服效果遞減。':'心有所悟已達上限，無需再服築基丹。';
+    go=canBreak()?btn('break','查看衝關 ›'):btn('rest','查看閉關 ›');
+  }else if(has('zjd')){
+    detail='行囊已有築基丹，衝關前可服用提升把握。';
+    go=btn('bag','查看行囊 ›');
+  }else if(!rLock(r)&&hasMat(r)){
+    detail='材料已齊，可試煉築基丹輔助衝關。';
+    go=btn('foundationPill','去丹房 ›');
+  }else{
+    const buy=SHOP.includes('zjd')&&S.stones>=cost;
+    const missing=Object.entries(r.mat).filter(([k,n])=>!has(k,n))
+      .map(([k,n])=>ITEMS[k].n+'×'+(n-pqCount(k)));
+    detail=buy?`築基丹可助衝關，清河坊市丹鋪售 ${cost} 靈石。`:
+      rLock(r)?`煉築基丹需${ATITLE[r.lv]}或對應丹方，可先歷練累積資源。`:
+      `煉築基丹還缺${missing.join('、')}。`;
+    go=buy?btn('foundationShop','去坊市 ›'):btn('field','外出歷練 ›');
+    if(missing.length)alt=btn('foundationSource','材料來源');
+  }
+  return `<div class="xt-prep"><small>${BRK[rk()][1]}・丹藥可選</small>
+    <div class="xt-line"><span>${esc(detail)}</span>${go}</div>
+    <div class="xt-actions">${alt}${manual?'':btn('foundationSkip','略過')}</div></div>`;
+}
 function xtGo(k){
+  if(k==='foundationSkip'){S.flags.xtFoundationSkip=1;save();render();return}
+  if(k==='foundationPill'){alSel=RECIPES.findIndex(r=>r.id==='zjd');alchModal();return}
+  if(k==='foundationShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=pills]').open=true;return}
+  if(k==='foundationSource'){
+    const source={herb:'百草谷採集',ginseng:'百草谷尋找紫參',core2:'黑霧山脈挑戰黑風蟒，有戰敗風險'};
+    const rows=Object.entries(RECIPES.find(r=>r.id==='zjd').mat).filter(([k,n])=>!has(k,n))
+      .map(([k,n])=>`<p>${ITEMS[k].n}・缺 ${n-pqCount(k)}<br>${source[k]}</p>`).join('');
+    modal(`<h3>築基丹・材料來源</h3>${rows}<p class="small">歷練途中有機會遇見，未必每趟都有。</p><div class="row"><button data-xtgo="field">選歷練地點</button><button data-m="close">回洞府</button></div>`);
+    return;
+  }
   if(['pathSkip','sect','tour'].includes(k)){
     S.flags.xtPathSeen=1;xtPathOwner=null;save();render();
     if(k==='sect')orgModal();
@@ -17783,7 +17849,7 @@ function render(){
   $('orgSub').textContent=S.flee?'逃亡中':S.jud||S.pendJ?'執法堂':S.org?`${orgN()}・${rankName()}`:S.flags.traitor===1?`散修・${trN()}叛徒`:'散修';
   const st=[];
   if(saveFail)st.push(`<span class="r">⚠ 尚未儲存：瀏覽器拒絕寫入存檔（可能空間不足或隱私模式），${saveOkAt?'上次成功儲存在 '+new Date(saveOkAt).toTimeString().slice(0,5)+'，':''}之後的進度還沒存下來。請到右上角「存檔」複製存檔碼備份。</span>`);
-  if(S.yl?.cult&&!atNeck())st.push('<span class="ylnote">✦ 靈泉引靈：下次閉關第一年修為 +10%（已算進下方閉關數字）</span>');if(hurt())st.push(`<span class="r" style="white-space:nowrap">傷勢未癒：修煉七成、突破−10%（${S.inj}個月）<button type="button" class="healbtn" data-heal="1" style="margin-left:6px;padding:0 8px">療傷</button></span>`);
+  if(S.yl?.cult&&!atNeck())st.push('<span class="ylnote">✦ 靈泉引靈：下次閉關第一年修為 +10%（已算進下方閉關數字）</span>');if(hurt())st.push(`<span class="r">傷勢未癒：修煉七成、突破−10%（${S.inj}個月）<button type="button" class="healbtn" data-heal="1" style="margin-left:6px;padding:0 8px">療傷</button></span>`);
   $('base').textContent=`${(S.base||0).toFixed(1).replace('.0','')}/10`;
   if(S.realm>=4)st.push(S.ysUsed?'<span>元神出竅已用</span>':'<span class="g">元神：可出竅一次</span>');
   if(S.gf&&S.gf!=='tuna')st.push(`<span class="g">功法：《${GF[S.gf].n}》${CHN[gfCh()]}</span>`);

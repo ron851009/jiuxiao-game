@@ -59,7 +59,7 @@ function breakThrough(){
     const lostXw=Math.max(0,xwBefore-S.xw);
     const lossTxt=capd&&!halfHit?`修為只損一成（連敗保底，−${lostXw}）`:halfHit?(S.demon>0&&S.realm>=3?`雖半步踏入下境，仍遭心魔反噬，修為折損 ${lostXw}`:`因半步踏入下境，修為僅損一成（−${lostXw}）`):`修為折損 ${lostXw}`;
     log(`衝關失敗，經脈受創。${lossTxt}，心境受損。`,'red');
-    modal(`<h3>衝關失敗</h3><p>靈氣逆衝，經脈受創，${lossTxt}。屢敗之中亦有所悟，下次衝關把握更大。</p>${hi?failFloorNote(rf0):''}${S.demon?'<p class="warn">衝關時心魔作祟，心境再受重創。行善積德，或可化解心魔。</p>':''}<p>接下來，你打算——</p>
+    modal(`<h3>衝關失敗</h3><p>靈氣逆衝，經脈受創，${lossTxt}。屢敗之中亦有所悟，下次衝關把握更大。</p>${hi?failFloorNote(rf0):''}${S.demon?'<p class="warn">衝關時心魔作祟，心境再受重創。行善積德，或可化解心魔。</p>':''}${S.realm===1&&!rf0?'<p class="small">先養好傷勢，再閉關補回修為。下次衝關前可備築基丹，無丹也能再試。</p>':''}<p>接下來，你打算——</p>
     <div class="pick"><button data-m="heal"><b>閉關療傷</b><small>專心療傷，傷好得比平常快；自己選閉關多久</small></button>
     <button data-m="wander"><b>失意下山</b><small>半年・或有所悟，或遇凶險</small></button></div>`,'big fail');
   }
