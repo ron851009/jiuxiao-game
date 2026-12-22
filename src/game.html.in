@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.27";color:#ffab52}
-html.jx-test .foot::before{content:"第三期 3D・金丹期指引，河妖傳聞、曬鹽灘的鹹泉、荒村義莊回音，陸行舟與許知意再訪、應無塵與韓烈初訪。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.28";color:#ffab52}
+html.jx-test .foot::before{content:"第三期 3E・斬魔成嬰與元神出竅指引，大水將至、援軍未到、青石鎮志回音，應無塵與韓烈再訪、赫連驕與阿蠻初訪。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -572,7 +572,7 @@ html.jx-test .foot::before{content:"第三期 3D・金丹期指引，河妖傳�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.34</span>：仙途指引新增初探秘境與結丹準備。因果簿新增《河燈祈願》《村口老槐》《夜巡更夫》回音。小蓮與秦霜再訪，陸行舟與許知意初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.35</span>：仙途指引新增金丹期本命法寶、天地靈物與洞府陣法提示。因果簿新增《河妖傳聞》《曬鹽灘的鹹泉》《荒村義莊》回音。陸行舟與許知意再訪，應無塵與韓烈初訪。</p>
 </section>
 </div>
 

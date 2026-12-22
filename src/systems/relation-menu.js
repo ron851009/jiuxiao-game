@@ -53,7 +53,11 @@ const visitEvents=[
   {id:'lu',event:'freeDay',reason:r=>visitAgain('lu','cloudSea',r)?'leisure':''},
   {id:'xu',event:'firstHill',reason:r=>visitAgain('xu','river',r)?'outing':''},
   {id:'ying',event:'swordRack',reason:r=>r?.stg>=2&&r.f?.sharedRack?'space':''},
-  {id:'han',event:'tassel',reason:r=>r?.stg>=2&&r.f?.taughtKnot?'knot':''}
+  {id:'han',event:'tassel',reason:r=>r?.stg>=2&&r.f?.taughtKnot?'knot':''},
+  {id:'ying',event:'quietDay',reason:r=>visitAgain('ying','swordRack',r)?'company':''},
+  {id:'han',event:'safeReturn',reason:r=>visitAgain('han','tassel',r)?'safe':''},
+  {id:'helian',event:'myTurn',reason:r=>r?.stg>=2&&r.f?.respectedPride?'watch':''},
+  {id:'aman',event:'whiteWolf',reason:r=>r?.stg>=2&&r.f?.pettedWolf?'wolf':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -69,7 +73,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -148,6 +152,43 @@ function visitText(v,letter){
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
 const visitStories={
+  'ying:quietDay':{
+    title:'今日不練劍',
+    meet:['應無塵來時，手裡沒提劍。','你往他身後看了一眼。他說：「留在劍架上了。」',
+      '「今日不練劍？」','他點了點頭，在你身旁坐下。遠處松濤一陣一陣，誰也沒再開口。',
+      '直到一片落葉打著旋兒飄進茶盞，你才想起還沒問他來意。','「我想來陪你坐一會兒。」',
+      '他伸手拈去那片葉子。','「已經坐了好一會兒了。」你笑道。','「嗯。」他把茶又添滿了。「再坐一會兒。」'],
+    letter:['「今日不練劍，便想來陪你坐一會兒。」','「在門前石階上坐了半晌，才發現從這裡能聽見兩處松濤，遠近各一道。」',
+      '「下回，你也聽聽。」','——應無塵']
+  },
+  'han:safeReturn':{
+    title:'沒說出口的擔心',
+    meet:['「來來來，陪我過兩招！」','韓烈隔著老遠便喊了起來。可等你擺好架勢，他反倒繞著你走了一圈。',
+      '「手抬高點。嗯……這邊呢？動著疼不疼？」','你收了招。「你究竟是來切磋，還是來探傷的？」',
+      '「誰說我……」韓烈噎了一下，伸手撥了撥劍穗，末了自己先笑了。',
+      '「好吧。我聽說你出門了，總想親眼看看你平安回來。」','「看見了。這下能回去睡個好覺啦！」'],
+    letter:['「我來找你切磋。你若回來了，記得捎個信。」','底下又添了幾個大字。','「不切磋也成！」',
+      '「就寫個『安』字，讓我知道你好好的。」','——韓烈']
+  },
+  'helian:myTurn':{
+    title:'這次換我來',
+    meet:['赫連驕站在洞府前，抬手指了指背風的石凳。「坐。趕了這麼久的路，歇一歇。」',
+      '還沒等你答話，她已走開五步，背過身去。','你看著她的背影，忽然想起火山靈脈旁，那瓶擱在地上的燙傷膏。',
+      '「怎麼，連幾步都記得？」','「你那時候倒是很懂得替人留面子。」',
+      '她一揚下巴，守在山徑口。「這次換我來。你只管歇著，誰來我都替你擋了。」'],
+    letter:['「上回在火山邊，你放下藥就退開五步。別以為我沒數。」',
+      '「你若也有哪天累了，來找我。我替你守著，半句都不問。」','「五步，絕不偷看。」','——赫連驕']
+  },
+  'aman:whiteWolf':{
+    title:'大白想你了',
+    meet:['門外先探進來一顆毛茸茸的腦袋。你才伸手，大白便熟門熟路地把下巴擱進你掌心。',
+      '「大白想你了，非拉著我往這兒跑！」阿蠻從牠背後探出頭來。',
+      '你撓著大白的下巴，隨口問：「那牠怎麼知道我住哪兒？」',
+      '「我帶的路呀，我一早就想來……」','阿蠻忽然住了口。大白抖抖耳朵，仰頭看她。',
+      '「好啦，是我也想你了！」她蹲到你身邊，笑著揉亂了大白一身銀毛。'],
+    letter:['「大白想你了。今天到了你門口，怎麼哄都不肯走。」','「牠還記得你撓下巴的手法呢。」',
+      '紙上印著一枚沾墨的爪印，旁邊擠著小小一行字。','「還有，我也想你了。」','——阿蠻']
+  },
   'lu:freeDay':{
     title:'留給自己的一日',
     meet:['陸行舟難得沒有穿著那身整整齊齊的宗門弟子服。他靠在洞府外的樹下，嘴裡叼著一根草葉，見你回來，笑著抬了抬手。',
