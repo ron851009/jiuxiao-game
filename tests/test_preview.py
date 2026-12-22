@@ -74,6 +74,14 @@ with sync_playwright() as pw:
                 'honeyShare':('這不，來問你了','七圈繩'),'slowPetal':('試了三晚','兩張並排的小凳')}
     phase3g=[(scene,'a',v[0]) for scene,v in voidGuides.items()]+[(scene,'b','') for scene in fieldTales]
     phase3g+=[(scene,'c',mode) for scene in nextVisits for mode in ('now','later')]
+    summitGuides={'peak':('rest','先將巔峰修為修滿','自訂閉關'),'polish':('rest','6 個月','打磨根基'),
+                  'swiftBase':('rest','3 個月','打磨根基'),'shortLife':('bag','不宜整年閉關','延壽果')}
+    summitVisits={'myShare':('芝麻最多','蜜少'),'twoStools':('差了兩寸','改了又改'),
+                  'restDay':('那位老丈','向陽的草坡'),'twoKnocks':('門漆','回兩聲')}
+    phase3h=[(scene,'a',v[0]) for scene,v in summitGuides.items()]+[('summitReward','a','claim')]
+    phase3h+=[(scene,'c',mode) for scene in summitVisits for mode in ('now','later')]
+    newGuides.update(summitGuides)
+    newVisits.update(summitVisits)
     newGuides.update(voidGuides)
     newTales.update(fieldTales)
     newVisits.update(nextVisits)
@@ -90,7 +98,7 @@ with sync_playwright() as pw:
     batch+=[(name,'c',mode) for name in ('kite','mapHome','porridge','spar') for mode in ('now','later')]
     phase3=[('foundation','a','foundationPill'),('recover','a','heal'),('well','b','')]
     phase3+=[(name,'c',mode) for name in ('journey','tea','lamp') for mode in ('now','later')]
-    for scene,group,action in phase3g+phase3f+phase3e+phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
+    for scene,group,action in phase3h+phase3g+phase3f+phase3e+phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
         tap('.acts [data-preview] button')
         if group:tap('[data-group='+group+']')
         with p.expect_navigation():tap('[data-scene='+scene+']')
@@ -126,6 +134,11 @@ with sync_playwright() as pw:
             assert p.locator('[data-m=wtpick]').count()==dict(migration=3,migrationHigh=4,apprentice=2)[scene]
             tap(f'[data-m=wtpick][data-id="{action}:0"]')
             assert not p.locator(accept).count() and not p.locator('[data-m=wtpay]').count()
+        elif scene=='summitReward':
+            assert '九霄圓滿' in p.inner_text('#mqBar') and not p.locator('#xtAdvice button').count()
+            tap('#mqBar')
+            tap('[data-m=xtclaim][data-id=xt8]')
+            assert not p.locator('[data-m=xtclaim][data-id=xt8]').count()
         elif group=='a':
             if scene in guides:
                 assert guides[scene][1] in p.inner_text('#xtAdvice')

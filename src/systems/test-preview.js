@@ -2,10 +2,11 @@
 // 只傳遞一次場景名稱。試玩中整個遊戲區塊的儲存介面使用記憶體，重開即回正常資料。
 const previewHost=['test.jiuxiao-test.pages.dev','jiuxiao-test.pages.dev'].includes(location.hostname);
 const previewKey='jx-first-round-preview';
+const summitScenes=['peak','polish','swiftBase','shortLife','summitReward'];
 const voidScenes=['voidGate','voidPill','voidInjury','fusionLearn','fusionShort','fusionReady','fusionResume'];
 const tribScenes=['thunder','wardCraft','wardBuy','wardArt','tribInjury','lawSeek','lawStudy'];
 const yingScenes=['mind','demons','soulPill','infant','failedYing','soul'];
-const newVisits=['signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
+const newVisits=['myShare','twoStools','restDay','twoKnocks','signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
 const previewTales={
   v2_chain:['',['喊話問對岸的情況','去獵人棚找材料']],
   v2_scroll:['o',['收起殘卷，記下這裡的位置','取出來對照','引開傀儡，趁機取卷']],
@@ -23,7 +24,7 @@ const previewTales={
   v2_locust:['t',['問村民老槐的來歷','不動酒，替樹澆水、培土','在樹下給孩子們講外面的故事']],
   v2_watch:['b',['跟上去，問他在喊誰','陪他走完今晚這一圈','陪他在屋前坐一會兒，聽他講往事']]
 };
-const previewScenes=[...voidScenes,...tribScenes,...yingScenes,...newVisits,...Object.keys(previewTales),'natal','spirit','arrays','freeDay','firstHill','swordRack','tassel','lake','ruin','dan','solo','fear','cloudSea','river','manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
+const previewScenes=[...summitScenes,...voidScenes,...tribScenes,...yingScenes,...newVisits,...Object.keys(previewTales),'natal','spirit','arrays','freeDay','firstHill','swordRack','tassel','lake','ruin','dan','solo','fear','cloudSea','river','manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
 const previewScene=(()=>{
   if(!previewHost)return '';
   try{
@@ -54,7 +55,9 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     if(b.dataset.scene)return launch(b.dataset.scene);
     if(b.hasAttribute('data-dismiss'))return chooser.close();
     const list={
-      a:[['voidGate','煉虛・心魔關與五道天雷'],['voidPill','煉虛準備・破虛渡厄丹'],['voidInjury','衝擊煉虛・傷後恢復'],
+      a:[['peak','煉虛巔峰・準備到達瓶頸'],['polish','打磨根基・還差半年'],['swiftBase','打磨根基・天賦加速'],
+         ['shortLife','打磨根基・壽元不足一年'],['summitReward','九霄圓滿・領獎'],
+         ['voidGate','煉虛・心魔關與五道天雷'],['voidPill','煉虛準備・破虛渡厄丹'],['voidInjury','衝擊煉虛・傷後恢復'],
          ['fusionLearn','法則融合・還差一道大成'],['fusionShort','法則融合・靈石不足'],['fusionReady','法則融合・冰火同源'],['fusionResume','法則融合・接續閉關'],
          ['thunder','渡劫化神・三道天雷'],['wardCraft','渡劫準備・試畫護身符'],['wardBuy','渡劫準備・符鋪有貨'],
          ['wardArt','渡劫準備・本命法寶'],['tribInjury','渡劫失利・恢復傷勢'],['lawSeek','化神・尋找天地靈物'],['lawStudy','化神・參悟法則'],
@@ -66,7 +69,9 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['v2_flood','大水將至・護送老弱到高處'],['v2_relief','援軍未到・留在交接點'],['v2_annals','青石鎮志・兩種說法都記下'],
          ['v2_turtle','河妖傳聞・叫船戶來幫忙'],['v2_salt','曬鹽灘的鹹泉・試曬一小盤'],['v2_coffin','荒村義莊・安撫亡者'],['v2_lamp','河燈祈願・標出水線'],['v2_locust','村口老槐・聽孩子們說話'],['v2_watch','夜巡更夫・聽他說話'],['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
       d:[['migration','化神・查獸群遷徙（標準）'],['migrationHigh','化神・查獸群遷徙（高名聲）'],['apprentice','煉虛・鐵匠傳藝']],
-      c:[['signature','顧言再訪・第一張落款'],['stoneSeat','月見清再訪・石上半日晴'],
+      c:[['myShare','紅綃再訪・這一塊歸我'],['twoStools','方寸再訪・第二張凳子'],
+         ['restDay','謝清虛初訪・粥棚今日歇半晌'],['twoKnocks','無名初訪・叩兩聲門'],
+         ['signature','顧言再訪・第一張落款'],['stoneSeat','月見清再訪・石上半日晴'],
          ['honeyShare','紅綃初訪・多算了一份'],['slowPetal','方寸初訪・慢一拍的花瓣'],
          ['fiveSteps','赫連驕再訪・這回不必退了'],['ownTrail','阿蠻再訪・今天我自己來'],
          ['lastStroke','顧言初訪・最後那一筆'],['warmTea','月見清初訪・等茶涼的人'],
@@ -122,6 +127,14 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     wtOpenCard=order;
     wtModal();
     requestAnimationFrame(()=>card.querySelector(`[data-m="wtacc"][data-id="${order}"]`)?.closest('li')?.scrollIntoView({block:'center'}));
+  }else if(summitScenes.includes(previewScene)){
+    S.realm=6;S.stage=R().st.length-1;S.xj=95;S.stones=0;S.useStone=0;
+    S.talent=previewScene==='swiftBase'?['dao']:[];
+    S.law={fire:2,ice:2};S.lawFuse='fire+ice';
+    S.flags.xt=Object.fromEntries(XIANTU_STEPS.filter(t=>t.id!=='xt8').map(t=>[t.id,1]));
+    S.xw=previewScene==='peak'?need()-100:need();
+    S.base=previewScene==='peak'?0:previewScene==='summitReward'?10:9.5;
+    if(previewScene==='shortLife'){S.age=life()*12-10;S.bag={fruit:1}}
   }else if(voidScenes.includes(previewScene)){
     S.realm=previewScene.startsWith('fusion')?6:5;
     S.bag={};S.xj=95;S.gg=9;S.stones=0;S.flags.xt={xt7:1};
@@ -236,7 +249,16 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     modal('<h3>重回渡口</h3><p>過了些時日，你又來到清河渡口。</p><div class="row"><button data-m="echo" data-id="v2_ferry">先看原筆</button><button data-m="previewEcho">走到船邊</button></div>');
     OH.previewEcho=()=>{const id=echoFor(area,null);if(id)echoShow(area,id)};
   }else if([...newVisits,'visit','season','rain','journey','tea','lamp','kite','mapHome','porridge','spar','solo','fear','cloudSea','river','freeDay','firstHill','swordRack','tassel'].includes(previewScene)){
-    if(previewScene==='signature'||previewScene==='stoneSeat'){
+    if(previewScene==='myShare'||previewScene==='twoStools'){
+      const honey=previewScene==='myShare',id=honey?'hongxiao':'fangcun',day=svClock()-REVISIT_DAYS;
+      S.realm=4;S.sex=honey?'m':'f';S.flags[id]=1;S.fav[id]=75;
+      S.rom={[id]:{stg:3,tr:75,arc:1,f:honey?{honeySecret:1}:{praisedLotus:1}}};
+      S.visits=[{id,event:honey?'honeyShare':'slowPetal',reason:honey?'honey':'gear',state:'read',queued:day,sent:day,readDay:day,readVia:'meet'}];
+    }else if(previewScene==='restDay'||previewScene==='twoKnocks'){
+      const rain=previewScene==='restDay',id=rain?'xieqx':'wuming';
+      S.realm=3;S.sex='f';S.flags[id]=1;S.fav[id]=65;
+      S.rom={[id]:{stg:2,tr:65,arc:1,f:rain?{sharedRaincoat:1}:{blankPlaque:1}}};
+    }else if(previewScene==='signature'||previewScene==='stoneSeat'){
       const guyan=previewScene==='signature',id=guyan?'guyan':'yuejian',day=svClock()-REVISIT_DAYS;
       S.realm=4;S.sex='f';S.flags[id]=1;S.fav[id]=75;
       S.rom={[id]:{stg:3,tr:75,arc:guyan?2:1,f:guyan?{woreGuyanTalisman:1}:{quietLake:1}}};
