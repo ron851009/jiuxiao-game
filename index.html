@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.31";color:#ffab52}
-html.jx-test .foot::before{content:"第三期 3H・煉虛根基與九霄圓滿指引，紅綃與方寸再訪、謝清虛與無名初訪。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.32";color:#ffab52}
+html.jx-test .foot::before{content:"第三期 3I・謝清虛與無名再訪，十八位情緣各有兩段來訪。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -572,7 +572,7 @@ html.jx-test .foot::before{content:"第三期 3H・煉虛根基與九霄圓滿�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.38</span>：仙途指引新增衝擊煉虛與法則融合提示。因果簿新增《斷崖鐵索》《殘卷拼圖》《濕透的航海圖》回音。顧言與月見清再訪，紅綃與方寸初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.39</span>：仙途指引新增煉虛巔峰打磨根基與九霄圓滿提示。紅綃與方寸再訪，謝清虛與無名初訪。</p>
 </section>
 </div>
 
@@ -765,7 +765,7 @@ const summitScenes=['peak','polish','swiftBase','shortLife','summitReward'];
 const voidScenes=['voidGate','voidPill','voidInjury','fusionLearn','fusionShort','fusionReady','fusionResume'];
 const tribScenes=['thunder','wardCraft','wardBuy','wardArt','tribInjury','lawSeek','lawStudy'];
 const yingScenes=['mind','demons','soulPill','infant','failedYing','soul'];
-const newVisits=['myShare','twoStools','restDay','twoKnocks','signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
+const newVisits=['freeMorning','openDoor','myShare','twoStools','restDay','twoKnocks','signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
 const previewTales={
   v2_chain:['',['喊話問對岸的情況','去獵人棚找材料']],
   v2_scroll:['o',['收起殘卷，記下這裡的位置','取出來對照','引開傀儡，趁機取卷']],
@@ -828,7 +828,8 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['v2_flood','大水將至・護送老弱到高處'],['v2_relief','援軍未到・留在交接點'],['v2_annals','青石鎮志・兩種說法都記下'],
          ['v2_turtle','河妖傳聞・叫船戶來幫忙'],['v2_salt','曬鹽灘的鹹泉・試曬一小盤'],['v2_coffin','荒村義莊・安撫亡者'],['v2_lamp','河燈祈願・標出水線'],['v2_locust','村口老槐・聽孩子們說話'],['v2_watch','夜巡更夫・聽他說話'],['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
       d:[['migration','化神・查獸群遷徙（標準）'],['migrationHigh','化神・查獸群遷徙（高名聲）'],['apprentice','煉虛・鐵匠傳藝']],
-      c:[['myShare','紅綃再訪・這一塊歸我'],['twoStools','方寸再訪・第二張凳子'],
+      c:[['freeMorning','謝清虛再訪・圈起來的清早'],['openDoor','無名再訪・換我來開門'],
+         ['myShare','紅綃再訪・這一塊歸我'],['twoStools','方寸再訪・第二張凳子'],
          ['restDay','謝清虛初訪・粥棚今日歇半晌'],['twoKnocks','無名初訪・叩兩聲門'],
          ['signature','顧言再訪・第一張落款'],['stoneSeat','月見清再訪・石上半日晴'],
          ['honeyShare','紅綃初訪・多算了一份'],['slowPetal','方寸初訪・慢一拍的花瓣'],
@@ -1008,7 +1009,13 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     modal('<h3>重回渡口</h3><p>過了些時日，你又來到清河渡口。</p><div class="row"><button data-m="echo" data-id="v2_ferry">先看原筆</button><button data-m="previewEcho">走到船邊</button></div>');
     OH.previewEcho=()=>{const id=echoFor(area,null);if(id)echoShow(area,id)};
   }else if([...newVisits,'visit','season','rain','journey','tea','lamp','kite','mapHome','porridge','spar','solo','fear','cloudSea','river','freeDay','firstHill','swordRack','tassel'].includes(previewScene)){
-    if(previewScene==='myShare'||previewScene==='twoStools'){
+    if(previewScene==='freeMorning'||previewScene==='openDoor'){
+      const morning=previewScene==='freeMorning',id=morning?'xieqx':'wuming',day=svClock()-REVISIT_DAYS;
+      S.realm=4;S.sex='f';S.flags[id]=1;S.fav[id]=75;
+      S.rom={[id]:{stg:3,tr:75,arc:1,f:morning?{sharedRaincoat:1}:{blankPlaque:1}}};
+      S.visits=[{id,event:morning?'restDay':'twoKnocks',reason:morning?'sunshine':'knock',state:'read',
+        queued:day,sent:day,readDay:day,readVia:'meet'}];
+    }else if(previewScene==='myShare'||previewScene==='twoStools'){
       const honey=previewScene==='myShare',id=honey?'hongxiao':'fangcun',day=svClock()-REVISIT_DAYS;
       S.realm=4;S.sex=honey?'m':'f';S.flags[id]=1;S.fav[id]=75;
       S.rom={[id]:{stg:3,tr:75,arc:1,f:honey?{honeySecret:1}:{praisedLotus:1}}};
@@ -3826,7 +3833,9 @@ const visitEvents=[
   {id:'hongxiao',event:'myShare',reason:r=>visitAgain('hongxiao','honeyShare',r)?'sesame':''},
   {id:'fangcun',event:'twoStools',reason:r=>visitAgain('fangcun','slowPetal',r)?'seat':''},
   {id:'xieqx',event:'restDay',reason:r=>r?.stg>=2&&r.f?.sharedRaincoat?'sunshine':''},
-  {id:'wuming',event:'twoKnocks',reason:r=>r?.stg>=2&&r.f?.blankPlaque?'knock':''}
+  {id:'wuming',event:'twoKnocks',reason:r=>r?.stg>=2&&r.f?.blankPlaque?'knock':''},
+  {id:'xieqx',event:'freeMorning',reason:r=>visitAgain('xieqx','restDay',r)?'riverbank':''},
+  {id:'wuming',event:'openDoor',reason:r=>visitAgain('wuming','twoKnocks',r)?'door':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -3842,7 +3851,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf','guyan:lastStroke','yuejian:warmTea','hongxiao:honeyShare','fangcun:slowPetal'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf','guyan:lastStroke','yuejian:warmTea','hongxiao:honeyShare','fangcun:slowPetal','xieqx:restDay','wuming:twoKnocks'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -3921,6 +3930,33 @@ function visitText(v,letter){
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
 const visitStories={
+  'xieqx:freeMorning':{
+    title:'圈起來的清早',
+    meet:['謝清虛拿出一張粥棚的輪值表。紙上密密麻麻都是他的字，唯獨每旬最後一個清早，畫了個小圈。',
+      '「頭一回畫圈，手一抖，差點又把自己的名字填進去。」',
+      '他把紙折好，袖裡滾出一顆扁扁的青石子。接著又一顆。',
+      '「小時候我在河邊打水漂，一塊石頭能跳七下。昨日去試，只剩兩下了。」',
+      '你打趣道：「誰有這麼大的本事，能讓你把粥勺放下來？」',
+      '「這回是我自己告的假。」他挑出最薄的一顆，攤在掌心給你看。',
+      '「想約你去河邊玩一早上。趁我還只會兩下，你贏面大些。」'],
+    letter:['「我把每旬末尾的清早圈了起來。粥棚的人問我那日有什麼要緊事，我說，去河邊玩。」',
+      '「說出口才發覺，原來這也能算個正經答覆。」',
+      '「若哪個清早你也得閒，來找我打水漂吧。那塊又薄又圓的石子，我替你留著。」','——謝清虛']
+  },
+  'wuming:openDoor':{
+    title:'換我來開門',
+    meet:['門上響了兩聲。你開門時，無名還舉著手，像在斟酌第三下該不該敲。',
+      '「能不能跟我換個位置？」',
+      '片刻後，你站在自家洞府外頭。門裡傳來他的聲音，悶悶的。',
+      '「好了。」',
+      '你照他的敲法，輕輕叩了兩聲。第二聲才落，門就開了。',
+      '「我一直想知道，聽見這兩聲，會是什麼心情。」',
+      '他垂眼看了看自己的手，笑了一下。「原來連等人敲完，都嫌久。」',
+      '這次他替你扶住門，往旁邊讓了半步。「快進來。」'],
+    letter:['「有件事想同你商量。下回見面，換你敲兩聲，讓我來開門，好不好？」',
+      '「我試著一手敲門，一手開。試了三回，總覺得少了點什麼。」',
+      '「後來想明白了。門外得是你。」','——無名']
+  },
   'hongxiao:myShare':{
     title:'這一塊歸我',
     meet:['紅綃在石桌上攤開一張油紙。裡頭一塊芝麻糖，比她的手掌還大。',

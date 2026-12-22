@@ -481,7 +481,8 @@ with sync_playwright() as pw:
                                     ('ying','swordRack','quietDay','f'),('han','tassel','safeReturn','f'),
                                     ('helian','myTurn','fiveSteps','m'),('aman','whiteWolf','ownTrail','m'),
                                     ('guyan','lastStroke','signature','f'),('yuejian','warmTea','stoneSeat','f'),
-                                    ('hongxiao','honeyShare','myShare','m'),('fangcun','slowPetal','twoStools','f')]:
+                                    ('hongxiao','honeyShare','myShare','m'),('fangcun','slowPetal','twoStools','f'),
+                                    ('xieqx','restDay','freeMorning','f'),('wuming','twoKnocks','openDoor','f')]:
         ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=3;S.flags.{person}=1;S.rom={{{person}:{{stg:3,tr:75,f:{{}}}}}};S.m=100;S.day=0;S.visits=[{{id:'{person}',event:'{first}',state:'letter',sent:0}}]")
         assert ev("!visitDeliver()&&visitRead(false,visitKey(S.visits[0]))")
         assert ev("S.m+=2;S.day=29;!visitDeliver()")
@@ -491,7 +492,8 @@ with sync_playwright() as pw:
     # The first visit's delivery date is not its reading date, including on a legacy save.
     for who,first in [('ying','swordRack'),('han','tassel'),('helian','myTurn'),('aman','whiteWolf'),
                       ('guyan','lastStroke'),('yuejian','warmTea'),
-                      ('hongxiao','honeyShare'),('fangcun','slowPetal')]:
+                      ('hongxiao','honeyShare'),('fangcun','slowPetal'),
+                      ('xieqx','restDay'),('wuming','twoKnocks')]:
         sex,other=('m','f') if who in ('helian','aman','hongxiao') else ('f','m')
         ev(f"closeModal();loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=3;S.flags.{who}=1;S.rom={{{who}:{{stg:3}}}};S.visits=[{{id:'{who}',event:'{first}',state:'read',sent:0}}];S.m=100;S.day=0")
         assert ev('!visitDeliver()&&S.visits[0].confirmedDay===svClock()&&!S.visits[0].readDay')
@@ -509,8 +511,8 @@ with sync_playwright() as pw:
     assert ev("S.m++;!!visitDeliver()&&S.visits[3].state==='waiting'&&visitPending().length===3")
     assert ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));!visitDeliver()&&visitRead(true)")
     assert ev("visitRead(false,'wuming:twoKnocks')&&visitRead(false,'fangcun:twoStools')&&!visitDeliver()&&S.visits.length===4")
-    assert ev("new Set(visitEvents.map(v=>v.id)).size===18&&new Set(visitEvents.map(visitKey)).size===34")
-    print('PASS 3H three visitors in order and 18 characters / 34 visits')
+    assert ev("new Set(visitEvents.map(v=>v.id)).size===18&&new Set(visitEvents.map(visitKey)).size===36")
+    print('PASS 3H three visitors in order and 18 characters / 36 visits')
     # A returning visitor and a new eligible visitor can each leave a letter.
     ev("""closeModal();loadSave(JSON.parse(pre3b));S.sex='f';S.realm=4;S.m=108;S.day=0;
         S.flags.guyan=S.flags.fangcun=1;S.rom={guyan:{stg:3},fangcun:{stg:2,f:{praisedLotus:1}}};
@@ -525,7 +527,117 @@ with sync_playwright() as pw:
     assert ev("S.m++;visitSync();save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));visitPending().length===2")
     assert ev("visitRead(false,'helian:myTurn')&&visitRead(false,'aman:whiteWolf')&&!visitDeliver()&&!visitPending().length&&S.visits.length===2")
     ev('closeModal();loadSave(JSON.parse(pre3b));render()')
-    print('PASS 3D / 3E / 3F / 3G / 3H eligibility, letters, spouse, 89/90 days and no extra rewards')
+    print('PASS 3D / 3E / 3F / 3G / 3H / 3I eligibility, letters, spouse, 89/90 days and no extra rewards')
+    # 3I: full catalogue regression.
+    # Exercise both ways of reading every visit, with a saved first reading and a later return.
+    flags={'huamian':'plantedSeeds','mowen':'visitedGrave','su':'healedCold','lin':'tendedLamp',
+           'lian':'drankNightTea','qin':'quietTea','lu':'askedSeaTrip','xu':'wroteBlankPage',
+           'ying':'sharedRack','han':'taughtKnot','helian':'respectedPride','aman':'pettedWolf',
+           'guyan':'woreGuyanTalisman','yuejian':'quietLake','hongxiao':'honeySecret','fangcun':'praisedLotus',
+           'xieqx':'sharedRaincoat','wuming':'blankPlaque'}
+    stats='JSON.stringify([S.stones,S.bag,S.xw,S.ssB,S.fav,S.rom,S.m,S.day,S.karma,S.xj])'
+    counts=0
+    for who,flag in flags.items():
+        sex='m' if who in ('huamian','su','lian','qin','xu','helian','aman','hongxiao') else 'f'
+        sequence=ev(f"visitEvents.filter(v=>v.id==='{who}').map(visitKey)")
+        assert len(sequence)==2,who
+        for letter in (False,True):
+            ev(f"""closeModal();loadSave(JSON.parse(pre3b));S.realm=4;S.m=100;S.day=0;S.visits=[];delete S.dao;
+                window.who='{who}';S.flags={{[who]:1,lin:{{s:'saved'}},su:{{ok:1}},oldman:{{q:2}},lian2:1}};
+                S.fav={{[who]:90}};S.rom={{[who]:{{stg:3,tr:80,f:{{}}}}}};S.sex='{sex}'""")
+            assert ev("romOk(who)&&!isSameSex(who)&&!visitDeliver()"),who
+            assert ev(f"S.rom[who].f.{flag}=1;S.sex=npcSex(who);!visitDeliver()"),who
+            assert ev(f"S.sex='{sex}';S.dao={{id:who==='lu'?'su':'lu'}};!visitDeliver()"),who
+            ev("delete S.dao")
+            for pos,key in enumerate(sequence):
+                if pos:
+                    assert ev('S.m+=2;S.day=29;!visitDeliver()'),who
+                    ev('S.m++;S.day=0')
+                assert ev("!!visitDeliver()&&!visitDeliver()"),key
+                assert ev("visitPending().map(visitKey)")==[key],key
+                if letter:
+                    assert ev("S.day=29;visitPending()[0].state==='waiting'"),who
+                    assert ev("S.m++;S.day=0;visitPending()[0].state==='letter'"),who
+                    ev("S.m+=8")
+                assert ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));!visitDeliver()&&visitPending().length===1"),key
+                before=ev(stats)
+                assert ev("visitRead(false,visitKey(visitPending()[0]))" if letter else "visitRead(true)"),key
+                assert ev(stats)==before,key
+                assert ev("S.visits.at(-1).readDay===svClock()&&visitPending().length===0&&!visitDeliver()"),key
+                assert ev("S.visits.at(-1).readVia")==('letter' if letter else 'meet')
+                assert ev("$('card').innerText.length>28&&!$('card').innerText.includes('undefined')"),key
+                counts+=1
+                assert ev("closeModal();save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));!visitDeliver()"),key
+            assert ev("S.m+=12;!visitDeliver()&&S.visits.every(v=>v.state==='read')"),who
+    assert counts==72
+    ev('closeModal();loadSave(JSON.parse(pre3b));render()')
+    print('PASS 18 people, 36 visits, meet and letter, 72 readings')
+    # Compare all fourteen rewards one at a time, in bulk and after restoring a partial claim.
+    ev("""closeModal();loadSave(JSON.parse(pre3b));S.realm=6;S.stage=3;S.xw=need();S.m=108;S.day=0;S.base=10;
+        S.title='';S.flags={explored:1,lakeVisited:1};S.qdone={a:1,b:1,c:1};S.practice={task:1,craft:1,sec:0};
+        S.stones=S.ssB=0;S.bag={};S.arts=[mkArt('jian',2,0)];S.arts[0].natal=1;S.eq.wpn=S.arts[0].u;
+        S.lw=[{...lwOf('canglang'),p:0,need:6}];S.zhen??={};S.zhen.arr={juling:1,yangling:1};
+        const book=Object.keys(GF).find(k=>GF[k].gr>=2);learnGf(book);S.gfp={[book]:2};render();
+        window.fullGuide=JSON.stringify(S)""")
+    ids='xt1 xt2 xt2b xt3 xt3b xt4 xt4b xt4c xt5 xt6a xt6 xt6b xt7 xt8'.split()
+    rewards=[80,80,80,100,100,140,140,160,180,220,250,250,350,50]
+    checkGuide='[S.stones,S.ssB,S.practice.sec,S.m,S.day,S.bag,S.flags.xt,S.flags.xtDone,S.title]'
+    rewardSet=None
+    for take in (14,0,5):
+        ev('closeModal();loadSave(JSON.parse(fullGuide));xtOpen.clear();render()')
+        assert ev('xtClaimable().map(t=>t.id)')==ids,ev('xtClaimable().map(t=>t.id)')
+        tap('#mqBar')
+        for i,k in enumerate(ids[:take]):
+            tap(f'[data-m=xtclaim][data-id={k}]')
+            assert ev('S.stones')==sum(rewards[:i+1])
+            ev(f"OH.xtclaim('{k}')")
+            assert ev('S.stones')==sum(rewards[:i+1])
+        if take<14:
+            ev('closeModal();save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));render()')
+            tap('#mqBar')
+            assert p.locator('[data-m=xtclaim]').count()==14-take
+            tap('[data-m=xtall]')
+        assert not p.locator('[data-m=xtclaim],[data-m=xtall]').count()
+        tap('[data-m=xtfold][data-id=got]')
+        assert p.locator('.mq-item.done').count()==14
+        assert ev("S.stones===2180&&S.ssB===33&&S.practice.sec===72&&S.flags.xtDone&&S.m===108&&S.day===0&&has('heal',3)&&has('calm',4)&&has('nyd')&&has('qi')&&has('pei')&&has('hus~3')"),ev(checkGuide)
+        result=ev(checkGuide)
+        if rewardSet is None:rewardSet=result
+        assert result==rewardSet
+        ev("closeModal();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));XIANTU_STEPS.forEach(t=>OH.xtclaim(t.id));OH.xtall()")
+        assert ev(checkGuide)==result
+    ev('closeModal();loadSave(JSON.parse(pre3b));render()')
+    print('PASS 14 rewards, single, all, partial reload, history and no repeats')
+    # Check every recorded echo at the day boundary, then read the original entry and restore.
+    echoes=ev("Object.keys(ECHOES).concat('linLamp')")
+    assert len(echoes)==20
+    for sid in echoes:
+        ev(f"""closeModal();loadSave(JSON.parse(pre3b));S.m=108;S.day=0;S.realm=4;S.tn={{}};delete S.echoBook;
+            window.eid='{sid}';window.eLamp=eid==='linLamp';window.eCase=eLamp?LAMP_ECHO:ECHOES[eid];
+            curArea=eLamp?AREAS[1]:[...AREAS,...TOURS].find(a=>a.id===SV2[eid].a);touring=!!curArea.tour;
+            if(!eLamp)S.tn[eid]={{s:4,x:1,d:svClock(),f:'',h:[]}}""")
+        assert ev("S.day=7;!echoReady(eid)&&!S.echoBook"),sid
+        ev("""S.day=0;S.echoBook={[eid]:{choice:eLamp?'林口的長明燈':eCase.choice,day:svClock()}};
+           window.eHere=()=>eLamp?lampReady(curArea):echoFor(curArea,null)===eid""")
+        assert ev('S.day=6;!eHere()&&!echoReady(eid)'),sid
+        assert ev('S.day=7;S.storyFollow={};!eHere()'),sid
+        assert ev('S.storyFollow=null;S.pendJ=1;!eHere()'),sid
+        assert ev("S.pendJ=0;eHere()"),sid
+        if sid!='linLamp':
+            assert ev("!echoFor(curArea,{pri:true})&&!echoFor(curArea,{tnSeg:2})"),sid
+        ev("OH.echo(eid)")
+        assert ev("!$('card').innerText.includes(eCase.text)&&S.echoBook[eid].seen==null"),sid
+        stats='JSON.stringify([S.stones,S.bag,S.xw,S.fav,S.karma,S.m,S.day])'
+        prev=ev(stats)
+        ev('closeModal();echoShow(curArea,eid)')
+        assert p.locator('.echo-view').inner_text()=='查看'
+        tap('.echo-view')
+        assert ev("$('card').innerText.includes(eCase.text)"),sid
+        tap('[data-m=echoBack]')
+        assert ev(stats)==prev and ev("!eHere()&&S.echoBook[eid].seen===svClock()&&Object.keys(S.echoBook).length===1"),sid
+        assert ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));!echoReady(eid)&&S.echoBook[eid].seen===svClock()"),sid
+    ev("closeModal();loadSave(JSON.parse(pre3b));render()")
+    print('PASS 20 echoes, day seven, priority, read, return, no reward or replay')
     for i in range(3):
         ev("loadSave(JSON.parse(pre3b));S.sex='m';S.flags.lin={s:'saved',m:0};S.flags.explored=1;S.realm=1;S.rom={lin:{stg:2,tr:70,f:{}}};S.fav.lin=65")
         answer3b('lin',i)

@@ -6,7 +6,7 @@ const summitScenes=['peak','polish','swiftBase','shortLife','summitReward'];
 const voidScenes=['voidGate','voidPill','voidInjury','fusionLearn','fusionShort','fusionReady','fusionResume'];
 const tribScenes=['thunder','wardCraft','wardBuy','wardArt','tribInjury','lawSeek','lawStudy'];
 const yingScenes=['mind','demons','soulPill','infant','failedYing','soul'];
-const newVisits=['myShare','twoStools','restDay','twoKnocks','signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
+const newVisits=['freeMorning','openDoor','myShare','twoStools','restDay','twoKnocks','signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
 const previewTales={
   v2_chain:['',['喊話問對岸的情況','去獵人棚找材料']],
   v2_scroll:['o',['收起殘卷，記下這裡的位置','取出來對照','引開傀儡，趁機取卷']],
@@ -69,7 +69,8 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['v2_flood','大水將至・護送老弱到高處'],['v2_relief','援軍未到・留在交接點'],['v2_annals','青石鎮志・兩種說法都記下'],
          ['v2_turtle','河妖傳聞・叫船戶來幫忙'],['v2_salt','曬鹽灘的鹹泉・試曬一小盤'],['v2_coffin','荒村義莊・安撫亡者'],['v2_lamp','河燈祈願・標出水線'],['v2_locust','村口老槐・聽孩子們說話'],['v2_watch','夜巡更夫・聽他說話'],['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
       d:[['migration','化神・查獸群遷徙（標準）'],['migrationHigh','化神・查獸群遷徙（高名聲）'],['apprentice','煉虛・鐵匠傳藝']],
-      c:[['myShare','紅綃再訪・這一塊歸我'],['twoStools','方寸再訪・第二張凳子'],
+      c:[['freeMorning','謝清虛再訪・圈起來的清早'],['openDoor','無名再訪・換我來開門'],
+         ['myShare','紅綃再訪・這一塊歸我'],['twoStools','方寸再訪・第二張凳子'],
          ['restDay','謝清虛初訪・粥棚今日歇半晌'],['twoKnocks','無名初訪・叩兩聲門'],
          ['signature','顧言再訪・第一張落款'],['stoneSeat','月見清再訪・石上半日晴'],
          ['honeyShare','紅綃初訪・多算了一份'],['slowPetal','方寸初訪・慢一拍的花瓣'],
@@ -249,7 +250,13 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     modal('<h3>重回渡口</h3><p>過了些時日，你又來到清河渡口。</p><div class="row"><button data-m="echo" data-id="v2_ferry">先看原筆</button><button data-m="previewEcho">走到船邊</button></div>');
     OH.previewEcho=()=>{const id=echoFor(area,null);if(id)echoShow(area,id)};
   }else if([...newVisits,'visit','season','rain','journey','tea','lamp','kite','mapHome','porridge','spar','solo','fear','cloudSea','river','freeDay','firstHill','swordRack','tassel'].includes(previewScene)){
-    if(previewScene==='myShare'||previewScene==='twoStools'){
+    if(previewScene==='freeMorning'||previewScene==='openDoor'){
+      const morning=previewScene==='freeMorning',id=morning?'xieqx':'wuming',day=svClock()-REVISIT_DAYS;
+      S.realm=4;S.sex='f';S.flags[id]=1;S.fav[id]=75;
+      S.rom={[id]:{stg:3,tr:75,arc:1,f:morning?{sharedRaincoat:1}:{blankPlaque:1}}};
+      S.visits=[{id,event:morning?'restDay':'twoKnocks',reason:morning?'sunshine':'knock',state:'read',
+        queued:day,sent:day,readDay:day,readVia:'meet'}];
+    }else if(previewScene==='myShare'||previewScene==='twoStools'){
       const honey=previewScene==='myShare',id=honey?'hongxiao':'fangcun',day=svClock()-REVISIT_DAYS;
       S.realm=4;S.sex=honey?'m':'f';S.flags[id]=1;S.fav[id]=75;
       S.rom={[id]:{stg:3,tr:75,arc:1,f:honey?{honeySecret:1}:{praisedLotus:1}}};

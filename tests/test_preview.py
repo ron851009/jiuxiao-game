@@ -82,6 +82,9 @@ with sync_playwright() as pw:
     phase3h+=[(scene,'c',mode) for scene in summitVisits for mode in ('now','later')]
     newGuides.update(summitGuides)
     newVisits.update(summitVisits)
+    finalVisits={'freeMorning':('你贏面大些','正經答覆'),'openDoor':('連等人敲完','門外得是你')}
+    phase3i=[(scene,'c',mode) for scene in finalVisits for mode in ('now','later')]
+    newVisits.update(finalVisits)
     newGuides.update(voidGuides)
     newTales.update(fieldTales)
     newVisits.update(nextVisits)
@@ -98,7 +101,7 @@ with sync_playwright() as pw:
     batch+=[(name,'c',mode) for name in ('kite','mapHome','porridge','spar') for mode in ('now','later')]
     phase3=[('foundation','a','foundationPill'),('recover','a','heal'),('well','b','')]
     phase3+=[(name,'c',mode) for name in ('journey','tea','lamp') for mode in ('now','later')]
-    for scene,group,action in phase3h+phase3g+phase3f+phase3e+phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
+    for scene,group,action in phase3i+phase3h+phase3g+phase3f+phase3e+phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
         tap('.acts [data-preview] button')
         if group:tap('[data-group='+group+']')
         with p.expect_navigation():tap('[data-scene='+scene+']')
@@ -237,6 +240,13 @@ with sync_playwright() as pw:
                 tap('[data-m=visitRead]')
             if scene in visits:
                 assert visits[scene][action=='later'] in p.inner_text('#card')
+                if scene in finalVisits:
+                    name,title,who={'freeMorning':('謝清虛','圈起來的清早','xieqx'),
+                                    'openDoor':('無名','換我來開門','wuming')}[scene]
+                    assert name in p.inner_text('#card h3') and p.inner_text('#card h4')==title
+                    if action=='later':
+                        tap('#card [data-m=rlist]')
+                        assert not p.locator(f'[data-m=visitRead][data-id="{who}:{scene}"]').count()
             else:assert {'visit':'嫩芽','season':'藥廬','rain':'下次下雨，換我撐傘','journey':'遠門','tea':'驅寒','lamp':'燈','kite':'紙鳶','mapHome':'門','porridge':'粥','spar':'半息','solo':'獨自','fear':'半步','cloudSea':'雲海','river':'一起'}[scene] in p.inner_text('#card')
         rotate()
         if before!=snapshot():

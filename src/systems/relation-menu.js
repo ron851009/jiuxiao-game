@@ -69,7 +69,9 @@ const visitEvents=[
   {id:'hongxiao',event:'myShare',reason:r=>visitAgain('hongxiao','honeyShare',r)?'sesame':''},
   {id:'fangcun',event:'twoStools',reason:r=>visitAgain('fangcun','slowPetal',r)?'seat':''},
   {id:'xieqx',event:'restDay',reason:r=>r?.stg>=2&&r.f?.sharedRaincoat?'sunshine':''},
-  {id:'wuming',event:'twoKnocks',reason:r=>r?.stg>=2&&r.f?.blankPlaque?'knock':''}
+  {id:'wuming',event:'twoKnocks',reason:r=>r?.stg>=2&&r.f?.blankPlaque?'knock':''},
+  {id:'xieqx',event:'freeMorning',reason:r=>visitAgain('xieqx','restDay',r)?'riverbank':''},
+  {id:'wuming',event:'openDoor',reason:r=>visitAgain('wuming','twoKnocks',r)?'door':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -85,7 +87,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf','guyan:lastStroke','yuejian:warmTea','hongxiao:honeyShare','fangcun:slowPetal'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf','guyan:lastStroke','yuejian:warmTea','hongxiao:honeyShare','fangcun:slowPetal','xieqx:restDay','wuming:twoKnocks'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -164,6 +166,33 @@ function visitText(v,letter){
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
 const visitStories={
+  'xieqx:freeMorning':{
+    title:'圈起來的清早',
+    meet:['謝清虛拿出一張粥棚的輪值表。紙上密密麻麻都是他的字，唯獨每旬最後一個清早，畫了個小圈。',
+      '「頭一回畫圈，手一抖，差點又把自己的名字填進去。」',
+      '他把紙折好，袖裡滾出一顆扁扁的青石子。接著又一顆。',
+      '「小時候我在河邊打水漂，一塊石頭能跳七下。昨日去試，只剩兩下了。」',
+      '你打趣道：「誰有這麼大的本事，能讓你把粥勺放下來？」',
+      '「這回是我自己告的假。」他挑出最薄的一顆，攤在掌心給你看。',
+      '「想約你去河邊玩一早上。趁我還只會兩下，你贏面大些。」'],
+    letter:['「我把每旬末尾的清早圈了起來。粥棚的人問我那日有什麼要緊事，我說，去河邊玩。」',
+      '「說出口才發覺，原來這也能算個正經答覆。」',
+      '「若哪個清早你也得閒，來找我打水漂吧。那塊又薄又圓的石子，我替你留著。」','——謝清虛']
+  },
+  'wuming:openDoor':{
+    title:'換我來開門',
+    meet:['門上響了兩聲。你開門時，無名還舉著手，像在斟酌第三下該不該敲。',
+      '「能不能跟我換個位置？」',
+      '片刻後，你站在自家洞府外頭。門裡傳來他的聲音，悶悶的。',
+      '「好了。」',
+      '你照他的敲法，輕輕叩了兩聲。第二聲才落，門就開了。',
+      '「我一直想知道，聽見這兩聲，會是什麼心情。」',
+      '他垂眼看了看自己的手，笑了一下。「原來連等人敲完，都嫌久。」',
+      '這次他替你扶住門，往旁邊讓了半步。「快進來。」'],
+    letter:['「有件事想同你商量。下回見面，換你敲兩聲，讓我來開門，好不好？」',
+      '「我試著一手敲門，一手開。試了三回，總覺得少了點什麼。」',
+      '「後來想明白了。門外得是你。」','——無名']
+  },
   'hongxiao:myShare':{
     title:'這一塊歸我',
     meet:['紅綃在石桌上攤開一張油紙。裡頭一塊芝麻糖，比她的手掌還大。',

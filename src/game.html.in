@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.31";color:#ffab52}
-html.jx-test .foot::before{content:"第三期 3H・煉虛根基與九霄圓滿指引，紅綃與方寸再訪、謝清虛與無名初訪。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.32";color:#ffab52}
+html.jx-test .foot::before{content:"第三期 3I・謝清虛與無名再訪，十八位情緣各有兩段來訪。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -572,7 +572,7 @@ html.jx-test .foot::before{content:"第三期 3H・煉虛根基與九霄圓滿�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.38</span>：仙途指引新增衝擊煉虛與法則融合提示。因果簿新增《斷崖鐵索》《殘卷拼圖》《濕透的航海圖》回音。顧言與月見清再訪，紅綃與方寸初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.39</span>：仙途指引新增煉虛巔峰打磨根基與九霄圓滿提示。紅綃與方寸再訪，謝清虛與無名初訪。</p>
 </section>
 </div>
 
