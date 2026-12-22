@@ -1,7 +1,7 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=S.realm===2?xtZhuji():xtAdvice()||xtFoundation()||xtPath();
+  const hint=$('xtAdvice'),html=S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -138,7 +138,7 @@ function xtFoundation(manual=false){
 // 主畫面只提示一項。任務卡各自保留入口，直接讀原階段判定。
 function xtZhuji(id){
   if(S.dead||S.realm!==2||(!id&&(S.flags.xtZhujiSkip||S.visits?.some(v=>v.state==='waiting'))))return '';
-  const step=XIANTU_STEPS.find(s=>['xt4','xt4b','xt4c'].includes(s.id)&&(!id||id===s.id)&&!S.flags.xt?.[s.id]&&!s.ok());
+  const step=XIANTU_STEPS.find(s=>['xt4','xt4b','xt4c','xt5'].includes(s.id)&&(!id||id===s.id)&&!S.flags.xt?.[s.id]&&!s.ok());
   if(!step)return '';
   let detail,action,label;
   const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
@@ -158,6 +158,10 @@ function xtZhuji(id){
     }else{
       detail='可先歷練攢靈石，再到清河坊市器鋪挑選法寶。';action='field';label='選歷練地';
     }
+  }else if(step.id==='xt5'){
+    const open=AREAS.find(a=>a.id==='lake').ok();
+    detail=hurt()?'秘境有風險，出發前可先養好傷勢。':open?'今年墜星湖開啟，入湖歷練即可達標，留意危險。':'墜星湖每十年開一次，今年未開。古修遺跡也算，風險較高。';
+    action=hurt()?'heal':'field';label=hurt()?'閉關療傷':'選歷練地';
   }else{
     const alt=S.gfs.find(k=>k!=='tuna'&&GF[k]&&gfChOk(k,2));
     if(S.gf!=='tuna'&&canwuOk())detail=`可花半年參悟《${GF[S.gf].n}》中篇，成功才算提升。`;
@@ -170,7 +174,36 @@ function xtZhuji(id){
   return id?`<details class="xt-prep xt-path"><summary>查看指引</summary>${line}</details>`:
     `<div class="xt-prep"><small>仙途指引・${step.n}</small>${line}<div class="xt-actions">${btn('zhujiSkip','略過')}</div></div>`;
 }
+function xtNearDan(){
+  return !S.dead&&S.realm===2&&lastStage()&&(S.rf||S.xw>=need()*.8);
+}
+function xtJindan(manual=false){
+  if(!xtNearDan()||(!manual&&(S.flags.xtDanSkip||S.visits?.some(v=>v.state==='waiting'))))return '';
+  const r=RECIPES.find(r=>r.id==='jcd'),cost=price('jcd');
+  let detail,action,label;
+  if(hurt()){
+    detail='結丹前可先養好傷勢。';action='heal';label='閉關療傷';
+  }else if(S.rf&&S.xw<need()*.8){
+    detail=S.useStone?'可閉關補回修為，靈石輔修已開。':'可先免費閉關補回修為。';action='rest';label='去閉關';
+  }else if(S.jcd){
+    detail='降塵丹的品質加成已生效。';action=canBreak()?'break':'rest';label=canBreak()?'查看衝關':'查看閉關';
+  }else if(has('jcd')){
+    detail='行囊已有降塵丹，結丹前服用可提升金丹品質。';action='bag';label='查看行囊';
+  }else if(!rLock(r)&&hasMat(r)){
+    detail='材料已齊，可試煉降塵丹輔助結丹。';action='danPill';label='去丹房';
+  }else if(S.stones>=cost){
+    detail=`清河坊市丹鋪有降塵丹，售 ${cost} 靈石，可提升金丹品質。`;action='foundationShop';label='去坊市';
+  }else{
+    detail='沒有降塵丹也能結丹，可先查看衝關條件。';action=canBreak()?'break':'field';label=canBreak()?'查看衝關':'選歷練地';
+    if(action==='field')detail='降塵丹並非必需，可先歷練累積資源。';
+  }
+  return `<div class="xt-prep"><small>仙途指引・結丹準備（丹藥可選）</small>
+    <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
+    ${manual?'':'<div class="xt-actions"><button type="button" data-xtgo="danSkip">略過</button></div>'}</div>`;
+}
 function xtGo(k){
+  if(k==='danSkip'){S.flags.xtDanSkip=1;save();render();return}
+  if(k==='danPill'){alSel=RECIPES.findIndex(r=>r.id==='jcd');alchModal();return}
   if(k==='zhujiSkip'){S.flags.xtZhujiSkip=1;save();render();return}
   if(k==='manuals')return gfModal();
   if(k==='equip')return artModal();

@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     assert ev("S.gfp.liuyun===2&&!xtZhuji('xt4c')")
     ev("Math.random=rng3b;closeModal();S.flags.xtZhujiSkip=0;S.gfp.liuyun=1;S.visits=[{state:'waiting'}]")
     assert not ev('xtZhuji()')
-    assert ev("S.visits=[];S.flags.xt={xt4c:1};!xtZhuji()")
+    assert ev("S.visits=[];S.flags.xt={xt4c:1};S.flags.ruinVisited=1;!xtZhuji()")
     print('PASS 3B guide')
     def answer3b(person,choice):
         ev("closeModal();render()")
@@ -59,6 +59,40 @@ with sync_playwright() as pw:
         tap('[data-m=rd][data-id='+person+']')
         tap('[data-m=romm][data-id='+person+']')
         tap(f'[data-m=romc][data-i="{choice}"]')
+    ev("delete S.flags.ruinVisited;S.m=108;render()")
+    assert '今年墜星湖開啟' in p.inner_text('#xtAdvice')
+    panel('field','墜星湖')
+    ev("closeModal();S.m=120;render()")
+    assert '今年未開' in p.inner_text('#xtAdvice')
+    panel('field','古修遺跡')
+    ev("closeModal();S.flags.lakeVisited=1;S.stage=R().st.length-1;S.xw=need()*.79;S.bag={};S.stones=0;render()")
+    assert ev("!xtZhuji()&&!xtJindan()")
+    ev("S.xw=need()*.8;render()")
+    panel('field','外出歷練')
+    ev("closeModal();S.stones=price('jcd');render()")
+    panel('foundationShop','降塵丹')
+    ev("closeModal();S.stones=0;S.alch.xp=ALV[2];Object.assign(S.bag,RECIPES.find(r=>r.id==='jcd').mat);render()")
+    panel('danPill','降塵丹')
+    ev("closeModal();S.bag.jcd=1;render()")
+    panel('bag','降塵丹')
+    ev("closeModal();S.jcd=1;S.xw=need();render()")
+    panel('break','結丹')
+    ev("closeModal();S.inj=12;render()")
+    panel('heal','療傷')
+    ev("closeModal();render()")
+    tap('#xtAdvice [data-xtgo=danSkip]')
+    ev("save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));questModal('guide')")
+    assert p.locator('#card [data-xtgo=heal]').count() and not ev('xtJindan()')
+    print('PASS 3C guide')
+    for person,sex,arc,flag in [('lu','f',3,'askedSeaTrip'),('xu','m',2,'wroteBlankPage')]:
+        for choice in (1,0):
+            ev(f"loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=2;S.flags.{person}=1;S.fav.{person}=65;S.rom={{{person}:{{arc:{arc},stg:2,tr:66,f:{{}}}}}}")
+            assert not ev("visitDeliver()")
+            answer3b(person,choice)
+            assert ev(f"!!S.rom.{person}.f.{flag}")==(choice==0)
+            assert ev("!!visitDeliver()")== (choice==0)
+        assert ev("S.day+=30;visitSync();S.visits[0].state==='letter'")
+    print('PASS 3C choices')
     for i in range(3):
         ev("loadSave(JSON.parse(pre3b));S.sex='m';S.flags.lin={s:'saved',m:0};S.flags.explored=1;S.realm=1;S.rom={lin:{stg:2,tr:70,f:{}}};S.fav.lin=65")
         answer3b('lin',i)
@@ -96,8 +130,8 @@ with sync_playwright() as pw:
         assert ev("S.sex='f';!visitDeliver()")
         assert ev(f"S.sex='m';!!visitDeliver()&&S.visits[0].id==='{person}'")
         assert ev("S.day+=30;visitSync();S.visits[0].state==='letter'")
-    for person,event,second,sex in [('su','tea','dayOff','m'),('lin','lamp','homeward','f')]:
-        ev(f"""loadSave(JSON.parse(pre3b));S.sex='{sex}';S.flags={{lin:{{s:'saved'}},su:{{ok:1}}}};S.rom={{{person}:{{stg:2,tr:65,f:{{}}}}}};S.visits=[{{id:'{person}',event:'{event}',state:'read',sent:0}}];S.m=100;S.day=0""")
+    for person,event,second,sex in [('su','tea','dayOff','m'),('lin','lamp','homeward','f'),('lian','porridge','solo','m'),('qin','spar','fear','m')]:
+        ev(f"""loadSave(JSON.parse(pre3b));S.sex='{sex}';S.realm=2;S.flags={{lin:{{s:'saved'}},su:{{ok:1}},oldman:{{q:2}},lian2:1,qin:1}};S.rom={{{person}:{{stg:2,tr:65,f:{{}}}}}};S.visits=[{{id:'{person}',event:'{event}',state:'read',sent:0}}];S.m=100;S.day=0""")
         assert ev("!visitDeliver()&&S.visits[0].confirmedDay===svClock()")
         assert ev(f"S.rom.{person}.stg=3;S.m+=2;S.day+=29;!visitDeliver()")
         assert ev(f"S.day++;!!visitDeliver()&&S.visits[1].event==='{second}'"),ev("[svClock(),S.visits,S.rom]")
@@ -252,12 +286,15 @@ with sync_playwright() as pw:
     assert ev("S.flags.xt={};S.flags.xtPrep=true;!xtPath(true)")
     ev('delete S.flags.xtPrep')
     print('PASS A2')
-    for story in ['v2_school','v2_ferry']:
+    for story in ['v2_school','v2_ferry','v2_lamp','v2_locust','v2_watch']:
         for yes in [False,True]:
             ev(f"window.sid='{story}';S.tn={{}};S.echoBook={{}};S.stones=100;S.storyFollow=null;curArea=TOURS.find(a=>a.id===SV2[sid].a)")
             for n in range(1,5):
                 ev(f'curEv=svSeg(sid,{n});renderEvent()')
                 j=1 if yes and ev('ECHOES[sid].segment')==n else 0
+                if story in ('v2_lamp','v2_locust','v2_watch'):
+                    j={'v2_lamp':int(not yes),'v2_locust':int(yes),'v2_watch':1 if yes else 2}[story] if n==3 else 0
+                    if n==4:j=int(p.locator('[data-m=ch]:visible').first.get_attribute('data-i'))
                 if story=='v2_ferry' and n==4: j=int(yes)
                 tap(f'[data-m=ch][data-i="{j}"]')
                 recorded=yes and n==ev('ECHOES[sid].segment')
