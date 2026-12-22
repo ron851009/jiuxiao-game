@@ -20,7 +20,7 @@ function questModal(tab){
       return `<div class="mq-item ${claimed||!unl?'done':can?'claim':''}" data-xt="${st.id}">
         <div class="mq-hd"><b>【${st.stage}】${st.n}</b><span class="mq-st">${stLbl}</span></div>
         <div class="mq-d">${st.id==='xt2'?`${xtField()?'✓':'○'} 曾歷練<br>${S.org||Object.values(S.qdone||{}).filter(v=>v===1).length>=3?'✓':'○'} 拜入宗門／書院，或散修完成 3 件支線`:st.d}</div>
-        ${st.id==='xt2'?xtPath(true):''}
+        ${st.id==='xt2'?xtPath(true):xtZhuji(st.id)}
         <div class="mq-rw">獎勵：${st.rw}</div>
         ${can?`<button type="button" class="mq-btn" data-m="xtclaim" data-id="${st.id}">領取獎勵</button>`:''}
       </div>`};
@@ -28,7 +28,7 @@ function questModal(tab){
     for(const st of XIANTU_STEPS){const claimed=!!doneMap[st.id],unl=xtUnlocked(st);
       G[claimed?'got':!unl?'later':st.ok()?'claim':(st.req??0)>=S.realm?'now':'early'].push(st)}
     const fold=(k,t)=>G[k].length?(xtOpen.has(k)?`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>收起 ▾</span></button>${G[k].map(card).join('')}`:`<button type="button" class="mq-fold" data-m="xtfold" data-id="${k}"><span>${t} ${G[k].length} 項</span><span>展開 ▸</span></button>`):'';
-    body=`<div class="pick">${xtFoundation(true)||xtAdvice(true)}</div><p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
+    body=`<div class="pick">${S.realm===2?'':xtFoundation(true)||xtAdvice(true)}</div><p class="small">非強制階段目標（已完成 ${doneN}/${XIANTU_STEPS.length}・每世重置）。達到對應境界即解鎖，先達成也會自動計入。</p>
     ${G.claim.length?`<div class="pick"><button class="go" data-m="xtall"><b>全部領取（${G.claim.length}）</b><small>一次領完所有可領的仙途獎勵</small></button></div>`:''}
     <div class="mq-list">${[...G.claim,...G.now].map(card).join('')}${G.claim.length+G.now.length?'':'<p class="empty">目前境界的目標都完成了。</p>'}
     ${fold('early','較早境界未完成')}${fold('later','之後的目標（境界未到）')}${fold('got','已領取')}</div>`;

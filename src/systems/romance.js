@@ -30,4 +30,9 @@ function romMeet(id){
   romModal();
 }
 function romModal(){const e=romEv;if(!e)return;modal(`<h3>與${NPC[e.id].n}相處</h3><p>${esc(gx(e.t)).replace(/\n/g,'<br>')}</p><div class="pick">${e.ch.map((c,i)=>`<button data-m="romc" data-i="${i}" ${c[2]&&!arcReqOk(c[2])?'disabled':''}><b>${esc(gx(c[0]))}</b></button>`).join('')}</div>`)}
-function romChoose(i){const e=romEv;if(!e)return;if(e.ch[i]?.[2]&&!arcReqOk(e.ch[i][2]))return;romEv=null;let t=e.ch[i][1]();t+=romNext(e.id);if(S.dao?.id===e.id&&romOf(e.id).tr<=0)t+=daoLoss(e.id,'leave');log(`與${NPC[e.id].n}相處：${t.split('\n')[0].slice(0,40)}`,'dim');modal(`<h3>與${NPC[e.id].n}相處</h3><p>${esc(t).replace(/\n/g,'<br>')}</p><div class="row"><button data-m="rd" data-id="${e.id}">回到${NPC[e.id].n}</button><button class="go" data-m="close">關閉</button></div>`)}
+function romChoose(i){const e=romEv;if(!e)return;if(e.ch[i]?.[2]&&!arcReqOk(e.ch[i][2]))return;romEv=null;let t=e.ch[i][1]();t+=romNext(e.id);if(S.dao?.id===e.id&&romOf(e.id).tr<=0)t+=daoLoss(e.id,'leave');log(`與${NPC[e.id].n}相處：${t.split('\n')[0].slice(0,40)}`,'dim');modal(`<h3>與${NPC[e.id].n}相處</h3><p>${esc(t).replace(/\n/g,'<br>')}</p><div class="row"><button data-m="rd" data-id="${e.id}">回到${NPC[e.id].n}</button><button class="go" data-m="close">關閉</button></div>`);
+  if(e.lampChoice&&!S.echoBook?.linLamp){
+    (S.echoBook??={}).linLamp={choice:'在燈座嵌入聚靈陣石',day:svClock()};
+    echoLink('linLamp');
+  }
+}

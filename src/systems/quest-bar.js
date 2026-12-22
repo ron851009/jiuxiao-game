@@ -1,7 +1,7 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=xtAdvice()||xtFoundation()||xtPath();
+  const hint=$('xtAdvice'),html=S.realm===2?xtZhuji():xtAdvice()||xtFoundation()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -135,7 +135,47 @@ function xtFoundation(manual=false){
     <div class="xt-line"><span>${esc(detail)}</span>${go}</div>
     <div class="xt-actions">${alt}${manual?'':btn('foundationSkip','略過')}</div></div>`;
 }
+// 主畫面只提示一項。任務卡各自保留入口，直接讀原階段判定。
+function xtZhuji(id){
+  if(S.dead||S.realm!==2||(!id&&(S.flags.xtZhujiSkip||S.visits?.some(v=>v.state==='waiting'))))return '';
+  const step=XIANTU_STEPS.find(s=>['xt4','xt4b','xt4c'].includes(s.id)&&(!id||id===s.id)&&!S.flags.xt?.[s.id]&&!s.ok());
+  if(!step)return '';
+  let detail,action,label;
+  const btn=(k,t)=>`<button type="button" data-xtgo="${k}">${t}</button>`;
+  if(step.id==='xt4'){
+    const lake=AREAS.find(a=>a.id==='lake');
+    detail=lake?.ok()&&!S.flags.starArt?'墜星湖已開，遇到石碑可試悟玄階《星衍訣》。':'歷練有機會得到玄階功法，學會即達標，無須改修。';
+    action='field';label='選歷練地';
+  }else if(step.id==='xt4b'){
+    const art=S.arts.find(a=>S.realm>=REQR[a.gr]);
+    const offer=QSHOP.filter(x=>x.art&&S.realm>=REQR[x.art[1]]&&!x.lim).sort((a,b)=>mprice(a)-mprice(b))[0];
+    if(art){
+      detail='已有可用法寶，在「儲物」選一件裝備即可。';action='equip';label='看法寶';
+    }else if(Object.entries(QMATS[1]).every(([k,n])=>has(k,n))){
+      detail='材料已齊，可試煉黃階法寶，成功後記得裝備。';action='forgeArt';label='去煉器';
+    }else if(offer&&S.stones>=mprice(offer)){
+      detail=`清河坊市器鋪有可用法寶，${mprice(offer)} 靈石起。買到後需裝備。`;action='gearShop';label='去坊市';
+    }else{
+      detail='可先歷練攢靈石，再到清河坊市器鋪挑選法寶。';action='field';label='選歷練地';
+    }
+  }else{
+    const alt=S.gfs.find(k=>k!=='tuna'&&GF[k]&&gfChOk(k,2));
+    if(S.gf!=='tuna'&&canwuOk())detail=`可花半年參悟《${GF[S.gf].n}》中篇，成功才算提升。`;
+    else if(alt)detail=`可改修《${GF[alt].n}》後再參悟中篇，需半年。`;
+    else if(S.gf!=='tuna')detail=`《${GF[S.gf].n}》中篇需到${canwuNeedTxt()}才能參悟。`;
+    else detail='基礎吐納術無篇章，先學其他功法再參悟。';
+    action=S.gf==='tuna'&&!alt?'field':'manuals';label=action==='field'?'選歷練地':'看功法';
+  }
+  const line=`<div class="xt-line"><span>${esc(detail)}</span>${btn(action,label+' ›')}</div>`;
+  return id?`<details class="xt-prep xt-path"><summary>查看指引</summary>${line}</details>`:
+    `<div class="xt-prep"><small>仙途指引・${step.n}</small>${line}<div class="xt-actions">${btn('zhujiSkip','略過')}</div></div>`;
+}
 function xtGo(k){
+  if(k==='zhujiSkip'){S.flags.xtZhujiSkip=1;save();render();return}
+  if(k==='manuals')return gfModal();
+  if(k==='equip')return artModal();
+  if(k==='forgeArt'){qSel={b:'jian',gr:1,el:'',runes:[],ash:false};return qiModal()}
+  if(k==='gearShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=gear]').open=true;return}
   if(k==='foundationSkip'){S.flags.xtFoundationSkip=1;save();render();return}
   if(k==='foundationPill'){alSel=RECIPES.findIndex(r=>r.id==='zjd');alchModal();return}
   if(k==='foundationShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=pills]').open=true;return}

@@ -20,7 +20,7 @@ function arcMeet(id) {
   const sceneText = typeof ep.s === 'function' ? ep.s(r, ctx) : ep.s;
   const header = `【第 ${idx + 1} / ${arc.length} 則・${ep.t}】`;
   const sty = STY[id] || '安定', scs = ep.ch.map(c => arcScore(sty, c.l)), scMax = Math.max(...scs), scMin = Math.min(...scs);
-  romEv = {
+  const meeting = romEv = {
     id,
     t: `${header}\n\n${sceneText}`,
     ch: ep.ch.map((c, k) => { const req = arcReq(c.l), tier = scs[k] === scMax ? 'full' : (scs[k] === scMin && scMin < scMax && arcNeg(sty, c.l)) ? 'bad' : 'mid'; return [
@@ -33,6 +33,7 @@ function arcMeet(id) {
         r.arc = idx + 1;
         r.personalDone = 1;
         if (res.set && typeof res.set === 'object') Object.assign(r.f, res.set);
+        if(id==='lin'&&idx===0&&res.set?.enchantedLamp)meeting.lampChoice=true;
         const notes = [];
         if (res.tr) {
           const d = romAdj(id, res.tr);
