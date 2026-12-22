@@ -565,7 +565,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.36</span>：仙途指引新增衝擊元嬰與元神出竅提示。因果簿新增《大水將至》《援軍未到》《青石鎮志》回音。應無塵與韓烈再訪，赫連驕與阿蠻初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.37</span>：仙途指引新增渡劫化神與參悟法則提示。因果簿新增《谷口的採藥兄妹》《沉貨打撈》《歸鄉的鏢師》回音。赫連驕與阿蠻再訪，顧言與月見清初訪。</p>
 </section>
 </div>
 
@@ -1088,10 +1088,11 @@ function explore(i){
   touring=false;
   useTp();const td=travelDays(30);S.tpNext=0;
   const started=practiceClock();if(!passDays(td))return;xtDeparture(!xtExplored());delete S.flags.xtTripPending;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
-  const lamp=lampReady(area);
+  const lamp=lampReady(area),pendingEcho=echoFor(area,null);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
-  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!lamp&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
+  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!lamp&&!pendingEcho&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
   const event=pickEvent(area);
+  if(event?.echoId)return echoShow(area,event.echoId);
   if(lamp&&!event?.pri&&!(event?.tnSeg>1)&&event!==CHILDEV)return echoShow(area,'linLamp');
   showEvent(area,event);
 }
