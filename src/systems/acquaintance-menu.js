@@ -15,6 +15,9 @@ Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
 const ECHO_DAYS=7;
 const ECHOES={
+  v2_sib:{segment:3,field:true,choice:'跟大夫學辨草，慢慢採',text:'走到百草谷口，你看見兄妹倆蹲在一個小藥童身旁。面前兩株草，葉子幾乎長得一模一樣。\n小藥童正要伸手，妹妹輕輕按住他的手背。「慢一點。先看葉子背面，再說給我聽。」\n哥哥認出你，往旁邊讓了個位置。「上回你跟大夫學的時候，她也趴在窗邊看呢。」\n這一回，誰也沒有催誰。'},
+  v2_salvage:{segment:3,choice:'請貨主當面同意，或等官差到場，再開箱驗看',text:'渡口的貨主正把單子攤在船板上，逐件念給船工聽。念到底艙那一欄，他停下來，把筆遞給一個年輕人。\n「這只箱子，你接的。誰託的，交給誰，當面問明白再落筆。」\n年輕人小聲問，船要是趕不上潮水怎麼辦。\n貨主抬頭望了一眼河面。「下一潮還會來。」'},
+  v2_escort:{segment:4,choice:'不迎戰，掩護村民撤走',text:'青石村後山的小徑旁，隔幾十步就繫著一截白布。你循著白布走到山坳，看見幾名村民正往石棚裡搬水缸。\n「那天夜裡，全靠你領著走。要是再有事，總不能回回盼你剛好路過。」\n說話的婦人把最矮的那截白布又往下挪了一點。\n「這樣，就連孩子也認得路了。」'},
   v2_flood:{segment:3,choice:'護送老弱遷移到高處',text:'渡口後頭多了一道石階，曲曲折折，一直通到高處。你走上幾步，認出這正是洪水那夜，你背著老人走過的小路。\n一位老婦人拄著杖，走到半途，坐在石階旁的矮凳上歇腳。\n「石頭是各家湊的。起先他們砌得高，我試走一回，又叫他們拆了重砌。」\n她用杖尖點了點腳下。「這回水再來，我自個兒就走得上去啦。」'},
   v2_relief:{segment:3,choice:'留在交接點等接應，替撤離的人爭取時間',text:'荒村外，幾個鄰村人正趕著牛車往回走。岔路口還留著一盞燈。\n提燈的青年認出了你。「那晚我坐在糧車上，回頭看了好幾趟。每回看，你都還站在這兒。」\n遠處傳來車輪輾過碎石的聲響。他把燈舉高了些。\n「還有一車，載著幾位走不快的老人家。這回換我等他們。」'},
   v2_annals:{segment:3,choice:'兩種說法都記下，註明異說，不刪',text:'青石村口，兩個孩子攤開鎮志，正拿紙拓碑上的字。建村那一頁，兩種說法旁邊都畫了小圈。\n「碑上只刻了三戶人家，怎麼老人家說的還多一戶？」\n「去問問那一家的後人呀。祠堂裡說不定還留著族譜。」\n兩人把紙捲好，抱著書跑遠了。那一欄「異說」底下，多了一行歪歪斜斜的小字。\n「等查到了，再回來寫。」'},
@@ -40,8 +43,8 @@ function echoReady(id){
   return !!rec&&rec.seen==null&&st.x&&svClock()-st.d>=ECHO_DAYS;
 }
 function echoFor(area,event){
-  if(!area.tour||event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svActive(area))return;
-  return Object.keys(ECHOES).find(id=>SV2[id].a===area.id&&echoReady(id));
+  if(event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svActive(area))return;
+  return Object.keys(ECHOES).find(id=>SV2[id].a===area.id&&!!ECHOES[id].field!==!!area.tour&&echoReady(id));
 }
 function echoLink(id){
   const rec=S.echoBook[id];
@@ -70,6 +73,6 @@ OH.echo=id=>{
   echoBack=$('card').innerHTML;
   const lamp=id==='linLamp';
   const state=rec.seen!=null?'已親眼看到回音':echoReady(id)?'可回訪':lamp||svSt(id).x?'未了・過些時日再去看看':'未了・故事尚未完結';
-  modal(`<h3>因果簿・${lamp?LAMP_ECHO.n:TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${lamp?'黑霧山脈・外出歷練':TNAREA[SV2[id].a]}・${state}</p>${rec.seen!=null?`<p style="white-space:pre-line">${esc(lamp?LAMP_ECHO.text:ECHOES[id].text)}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
+  modal(`<h3>因果簿・${lamp?LAMP_ECHO.n:TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${lamp?'黑霧山脈・外出歷練':TNAREA[SV2[id].a]+(ECHOES[id]?.field?'・外出歷練':'')}・${state}</p>${rec.seen!=null?`<p style="white-space:pre-line">${esc(lamp?LAMP_ECHO.text:ECHOES[id].text)}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
 };
 OH.echoBack=()=>{modal(echoBack);echoBack=''};

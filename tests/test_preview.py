@@ -56,6 +56,18 @@ with sync_playwright() as pw:
                'myTurn':('這次換我來。','絕不偷看'),'whiteWolf':('我也想你了！','沾墨的爪印')}
     phase3e=[(scene,'a',v[0]) for scene,v in newGuides.items()]+[(scene,'b','') for scene in newTales]
     phase3e+=[(scene,'c',mode) for scene in newVisits for mode in ('now','later')]
+    tribGuides={'thunder':('break','三道天雷','三道天雷'),'wardCraft':('ward','試畫護身符','護身符'),
+                'wardBuy':('wardShop','清河坊市','護身符'),'wardArt':('break','不耗耐久','三道天雷'),
+                'tribInjury':('heal','宜先療傷','療傷'),'lawSeek':('field','收服','外出歷練'),
+                'lawStudy':('laws','魂之法則','參悟法則')}
+    moreTales={'v2_sib':('跟大夫學辨草','小藥童'),'v2_salvage':('請貨主當面同意','下一潮'),'v2_escort':('不迎戰','白布')}
+    moreVisits={'fiveSteps':('坐近些','旁邊的位置'),'ownTrail':('小狼呢','只有我一個人的名字'),
+                'lastStroke':('這一筆留下來','故意讓它彎'),'warmTea':('茶涼得慢一些','愛喝熱的')}
+    phase3f=[(scene,'a',v[0]) for scene,v in tribGuides.items()]+[(scene,'b','') for scene in moreTales]
+    phase3f+=[(scene,'c',mode) for scene in moreVisits for mode in ('now','later')]
+    newGuides.update(tribGuides)
+    newTales.update(moreTales)
+    newVisits.update(moreVisits)
     guides.update(newGuides)
     tales.update(newTales)
     visits.update(newVisits)
@@ -66,7 +78,7 @@ with sync_playwright() as pw:
     batch+=[(name,'c',mode) for name in ('kite','mapHome','porridge','spar') for mode in ('now','later')]
     phase3=[('foundation','a','foundationPill'),('recover','a','heal'),('well','b','')]
     phase3+=[(name,'c',mode) for name in ('journey','tea','lamp') for mode in ('now','later')]
-    for scene,group,action in phase3e+phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
+    for scene,group,action in phase3f+phase3e+phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
         tap('.acts [data-preview] button')
         if group:tap('[data-group='+group+']')
         with p.expect_navigation():tap('[data-scene='+scene+']')
@@ -114,6 +126,8 @@ with sync_playwright() as pw:
                 assert '築基丹' in p.inner_text('#card .items') and p.locator('[data-m=brew]').first.is_enabled()
             if scene=='recover':assert '療傷' in p.inner_text('#card')
             if scene in newGuides:assert newGuides[scene][2] in p.inner_text('#card')
+            if scene=='wardCraft':assert p.locator('[data-m=draw][data-id=hus]').is_enabled()
+            if scene=='lawStudy':assert p.locator('[data-fold=law][open]').count()
             if scene=='soul':tap('#card [data-m=close]')
             if scene=='soulPill':assert p.locator('[data-m=brew]').first.is_enabled()
             if scene=='natal':assert p.locator('[data-m=natal]').is_enabled()
@@ -137,7 +151,7 @@ with sync_playwright() as pw:
             assert word not in p.inner_text('#card')
             tap('[data-m=echoBack]')
             tap('[data-m=previewTale]')
-            if scene=='v2_lamp' or scene in tales:
+            if scene=='v2_lamp' or (scene in tales and scene!='v2_escort'):
                 tap('[data-m=ch]:visible')
                 tap('[data-m=previewTale]')
             assert '已補記回音' in p.inner_text('#card')

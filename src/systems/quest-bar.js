@@ -1,7 +1,7 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=xtNearYing()||S.realm===4?xtYing():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
+  const hint=$('xtAdvice'),html=xtNearYing()||S.realm>=4?xtLateGuide():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -248,9 +248,7 @@ function xtYing(manual=false){
   const skipped=soul?S.flags.xtSoulSkip||S.flags.xt?.xt7:S.flags.xtYingSkip;
   if(!manual&&(skipped||S.visits?.some(v=>v.state==='waiting')))return '';
   const title=soul?'元神出竅':rk()==='ren'?'斬魔成嬰':BRK[rk()][3];
-  const hint=(detail,action,label)=>`<div class="xt-prep"><small>仙途指引・${title}</small>
-    <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
-    ${manual?'':`<div class="xt-actions"><button type="button" data-xtgo="${soul?'soulSkip':'yingSkip'}">略過</button></div>`}</div>`;
+  const hint=(...info)=>xtGateHint(manual,title,soul?'soulSkip':'yingSkip',...info);
   if(soul)return hint(S.ysUsed?'本世已用過元神出竅，往後遇險要多留心。':
     '遇致命一擊時，元神可出竅保命一次，代價是重傷三年、當前修為減半。','soul','看境界表');
   if(hurt())return hint(S.rf?'衝關失利，先養好傷勢再作打算。':'帶傷衝關會降低突破機會，宜先療傷。','heal','閉關療傷');
@@ -275,7 +273,62 @@ function xtYing(manual=false){
   return ready?hint(gate+note+`合計成功率 ${chanceTotal3()}%。`,'break','查看衝關'):
     hint(gate+'可先閉關累積修為。','rest','查看閉關');
 }
+function xtGateHint(manual,title,skip,detail,action,label){
+  return `<div class="xt-prep"><small>仙途指引・${title}</small>
+    <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
+    ${manual?'':`<div class="xt-actions"><button type="button" data-xtgo="${skip}">略過</button></div>`}</div>`;
+}
+function xtLateGuide(manual=false){
+  if(S.dead)return '';
+  const law=S.realm===5;
+  if(!law&&!(S.realm===4&&lastStage()&&(S.rf||S.xw>=need()*.8)))return xtYing(manual);
+  if(!manual&&(S.visits?.some(v=>v.state==='waiting')||(law?S.flags.xtLawSkip:S.flags.xtTribSkip)))return '';
+  const hint=(...info)=>xtGateHint(manual,law?'參悟法則':BRK[rk()][4],law?'lawSkip':'tribSkip',...info);
+  if(law){
+    if(lawAny())return '';
+    const held=LAWK.find(lawHeld);
+    if(S.lawPick>0)return hint('玉簡裡留有感悟，可選一道法則直接修至小成。','laws','看法則');
+    if(S.lawStudy)return hint('已有法則在參悟中。閉關可分次進行，先查看進度。','laws','看進度');
+    if(!held)return hint('參悟法則要先持有天地靈物。歷練時可留意收服的機會。','field','選歷練地');
+    const cost=LAWCOST[0];
+    return hint(`持有${LWC[held][0]}，可參悟${LAWN[held]}。開始時需 ${cost} 靈石，${S.stones<cost?'目前尚不足。':'無須先煉化靈物。'}`,'laws','看法則');
+  }
+  if(hurt())return hint('帶傷渡劫會影響最後的突破，宜先療傷。','heal','閉關療傷');
+  const ready=canBreak();
+  if(S.rf&&!ready)return hint('上回衝關失利，可先閉關補回修為。'+(S.useStone?'靈石輔修已開。':''),'rest','去閉關');
+  const shield=['wpn','arm'].map(eqA).find(a=>a&&a.dur>0);
+  const gate='先扛過三道天雷，再判定突破。';
+  if(has('hus')){
+    const grade=pqGrade(pqBestKey('hus'));
+    const tip=grade===1?'下品護身符可能失手，仍會承受全額雷傷。':`渡劫時可祭${grade===3?'上':'中'}品護身符，抵擋一道天雷的${grade===3?'九':'七'}成傷害。`;
+    return hint(gate+tip,ready?'break':'yingTalisman',ready?'查看衝關':'查看行囊');
+  }
+  if(shield){
+    const tip=shield.natal?'本命法寶每場可減輕一次雷傷，不耗耐久。':'可用已裝備的法寶減輕雷傷，會耗耐久。';
+    return hint(gate+tip,ready?'break':'equip',ready?'查看衝關':'看法寶');
+  }
+  if(S.arts?.some(a=>['wpn','arm'].includes(ABASE[a.b]?.slot)&&a.dur>0&&S.realm>=REQR[a.gr]))
+    return hint('佩上趁手的武器或護甲，渡劫時可用它抵擋天雷。','equip','看法寶');
+  const ward=TAL.find(t=>t.id==='hus');
+  if(S.tal?.known?.includes('hus')&&S.realm>=GREALM[ward.g]&&has(GPAPER[ward.g])&&has('ink'))
+    return hint('符紙與硃砂墨已齊，可試畫護身符，渡劫時用來減輕雷傷。','ward','去符房');
+  const sale=FSHOP.find(x=>x.id==='hus');
+  // 顯示建議時不呼叫會重置年度庫存的 mleft。
+  if(S.stones>=mprice(sale)&&(S.mstock?.y!==year()||(S.mstock.hus||0)<sale.lim))
+    return hint(`清河坊市符鋪有護身符，售 ${mprice(sale)} 靈石，可助抵雷傷。`,'wardShop','去符鋪');
+  const tip=has('heal')?'回春丹能先回復肉身，但當道雷仍要硬抗。':'運功護體可減輕雷傷，肉身撐不住會有性命之危。';
+  return hint(gate+tip,ready?'break':'rest',ready?'查看衝關':'看閉關');
+}
 function xtGo(k){
+  if(k==='tribSkip'||k==='lawSkip'){S.flags[k==='tribSkip'?'xtTribSkip':'xtLawSkip']=1;save();render();return}
+  if(k==='ward')return talModal();
+  if(k==='wardShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=talismans]').open=true;return}
+  if(k==='laws'){
+    dfTab='lw';dfModal();
+    const fold=$('card').querySelector('[data-fold=law]');
+    if(fold){fold.open=true;fold.scrollIntoView({block:'start'})}
+    return;
+  }
   if(k==='yingSkip'||k==='soulSkip'){S.flags[k==='yingSkip'?'xtYingSkip':'xtSoulSkip']=1;save();render();return}
   if(k==='yingTour')return tourModal();
   if(k==='yingTalisman'){bagOpenCats.add('tal');return bagModal()}
