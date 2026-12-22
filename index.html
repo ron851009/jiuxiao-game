@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.33";color:#ffab52}
-html.jx-test .foot::before{content:"首頁改版第一階段・新首頁與第一層選單。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.34";color:#ffab52}
+html.jx-test .foot::before{content:"首頁改版第一階段・姓名列下移，避開 iPhone 狀態列的模糊。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -144,7 +144,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-bg{position:absolute;inset:0 0 auto;aspect-ratio:1170/1340;pointer-events:none}
 .h2-bg img{width:100%;height:100%;object-fit:cover;display:block}
 .h2-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0f0ecc,#0d0f0e00 26%,#0d0f0e00 70%,var(--bg) 99%)}
-#h2Main{position:relative;flex:1;display:flex;flex-direction:column;padding:max(12px,calc(var(--safe-top) + 6px)) max(16px,var(--safe-r)) 10px max(16px,var(--safe-l))}
+#h2Main{position:relative;flex:1;display:flex;flex-direction:column;padding:max(36px,calc(var(--safe-top) + 28px)) max(16px,var(--safe-r)) 10px max(16px,var(--safe-l))}
 .h2-top{display:flex;align-items:center;gap:8px}
 .h2-who{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;line-height:1.3;text-shadow:0 1px 6px #000}
 .h2-who b{display:block;font-size:19px;font-weight:900;color:#f3ead2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-who b i{margin-left:8px;font-weight:400;color:var(--dim)}
@@ -208,6 +208,8 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-bad{margin:0 0 10px;padding-left:18px;font-size:13.5px;line-height:1.45;color:#f08a7b}.h2-tip{margin:8px 0 0;font-size:13px;color:var(--dim)}
 .h2-xj b{display:block;font-weight:400;font-size:14.5px}.h2-xj small{font-size:13px;color:var(--dim)}
 .h2-note{margin:2px 0;font-size:15px;color:#cfc8b8}
+/* 警告多時收緊間距，避免首頁捲動 */
+#h2.tight .h2-low{padding-top:14px;gap:6px}.tight .h2-low::before{inset:-20px -16px -10px}.tight .h2-tide{margin-top:2px}.tight #h2Main{padding-bottom:5px}.tight .h2-act{padding:9px 14px}.tight .h2-hd{margin-bottom:6px}.tight .h2-cond{margin-bottom:7px}.tight .h2-big{margin-bottom:7px;min-height:56px;padding:4px}.tight .h2-three button{min-height:56px}
 .h2-guide .xt-prep{font-size:16px}.h2-guide>button,.h2-guide .xt-prep button{min-height:44px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:var(--in)}.h2-guide>button,.h2-guide .xt-line{width:100%}.h2-guide .xt-line{flex-direction:column;align-items:stretch;gap:10px}.h2-guide .xt-line button,.h2-guide>button{background:var(--gold);border-color:var(--gold);font-weight:700}#h2 .h2-guide .xt-line button,#h2 .h2-guide>button{color:#1a1408;text-align:center}.h2-guide .xt-actions{margin-top:10px;flex-wrap:wrap}.h2-guide small{display:block;color:var(--gold)}.h2-guide .xt-path>small{display:none}
 .h2-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;margin:10px 0;text-align:center}.h2-kv dt{font-size:13px;color:var(--dim)}.h2-kv dd{margin:2px 0 0;font-weight:700}
 .card .chron .h2-chron{max-height:none;border-top:0}.h2-hist.mail-hist{max-height:none;font-size:14px;border:0}
@@ -30869,7 +30871,8 @@ function h2Render(){
   const fate=h2Fate(),dot={world:!fate&&(h2Urgent()||visitPending().length>0),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
   $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
   // 紀事放得下才出現
-  const lg=$('h2Log');lg.hidden=!x;if(x&&root.scrollHeight>innerHeight+1)lg.hidden=true;
+  root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&root.scrollHeight>innerHeight+1)lg.hidden=true;
+  if(root.scrollHeight>innerHeight+1)root.classList.add('tight');
   if(h2Open)h2Draw();
   if(fate)S.flags.h2fate=1;
   else if(S.flags.h2fate&&!S.dead&&!$('modal').open){delete S.flags.h2fate;save();h2Show('opened')}

@@ -101,7 +101,8 @@ function h2Render(){
   const fate=h2Fate(),dot={world:!fate&&(h2Urgent()||visitPending().length>0),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
   $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
   // 紀事放得下才出現
-  const lg=$('h2Log');lg.hidden=!x;if(x&&root.scrollHeight>innerHeight+1)lg.hidden=true;
+  root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&root.scrollHeight>innerHeight+1)lg.hidden=true;
+  if(root.scrollHeight>innerHeight+1)root.classList.add('tight');
   if(h2Open)h2Draw();
   if(fate)S.flags.h2fate=1;
   else if(S.flags.h2fate&&!S.dead&&!$('modal').open){delete S.flags.h2fate;save();h2Show('opened')}
