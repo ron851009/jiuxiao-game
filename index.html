@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.29";color:#ffab52}
-html.jx-test .foot::before{content:"第三期 3F・渡劫化神與法則指引，谷口的採藥兄妹、沉貨打撈、歸鄉的鏢師回音，赫連驕與阿蠻再訪、顧言與月見清初訪。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.30";color:#ffab52}
+html.jx-test .foot::before{content:"第三期 3G・衝擊煉虛與法則融合指引，斷崖鐵索、殘卷拼圖、濕透的航海圖回音，顧言與月見清再訪、紅綃與方寸初訪。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -572,7 +572,7 @@ html.jx-test .foot::before{content:"第三期 3F・渡劫化神與法則指引�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.36</span>：仙途指引新增衝擊元嬰與元神出竅提示。因果簿新增《大水將至》《援軍未到》《青石鎮志》回音。應無塵與韓烈再訪，赫連驕與阿蠻初訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.37</span>：仙途指引新增渡劫化神與參悟法則提示。因果簿新增《谷口的採藥兄妹》《沉貨打撈》《歸鄉的鏢師》回音。赫連驕與阿蠻再訪，顧言與月見清初訪。</p>
 </section>
 </div>
 
@@ -761,10 +761,14 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 // 只傳遞一次場景名稱。試玩中整個遊戲區塊的儲存介面使用記憶體，重開即回正常資料。
 const previewHost=['test.jiuxiao-test.pages.dev','jiuxiao-test.pages.dev'].includes(location.hostname);
 const previewKey='jx-first-round-preview';
+const voidScenes=['voidGate','voidPill','voidInjury','fusionLearn','fusionShort','fusionReady','fusionResume'];
 const tribScenes=['thunder','wardCraft','wardBuy','wardArt','tribInjury','lawSeek','lawStudy'];
 const yingScenes=['mind','demons','soulPill','infant','failedYing','soul'];
-const newVisits=['fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
+const newVisits=['signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
 const previewTales={
+  v2_chain:['',['喊話問對岸的情況','去獵人棚找材料']],
+  v2_scroll:['o',['收起殘卷，記下這裡的位置','取出來對照','引開傀儡，趁機取卷']],
+  v2_chart:['b',['小心展開，晾乾','找湖邊的漁人，問暗礁的傳說','只在礁邊立標，喊船改道']],
   v2_sib:['',['勸他們先救人，米錢另想辦法','背她回村找大夫']],
   v2_salvage:['',['先幫忙把船上的人接上岸','追問底艙裝的是什麼']],
   v2_escort:['x',['先幫他處理傷口','陪他去村外探查仇家的動向','談崩了，仇家拔出了刀。']],
@@ -778,7 +782,7 @@ const previewTales={
   v2_locust:['t',['問村民老槐的來歷','不動酒，替樹澆水、培土','在樹下給孩子們講外面的故事']],
   v2_watch:['b',['跟上去，問他在喊誰','陪他走完今晚這一圈','陪他在屋前坐一會兒，聽他講往事']]
 };
-const previewScenes=[...tribScenes,...yingScenes,...newVisits,...Object.keys(previewTales),'natal','spirit','arrays','freeDay','firstHill','swordRack','tassel','lake','ruin','dan','solo','fear','cloudSea','river','manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
+const previewScenes=[...voidScenes,...tribScenes,...yingScenes,...newVisits,...Object.keys(previewTales),'natal','spirit','arrays','freeDay','firstHill','swordRack','tassel','lake','ruin','dan','solo','fear','cloudSea','river','manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
 const previewScene=(()=>{
   if(!previewHost)return '';
   try{
@@ -809,16 +813,21 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     if(b.dataset.scene)return launch(b.dataset.scene);
     if(b.hasAttribute('data-dismiss'))return chooser.close();
     const list={
-      a:[['thunder','渡劫化神・三道天雷'],['wardCraft','渡劫準備・試畫護身符'],['wardBuy','渡劫準備・符鋪有貨'],
+      a:[['voidGate','煉虛・心魔關與五道天雷'],['voidPill','煉虛準備・破虛渡厄丹'],['voidInjury','衝擊煉虛・傷後恢復'],
+         ['fusionLearn','法則融合・還差一道大成'],['fusionShort','法則融合・靈石不足'],['fusionReady','法則融合・冰火同源'],['fusionResume','法則融合・接續閉關'],
+         ['thunder','渡劫化神・三道天雷'],['wardCraft','渡劫準備・試畫護身符'],['wardBuy','渡劫準備・符鋪有貨'],
          ['wardArt','渡劫準備・本命法寶'],['tribInjury','渡劫失利・恢復傷勢'],['lawSeek','化神・尋找天地靈物'],['lawStudy','化神・參悟法則'],
          ['mind','衝元嬰・心境偏低'],['demons','衝元嬰・化解心魔'],['soulPill','衝元嬰・煉定魂丹'],
          ['infant','衝元嬰・兩道關卡'],['failedYing','衝關失利・養傷恢復'],['soul','元嬰・元神出竅'],
          ['natal','金丹・祭煉本命法寶'],['spirit','金丹・天地靈物'],['arrays','金丹・陣護洞府'],['lake','初探秘境・墜星湖開啟'],['ruin','初探秘境・湖未開'],['dan','結丹準備・降塵丹'],['manual','築基換功・尋找玄階功法'],['equip','初得法寶・裝備'],['study','功法參悟・中篇'],['foundation','築基準備・有料煉丹'],['recover','首次衝關失敗後・養傷'],['path','入宗與散修・回府準備後'],['herbs','有料回府'],['empty','沒料沒錢'],['injury','帶傷回府']],
-      b:[['v2_sib','谷口的採藥兄妹・跟大夫學辨草'],['v2_salvage','沉貨打撈・當面開箱驗看'],['v2_escort','歸鄉的鏢師・掩護村民撤走'],
+      b:[['v2_chain','斷崖鐵索・用側索慢慢修'],['v2_scroll','殘卷拼圖・放回原處'],['v2_chart','濕透的航海圖・交給漁會'],
+         ['v2_sib','谷口的採藥兄妹・跟大夫學辨草'],['v2_salvage','沉貨打撈・當面開箱驗看'],['v2_escort','歸鄉的鏢師・掩護村民撤走'],
          ['v2_flood','大水將至・護送老弱到高處'],['v2_relief','援軍未到・留在交接點'],['v2_annals','青石鎮志・兩種說法都記下'],
          ['v2_turtle','河妖傳聞・叫船戶來幫忙'],['v2_salt','曬鹽灘的鹹泉・試曬一小盤'],['v2_coffin','荒村義莊・安撫亡者'],['v2_lamp','河燈祈願・標出水線'],['v2_locust','村口老槐・聽孩子們說話'],['v2_watch','夜巡更夫・聽他說話'],['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
       d:[['migration','化神・查獸群遷徙（標準）'],['migrationHigh','化神・查獸群遷徙（高名聲）'],['apprentice','煉虛・鐵匠傳藝']],
-      c:[['fiveSteps','赫連驕再訪・這回不必退了'],['ownTrail','阿蠻再訪・今天我自己來'],
+      c:[['signature','顧言再訪・第一張落款'],['stoneSeat','月見清再訪・石上半日晴'],
+         ['honeyShare','紅綃初訪・多算了一份'],['slowPetal','方寸初訪・慢一拍的花瓣'],
+         ['fiveSteps','赫連驕再訪・這回不必退了'],['ownTrail','阿蠻再訪・今天我自己來'],
          ['lastStroke','顧言初訪・最後那一筆'],['warmTea','月見清初訪・等茶涼的人'],
          ['quietDay','應無塵再訪・今日不練劍'],['safeReturn','韓烈再訪・沒說出口的擔心'],
          ['myTurn','赫連驕初訪・這次換我來'],['whiteWolf','阿蠻初訪・大白想你了'],
@@ -872,6 +881,19 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     wtOpenCard=order;
     wtModal();
     requestAnimationFrame(()=>card.querySelector(`[data-m="wtacc"][data-id="${order}"]`)?.closest('li')?.scrollIntoView({block:'center'}));
+  }else if(voidScenes.includes(previewScene)){
+    S.realm=previewScene.startsWith('fusion')?6:5;
+    S.bag={};S.xj=95;S.gg=9;S.stones=0;S.flags.xt={xt7:1};
+    if(S.realm===5){
+      S.law={ice:1};S.stage=R().st.length-1;S.xw=need();S.bag.hus=5;
+      if(previewScene==='voidPill')S.bag.poxu=1;
+      if(previewScene==='voidInjury'){S.inj=12;S.rf=1;S.xw=Math.floor(need()*.85)}
+    }else{
+      S.law={ice:2,fire:2};S.stones=FUSE_COST;
+      if(previewScene==='fusionLearn'){S.law={ice:2,soul:1};S.lw=[{...lwOf('canglang'),p:0,need:6}]}
+      if(previewScene==='fusionShort')S.stones=FUSE_COST-500;
+      if(previewScene==='fusionResume'){S.lawStudy={k:'fuse:fire+ice',p:228};S.stones=0}
+    }
   }else if(tribScenes.includes(previewScene)){
     S.realm=previewScene==='lawSeek'||previewScene==='lawStudy'?5:4;
     S.stones=0;S.bag={};S.xj=90;S.flags.xt={xt7:1};
@@ -911,7 +933,8 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     if(previewScene==='dan'){S.stage=R().st.length-1;S.xw=need();S.bag.jcd=1}
   }else if(previewTales[previewScene]){
     const id=previewScene,[f,h]=previewTales[id],area=(ECHOES[id].field?AREAS:TOURS).find(a=>a.id===SV2[id].a);
-    S.realm=Math.max(2,SV2[id].r);S.tn={[id]:{s:h.length,x:0,f,h:[...h],m:11,d:330,v:0}};
+    if(id==='v2_chart')S.m=108; // 第十年，墜星湖實際開啟。
+    S.realm=Math.max(2,SV2[id].r);S.tn={[id]:{s:h.length,x:0,f,h:[...h],m:S.m-1,d:svClock()-30,v:0}};
     OH.previewTale=()=>{
       if(!passDays(ECHO_DAYS))return;
       if(!svSt(id).x)showEvent(area,svSeg(id,4));
@@ -972,7 +995,16 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     modal('<h3>重回渡口</h3><p>過了些時日，你又來到清河渡口。</p><div class="row"><button data-m="echo" data-id="v2_ferry">先看原筆</button><button data-m="previewEcho">走到船邊</button></div>');
     OH.previewEcho=()=>{const id=echoFor(area,null);if(id)echoShow(area,id)};
   }else if([...newVisits,'visit','season','rain','journey','tea','lamp','kite','mapHome','porridge','spar','solo','fear','cloudSea','river','freeDay','firstHill','swordRack','tassel'].includes(previewScene)){
-    if(previewScene==='fiveSteps'||previewScene==='ownTrail'){
+    if(previewScene==='signature'||previewScene==='stoneSeat'){
+      const guyan=previewScene==='signature',id=guyan?'guyan':'yuejian',day=svClock()-REVISIT_DAYS;
+      S.realm=4;S.sex='f';S.flags[id]=1;S.fav[id]=75;
+      S.rom={[id]:{stg:3,tr:75,arc:guyan?2:1,f:guyan?{woreGuyanTalisman:1}:{quietLake:1}}};
+      S.visits=[{id,event:guyan?'lastStroke':'warmTea',reason:guyan?'brush':'lake',state:'read',queued:day,sent:day,readDay:day,readVia:'meet'}];
+    }else if(previewScene==='honeyShare'||previewScene==='slowPetal'){
+      const honey=previewScene==='honeyShare',id=honey?'hongxiao':'fangcun';
+      S.realm=3;S.sex=honey?'m':'f';S.flags[id]=1;S.fav[id]=65;
+      S.rom={[id]:{stg:2,tr:65,arc:1,f:honey?{honeySecret:1}:{praisedLotus:1}}};
+    }else if(previewScene==='fiveSteps'||previewScene==='ownTrail'){
       const helian=previewScene==='fiveSteps',id=helian?'helian':'aman',day=svClock()-REVISIT_DAYS;
       S.realm=4;S.sex='m';S.flags[id]=1;S.fav[id]=75;
       S.rom={[id]:{stg:3,tr:75,arc:helian?2:1,f:helian?{respectedPride:1}:{pettedWolf:1}}};
@@ -3764,7 +3796,11 @@ const visitEvents=[
   {id:'helian',event:'fiveSteps',reason:r=>visitAgain('helian','myTurn',r)?'near':''},
   {id:'aman',event:'ownTrail',reason:r=>visitAgain('aman','whiteWolf',r)?'alone':''},
   {id:'guyan',event:'lastStroke',reason:r=>r?.stg>=2&&r.f?.woreGuyanTalisman?'brush':''},
-  {id:'yuejian',event:'warmTea',reason:r=>r?.stg>=2&&r.f?.quietLake?'lake':''}
+  {id:'yuejian',event:'warmTea',reason:r=>r?.stg>=2&&r.f?.quietLake?'lake':''},
+  {id:'guyan',event:'signature',reason:r=>visitAgain('guyan','lastStroke',r)?'name':''},
+  {id:'yuejian',event:'stoneSeat',reason:r=>visitAgain('yuejian','warmTea',r)?'sun':''},
+  {id:'hongxiao',event:'honeyShare',reason:r=>r?.stg>=2&&r.f?.honeySecret?'honey':''},
+  {id:'fangcun',event:'slowPetal',reason:r=>r?.stg>=2&&r.f?.praisedLotus?'gear':''}
 ];
 function visitReadKnown(v){
   return Number.isFinite(v.readDay)&&['meet','letter'].includes(v.readVia);
@@ -3780,7 +3816,7 @@ function visitSync(){
   for(const v of list){
     if(v.state==='waiting'&&now-v.sent>=VISIT_DAYS){v.state='letter';changed=true}
     // 一期舊檔缺少實際讀取時間或方式，只另記首次確認日。
-    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
+    if(['huamian:spring','mowen:rain','su:tea','lin:lamp','lian:porridge','qin:spar','lu:cloudSea','xu:river','ying:swordRack','han:tassel','helian:myTurn','aman:whiteWolf','guyan:lastStroke','yuejian:warmTea'].includes(visitKey(v))&&v.state==='read'&&!visitReadKnown(v)&&!Number.isFinite(v.confirmedDay)){
       v.confirmedDay=now;changed=true;
     }
   }
@@ -3859,6 +3895,49 @@ function visitText(v,letter){
   return v.reason==='sprout'?(letter?'「咱們種下的朝暮蘭冒了第一點嫩芽。我在旁邊插了根小竹籤，等你回來也找得到。」':'「快來看。」她牽你蹲下，撥開一片落葉。你們種下的朝暮蘭，剛冒出第一點嫩芽。'):'「這回月圓，我好好睡了一覺。醒來時靈草正開花，我忽然想起那晚，你替我披上外袍。」';
 }
 const visitStories={
+  'guyan:signature':{
+    title:'第一張落款',
+    meet:['顧言從袖裡取出兩張符樣，並排放在石桌上。你一眼就認出了左邊那道微微上挑的彎。',
+      '「我就知道你認得。」他笑起來，這才把壓在紙角的手挪開。',
+      '底下端端正正寫著「顧言」兩個字。',
+      '「明日要下山教人畫符。以往發給大家的符樣，我總怕寫上名字，叫人挑出錯來。」',
+      '他把筆蘸飽了墨，往你身邊挪了挪。「借我一刻鐘好不好？我想先講給你聽。」'],
+    letter:['「明日頭一回下山教人畫符。我在符樣上落了款，寫了兩遍，頭一遍竟把自己的名字寫錯了。」',
+      '「紙背畫了兩道符，猜猜哪道是我畫的？不許先翻過來看名字。」','——顧言',
+      '紙背兩道符，收筆處都帶著一個熟悉的小彎。']
+  },
+  'yuejian:stoneSeat':{
+    title:'石上半日晴',
+    meet:['月見清走到窗邊，側過頭看了一會兒日影。「還趕得上。」',
+      '他領你繞到洞府背後。原本冰涼的石頭曬透了，坐上去，暖意一點點透過衣裳。',
+      '「前些天經過這裡，我一個人坐到日落。」',
+      '你問他今日可帶了茶。他搖頭，往旁邊讓了半個身位。',
+      '「上回只顧著等茶涼，沒留神你坐的地方背著風沒有。今日我試過了，這邊暖。」'],
+    letter:['「洞府後有塊平石，午後有日頭，山風也吹不到。你得空時，去坐一坐。」',
+      '「若見我在那裡，不必回去取茶。等你取來，最暖的那一刻便過了。」','——月見清']
+  },
+  'hongxiao:honeyShare':{
+    title:'多算了一份',
+    meet:['紅綃坐在門檻上，低著頭，拿刀尖挑一個打死了的繩結。',
+      '「上回你說封口鬆。瞧，這回誰也別想打開了。」',
+      '結一鬆，罐底滾出兩顆歪歪扭扭的蜜糖。她拈起一顆，自己先咬了一口。',
+      '「那幫小鬼學會熬糖了。分糖時硬把我也算進去，還問那個替我保密的人愛不愛吃甜。」',
+      '她把另一顆推到你手邊。「我哪知道。這不，來問你了。」'],
+    letter:['「孩子們把靈蜂蜜熬成了糖，分的時候，連你那份都算了。」',
+      '「不許笑。我只說有個人替我撿過蜜罐，嘴很嚴。你愛不愛吃甜？下回親口告訴我。」','——紅綃',
+      '紙角畫了個罐子，封口上足足繞了七圈繩。']
+  },
+  'fangcun:slowPetal':{
+    title:'慢一拍的花瓣',
+    meet:['方寸把一朵拆去半邊外殼的赤銅蓮擱在桌上。「上回你說想看清齒輪……」',
+      '他想了想，又改口。「是我想拆給你看。」',
+      '他扳動小簧。花瓣依次張開，最後一片等了片刻，才輕輕落到你指尖。',
+      '「這裡多加了一齒。試了三晚，才讓它慢這一拍。」',
+      '你問為什麼。他伸指輕輕碰了碰那片花瓣。「上回開得太快。你低下頭的時候，已經開完了。」'],
+    letter:['「新做的赤銅蓮，末一瓣開得慢些。我把齒輪畫在紙上，這回你能看清它怎麼咬合了。」',
+      '「圖上還少了一齒。那一齒，我想等你來，當面裝上去。」','——方寸',
+      '圖紙一角，細細描著兩張並排的小凳。']
+  },
   'helian:fiveSteps':{
     title:'這回不必退了',
     meet:['赫連驕在石階上挑了個位置坐下，拿掌心的火烘著兩隻涼透的茶盞。',
@@ -12156,6 +12235,9 @@ Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
 const ECHO_DAYS=7;
 const ECHOES={
+  v2_chain:{segment:3,field:true,choice:'用側索慢慢修，等野獸走遠',text:'黑霧裡傳來兩聲脆響。斷崖那頭，採藥人正拿石子輕敲側索。\n這頭的小徒弟也敲了兩下，才把背簍掛上去。藥簍貼著崖壁，穩穩滑過了深澗。\n「你教我的慢法子，」他隔著霧笑喊，「現在天天都用得上！」'},
+  v2_scroll:{segment:4,field:true,choice:'把殘卷放回原處，留給有緣人',altChoice:'把抄本放回原處，留給有緣人',text:'古修遺跡裡，那只石匣仍在。你刻下的「留給後來的人」旁邊，多了一行端端正正的小字。\n「試了七回，有一句勉強說得通，寫在背面了。」\n你把紙翻過來。那一句旁邊，又有三個人用不同的筆跡，各添了一個解法。'},
+  v2_chart:{segment:4,field:true,choice:'把標好的航道圖交給漁會',text:'墜星湖邊，幾個年輕船工正蹲在沙地上，用碎石擺出湖心的暗礁。\n一個小姑娘拿草葉當船，繞過最後一塊石頭，得意地伸出手。老船主當真把舵交給了她。\n你認出船頭那張圖。沿著你畫的航道，密密記滿了不同水位的走法。'},
   v2_sib:{segment:3,field:true,choice:'跟大夫學辨草，慢慢採',text:'走到百草谷口，你看見兄妹倆蹲在一個小藥童身旁。面前兩株草，葉子幾乎長得一模一樣。\n小藥童正要伸手，妹妹輕輕按住他的手背。「慢一點。先看葉子背面，再說給我聽。」\n哥哥認出你，往旁邊讓了個位置。「上回你跟大夫學的時候，她也趴在窗邊看呢。」\n這一回，誰也沒有催誰。'},
   v2_salvage:{segment:3,choice:'請貨主當面同意，或等官差到場，再開箱驗看',text:'渡口的貨主正把單子攤在船板上，逐件念給船工聽。念到底艙那一欄，他停下來，把筆遞給一個年輕人。\n「這只箱子，你接的。誰託的，交給誰，當面問明白再落筆。」\n年輕人小聲問，船要是趕不上潮水怎麼辦。\n貨主抬頭望了一眼河面。「下一潮還會來。」'},
   v2_escort:{segment:4,choice:'不迎戰，掩護村民撤走',text:'青石村後山的小徑旁，隔幾十步就繫著一截白布。你循著白布走到山坳，看見幾名村民正往石棚裡搬水缸。\n「那天夜裡，全靠你領著走。要是再有事，總不能回回盼你剛好路過。」\n說話的婦人把最矮的那截白布又往下挪了一點。\n「這樣，就連孩子也認得路了。」'},
@@ -12198,7 +12280,7 @@ function echoLink(id){
 }
 function echoRecord(ev,label){
   const id=ev.tnId,d=ECHOES[id];
-  if(!d||S.echoBook?.[id]||ev.tnSeg!==d.segment||label!==d.choice||svSt(id).s!==d.segment)return;
+  if(!d||S.echoBook?.[id]||ev.tnSeg!==d.segment||!(label===d.choice||d.altChoice&&label===d.altChoice)||svSt(id).s!==d.segment)return;
   (S.echoBook??={})[id]={choice:label,day:svClock()};
   echoLink(id);
 }
@@ -18425,14 +18507,43 @@ function xtGateHint(manual,title,skip,detail,action,label){
     <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
     ${manual?'':`<div class="xt-actions"><button type="button" data-xtgo="${skip}">略過</button></div>`}</div>`;
 }
+// 一道法則小成即可衝關。融合是突破後的選擇，分開記錄兩次略過。
+function xtVoidGuide(manual){
+  const fusion=S.realm===6;
+  if(!manual&&(S.visits?.some(v=>v.state==='waiting')||(fusion?S.flags.xtFuseSkip:S.flags.xtVoidSkip)))return '';
+  const hint=(...info)=>xtGateHint(manual,fusion?'法則融合':BRK[rk()][5],fusion?'fuseSkip':'voidSkip',...info);
+  if(fusion){
+    if(S.lawFuse)return '';
+    const st=S.lawStudy;
+    if(st?.k?.startsWith('fuse:')){
+      const name=FUSE[st.k.slice(5)]?.n||'法則';
+      return hint(`${name}已融合 ${st.p||0}／240 個月，可分次閉關，不必再繳靈石。`,'fusion','看進度');
+    }
+    if(st)return hint(`正在參悟${LAWN[st.k]}。先完成這一層，再考慮融合。`,'laws','看進度');
+    const pair=Object.keys(FUSE).find(key=>key.split('+').every(k=>lawLv(k)>=2));
+    if(!pair){
+      const count=lawHi().length;
+      return hint(`兩道法則達到大成才能融合。${count?'已有一道大成，可再選一道參悟。':'每世最多兩道大成，先看看各自的效果。'}`,'laws','看法則');
+    }
+    const need=`融合「${FUSE[pair].n}」需 ${FUSE_COST} 靈石`;
+    return hint(need+(S.stones<FUSE_COST?'，目前尚不足。每世只能選一組。':'、閉關二十年。每世只能選一組。'),'fusion','看融合');
+  }
+  if(!lastStage()||(!S.rf&&S.xw<need()*.8))return '';
+  if(hurt())return hint('先養好傷，再闖心魔關、渡五道天雷。','heal','閉關療傷');
+  if(S.rf&&!canBreak())return hint('上回衝關失利，可先閉關補回修為。'+(S.useStone?'靈石輔修已開。':''),'rest','去閉關');
+  const gate='先過心魔關，再渡五道天雷，最後判定突破。';
+  if(!S.pxd&&has('poxu'))return hint('行囊裡的破虛渡厄丹可助過心魔關，並減輕五道天雷的傷害。','voidPill','看丹藥');
+  const tip=S.pxd?'破虛渡厄丹已生效。':has('hus')?'可備好護身符抵雷。':'';
+  return canBreak()?hint(gate+tip,'break','查看衝關'):hint(gate+'可先閉關補足修為。'+(S.useStone?'靈石輔修已開。':''),'rest','去閉關');
+}
 function xtLateGuide(manual=false){
   if(S.dead)return '';
+  if(S.realm===6||S.realm===5&&lawAny())return xtVoidGuide(manual);
   const law=S.realm===5;
   if(!law&&!(S.realm===4&&lastStage()&&(S.rf||S.xw>=need()*.8)))return xtYing(manual);
   if(!manual&&(S.visits?.some(v=>v.state==='waiting')||(law?S.flags.xtLawSkip:S.flags.xtTribSkip)))return '';
   const hint=(...info)=>xtGateHint(manual,law?'參悟法則':BRK[rk()][4],law?'lawSkip':'tribSkip',...info);
   if(law){
-    if(lawAny())return '';
     const held=LAWK.find(lawHeld);
     if(S.lawPick>0)return hint('玉簡裡留有感悟，可選一道法則直接修至小成。','laws','看法則');
     if(S.lawStudy)return hint('已有法則在參悟中。閉關可分次進行，先查看進度。','laws','看進度');
@@ -18467,13 +18578,25 @@ function xtLateGuide(manual=false){
   return hint(gate+tip,ready?'break':'rest',ready?'查看衝關':'看閉關');
 }
 function xtGo(k){
+  if(k==='voidPill'){
+    const key=pqBestKey('poxu');
+    if(key)bagOpenCats.add(bagCat(key));
+    bagModal();
+    $('card').querySelector(`[data-m=use][data-id="${key}"]`)?.closest('li')?.scrollIntoView({block:'center'});
+    return;
+  }
+  if(k==='voidSkip'||k==='fuseSkip'){S.flags[k==='voidSkip'?'xtVoidSkip':'xtFuseSkip']=1;save();render();return}
   if(k==='tribSkip'||k==='lawSkip'){S.flags[k==='tribSkip'?'xtTribSkip':'xtLawSkip']=1;save();render();return}
   if(k==='ward')return talModal();
   if(k==='wardShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=talismans]').open=true;return}
-  if(k==='laws'){
+  if(k==='laws'||k==='fusion'){
     dfTab='lw';dfModal();
     const fold=$('card').querySelector('[data-fold=law]');
-    if(fold){fold.open=true;fold.scrollIntoView({block:'start'})}
+    if(fold){
+      fold.open=true;
+      const row=k==='fusion'&&fold.querySelector('[data-m=fusego]:enabled')?.closest('li');
+      (row||fold).scrollIntoView({block:row?'center':'start'});
+    }
     return;
   }
   if(k==='yingSkip'||k==='soulSkip'){S.flags[k==='yingSkip'?'xtYingSkip':'xtSoulSkip']=1;save();render();return}

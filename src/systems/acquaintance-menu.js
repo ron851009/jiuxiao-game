@@ -15,6 +15,9 @@ Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
 const ECHO_DAYS=7;
 const ECHOES={
+  v2_chain:{segment:3,field:true,choice:'用側索慢慢修，等野獸走遠',text:'黑霧裡傳來兩聲脆響。斷崖那頭，採藥人正拿石子輕敲側索。\n這頭的小徒弟也敲了兩下，才把背簍掛上去。藥簍貼著崖壁，穩穩滑過了深澗。\n「你教我的慢法子，」他隔著霧笑喊，「現在天天都用得上！」'},
+  v2_scroll:{segment:4,field:true,choice:'把殘卷放回原處，留給有緣人',altChoice:'把抄本放回原處，留給有緣人',text:'古修遺跡裡，那只石匣仍在。你刻下的「留給後來的人」旁邊，多了一行端端正正的小字。\n「試了七回，有一句勉強說得通，寫在背面了。」\n你把紙翻過來。那一句旁邊，又有三個人用不同的筆跡，各添了一個解法。'},
+  v2_chart:{segment:4,field:true,choice:'把標好的航道圖交給漁會',text:'墜星湖邊，幾個年輕船工正蹲在沙地上，用碎石擺出湖心的暗礁。\n一個小姑娘拿草葉當船，繞過最後一塊石頭，得意地伸出手。老船主當真把舵交給了她。\n你認出船頭那張圖。沿著你畫的航道，密密記滿了不同水位的走法。'},
   v2_sib:{segment:3,field:true,choice:'跟大夫學辨草，慢慢採',text:'走到百草谷口，你看見兄妹倆蹲在一個小藥童身旁。面前兩株草，葉子幾乎長得一模一樣。\n小藥童正要伸手，妹妹輕輕按住他的手背。「慢一點。先看葉子背面，再說給我聽。」\n哥哥認出你，往旁邊讓了個位置。「上回你跟大夫學的時候，她也趴在窗邊看呢。」\n這一回，誰也沒有催誰。'},
   v2_salvage:{segment:3,choice:'請貨主當面同意，或等官差到場，再開箱驗看',text:'渡口的貨主正把單子攤在船板上，逐件念給船工聽。念到底艙那一欄，他停下來，把筆遞給一個年輕人。\n「這只箱子，你接的。誰託的，交給誰，當面問明白再落筆。」\n年輕人小聲問，船要是趕不上潮水怎麼辦。\n貨主抬頭望了一眼河面。「下一潮還會來。」'},
   v2_escort:{segment:4,choice:'不迎戰，掩護村民撤走',text:'青石村後山的小徑旁，隔幾十步就繫著一截白布。你循著白布走到山坳，看見幾名村民正往石棚裡搬水缸。\n「那天夜裡，全靠你領著走。要是再有事，總不能回回盼你剛好路過。」\n說話的婦人把最矮的那截白布又往下挪了一點。\n「這樣，就連孩子也認得路了。」'},
@@ -57,7 +60,7 @@ function echoLink(id){
 }
 function echoRecord(ev,label){
   const id=ev.tnId,d=ECHOES[id];
-  if(!d||S.echoBook?.[id]||ev.tnSeg!==d.segment||label!==d.choice||svSt(id).s!==d.segment)return;
+  if(!d||S.echoBook?.[id]||ev.tnSeg!==d.segment||!(label===d.choice||d.altChoice&&label===d.altChoice)||svSt(id).s!==d.segment)return;
   (S.echoBook??={})[id]={choice:label,day:svClock()};
   echoLink(id);
 }

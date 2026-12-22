@@ -278,14 +278,43 @@ function xtGateHint(manual,title,skip,detail,action,label){
     <div class="xt-line"><span>${esc(detail)}</span><button type="button" data-xtgo="${action}">${label} ›</button></div>
     ${manual?'':`<div class="xt-actions"><button type="button" data-xtgo="${skip}">略過</button></div>`}</div>`;
 }
+// 一道法則小成即可衝關。融合是突破後的選擇，分開記錄兩次略過。
+function xtVoidGuide(manual){
+  const fusion=S.realm===6;
+  if(!manual&&(S.visits?.some(v=>v.state==='waiting')||(fusion?S.flags.xtFuseSkip:S.flags.xtVoidSkip)))return '';
+  const hint=(...info)=>xtGateHint(manual,fusion?'法則融合':BRK[rk()][5],fusion?'fuseSkip':'voidSkip',...info);
+  if(fusion){
+    if(S.lawFuse)return '';
+    const st=S.lawStudy;
+    if(st?.k?.startsWith('fuse:')){
+      const name=FUSE[st.k.slice(5)]?.n||'法則';
+      return hint(`${name}已融合 ${st.p||0}／240 個月，可分次閉關，不必再繳靈石。`,'fusion','看進度');
+    }
+    if(st)return hint(`正在參悟${LAWN[st.k]}。先完成這一層，再考慮融合。`,'laws','看進度');
+    const pair=Object.keys(FUSE).find(key=>key.split('+').every(k=>lawLv(k)>=2));
+    if(!pair){
+      const count=lawHi().length;
+      return hint(`兩道法則達到大成才能融合。${count?'已有一道大成，可再選一道參悟。':'每世最多兩道大成，先看看各自的效果。'}`,'laws','看法則');
+    }
+    const need=`融合「${FUSE[pair].n}」需 ${FUSE_COST} 靈石`;
+    return hint(need+(S.stones<FUSE_COST?'，目前尚不足。每世只能選一組。':'、閉關二十年。每世只能選一組。'),'fusion','看融合');
+  }
+  if(!lastStage()||(!S.rf&&S.xw<need()*.8))return '';
+  if(hurt())return hint('先養好傷，再闖心魔關、渡五道天雷。','heal','閉關療傷');
+  if(S.rf&&!canBreak())return hint('上回衝關失利，可先閉關補回修為。'+(S.useStone?'靈石輔修已開。':''),'rest','去閉關');
+  const gate='先過心魔關，再渡五道天雷，最後判定突破。';
+  if(!S.pxd&&has('poxu'))return hint('行囊裡的破虛渡厄丹可助過心魔關，並減輕五道天雷的傷害。','voidPill','看丹藥');
+  const tip=S.pxd?'破虛渡厄丹已生效。':has('hus')?'可備好護身符抵雷。':'';
+  return canBreak()?hint(gate+tip,'break','查看衝關'):hint(gate+'可先閉關補足修為。'+(S.useStone?'靈石輔修已開。':''),'rest','去閉關');
+}
 function xtLateGuide(manual=false){
   if(S.dead)return '';
+  if(S.realm===6||S.realm===5&&lawAny())return xtVoidGuide(manual);
   const law=S.realm===5;
   if(!law&&!(S.realm===4&&lastStage()&&(S.rf||S.xw>=need()*.8)))return xtYing(manual);
   if(!manual&&(S.visits?.some(v=>v.state==='waiting')||(law?S.flags.xtLawSkip:S.flags.xtTribSkip)))return '';
   const hint=(...info)=>xtGateHint(manual,law?'參悟法則':BRK[rk()][4],law?'lawSkip':'tribSkip',...info);
   if(law){
-    if(lawAny())return '';
     const held=LAWK.find(lawHeld);
     if(S.lawPick>0)return hint('玉簡裡留有感悟，可選一道法則直接修至小成。','laws','看法則');
     if(S.lawStudy)return hint('已有法則在參悟中。閉關可分次進行，先查看進度。','laws','看進度');
@@ -320,13 +349,25 @@ function xtLateGuide(manual=false){
   return hint(gate+tip,ready?'break':'rest',ready?'查看衝關':'看閉關');
 }
 function xtGo(k){
+  if(k==='voidPill'){
+    const key=pqBestKey('poxu');
+    if(key)bagOpenCats.add(bagCat(key));
+    bagModal();
+    $('card').querySelector(`[data-m=use][data-id="${key}"]`)?.closest('li')?.scrollIntoView({block:'center'});
+    return;
+  }
+  if(k==='voidSkip'||k==='fuseSkip'){S.flags[k==='voidSkip'?'xtVoidSkip':'xtFuseSkip']=1;save();render();return}
   if(k==='tribSkip'||k==='lawSkip'){S.flags[k==='tribSkip'?'xtTribSkip':'xtLawSkip']=1;save();render();return}
   if(k==='ward')return talModal();
   if(k==='wardShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=talismans]').open=true;return}
-  if(k==='laws'){
+  if(k==='laws'||k==='fusion'){
     dfTab='lw';dfModal();
     const fold=$('card').querySelector('[data-fold=law]');
-    if(fold){fold.open=true;fold.scrollIntoView({block:'start'})}
+    if(fold){
+      fold.open=true;
+      const row=k==='fusion'&&fold.querySelector('[data-m=fusego]:enabled')?.closest('li');
+      (row||fold).scrollIntoView({block:row?'center':'start'});
+    }
     return;
   }
   if(k==='yingSkip'||k==='soulSkip'){S.flags[k==='yingSkip'?'xtYingSkip':'xtSoulSkip']=1;save();render();return}

@@ -65,6 +65,18 @@ with sync_playwright() as pw:
                 'lastStroke':('這一筆留下來','故意讓它彎'),'warmTea':('茶涼得慢一些','愛喝熱的')}
     phase3f=[(scene,'a',v[0]) for scene,v in tribGuides.items()]+[(scene,'b','') for scene in moreTales]
     phase3f+=[(scene,'c',mode) for scene in moreVisits for mode in ('now','later')]
+    voidGuides={'voidGate':('break','五道天雷','五道天雷'),'voidPill':('voidPill','破虛渡厄丹','破虛渡厄丹'),
+                'voidInjury':('heal','先養好傷','療傷'),'fusionLearn':('laws','已有一道大成','參悟法則'),
+                'fusionShort':('fusion','尚不足','法則融合'),'fusionReady':('fusion','冰火同源','法則融合'),
+                'fusionResume':('fusion','228','繼續融合')}
+    fieldTales={'v2_chain':('用側索慢慢修','小徒弟'),'v2_scroll':('把殘卷放回','不同的筆跡'),'v2_chart':('交給漁會','小姑娘')}
+    nextVisits={'signature':('借我一刻鐘','不許先翻'),'stoneSeat':('今日我試過了','最暖的那一刻'),
+                'honeyShare':('這不，來問你了','七圈繩'),'slowPetal':('試了三晚','兩張並排的小凳')}
+    phase3g=[(scene,'a',v[0]) for scene,v in voidGuides.items()]+[(scene,'b','') for scene in fieldTales]
+    phase3g+=[(scene,'c',mode) for scene in nextVisits for mode in ('now','later')]
+    newGuides.update(voidGuides)
+    newTales.update(fieldTales)
+    newVisits.update(nextVisits)
     newGuides.update(tribGuides)
     newTales.update(moreTales)
     newVisits.update(moreVisits)
@@ -78,7 +90,7 @@ with sync_playwright() as pw:
     batch+=[(name,'c',mode) for name in ('kite','mapHome','porridge','spar') for mode in ('now','later')]
     phase3=[('foundation','a','foundationPill'),('recover','a','heal'),('well','b','')]
     phase3+=[(name,'c',mode) for name in ('journey','tea','lamp') for mode in ('now','later')]
-    for scene,group,action in phase3f+phase3e+phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
+    for scene,group,action in phase3g+phase3f+phase3e+phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
         tap('.acts [data-preview] button')
         if group:tap('[data-group='+group+']')
         with p.expect_navigation():tap('[data-scene='+scene+']')
@@ -126,6 +138,9 @@ with sync_playwright() as pw:
                 assert '築基丹' in p.inner_text('#card .items') and p.locator('[data-m=brew]').first.is_enabled()
             if scene=='recover':assert '療傷' in p.inner_text('#card')
             if scene in newGuides:assert newGuides[scene][2] in p.inner_text('#card')
+            if scene=='voidPill':assert p.locator('[data-bag][open] [data-m=use][data-id=poxu]').is_visible()
+            if scene in ('fusionShort','fusionReady','fusionResume'):
+                assert p.locator('[data-fold=law][open] [data-m=fusego]:enabled').count()==int(scene!='fusionShort')
             if scene=='wardCraft':assert p.locator('[data-m=draw][data-id=hus]').is_enabled()
             if scene=='lawStudy':assert p.locator('[data-fold=law][open]').count()
             if scene=='soul':tap('#card [data-m=close]')
@@ -151,7 +166,7 @@ with sync_playwright() as pw:
             assert word not in p.inner_text('#card')
             tap('[data-m=echoBack]')
             tap('[data-m=previewTale]')
-            if scene=='v2_lamp' or (scene in tales and scene!='v2_escort'):
+            if scene=='v2_lamp' or (scene in tales and scene not in ('v2_escort','v2_chart','v2_scroll')):
                 tap('[data-m=ch]:visible')
                 tap('[data-m=previewTale]')
             assert '已補記回音' in p.inner_text('#card')
