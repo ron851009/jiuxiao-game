@@ -220,6 +220,47 @@ def run(browser, width, height):
     check(p.locator('#modal [data-m=cure_give]').count() == 3, '煉氣後可送藥')
     close()
 
+    # 指引：沒完成的里程碑一直顯示；接了委託先顯示委託；都完成才顯示本月委託
+    line = "(()=>{const l=h2Line();return l.tag+'|'+l.t})()"
+    q1 = "S.realm=1;S.stage=1;S.xw=69;S.flags.explored=1;S.flags.xt={xt1:1}"
+    char(q1)
+    for k in ('org', 'tour'):
+        check(ev(line) == '指引|初入仙門', '顯示未完成的里程碑')
+        tap('#h2 [data-h=line]')
+        tap(f'#h2Sheet .h2-btns [data-h={k}]')
+        check(bool(title()), f'初入仙門 → {k} 開啟「{title()}」')
+        close()
+    check(ev(line) == '指引|初入仙門', '只是看過，指引還在')
+    ev("const w=wtS();const c=w.cards[0];OH.wtacc(c.k||c,{target:document.body});closeModal();render();0")
+    if ev('S.wt.acc.length'):
+        check(ev(line).startswith('委託|'), '接了委託先顯示委託')
+        ev('S.wt.acc=[];render();0')
+    check(ev(line) == '指引|初入仙門', '委託結束換回指引')
+    ev("S.org={t:'sect',r:0,guest:0,c:0,m0:S.m,joined:S.m,strike:0,best:0};render();0")
+    check('領獎' in p.locator('.h2-line').inner_text(), '達成後變成領獎')
+    ev("S.flags.xt.xt2=1;render();0")
+    check(ev(line) == '指引|宗門試煉', '領完換下一項')
+    tap('#h2 [data-h=line]')
+    tap('#h2Sheet [data-h=mskip]')
+    check(ev(line) == '指引|聚靈輔修', '略過後換下一項')
+    tap('#h2 [data-h=line]')
+    tap('#h2Sheet [data-h=sec]')
+    check('修煉' in p.locator('#h2Sheet').inner_text(), '聚靈輔修可直接到閉關')
+    close()
+    ev("for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1;render();0")
+    check(ev(line) == '下一步|本月有新的江湖委託', '里程碑都完成才顯示本月委託')
+    for r in (2, 3, 4, 5, 6):
+        char(f"S.realm={r};S.flags.explored=1;S.flags.xt={{}};for(const x of XIANTU_STEPS)if(x.req<{r}||x.ok())S.flags.xt[x.id]=1;S.flags.xtZhujiSkip=S.flags.xtGoldSkip=1")
+        seen = []
+        for _ in range(6):
+            t = ev("h2Mile()?.n")
+            if not t or ev("h2Line().go") != 'mile':
+                break
+            seen.append(t)
+            tap('#h2 [data-h=line]')
+            tap('#h2Sheet [data-h=mskip]')
+        check(len(set(seen)) == len(seen), f'境界 {r} 里程碑可逐項略過 {seen}')
+
     # 重開讀檔：救親凡人期、執念煉氣期都不出錯，開放狀態保留
     for x in ("S.realm=0;S.fate={id:'cure',phase:1,flaw:0,sick:70,hist:[],nextDailyM:9999}", "S.realm=1;S.unl={lq:1};S.fate={id:'revenge',phase:11,flaw:0,hist:[],nextDailyM:9999}"):
         char(new + ';' + x)

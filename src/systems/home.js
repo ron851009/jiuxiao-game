@@ -51,7 +51,27 @@ function h2Unlock(){
 let h2TipT=0;
 function h2Tip(t){const e=$('h2Tip');e.textContent=t;e.hidden=false;clearTimeout(h2TipT);h2TipT=setTimeout(()=>{e.hidden=true},2600)}
 
-/* 指引固定一行：主線 → 可領獎 → 仙途指引 → 下一步 */
+/* 目前沒完成的里程碑：先看本境界，再看較早的；點進去看不算完成，按略過才換下一項 */
+function h2Mile(){
+  const L=XIANTU_STEPS.filter(s=>(S.org||s.id!=='xt2b')&&!xtClaimed()[s.id]&&xtUnlocked(s)&&!s.ok()&&!S.flags.h2skip?.[s.id]);
+  return L.find(s=>s.req===S.realm)||L[0]||null;
+}
+const h2MileName=m=>m.n.replace(/（.*/,'');
+const H2_MILE={
+  xt2:()=>xtField()?[`拜入宗門或書院，或完成 3 件支線（${Math.min(3,Object.values(S.qdone||{}).filter(v=>v===1).length)}/3）`,[['org','宗門／書院'],['tour','下山遊歷']]]:['先外出歷練一次',[['explore','外出歷練']]],
+  xt2b:()=>['完成 1 次宗門或書院任務',[['task','接任務']]],
+  xt3:()=>['開啟靈石輔修，再閉關 1 個月',[['sec','去閉關']]],
+  xt3b:()=>h2Lock('craft')?['先歷練一趟，開放百藝',[['explore','外出歷練']]]:['煉丹、制符、煉器，任一做一次',[['craft','去百藝']]]
+};
+const h2MileTxt=m=>H2_MILE[m.id]?.()[0]||m.d;
+function h2MileSheet(){
+  const m=h2Mile(),own=H2_MILE[m.id]?.();let body;
+  if(own)body=`<p>${own[0]}</p><div class="h2-btns">${own[1].map(([k,t],i)=>`<button type="button" class="${i?'':'go'}" data-h="${k}">${t}</button>`).join('')}</div>`;
+  else{const d=document.createElement('div');d.innerHTML=S.realm===2?xtZhuji(m.id):S.realm===3?xtGold(m.id):'';const x=d.querySelector('.xt-line');body=`<p>${m.d}</p>${x?`<div class="h2-guide"><div class="xt-prep">${x.outerHTML}</div></div>`:''}`}
+  return [h2MileName(m),`${m.stage}里程碑`,`${body}<p class="h2-note">獎勵：<span class="au">${m.rw}</span></p>${h2Row('','mq','全部里程碑','查看進度與獎勵')}<button type="button" class="h2-skip" data-h="mskip">略過這一項</button>`];
+}
+
+/* 指引固定一行：主線 → 可領獎 → 已接的委託 → 當下建議 → 未完成的里程碑 → 本月委託 */
 function h2Line(){
   const f=S.fate;
   if(!f)return {tag:'主線',t:'選擇「執念入道」或「自由問道」',go:'fate',act:'選擇',c:'gold'};
@@ -63,13 +83,16 @@ function h2Line(){
   }
   const bar=$('mqBar');
   if(bar.classList.contains('ready')){const m=$('mqTxt').textContent.match(/^【.*?】(.+) 已達成（(.+)）$/);return {tag:$('mqTag').textContent,t:m?m[1]+'・已達成':$('mqTxt').textContent,s:m?'獎勵：'+m[2]:'',go:'mq',act:$('mqAct').textContent.replace(/\s*›/,''),c:'gold'}}
+  const n=wtNext();
+  if(S.wt?.acc?.length&&n&&!n.go)return {tag:'委託',t:n.big,s:n.sub.replace(/^下一步・/,''),go:'next',act:'前往'};
   const hint=$('xtAdvice');
-  if(hint.innerHTML){
-    const t=hint.querySelector('.xt-path')?'選一條路：宗門或散修':!S.realm?(canBreak()?'突破後開放歷練與江湖':'先閉關，修滿就能引氣入體'):
+  if(hint.innerHTML&&!hint.querySelector('.xt-path')){
+    const t=!S.realm?(canBreak()?'突破後開放歷練與江湖':'先閉關，修滿就能引氣入體'):
       (hint.querySelector('.xt-line span')||hint.querySelector('button')).textContent;
     return {tag:'指引',t,go:'guide',act:'看看',c:S.flags.h2seen===t?'':'gold',key:t};
   }
-  const n=wtNext();
+  const m=h2Mile();
+  if(m)return {tag:'指引',t:h2MileName(m),s:h2MileTxt(m),go:'mile',act:'看看',c:S.flags.h2seen===m.id?'':'gold',key:m.id};
   if(!n)return {tag:'仙途',t:'查看里程碑與獎勵',go:'mq',act:'查看'};
   if(n.go==='none')return {tag:'下一步',t:'本月有新的江湖委託',go:'wt',act:'看看'};
   return {tag:'下一步',t:n.big,s:n.go==='guide'?'':n.sub.replace(/^下一步・/,''),go:'next',act:n.go==='guide'?'查看':'前往'};
@@ -166,6 +189,7 @@ const H2_SHEET={
   sec:h2Sec,
   guide:()=>{const L=h2Line();return ['仙途指引',rn(),`<div class="h2-guide">${$('xtAdvice').innerHTML}</div>${h2Row('','mq','里程碑與獎勵','達成就能領取')}`]},
   newqi:()=>{const f=h2Fate(),a=h2Ahe();return ['踏入煉氣期','新開放',h2New([['mount','歷練、遊歷','出門找機緣、遇見人'],f?['shop','坊市','買賣丹藥、藥材、書籍']:['world','江湖','委託板、坊市、任務'],['sect','拜入宗門','先前只能看，現在可以拜師'],['art','法寶','在行囊裡裝備'],...(a!==null?[['pill','送藥回鄉',h2AheTxt(a)+'，到「主線」送藥']]:[])])+'<p class="h2-note">第一次歷練回來，再開放百藝與洞府</p>']},
+  mile:h2MileSheet,
   opened:()=>['執念了結','新開放',h2New([['world','江湖','「坊市」變回「江湖」'],['wt','委託板','接江湖委託，賺靈石'],['rel','人際','遇過的人，好感都還記著'],['quest','任務','仙途指引、九幽之謎']])+'<p class="h2-note">往後和自由問道一樣</p>'],
   tide:()=>['九幽魔潮',`剩 ${S.mo.end-S.m} 個月`,'<p class="h2-note">九幽之門的封印鬆動，魔物從北境裂口湧出。這段期間外出會遇到魔物攻村、小城求援；故人與師尊也可能負傷。守住的村、城越多，魔潮的後患越小。</p>']
 };
@@ -193,7 +217,7 @@ function h2Sec(){
 }
 function h2Draw(){
   const s=$('h2Sheet'),mk=H2_SHEET[h2Open];
-  if(!mk||h2Open==='sect'&&!S.org||h2Open==='tide'&&!moOn()||h2Open==='guide'&&!$('xtAdvice').innerHTML)return h2Hide();
+  if(!mk||h2Open==='sect'&&!S.org||h2Open==='tide'&&!moOn()||h2Open==='guide'&&!$('xtAdvice').innerHTML||h2Open==='mile'&&!h2Mile())return h2Hide();
   const [t,r,b]=mk(),top=s.querySelector('.h2-body')?.scrollTop||0,same=s.dataset.k===h2Open;
   s.dataset.k=h2Open;s.hidden=false;$('h2Dim').hidden=false;s.setAttribute('aria-label',t);
   s.innerHTML=`<div class="h2-shd"><b>${t}</b><span>${r}</span></div><div class="h2-body">${b}</div><button type="button" class="h2-close" data-h="x">關閉</button>`;
@@ -245,7 +269,7 @@ const H2_GO={
   tal:()=>talModal(),qi:()=>qiModal(),zhen:()=>zhenModal(),mq:()=>$('mqBar').click(),
   task:()=>OH.otask(),trade:()=>OH.oshop(),hall:()=>OH.ocavem(),crisis:()=>OH.omcrisis(),
   mentor:()=>relDetail(h2Mentor()),dao:()=>relDetail(S.dao.id),side:()=>questModal('side'),miles:()=>questModal('guide'),
-  custom:()=>secxOpen(),
+  custom:()=>secxOpen(),craft:()=>h2Show('craft'),
   start:()=>{S._lawk=0;if(secludeWithDuesCheck(h2Mo,false))return;if(!S.dead){save();render()}},
   old:()=>h2Switch(false)
 };
@@ -258,7 +282,8 @@ function h2Go(k){
   if(S.dead&&!H2_FREE.includes(k)&&!k.startsWith('pv-'))return;
   const lk=h2Lock(k);if(lk)return h2Tip(lk);
   if(k==='sec')return blocked()||h2Show('sec');
-  if(k==='line'){const L=h2Line();if(L.go!=='guide')return h2Go(L.go);S.flags.h2seen=L.key;save();h2Show('guide');return h2Render()}
+  if(k==='line'){const L=h2Line();if(L.go!=='guide'&&L.go!=='mile')return h2Go(L.go);S.flags.h2seen=L.key;save();h2Show(L.go);return h2Render()}
+  if(k==='mskip'){const m=h2Mile();if(m)(S.flags.h2skip??={})[m.id]=1;save();h2Hide();return h2Render()}
   if(k==='stone'){S.useStone=!S.useStone;save();return render()}
   if(k.startsWith('mo-')){h2Mo=+k.slice(3);return h2Draw()}
   h2Hide();
@@ -273,7 +298,11 @@ $('h2').addEventListener('click',e=>{
   if(!b){if(e.target.id==='h2Dim')h2Hide();return}
   if(b.disabled||!S||creating)return;
   const t=b.dataset.t;
-  if(b.dataset.xtgo){h2Hide();if(!blocked())xtGo(b.dataset.xtgo);return}
+  if(b.dataset.xtgo){
+    // 略過單項里程碑的建議時，那一項也不再提示
+    const nm=/^(zhuji|gold)Skip$/.test(b.dataset.xtgo)&&$('h2Sheet').querySelector('.xt-prep small')?.textContent.split('・')[1],st=nm&&XIANTU_STEPS.find(x=>x.n===nm);
+    if(st)(S.flags.h2skip??={})[st.id]=1;
+    h2Hide();if(!blocked())xtGo(b.dataset.xtgo);return}
   if(!t){if(b.dataset.h)h2Go(b.dataset.h);return}
   if(h2Lock(t))return h2Tip(h2Lock(t));
   if(h2Open===t)return h2Hide();
