@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.22";color:#ffab52}
-html.jx-test .foot::before{content:"江湖委託新增《查獸群遷徙》《鐵匠傳藝》，同月盡量分散相似玩法。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.23";color:#ffab52}
+html.jx-test .foot::before{content:"第三期 3A・築基準備、《井繩與水脈》回音、莫問再訪與蘇晚晴、林玄風初訪。";display:block}
 #xtAdvice .xt-prep{border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -572,7 +572,7 @@ html.jx-test .foot::before{content:"江湖委託新增《查獸群遷徙》《�
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.28</span>：仙途指引新增初次歷練與回府準備。人間故人新增《荒村學堂》與《渡船老伯》的因果簿回音。花眠會因往日牽掛來訪，錯過見面仍可在人際讀取口信。</p>
+  <p class="foot"><span class="jx-release">V17.6.31</span>：仙途指引新增入宗與散修路線。因果簿新增《石匠的女兒》回音。情緣來訪新增花眠再訪與莫問初訪。</p>
 </section>
 </div>
 
@@ -2962,7 +2962,7 @@ function render(){
   $('orgSub').textContent=S.flee?'逃亡中':S.jud||S.pendJ?'執法堂':S.org?`${orgN()}・${rankName()}`:S.flags.traitor===1?`散修・${trN()}叛徒`:'散修';
   const st=[];
   if(saveFail)st.push(`<span class="r">⚠ 尚未儲存：瀏覽器拒絕寫入存檔（可能空間不足或隱私模式），${saveOkAt?'上次成功儲存在 '+new Date(saveOkAt).toTimeString().slice(0,5)+'，':''}之後的進度還沒存下來。請到右上角「存檔」複製存檔碼備份。</span>`);
-  if(S.yl?.cult&&!atNeck())st.push('<span class="ylnote">✦ 靈泉引靈：下次閉關第一年修為 +10%（已算進下方閉關數字）</span>');if(hurt())st.push(`<span class="r" style="white-space:nowrap">傷勢未癒：修煉七成、突破−10%（${S.inj}個月）<button type="button" class="healbtn" data-heal="1" style="margin-left:6px;padding:0 8px">療傷</button></span>`);
+  if(S.yl?.cult&&!atNeck())st.push('<span class="ylnote">✦ 靈泉引靈：下次閉關第一年修為 +10%（已算進下方閉關數字）</span>');if(hurt())st.push(`<span class="r">傷勢未癒：修煉七成、突破−10%（${S.inj}個月）<button type="button" class="healbtn" data-heal="1" style="margin-left:6px;padding:0 8px">療傷</button></span>`);
   $('base').textContent=`${(S.base||0).toFixed(1).replace('.0','')}/10`;
   if(S.realm>=4)st.push(S.ysUsed?'<span>元神出竅已用</span>':'<span class="g">元神：可出竅一次</span>');
   if(S.gf&&S.gf!=='tuna')st.push(`<span class="g">功法：《${GF[S.gf].n}》${CHN[gfCh()]}</span>`);

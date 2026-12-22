@@ -42,7 +42,9 @@ with sync_playwright() as pw:
     p.evaluate("localStorage.setItem('setting','unchanged');localStorage.setItem('jiuxiao_map_rebased_v1_slot_4',localStorage.getItem('jiuxiao_map_rebased_v1_slot_1'))")
     before=snapshot()
     assert '原進度' in before
-    for scene,group,action in [('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
+    phase3=[('foundation','a','foundationPill'),('recover','a','heal'),('well','b','')]
+    phase3+=[(name,'c',mode) for name in ('journey','tea','lamp') for mode in ('now','later')]
+    for scene,group,action in phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
         tap('.acts [data-preview] button')
         if group:tap('[data-group='+group+']')
         with p.expect_navigation():tap('[data-scene='+scene+']')
@@ -78,6 +80,21 @@ with sync_playwright() as pw:
         elif group=='a':
             tap('#xtAdvice [data-xtgo='+action+']')
             if scene=='path':assert ('宗門・書院' if action=='sect' else '下山遊歷') in p.inner_text('#card')
+            if scene=='foundation':
+                assert '築基丹' in p.inner_text('#card .items') and p.locator('[data-m=brew]').first.is_enabled()
+            if scene=='recover':assert '療傷' in p.inner_text('#card')
+        elif scene=='well':
+            tap('[data-m=ch][data-i="3"]')
+            assert '已記入因果簿' in p.inner_text('#card')
+            tap('[data-m=echo]')
+            assert '竹棚' not in p.inner_text('#card')
+            tap('[data-m=echoBack]')
+            tap('[data-m=previewWell]')
+            tap('[data-m=ch]:visible')
+            tap('[data-m=previewWell]')
+            assert '已補記回音' in p.inner_text('#card')
+            tap('[data-m=echo]')
+            assert '竹棚' in p.inner_text('#card')
         elif scene=='mason':
             tap('[data-m=ch][data-i="2"]')
             assert '看著那尊半身像' in p.inner_text('#card')
@@ -106,7 +123,7 @@ with sync_playwright() as pw:
             else:
                 tap('[data-m=previewLater]')
                 tap('[data-m=visitRead]')
-            assert {'visit':'嫩芽','season':'藥廬','rain':'下次下雨，換我撐傘'}[scene] in p.inner_text('#card')
+            assert {'visit':'嫩芽','season':'藥廬','rain':'下次下雨，換我撐傘','journey':'遠門','tea':'驅寒','lamp':'燈'}[scene] in p.inner_text('#card')
         rotate()
         if before!=snapshot():
             old,new=dict(json.loads(before)),dict(json.loads(snapshot()))
