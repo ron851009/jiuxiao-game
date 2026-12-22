@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.36";color:#ffab52}
-html.jx-test .foot::before{content:"首頁改版第二階段・仙途指引完成前會一直顯示。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.37";color:#ffab52}
+html.jx-test .foot::before{content:"首頁改版第三階段（一）・歷練、遊歷、煉丹、坊市、委託板換新樣式。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -684,7 +684,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.41</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.42</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、煉丹、坊市、委託板也換成新樣式。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -824,6 +824,46 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .buy-pop-title.err{color:#e0735f}
 .buy-pop-msg{font-size:15px;line-height:1.7;color:var(--ink);margin:0 0 14px}
 .buy-pop-box button{min-width:96px;padding:8px 18px;border-radius:6px;border:1px solid var(--gold);background:var(--gold);color:#1a1408;font-weight:700;font-size:15px}
+</style>
+<style>
+/* V17.6.42 第二層頁面：整頁（pg）與底部展開（sht） */
+.modal.pg{padding:0;background:var(--bg);place-items:stretch center;animation-duration:.2s}
+.card.pg{width:min(440px,100%);height:100%;max-height:none;border:0;border-radius:0;padding:max(36px,calc(var(--safe-top) + 28px)) 16px 0;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#0d0f0ea6,#0d0f0ed0 60%,#0d0f0e) 0 0/100% 200px no-repeat,url(./img/art/zhuji.webp) 50% 12%/116% auto no-repeat,var(--bg);background-clip:border-box}
+.card.pg{background:linear-gradient(#0d0f0ea6,#0d0f0ed6 90px,#0d0f0e 190px),url(./img/art/zhuji.webp) 50% 0/100% auto no-repeat #0d0f0e}
+.card.pg>*{flex:none;margin:0}.pg-old{display:none!important}
+.pg-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:44px}.pg-hd h2{margin:0;font-size:27px;font-weight:900;line-height:1.2;color:#f3ead2}
+.pg-hd>div{display:flex;align-items:center;gap:6px;font-size:14px;color:#cfc8b8;white-space:nowrap}.pg-hd b{font-size:17px;color:#f3ead2}
+.card .pg-q{width:44px;height:44px;margin-right:-7px;padding:0;border:0;background:none;display:grid;place-items:center;font-size:15px;color:#cfc8b8;position:relative}.pg-q::before{content:"";position:absolute;width:28px;height:28px;border:1px solid #6b706a;border-radius:50%}
+.pg-help{padding:12px 14px;border:1px solid #3a433e;border-radius:12px;background:#151a18}.pg-help p{margin:0 0 6px;font-size:14px;color:#cfc8b8}.pg-help>:last-child{margin-bottom:0}.pg-help[hidden]{display:none}
+.card.pg .tabs{display:flex;gap:0;border-bottom:1px solid #2f3632}.card.pg .tabs button{flex:1;min-height:44px;padding:0 2px;border:0;border-bottom:2px solid #0000;border-radius:0;background:none;margin-bottom:-1px;font-size:15px;color:#a19c8f}.card.pg .tabs button.on{border-color:var(--gold);color:var(--gold);background:none}
+.pg-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pg-chips.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card .pg-chips button{min-height:44px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #454d48;border-radius:9px;background:#1a201d;font-size:14.5px;white-space:nowrap;color:var(--ink)}.card .pg-chips button[hidden]{display:none}
+.card .pg-chips .dim{color:#a8a496}.card .pg-chips .locked{color:#74776f;border-color:#2c332f;background:#141816}.pg-chips .locked .dkpill{filter:grayscale(.8) brightness(.6)}.card .pg-chips .on{border-color:var(--gold);background:#2c2413;color:var(--gold)}
+.card .pg-more{min-height:44px;margin:-4px 0;border:0;background:none;font-size:14px;color:var(--dim)}
+.pg-card{display:block;width:100%;padding:12px 14px;border:1px solid transparent;border-radius:12px;background:#1b211e;text-align:left;color:inherit}.card .pg-card p{margin:3px 0 0;font-size:14.5px;line-height:1.5}.pg-card small{display:block;font-size:13px;color:var(--dim)}
+.pg-card.gold-b{border-color:#a07a3c;background:#241c10}.pg-r{display:flex;align-items:center;justify-content:space-between;gap:10px}.pg-r>div{flex:1;min-width:0}.pg-big{font-size:20px;font-weight:900}.card .pg-rate b{font-size:19px}
+.card button.pg-go{min-height:52px;display:flex;justify-content:space-between;align-items:center;font-size:16px}.card .pg-k{min-height:44px;min-width:64px;padding:0 14px;border:1px solid #5c635e;border-radius:9px;background:none;color:var(--ink)}
+.card.pg>.pg-ft{position:sticky;bottom:0;z-index:2;margin:auto -16px 0;padding:11px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632;display:flex;gap:10px}
+.card.pg .pg-ft button{flex:1;min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c;font-size:16px}.card.pg .pg-ft button.go{flex:1.6;background:var(--gold);border-color:var(--gold);color:#1a1408;font-size:18px;font-weight:900}.card.pg .pg-ft button.go:disabled{background:none;border-color:#3a413c;color:#8a8c83;opacity:1;font-size:16px;font-weight:400}
+.pg-price{flex:none;font-size:16px;font-weight:700;color:var(--gold);white-space:nowrap}
+.card.pg .shop-buy{display:block}.card.pg .shop-buy details{border:0;background:none;padding:0;margin:0}.card.pg .shop-buy details[hidden],.card.pg .shop-buy summary{display:none}.card.pg .items,.card.pg .shop-buy .items{margin:0;padding:0}
+.card.pg .items li{gap:10px;padding:8px 0;border-color:#262d2a}.card.pg .items b{font-size:16px}.card.pg .items small{font-size:13px;line-height:1.45}
+.card.pg .shop-buy li small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card.pg .shop-buy li.open small{display:block}
+.card.pg .items button{min-height:44px;min-width:64px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:none;color:var(--ink);font-size:15px}.card.pg .items button:disabled{border-color:#2c332f;color:#74776f;opacity:1}.card.pg .items button.go,.card.pg .items button.craft-ready{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
+.card.pg .shop-buy li.open{flex-wrap:wrap;margin:4px 0;padding:11px 12px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.card.pg li.open .qty-act{flex:1 1 100%;display:grid;grid-template-columns:auto auto 1fr;gap:8px;width:auto}.card.pg li.open .qty-box{height:44px}.card.pg li.open .qty-box button{min-width:44px;border:0}.card.pg li.open .go{padding:0 6px;font-size:14.5px;white-space:nowrap}
+.card.pg details.fold{margin:0 0 8px;border:1px solid #2f3632;border-radius:12px;background:#151a18}
+.pg-list{display:grid;gap:10px}.pg-list>p{margin:0}.wt-c{padding:10px 14px}.wt-c>.pg-r b{font-size:16.5px}.wt-row{display:flex;align-items:center;gap:10px;margin-top:2px}.wt-row.col{display:block}
+.card .wt-tx{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;text-align:left;font-size:13.5px;line-height:1.5;color:#cfc8b8}.wt-tx span{display:inline}.wt-tx small{font-size:13px;color:var(--dim)}.wt-tx .cut{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.wt-tx em{white-space:nowrap;margin-left:10px;font-style:normal;color:var(--gold);font-size:13px}
+.card .wt-c .wt-act{display:flex;flex-direction:row;gap:8px}.wt-row.col .wt-act{margin-top:8px;flex-wrap:wrap}.wt-row.col .wt-act button{flex:1}.card .wt-c .wt-act button{min-height:44px;min-width:64px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:none;font-size:15px;color:var(--ink)}.card .wt-c .wt-act button:disabled{color:#74776f;border-color:#2c332f}.card .wt-row.col .wt-act .go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
+/* 底部展開 */
+.modal.sht{padding:0;place-items:end center;background:rgba(6,7,6,.68);animation-duration:.2s}
+.card.sht{width:min(440px,100%);max-height:calc(100dvh - var(--safe-top) - 40px);padding:16px 16px 0;border:0;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;background:#161b19}
+.card.sht h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:22px;letter-spacing:0}.card.sht h3 small{font-size:14px;font-weight:400;color:var(--dim)}
+.sht-kv{margin-bottom:10px}.card .sht-kv p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc8b8}.sht-kv p>b{margin-right:12px;font-weight:400}
+.card.sht h4{margin:4px 0 6px;font-size:15px}.card.sht .pick{margin:0 0 9px;gap:9px}.card.sht .pick.two{grid-template-columns:1fr 1fr}
+.card.sht .pick button{min-height:62px;padding:9px 13px;border:1px solid transparent;border-radius:12px;background:#232b27;text-align:left}.card.sht .pick button:disabled{background:#1a1f1d;opacity:1;color:#74776f}.card.sht .pick button:disabled small{color:#74776f}.card.sht .pick b{font-size:17px}.card.sht .pick [data-m=wtgo]{border-color:#a07a3c;background:#2c2413}
+.card.sht .seg button{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #454d48;border-radius:11px;background:none;color:var(--ink)}.card.sht .seg small{flex:1;text-align:left;font-size:13px;color:var(--dim)}.card.sht .seg em{font-style:normal;font-size:14.5px;color:#cfc8b8}.card.sht .seg b{font-weight:400}
+.card.sht>.row:last-child{margin:0 -16px;padding:4px 16px calc(8px + var(--safe-bot));background:#161b19;border:0}.card.sht>.row button{border:0;background:none;color:var(--ink)}
 </style>
 <dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="提示"><div class="buy-pop-title" id="buyPopTitle" hidden></div><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
 
@@ -7079,7 +7119,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
 <li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。受傷、被追捕、被記過、心中有愧時會出現紅框，只顯示最急的一件，其餘點「全部狀態」。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
-<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
+<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
 <li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
 <li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成，達成後變成領獎，領完換下一項；不想做可按「略過這一項」。有接江湖委託時，先顯示委託的<b>下一步</b>，直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
@@ -31132,6 +31172,121 @@ addEventListener('resize',()=>{if(h2On&&S&&!creating)h2Render()});
 h2Ready=true;
 if(S&&!creating)h2Unlock();
 h2Render();
+/* ===== V17.6.42：第二層頁面換新樣式。內容與按鈕仍由原函式產生，這裡只重排版面；切回舊版首頁時不套用 ===== */
+let pgHelp='',pgShop='pills',pgQty='',pgWt='',pgAll=false;
+const pgBtn=(m,id,t,c='')=>`<button type="button" data-m="${m}" data-id="${id}" class="${c}">${t}</button>`;
+// 整頁外框：大標題、右上資訊、說明收進「？」、底部固定返回
+function pgShell(c,key,o){
+  $('modal').classList.add('pg');c.classList.add('pg');
+  c.querySelector('h3').classList.add('pg-old');
+  const help=(o.help||[]).filter(Boolean),box=document.createElement('div');
+  box.className='pg-help';box.hidden=pgHelp!==key;box.append(...help);
+  c.insertAdjacentHTML('afterbegin',`<header class="pg-hd"><h2>${o.title}</h2><div>${o.right||''}${help.length?`<button type="button" class="pg-q" data-m="pghelp" data-id="${key}" aria-label="說明">？</button>`:''}</div></header>`);
+  const tabs=c.querySelector('.tabs');
+  (tabs||c.querySelector('.pg-hd')).after(box);
+  let row=[...c.children].reverse().find(e=>e.classList.contains('row')&&!e.classList.contains('inline'));
+  if(!row){row=document.createElement('div');c.append(row)}
+  row.className='row pg-ft';row.innerHTML=pgBtn('h2back',o.back||'',o.back?'返回'+o.backName:'返回首頁');
+  if(o.main)row.append(o.main);
+  c.append(row);
+}
+function pgDan(c){
+  const r=RECIPES[alSel],l=alchLv(),nx=ALV[l+1],lock=rLock(r),strip=c.querySelector('.fustrip'),tabs=c.querySelector('.tabs');
+  const help=[];for(let e=tabs.nextElementSibling;e&&e!==strip;){const n=e.nextElementSibling;help.push(e);e=n}
+  for(const b of [...tabs.children]){const [t,k]={'tab-alch':['煉丹','alch'],'tab-tal':['制符','tal'],'tab-qi':['煉器','qi'],'tab-zhen':['陣法','zhen']}[b.dataset.m]||[b.textContent,''];b.textContent=t;if(k&&h2Lock(k))b.remove()}
+  // 丹方：學會的都列出，其餘收合
+  strip.className='pg-chips';let hid=0;
+  [...strip.children].forEach((b,i)=>{const R=RECIPES[+b.dataset.id];if(rLock(R))b.classList.add('locked');if(!pgAll&&i>5&&rLock(R)&&+b.dataset.id!==alSel){b.hidden=true;hid++}});
+  if(hid||pgAll)strip.insertAdjacentHTML('afterend',pgBtn('pgall','',pgAll?'收起未學會的丹方':`還有 ${hid} 種未學會的丹方`,'pg-more'));
+  const brew=c.querySelector('[data-m=brew]'),man=c.querySelector('[data-m=dkman]'),log=c.querySelector('[data-m=dklog]'),ul=c.querySelector('.items');
+  const can=!lock&&hasMat(r);
+  ul.insertAdjacentHTML('beforebegin',`<section class="pg-card"><div class="pg-r"><b class="pg-big">${ITEMS[r.id].n}</b><span class="gold">${ATITLE[r.t+1].replace('丹師','')}</span></div><p class="gtxt">${ITEMS[r.id].d}</p><p class="pg-mat">${matHtml(r.mat)}</p>${lock?`<p class="warn">${r.realm>S.realm?'需化神期':`未學會：需${ATITLE[r.lv]}或對應丹方`}</p>`:`<p class="pg-rate">成功率 <b class="gold">${alchRate(r)}%</b>・耗時一個月</p>`}${r.cure?'<p class="gold">此丹只能親手控火</p>':''}</section>`);
+  let main=brew;
+  if(brew){brew.className='go';brew.textContent=lock?'未學會':can?'煉製':'材料不足'}
+  if(man){
+    if(r.cure){man.className='go';man.textContent='親手控火';main=man}
+    else{ul.insertAdjacentHTML('beforebegin','<section class="pg-card pg-r"><div><b>手動控火</b><small>自己掌握火候，成丹品質更好</small></div></section>');man.textContent='開爐';man.className='pg-k';ul.previousElementSibling.append(man)}
+  }
+  if(log){const n=(S.dkStat?.man.n||0)+(S.dkStat?.auto.n||0);log.innerHTML=`<b>煉丹紀錄</b><small>${n?`共 ${n} 爐`:'還沒有紀錄'}</small>`;log.className='pg-card pg-go';const w=log.closest('.row');ul.before(log);w?.remove()}
+  ul.remove();
+  pgShell(c,'dan',{title:'煉丹',right:`<span>${ATITLE[l]} ${S.alch.xp}${nx?`/${nx}`:''}</span>`,help,back:'craft',backName:'百藝',main});
+}
+function pgShopPage(c){
+  const buy=c.querySelector('.shop-buy'),help=[...c.querySelectorAll(':scope>p')].filter(p=>!p.classList.contains('warn')&&!p.classList.contains('gold')&&!p.classList.contains('empty'));
+  if(buy){
+    const D=[...buy.children];
+    const cur=D.find(d=>d.dataset.shop===pgShop)||D[0];pgShop=cur.dataset.shop;
+    buy.insertAdjacentHTML('beforebegin',`<div class="pg-chips four">${D.map(d=>pgBtn('pgshop',d.dataset.shop,{gear:'器鋪書肆'}[d.dataset.shop]||d.querySelector('summary').firstChild.textContent,d===cur?'on':'')).join('')}</div>`);
+    for(const d of D){d.open=d===cur;d.hidden=d!==cur}
+    for(const li of cur.querySelectorAll('li')){
+      const sub=li.querySelector('.sub'),act=li.querySelector('.qty-act'),b=li.querySelector('[data-m=buy],[data-m=mbuy]'),id=b.dataset.id,one=b.dataset.m==='mbuy'?mprice(MSHOP.find(x=>x.id===id)||FSHOP.find(x=>x.id===id)||QSHOP.find(x=>x.id===id)):price(id);
+      const open=act&&pgQty===id&&!b.disabled;
+      sub.className='pg-price';sub.textContent=one;
+      const pr=sub,div=li.firstElementChild;div.after(pr);li.classList.toggle('open',!!open);
+      if(b.disabled){b.textContent=S.stones<one?'不足':'售罄';act?.querySelector('.qty-box')?.remove()}
+      else if(act&&!open){act.innerHTML=pgBtn('pgq',id,'購買')}
+      else if(open){b.textContent=`買 ${b.dataset.i} ${itemUnit(id)}`;sub.textContent=`共 ${one*+b.dataset.i}`;b.classList.add('go');act.insertAdjacentHTML('afterbegin',pgBtn('pgq','','取消'))}
+    }
+  }
+  pgShell(c,'shop-'+shopTab,{title:'清河坊市',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,help,back:h2Fate()?'':'world',backName:'江湖'});
+}
+// 會打起來的委託：驅退，以及途中有敵人的護送、護法、守衛
+const pgFight=d=>d.hw?['h4','h9','h13','h14'].includes(d.k):!d.calm&&['slay','escort','ward','guard'].includes(d.sk.k);
+function pgWtPage(c){
+  const w=wtS(),lock=w.acc.length>0,tab=pgWt||(lock?'acc':'new'),uls=[...c.querySelectorAll('.wt-list')];
+  const accUl=lock?uls[0]:null,newUl=w.cards.length?uls[uls.length-1]:null;
+  const help=c.querySelector('h3').nextElementSibling;
+  const notes=[...c.querySelectorAll(':scope>p')].filter(p=>p!==help);
+  c.querySelectorAll('h4').forEach(e=>e.remove());
+  const make=(li,x,d,mine)=>{
+    const op=wtOpenCard===x.k,small=li.querySelector('small'),act=li.querySelector('.wt-act');
+    const n=document.createElement('section');n.className='pg-card wt-c'+(!mine&&wtHigh(x)?' gold-b':'');
+    const prize=wtPrize(x).replace(/^靈石\s*(\d+)$/,'$1 靈石'),long=prize.length>10;
+    const line=`${d.loc?WT_LOC[d.loc]:'委託板'}${d.hw?'':'・'+wtDaysTxt(d).split('，')[0]}${pgFight(d)?'・<span class="warn">可能遇戰鬥</span>':''}${!mine&&wtHigh(x)?'・<span class="gold">本月高價</span>':''}${x.fm&&!mine?'・<span class="gold">名聲 ×1.5</span>':''}`;
+    n.innerHTML=`<div class="pg-r"><b>${esc(wtTitle(d,x))}</b>${long?'':`<span class="pg-price">${prize}</span>`}</div>${long?`<p class="gold">${prize}</p>`:''}`;
+    act.querySelector('[data-m=wtdet]')?.remove();
+    const two=act.children.length>1&&!mine;
+    const tx=document.createElement(mine?'div':'button');tx.className='wt-tx';if(!mine){tx.type='button';tx.dataset.m='wtdet';tx.dataset.id=x.k}
+    tx.innerHTML=`<span>${line}</span>${mine?'':`<em>${op?'收起':'詳情'}</em>`}<small class="${op||mine?'':'cut'}">${op||mine||d.hw?small.innerHTML:esc(wtFx(d))}</small>`;
+    const row=document.createElement('div');row.className='wt-row'+(two||mine?' col':'');row.append(tx,act);n.append(row);return n};
+  const box=document.createElement('div');box.className='pg-list';
+  if(tab==='acc'){if(accUl)[...accUl.children].forEach((li,i)=>box.append(make(li,w.acc[i],wtDef(w.acc[i].k),true)));else box.innerHTML='<p class="empty">目前沒有接下的委託。</p>'}
+  else{box.append(...notes);if(newUl)[...newUl.children].forEach((li,i)=>{const q=wtQuote(w.cards[i]);box.append(make(li,q,wtDef(q.k),false))})}
+  notes.forEach(p=>{if(p.parentNode===c)p.remove()});uls.forEach(u=>u.remove());
+  c.querySelector('h3').insertAdjacentHTML('afterend',`<div class="tabs">${pgBtn('pgwt','new',`可接 ${w.cards.length}`,tab==='new'?'on':'')}${pgBtn('pgwt','acc',`已接 ${w.acc.length}`,tab==='acc'?'on':'')}</div>`);
+  c.querySelector('.row').before(box);
+  pgShell(c,'wt',{title:'委託板',right:'<span>下月初換新</span>',help:[help],back:'world',backName:'江湖'});
+}
+// 歷練、遊歷：從底部展開
+function pgTrip(c,tour){
+  $('modal').classList.add('sht');c.classList.add('sht');
+  const h=c.querySelector('h3'),info=[...c.querySelectorAll(':scope>p')][0],seg=c.querySelector('.seg'),picks=[...c.querySelectorAll('.pick')],pick=picks[picks.length-1];
+  const gold=info?[...info.querySelectorAll('.gold')].map(e=>e.outerHTML).join('<br>'):'',base=tour?10:30,days=S.tpNext||tpOwn()?1:Math.max(1,Math.round(base*(1-(mRed()||0))));
+  h.insertAdjacentHTML('beforeend',`<small>每趟${days>=30?'一個月':days===10?'十日':days===1?'一日':` ${days} 日`}${tour?'起':''}</small>`);
+  const kv=tour?[['行善幫人','心境上升，累積因果與名聲','gtxt'],['袖手旁觀','可能種下心魔，心境下滑','warn']]:[['機緣','材料、奇遇、遺寶、江湖人物','gtxt'],['凶險','可能負傷，帶傷出門更容易重傷','warn']];
+  h.insertAdjacentHTML('afterend',`<div class="sht-kv">${kv.map(([a,b,k])=>`<p><b class="${k}">${a}</b>${b}</p>`).join('')}${gold?`<p>${gold}</p>`:''}${hurt()?`<p class="warn">傷勢未癒，還要 ${S.inj} 個月</p>`:''}</div>`);
+  info?.remove();if(!tour)pick.classList.add('two');
+  for(const b of pick.children){const s=b.querySelector('small');if(b.disabled||!s)continue;if(/高危險|極危險|魔氣/.test(s.textContent))s.className='warn';else if(/開啟中/.test(s.textContent))s.className='gtxt'}
+  if(seg){const b=seg.querySelector('button');b.innerHTML=`<b>傳送陣</b><small>${TP_COST()} 靈石・一日來回</small><em class="${S.tpNext?'gold':''}">${S.tpNext?'使用':'不使用'}</em>`;pick.after(seg)}
+  const row=c.querySelector('.row');if(row)row.querySelector('button').textContent='關閉';
+}
+Object.assign(OH,{
+  h2back:k=>{closeModal();if(k)h2Show(k)},
+  pghelp:k=>{pgHelp=pgHelp===k?'':k;$('card').querySelector('.pg-help').hidden=!pgHelp},
+  pgall:()=>{pgAll=!pgAll;alchModal()},
+  pgshop:k=>{pgShop=k;pgQty='';shopModal();$('card').scrollTop=0},
+  pgq:id=>{pgQty=id;if(id)shopQty[id]=1;shopModal()},
+  pgwt:k=>{pgWt=k;wtModal()}
+});
+{const m0=modal;modal=function(...A){$('modal').classList.remove('pg','sht');return m0.apply(this,A)}}
+{const P=(fn,dec)=>function(...A){const r=fn.apply(this,A);if(h2On&&$('modal').open)dec($('card'));return r};
+  alchModal=P(alchModal,pgDan);shopModal=P(shopModal,pgShopPage);wtModal=P(wtModal,pgWtPage);
+  areaModal=P(areaModal,c=>pgTrip(c,0));tourModal=P(tourModal,c=>pgTrip(c,1))}
+{const c0=closeModal;closeModal=function(...A){pgHelp='';pgQty='';pgWt='';return c0.apply(this,A)}}
+{const f0=OH.wtacc;OH.wtacc=function(...A){pgWt='';return f0.apply(this,A)}}
+// 買完就收起數量；指引直接指定店鋪時，切到那一家
+$('card').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m==='buy'||m==='mbuy')pgQty=''},true);
+$('card').addEventListener('toggle',e=>{const d=e.target;if($('modal').classList.contains('pg')&&d.dataset?.shop&&d.open&&d.dataset.shop!==pgShop&&d.isConnected){pgShop=d.dataset.shop;shopModal()}},true);
 
 }
 </script>

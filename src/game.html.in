@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.36";color:#ffab52}
-html.jx-test .foot::before{content:"首頁改版第二階段・仙途指引完成前會一直顯示。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.37";color:#ffab52}
+html.jx-test .foot::before{content:"首頁改版第三階段（一）・歷練、遊歷、煉丹、坊市、委託板換新樣式。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -684,7 +684,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.41</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.42</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、煉丹、坊市、委託板也換成新樣式。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -824,6 +824,46 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .buy-pop-title.err{color:#e0735f}
 .buy-pop-msg{font-size:15px;line-height:1.7;color:var(--ink);margin:0 0 14px}
 .buy-pop-box button{min-width:96px;padding:8px 18px;border-radius:6px;border:1px solid var(--gold);background:var(--gold);color:#1a1408;font-weight:700;font-size:15px}
+</style>
+<style>
+/* V17.6.42 第二層頁面：整頁（pg）與底部展開（sht） */
+.modal.pg{padding:0;background:var(--bg);place-items:stretch center;animation-duration:.2s}
+.card.pg{width:min(440px,100%);height:100%;max-height:none;border:0;border-radius:0;padding:max(36px,calc(var(--safe-top) + 28px)) 16px 0;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#0d0f0ea6,#0d0f0ed0 60%,#0d0f0e) 0 0/100% 200px no-repeat,url(./img/art/zhuji.webp) 50% 12%/116% auto no-repeat,var(--bg);background-clip:border-box}
+.card.pg{background:linear-gradient(#0d0f0ea6,#0d0f0ed6 90px,#0d0f0e 190px),url(./img/art/zhuji.webp) 50% 0/100% auto no-repeat #0d0f0e}
+.card.pg>*{flex:none;margin:0}.pg-old{display:none!important}
+.pg-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:44px}.pg-hd h2{margin:0;font-size:27px;font-weight:900;line-height:1.2;color:#f3ead2}
+.pg-hd>div{display:flex;align-items:center;gap:6px;font-size:14px;color:#cfc8b8;white-space:nowrap}.pg-hd b{font-size:17px;color:#f3ead2}
+.card .pg-q{width:44px;height:44px;margin-right:-7px;padding:0;border:0;background:none;display:grid;place-items:center;font-size:15px;color:#cfc8b8;position:relative}.pg-q::before{content:"";position:absolute;width:28px;height:28px;border:1px solid #6b706a;border-radius:50%}
+.pg-help{padding:12px 14px;border:1px solid #3a433e;border-radius:12px;background:#151a18}.pg-help p{margin:0 0 6px;font-size:14px;color:#cfc8b8}.pg-help>:last-child{margin-bottom:0}.pg-help[hidden]{display:none}
+.card.pg .tabs{display:flex;gap:0;border-bottom:1px solid #2f3632}.card.pg .tabs button{flex:1;min-height:44px;padding:0 2px;border:0;border-bottom:2px solid #0000;border-radius:0;background:none;margin-bottom:-1px;font-size:15px;color:#a19c8f}.card.pg .tabs button.on{border-color:var(--gold);color:var(--gold);background:none}
+.pg-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pg-chips.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card .pg-chips button{min-height:44px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #454d48;border-radius:9px;background:#1a201d;font-size:14.5px;white-space:nowrap;color:var(--ink)}.card .pg-chips button[hidden]{display:none}
+.card .pg-chips .dim{color:#a8a496}.card .pg-chips .locked{color:#74776f;border-color:#2c332f;background:#141816}.pg-chips .locked .dkpill{filter:grayscale(.8) brightness(.6)}.card .pg-chips .on{border-color:var(--gold);background:#2c2413;color:var(--gold)}
+.card .pg-more{min-height:44px;margin:-4px 0;border:0;background:none;font-size:14px;color:var(--dim)}
+.pg-card{display:block;width:100%;padding:12px 14px;border:1px solid transparent;border-radius:12px;background:#1b211e;text-align:left;color:inherit}.card .pg-card p{margin:3px 0 0;font-size:14.5px;line-height:1.5}.pg-card small{display:block;font-size:13px;color:var(--dim)}
+.pg-card.gold-b{border-color:#a07a3c;background:#241c10}.pg-r{display:flex;align-items:center;justify-content:space-between;gap:10px}.pg-r>div{flex:1;min-width:0}.pg-big{font-size:20px;font-weight:900}.card .pg-rate b{font-size:19px}
+.card button.pg-go{min-height:52px;display:flex;justify-content:space-between;align-items:center;font-size:16px}.card .pg-k{min-height:44px;min-width:64px;padding:0 14px;border:1px solid #5c635e;border-radius:9px;background:none;color:var(--ink)}
+.card.pg>.pg-ft{position:sticky;bottom:0;z-index:2;margin:auto -16px 0;padding:11px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632;display:flex;gap:10px}
+.card.pg .pg-ft button{flex:1;min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c;font-size:16px}.card.pg .pg-ft button.go{flex:1.6;background:var(--gold);border-color:var(--gold);color:#1a1408;font-size:18px;font-weight:900}.card.pg .pg-ft button.go:disabled{background:none;border-color:#3a413c;color:#8a8c83;opacity:1;font-size:16px;font-weight:400}
+.pg-price{flex:none;font-size:16px;font-weight:700;color:var(--gold);white-space:nowrap}
+.card.pg .shop-buy{display:block}.card.pg .shop-buy details{border:0;background:none;padding:0;margin:0}.card.pg .shop-buy details[hidden],.card.pg .shop-buy summary{display:none}.card.pg .items,.card.pg .shop-buy .items{margin:0;padding:0}
+.card.pg .items li{gap:10px;padding:8px 0;border-color:#262d2a}.card.pg .items b{font-size:16px}.card.pg .items small{font-size:13px;line-height:1.45}
+.card.pg .shop-buy li small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card.pg .shop-buy li.open small{display:block}
+.card.pg .items button{min-height:44px;min-width:64px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:none;color:var(--ink);font-size:15px}.card.pg .items button:disabled{border-color:#2c332f;color:#74776f;opacity:1}.card.pg .items button.go,.card.pg .items button.craft-ready{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
+.card.pg .shop-buy li.open{flex-wrap:wrap;margin:4px 0;padding:11px 12px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.card.pg li.open .qty-act{flex:1 1 100%;display:grid;grid-template-columns:auto auto 1fr;gap:8px;width:auto}.card.pg li.open .qty-box{height:44px}.card.pg li.open .qty-box button{min-width:44px;border:0}.card.pg li.open .go{padding:0 6px;font-size:14.5px;white-space:nowrap}
+.card.pg details.fold{margin:0 0 8px;border:1px solid #2f3632;border-radius:12px;background:#151a18}
+.pg-list{display:grid;gap:10px}.pg-list>p{margin:0}.wt-c{padding:10px 14px}.wt-c>.pg-r b{font-size:16.5px}.wt-row{display:flex;align-items:center;gap:10px;margin-top:2px}.wt-row.col{display:block}
+.card .wt-tx{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;text-align:left;font-size:13.5px;line-height:1.5;color:#cfc8b8}.wt-tx span{display:inline}.wt-tx small{font-size:13px;color:var(--dim)}.wt-tx .cut{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.wt-tx em{white-space:nowrap;margin-left:10px;font-style:normal;color:var(--gold);font-size:13px}
+.card .wt-c .wt-act{display:flex;flex-direction:row;gap:8px}.wt-row.col .wt-act{margin-top:8px;flex-wrap:wrap}.wt-row.col .wt-act button{flex:1}.card .wt-c .wt-act button{min-height:44px;min-width:64px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:none;font-size:15px;color:var(--ink)}.card .wt-c .wt-act button:disabled{color:#74776f;border-color:#2c332f}.card .wt-row.col .wt-act .go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
+/* 底部展開 */
+.modal.sht{padding:0;place-items:end center;background:rgba(6,7,6,.68);animation-duration:.2s}
+.card.sht{width:min(440px,100%);max-height:calc(100dvh - var(--safe-top) - 40px);padding:16px 16px 0;border:0;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;background:#161b19}
+.card.sht h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:22px;letter-spacing:0}.card.sht h3 small{font-size:14px;font-weight:400;color:var(--dim)}
+.sht-kv{margin-bottom:10px}.card .sht-kv p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc8b8}.sht-kv p>b{margin-right:12px;font-weight:400}
+.card.sht h4{margin:4px 0 6px;font-size:15px}.card.sht .pick{margin:0 0 9px;gap:9px}.card.sht .pick.two{grid-template-columns:1fr 1fr}
+.card.sht .pick button{min-height:62px;padding:9px 13px;border:1px solid transparent;border-radius:12px;background:#232b27;text-align:left}.card.sht .pick button:disabled{background:#1a1f1d;opacity:1;color:#74776f}.card.sht .pick button:disabled small{color:#74776f}.card.sht .pick b{font-size:17px}.card.sht .pick [data-m=wtgo]{border-color:#a07a3c;background:#2c2413}
+.card.sht .seg button{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #454d48;border-radius:11px;background:none;color:var(--ink)}.card.sht .seg small{flex:1;text-align:left;font-size:13px;color:var(--dim)}.card.sht .seg em{font-style:normal;font-size:14.5px;color:#cfc8b8}.card.sht .seg b{font-weight:400}
+.card.sht>.row:last-child{margin:0 -16px;padding:4px 16px calc(8px + var(--safe-bot));background:#161b19;border:0}.card.sht>.row button{border:0;background:none;color:var(--ink)}
 </style>
 <dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="提示"><div class="buy-pop-title" id="buyPopTitle" hidden></div><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
 
@@ -2083,7 +2123,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
 <li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。受傷、被追捕、被記過、心中有愧時會出現紅框，只顯示最急的一件，其餘點「全部狀態」。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
-<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
+<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
 <li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
 <li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成，達成後變成領獎，領完換下一項；不想做可按「略過這一項」。有接江湖委託時，先顯示委託的<b>下一步</b>，直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
@@ -5014,6 +5054,7 @@ Object.assign(OH,{
 {const c0=closeModal;closeModal=function(){careCtx=null;careOpen=null;return c0.apply(this,arguments)}}
 
 /* @jx:systems/home */
+/* @jx:systems/pages */
 
 }
 </script>

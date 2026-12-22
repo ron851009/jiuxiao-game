@@ -68,7 +68,7 @@ def run(browser, width, height):
 
     # 自由問道：每個入口都開得到正確頁面
     base = "S.realm=2;S.xw=24;S.flags.explored=1;S.stones=9999"
-    pages = {'craft': {'alch': '丹房', 'tal': '符', 'qi': '器', 'zhen': '陣'},
+    pages = {'craft': {'alch': '煉丹', 'tal': '符', 'qi': '器', 'zhen': '陣'},
              'world': {'wt': '委託', 'shop': '坊市', 'quest': '任務', 'rel': '人際'},
              'cave': {'df-field': '洞府', 'df-pet': '洞府', 'array': '洞府大陣', 'df-lw': '洞府', 'df-mount': '洞府'},
              'bag': {'bag': '行囊', 'art': '法寶', 'talent': '天賦'}}
