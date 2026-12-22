@@ -42,6 +42,12 @@ with sync_playwright() as pw:
     p.evaluate("localStorage.setItem('setting','unchanged');localStorage.setItem('jiuxiao_map_rebased_v1_slot_4',localStorage.getItem('jiuxiao_map_rebased_v1_slot_1'))")
     before=snapshot()
     assert '原進度' in before
+    guides={'natal':('equip','無法更改'),'spirit':('field','百草谷'),'arrays':('arrays','養靈陣')}
+    tales={'v2_turtle':('回岸上叫船戶','紅布'),'v2_salt':('試曬一小盤','陶罐'),'v2_coffin':('停下來對棺木','整理白布')}
+    visits={'freeDay':('陪我坐一會兒','睡得很好'),'firstHill':('最近的那座山','走上半日'),
+            'swordRack':('有人偶爾會來','劍架修好了'),'tassel':('拆了二十多回','穿回來')}
+    phase3d=[(scene,'a',v[0]) for scene,v in guides.items()]+[(scene,'b','') for scene in tales]
+    phase3d+=[(scene,'c',mode) for scene in visits for mode in ('now','later')]
     fresh=[('lake','a','field'),('ruin','a','field'),('dan','a','bag')]
     fresh+=[(name,'b','') for name in ('v2_lamp','v2_locust','v2_watch')]
     fresh+=[(name,'c',mode) for name in ('solo','fear','cloudSea','river') for mode in ('now','later')]
@@ -49,11 +55,14 @@ with sync_playwright() as pw:
     batch+=[(name,'c',mode) for name in ('kite','mapHome','porridge','spar') for mode in ('now','later')]
     phase3=[('foundation','a','foundationPill'),('recover','a','heal'),('well','b','')]
     phase3+=[(name,'c',mode) for name in ('journey','tea','lamp') for mode in ('now','later')]
-    for scene,group,action in fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
+    for scene,group,action in phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
         tap('.acts [data-preview] button')
         if group:tap('[data-group='+group+']')
         with p.expect_navigation():tap('[data-scene='+scene+']')
         rotate()
+        if scene in guides or scene in tales or scene in visits:
+            p.set_viewport_size(dict(width=640,height=320) if action=='later' or scene=='spirit' else dict(width=320,height=640))
+            p.wait_for_timeout(300)
         if group=='d':
             accept=f'[data-m=wtacc][data-id={action}]'
             assert p.locator(accept).is_visible()
@@ -83,6 +92,9 @@ with sync_playwright() as pw:
             tap(f'[data-m=wtpick][data-id="{action}:0"]')
             assert not p.locator(accept).count() and not p.locator('[data-m=wtpay]').count()
         elif group=='a':
+            if scene in guides:
+                assert guides[scene][1] in p.inner_text('#xtAdvice')
+                assert p.evaluate('''[...document.querySelectorAll("#xtAdvice button")].every(x=>x.offsetWidth>=44&&x.offsetHeight>=44)&&["small",".xt-line span"].every(x=>getComputedStyle(document.querySelector("#xtAdvice "+x)).fontSize==="14px")''')
             if scene in ('lake','ruin','dan'):
                 assert dict(lake='今年墜星湖開啟',ruin='今年未開',dan='降塵丹')[scene] in p.inner_text('#xtAdvice')
             tap('#xtAdvice [data-xtgo='+action+']')
@@ -90,20 +102,28 @@ with sync_playwright() as pw:
             if scene=='foundation':
                 assert '築基丹' in p.inner_text('#card .items') and p.locator('[data-m=brew]').first.is_enabled()
             if scene=='recover':assert '療傷' in p.inner_text('#card')
+            if scene=='natal':assert p.locator('[data-m=natal]').is_enabled()
+            if scene=='spirit':assert '百草谷' in p.inner_text('#card')
+            if scene=='arrays':assert p.locator('[data-zhen=arr][open] [data-m=zbuild][data-id=yangling]').is_enabled()
             if scene=='manual':assert '外出歷練' in p.inner_text('#card')
             if scene=='equip':assert p.locator('[data-m=eq]').first.is_enabled()
             if scene=='study':assert p.locator('[data-m=canwu]').first.is_enabled()
             if scene in ('lake','ruin'):assert '古修遺跡' in p.inner_text('#card')
             if scene=='dan':assert '降塵丹' in p.inner_text('#card')
         elif scene.startswith('v2_'):
-            word=dict(v2_lamp='晚歸',v2_locust='地圖',v2_watch='嗓門')[scene]
-            tap('[data-m=ch]:visible')
+            if scene in tales:
+                choice,word=tales[scene]
+                p.locator('[data-m=ch]').filter(has_text=choice).tap()
+                rotate()
+            else:
+                word=dict(v2_lamp='晚歸',v2_locust='地圖',v2_watch='嗓門')[scene]
+                tap('[data-m=ch]:visible')
             assert '已記入因果簿' in p.inner_text('#card')
             tap('[data-m=echo]')
             assert word not in p.inner_text('#card')
             tap('[data-m=echoBack]')
             tap('[data-m=previewTale]')
-            if scene=='v2_lamp':
+            if scene=='v2_lamp' or scene in tales:
                 tap('[data-m=ch]:visible')
                 tap('[data-m=previewTale]')
             assert '已補記回音' in p.inner_text('#card')
@@ -159,7 +179,9 @@ with sync_playwright() as pw:
             else:
                 tap('[data-m=previewLater]')
                 tap('[data-m=visitRead]')
-            assert {'visit':'嫩芽','season':'藥廬','rain':'下次下雨，換我撐傘','journey':'遠門','tea':'驅寒','lamp':'燈','kite':'紙鳶','mapHome':'門','porridge':'粥','spar':'半息','solo':'獨自','fear':'半步','cloudSea':'雲海','river':'一起'}[scene] in p.inner_text('#card')
+            if scene in visits:
+                assert visits[scene][action=='later'] in p.inner_text('#card')
+            else:assert {'visit':'嫩芽','season':'藥廬','rain':'下次下雨，換我撐傘','journey':'遠門','tea':'驅寒','lamp':'燈','kite':'紙鳶','mapHome':'門','porridge':'粥','spar':'半息','solo':'獨自','fear':'半步','cloudSea':'雲海','river':'一起'}[scene] in p.inner_text('#card')
         rotate()
         if before!=snapshot():
             old,new=dict(json.loads(before)),dict(json.loads(snapshot()))
