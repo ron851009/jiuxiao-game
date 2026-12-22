@@ -1,4 +1,4 @@
-"""Isolated touch tests on the isolated production origin. No network or player saves."""
+"""Isolated touch tests on the production origin. No network or player saves."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -94,6 +94,28 @@ with sync_playwright() as pw:
         assert not ev('xtAdvice()')
     assert not errors,errors
     print('PASS A')
+    ev("closeModal();S.flags.xt={};S.qdone={};S.org=null;delete S.flags.xtPathSeen;render()")
+    assert ev("XIANTU_STEPS.length===14&&!!xtPath()&&!xtAdvice()")
+    tap('#xtAdvice [data-xtgo=pathSkip]')
+    assert ev('!xtPath()&&!!xtPath(true)')
+    for k,t in [('sect','宗門・書院'),('tour','下山遊歷')]:
+        tap('#mqBar')
+        tap('#card .xt-path summary')
+        before=ev('JSON.stringify([S.stones,S.m,S.day,S.bag,S.qdone])')
+        tap('#card [data-xtgo='+k+']')
+        assert t in p.inner_text('#card') and before==ev('JSON.stringify([S.stones,S.m,S.day,S.bag,S.qdone])')
+        tap('[data-m=close]')
+    ev('delete S.flags.xtPathSeen;render()')
+    p.locator('#xtAdvice .xt-path').scroll_into_view_if_needed()
+    p.wait_for_function("window.inspectGame('!!S.flags.xtPathSeen')")
+    ev("loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal();render()")
+    assert ev('!xtPath()&&!!xtPath(true)')
+    assert ev('S.qdone={a:1,b:1,c:1};!xtPath(true)')
+    assert ev("S.qdone={};S.realm=2;!xtPath(true)")
+    assert ev("S.realm=1;S.flags.xt.xt2=1;!xtPath(true)")
+    assert ev("S.flags.xt={};S.flags.xtPrep=true;!xtPath(true)")
+    ev('delete S.flags.xtPrep')
+    print('PASS A2')
     for story in ['v2_school','v2_ferry']:
         for yes in [False,True]:
             ev(f"window.sid='{story}';S.tn={{}};S.echoBook={{}};S.stones=100;S.storyFollow=null;curArea=TOURS.find(a=>a.id===SV2[sid].a)")
@@ -124,6 +146,32 @@ with sync_playwright() as pw:
             ev('closeModal()')
     assert not errors,errors
     print('PASS B')
+    for flag,j,last in [('a',0,0),('a',1,1),('h',3,0),('h',2,2)]:
+        ev(f"""window.sid='v2_mason';S.tn={{v2_mason:{{s:2,x:0,f:'{flag}',h:[],d:svClock()-10}}}};S.echoBook={{}};S.storyFollow=null;curArea=TOURS.find(a=>a.id==='home');Math.random=()=>.99;curEv=svSeg(sid,3);renderEvent()""")
+        tap(f'[data-m=ch][data-i="{j}"]')
+        assert not ev('S.echoBook[sid]')
+        ev("curEv=svSeg(sid,4);renderEvent()")
+        tap(f'[data-m=ch][data-i="{last}"]')
+        assert ev('!!S.echoBook[sid]')==(last==2)
+        assert bool(p.locator('[data-m=echo]').count())==(last==2)
+    tap('[data-m=echo]')
+    assert '石紋' not in p.inner_text('#card')
+    tap('[data-m=echoBack]')
+    assert ev("S.day+=6;!echoFor(curArea,null)")
+    assert ev("S.day++;!echoFor(curArea,{pri:1})&&!echoFor(curArea,{tnSeg:2})")
+    assert ev("S.tn.v2_locust={s:1};!echoFor(curArea,null)")
+    assert ev("delete S.tn.v2_locust;echoFor(curArea,null)===sid")
+    snap='JSON.stringify([S.bag,S.xw,S.stones,S.karma,S.fame])'
+    before=ev(snap)
+    ev("S.shxFree=1;tourGo(TOURS.indexOf(curArea));Math.random=random0;save()")
+    assert before==ev(snap) and '石紋' in p.inner_text('#card')
+    tap('[data-m=echo]')
+    assert '已親眼看到回音' in p.inner_text('#card')
+    ev("loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal()")
+    assert ev("Object.keys(S.echoBook).length===1&&!echoReady(sid)")
+    ev("delete S.echoBook;save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal()")
+    assert not ev("echoReady(sid)")
+    print('PASS B2')
     ev("S.sex='m';S.flags.huamian=1;S.fav.huamian=90;curArea=AREAS[0];S.storyFollow=null;notes=[]")
     for sex,stage,flags,reason in [('f',2,3,''),('m',1,3,''),('m',2,0,''),('m',2,1,'sprout'),('m',3,2,'moon'),('m',3,3,'sprout')]:
         ev(f"curArea=AREAS[0];S.sex='{sex}';S.visits=[];S.rom??={{}};S.rom.huamian={{tr:80,stg:{stage},f:{{plantedSeeds:{flags&1},moonWatch:{flags&2}}}}};visitSync()")
@@ -153,6 +201,54 @@ with sync_playwright() as pw:
     assert ev("S.dao?.id==='huamian'")
     assert not errors,errors
     print('PASS C')
+    ev("closeModal();S.visits=[];S.rom.huamian.f={plantedSeeds:1};visitDeliver();S.day+=4;visitRead(true);closeModal()")
+    assert ev("S.visits[0].readDay===svClock()&&S.visits[0].readVia==='meet'&&S.visits[0].sent===svClock()-4")
+    assert ev("S.m+=2;!visitDeliver()&&S.visits.length===1")
+    assert ev("S.day+=29;!visitDeliver();S.visits.length===1")
+    assert ev("S.day++;!!visitDeliver()&&S.visits[1].reason==='bud'&&!visitDeliver()")
+    before=ev(snap)
+    ev('visitRead(true)')
+    assert '藥廬' in p.inner_text('#card') and '嫩芽' in p.inner_text('#card')
+    assert before==ev(snap)
+    ev("closeModal();S.dao=null;S.rom.huamian.stg=3;S.m+=5;save()")
+    assert ev("!visitDeliver()&&S.visits.length===2")
+    for via,reason in [('meet','moon'),('letter','sprout'),('unknown','sprout')]:
+        ev(f"""S.visits=[{{id:'huamian',event:'spring',reason:'{reason}',state:'read',sent:svClock()-999}}];
+            if('{via}'!=='unknown')Object.assign(S.visits[0],{{readDay:svClock(),readVia:'{via}'}});
+            loadSave(JSON.parse(JSON.stringify(S)));closeModal()""")
+        assert ev('!visitDeliver()')
+        if via=='unknown':
+            assert ev("S.visits[0].confirmedDay===svClock()&&!('readDay' in S.visits[0])&&!('readVia' in S.visits[0])")
+        assert ev("S.m+=2;save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));!visitDeliver()")
+        assert ev("S.m++;!!visitDeliver()&&S.visits[1].reason==='season'")
+        ev("visitRead(true)")
+        assert '藥廬' in p.inner_text('#card') and not any(x in p.inner_text('#card') for x in ['嫩芽','花開','任命'])
+        ev('closeModal()')
+    ev("S.visits=[];S.rom.huamian.stg=1;S.flags.mowen=1;S.rom.mowen={stg:2,tr:60,f:{visitedGrave:1}}")
+    assert ev("!visitDeliver();S.visits.length===0")
+    assert ev("S.sex='f';S.rom.mowen.f={};!visitDeliver()")
+    assert ev("S.rom.mowen.f.visitedGrave=1;S.rom.mowen.stg=1;!visitDeliver()")
+    ev("S.rom.mowen.stg=2;loadSave(JSON.parse(JSON.stringify(S)));closeModal()")
+    assert ev("S.visits.length===1&&S.visits[0].id==='mowen'&&!!visitDeliver()")
+    before=ev(snap)
+    ev('visitRead(true)')
+    assert '下次下雨，換我撐傘' in p.inner_text('#card') and before==ev(snap)
+    # 異性條件互斥，以合成的已送達來訪驗跨角色遞補；不修改資格函式。
+    ev("closeModal();S.visits=[{id:'huamian',event:'spring',state:'waiting',sent:svClock(),reason:'sprout'}];visitSync()")
+    assert ev("S.visits[1].id==='mowen'&&S.visits[1].state==='queued'&&!visitDeliver()")
+    assert ev("S.day+=29;!visitDeliver()")
+    assert ev("S.day++;!!visitDeliver()&&S.visits[0].state==='letter'&&S.visits[1].state==='waiting'")
+    ev("S.m+=3;save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));relModal()")
+    assert p.locator('[data-m=visitRead]').count()==2
+    before=ev(snap)
+    for key,word in [('mowen:rain','撐傘'),('huamian:spring','嫩芽')]:
+        tap(f'[data-m=visitRead][data-id="{key}"]')
+        assert word in p.inner_text('#card')
+        tap('[data-m=rlist]')
+    assert before==ev(snap)
+    assert ev("loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));S.visits.length===2&&S.visits.every(v=>v.state==='read'&&v.readVia==='letter')&&!visitDeliver()")
+    ev("S.sex='m';S.rom.huamian.stg=3;closeModal()")
+    print('PASS C2')
     # Reopen the guide after a skip, and verify existing claim records survive.
     ev("closeModal();S.org=null;S.flags.xt={};S.flags.explored=1;S.qdone={};S.inj=0;OH.xtclaim('xt1')")
     assert ev("!XIANTU_STEPS[1].ok()&&!!$('card').querySelector('[data-xtgo=field]')")

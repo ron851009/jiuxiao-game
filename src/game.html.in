@@ -102,7 +102,10 @@ html,body{height:auto;min-height:100dvh}
 #card .xt-prep button,#xtAdvice .xt-prep button{appearance:none;flex:none;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#c6bba6;font-size:14px;line-height:1.45}
 #card .xt-line button,#xtAdvice .xt-line button{font-size:16px;color:var(--gold)}
 #card .xt-actions{justify-content:center}
-.xt-actions [data-xtgo=skip]{margin-left:auto}
+.xt-path .xt-actions{flex-wrap:wrap;gap:0 10px}
+#card .xt-path button:first-child,#xtAdvice .xt-path button:first-child{color:var(--gold)}
+.xt-path summary{cursor:pointer;color:var(--gold);line-height:44px}
+.xt-actions [data-xtgo=pathSkip],.xt-actions [data-xtgo=skip]{margin-left:auto}
 .xt-prep button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .xt-prep button:active{opacity:.8}
 #card button.huamian-letter{background:#aa4f77;color:#fff;border-color:transparent;border-radius:999px}
@@ -562,7 +565,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.30</span>：江湖委託一次只能接一件。接單後自動回到板頂，其他委託仍可查看詳情。舊存檔已接的委託都會保留。</p>
+  <p class="foot"><span class="jx-release">V17.6.31</span>：仙途指引新增入宗與散修路線。因果簿新增《石匠的女兒》回音。情緣來訪新增花眠再訪與莫問初訪。</p>
 </section>
 </div>
 
