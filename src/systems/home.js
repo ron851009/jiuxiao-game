@@ -162,7 +162,7 @@ function h2Render(){
     $('h2Fig').style.backgroundImage=`url("${art}")`;
   }
   const more=A.slice(1).map(a=>a[0].split('・')[0]);if(A.length&&S.demon>0)more.push(`心魔 ×${S.demon}`);
-  $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small></button>
+  $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small>${h2TestTag()?`<small class="h2-testver">測試版 ${h2VerNo()}</small>`:''}</button>
     <span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span>
     <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
     <button type="button" class="h2-sq" data-h="menu" aria-label="選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v1.800H4zM4 11.100h16v1.800H4zM4 16.200h16V18H4z"/></svg></button></header>
@@ -221,7 +221,7 @@ const H2_SHEET={
   cave:()=>['洞府','田・寵・陣・靈物',`<div class="h2-grid">${h2Tile('field','df-field','靈田','播種、收成')}${h2Tile('pet','df-pet','靈寵','餵養、進化、出戰')}${h2Tile('array','array','洞府大陣','看生效中的陣法')}${h2Tile('lw','df-lw','靈物錄','收服、煉化、融合')}</div>${h2Row('mount','df-mount','坐騎','縮短外出路程')}`],
   sect:h2Sect,
   bag:()=>['行囊',`靈石 ${fmtStones(S.stones)}`,h2Row('bag','bag','全部物品','丹藥・材料・雜物')+h2Row('art','art','法寶','裝備・本命')+h2Row('talent','talent','天賦',(S.talent||[]).length?`已覺醒 ${S.talent.length} 項`:'尚未覺醒')],
-  menu:()=>{const pv=[...document.querySelectorAll('.acts [data-preview] button')];return ['選單',document.querySelector('.foot .jx-release').textContent,
+  menu:()=>{const pv=[...document.querySelectorAll('.acts [data-preview] button')];return ['選單',h2VerNo(),
     h2Row('','save','存檔','切換角色、備份存檔碼')+h2Row('','help','玩法說明','各系統的規則')+h2Row('','ver','版本說明','這一版改了什麼')
     +(S.fate&&S.fate.id!=='free'&&S.fate.done?h2Row('','fate','主線紀錄','回顧本世執念'):'')
     +pv.map((b,i)=>h2Row('','pv-'+i,b.textContent,'只有測試站才有')).join('')
@@ -285,7 +285,10 @@ function h2Me(){
 }
 function h2Talent(){modal(`<h3>天賦</h3>${(S.talent||[]).length?`<ul class="items">${S.talent.map(k=>`<li><div><b>${TALENTS[k].n}</b><small>${TALENTS[k].d}</small></div></li>`).join('')}</ul>`:'<p class="empty">尚未覺醒。歷練、遊歷、煉丹、畫符與行善時，都有機會覺醒天賦。</p>'}${h2Foot()}`)}
 function h2LogPage(){modal(`<h3>修仙紀事</h3><div class="chron"><ol class="h2-chron">${$('log').innerHTML}</ol></div>${h2Foot()}`)}
-function h2Ver(){modal(`<h3>版本說明</h3><p>${esc(document.querySelector('.foot').textContent)}</p>${h2Foot()}`)}
+// 完整版號：測試站的 -test.N 只寫在 html.jx-test 的樣式變數裡，正式站讀不到，也就不會顯示
+const h2TestTag=()=>document.documentElement.classList.contains('jx-test')?getComputedStyle(document.documentElement).getPropertyValue('--jx-test').replace(/["'\s]/g,''):'';
+const h2VerNo=()=>document.querySelector('.foot .jx-release').textContent+h2TestTag();
+function h2Ver(){const v=document.querySelector('.foot .jx-release').textContent;modal(`<h3>版本說明</h3><p>${esc(document.querySelector('.foot').textContent.trim().replace(v,h2VerNo()))}</p>${h2Foot()}`)}
 function h2Array(){
   const z=zInit(),on=Object.keys(ZF).filter(k=>z.arr[k]>0).length+(z.sz?1:0);
   modal(`<h3>洞府大陣</h3><p class="small">生效中 ${on} 座</p><ul class="items">${Object.entries(ZF).sort(([a],[b])=>(z.arr[b]||0)-(z.arr[a]||0)).map(([k,f])=>{const l=z.arr[k]||0;return `<li><div><b>${f.n}</b>${l?`<span class="sub">第${l}層・生效中</span>`:''}<small>${f.d(l||1)}</small></div>${l?'':'<em>尚未佈下</em>'}</li>`}).join('')}${z.sz?`<li><div><b>${SZ[z.sz][0]}</b><span class="sub">宗門陣法・生效中</span><small>${SZ[z.sz][1]}</small></div></li>`:''}</ul><p class="gold">佈陣、升層請到「百藝 → 陣法」的陣房</p>${h2Foot()}`);

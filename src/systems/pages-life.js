@@ -127,7 +127,7 @@ function pgBag(c){
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
   if(cats.length)c.querySelector('h3').after(pgEl(`<div class="tabs">${cats.map((d,i)=>pgBtn('pgbag',d.dataset.bag,`${names[d.dataset.bag]} ${cnt[i]}`,d===cur?'on':'')).join('')}</div>`),box);
   else c.querySelector('h3').after(box);
-  pgShell(c,'bag',{title:'行囊',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,back:''});pgFit(c);
+  pgShell(c,'bag',{title:'行囊',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,back:''});
 }
 const gtagTxt=k=>{const d=document.createElement('i');d.innerHTML=gtag(k);return d.textContent};
 function pgLife(){
@@ -171,7 +171,7 @@ function pgArt(c){
   for(const x of sec.slice(1))if(!/^(裝備中|本命法寶|儲物)/.test(x.t)){const f=pgFold('pg-set-'+x.t.replace(/\d.*$/,''),x.t.replace(/・?套裝.*$/,''),x.t.match(/\d\/3/)?.[0]||'');f.lastElementChild.append(...x.els);box.append(f)}
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
   c.querySelector('h3').after(box);
-  pgShell(c,'art',{title:'法寶',right:`<span>${t1.match(/勝算\+\d+%/)[0].replace('+',' <b>+')}</b></span>`,help,back:''});pgFit(c);
+  pgShell(c,'art',{title:'法寶',right:`<span>${t1.match(/勝算\+\d+%/)[0].replace('+',' <b>+')}</b></span>`,help,back:''});
 }
 const pgBtnEl=(m,id,t)=>pgEl(pgBtn(m,id,t));
 $('card').addEventListener('click',e=>{
@@ -264,7 +264,7 @@ function pgQuest(c){
   }
   for(const e of [...c.children])if(!e.matches('h3,.tabs,.row:not(.inline)'))e.remove();
   (seg||c.querySelector('h3')).after(box);
-  pgShell(c,'quest-'+mqTab,{title:c.querySelector('h3').textContent==='任務'?'任務':c.querySelector('h3').textContent,right:`<span>${right}</span>`,help,back:h2Quiet()?'':'world',backName:'江湖'});pgFit(c);
+  pgShell(c,'quest-'+mqTab,{title:c.querySelector('h3').textContent==='任務'?'任務':c.querySelector('h3').textContent,right:`<span>${right}</span>`,help,back:h2Quiet()?'':'world',backName:'江湖'});
 }
 
 Object.assign(OH,{

@@ -98,8 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.49";color:#ffab52}
-html.jx-test .foot::before{content:"修正：年貢「還差」統一顯示扣掉帳上貢獻與靈石後的淨差；行囊、法寶與上繳所得不再大片空白；花眠故事的地點改正為百草谷。";display:block}
+html.jx-test{--jx-test:"-test.50"}
+html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
+html.jx-test .foot::before{content:"所有頁面內容少時都貼齊內容，返回鍵緊接在下面；首頁、選單與版本說明顯示完整的測試版號。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -164,6 +165,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-tip-pop{position:fixed;z-index:6;left:50%;bottom:calc(var(--nav) + 14px);transform:translateX(-50%);margin:0;padding:10px 18px;border:1px solid var(--gold2);border-radius:10px;background:#241c10;color:#f3ead2;font-size:15px;white-space:nowrap;box-shadow:0 4px 18px #000a}
 .h2-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0f0ecc,#0d0f0e00 26%,#0d0f0e00 70%,var(--bg) 99%)}
 #h2Main{position:relative;flex:1;display:flex;flex-direction:column;padding:max(36px,calc(var(--safe-top) + 28px)) max(16px,var(--safe-r)) 10px max(16px,var(--safe-l))}
+.card .h2-testver,.h2-top .h2-testver{display:block;margin-top:2px;font-size:12.5px;color:#ffab52;white-space:nowrap}
 .h2-top{display:flex;align-items:center;gap:8px}
 .h2-who{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;line-height:1.3;text-shadow:0 1px 6px #000}
 .h2-who b{display:block;font-size:19px;font-weight:900;color:#f3ead2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-who b i{margin-left:8px;font-weight:400;color:var(--dim)}
@@ -688,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.54</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.55</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -31084,7 +31086,7 @@ function h2Render(){
     $('h2Fig').style.backgroundImage=`url("${art}")`;
   }
   const more=A.slice(1).map(a=>a[0].split('・')[0]);if(A.length&&S.demon>0)more.push(`心魔 ×${S.demon}`);
-  $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small></button>
+  $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small>${h2TestTag()?`<small class="h2-testver">測試版 ${h2VerNo()}</small>`:''}</button>
     <span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span>
     <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
     <button type="button" class="h2-sq" data-h="menu" aria-label="選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v1.800H4zM4 11.100h16v1.800H4zM4 16.200h16V18H4z"/></svg></button></header>
@@ -31143,7 +31145,7 @@ const H2_SHEET={
   cave:()=>['洞府','田・寵・陣・靈物',`<div class="h2-grid">${h2Tile('field','df-field','靈田','播種、收成')}${h2Tile('pet','df-pet','靈寵','餵養、進化、出戰')}${h2Tile('array','array','洞府大陣','看生效中的陣法')}${h2Tile('lw','df-lw','靈物錄','收服、煉化、融合')}</div>${h2Row('mount','df-mount','坐騎','縮短外出路程')}`],
   sect:h2Sect,
   bag:()=>['行囊',`靈石 ${fmtStones(S.stones)}`,h2Row('bag','bag','全部物品','丹藥・材料・雜物')+h2Row('art','art','法寶','裝備・本命')+h2Row('talent','talent','天賦',(S.talent||[]).length?`已覺醒 ${S.talent.length} 項`:'尚未覺醒')],
-  menu:()=>{const pv=[...document.querySelectorAll('.acts [data-preview] button')];return ['選單',document.querySelector('.foot .jx-release').textContent,
+  menu:()=>{const pv=[...document.querySelectorAll('.acts [data-preview] button')];return ['選單',h2VerNo(),
     h2Row('','save','存檔','切換角色、備份存檔碼')+h2Row('','help','玩法說明','各系統的規則')+h2Row('','ver','版本說明','這一版改了什麼')
     +(S.fate&&S.fate.id!=='free'&&S.fate.done?h2Row('','fate','主線紀錄','回顧本世執念'):'')
     +pv.map((b,i)=>h2Row('','pv-'+i,b.textContent,'只有測試站才有')).join('')
@@ -31207,7 +31209,10 @@ function h2Me(){
 }
 function h2Talent(){modal(`<h3>天賦</h3>${(S.talent||[]).length?`<ul class="items">${S.talent.map(k=>`<li><div><b>${TALENTS[k].n}</b><small>${TALENTS[k].d}</small></div></li>`).join('')}</ul>`:'<p class="empty">尚未覺醒。歷練、遊歷、煉丹、畫符與行善時，都有機會覺醒天賦。</p>'}${h2Foot()}`)}
 function h2LogPage(){modal(`<h3>修仙紀事</h3><div class="chron"><ol class="h2-chron">${$('log').innerHTML}</ol></div>${h2Foot()}`)}
-function h2Ver(){modal(`<h3>版本說明</h3><p>${esc(document.querySelector('.foot').textContent)}</p>${h2Foot()}`)}
+// 完整版號：測試站的 -test.N 只寫在 html.jx-test 的樣式變數裡，正式站讀不到，也就不會顯示
+const h2TestTag=()=>document.documentElement.classList.contains('jx-test')?getComputedStyle(document.documentElement).getPropertyValue('--jx-test').replace(/["'\s]/g,''):'';
+const h2VerNo=()=>document.querySelector('.foot .jx-release').textContent+h2TestTag();
+function h2Ver(){const v=document.querySelector('.foot .jx-release').textContent;modal(`<h3>版本說明</h3><p>${esc(document.querySelector('.foot').textContent.trim().replace(v,h2VerNo()))}</p>${h2Foot()}`)}
 function h2Array(){
   const z=zInit(),on=Object.keys(ZF).filter(k=>z.arr[k]>0).length+(z.sz?1:0);
   modal(`<h3>洞府大陣</h3><p class="small">生效中 ${on} 座</p><ul class="items">${Object.entries(ZF).sort(([a],[b])=>(z.arr[b]||0)-(z.arr[a]||0)).map(([k,f])=>{const l=z.arr[k]||0;return `<li><div><b>${f.n}</b>${l?`<span class="sub">第${l}層・生效中</span>`:''}<small>${f.d(l||1)}</small></div>${l?'':'<em>尚未佈下</em>'}</li>`}).join('')}${z.sz?`<li><div><b>${SZ[z.sz][0]}</b><span class="sub">宗門陣法・生效中</span><small>${SZ[z.sz][1]}</small></div></li>`:''}</ul><p class="gold">佈陣、升層請到「百藝 → 陣法」的陣房</p>${h2Foot()}`);
@@ -31319,11 +31324,14 @@ function pgShell(c,key,o){
   row.className='row pg-ft';row.innerHTML=pgBtn('h2back',o.back||'',o.back?'返回'+o.backName:o.label||'返回首頁');
   if(o.main)row.append(o.main);
   c.append(row);
+  pgFit(c);
+  // 有些頁面在這之後還會補內容，排好後再量一次
+  queueMicrotask(()=>{if(c.classList.contains('pg')&&row.isConnected)pgFit(c)});
 }
-// 內容不多的整頁：改從底部展開、高度跟著內容，返回鍵緊接在內容下面；內容多才用整頁
+// 所有整頁共用：放得下就從底部展開、高度跟著內容，返回鍵緊接在內容下面；放不下才用整頁捲動
 function pgFit(c){
   const m=$('modal'),set=v=>{m.classList.toggle('fit',v);c.classList.toggle('fit',v)};
-  set(true);if(c.scrollHeight>innerHeight*.78)set(false);
+  set(true);if(c.scrollHeight>c.clientHeight+1)set(false);
 }
 const pgCraftTabs=tabs=>{for(const b of [...tabs.children]){const [t,k]={'tab-alch':['煉丹','alch'],'tab-tal':['制符','tal'],'tab-qi':['煉器','qi'],'tab-zhen':['陣法','zhen']}[b.dataset.m]||[b.textContent,''];b.textContent=t;if(k&&h2Lock(k))b.remove()}};
 const pgEl=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
@@ -31698,7 +31706,7 @@ function pgBag(c){
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
   if(cats.length)c.querySelector('h3').after(pgEl(`<div class="tabs">${cats.map((d,i)=>pgBtn('pgbag',d.dataset.bag,`${names[d.dataset.bag]} ${cnt[i]}`,d===cur?'on':'')).join('')}</div>`),box);
   else c.querySelector('h3').after(box);
-  pgShell(c,'bag',{title:'行囊',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,back:''});pgFit(c);
+  pgShell(c,'bag',{title:'行囊',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,back:''});
 }
 const gtagTxt=k=>{const d=document.createElement('i');d.innerHTML=gtag(k);return d.textContent};
 function pgLife(){
@@ -31742,7 +31750,7 @@ function pgArt(c){
   for(const x of sec.slice(1))if(!/^(裝備中|本命法寶|儲物)/.test(x.t)){const f=pgFold('pg-set-'+x.t.replace(/\d.*$/,''),x.t.replace(/・?套裝.*$/,''),x.t.match(/\d\/3/)?.[0]||'');f.lastElementChild.append(...x.els);box.append(f)}
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
   c.querySelector('h3').after(box);
-  pgShell(c,'art',{title:'法寶',right:`<span>${t1.match(/勝算\+\d+%/)[0].replace('+',' <b>+')}</b></span>`,help,back:''});pgFit(c);
+  pgShell(c,'art',{title:'法寶',right:`<span>${t1.match(/勝算\+\d+%/)[0].replace('+',' <b>+')}</b></span>`,help,back:''});
 }
 const pgBtnEl=(m,id,t)=>pgEl(pgBtn(m,id,t));
 $('card').addEventListener('click',e=>{
@@ -31835,7 +31843,7 @@ function pgQuest(c){
   }
   for(const e of [...c.children])if(!e.matches('h3,.tabs,.row:not(.inline)'))e.remove();
   (seg||c.querySelector('h3')).after(box);
-  pgShell(c,'quest-'+mqTab,{title:c.querySelector('h3').textContent==='任務'?'任務':c.querySelector('h3').textContent,right:`<span>${right}</span>`,help,back:h2Quiet()?'':'world',backName:'江湖'});pgFit(c);
+  pgShell(c,'quest-'+mqTab,{title:c.querySelector('h3').textContent==='任務'?'任務':c.querySelector('h3').textContent,right:`<span>${right}</span>`,help,back:h2Quiet()?'':'world',backName:'江湖'});
 }
 
 Object.assign(OH,{
@@ -31923,7 +31931,7 @@ function pgTurnPage(c){
     li.append(pgEl(`<span class="pg-price">共 ${v*k}</span>`),pgEl(`<span class="qty-act">${pgBtn('pgturn','','取消')}<span class="qty-box">${pgBtn('pgturnq','-1','−',k<=1?'off':'')}<b class="qty-n">${k}</b>${pgBtn('pgturnq','1','＋',k>=n?'off':'')}</span>${pgBtn('pgturngo',id,`上繳 ${k} 個`,'go')}</span>`));
   }
   const w=document.createElement('div');w.className='shop-buy';w.append(ul);box.append(w)}else box.append(c.querySelector('.empty'));
-  pgPut(c,box);pgShell(c,'turn',{title:'上繳所得',right:`<span>${cur} <b>${S.org.c}</b></span>`,help:[help],label:'返回'});pgFit(c);
+  pgPut(c,box);pgShell(c,'turn',{title:'上繳所得',right:`<span>${cur} <b>${S.org.c}</b></span>`,help:[help],label:'返回'});
 }
 function pgBao(c){
   const cr=S.org.c,free=S.org.r>=2,left=duesLeft(),w=[...c.querySelectorAll('p .warn')][0],x=c.querySelector('[data-m=obaox]'),box=pgBox(pgEl(`<section class="pg-card"><b>預繳年貢，閉關中不會被叫醒</b><small>${free?'核心弟子以上免繳年貢，不必再報備':`${left?`今年${duesTxt()}（${duesWhy()}）`:'今年已繳清'}，之後每年 ${quota()}`}。貢獻不夠的用靈石補，每點 ${DUES_ST} 靈石（現有 ${S.stones||0}）。</small>${S.org.pre?`<small class="gtxt">已預繳 ${S.org.pre} 年</small>`:''}</section>`));
@@ -31955,7 +31963,7 @@ function pgMe(){
 function pgPlain(c){
   let h=c.querySelector('h3');if(!h){h=pgEl('<h3>境界表</h3>');c.prepend(h);c.querySelector('.rt-h')?.remove()}
   const L=[...c.children].filter(e=>!e.matches('h3,.row:not(.inline)'));pgPut(c,pgBox(...L));
-  pgShell(c,'plain',{title:h.textContent,label:'返回'});pgFit(c);
+  pgShell(c,'plain',{title:h.textContent,label:'返回'});
 }
 for(const k of ['log','talent','ver','hist']){const f=H2_GO[k];H2_GO[k]=function(){f();if(h2On&&$('modal').open)pgPlain($('card'))}}
 

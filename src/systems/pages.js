@@ -15,11 +15,14 @@ function pgShell(c,key,o){
   row.className='row pg-ft';row.innerHTML=pgBtn('h2back',o.back||'',o.back?'返回'+o.backName:o.label||'返回首頁');
   if(o.main)row.append(o.main);
   c.append(row);
+  pgFit(c);
+  // 有些頁面在這之後還會補內容，排好後再量一次
+  queueMicrotask(()=>{if(c.classList.contains('pg')&&row.isConnected)pgFit(c)});
 }
-// 內容不多的整頁：改從底部展開、高度跟著內容，返回鍵緊接在內容下面；內容多才用整頁
+// 所有整頁共用：放得下就從底部展開、高度跟著內容，返回鍵緊接在內容下面；放不下才用整頁捲動
 function pgFit(c){
   const m=$('modal'),set=v=>{m.classList.toggle('fit',v);c.classList.toggle('fit',v)};
-  set(true);if(c.scrollHeight>innerHeight*.78)set(false);
+  set(true);if(c.scrollHeight>c.clientHeight+1)set(false);
 }
 const pgCraftTabs=tabs=>{for(const b of [...tabs.children]){const [t,k]={'tab-alch':['煉丹','alch'],'tab-tal':['制符','tal'],'tab-qi':['煉器','qi'],'tab-zhen':['陣法','zhen']}[b.dataset.m]||[b.textContent,''];b.textContent=t;if(k&&h2Lock(k))b.remove()}};
 const pgEl=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};

@@ -307,6 +307,41 @@ def run(browser, width, height):
     ev('closeModal();0')
     check('百草谷' in ev('CHAR_ARCS.huamian[0].s()') and '百花谷' not in ev('CHAR_ARCS.huamian[0].s()'), '花眠第一段故事在百草谷')
 
+    # 所有整頁：放得下就貼齊內容，放不下就整頁捲動，兩者都沒有大片空白
+    full = "(()=>{const c=$('card');return c.classList.contains('fit')?c.scrollHeight<=c.clientHeight+1:c.scrollHeight>c.clientHeight-64})()"
+    org = "S.org={t:'sect',sid:'qingyun',r:0,guest:0,c:7,m0:0,joined:0,strike:0,best:0,earned:0,paid:0}"
+    pages = [('宗門任務', 'OH.otask()'), ('貢獻堂', 'OH.oshop()'), ('宗門洞府', 'OH.ocavem()'), ('上繳', 'OH.oturn()'), ('報備', 'baoModal()'), ('煉丹', 'alchModal()'), ('制符', 'talModal()'),
+             ('煉器', "pgQi='make';qiModal()"), ('修復強化', "pgQi='fix';qiModal()"), ('坐騎法寶', "pgQi='ride';qiModal()"), ('陣法', 'zhenModal()'), ('坊市買', "shopTab='buy';shopModal()"),
+             ('坊市賣', "shopTab='sell';shopModal()"), ('委託板', 'wtModal()'), ('靈田', "dfTab='field';dfModal()"), ('靈寵', "dfTab='pet';dfModal()"), ('坐騎', "dfTab='mount';dfModal()"),
+             ('功法', 'gfModal()'), ('行囊', 'bagModal()'), ('法寶', 'artModal()'), ('身世', "h2Go('life')"), ('個人', "h2Go('me')"), ('存檔', "h2Go('save')"), ('版本', "h2Go('ver')")]
+    for few in (1, 0):
+        char(f"S.realm={1 if few else 3};S.stage=1;S.stones={50 if few else 90000};S.bag={{herb:3}};" + ('' if few else 'for(const k of Object.keys(ITEMS))S.bag[k]=3;') + org)
+        fit = []
+        for name, js in pages:
+            go(js)
+            check('pg' in cls() and ev(full) and ev(gap) < 64, f'{name}（{"東西少" if few else "東西多"}）空白 {ev(gap):.0f}{"・貼齊" if "fit" in cls() else "・整頁"}')
+            fit.append('fit' in cls())
+            b = p.locator('#card .pg-ft button').first.bounding_box()
+            check(b['y'] >= 0 and b['y'] + b['height'] <= height, f'{name} 返回鍵在畫面內')
+            ev("closeModal();h2Hide();shopTab='buy';pgQi='make';0")
+        check(any(fit), '有頁面貼齊內容')
+
+    # 版號：測試站首頁、選單、版本說明都有 -test 後綴，正式站沒有
+    ver = ev("document.querySelector('.foot .jx-release').textContent")
+    for on in (0, 1):
+        ev(f"document.documentElement.classList.toggle('jx-test',{'true' if on else 'false'});render();h2Show('menu');0")
+        s = p.locator('#h2Sheet').inner_text()
+        ev('h2Hide();0')
+        h = p.locator('#h2 .h2-top').inner_text()
+        ev("h2Go('ver');0")
+        v = txt()
+        ev('closeModal();0')
+        m = re.search(re.escape(ver) + r'-test\.\d+', h)
+        check(bool(m) == bool(on) and all((m.group() if on else ver) in x for x in (s, v)), f'{"測試站" if on else "正式站"}版號 {m.group() if m else ver}')
+        check(on or '-test' not in h + s + v, '正式站不出現測試字樣')
+        check(ev('document.documentElement.scrollWidth<=innerWidth'), '版號不超寬')
+    ev("document.documentElement.classList.remove('jx-test');render();0")
+
     # 大境界、小喜訊
     char('S.realm=3')
     go("big('win','晉入金丹期','壽元增至500年。')")
