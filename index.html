@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.38";color:#ffab52}
-html.jx-test .foot::before{content:"首頁改版第三階段（一）・歷練、遊歷、煉丹、坊市、委託板換新樣式。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.39";color:#ffab52}
+html.jx-test .foot::before{content:"首頁改版第三階段（二）・制符、煉器、陣法、宗門任務、貢獻堂、宗門洞府換新樣式。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -684,7 +684,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.43</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、煉丹、坊市、委託板也換成新樣式。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.44</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、宗門任務、貢獻堂與宗門洞府也換成新樣式；貢獻堂可直接繳年貢，洞府閉關會先估算修為。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -855,6 +855,19 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .pg-list{display:grid;gap:10px}.pg-list>p{margin:0}.wt-c{padding:10px 14px}.wt-c>.pg-r b{font-size:16.5px}.wt-row{display:flex;align-items:center;gap:10px;margin-top:2px}.wt-row.col{display:block}
 .card .wt-tx{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;text-align:left;font-size:13.5px;line-height:1.5;color:#cfc8b8}.wt-tx span{display:inline}.wt-tx small{font-size:13px;color:var(--dim)}.wt-tx .cut{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.wt-tx em{white-space:nowrap;margin-left:10px;font-style:normal;color:var(--gold);font-size:13px}
 .card .wt-c .wt-act{display:flex;flex-direction:row;gap:8px}.wt-row.col .wt-act{margin-top:8px;flex-wrap:wrap}.wt-row.col .wt-act button{flex:1}.card .wt-c .wt-act button{min-height:44px;min-width:64px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:none;font-size:15px;color:var(--ink)}.card .wt-c .wt-act button:disabled{color:#74776f;border-color:#2c332f}.card .wt-row.col .wt-act .go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
+/* V17.6.44 第二批 */
+.pg-lb{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 -4px!important;font-size:13.5px;color:var(--dim)}.pg-lb b{flex:none;font-size:15px;color:var(--gold)}.pg-lb span{min-width:0;text-align:right}
+.card .pg-chips.runes{gap:8px;margin:0}.card .pg-chips.runes button{min-height:44px;font-size:15px;font-weight:400}.card .pg-chips button:disabled{opacity:1}.pg-chips .locked .fuic{filter:grayscale(.8) brightness(.6)}
+.pg-fu{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;align-items:center}.pg-fu .fupaper.sm{width:104px}.pg-fu>.warn{grid-column:1/-1}
+.card.pg details.pg-fold{margin:0;border:0;background:#1b211e}.card.pg details.pg-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0 38px 0 14px;font-size:16px;color:var(--ink)}.card.pg details.pg-fold>summary small{font-size:13px;font-weight:400;color:var(--dim)}.pg-fold>div{padding:0 14px 12px}
+.card .pg-sw{position:relative;flex:none;display:block;width:48px;height:44px;min-height:0;padding:0;border:0;background:none}.pg-sw::before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:#3a413c}.pg-sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;border-radius:50%;background:#a8a496;transition:transform .15s}.pg-sw.on::before{background:#8a682e}.pg-sw.on::after{transform:translateX(20px);background:#f3d596}
+.card button.pg-swr{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:15.5px}.card.pg .pg-due{font-size:15px}
+.pg-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #262d2a}.pg-row>div{flex:1;min-width:0}.pg-row b{font-size:16px}.pg-row small{display:block;font-size:13px;line-height:1.45;color:var(--dim)}.pg-row.dim>div{opacity:.66}
+.pg-sub{font-size:13px;color:var(--dim)}.pg-act{display:flex;gap:8px;margin-top:10px}.card .pg-act button{flex:1;min-height:46px;border:1px solid #3a413c;border-radius:9px;background:none;color:#74776f;font-size:16px}.card .pg-act button.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:900}
+.pg-list.tight{gap:7px}.card button.pg-task{min-height:58px;padding:8px 13px}.pg-task b{display:block;font-size:15.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pg-task small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pg-task.call b,.pg-task.call small{white-space:normal}.card .pg-task .dif{margin:0 6px 0 0!important;padding:0 7px!important;font-size:12px!important;font-weight:400;vertical-align:1px}.card button.pg-task:disabled{opacity:.55}.pg-task .d1{color:#8ecfae}.pg-task .d2,.pg-task .d3{color:#e0b15a}.pg-task .d4{color:#f08a7b}
+.card.pg .items .ex-det{min-height:36px;min-width:0;padding:4px 12px 4px 0;border:0;color:#8fbfa8;font-size:14px}
+.pg-cave{display:grid;grid-template-columns:1fr 1fr;gap:9px}.card .pg-cave button{min-height:64px;padding:4px;border:1px solid #454d48;border-radius:12px;background:#1a201d;color:var(--ink);font-size:18px;font-weight:700}.pg-cave small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.pg-plus .pg-r{margin-top:6px;font-size:15px}.pg-price.warn{color:#e0735f!important}
 /* 底部展開 */
 .modal.sht{padding:0;place-items:end center;background:rgba(6,7,6,.68);animation-duration:.2s}
 .card.sht{width:min(440px,100%);max-height:calc(100dvh - var(--safe-top) - 40px);padding:16px 16px 0;border:0;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;background:#161b19}
@@ -7214,10 +7227,10 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>丹房</b>：照丹方煉丹，有成功率，失敗會炸爐。每張丹方旁有「<b>手動控火</b>」：按住升火、放開降溫，讓白線停在綠色區間，一爐只要幾秒（聚氣丹、清心丹 3 秒，回春、培元、築基丹 4 秒，結丹、凝嬰、大還丹 5 秒，元嬰丹 6 秒，天品神丹 7 秒）；穩定率 40% 起下品、63% 起中品、80% 起上品、92% 起九轉，未達 40% 炸爐。丹道越高（有丹心天賦更好），綠色區間越寬；帶傷會變窄。</li>
 <li><b>丹藥品級</b>：一般煉製、坊市買到的都是中品；下品藥效約七成半，上品一又四分之一倍，九轉一倍半（回春丹分別減 4／6／8／12 個月的傷），賣價也跟著高低。任務、事件要「某種丹藥」時各品級都算，先扣中品；衝關前的清心丹會挑最好的一枚。</li>
-<li><b>符房</b>：分「畫符」「符譜」兩頁。畫符頁上方可左右滑動選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。符譜可查十種符的靈紋與三種品級效果。也可以自行摸索新符。</li>
+<li><b>符房</b>：上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
 <li><b>符籙品級</b>：一般繪製、坊市買到的都是中品。下品較弱（例如遁地符七成脫身、火球符勝算 +10%），上品較強（例如神行符連下一趟也免耗時、護身符擋傷再加心境）。自動使用的符（神行、護身、遁地、破禁）會先用品級最好的。</li>
-<li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋），也能修復法寶、煉坐騎法寶。</li>
-<li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務。</li>
+<li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。</li>
+<li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務，分成四個分頁。</li>
 </ul>
 <p>每一藝都有等級與經驗條，越熟練成功率越高。研讀典籍可以增加心得、覺醒天賦、找到失傳的配方。</p>
 <p><b>事件也給百藝經驗</b>：歷練、遊歷、宗門任務裡用丹、符、器、陣檢定成功，可得 2 點經驗（耗時一個月以上、補封印、上古大陣等大事 3 點）；文中確實動手煉丹、畫符、鍛造、佈陣的事件也有 1～3 點。失敗不給。事件給的經驗只累積到 15 點（二品）為止，之後要親手煉製才會再進步。百花谷（丹）、玄符閣（符、陣）、千機樓（器）弟子在本行事件多 +1，天衍書院則靠講堂。</p>
@@ -7244,7 +7257,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>煉氣以後建議盡早加入宗門（十二個，含兩個邪教）或天衍書院，散修沒有洞府修煉加成。新手求穩可選<b>青雲宗</b>（資源全、任務貢獻與劍器強化 +10%）或<b>寒月宮</b>（心境衰減減半、突破 +5%、心魔關 +10%）；愛玩百藝可選<b>百花谷／玄符閣／千機樓</b>；愛自由遊歷可選<b>雲遊散盟</b>。</li>
 <li><b>靈石賺取與投資</b>：宗門／書院任務（尤其 4～5 星與組隊任務）會額外撥發靈石津貼，外出歷練與下山遊歷亦有機會獲得靈石，搭配靈田種高階藥草最穩。靈石建議優先投資「<b>洞府聚靈陣 → 開啟靈石輔修 → 聚靈戒／心紋法寶</b>」。</li>
-<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設只顯示換得起的，取消勾選可看全部；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
+<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
 <li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>
@@ -31189,10 +31202,12 @@ function pgShell(c,key,o){
   if(o.main)row.append(o.main);
   c.append(row);
 }
+const pgCraftTabs=tabs=>{for(const b of [...tabs.children]){const [t,k]={'tab-alch':['煉丹','alch'],'tab-tal':['制符','tal'],'tab-qi':['煉器','qi'],'tab-zhen':['陣法','zhen']}[b.dataset.m]||[b.textContent,''];b.textContent=t;if(k&&h2Lock(k))b.remove()}};
+const pgEl=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
 function pgDan(c){
   const r=RECIPES[alSel],l=alchLv(),nx=ALV[l+1],lock=rLock(r),strip=c.querySelector('.fustrip'),tabs=c.querySelector('.tabs');
   const help=[];for(let e=tabs.nextElementSibling;e&&e!==strip;){const n=e.nextElementSibling;help.push(e);e=n}
-  for(const b of [...tabs.children]){const [t,k]={'tab-alch':['煉丹','alch'],'tab-tal':['制符','tal'],'tab-qi':['煉器','qi'],'tab-zhen':['陣法','zhen']}[b.dataset.m]||[b.textContent,''];b.textContent=t;if(k&&h2Lock(k))b.remove()}
+  pgCraftTabs(tabs);
   // 丹方：學會的都列出，其餘收合
   strip.className='pg-chips';let hid=0;
   [...strip.children].forEach((b,i)=>{const R=RECIPES[+b.dataset.id];if(rLock(R))b.classList.add('locked');if(!pgAll&&i>5&&rLock(R)&&+b.dataset.id!==alSel){b.hidden=true;hid++}});
@@ -31256,6 +31271,140 @@ function pgWtPage(c){
   c.querySelector('.row').before(box);
   pgShell(c,'wt',{title:'委託板',right:'<span>下月初換新</span>',help:[help],back:'world',backName:'江湖'});
 }
+/* ===== V17.6.44 第二批：制符、煉器、陣法、任務清單、貢獻堂、洞府閉關 ===== */
+let pgAllT=false,pgQi='make',pgZhen='arr',pgTask='';
+try{if(h2On)exAff=window.localStorage.getItem('jx_exaff')==='1'}catch{if(h2On)exAff=false}
+const pgIntro=(tabs,stop)=>{const L=[];for(let e=tabs.nextElementSibling;e&&!stop(e);e=e.nextElementSibling)L.push(e);return L};
+const pgLv=(t,x,nx)=>`<span>${t} ${x}${nx?`/${nx}`:''}</span>`;
+function pgTal(c){
+  const f=c.querySelector('.fux');if(f){f.replaceWith(...f.childNodes)}
+  const tabs=c.querySelector('.tabs'),fut=c.querySelector('.futabs'),help=pgIntro(tabs,e=>e===fut),l=talLv(),right=pgLv(TTITLE[l],S.tal.xp,TLV[l+1]);
+  pgCraftTabs(tabs);
+  const bBook=fut.querySelector('[data-id=book]'),bDraw=fut.querySelector('[data-id=draw]');fut.remove();
+  if(FUS.tab==='book'){
+    const p=c.querySelector('.fubook').previousElementSibling;help.unshift(p);
+    pgShell(c,'talbook',{title:'符譜',right:`<span>已學 ${S.tal.known.length}/${TAL.length}</span>`,help,back:'craft',backName:'百藝'});
+    bDraw.className='';bDraw.textContent='返回制符';c.querySelector('.pg-ft').replaceChildren(bDraw);return;
+  }
+  const t=TAL.find(z=>z.id===FUS.sel),kn=S.tal.known.includes(t.id),strip=c.querySelector('.fustrip'),sel=c.querySelector('.fusel'),pw=FUPOW[FUMAP[t.id]];
+  const draw=c.querySelector('[data-m=draw]'),fum=c.querySelector('[data-m=fum]'),h4=[...c.querySelectorAll('h4')].pop();
+  // 學會的排前面，其餘收合
+  const isK=b=>S.tal.known.includes(b.dataset.id);
+  strip.className='pg-chips';strip.append(...[...strip.children].sort((a,b)=>isK(b)-isK(a)));
+  let hid=0;[...strip.children].forEach((b,i)=>{if(!isK(b)){b.classList.add('locked');if(!pgAllT&&i>5&&b.dataset.id!==t.id){b.hidden=true;hid++}}});
+  if(hid||pgAllT)strip.insertAdjacentHTML('afterend',pgBtn('pgallt','',pgAllT?'收起未學會的符':`還有 ${hid} 種未學會的符`,'pg-more'));
+  const why=sel.querySelector('.warn'),own=[...sel.querySelectorAll('small')].find(e=>e.textContent.startsWith('身上：')),low=S.realm<GREALM[t.g],can=!draw.disabled;
+  sel.replaceWith(pgEl(`<section class="pg-card pg-fu">${sel.querySelector('.fupaper').outerHTML}<div><div class="pg-r"><b class="pg-big">${ITEMS[t.id].n}</b><span class="gold">${GN[t.g]}</span></div><p class="gtxt">中品：${pw[1]}</p><p>靈紋 ${t.r.join('・')}</p><p class="pg-mat">${matItemHtml(GPAPER[t.g],1)}・${matItemHtml('ink',1)}</p><p>一次 ${GYIELD[t.g]} 張・耗時一個月</p>${kn&&!low?`<p class="pg-rate">成功率 <b class="gold">${talRate(t)}%</b></p>`:''}${own?`<p>${own.textContent}</p>`:''}</div>${why?`<p class="warn">${why.textContent}</p>`:''}</section>`));
+  const row=fum.closest('.row');
+  const man=pgEl('<section class="pg-card pg-r"><div><b>手動描符</b><small>自己沿筆順描，畫得準就出上品</small></div></section>');fum.textContent='描符';fum.className='pg-k';man.append(fum);row.before(man);row.remove();
+  const fold=pgEl(`<details class="fold pg-fold" data-fold="pg-rune" ${foldO('pg-rune',false)}><summary>摸索新符<small>已學靈紋 ${S.tal.runes.length}/${RUNES.length}</small></summary><div></div></details>`);
+  h4.before(fold);for(let e=h4.nextElementSibling;e&&!e.classList.contains('craft-exit');){const n=e.nextElementSibling;fold.lastElementChild.append(e);e=n}h4.remove();
+  bBook.className='pg-card pg-go';bBook.innerHTML='<b>符譜</b><small>十種符的效果</small>';fold.after(bBook);
+  draw.className='go';draw.textContent=!kn?'未學會':low?'境界不足':can?'繪製':'材料不足';
+  pgShell(c,'tal',{title:'制符',right,help,back:'craft',backName:'百藝',main:draw});
+}
+function pgForge(c){
+  const tabs=c.querySelector('.tabs'),l=qiLv(),{b,gr,el}=qSel,help=pgIntro(tabs,e=>e.tagName==='H4');pgCraftTabs(tabs);
+  const sec={};let k='';
+  for(const e of [...c.children]){if(e.tagName==='H4'){k=e.textContent.slice(0,2);sec[k]=[];e.remove();continue}if(!k||e.classList.contains('craft-exit'))continue;sec[k].push(e);e.remove()}
+  const fix=sec['修復'],ride=sec['坐騎'],nFix=fix[0].querySelectorAll('li').length,box=document.createElement('div');box.className='pg-list';
+  tabs.after(...help,pgEl(`<div class="pg-chips">${[['make','煉製'],['fix',`修復強化 ${nFix}`],['ride','坐騎法寶']].map(([a,t])=>pgBtn('pgqi',a,t,pgQi===a?'on':'')).join('')}</div>`),box);
+  let main=null;
+  if(pgQi==='make'){
+    const label=(t,h)=>pgEl(`<p class="pg-lb"><b>${t}</b><span>${h}</span></p>`),chips=(seg,n)=>{seg.className='pg-chips'+n;return seg};
+    const runes=sec['四、'].find(e=>e.classList.contains('runes')),act=sec['四、'].find(e=>e.classList.contains('row')),ash=act.querySelector('[data-m=qash]'),forge=act.querySelector('[data-m=forge]');
+    const elSeg=sec['三、'][0];for(const x of elSeg.children){const id=ELMAT[x.dataset.id],n=S.bag[id]||0;x.textContent=`${x.dataset.id}・${n?`有 ${n}`:'缺料'}`;if(x.disabled)x.classList.add('locked')}
+    if(runes)for(const x of runes.children)x.type='button';
+    const v0=AVAL[b][gr],effN={jian:'戰鬥勝算 +',jia:'受到的傷害減少 ',jie:'閉關修煉 +',ding:'丹、符、器成功率 +'}[b],lockL=l<gr-1,lockR=S.realm<REQR[gr],mat=matHtml(QMATS[gr])+(el?`、${matItemHtml(ELMAT[el],1)}`:'');
+    box.append(label('圖譜',QDESC[b].replace(/^[^：]*：/,'').replace(/。$/,'').replace('。','，')),chips(sec['一、'][0],' four'),label('品階','決定主材'),chips(sec['二、'][0],' four'),
+      label('屬性','可不選・只對劍有用'),chips(elSeg,''),label('靈紋',runes?'可不選・下品刻 1 道、中品 2、上品 3':'還沒學會可刻的靈紋'));
+    if(runes){box.append(chips(runes,' four'));const on=qSel.runes.filter(r=>S.tal.runes.includes(r));if(on.length)box.append(pgEl(`<p class="small">${on.map(r=>`${r}：${MODD[r]}`).join('　')}</p>`))}
+    box.append(pgEl(`<section class="pg-card"><div class="pg-r"><b class="pg-big">${GRADE[gr]}階${ABASE[b].n}</b><span class="pg-rate">成功率 <b class="gold">${qiRate(gr)}%</b></span></div><p class="gtxt">${effN}${Math.round(v0)}%（下品）～${Math.round(v0*1.3)}%（上品）</p><p class="pg-mat">${mat}</p><p>耗時一個月${REQR[gr]?`・${REALMS[REQR[gr]].n}期才能驅使`:''}</p>${lockL?`<p class="warn">需${QTITLE[gr-1]}</p>`:''}${lockR?`<p class="warn">需${REALMS[REQR[gr]].n}期的靈力</p>`:''}</section>`));
+    if(ash){const s=pgEl(`<section class="pg-card pg-r"><div><b>廢符灰燼助燃</b><small>成功率 +3%・餘 ${S.tal.ash} 份</small></div></section>`);ash.className='pg-sw'+(qSel.ash?' on':'');ash.textContent='';ash.setAttribute('role','switch');ash.setAttribute('aria-checked',!!qSel.ash);ash.setAttribute('aria-label','廢符灰燼助燃');s.append(ash);box.append(s)}
+    main=forge;main.className='go';main.textContent=!forge.disabled?'開爐煉製':lockL?'造詣不足':lockR?'境界不足':'材料不足';
+    help.push(pgEl(`<p>屬性輔材：${Object.entries(ELMAT).map(([e,id])=>`${e}用${ITEMS[id].n}`).join('、')}。遇到相剋的對手，勝算再 +15%（火剋寒、寒剋火、雷剋邪祟）。</p>`),pgEl('<p>靈紋：學會符籙的攻、守、聚、心、土、遁紋後，才能篆刻在法寶上。</p>'));
+    if(runes)help.push(pgEl(`<p>${S.tal.runes.filter(r=>MODD[r]).map(r=>`${r}：${MODD[r]}`).join('　')}</p>`));
+  }else box.append(...(pgQi==='fix'?fix:ride));
+  pgShell(c,'qi',{title:'煉器',right:pgLv(QTITLE[l],S.qi.xp,QLV[l+1]),help,back:'craft',backName:'百藝',main});
+}
+// 陣法清單：學會的做成卡片放前面，沒學的只留一行
+function pgZhenList(ul){
+  const box=document.createElement('div');box.className='pg-list';const dim=document.createElement('div');
+  for(const li of [...ul.children]){
+    const n=li.querySelector('b').textContent,sub=li.querySelector('.sub')?.textContent||'',sm=li.querySelector('small'),btns=[...li.querySelectorAll('button')],em=li.querySelector('em');
+    if(sub.includes('未學陣圖')&&!btns.length&&!/第\d+層/.test(sub)){dim.append(pgEl(`<div class="pg-row dim"><div><b>${n}</b><small>${sm.innerHTML.split('<br>')[0].replace(/^佈成後：|^戰鬥中佈下：/,'')}</small></div><small class="warn">未學陣圖</small></div>`));continue}
+    let h=sm.innerHTML,rate='';h=h.replace(/([・，]?)成功率(\d+)%(・?)/,(m,a,x,b)=>{rate=x;return a&&b?'・':''});
+    const L=h.split('<br>').filter(x=>x.trim()),ready=btns.some(b=>!b.disabled);
+    const card=pgEl(`<section class="pg-card${ready?' gold-b':''}"><div class="pg-r"><div><b class="pg-big">${n}</b>${sub?` <span class="pg-sub">${sub}</span>`:''}</div>${rate?`<span class="pg-rate">成功率 <b class="gold">${rate}%</b></span>`:''}</div>${L.map((x,i)=>`<p class="${i||/^現在/.test(x)?'':'gtxt'}">${x}</p>`).join('')}</section>`);
+    if(btns.length||em){const a=document.createElement('div');a.className='pg-act';for(const b of btns){b.className=b.disabled?'':'go';a.append(b)}if(em)a.append(em);card.append(a)}
+    box.append(card);
+  }
+  if(dim.children.length)box.append(dim);
+  return box;
+}
+function pgZhenPage(c){
+  const tabs=c.querySelector('.tabs'),cats=c.querySelector('.zhen-cats'),help=pgIntro(tabs,e=>e===cats),D=[...cats.children],l=zhenLv(),z=zInit();pgCraftTabs(tabs);
+  const op=D.find(d=>d.open);if(op)pgZhen=op.dataset.zhen;zhenOpenCats.clear();
+  const cur=D.find(d=>d.dataset.zhen===pgZhen)||D[0],inn=cur.querySelector('.zhen-in');
+  const names={arr:'洞府大陣',pan:'戰鬥陣盤',sect:inAcad()?'書院陣法':'宗門陣法',tu:`陣圖 ${(z.tu||[]).length}/${Object.keys(ZTU).length}`};
+  const box=document.createElement('div');box.className='pg-list';
+  for(const e of [...inn.children]){if(e.tagName==='UL')box.append(pgZhenList(e));else if(cur.dataset.zhen==='arr'||cur.dataset.zhen==='pan')help.push(e);else if(cur.dataset.zhen==='tu'){
+    box.append(pgEl(`<section class="pg-card"><b>已學陣圖</b><p>${(z.tu||[]).map(k=>ZTU[k]).concat((z.szl||[]).map(s=>SZ[s][0])).join('、')||'還沒有'}</p></section>`),pgEl(`<section class="pg-card"><b>還沒學的</b><p>${Object.keys(ZTU).filter(k=>!(z.tu||[]).includes(k)).map(k=>ZTU[k]).join('、')||'都學會了'}</p></section>`),pgEl(`<p class="small">${e.innerHTML.split('<br>').pop()}</p>`))}else box.append(e)}
+  cats.replaceWith(pgEl(`<div class="pg-chips four">${D.map(d=>pgBtn('pgzhen',d.dataset.zhen,names[d.dataset.zhen],d===cur?'on':'')).join('')}</div>`),box);
+  pgShell(c,'zhen',{title:'陣法',right:pgLv(ZT[l],z.xp,ZLV[l+1]),help,back:'craft',backName:'百藝'});
+}
+const pgCtr=()=>`<span>${orgCur()} <b>${S.org.c}</b></span>`;
+function pgBoard(c){
+  const help=c.querySelector('h3').nextElementSibling,H=[...c.querySelectorAll('h4')],picks=[...c.querySelectorAll('.pick')],hall=picks.pop(),call=picks.pop(),nC=call?call.children.length:0,L=board();
+  const tab=pgTask==='call'&&nC?'call':pgTask==='hall'||!nC?'hall':'call';H.forEach(e=>e.remove());
+  const box=document.createElement('div');box.className='pg-list tight';
+  if(tab==='call')for(const b of [...call.children]){b.className='pg-card pg-task call';box.append(b)}
+  else [...hall.children].forEach((b,i)=>{const t=L[i],ev=EVENTS.find(e=>e.id===t.e),d=b.querySelector('.dif');b.className='pg-card pg-task pg-r';
+    b.innerHTML=`<div><b>${d.outerHTML}${esc(tTitle(ev).replace(/^任務牌：/,'').replace(/。$/,''))}</b><small>${t.st===1?'已完成':t.st===-1?'<span class="warn">失敗</span>':t.rew.map(rewLb).join('、')}</small></div>${t.st?'':`<span class="pg-price">${Math.round(25*tier()*tCm(t))}</span>`}`});
+  if(tab==='hall')box.append(...hall.children);
+  call?.remove();
+  hall.replaceWith(pgEl(`<div class="tabs">${pgBtn('pgtask','call',`找上門 ${nC}`,tab==='call'?'on':'')}${pgBtn('pgtask','hall',`${inAcad()?'書院委託':'任務堂'} ${L.filter(t=>!t.st).length}`,tab==='hall'?'on':'')}</div>`),box);
+  if(!nC)c.querySelector('[data-m=pgtask]').disabled=true;
+  pgShell(c,'task',{title:inAcad()?'書院委託':'宗門任務',right:pgCtr(),help:[help,pgEl(`<p>右側金字是完成後約可得的${orgCur()}。點任務可看詳情與組隊。</p>`)],back:'sect',backName:'宗門'});
+}
+function pgTrade(c){
+  const seg=c.querySelector('.ex-tabs'),aff=c.querySelector('.ex-aff'),ul=c.querySelector('.items'),p=c.querySelector('h3').nextElementSibling,L=shopList(),left=quota()?duesLeft():0;
+  p.remove();seg.className='tabs';for(const b of seg.children){const n=b.querySelector('small').textContent;b.querySelector('small').remove();b.textContent+=' '+n}
+  if(left)seg.after(pgEl(`<section class="pg-r pg-due"><span class="warn">今年年貢還差 ${left}</span><button type="button" class="pg-k" data-m="opay" ${S.org.c?'':'disabled'}>${S.org.c&&S.org.c<left?`先繳 ${S.org.c}`:'繳年貢'}</button></section>`));
+  aff.className='pg-swr';aff.setAttribute('role','switch');aff.setAttribute('aria-checked',exAff);aff.removeAttribute('aria-pressed');aff.innerHTML=`<span>只看換得起的</span><i class="pg-sw${exAff?' on':''}"></i>`;
+  if(ul)for(const li of ul.children){
+    const b=li.querySelector('[data-m=obuy]'),sub=li.querySelector('.sub'),em=li.querySelector('em'),i=+(b?.dataset.i??li.querySelector('.ex-det')?.dataset.id),x=L[i];
+    sub.className='pg-price';if(x){sub.textContent=x.c;if(!em&&S.org.c<x.c)sub.classList.add('warn')}li.firstElementChild.after(sub);
+    if(b?.disabled)b.textContent=x&&shopRank(x)?'未達':'不足';
+  }
+  pgShell(c,'trade',{title:inAcad()?'院值殿':'貢獻堂',right:pgCtr(),back:'sect',backName:'宗門'});
+}
+// 閉關預估：以目前每月修為直接相乘，遇瓶頸為止
+function pgEst(n){
+  if(atNeck())return '打磨根基';
+  if(S.inj>0)return S.inj>=n?'先養傷':'養傷後修煉';
+  const left=Math.max(0,Math.ceil(R().need.slice(S.stage).reduce((a,b)=>a+b,0)-S.xw)),v=Math.round(rate(true)*n);
+  return v>=left?`約 +${left}，到瓶頸`:`修為約 +${v}`;
+}
+function pgCave(c){
+  const p=c.querySelector('h3').nextElementSibling,B=[...c.querySelectorAll('[data-m=ocave],[data-m=secx]')],stone=c.querySelector('[data-m=ostone]'),bao=c.querySelector('[data-m=obao]'),heal=c.querySelector('[data-m=healm]'),plus=c.querySelector('.steps'),fold=c.querySelector('details.fold'),h4=plus.previousElementSibling;
+  const grid=pgEl('<div class="pg-cave"></div>');
+  for(const b of B){const n=+b.dataset.id||0;b.innerHTML=n?`${b.textContent}<small>${pgEst(n)}</small>`:'自訂年數<small>自己填要閉關多久</small>';grid.append(b)}
+  p.replaceWith(grid);c.querySelectorAll(':scope>.seg,:scope>.pick').forEach(e=>e.remove());
+  const add=[];
+  if(heal){const s=pgEl(`<section class="pg-card pg-r"><div><b class="warn">閉關療傷</b><small>${heal.querySelector('small').textContent}</small></div></section>`);heal.className='pg-k';heal.textContent='療傷';s.append(heal);add.push(s)}
+  const lis=[...plus.children],st=lis.find(e=>e.textContent.startsWith('靈石輔修'));
+  const s=pgEl(`<section class="pg-card pg-r"><div><b>靈石輔修</b><small>${st.textContent.replace(/^靈石輔修：[開關]，閉關時/,'')}</small></div></section>`);
+  stone.removeAttribute('style');stone.className='pg-sw'+(S.useStone?' on':'');stone.textContent='';stone.setAttribute('role','switch');stone.setAttribute('aria-checked',!!S.useStone);stone.setAttribute('aria-label','靈石輔修');s.append(stone);add.push(s);
+  if(bao){const e=pgEl(`<section class="pg-card pg-r"><div><b>閉關報備</b><small>${bao.disabled?'<span class="warn">築基以上才能報備</span>':S.org.pre?`已預繳 ${S.org.pre} 年，不會被年貢叫醒`:'預繳年貢，閉關中不會被叫醒'}</small></div></section>`);bao.removeAttribute('style');bao.className='pg-k';bao.textContent=S.org.pre?'查看':'報備';e.append(bao);add.push(e)}
+  const rows=lis.filter(e=>e!==st).map(e=>{const m=e.innerHTML.match(/^(.*)：(?:閉關時)?修煉 ([+−]\d+%)(.*)$/);return m&&!/warn|ylnote/.test(e.innerHTML)?`<div class="pg-r"><span>${m[1].replace(/^洞府（(.*)）$/,'$1').replace(/^宗門靈脈/,'靈脈')}${m[3]?`<small>${m[3].replace(/^，/,'')}</small>`:''}</span><span class="gtxt">${m[2]}</span></div>`:`<div class="pg-r"><span>${e.innerHTML}</span></div>`});
+  add.push(pgEl(`<section class="pg-card pg-plus"><b class="gold">目前的加成</b>${rows.join('')}</section>`));
+  const table=fold.querySelector('table');
+  if(table){const nx=S.org.r+1<SRANK.length?`下一級：${SRANK[S.org.r+1]} +${SCAVE[S.org.r+1]+(SECTS[sid0()].cave||0)}%`:'已是最高';const d=pgEl(`<details class="fold pg-fold" data-fold="pg-cave" ${foldO('pg-cave',false)}><summary>洞府等級<small>${nx}</small></summary><div></div></details>`),note=table.nextElementSibling;table.previousElementSibling.remove();d.lastElementChild.append(table,note);add.push(d)}
+  const help=[...fold.children].filter(e=>e.tagName!=='SUMMARY');help.unshift(pgEl('<p>按鈕下的修為是照目前設定估算，實際會受心境、頓悟與靈石存量影響。</p>'));
+  h4.remove();plus.remove();fold.remove();grid.after(...add);
+  pgShell(c,'cave',{title:S.org?inAcad()?'書院洞府':'宗門洞府':'洞府閉關',right:`<span>每月修為 <b>${Math.round(rate(true))}</b></span>`,help,back:S.org?'sect':'',backName:'宗門'});
+}
 // 歷練、遊歷：從底部展開
 function pgTrip(c,tour){
   $('modal').classList.add('sht');c.classList.add('sht');
@@ -31273,15 +31422,26 @@ Object.assign(OH,{
   h2back:k=>{closeModal();if(k)h2Show(k)},
   pghelp:k=>{pgHelp=pgHelp===k?'':k;$('card').querySelector('.pg-help').hidden=!pgHelp},
   pgall:()=>{pgAll=!pgAll;alchModal()},
+  pgallt:()=>{pgAllT=!pgAllT;talModal()},
+  pgqi:k=>{pgQi=k;qiModal();$('card').scrollTop=0},
+  pgzhen:k=>{pgZhen=k;zhenModal();$('card').scrollTop=0},
+  pgtask:k=>{pgTask=k;boardModal();$('card').scrollTop=0},
+  exaff:()=>{exAff=!exAff;try{window.localStorage.setItem('jx_exaff',exAff?'1':'0')}catch{}shopModal2()},
   pgshop:k=>{pgShop=k;pgQty='';shopModal();$('card').scrollTop=0},
   pgq:id=>{pgQty=id;if(id)shopQty[id]=1;shopModal()},
   pgwt:k=>{pgWt=k;wtModal()}
 });
 {const m0=modal;modal=function(...A){$('modal').classList.remove('pg','sht');return m0.apply(this,A)}}
-{const P=(fn,dec)=>function(...A){const r=fn.apply(this,A);if(h2On&&$('modal').open)dec($('card'));return r};
+{const P=(fn,dec,t)=>function(...A){const r=fn.apply(this,A),h=$('card').querySelector('h3');if(h2On&&$('modal').open&&(!t||h&&t.includes(h.textContent)&&!h.classList.contains('pg-old')))dec($('card'));return r};
+  talModal=P(talModal,pgTal,['洞府符房']);qiModal=P(qiModal,pgForge,['洞府器房']);zhenModal=P(zhenModal,pgZhenPage,['洞府陣房']);
+  boardModal=P(boardModal,pgBoard,['任務清單','委託清單']);shopModal2=P(shopModal2,pgTrade,['貢獻堂','院值殿']);caveModal=P(caveModal,pgCave,['洞府閉關']);
   alchModal=P(alchModal,pgDan);shopModal=P(shopModal,pgShopPage);wtModal=P(wtModal,pgWtPage);
   areaModal=P(areaModal,c=>pgTrip(c,0));tourModal=P(tourModal,c=>pgTrip(c,1))}
-{const c0=closeModal;closeModal=function(...A){pgHelp='';pgQty='';pgWt='';return c0.apply(this,A)}}
+{const c0=closeModal;closeModal=function(...A){pgHelp='';pgQty='';pgWt='';pgTask='';pgQi='make';pgZhen='arr';if(h2On&&!FUS.active)FUS.tab='draw';return c0.apply(this,A)}}
+// 從貢獻堂繳年貢、從洞府報備，做完留在原頁
+{const on=k=>h2On&&navStack[navStack.length-1]?.k===k,pay=OH.opay;
+ OH.opay=(...A)=>{if(!on('shopModal2'))return pay(...A);payDues();save();render();shopModal2()};
+ for(const m of ['obaoy','obaox','obaob']){const f=OH[m];OH[m]=(...A)=>{const cave=on('caveModal');f(...A);if(cave&&S.org)caveModal()}}}
 {const f0=OH.wtacc;OH.wtacc=function(...A){pgWt='';return f0.apply(this,A)}}
 // 買完就收起數量；指引直接指定店鋪時，切到那一家
 $('card').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m==='buy'||m==='mbuy')pgQty=''},true);

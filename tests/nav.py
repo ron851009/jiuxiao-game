@@ -55,6 +55,8 @@ def run(browser, width, height):
         tap('#card [data-m=close],#card [data-m=h2back]')
 
     def blank():
+        if ev("$('modal').classList.contains('pg')"):  # 整頁樣式沒有外側空白，用底部返回鍵
+            return close()
         p.wait_for_timeout(650)
         y = ev("(()=>{const r=$('card').getBoundingClientRect();return r.top>8?r.top/2:innerHeight-(innerHeight-r.bottom)/2})()")
         p.touchscreen.tap(width / 2, y)

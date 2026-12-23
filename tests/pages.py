@@ -56,7 +56,7 @@ def run(browser, width, height):
     base = ("S.realm=2;S.stage=1;S.xw=2400;S.m=600;S.age=66*12;S.stones=5000;S.flags.explored=1;"
             "for(const [k,n] of Object.entries({herb:9,ginseng:2,core1:3,core2:2,iron:4,ink:5,fz1:4,heal:2,qi:3,honey:4}))S.bag[k]=n;S.wt=null;wtS()")
     layout = "[document.documentElement.scrollWidth<=innerWidth,$('card').scrollWidth<=$('card').clientWidth+1]"
-    acts = ("[...$('card').querySelectorAll('button[data-m]')].filter(b=>!['h2back','pghelp','pgall','pgshop','pgq','pgwt','close','sqty'].includes(b.dataset.m))"
+    acts = ("[...$('card').querySelectorAll('button[data-m]')].filter(b=>!['h2back','pghelp','pgall','pgshop','pgq','pgwt','close','sqty','org','futab','pgallt','pgqi','pgzhen','pgtask'].includes(b.dataset.m))"
             ".map(b=>[b.dataset.m,b.dataset.id||'',b.dataset.m==='buy'||b.dataset.m==='mbuy'?'':b.dataset.i||'',b.disabled].join('|'))")
 
     # 新舊版逐頁比對：同一個按鈕、同樣能不能按
@@ -81,6 +81,33 @@ def run(browser, width, height):
             ('坊市・拍賣', '', "shopTab='auc';shopModal()"), ('坊市・黑市', '', "shopTab='black';shopModal()")):
         lost, more, ok = pages(setup, call)
         check(not lost and not more and all(ok), f'{name}：按鈕與舊版一致 {sorted(lost)[:4]} {sorted(more)[:4]} {ok}')
+    # 第二批：制符、煉器、陣法、宗門任務、貢獻堂、洞府閉關
+    org = "S.org={t:'sect',sid:'qingyun',r:1,guest:0,c:320,m0:0,joined:0,strike:0,best:0,earned:500,paid:20};"
+    rich = "S.realm=4;S.stones=90000;for(const k in ITEMS)S.bag[k]=9;S.tal={xp:60,runes:[...RUNES],known:TAL.map(t=>t.id),book:0,ash:3};S.qi={xp:60,jue:5,scrap:4};S.arts=[mkArt('jian',1,1,'',[]),mkArt('jia',2,1,'',[])];S.arts[0].dur=40;zInit();S.zhen.xp=99;S.zhen.tu=Object.keys(ZTU);S.zhen.szl=['qingyun'];"
+    forge = ("pgQi='fix';qiModal()", "pgQi='ride';qiModal()", "pgQi='make'")
+    zhen = tuple(f"pgZhen='{k}';zhenModal()" for k in ('pan', 'sect', 'tu', 'arr'))
+    task = ("pgTask='call';boardModal()", "pgTask='hall';boardModal()", "pgTask=''")
+    acad = "S.org={t:'acad',r:0,guest:0,c:320,m0:0,joined:0,strike:0,best:0,earned:0,paid:0};"
+    for tag, st in (('平常', ''), ('空手', "S.bag={};S.stones=0;"), ('齊全', rich)):
+        for realm in (1, 3, 5):
+            pre = org + st + f"S.realm={realm};board();"
+            for name, call, extra in (
+                    ('制符', 'talModal()', ()), ('煉器', 'qiModal()', forge), ('陣法', 'zhenModal()', zhen),
+                    ('宗門任務', 'boardModal()', task), ('洞府閉關', 'caveModal()', ()),
+                    ('洞府閉關・帶傷', 'S.inj=5;caveModal()', ()), ('散修閉關', 'S.org=null;caveModal()', ())):
+                lost, more, ok = pages(pre, call, extra)
+                check(not lost and not more and all(ok), f'{name}・{tag}・境界 {realm} 一致 {sorted(lost)[:4]} {sorted(more)[:4]} {ok}')
+            for cat in ('pill', 'mat', 'gf', 'art'):
+                for aff in ('true', 'false'):
+                    lost, more, ok = pages(pre, f"exTab='{cat}';exAff={aff};shopModal2()")
+                    check(not lost and more <= {'opay|||false', 'opay|||true'} and all(ok), f'貢獻堂 {cat}・{tag}・境界 {realm} 一致 {sorted(lost)[:4]} {sorted(more)[:4]} {ok}')
+    for z in ('pan', 'arr'):
+        lost, more, ok = pages(rich, f"S.org=null;pgZhen='{z}';zhenModal()", zhen)
+        check(not lost and not more and all(ok), f'散修陣法 {z} 一致 {sorted(lost)[:3]} {sorted(more)[:3]}')
+    lost, more, ok = pages(acad, 'boardModal()', task)
+    check(not lost and not more and all(ok), f'書院委託一致 {sorted(lost)[:3]} {sorted(more)[:3]}')
+    lost, more, ok = pages(acad, "exTab='';shopModal2()")
+    check(not lost and not more and all(ok), '院值殿一致')
     # 買物四家店：每件都買得到，價格與可買狀態一致
     char(base)
     ev("h2On=false;shopTab='buy';shopModal();0")
@@ -152,7 +179,80 @@ def run(browser, width, height):
     tap('#card [data-m=pgall]')
     check(ev("[...$('card').querySelectorAll('.pg-chips button')].filter(b=>!b.hidden).length") == ev("RECIPES.filter(r=>!r.cure).length"), '可看全部丹方')
     tap('#card [data-m=tab-tal]')
-    check('符' in title() and not ev("$('modal').classList.contains('pg')"), '切到制符，舊頁樣式不受影響')
+    check(p.locator('#card h2').inner_text() == '制符', '切到制符')
+    close()
+    # 第二批實際操作
+    char(base + ';' + org + "S.realm=3;S.tal={xp:7,runes:[...RUNES].slice(0,6),known:['huo','qx'],book:0};S.bag.fz1=4;S.bag.ink=5")
+    tap('#h2 [data-t=craft]')
+    tap('#h2Sheet [data-h=tal]')
+    m = ev('S.m')
+    tap('#card .pg-ft [data-m=draw]')
+    check(ev('S.m') == m + 1 and ev('S.bag.fz1') == 3, '繪製耗一個月與材料')
+    tap('#buyPopOk')
+    tap('#card [data-fold=pg-rune] summary')
+    for i in range(3):
+        p.locator('#card [data-m=rune]').nth(i).tap()
+    check(p.locator('#card [data-m=tryr]').is_enabled(), '摸索新符選三道靈紋後可試畫，收合狀態不跳掉')
+    tap('#card [data-m=futab][data-id=book]')
+    check(p.locator('#card h2').inner_text() == '符譜', '打開符譜')
+    tap('#card .pg-ft [data-m=futab]')
+    check(p.locator('#card h2').inner_text() == '制符', '符譜返回制符')
+    tap('#card [data-m=fum]')
+    check('手動描符' in title(), '可進手動描符')
+    tap('#card [data-m=tal]')
+    tap('#card [data-m=tab-qi]')
+    m = ev('S.m')
+    tap('#card .pg-ft [data-m=forge]')
+    check(ev('S.m') == m + 1 and ev('S.bag.iron') == 1, '開爐耗一個月與材料')
+    tap('#buyPopOk')
+    tap('#card [data-m=pgqi][data-id=ride]')
+    check(p.locator('#card [data-m=mcraft]').count() == 2, '坐騎法寶分頁')
+    tap('#card [data-m=tab-zhen]')
+    ev('S.bag.iron=5;zhenModal();0')
+    m = ev('S.m')
+    tap('#card [data-m=zbuild]')
+    check(ev('S.m') == m + 1, '佈陣耗一個月')
+    if p.locator('#buyPopOk').is_visible():
+        tap('#buyPopOk')
+    tap('#card [data-m=h2back]')
+    check(ev('h2Open') == 'craft', '陣法返回百藝')
+    char(base)
+    ev("xtGo('plans');0")
+    check('陣圖' in p.locator('#card .pg-chips .on').inner_text(), '指引直接開到陣圖分頁')
+    close()
+    char(base + ';' + org + 'S.realm=3')
+    tap('#h2 [data-t=sect]')
+    tap('#h2Sheet [data-h=trade]')
+    check(ev('exAff') is False, '貢獻堂預設顯示全部')
+    left = ev('duesLeft()')
+    if left:
+        tap('#card [data-m=opay]')
+        check(ev('duesLeft()') == 0 and p.locator('#card h2').inner_text() == '貢獻堂', '繳年貢後留在貢獻堂')
+    c = ev('S.org.c')
+    p.locator('#card [data-m=obuy]:enabled').first.tap()
+    check(ev('S.org.c') < c, '兌換扣貢獻')
+    if p.locator('#buyPopOk').is_visible():
+        tap('#buyPopOk')
+    tap('#card [data-m=exaff]')
+    check(ev("exAff&&localStorage.getItem('jx_exaff')") == '1' and p.locator('#card [data-m=obuy]:disabled').count() == 0, '只看換得起的可切換並記住')
+    tap('#card [data-m=exaff]')
+    tap('#card [data-m=h2back]')
+    check(ev('h2Open') == 'sect', '貢獻堂返回宗門')
+    tap('#h2Sheet [data-h=task]')
+    tap('#card [data-m=pgtask][data-id=hall]')
+    p.locator('#card [data-m=otk]:enabled').first.tap()
+    tap('#card [data-m=otask]')
+    check('任務堂' in p.locator('#card .tabs .on').inner_text(), '任務詳情返回原分頁')
+    tap('#card [data-m=h2back]')
+    tap('#h2Sheet [data-h=hall]')
+    tap('#card [data-m=ostone]')
+    check(ev('S.useStone') is True and p.locator('#card .pg-sw.on').count() == 1, '靈石輔修開關')
+    tap('#card [data-m=obao]')
+    tap('#card [data-m=obaob]')
+    check(p.locator('#card h2').inner_text() == '宗門洞府', '閉關報備返回洞府')
+    m = ev('S.m')
+    tap('#card [data-m=ocave][data-id="1"]')
+    check(ev('S.m') == m + 1, '閉關一月')
     close()
     char(base)
     tap('#h2 [data-t=world]')
