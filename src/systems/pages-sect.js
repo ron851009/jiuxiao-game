@@ -36,7 +36,7 @@ const pgSectInfo=(k,join)=>{
     pgEl(pgLines([join&&['入門',SRANK[rk]],['年貢',S.org?.guest?'客卿不必繳':`${join?rk>=2?'核心弟子以上免繳':`每年 ${Q(rk)}`:`外門 ${Q(0)}、內門 ${Q(1)}，核心弟子以上免繳`}`],['功法',s.gf.map(g=>`《${GF[g].n}》`).join('')]].filter(Boolean)))]};
 function pgPeek(k){
   const s=SECTS[k];if(!s)return;
-  modal(`<h3>${s.n}・門派</h3><div class="row"></div>`);const c=$('card'),why=pgSectWhy(k);
+  modal(`<h3>${s.n}・門派</h3><div class="row"></div>`);const c=$('card'),why=S.org?'你已經有宗門了':pgSectWhy(k);
   pgPut(c,pgBox(...pgSectInfo(k,1),why?pgEl(`<p class="warn">${why}</p>`):null));
   pgShell(c,'peek',{title:s.n,right:`<span>${s.tag}</span>`,label:'返回',main:why?null:pgEl(`<button type="button" class="go" data-m="ojoin" data-id="${k}">拜入${s.n}</button>`)});
 }

@@ -56,7 +56,7 @@ function pgShopPage(c){
       else if(open){b.textContent=`買 ${b.dataset.i} ${itemUnit(id)}`;sub.textContent=`共 ${one*+b.dataset.i}`;b.classList.add('go');act.insertAdjacentHTML('afterbegin',pgBtn('pgq','','取消'))}
     }
   }
-  pgShell(c,'shop-'+shopTab,{title:'清河坊市',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,help,back:h2Fate()?'':'world',backName:'江湖'});
+  pgShell(c,'shop-'+shopTab,{title:'清河坊市',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,help,back:h2Slim()?'':'world',backName:'江湖'});
 }
 // 會打起來的委託：驅退，以及途中有敵人的護送、護法、守衛
 const pgFight=d=>d.hw?['h4','h9','h13','h14'].includes(d.k):!d.calm&&['slay','escort','ward','guard'].includes(d.sk.k);

@@ -137,6 +137,23 @@ def run(browser, width, height):
 
     # 執念期間：委託板、任務、人際收起；主線頁保留支線、里程碑、章回；了結後開放一次
     fate = "S.realm=1;S.stage=1;S.xw=10;S.fate={id:'cure',phase:13,advCnt:7,advSnap:0,flaw:1,sick:28,hist:['第 1 年・測試']}"
+    # 改版前就開始的存檔（沒有 S.unl、S.nq）：執念進行中也有江湖，任務、人際照常
+    for f in (fate, "S.realm=3;S.fate={id:'revenge',phase:3,flaw:0,hist:[]}"):
+        char(f + ';S.flags.h2fate=1;S.flags.su=1')
+        nav = p.locator('#h2Nav').inner_text()
+        check('江湖' in nav and '坊市' not in nav, '舊存檔執念進行中，第二格是江湖')
+        check(p.locator('#h2Sheet').is_hidden() and not ev('!!S.flags.h2fate'), '舊存檔不會誤跳執念了結')
+        for k, want in (('quest', '任務'), ('rel', '人際'), ('wt', '委託'), ('shop', '坊市')):
+            tap('#h2 [data-t=world]')
+            tap(f'#h2Sheet [data-h={k}]')
+            check(want in title(), f'舊存檔 江湖 → {k} 開啟「{title()}」')
+            tap('#modal [data-m=h2back]')
+            check(ev('h2Open') == 'world', f'{k} 返回江湖')
+            ev('h2Hide();0')
+        tap('#h2 [data-h=line]')
+        check('主線' in title() or ev('!!S.fate.mail') and bool(title()), f'舊存檔主線入口照常「{title()}」')
+        close()
+    fate += ';S.nq=1'
     char(fate)
     nav = p.locator('#h2Nav').inner_text()
     check('坊市' in nav and '江湖' not in nav, '執念期間第二格是坊市')

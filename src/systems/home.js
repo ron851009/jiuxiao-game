@@ -9,7 +9,9 @@ const h2Ic=k=>`<img class="h2-ic" src="./img/icons/${k}.webp" alt="" width="48" 
 // 讀檔時別的系統會先呼叫，所以用函式宣告；h2Ready 之前一律視為不限制
 var h2Ready;
 function h2Fate(){const f=S?.fate;return !!(f&&f.id!=='free'&&!f.done)}
-function h2Quiet(){return !!h2Ready&&h2On&&h2Fate()}
+// 執念期間精簡只套用在改版後才開始的角色（S.unl：第一世、S.nq：所有新角色）；改版前的存檔保留江湖
+function h2Slim(){return !!(S?.unl||S?.nq)&&h2Fate()}
+function h2Quiet(){return !!h2Ready&&h2On&&h2Slim()}
 const H2_KEYHOLE='<svg class="h2-lk" viewBox="0 0 24 24" aria-label="未開放"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.500v11h-13V10zm2.200 0h5.600V7a2.800 2.800 0 0 0-5.600 0z"/></svg>';
 const h2Old=a=>document.querySelector(`.acts [data-a="${a}"]`)?.click();
 const h2Num=v=>Math.round(v*10)/10;
@@ -153,14 +155,14 @@ function h2Render(){
     ${ahe!==null?`<button type="button" class="h2-box h2-ahe" data-h="fate"><span>${h2AheTxt(ahe)}</span>${ahe<=(S.fate.sleep?120:36)?`<span class="r">${S.fate.sleep?'記得續棺':'閉關前先續命'}</span>`:''}</button>`:''}
     ${h2Panel()}
     <button type="button" class="h2-log" id="h2Log" data-h="log"><i>紀事</i><span>${esc(x?x.s:'')}</span><em>全部 ›</em></button></div>`;
-  const fate=h2Fate(),dot={world:!fate&&(h2Urgent()||visitPending().length>0),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
+  const fate=h2Slim(),dot={world:!fate&&(h2Urgent()||visitPending().length>0),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
   $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Lock(k)?'lock':h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${h2Lock(k)?H2_KEYHOLE:dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
   // 紀事放得下才出現
   root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&root.scrollHeight>innerHeight+1)lg.hidden=true;
   if(root.scrollHeight>innerHeight+1)root.classList.add('tight');
   if(h2Open)h2Draw();
   if(fate)S.flags.h2fate=1;
-  else if(S.flags.h2fate&&!S.dead&&!$('modal').open){delete S.flags.h2fate;save();h2Show('opened')}
+  else if(S.flags.h2fate&&!S.dead&&!$('modal').open){delete S.flags.h2fate;save();if(!h2Fate())h2Show('opened')}
 }
 
 /* 第一層選單 */
@@ -206,7 +208,7 @@ const H2_SHEET={
     +h2Row('','old','切回舊版首頁','隨時可以再切回來')+h2Row('','reset','<q class="r">重新開始</q>','放棄目前角色')]},
   sec:h2Sec,
   guide:()=>{const L=h2Line();return ['仙途指引',rn(),`<div class="h2-guide">${$('xtAdvice').innerHTML}</div>${h2Row('','mq','里程碑與獎勵','達成就能領取')}`]},
-  newqi:()=>{const f=h2Fate(),a=h2Ahe();return ['踏入煉氣期','新開放',h2New([['mount','歷練、遊歷','出門找機緣、遇見人'],f?['shop','坊市','買賣丹藥、藥材、書籍']:['world','江湖','委託板、坊市、任務'],['sect','拜入宗門','先前只能看，現在可以拜師'],['art','法寶','在行囊裡裝備'],...(a!==null?[['pill','送藥回鄉',h2AheTxt(a)+'，到「主線」送藥']]:[])])+'<p class="h2-note">第一次歷練回來，再開放百藝與洞府</p>']},
+  newqi:()=>{const f=h2Slim(),a=h2Ahe();return ['踏入煉氣期','新開放',h2New([['mount','歷練、遊歷','出門找機緣、遇見人'],f?['shop','坊市','買賣丹藥、藥材、書籍']:['world','江湖','委託板、坊市、任務'],['sect','拜入宗門','先前只能看，現在可以拜師'],['art','法寶','在行囊裡裝備'],...(a!==null?[['pill','送藥回鄉',h2AheTxt(a)+'，到「主線」送藥']]:[])])+'<p class="h2-note">第一次歷練回來，再開放百藝與洞府</p>']},
   mile:h2MileSheet,
   opened:()=>['執念了結','新開放',h2New([['world','江湖','「坊市」變回「江湖」'],['wt','委託板','接江湖委託，賺靈石'],['rel','人際','遇過的人，好感都還記著'],['quest','任務','仙途指引、九幽之謎']])+'<p class="h2-note">往後和自由問道一樣</p>'],
   tide:()=>['九幽魔潮',`剩 ${S.mo.end-S.m} 個月`,'<p class="h2-note">九幽之門的封印鬆動，魔物從北境裂口湧出。這段期間外出會遇到魔物攻村、小城求援；故人與師尊也可能負傷。守住的村、城越多，魔潮的後患越小。</p>']
@@ -326,7 +328,7 @@ $('h2').addEventListener('click',e=>{
   if(h2Lock(t))return h2Tip(h2Lock(t));
   if(h2Open===t)return h2Hide();
   if(S.dead||blocked())return;
-  if(t==='world'&&h2Fate()){h2Hide();return shopModal()}
+  if(t==='world'&&h2Slim()){h2Hide();return shopModal()}
   if(t==='sect'&&!S.org){h2Hide();return orgModal()}
   h2Show(t);
 });
@@ -334,7 +336,7 @@ $('bNewHome').addEventListener('click',e=>{e.stopPropagation();h2Switch(true)});
 OH.h2go=k=>{if(k!=='heal'&&!H2_FREE.includes(k)&&blocked())return;H2_GO[k]?.()};
 
 /* 執念期間：主線頁集中一處；訪客與口信先不來，好感照記 */
-{const o0=openFateModal;openFateModal=function(){return h2Quiet()&&!S.fate.mail?h2Fated():o0.apply(this,arguments)}}
+{const o0=openFateModal;openFateModal=function(){return h2On&&h2Fate()&&!S.fate.mail?h2Fated():o0.apply(this,arguments)}}
 {const v0=visitDeliver;visitDeliver=function(){return h2Quiet()?'':v0.apply(this,arguments)}}
 {const p0=visitPending;visitPending=function(){return h2Quiet()?[]:p0.apply(this,arguments)}}
 {const q0=questModal;questModal=function(){const r=q0.apply(this,arguments);

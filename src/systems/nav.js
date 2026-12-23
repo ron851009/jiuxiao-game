@@ -87,6 +87,12 @@ for(const k of ['me','log','all','talent','ver','hist','life'])H2_GO[k]=navPage(
  explore=done(explore);tourGo=done(tourGo);renderEvent=done(renderEvent);showResult=done(showResult);breakThrough=done(breakThrough);
  renderBattle=done(renderBattle);renderTrib=done(renderTrib);deathModal=done(deathModal);creation=done(creation);
  seclude=done(seclude,1);healGo=done(healGo,1)}
+// 入宗成功：看完結果直接進宗門選單；已經有宗門就不會再入門一次
+for(const m of ['ojoin','oexam']){const f=OH[m];OH[m]=(...A)=>{
+  if(m==='ojoin'&&S.org)return orgModal();
+  const had=!!S.org,r=f(...A);
+  if(!had&&S.org){navReset();navRoot='sect';if(!navOpen())navHome()}
+  return r}}
 // 視窗真的關掉、沒有接著開下一個，就清掉這一路的紀錄
 {const c0=closeModal;closeModal=function(...A){const r=c0.apply(this,A);setTimeout(()=>{if(!navOpen()&&!$('hmodal').open)navReset()});return r}}
 document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();if(e.target.closest?.('#h2'))navRoot=h2Open},true);
