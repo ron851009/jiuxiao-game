@@ -52,7 +52,7 @@ def run(browser, width, height):
         p.wait_for_timeout(60)
 
     def close():
-        tap('#card [data-m=close],#card [data-m=h2back]')
+        tap('#card [data-m=close],#card [data-m=h2back],#card [data-m=svback]')
 
     def blank():
         if ev("$('modal').classList.contains('pg')"):  # 整頁樣式沒有外側空白，用底部返回鍵
@@ -118,7 +118,7 @@ def run(browser, width, height):
     check(title() == '選單:world', '江湖過客分頁返回江湖選單')
 
     # 個人頁 → 天賦／全部狀態／境界表 → 個人頁
-    for k in ('all', 'talent', 'realm'):
+    for k in ('life', 'realm'):
         new()
         p.locator('#h2 [data-h=me]').first.tap()
         tap(f'#card [data-id={k}]')

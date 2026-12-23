@@ -12,7 +12,7 @@ function pgShell(c,key,o){
   (tabs||c.querySelector('.pg-hd')).after(box);
   let row=[...c.children].reverse().find(e=>e.classList.contains('row')&&!e.classList.contains('inline'));
   if(!row){row=document.createElement('div');c.append(row)}
-  row.className='row pg-ft';row.innerHTML=pgBtn('h2back',o.back||'',o.back?'返回'+o.backName:'返回首頁');
+  row.className='row pg-ft';row.innerHTML=pgBtn('h2back',o.back||'',o.back?'返回'+o.backName:o.label||'返回首頁');
   if(o.main)row.append(o.main);
   c.append(row);
 }

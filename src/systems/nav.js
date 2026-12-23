@@ -41,7 +41,7 @@ function navPage(key,fn,o={}){
 // 新樣式整頁的底部鍵：不是從該選單進來的，就只寫「返回」
 function navFoot(){
   const b=$('card').querySelector('.pg-ft [data-m=h2back]');
-  if(b&&(navStack.length>1||navRoot&&navRoot!==b.dataset.id)){b.textContent='返回';b.dataset.id=''}
+  if(b&&(navStack.length>1||navRoot&&navRoot!==b.dataset.id)){if(b.textContent!=='取消')b.textContent='返回';b.dataset.id=''}
 }
 function navHome(){const k=navRoot;closeModal();navReset();if(k&&h2On&&S&&!S.dead&&!creating&&!S.flee&&!S.pendJ&&!S.jud)h2Show(k)}
 function navBack(){
@@ -78,6 +78,7 @@ Object.assign(OH,{
 alchModal=navPage('alch',alchModal,{g:'craft'});talModal=navPage('tal',talModal,{g:'craft'});qiModal=navPage('qi',qiModal,{g:'craft'});zhenModal=navPage('zhen',zhenModal,{g:'craft'});
 {const g=()=>h2On?'people':'';relModal=navPage('relModal',relModal,{g});tnList=navPage('tnList',tnList,{g});wnList=navPage('wnList',wnList,{g})}
 relDetail=navPage('rel',relDetail,{id:1});tnDetail=navPage('tn',tnDetail,{id:1});wnDetail=navPage('wn',wnDetail,{id:1});questDetail=navPage('quest',questDetail,{id:1});
+pgPeek=navPage('peek',pgPeek,{id:1});
 saveModal=navPage('save',saveModal,{skip:()=>creating});
 openFateModal=navPage('fate',openFateModal,{skip:()=>!S?.fate||S.fate.mail});
 for(const k of ['me','log','all','talent','ver','hist','life'])H2_GO[k]=navPage('h2'+k,H2_GO[k]);
