@@ -229,7 +229,7 @@ function pgTrip(c,tour){
   h.insertAdjacentHTML('afterend',`<div class="sht-kv">${kv.map(([a,b,k])=>`<p><b class="${k}">${a}</b>${b}</p>`).join('')}${gold?`<p>${gold}</p>`:''}${hurt()?`<p class="warn">傷勢未癒，還要 ${S.inj} 個月</p>`:''}</div>`);
   info?.remove();if(!tour)pick.classList.add('two');
   for(const b of pick.children){const s=b.querySelector('small');if(b.disabled||!s)continue;if(/高危險|極危險|魔氣/.test(s.textContent))s.className='warn';else if(/開啟中/.test(s.textContent))s.className='gtxt'}
-  if(seg){const b=seg.querySelector('button');b.innerHTML=`<b>傳送陣</b><small>${TP_COST()} 靈石・一日來回</small><em class="${S.tpNext?'gold':''}">${S.tpNext?'使用':'不使用'}</em>`;pick.after(seg)}
+  if(seg){const b=seg.querySelector('button');b.innerHTML=`<b>傳送陣</b><small>${TP_COST()} 靈石・一日來回</small><em class="${S.tpNext?'gold':''}">${S.tpNext?'使用':'不使用'}</em>`;pick.after(seg);if(tpShort())b.querySelector('em').outerHTML='<em class="warn">靈石不足</em>';const w=c.querySelector('.tp-warn');if(w)seg.after(w)}
   const row=c.querySelector('.row');if(row)row.querySelector('button').textContent='關閉';
 }
 Object.assign(OH,{
