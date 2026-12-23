@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.43";color:#ffab52}
-html.jx-test .foot::before{content:"修正拜入宗門後還能再按一次拜入；改版前的存檔，執念未了結也能使用「江湖」。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.44";color:#ffab52}
+html.jx-test .foot::before{content:"事件、結果、出關、主線信件與確認視窗換成新樣式。點結果頁上方的山水等於回洞府；出關時要處理的事可以直接點過去。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -688,7 +688,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.48</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營與宗門各頁也換成新樣式；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.49</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果也換成新樣式；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -903,6 +903,25 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.sht .pick button{min-height:62px;padding:9px 13px;border:1px solid transparent;border-radius:12px;background:#232b27;text-align:left}.card.sht .pick button:disabled{background:#1a1f1d;opacity:1;color:#74776f}.card.sht .pick button:disabled small{color:#74776f}.card.sht .pick b{font-size:17px}.card.sht .pick [data-m=wtgo]{border-color:#a07a3c;background:#2c2413}
 .card.sht .seg button{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #454d48;border-radius:11px;background:none;color:var(--ink)}.card.sht .seg small{flex:1;text-align:left;font-size:13px;color:var(--dim)}.card.sht .seg em{font-style:normal;font-size:14.5px;color:#cfc8b8}.card.sht .seg b{font-weight:400}
 .card.sht>.row:last-child{margin:0 -16px;padding:4px 16px calc(8px + var(--safe-bot));background:#161b19;border:0}.card.sht>.row button{border:0;background:none;color:var(--ink)}
+/* V17.6.49 事件、結果與確認 */
+.card.pg.pg-scene{padding-top:0;gap:0;background:#0d0f0e;overflow:hidden}
+.pg-art{flex:1 1 0!important;min-height:calc(var(--safe-top) + 64px);margin:0 -16px -26px!important;background:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/wild.webp);background-position:0 0,36% 40%;background-size:100% 100%,cover;background-repeat:no-repeat}.pg-scene.art .pg-art{background-position:0 0,50% 62%}
+.pg-scene>.pg-hd{position:relative;min-height:40px}.card .pg-hd .dif{padding:2px 10px;border:1px solid;border-radius:12px;font-size:13.5px;font-weight:700}
+.card.pg>.pg-say{flex:0 1 auto;min-height:72px;overflow-y:auto;padding:10px 0 14px}.pg-say>*{margin:0 0 10px!important}.pg-say>:last-child{margin-bottom:0!important}.pg-say>p,.pg-say .mail-body{font-size:16.5px;line-height:1.72;color:#e4dcc8}.pg-say>p.small{font-size:14px;color:var(--dim)}.pg-say>p.warn{color:#e0735f}.pg-say>p.gold{color:var(--gold)}.pg-say .mail-from{font-size:13.5px}
+.card.pg>.pg-dock{flex:none;max-height:60%;overflow-y:auto;margin:0 -16px;padding:12px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632;display:grid;gap:9px}
+.card.pg .pg-dock .pick{gap:9px;margin:0}.card.pg .pg-dock .pick button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:56px;border:1px solid #4a524c}.pg-dock .pick b{grid-column:1;font-size:16.5px;line-height:1.4}.pg-dock .pick b:only-child{grid-column:1/-1}.pg-dock .pick small{grid-column:1;font-size:13px}.pg-dock .pick em{grid-column:2;grid-row:1/span 2;font-style:normal;font-size:15px;font-weight:700;color:var(--gold)}.pg-dock .pick em.warn{color:#f08a7b}.pg-dock .pick em.gtxt{color:#8fcfa6}
+.card .pg-dock .talbar{margin:0}.card .pg-dock .talbar button{min-height:44px;border-color:#5c635e;border-radius:9px;background:none;color:var(--ink);font-size:14.5px}.card .pg-dock .talbar button.on{border-color:var(--gold);background:#2c2413;color:var(--gold)}
+.pg-dock .fate-opts{margin:0}.card .pg-dock .row,.card.pg-ask>.row:last-child,.card.pg-ask .pg-wrap>.row{display:flex;gap:10px;margin:0}
+.card .pg-dock .row button,.card.pg-ask>.row button,.card.pg-ask .pg-wrap>.row button{flex:1;min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c;color:var(--ink);font-size:16px}
+.card .pg-dock .row button.go,.card.pg-ask>.row button.go,.card.pg-ask .pg-wrap>.row button.go{flex:1.5;border-color:var(--gold);background:var(--gold);color:#1a1408;font-size:17.5px;font-weight:900}.card .pg-dock .row button.go:disabled,.card.pg-ask .row button.go:disabled{border-color:#3a413c;background:none;color:#74776f;opacity:1}.card .pg-dock .row button:only-child,.card.pg-ask .row button:only-child{flex:1}
+.card.pg-ask .row button.risk{border-color:#c4604f;background:#3a1a15;color:#ffb3a5;font-weight:700}.card.sht .pick button.risk{border-color:#8a4335;background:#2a1714}.card.sht .pick button.risk b{color:#ffb3a5}
+.card.pg-ask>.row:last-child{margin:0 -16px;padding:8px 16px calc(12px + var(--safe-bot))}.card.pg-ask .pg-wrap{margin:0}.card.pg-ask .pg-wrap>.row{margin:14px 0 calc(12px + var(--safe-bot))}.card.pg-ask>p{font-size:15.5px;line-height:1.65}.card.pg-ask>p.small{font-size:14px}
+.card.sht.big{text-align:left}.card.sht.big.win,.card.sht.big:not(.fail):not(.win){text-align:center}.card.sht.big h3{font-size:30px;margin:6px 0 10px}.card.sht.big.win h3,.card.sht.big:not(.fail):not(.win) h3{justify-content:center;font-size:36px}
+.pg-gain{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg-gain>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border-radius:10px;background:#1b211e;font-size:15px}.pg-gain b{flex:none;font-size:17px}.pg-gain .wide{grid-column:1/-1}.pg-gain .bad{border:1px solid #7a3b31;background:#2a1714}.pg-gain .bad b,.pg-gain b.warn{color:#f08a7b}.pg-gain b.gtxt{color:#8fcfa6}
+.card.pg .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;padding:10px 14px;border:0;border-radius:10px;background:#1b211e;color:var(--ink);font-size:15px;line-height:1.5;text-align:left}.card.pg button.pg-li{min-height:46px}.pg-li span:last-child:not(:first-child){flex:none}
+.card.pg.rise>.pg-say{padding-bottom:26px}.card.pg.rise>*{text-align:center}.card.pg.rise>.pg-hd{justify-content:center}.card.pg.rise>.pg-hd h2{font-size:42px}.card.pg.rise>.pg-hd>div{display:none}
+.card.big.pg-scene{text-align:left}.card.pg-ask>.pick:last-child{margin-bottom:calc(16px + var(--safe-bot))}.card.pg-ask button:focus-visible,.pg-dock button:focus-visible{outline:0}
+.card .pg-lis{display:grid;gap:7px;margin:0 0 10px;padding:0;list-style:none}.card .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 14px;border-radius:10px;background:#1b211e;font-size:15px}.pg-li small{display:block;font-size:13px;color:var(--dim)}
 </style>
 <dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="提示"><div class="buy-pop-title" id="buyPopTitle" hidden></div><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
 
@@ -7158,7 +7177,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
 <li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。受傷、被追捕、被記過、心中有愧時會出現紅框，只顯示最急的一件，其餘點「全部狀態」。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
-<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
+<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）；歷練與遊歷的結果頁，點上方山水等於「回洞府」。結果頁的綠字是得到的，紅字是失去的；出關時「要處理的事」可以直接點過去，辦完按返回會回到出關頁。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
 <li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
 <li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成，達成後變成領獎，領完換下一項；不想做可按「略過這一項」。有接江湖委託時，先顯示委託的<b>下一步</b>，直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
@@ -32067,6 +32086,174 @@ $('modal').addEventListener('click',e=>{
   navDown=false;
   // 剛跳出來的視窗先擋一下，免得連點時還沒看到就關掉
   if(Date.now()-navAt<(navCur?250:600))return;
+  const b=navExit();if(b&&!b.disabled)b.click();
+});
+/* ===== V17.6.49 第五批：事件、結果、出關、主線信件與確認視窗 =====
+   全部在 modal 之後統一重排：前幾批已經換過樣式的不動；戰鬥、渡劫、手動控火與描符、創角、坐化維持原樣 */
+let pgInj=null,pgInjS=null,pgSay=0;
+const PG_KEEP='[data-m=ba],[data-m=tb],#dkx.dkplay,#fux.fuplay,.fate-mode-btn,[data-m=fate_confirm]';
+// 會讓進度、存檔或靈寵回不來的按鈕：用紅字，旁邊的「再想想」改成主要按鈕
+const PG_RISK='[data-m=new],[data-m=sldelok],[data-m=imok],[data-m=oquit],[data-m=otraitor],[data-m=lifego2],[data-m=pfreeok]';
+
+/* 選項：把括號裡的勝算、花費移到右邊；勝算低與性命之憂用紅字 */
+function pgChoice(b){
+  const t=b.querySelector('b');if(!t||b.querySelector('em'))return;
+  const m=t.textContent.match(/^(.+?)（([^（）]+)）$/);if(!m)return;
+  const [hd,...rest]=m[2].split(/[・，,]/),odd=hd.match(/勝算\s*(\d+)%/),num=/^\d+$/.test(hd)&&/靈石/.test(m[1]);
+  if(!odd&&!num&&hd.length>8)return;
+  const bad=odd?+odd[1]<40:num&&/交出|留下|賠/.test(m[1]);
+  t.textContent=m[1];
+  b.insertAdjacentHTML('beforeend',`<em class="${bad?'warn':/必定成功/.test(hd)?'gtxt':''}">${num?(bad?'−'+hd:hd+' 靈石'):esc(hd.replace(/([\u4e00-\u9fff])(\d)/,'$1 $2'))}</em>`);
+  if(rest.length){const s=rest.join('・');t.insertAdjacentHTML('afterend',`<small class="${/性命|斃命|失敗|負傷/.test(s)?'warn':''}">${esc(s)}</small>`)}
+}
+
+/* 結果文字：句尾的「心境+3」「得凝露草×2」移到下方小格，其餘照原文；認不得的一律留在文字裡 */
+let pgNames=null;
+function pgGain(s){
+  let m=s.match(/^(?:得到|獲得|得)?([\u4e00-\u9fff]{2,10}?)\s*([+＋−-])\s*(\d+(?:\.\d+)?)(%| ?年| ?個月)?$/);
+  if(m)return {n:m[1],v:(m[2]==='+'||m[2]==='＋'?1:-1)*m[3],u:(m[4]||'').trim()};
+  if(m=s.match(/^(?:重傷之下)?修為散失\s*(\d+)$/))return {n:'修為',v:-m[1],u:''};
+  if(m=s.match(/^(?:得到|獲得|又得|另得|得)\s*(\d+)\s*塊?靈石$/))return {n:'靈石',v:+m[1],u:''};
+  if(m=s.match(/^(?:你收穫了|你取到了|你取得|你採得|布包裡有|裡面有|還有|只抓到|任務完成得|得到|獲得|取得|又得|另得|得)?([^×]+?)(?:×(\d+))?$/)){
+    pgNames??=new Set(Object.values(ITEMS).map(x=>x.n));
+    if(pgNames.has(m[1])&&(m[2]||m[0]!==m[1]))return {n:m[1],v:+(m[2]||1),u:''};
+  }
+  return null;
+}
+function pgSplit(text){
+  const G=[],out=[];
+  for(const s of text.match(/[^。！？」]*[。！？」]+|[^。！？」]+$/g)||[]){
+    const end=s.match(/[。！？」]*$/)[0];let b=s.slice(0,s.length-end.length).trim();const g=[];
+    if(!/[！？」]/.test(end)&&!/「/.test(b))for(;;){
+      const i=Math.max(b.lastIndexOf('，'),b.lastIndexOf('、')),x=pgGain(b.slice(i+1).trim());
+      if(!x)break;g.unshift(x);b=i<0?'':b.slice(0,i);if(i<0)break;
+    }
+    if(g.length&&b==='重傷之下')b='';
+    G.push(...g);if(b||!g.length)out.push(g.length?b+(end||'。'):s);
+  }
+  return {text:out.join('').trim(),G};
+}
+const pgBad=g=>/心魔|業障|傷/.test(g.n)?g.v>0:g.v<0;
+function pgGains(G,hurtMo){
+  const L=[];for(const g of G){const o=L.find(x=>x.n===g.n&&x.u===g.u&&(x.v>0)===(g.v>0));o?o.v=Math.round((o.v+g.v)*10)/10:L.push({...g})}
+  if(!L.length&&!hurtMo)return null;
+  return pgEl(`<div class="pg-gain">${hurtMo?`<div class="wide bad"><span>${S.inj>24?'重傷':'負傷'}</span><b>要養 ${hurtMo} 個月</b></div>`:''}${L.map(g=>`<div class="${(g.n+g.u).length>6?'wide':''}"><span>${esc(g.n)}</span><b class="${pgBad(g)?'warn':'gtxt'}">${g.v>0?'+':'−'}${Math.abs(g.v)}${g.u}</b></div>`).join('')}</div>`);
+}
+
+/* 整頁場景：上方山水、中間文字、底部固定選項。文字太長時只捲動中間 */
+function pgScene(c,o){
+  const h=c.querySelector('h3'),dif=h.querySelector('.dif'),dock=[...(o.dock||[])].filter(Boolean),top=o.y||0;
+  const say=document.createElement('div'),ft=document.createElement('div');say.className='pg-say';ft.className='pg-dock';
+  for(const e of [...c.children])if(e!==h&&!dock.includes(e))say.append(e);
+  ft.append(...dock);h.classList.add('pg-old');
+  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');
+  const t=[...h.childNodes].filter(n=>n!==dif).map(n=>n.textContent).join('');
+  c.append(pgEl(`<div class="pg-art"${o.art?` style="background-image:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/${o.art}.webp)"`:''}></div>`),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
+  say.scrollTop=top;return {say,ft};
+}
+const pgLast=c=>[...c.children].reverse().find(e=>e.classList.contains('row')&&!e.classList.contains('inline'));
+// 主要按鈕放右邊、用金色
+const pgMain=(row,b)=>{for(const x of row.children)x.classList.toggle('go',x===b);row.append(b)};
+
+function pgEvent(c){
+  const pick=c.querySelector(':scope>.pick'),bar=c.querySelector(':scope>.talbar'),row=pgLast(c);if(!pick)return;
+  pick.querySelectorAll('button').forEach(pgChoice);
+  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':''});
+  if(curEv&&(pgInj===null||pgInjS!==curEv)){pgInj=S.inj||0;pgInjS=curEv}
+}
+function pgResult(c,row){
+  const G=[],more=row.querySelector('[data-m=area2],[data-m=tourmore]'),home=row.querySelector('[data-m=close]');let span='';
+  for(const p of [...c.querySelectorAll(':scope>p')]){
+    if(p.children.length)continue;
+    const tm=p.textContent.match(/^（此行共耗時(.+?)）$/)||p.textContent.match(/^（路程.+共耗時(.+?)）$/);
+    if(tm){span=tm[1];if(/^（此行/.test(p.textContent))p.remove();else p.className='small';continue}
+    const r=pgSplit(p.textContent);if(!r.G.length)continue;
+    G.push(...r.G);if(r.text)p.textContent=r.text;else p.remove();
+  }
+  const add=pgInj!==null&&(S.inj||0)>pgInj?S.inj:0;pgInj=null;pgInjS=null;
+  const g=pgGains(G,add),ps=[...c.querySelectorAll(':scope>p')].pop();
+  if(g)(ps||c.querySelector('h3')).after(g);
+  const go=more&&!hurt()?more:row.querySelector('.go')||home;if(go)pgMain(row,go);
+  pgScene(c,{dock:[row],right:span?'耗時 '+span:''});
+}
+function pgMail(c){
+  const box=c.querySelector('.mail-box'),opts=c.querySelector('.fate-opts'),row=pgLast(c);
+  box.replaceWith(...box.children);pgScene(c,{dock:[opts,row]});
+}
+
+/* 出關：要處理的事可以直接點過去，辦完按返回會回到這一頁 */
+function pgTodo(){
+  const L=[],add=(t,go,k)=>L.push([t,go,k]);
+  if(hurt())add(`傷勢未癒，還要 ${S.inj} 個月`,'療傷','heal');
+  for(const p of S.pets||[])if(!careOn(p)&&p.loy<40&&!inS('yushou'))add(`${petN(p)}忠誠剩 ${p.loy}`,'餵養','pet');
+  for(const m of S.mounts||[])if(MOUNT[m.k]?.live&&!careOn(m)&&m.loy<50)add(`${MOUNT[m.k].n}忠誠剩 ${m.loy}`,'餵養','mount');
+  if(S.org&&inSect()&&!S.org.guest&&duesLeft()>0)add(`今年年貢還差 ${duesLeft()}`,'處理','org');
+  for(const q of S.quests||[])if(q.due&&q.due-S.m<=3)add(`支線「${QDEF[q.id].n}」`,`剩 ${Math.max(0,q.due-S.m)} 個月`,'side');
+  return L;
+}
+function pgOut(c,html){
+  const row=pgLast(c),box=pgBox(),again=row.querySelector('[data-m=ocave]'),x=row.querySelector('[data-m=close]');let span='';
+  for(const e of [...c.children]){
+    if(e===row||e.matches('h3'))continue;
+    const m=e.matches('p')&&!e.children.length&&e.textContent.match(/^閉關(.+?)，修為增長(\d+)。([^]*)$/);
+    if(m){span='閉關'+m[1];box.append(pgEl(`<div class="pg-gain"><div><span>修為</span><b class="gtxt">+${m[2]}</b></div><div><span>年歲</span><b>${Math.floor(S.age/12)}／${life()}</b></div></div>`));if(m[3].trim())box.append(pgEl(`<p class="warn">${esc(m[3])}</p>`));continue}
+    if(e.matches('ul')){for(const li of [...e.children])if(/快到期了。$|^傷勢未癒/.test(li.textContent))li.remove();
+      if(!e.children.length){if(box.lastElementChild?.matches('h4'))box.lastElementChild.remove();continue}
+      for(const li of [...e.children])box.append(pgEl(`<p class="pg-li">${li.innerHTML}</p>`));continue}
+    if(e.textContent.trim())box.append(e);
+  }
+  const T=pgTodo();
+  if(T.length)box.append(pgEl('<h4>要處理的事</h4>'),...T.map(([t,g,k])=>pgEl(`<button type="button" class="pg-li" data-m="pgtodo" data-id="${k}"><span>${esc(t)}</span><span class="warn">${g} ›</span></button>`)));
+  pgPut(c,box);
+  x.textContent='回洞府';if(again)again.textContent=again.textContent.replace(/^繼續閉關（(.+)）$/,'再閉$1');pgMain(row,x);
+  const btn=[...row.children];pgShell(c,'cg',{title:'出關',right:`<span>${span}</span>`});c.querySelector('.pg-ft').replaceChildren(...btn);
+  const top=navStack[navStack.length-1];if(top?.k!=='cg')navStack.push({k:'cg'});
+  navCur=navStack[navStack.length-1];navCur.t=navTitle();navCur.go=()=>modal(html);
+}
+OH.pgtodo=k=>{
+  if(k==='pet'||k==='mount'){dfTab=k;return dfModal()}
+  if(k==='heal')return healModal();
+  if(k==='side')return questModal('side');
+  if(k==='org')return orgModal();
+};
+
+/* 突破大境界：整頁新境界插圖；其他大字喜訊、提醒與確認從底部展開 */
+function pgBig(c){
+  const art=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'][S.realm]||'zhuji';
+  pgScene(c,{dock:[pgLast(c)],art});c.classList.add('rise');
+}
+function pgAsk(c){
+  const wrap=c.querySelector(':scope>.dkx,:scope>.fux');if(wrap){wrap.classList.add('pg-wrap')}
+  pgSheet(c);c.classList.add('pg-ask');
+  const row=wrap?wrap.querySelector('.row:last-child'):pgLast(c);
+  for(const li of c.querySelectorAll(':scope>ul>li')){const m=li.textContent.match(/^(.+?)：(?:忠誠從 (\d+) 降到 (\d+)(.*)|(會.+))$/);if(!m)continue;
+    const ul=li.parentElement;ul.className='pg-lis';li.className='pg-li';li.innerHTML=m[5]?`<span>${esc(m[1])}</span><span class="warn">${esc(m[5])}</span>`:`<span>${esc(m[1])}忠誠${m[4]?`<small>${esc(m[4].replace(/^，/,''))}</small>`:''}</span><span class="warn">${m[2]} → ${m[3]}</span>`}
+  const r=row?.querySelector('.risk');
+  if(r&&row.children.length===2){const safe=[...row.children].find(x=>x!==r);row.prepend(r);r.classList.remove('go');safe.classList.add('go')}
+}
+function pgDress(html){
+  const c=$('card'),q=s=>c.querySelector(s);
+  if(!h2On||!S||S.dead||creating||!navOpen())return;
+  c.querySelectorAll(PG_RISK).forEach(b=>b.classList.add('risk'));
+  if(c.classList.contains('pg')||c.classList.contains('sht')||c.classList.contains('create')||q(PG_KEEP))return;
+  const h=q('h3');if(!h)return;
+  const row=pgLast(c),t=h.textContent;
+  if(q('[data-m=ch],[data-m=fr],[data-m=jd]'))return pgEvent(c);
+  if(q('.mail-box')&&q('.fate-opts')&&row)return pgMail(c);
+  if(row?.querySelector('[data-m=area2],[data-m=tourmore],[data-m=judge],[data-m=flee],[data-m=cgshow],[data-m=dbnext]')||row&&t===curArea?.n&&!q(':scope>.items'))return pgResult(c,row);
+  if(t==='出關'&&row&&q('h4,ul'))return pgOut(c,html);
+  if(c.classList.contains('win')&&/^晉入/.test(t)&&row)return pgBig(c);
+  pgAsk(c);
+}
+{const m0=modal;modal=function(...A){
+  const s=$('card').querySelector('.pg-say'),same=s&&navOpen()?navTitle():null,y=s?.scrollTop||0,r=m0.apply(this,A),n=navN;
+  pgSay=same&&same===navTitle()?y:0;
+  queueMicrotask(()=>{if(n===navN)pgDress(A[0])});
+  return r;
+}}
+// 結果頁沒有視窗外的空白：點上方山水等於按「回洞府」，事件進行中不會有反應
+$('card').addEventListener('click',e=>{
+  if(!e.target.closest('.pg-art')||Date.now()-navAt<600)return;
   const b=navExit();if(b&&!b.disabled)b.click();
 });
 

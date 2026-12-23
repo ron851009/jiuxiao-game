@@ -55,6 +55,10 @@ def run(browser, width, height):
         tap('#card [data-m=close],#card [data-m=h2back],#card [data-m=svback]')
 
     def blank():
+        if ev("!!$('card').querySelector('.pg-art')"):  # 事件與結果頁：點上方山水
+            p.wait_for_timeout(650)
+            p.touchscreen.tap(width / 2, 24)
+            return p.wait_for_timeout(60)
         if ev("$('modal').classList.contains('pg')"):  # 整頁樣式沒有外側空白，用底部返回鍵
             return close()
         p.wait_for_timeout(650)
