@@ -71,10 +71,10 @@ function pgTurnPage(c){
     li.append(pgEl(`<span class="pg-price">共 ${v*k}</span>`),pgEl(`<span class="qty-act">${pgBtn('pgturn','','取消')}<span class="qty-box">${pgBtn('pgturnq','-1','−',k<=1?'off':'')}<b class="qty-n">${k}</b>${pgBtn('pgturnq','1','＋',k>=n?'off':'')}</span>${pgBtn('pgturngo',id,`上繳 ${k} 個`,'go')}</span>`));
   }
   const w=document.createElement('div');w.className='shop-buy';w.append(ul);box.append(w)}else box.append(c.querySelector('.empty'));
-  pgPut(c,box);pgShell(c,'turn',{title:'上繳所得',right:`<span>${cur} <b>${S.org.c}</b></span>`,help:[help],label:'返回'});
+  pgPut(c,box);pgShell(c,'turn',{title:'上繳所得',right:`<span>${cur} <b>${S.org.c}</b></span>`,help:[help],label:'返回'});pgFit(c);
 }
 function pgBao(c){
-  const cr=S.org.c,free=S.org.r>=2,left=duesLeft(),w=[...c.querySelectorAll('p .warn')][0],x=c.querySelector('[data-m=obaox]'),box=pgBox(pgEl(`<section class="pg-card"><b>預繳年貢，閉關中不會被叫醒</b><small>${free?'核心弟子以上免繳年貢，不必再報備':`今年還差 ${left}，之後每年 ${quota()}`}。貢獻不夠的用靈石補，每點 ${DUES_ST} 靈石（現有 ${S.stones||0}）。</small>${S.org.pre?`<small class="gtxt">已預繳 ${S.org.pre} 年</small>`:''}</section>`));
+  const cr=S.org.c,free=S.org.r>=2,left=duesLeft(),w=[...c.querySelectorAll('p .warn')][0],x=c.querySelector('[data-m=obaox]'),box=pgBox(pgEl(`<section class="pg-card"><b>預繳年貢，閉關中不會被叫醒</b><small>${free?'核心弟子以上免繳年貢，不必再報備':`${left?`今年${duesTxt()}（${duesWhy()}）`:'今年已繳清'}，之後每年 ${quota()}`}。貢獻不夠的用靈石補，每點 ${DUES_ST} 靈石（現有 ${S.stones||0}）。</small>${S.org.pre?`<small class="gtxt">已預繳 ${S.org.pre} 年</small>`:''}</section>`));
   for(const b of [...c.querySelectorAll('[data-m=obaoy]')]){const y=+b.dataset.id,A=baoAmts(y),sp=baoSplit(y),lack=sp.us-(S.stones||0);
     const s=pgEl(`<section class="pg-card pg-r"><div><b>${y} 年</b><small>共 ${A.reduce((a,v)=>a+v,0)} 貢獻</small><small class="${b.disabled?'warn':''}">${b.disabled&&lack>0?`還差 ${lack} 靈石`:b.disabled?'預繳年數已滿':sp.us?`貢獻 ${sp.uc}＋靈石 ${sp.us}`:'只用貢獻'}</small></div></section>`);b.className='pg-k';b.textContent=b.disabled?'不足':'報備';s.append(b);box.append(s)}
   if(x){const s=pgEl(`<section class="pg-card pg-r"><div><b>取消報備</b><small>${x.querySelector('small').innerHTML}</small></div></section>`);x.className='pg-k';x.textContent='取消';s.append(x);box.append(s)}

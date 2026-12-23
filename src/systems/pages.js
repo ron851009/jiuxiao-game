@@ -189,7 +189,7 @@ function pgBoard(c){
 function pgTrade(c){
   const seg=c.querySelector('.ex-tabs'),aff=c.querySelector('.ex-aff'),ul=c.querySelector('.items'),p=c.querySelector('h3').nextElementSibling,L=shopList(),left=quota()?duesLeft():0;
   p.remove();seg.className='tabs';for(const b of seg.children){const n=b.querySelector('small').textContent;b.querySelector('small').remove();b.textContent+=' '+n}
-  if(left)seg.after(pgEl(`<section class="pg-r pg-due"><span class="warn">今年年貢還差 ${left}</span><button type="button" class="pg-k" data-m="opay" ${S.org.c?'':'disabled'}>${S.org.c&&S.org.c<left?`先繳 ${S.org.c}`:'繳年貢'}</button></section>`));
+  if(left)seg.after(pgEl(`<section class="pg-r pg-due"><span class="${duesShort()?'warn':''}">今年年貢${duesTxt()}<small class="pg-sub">${duesWhy()}</small></span><button type="button" class="pg-k" data-m="opay" ${S.org.c?'':'disabled'}>${S.org.c&&S.org.c<left?`先繳 ${S.org.c}`:'繳年貢'}</button></section>`));
   aff.className='pg-swr';aff.setAttribute('role','switch');aff.setAttribute('aria-checked',exAff);aff.removeAttribute('aria-pressed');aff.innerHTML=`<span>只看換得起的</span><i class="pg-sw${exAff?' on':''}"></i>`;
   if(ul)for(const li of ul.children){
     const b=li.querySelector('[data-m=obuy]'),sub=li.querySelector('.sub'),em=li.querySelector('em'),i=+(b?.dataset.i??li.querySelector('.ex-det')?.dataset.id),x=L[i];

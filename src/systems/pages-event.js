@@ -103,7 +103,7 @@ function pgTodo(){
   if(hurt())add(`傷勢未癒，還要 ${S.inj} 個月`,'療傷','heal');
   for(const p of S.pets||[])if(!careOn(p)&&p.loy<40&&!inS('yushou'))add(`${petN(p)}忠誠剩 ${p.loy}`,'餵養','pet');
   for(const m of S.mounts||[])if(MOUNT[m.k]?.live&&!careOn(m)&&m.loy<50)add(`${MOUNT[m.k].n}忠誠剩 ${m.loy}`,'餵養','mount');
-  if(S.org&&inSect()&&!S.org.guest&&duesLeft()>0)add(`今年年貢還差 ${duesLeft()}`,'處理','org');
+  if(S.org&&inSect()&&!S.org.guest&&duesShort()>0)add(`今年年貢還差 ${duesShort()}`,'處理','org');
   for(const q of S.quests||[])if(q.due&&q.due-S.m<=3)add(`支線「${QDEF[q.id].n}」`,`剩 ${Math.max(0,q.due-S.m)} 個月`,'side');
   return L;
 }

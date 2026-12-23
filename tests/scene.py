@@ -1,5 +1,6 @@
 """V17.6.49 事件、結果、出關、主線信件與確認視窗。從儲存庫根目錄執行 python tests/scene.py"""
 import json
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -118,10 +119,10 @@ def run(browser, width, height):
     ev('closeModal();0')
 
     # 出關：要處理的事點過去再回來
-    char("S.pets=[{u:'p1',sp:'wolf',st:0,fm:0,lv:5,xp:0,loy:24,age:36,fed:S.m,life:480}];S.pets[0].sp=PETS.wolf?'wolf':Object.keys(PETS)[0];S.org={t:'sect',sid:'qingyun',r:0,guest:0,c:5,m0:0,joined:0,strike:0,best:0,earned:0,paid:0}")
+    char("S.pets=[{u:'p1',sp:'wolf',st:0,fm:0,lv:5,xp:0,loy:24,age:36,fed:S.m,life:480}];S.pets[0].sp=PETS.wolf?'wolf':Object.keys(PETS)[0];S.org={t:'sect',sid:'qingyun',r:0,guest:0,c:5,m0:0,joined:0,strike:0,best:0,earned:0,paid:0};S.stones=0;S.flags.dues1=null")
     out = "modal(`<h3>出關</h3><p>閉關十年，修為增長1592。</p><h4>故人與支線</h4><ul class='steps'><li>青石村傳來消息。</li></ul><div class='row'><button data-m='ocave' data-id='120'>繼續閉關（十年）</button><button class='go' data-m='close'>出關</button></div>`)"
     go(out)
-    check('+1592' in txt('#card .pg-gain') and '青石村傳來消息' in txt() and '忠誠剩 24' in txt() and '年貢還差' in txt(), '出關摘要齊全')
+    check('+1592' in txt('#card .pg-gain') and '青石村傳來消息' in txt() and '忠誠剩 24' in txt() and '年貢還差 10' in txt(), '出關摘要齊全')
     check('再閉十年' in txt('#card .pg-ft'), '可以再閉一次')
     tap('#card [data-m=pgtodo][data-id=pet]')
     check(ev("$('card').textContent").find('24') > 0 and ev(title) != '出關', '點過去餵養')
@@ -265,6 +266,46 @@ def run(browser, width, height):
         b = p.locator('#card .pg-ft button').bounding_box()
         check(b['y'] + b['height'] <= height, '返回鍵在畫面內')
     ev('closeModal();0')
+
+    # 年貢：每一處的「還差」都是淨差（扣掉帳上貢獻與靈石）
+    for c, st, paid in ((7, 0, 0), (0, 0, 0), (3, 8, 2), (500, 0, 0), (0, 900, 0)):
+        char(f"S.realm=1;S.stage=1;S.m=121;S.stones={st};S.flags.dues1=null;S.org={{t:'sect',sid:'qingyun',r:1,guest:0,c:{c},m0:0,joined:0,strike:0,best:0,earned:300,paid:{paid}}}")
+        net = max(0, ev('quota()') - paid - c - st // 3)
+        left = ev('quota()') - paid
+        check(ev('duesShort()') == net and ev('duesLeft()') == left, f'淨差 {net}（未繳 {left}、貢獻 {c}、靈石 {st}）')
+        seen = {}
+        ev("h2Show('sect');0")
+        seen['宗門選單'] = p.locator('#h2Sheet').inner_text()
+        ev('h2Hide();0')
+        for k, js in (('貢獻堂', 'OH.oshop()'), ('報備', 'baoModal()')):
+            go(js)
+            seen[k] = txt()
+            ev('closeModal();0')
+        go("modal(`<h3>出關</h3><p>閉關九個月，修為增長10。</p><p class='warn'>今年的年貢還差 ${duesShort()}，帳上的貢獻與靈石都不夠補。</p><ul class='steps'></ul><div class='row'><button class='go' data-m='close'>出關</button></div>`)")
+        s = txt('#card .pg-list') if p.locator('#card .pg-list').count() else txt()
+        ev('closeModal();0')
+        check((f'今年年貢還差 {net}' in s) == (net > 0), '出關頁按鈕與內文同一個數字')
+        for k, v in seen.items():
+            nums = re.findall(r'(?:年貢|今年)還差 (\d+)', v)
+            check(all(int(x) == net for x in nums) and (nums or not net), f'{k}：還差 {nums or "（帳上足夠）"}')
+
+    # 行囊、法寶、上繳：內容少時貼齊內容
+    char("S.realm=1;S.stage=1;S.bag={herb:3,qi:2,huo:1,iron:2};S.org={t:'sect',sid:'qingyun',r:0,guest:0,c:7,m0:0,joined:0,strike:0,best:0,earned:0,paid:0}")
+    for name, js in (('行囊', 'bagModal()'), ('法寶', 'artModal()'), ('上繳', 'OH.oturn()')):
+        go(js)
+        n = max(1, p.locator('#card .tabs button').count())
+        for k in range(n):
+            if n > 1:
+                tap(f'#card .tabs button:nth-child({k + 1})')
+            check('fit' in cls() and ev(gap) < 40, f'{name} 第 {k + 1} 頁下方空白 {ev(gap):.0f}')
+            b = p.locator('#card .pg-ft button').first.bounding_box()
+            check(b['y'] + b['height'] <= height, f'{name} 返回鍵在畫面內')
+        ev('closeModal();0')
+    ev("for(const k of Object.keys(ITEMS))S.bag[k]=2;0")
+    go('OH.oturn()')
+    check('fit' not in cls() and ev("$('card').scrollHeight>$('card').clientHeight"), '東西多時仍是整頁、可捲動')
+    ev('closeModal();0')
+    check('百草谷' in ev('CHAR_ARCS.huamian[0].s()') and '百花谷' not in ev('CHAR_ARCS.huamian[0].s()'), '花眠第一段故事在百草谷')
 
     # 大境界、小喜訊
     char('S.realm=3')

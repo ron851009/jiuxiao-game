@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.48";color:#ffab52}
-html.jx-test .foot::before{content:"修正：兜售靈材寫明數量與價錢；年貢估算寫出貢獻與靈石各付多少，年底只留一筆結算；從首頁點進的頁面返回首頁；天賦與任務頁不再大片空白；說明「？」開合更穩定。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.49";color:#ffab52}
+html.jx-test .foot::before{content:"修正：年貢「還差」統一顯示扣掉帳上貢獻與靈石後的淨差；行囊、法寶與上繳所得不再大片空白；花眠故事的地點改正為百草谷。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -688,7 +688,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.53</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.54</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -939,7 +939,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .pg-scene.gone .pg-art{filter:grayscale(1) brightness(.72)}.card .pg-mark{padding:12px 14px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.card.big.pg-scene.gone .pg-hd h2{color:#e4dcc8}.card .pg-say>.pg-mark{font-size:15.5px}.pg-mark b{color:var(--gold)}
 .modal.pg.fit{place-items:end center;background:rgba(6,7,6,.68)}.card.pg.fit{height:auto;max-height:calc(100dvh - var(--safe-top) - 24px);padding-top:14px;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;background:#161b19}.card.pg.fit>.pg-ft{background:#161b19}
 .card .pg-q{touch-action:manipulation}.card .pg-q[aria-expanded=true]{color:var(--gold)}
-.card.sht .tp-warn{margin:8px 0;font-size:15px}.card.sht .seg button.on{border-color:var(--gold);background:#2c2413}.card.sht .seg em.gold{color:var(--gold)}.card.big.pg-scene{text-align:left}.card.pg-ask>.pick:last-child{margin-bottom:calc(16px + var(--safe-bot))}.card.pg-ask button:focus-visible,.pg-dock button:focus-visible{outline:0}
+.card .pg-due small{display:block;margin:2px 0 0}.card.sht .tp-warn{margin:8px 0;font-size:15px}.card.sht .seg button.on{border-color:var(--gold);background:#2c2413}.card.sht .seg em.gold{color:var(--gold)}.card.big.pg-scene{text-align:left}.card.pg-ask>.pick:last-child{margin-bottom:calc(16px + var(--safe-bot))}.card.pg-ask button:focus-visible,.pg-dock button:focus-visible{outline:0}
 .card .pg-lis{display:grid;gap:7px;margin:0 0 10px;padding:0;list-style:none}.card .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 14px;border-radius:10px;background:#1b211e;font-size:15px}.pg-li small{display:block;font-size:13px;color:var(--dim)}
 </style>
 <dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="提示"><div class="buy-pop-title" id="buyPopTitle" hidden></div><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
@@ -2331,7 +2331,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>煉氣以後建議盡早加入宗門（十二個，含兩個邪教）或天衍書院，散修沒有洞府修煉加成。新手求穩可選<b>青雲宗</b>（資源全、任務貢獻與劍器強化 +10%）或<b>寒月宮</b>（心境衰減減半、突破 +5%、心魔關 +10%）；愛玩百藝可選<b>百花谷／玄符閣／千機樓</b>；愛自由遊歷可選<b>雲遊散盟</b>。</li>
 <li><b>靈石賺取與投資</b>：宗門／書院任務（尤其 4～5 星與組隊任務）會額外撥發靈石津貼，外出歷練與下山遊歷亦有機會獲得靈石，搭配靈田種高階藥草最穩。靈石建議優先投資「<b>洞府聚靈陣 → 開啟靈石輔修 → 聚靈戒／心紋法寶</b>」。</li>
-<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處，離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
+<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處（年貢的「還差」是扣掉帳上貢獻與靈石可抵後的淨差），離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
 <li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>

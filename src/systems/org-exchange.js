@@ -24,7 +24,7 @@ function shopModal2(){
   if(!cats.some(([k])=>k===exTab))exTab=(cats.find(([k])=>L.some(x=>exCat(x)===k&&exOk(x)))||cats[0]||['pill'])[0];
   const rows=L.map((x,i)=>({x,i})).filter(({x})=>exCat(x)===exTab&&(!exAff||exOk(x)));
   const hid=L.filter(x=>exCat(x)===exTab).length-rows.length;
-  modal(`<h3>${inAcad()?'院值殿':'貢獻堂'}</h3><p>${cur} <b class="gold">${S.org.c}</b>${quota()?`　<span class="small">（今年年貢還差 ${duesLeft()}）</span>`:''}</p>
+  modal(`<h3>${inAcad()?'院值殿':'貢獻堂'}</h3><p>${cur} <b class="gold">${S.org.c}</b>${quota()?`　<span class="small">（今年年貢${duesLeft()?duesTxt():'已繳清'}）</span>`:''}</p>
   <div class="seg ex-tabs">${cats.map(([k,n])=>`<button data-m="extab" data-id="${k}" class="${k===exTab?'on':''}">${n}<small>${L.filter(x=>exCat(x)===k&&(!exAff||exOk(x))).length}</small></button>`).join('')}</div>
   <button type="button" class="ex-aff" data-m="exaff" aria-pressed="${exAff}"><i>${exAff?'✓':''}</i>只看換得起的</button>
   ${rows.length?`<ul class="items">${rows.map(({x,i})=>{const lock=shopRank(x),own=x.gf&&S.gfs.includes(x.gf),open=x.gf&&exOpen===i;return `<li><div><b>${shopName(x)}</b><span class="sub">${x.c} ${cur}</span><small>${lock?`<span class="warn">需${SRANK[x.r]}以上</span>・`:''}${x.gf?(open?shopDesc(x):exShort(x)):shopDesc(x)}${x.gf?`<br><button type="button" class="ex-det" data-m="exdet" data-id="${i}">${open?'收起 ▾':'詳情 ▸'}</button>`:''}</small></div>${own?'<em>已學會</em>':`<button data-m="obuy" data-i="${i}" ${!lock&&S.org.c>=x.c?'':'disabled'}>兌換</button>`}</li>`}).join('')}</ul>`:`<p class="empty">這一類目前沒有換得起的。</p>`}

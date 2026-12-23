@@ -1,5 +1,8 @@
 const DUES_ST=3;
-const duesShort=()=>Math.max(0,quota()-(S.org?.paid||0)-(S.org?.c||0)-Math.floor((S.stones||0)/DUES_ST));
+// 淨差：今年未繳的年貢，扣掉帳上貢獻與靈石可抵的部分。畫面上寫「還差」的一律用這個數字
+const duesShort=()=>Math.max(0,duesLeft()-(S.org?.c||0)-Math.floor((S.stones||0)/DUES_ST));
+const duesTxt=()=>duesShort()?`還差 ${duesShort()}`:`${duesLeft()} 未繳`;
+const duesWhy=()=>{const l=duesLeft(),n=duesShort();return n?l>n?`共 ${l} 未繳，帳上可抵 ${l-n}`:'帳上沒有可抵的貢獻與靈石':'帳上足夠，年底自動扣'};
 function orgMonth(){
   if(!inSect()||S.org.guest||S.m-S.org.m0<9||(S.org.pre||0)>0)return;
   const mo=S.m%12;

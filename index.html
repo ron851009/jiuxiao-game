@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.48";color:#ffab52}
-html.jx-test .foot::before{content:"修正：兜售靈材寫明數量與價錢；年貢估算寫出貢獻與靈石各付多少，年底只留一筆結算；從首頁點進的頁面返回首頁；天賦與任務頁不再大片空白；說明「？」開合更穩定。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.49";color:#ffab52}
+html.jx-test .foot::before{content:"修正：年貢「還差」統一顯示扣掉帳上貢獻與靈石後的淨差；行囊、法寶與上繳所得不再大片空白；花眠故事的地點改正為百草谷。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -688,7 +688,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.53</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.54</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -939,7 +939,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .pg-scene.gone .pg-art{filter:grayscale(1) brightness(.72)}.card .pg-mark{padding:12px 14px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.card.big.pg-scene.gone .pg-hd h2{color:#e4dcc8}.card .pg-say>.pg-mark{font-size:15.5px}.pg-mark b{color:var(--gold)}
 .modal.pg.fit{place-items:end center;background:rgba(6,7,6,.68)}.card.pg.fit{height:auto;max-height:calc(100dvh - var(--safe-top) - 24px);padding-top:14px;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;background:#161b19}.card.pg.fit>.pg-ft{background:#161b19}
 .card .pg-q{touch-action:manipulation}.card .pg-q[aria-expanded=true]{color:var(--gold)}
-.card.sht .tp-warn{margin:8px 0;font-size:15px}.card.sht .seg button.on{border-color:var(--gold);background:#2c2413}.card.sht .seg em.gold{color:var(--gold)}.card.big.pg-scene{text-align:left}.card.pg-ask>.pick:last-child{margin-bottom:calc(16px + var(--safe-bot))}.card.pg-ask button:focus-visible,.pg-dock button:focus-visible{outline:0}
+.card .pg-due small{display:block;margin:2px 0 0}.card.sht .tp-warn{margin:8px 0;font-size:15px}.card.sht .seg button.on{border-color:var(--gold);background:#2c2413}.card.sht .seg em.gold{color:var(--gold)}.card.big.pg-scene{text-align:left}.card.pg-ask>.pick:last-child{margin-bottom:calc(16px + var(--safe-bot))}.card.pg-ask button:focus-visible,.pg-dock button:focus-visible{outline:0}
 .card .pg-lis{display:grid;gap:7px;margin:0 0 10px;padding:0;list-style:none}.card .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 14px;border-radius:10px;background:#1b211e;font-size:15px}.pg-li small{display:block;font-size:13px;color:var(--dim)}
 </style>
 <dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="提示"><div class="buy-pop-title" id="buyPopTitle" hidden></div><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
@@ -4712,7 +4712,7 @@ function shopModal2(){
   if(!cats.some(([k])=>k===exTab))exTab=(cats.find(([k])=>L.some(x=>exCat(x)===k&&exOk(x)))||cats[0]||['pill'])[0];
   const rows=L.map((x,i)=>({x,i})).filter(({x})=>exCat(x)===exTab&&(!exAff||exOk(x)));
   const hid=L.filter(x=>exCat(x)===exTab).length-rows.length;
-  modal(`<h3>${inAcad()?'院值殿':'貢獻堂'}</h3><p>${cur} <b class="gold">${S.org.c}</b>${quota()?`　<span class="small">（今年年貢還差 ${duesLeft()}）</span>`:''}</p>
+  modal(`<h3>${inAcad()?'院值殿':'貢獻堂'}</h3><p>${cur} <b class="gold">${S.org.c}</b>${quota()?`　<span class="small">（今年年貢${duesLeft()?duesTxt():'已繳清'}）</span>`:''}</p>
   <div class="seg ex-tabs">${cats.map(([k,n])=>`<button data-m="extab" data-id="${k}" class="${k===exTab?'on':''}">${n}<small>${L.filter(x=>exCat(x)===k&&(!exAff||exOk(x))).length}</small></button>`).join('')}</div>
   <button type="button" class="ex-aff" data-m="exaff" aria-pressed="${exAff}"><i>${exAff?'✓':''}</i>只看換得起的</button>
   ${rows.length?`<ul class="items">${rows.map(({x,i})=>{const lock=shopRank(x),own=x.gf&&S.gfs.includes(x.gf),open=x.gf&&exOpen===i;return `<li><div><b>${shopName(x)}</b><span class="sub">${x.c} ${cur}</span><small>${lock?`<span class="warn">需${SRANK[x.r]}以上</span>・`:''}${x.gf?(open?shopDesc(x):exShort(x)):shopDesc(x)}${x.gf?`<br><button type="button" class="ex-det" data-m="exdet" data-id="${i}">${open?'收起 ▾':'詳情 ▸'}</button>`:''}</small></div>${own?'<em>已學會</em>':`<button data-m="obuy" data-i="${i}" ${!lock&&S.org.c>=x.c?'':'disabled'}>兌換</button>`}</li>`}).join('')}</ul>`:`<p class="empty">這一類目前沒有換得起的。</p>`}
@@ -4799,7 +4799,7 @@ function orgModal(){
     <div class="pick">
       <button data-m="otask"><b>任務堂</b><small>一個月・巡山、護送、緝捕……</small></button>
       <button data-m="oturn"><b>上繳所得</b><small>材料換貢獻・不耗時間</small></button>
-      ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>執事堂・繳納年貢</b><small>${duesLeft()?`今年還差 ${duesLeft()}，帳上有 ${c}${S.org.r===1?'（年底前升核心也不退）':''}`:duesCovered()?'今年已由預繳涵蓋，不用再繳':'今年的年貢已經繳清'}</small></button>`:''}${(q||S.org.pre)&&S.realm>=2?`<button data-m="obao"><b>執事堂・閉關報備</b><small>${S.org.pre?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:'金丹以上・一次預繳多年年貢，安心長閉'}</small></button>`:''}
+      ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>執事堂・繳納年貢</b><small>${duesLeft()?`今年${duesTxt()}（${duesWhy()}）${S.org.r===1?'（年底前升核心也不退）':''}`:duesCovered()?'今年已由預繳涵蓋，不用再繳':'今年的年貢已經繳清'}</small></button>`:''}${(q||S.org.pre)&&S.realm>=2?`<button data-m="obao"><b>執事堂・閉關報備</b><small>${S.org.pre?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:'金丹以上・一次預繳多年年貢，安心長閉'}</small></button>`:''}
       <button data-m="oshop"><b>貢獻堂</b><small>丹藥、功法、法寶</small></button>
       ${ms}${pr}${db}
       <button data-m="oleave"><b>離開青雲宗</b><small>${S.org.guest?'客卿可以自由離去':r<=1?'可以退宗，也可以叛逃':'核心以上不准退宗，只能叛逃'}</small></button>
@@ -5247,7 +5247,10 @@ function trialPick(){if(S.qingjie&&Math.random()<.5){const q=TRIAL.find(e=>e.id=
 
 /* ===== V0.9a：自動繳貢獻與提醒、清心丹、洞府修煉、天階以上功法、稱呼、心境試煉 ===== */
 const DUES_ST=3;
-const duesShort=()=>Math.max(0,quota()-(S.org?.paid||0)-(S.org?.c||0)-Math.floor((S.stones||0)/DUES_ST));
+// 淨差：今年未繳的年貢，扣掉帳上貢獻與靈石可抵的部分。畫面上寫「還差」的一律用這個數字
+const duesShort=()=>Math.max(0,duesLeft()-(S.org?.c||0)-Math.floor((S.stones||0)/DUES_ST));
+const duesTxt=()=>duesShort()?`還差 ${duesShort()}`:`${duesLeft()} 未繳`;
+const duesWhy=()=>{const l=duesLeft(),n=duesShort();return n?l>n?`共 ${l} 未繳，帳上可抵 ${l-n}`:'帳上沒有可抵的貢獻與靈石':'帳上足夠，年底自動扣'};
 function orgMonth(){
   if(!inSect()||S.org.guest||S.m-S.org.m0<9||(S.org.pre||0)>0)return;
   const mo=S.m%12;
@@ -5667,7 +5670,7 @@ orgModal=function(){
     <button data-m="ocavem"><b>洞府閉關</b><small>${caveName()}・修煉+${caveB()}%${sectRootB()?`・靈脈+${sectRootB()}%`:''}・閉關、加成、閉關報備</small></button>
     <button data-m="otask"><b>任務清單</b><small>列出難度、貢獻與獎勵，點進去看詳情・可組隊</small></button>
     <button data-m="oturn"><b>上繳所得</b><small>材料換貢獻・不耗時間</small></button>
-    ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>提前繳納年貢</b><small>${duesLeft()?`今年還差 ${duesLeft()}，帳上有 ${c}`:'今年的年貢已經繳清'}</small></button>`:''}
+    ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>提前繳納年貢</b><small>${duesLeft()?`今年${duesTxt()}（${duesWhy()}）`:'今年的年貢已經繳清'}</small></button>`:''}
     <button data-m="oshop"><b>貢獻堂</b><small>丹藥、功法、法寶、材料</small></button>
     ${ms}${pr}${db}
     <button data-m="oleave"><b>離開${s.n}</b><small>${S.org.guest?'客卿可以自由離去':r<=1?'可以退宗，也可以叛逃':'核心以上不准退宗，只能叛逃'}</small></button>
@@ -7329,7 +7332,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>煉氣以後建議盡早加入宗門（十二個，含兩個邪教）或天衍書院，散修沒有洞府修煉加成。新手求穩可選<b>青雲宗</b>（資源全、任務貢獻與劍器強化 +10%）或<b>寒月宮</b>（心境衰減減半、突破 +5%、心魔關 +10%）；愛玩百藝可選<b>百花谷／玄符閣／千機樓</b>；愛自由遊歷可選<b>雲遊散盟</b>。</li>
 <li><b>靈石賺取與投資</b>：宗門／書院任務（尤其 4～5 星與組隊任務）會額外撥發靈石津貼，外出歷練與下山遊歷亦有機會獲得靈石，搭配靈田種高階藥草最穩。靈石建議優先投資「<b>洞府聚靈陣 → 開啟靈石輔修 → 聚靈戒／心紋法寶</b>」。</li>
-<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處，離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
+<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處（年貢的「還差」是扣掉帳上貢獻與靈石可抵後的淨差），離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
 <li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>
@@ -24294,7 +24297,7 @@ CHAR_ARCS.ying = [
 CHAR_ARCS.huamian = [
   {
     t: '花海裡的迷糊丹修',
-    s: () => `春日暖陽灑滿百花谷，你在藥圃邊找到花眠時，她正蹲在花叢裡一臉苦惱地翻找著草籃——原來她剛採完凝露草，轉頭就把剛摘好的靈露花忘在另一片山坡上了。見你走來，她不好意思地吐了吐舌頭，臉頰沾著一點金黃花粉：「又忘東忘西啦……你能不能陪我回去找找？」`,
+    s: () => `春日暖陽灑滿百草谷，你在藥圃邊找到花眠時，她正蹲在花叢裡一臉苦惱地翻找著草籃——原來她剛採完凝露草，轉頭就把剛摘好的靈露花忘在另一片山坡上了。見你走來，她不好意思地吐了吐舌頭，臉頰沾著一點金黃花粉：「又忘東忘西啦……你能不能陪我回去找找？」`,
     ch: [
       {
         l: '笑著伸手替她拂去臉頰上的花粉：「走吧，反正我今天也沒事，陪你慢慢找。」',
@@ -31125,7 +31128,7 @@ function h2Sect(){
     +(mt?`<button type="button" class="h2-row bad" data-h="mentor"><span><b>師尊${S.npc[mt].st===2?'道基受損':'重傷'}</b><small>可送丹藥相救</small></span><em>送丹 ›</em></button>`:'')
     +`<div class="h2-rank"><div class="h2-row h2-org">${h2Ic('sect')}<span><b>${ac?`第 ${Math.floor((S.m-S.org.m0)/12)+1} 年`:rankName()}</b><small>累計${cur} ${S.org.earned||0}${ac?'・學制三十年':S.org.paidAll?`・累計年貢 ${S.org.paidAll}`:''}</small></span>${btn}</div>${up}</div>`
     +(S.org.strike?'<div class="h2-row bad"><span><b>已被記過一次</b><small>今年再繳不足就會被降級</small></span></div>':'')
-    +(q?left?row(`今年年貢還差 ${left}`,`${12-S.m%12} 個月後結算${c?'':'，先做任務賺貢獻'}`,c?'opay':'task',c?c<left?`先繳 ${c}`:'繳年貢':'做任務','',1):row('今年年貢',duesCovered()?'已由預繳涵蓋':'已經繳清'):'')
+    +(q?left?row(`今年年貢${duesTxt()}`,`${duesWhy()}・${12-S.m%12} 個月後結算`,c?'opay':'task',c?c<left?`先繳 ${c}`:'繳年貢':'做任務','',duesShort()>0):row('今年年貢',duesCovered()?'已由預繳涵蓋':'已經繳清'):'')
     +(!ac&&!mc&&hasMaster()?row('請師父指點',ask?'今年已請教過':'一個月・每年一次','omaster',ask?'已請教':'請教',ask?'off':''):!ac&&masterDead()?row('師尊已仙逝','無法再請教'):'')
     +(ac?`<div class="h2-lec"><b>講堂聽講</b><small>一個月</small><div>${[['alch','丹道'],['tal','符道'],['qi','器道'],['zhen','陣道']].map(([k,n])=>`<button type="button" data-h="olec-${k}">${n}</button>`).join('')}</div></div>`+row('院試',tried?'今年已考過':`一個月・每年一次・把握 ${examP()}%`,'oexam',tried?'已考過':'應考',tried?'off':''):'')
     +`<div class="h2-grid h2-sg">${tile('task','task',ac?'書院委託':'宗門任務',`${st?`找上門 ${st}・`:''}可接 ${board().filter(t=>!t.st).length}`)}${tile('trade','trade',ac?'院值殿':'貢獻堂','丹藥、功法、材料')}${tile('hall','hall',ac?'書院洞府':'宗門洞府',`修煉 +${caveB()+sectRootB()}%`)}${tile('bag','oturn','上繳所得',`材料換${cur}`)}${tile('art','odabi',ac?'書院大賽':'宗門大比',db?'今年舉行・一個月':`九霄曆 ${dy} 年`,!db)}${tile('gf','ointro',ac?'書院介紹':'宗門介紹',ac?'學制、退學':S.org.guest?'待遇、辭去客卿':'職位表、離宗')}</div>`];
@@ -31490,7 +31493,7 @@ function pgBoard(c){
 function pgTrade(c){
   const seg=c.querySelector('.ex-tabs'),aff=c.querySelector('.ex-aff'),ul=c.querySelector('.items'),p=c.querySelector('h3').nextElementSibling,L=shopList(),left=quota()?duesLeft():0;
   p.remove();seg.className='tabs';for(const b of seg.children){const n=b.querySelector('small').textContent;b.querySelector('small').remove();b.textContent+=' '+n}
-  if(left)seg.after(pgEl(`<section class="pg-r pg-due"><span class="warn">今年年貢還差 ${left}</span><button type="button" class="pg-k" data-m="opay" ${S.org.c?'':'disabled'}>${S.org.c&&S.org.c<left?`先繳 ${S.org.c}`:'繳年貢'}</button></section>`));
+  if(left)seg.after(pgEl(`<section class="pg-r pg-due"><span class="${duesShort()?'warn':''}">今年年貢${duesTxt()}<small class="pg-sub">${duesWhy()}</small></span><button type="button" class="pg-k" data-m="opay" ${S.org.c?'':'disabled'}>${S.org.c&&S.org.c<left?`先繳 ${S.org.c}`:'繳年貢'}</button></section>`));
   aff.className='pg-swr';aff.setAttribute('role','switch');aff.setAttribute('aria-checked',exAff);aff.removeAttribute('aria-pressed');aff.innerHTML=`<span>只看換得起的</span><i class="pg-sw${exAff?' on':''}"></i>`;
   if(ul)for(const li of ul.children){
     const b=li.querySelector('[data-m=obuy]'),sub=li.querySelector('.sub'),em=li.querySelector('em'),i=+(b?.dataset.i??li.querySelector('.ex-det')?.dataset.id),x=L[i];
@@ -31695,7 +31698,7 @@ function pgBag(c){
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
   if(cats.length)c.querySelector('h3').after(pgEl(`<div class="tabs">${cats.map((d,i)=>pgBtn('pgbag',d.dataset.bag,`${names[d.dataset.bag]} ${cnt[i]}`,d===cur?'on':'')).join('')}</div>`),box);
   else c.querySelector('h3').after(box);
-  pgShell(c,'bag',{title:'行囊',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,back:''});
+  pgShell(c,'bag',{title:'行囊',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,back:''});pgFit(c);
 }
 const gtagTxt=k=>{const d=document.createElement('i');d.innerHTML=gtag(k);return d.textContent};
 function pgLife(){
@@ -31739,7 +31742,7 @@ function pgArt(c){
   for(const x of sec.slice(1))if(!/^(裝備中|本命法寶|儲物)/.test(x.t)){const f=pgFold('pg-set-'+x.t.replace(/\d.*$/,''),x.t.replace(/・?套裝.*$/,''),x.t.match(/\d\/3/)?.[0]||'');f.lastElementChild.append(...x.els);box.append(f)}
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
   c.querySelector('h3').after(box);
-  pgShell(c,'art',{title:'法寶',right:`<span>${t1.match(/勝算\+\d+%/)[0].replace('+',' <b>+')}</b></span>`,help,back:''});
+  pgShell(c,'art',{title:'法寶',right:`<span>${t1.match(/勝算\+\d+%/)[0].replace('+',' <b>+')}</b></span>`,help,back:''});pgFit(c);
 }
 const pgBtnEl=(m,id,t)=>pgEl(pgBtn(m,id,t));
 $('card').addEventListener('click',e=>{
@@ -31920,10 +31923,10 @@ function pgTurnPage(c){
     li.append(pgEl(`<span class="pg-price">共 ${v*k}</span>`),pgEl(`<span class="qty-act">${pgBtn('pgturn','','取消')}<span class="qty-box">${pgBtn('pgturnq','-1','−',k<=1?'off':'')}<b class="qty-n">${k}</b>${pgBtn('pgturnq','1','＋',k>=n?'off':'')}</span>${pgBtn('pgturngo',id,`上繳 ${k} 個`,'go')}</span>`));
   }
   const w=document.createElement('div');w.className='shop-buy';w.append(ul);box.append(w)}else box.append(c.querySelector('.empty'));
-  pgPut(c,box);pgShell(c,'turn',{title:'上繳所得',right:`<span>${cur} <b>${S.org.c}</b></span>`,help:[help],label:'返回'});
+  pgPut(c,box);pgShell(c,'turn',{title:'上繳所得',right:`<span>${cur} <b>${S.org.c}</b></span>`,help:[help],label:'返回'});pgFit(c);
 }
 function pgBao(c){
-  const cr=S.org.c,free=S.org.r>=2,left=duesLeft(),w=[...c.querySelectorAll('p .warn')][0],x=c.querySelector('[data-m=obaox]'),box=pgBox(pgEl(`<section class="pg-card"><b>預繳年貢，閉關中不會被叫醒</b><small>${free?'核心弟子以上免繳年貢，不必再報備':`今年還差 ${left}，之後每年 ${quota()}`}。貢獻不夠的用靈石補，每點 ${DUES_ST} 靈石（現有 ${S.stones||0}）。</small>${S.org.pre?`<small class="gtxt">已預繳 ${S.org.pre} 年</small>`:''}</section>`));
+  const cr=S.org.c,free=S.org.r>=2,left=duesLeft(),w=[...c.querySelectorAll('p .warn')][0],x=c.querySelector('[data-m=obaox]'),box=pgBox(pgEl(`<section class="pg-card"><b>預繳年貢，閉關中不會被叫醒</b><small>${free?'核心弟子以上免繳年貢，不必再報備':`${left?`今年${duesTxt()}（${duesWhy()}）`:'今年已繳清'}，之後每年 ${quota()}`}。貢獻不夠的用靈石補，每點 ${DUES_ST} 靈石（現有 ${S.stones||0}）。</small>${S.org.pre?`<small class="gtxt">已預繳 ${S.org.pre} 年</small>`:''}</section>`));
   for(const b of [...c.querySelectorAll('[data-m=obaoy]')]){const y=+b.dataset.id,A=baoAmts(y),sp=baoSplit(y),lack=sp.us-(S.stones||0);
     const s=pgEl(`<section class="pg-card pg-r"><div><b>${y} 年</b><small>共 ${A.reduce((a,v)=>a+v,0)} 貢獻</small><small class="${b.disabled?'warn':''}">${b.disabled&&lack>0?`還差 ${lack} 靈石`:b.disabled?'預繳年數已滿':sp.us?`貢獻 ${sp.uc}＋靈石 ${sp.us}`:'只用貢獻'}</small></div></section>`);b.className='pg-k';b.textContent=b.disabled?'不足':'報備';s.append(b);box.append(s)}
   if(x){const s=pgEl(`<section class="pg-card pg-r"><div><b>取消報備</b><small>${x.querySelector('small').innerHTML}</small></div></section>`);x.className='pg-k';x.textContent='取消';s.append(x);box.append(s)}
@@ -32247,7 +32250,7 @@ function pgTodo(){
   if(hurt())add(`傷勢未癒，還要 ${S.inj} 個月`,'療傷','heal');
   for(const p of S.pets||[])if(!careOn(p)&&p.loy<40&&!inS('yushou'))add(`${petN(p)}忠誠剩 ${p.loy}`,'餵養','pet');
   for(const m of S.mounts||[])if(MOUNT[m.k]?.live&&!careOn(m)&&m.loy<50)add(`${MOUNT[m.k].n}忠誠剩 ${m.loy}`,'餵養','mount');
-  if(S.org&&inSect()&&!S.org.guest&&duesLeft()>0)add(`今年年貢還差 ${duesLeft()}`,'處理','org');
+  if(S.org&&inSect()&&!S.org.guest&&duesShort()>0)add(`今年年貢還差 ${duesShort()}`,'處理','org');
   for(const q of S.quests||[])if(q.due&&q.due-S.m<=3)add(`支線「${QDEF[q.id].n}」`,`剩 ${Math.max(0,q.due-S.m)} 個月`,'side');
   return L;
 }
