@@ -1,7 +1,8 @@
 /* ===== V17.6.49 第五批：事件、結果、出關、主線信件與確認視窗 =====
-   全部在 modal 之後統一重排：前幾批已經換過樣式的不動；戰鬥、渡劫、手動控火與描符、創角、坐化維持原樣 */
+   全部在 modal 之後統一重排：前幾批已經換過樣式的不動；創角維持原樣。戰鬥、渡劫、衝關、控火、描符、坐化見 pages-act.js */
 let pgInj=null,pgInjS=null,pgSay=0;
-const PG_KEEP='[data-m=ba],[data-m=tb],#dkx.dkplay,#fux.fuplay,.fate-mode-btn,[data-m=fate_confirm]';
+const PG_KEEP='.fate-mode-btn,[data-m=fate_confirm]';
+const PG_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'],pgRealmArt=()=>PG_ART[S.realm]||'zhuji';
 // 會讓進度、存檔或靈寵回不來的按鈕：用紅字，旁邊的「再想想」改成主要按鈕
 const PG_RISK='[data-m=new],[data-m=sldelok],[data-m=imok],[data-m=oquit],[data-m=otraitor],[data-m=lifego2],[data-m=pfreeok]';
 
@@ -50,6 +51,11 @@ function pgGains(G,hurtMo){
   return pgEl(`<div class="pg-gain">${hurtMo?`<div class="wide bad"><span>${S.inj>24?'重傷':'負傷'}</span><b>要養 ${hurtMo} 個月</b></div>`:''}${L.map(g=>`<div class="${(g.n+g.u).length>6?'wide':''}"><span>${esc(g.n)}</span><b class="${pgBad(g)?'warn':'gtxt'}">${g.v>0?'+':'−'}${Math.abs(g.v)}${g.u}</b></div>`).join('')}</div>`);
 }
 
+// 上方插圖：預設是沒有人物的山水；art 是境界插圖，fx 是疊在上面的漩渦或天雷
+function pgSky(o){
+  const g='linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e)',u=n=>`url(./img/art/${n}.webp)`;
+  return pgEl(`<div class="pg-art${o.fx?' fx':''}"${o.fx?` style="background-image:${g},${u(o.fx)},linear-gradient(#0f0f1866,#0f0f1866),${u(o.art)}"`:o.art?` style="background-image:${g},${u(o.art)}"`:''}></div>`);
+}
 /* 整頁場景：上方山水、中間文字、底部固定選項。文字太長時只捲動中間 */
 function pgScene(c,o){
   const h=c.querySelector('h3'),dif=h.querySelector('.dif'),dock=[...(o.dock||[])].filter(Boolean),top=o.y||0;
@@ -58,7 +64,7 @@ function pgScene(c,o){
   ft.append(...dock);h.classList.add('pg-old');
   $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');
   const t=[...h.childNodes].filter(n=>n!==dif).map(n=>n.textContent).join('');
-  c.append(pgEl(`<div class="pg-art"${o.art?` style="background-image:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/${o.art}.webp)"`:''}></div>`),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
+  c.append(pgSky(o),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
   say.scrollTop=top;return {say,ft};
 }
 const pgLast=c=>[...c.children].reverse().find(e=>e.classList.contains('row')&&!e.classList.contains('inline'));
@@ -129,8 +135,7 @@ OH.pgtodo=k=>{
 
 /* 突破大境界：整頁新境界插圖；其他大字喜訊、提醒與確認從底部展開 */
 function pgBig(c){
-  const art=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'][S.realm]||'zhuji';
-  pgScene(c,{dock:[pgLast(c)],art});c.classList.add('rise');
+  pgScene(c,{dock:[pgLast(c)],art:pgRealmArt()});c.classList.add('rise');
 }
 function pgAsk(c){
   const wrap=c.querySelector(':scope>.dkx,:scope>.fux');if(wrap){wrap.classList.add('pg-wrap')}
@@ -143,11 +148,14 @@ function pgAsk(c){
 }
 function pgDress(html){
   const c=$('card'),q=s=>c.querySelector(s);
-  if(!h2On||!S||S.dead||creating||!navOpen())return;
+  if(!h2On||!S||creating||!navOpen())return;
+  if(S.dead)return q('[data-m=reborn]')&&!c.classList.contains('pg')?pgDeath(c):undefined;
   c.querySelectorAll(PG_RISK).forEach(b=>b.classList.add('risk'));
   if(c.classList.contains('pg')||c.classList.contains('sht')||c.classList.contains('create')||q(PG_KEEP))return;
-  const h=q('h3');if(!h)return;
-  const row=pgLast(c),t=h.textContent;
+  const h=q('h3');
+  const row=pgLast(c),t=h?.textContent;
+  if(pgAct(c,q,row))return;
+  if(!h)return;
   if(q('[data-m=ch],[data-m=fr],[data-m=jd]'))return pgEvent(c);
   if(q('.mail-box')&&q('.fate-opts')&&row)return pgMail(c);
   if(row?.querySelector('[data-m=area2],[data-m=tourmore],[data-m=judge],[data-m=flee],[data-m=cgshow],[data-m=dbnext]')||row&&t===curArea?.n&&!q(':scope>.items'))return pgResult(c,row);

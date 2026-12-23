@@ -59,7 +59,7 @@ function dkDraw(){
   const p=DKS.ph[dkPi(DKS.el)],pi=dkPi(DKS.el),nx=DKS.ph[pi+1],until=DKS.dur*(pi+1)/DKS.ph.length-DKS.el;
   $('dkph').textContent=`${p[0]}・${pi+1}/${DKS.ph.length}`;
   $('dktime').textContent=Math.max(0,DKS.dur-DKS.el).toFixed(1);$('dkst').textContent=DKS.st.toFixed(1);
-  $('dktmp').textContent=DKS.heat<p[1]?'火候偏低':DKS.heat>p[2]?'火候偏高':'火候正好';
+  {const e=$('dktmp'),low=DKS.heat<p[1],hi=DKS.heat>p[2];e.textContent=low?'火候偏低，按住升火':hi?'火候偏高，放開降溫':'火候正好';e.className=low||hi?'warn':'gtxt'}
   $('dknext').textContent=nx?`約 ${Math.max(0,Math.ceil(until))} 秒後轉入「${nx[0]}」`:'維持火候直到出爐';
   const bd=$('dkband');bd.style.left=p[1]+'%';bd.style.width=(p[2]-p[1])+'%';$('dkneedle').style.left=DKS.heat+'%';
   const sc=$('dkscene');sc.style.setProperty('--glow',DKS.heat/120);sc.style.setProperty('--flame',.42+DKS.heat/125);

@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.45";color:#ffab52}
-html.jx-test .foot::before{content:"修正歷練與遊歷面板：點「傳送陣」不再關閉面板；靈石不足時會寫明費用與目前靈石，不扣靈石也不耗時間。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.46";color:#ffab52}
+html.jx-test .foot::before{content:"戰鬥、渡劫、衝關、手動控火、手動描符與坐化換成新樣式。戰鬥的防禦、法術、攻擊固定在最底一排；對方要出重擊時，防禦會變金色。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -688,7 +688,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.50</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果也換成新樣式；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.51</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -920,6 +920,23 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .pg-gain{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg-gain>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border-radius:10px;background:#1b211e;font-size:15px}.pg-gain b{flex:none;font-size:17px}.pg-gain .wide{grid-column:1/-1}.pg-gain .bad{border:1px solid #7a3b31;background:#2a1714}.pg-gain .bad b,.pg-gain b.warn{color:#f08a7b}.pg-gain b.gtxt{color:#8fcfa6}
 .card.pg .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;padding:10px 14px;border:0;border-radius:10px;background:#1b211e;color:var(--ink);font-size:15px;line-height:1.5;text-align:left}.card.pg button.pg-li{min-height:46px}.pg-li span:last-child:not(:first-child){flex:none}
 .card.pg.rise>.pg-say{padding-bottom:26px}.card.pg.rise>*{text-align:center}.card.pg.rise>.pg-hd{justify-content:center}.card.pg.rise>.pg-hd h2{font-size:42px}.card.pg.rise>.pg-hd>div{display:none}
+/* V17.6.51 戰鬥、渡劫、衝關、控火、描符、坐化 */
+.pg-art.fx{background-position:0 0,50% 0,0 0,50% 62%!important;background-size:100% 100%,112% auto,100% 100%,cover!important;background-blend-mode:normal,screen,normal,normal}.pg-art.fx.vx{background-position:0 0,50% -24px,0 0,50% 62%!important;background-size:100% 100%,100% auto,100% 100%,cover!important}
+.pg-st{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.pg-st>div{min-width:0}.pg-st .w{grid-column:1/-1}.pg-st>div>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;font-size:14px;color:var(--dim)}.pg-st b{font-size:17px;color:#f3ead2}.pg-st .tr{height:9px;border-radius:5px;overflow:hidden}
+.card .pg-say>.intent{padding:11px 14px;border:1px solid transparent;border-radius:10px;background:#1b211e;font-size:16px;line-height:1.5}.card .pg-say>.intent.warn{border-color:#7a3b31;background:#2a1714;color:#ffb3a5;font-weight:700}.card .pg-say>.blog{min-height:0;margin:0 0 10px!important}.pg-say .blog p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc8b8}
+.pg-pips{display:flex;gap:8px}.pg-pips i{flex:1;height:9px;border-radius:5px;background:#2a312d}.pg-pips .on{background:#8fcfa6}.pg-pips .now{background:#c9b6ff;box-shadow:0 0 12px #a995ff}.pg-pips.ink .on{background:#8a6d3c}.pg-pips.ink .now{background:var(--gold);box-shadow:none}
+.pg-bt{display:grid;gap:9px}.card .pg-bt>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card .pg-bt>.esc{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.card .pg-bt button{min-height:48px;padding:4px;border:1px solid #4a524c;border-radius:11px;background:#1b211e;color:var(--ink);line-height:1.3}.pg-bt b{display:block;font-size:15px}.card .pg-bt small{display:block;font-size:12px;color:#a19c8f}.card .pg-bt button:disabled{opacity:.42}.card .pg-bt>.esc button{background:none}
+.card .pg-bt>.main button{min-height:68px}.pg-bt>.main b{font-size:17.5px;overflow-wrap:anywhere}.card .pg-bt>.main button.go{border-color:var(--gold);background:var(--gold);color:#1a1408}.card .pg-bt>.main button.go small{color:#4a3a18}
+.card.pg .pg-dock .pick.two{grid-template-columns:1fr 1fr}.card.pg .pg-dock .pick.two button{align-content:center}.pg-dock .pick.two em{grid-column:1/-1;grid-row:auto}
+.pg-odds{display:flex;gap:24px;align-items:flex-end}.pg-odds small{display:block;font-size:13.5px;color:var(--dim)}.pg-odds b{font-size:52px;font-weight:900;line-height:1.05;color:var(--gold)}.pg-odds.two b{font-size:42px}.card.pg .pg-say .items{margin:0;padding:0}.card.pg .pg-say .items button.craft-ready{border-color:#5c635e;background:none;color:var(--ink);font-weight:400}.card .pg-say h4{margin:0 0 4px!important;font-size:15px}
+.pg-q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 9px;text-align:center}.pg-q4.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.pg-q4.n2{grid-template-columns:1fr 1fr}.pg-q4>div{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 4px;border-radius:10px;background:#1b211e;font-size:14.5px;font-weight:700}.card .pg-q4 small{font-size:12.5px;font-weight:400;line-height:1.45;color:#b5af9f}.pg-q4 .dkpill,.pg-q4 .fuic{margin:0}.card .pg-wrap>p{margin:0 0 9px;font-size:15.5px}.card .pg-wrap>p.small{font-size:14px}.card.pg-ask .pg-wrap .pg-li{margin:0 0 7px}
+.card.pg.pg-play{gap:0;overflow:hidden}.card.pg.pg-play>.dkplay,.card.pg.pg-play>.fuplay{flex:1;margin:0!important;min-height:0;max-width:none;display:flex;flex-direction:column;gap:10px;overflow:visible}.pg-play .dkhead,.pg-play .fuhead{min-height:44px;margin:0;align-items:flex-end}.pg-play .dkhead b,.pg-play .fuhead b{display:flex;align-items:center;gap:4px;font-size:27px;font-weight:900;line-height:1.2;color:#f3ead2}.pg-play .fuhead b .fuic{width:28px;height:28px;font-size:16px}.pg-play .fuhead span,.pg-play .dkhead span{flex:none}
+.pg-play .dkscene{flex:1;height:auto;min-height:110px;margin:0}.pg-play .dkstove{transform:scale(var(--stove,1.5))}.pg-play .dkpd{position:absolute;right:12px;top:10px}
+.pg-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pg-two div{padding:9px;border-radius:10px;background:#1b211e;text-align:center;font-size:14px;color:var(--dim)}.pg-two b{display:block;font-size:23px;color:#f3ead2;font-variant-numeric:tabular-nums}.pg-play .dkscale{margin:0;font-size:14px;align-items:center}.pg-play .dkscale .gtxt{color:#8fcfa6}.pg-play .dkscale .warn{color:#f08a7b}.pg-play .dktrack{height:26px;margin:0}.pg-play #dknext{margin:0;text-align:center;font-size:13.5px;color:var(--dim)}
+.pg-play .pg-base{flex:none;margin:0 -16px;padding:12px 16px calc(6px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632}.card.pg-play .dkfirebtn{height:clamp(84px,14dvh,120px);margin:0;border-radius:14px;background:linear-gradient(#f0b26a,#d98a3c);font-size:23px;font-weight:900}.card.pg-play .dkfirebtn.held{background:linear-gradient(#ffd892,#f0a552)}.card.pg-play .pg-base .row{position:static;margin:6px 0 0;padding:0;border:0;background:none}.card.pg-play .dkplay .pg-base .row button{min-height:44px;border:0;background:none;color:#a19c8f;font-size:15px}
+.card.pg-play .fuplay .pg-base{padding-bottom:calc(12px + var(--safe-bot))}.card.pg-play .fuplay .pg-base .row{margin:0}.card.pg-play .fuplay .pg-base .row button{min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c}.pg-play .pg-mid{flex:1;min-height:0;display:grid;place-items:center}.card.pg-play .fuplay .fupaper{width:min(100%,calc((100dvh - var(--safe-top) - var(--safe-bot) - 270px)*.888));margin:0}.card.pg-play .fumsg{min-height:3em;margin:0;text-align:center;font-size:15.5px;line-height:1.5}
+.pg-scene.gone .pg-art{filter:grayscale(1) brightness(.72)}.card .pg-mark{padding:12px 14px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.card.big.pg-scene.gone .pg-hd h2{color:#e4dcc8}.card .pg-say>.pg-mark{font-size:15.5px}.pg-mark b{color:var(--gold)}
 .card.sht .tp-warn{margin:8px 0;font-size:15px}.card.sht .seg button.on{border-color:var(--gold);background:#2c2413}.card.sht .seg em.gold{color:var(--gold)}.card.big.pg-scene{text-align:left}.card.pg-ask>.pick:last-child{margin-bottom:calc(16px + var(--safe-bot))}.card.pg-ask button:focus-visible,.pg-dock button:focus-visible{outline:0}
 .card .pg-lis{display:grid;gap:7px;margin:0 0 10px;padding:0;list-style:none}.card .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 14px;border-radius:10px;background:#1b211e;font-size:15px}.pg-li small{display:block;font-size:13px;color:var(--dim)}
 </style>
@@ -7239,7 +7256,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>手動</b>：每回合看對手的「意圖」再決定行動。
 <ul>
 <li>攻擊；鬥技（耗 30 靈力，傷害較高，依功法不同有回血、減傷等效果）。</li>
-<li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦。重擊即使防禦，仍可能受到 50 點以上的傷害；生命低時先服回春丹或撤退。</li>
+<li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦；那一回合「防禦」會變成金色提醒你，其餘時候金色是「攻擊」。這兩顆和法術固定在最底一排，逃跑、遁地符與速戰速決在最上排。重擊即使防禦，仍可能受到 50 點以上的傷害；生命低時先服回春丹或撤退。</li>
 <li>同行：和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老一起打的戰鬥，同伴每回合約三成機會出手，傷害約是你普通攻擊的一半，戰報用金色字寫出。速戰速決時同伴不出手。</li>
 <li>對手「防守」時，你的傷害減半。</li>
 <li>丹藥、符籙、戰鬥陣盤、靈寵助攻、遁地符、逃跑。</li>
@@ -17824,7 +17841,7 @@ function dkDraw(){
   const p=DKS.ph[dkPi(DKS.el)],pi=dkPi(DKS.el),nx=DKS.ph[pi+1],until=DKS.dur*(pi+1)/DKS.ph.length-DKS.el;
   $('dkph').textContent=`${p[0]}・${pi+1}/${DKS.ph.length}`;
   $('dktime').textContent=Math.max(0,DKS.dur-DKS.el).toFixed(1);$('dkst').textContent=DKS.st.toFixed(1);
-  $('dktmp').textContent=DKS.heat<p[1]?'火候偏低':DKS.heat>p[2]?'火候偏高':'火候正好';
+  {const e=$('dktmp'),low=DKS.heat<p[1],hi=DKS.heat>p[2];e.textContent=low?'火候偏低，按住升火':hi?'火候偏高，放開降溫':'火候正好';e.className=low||hi?'warn':'gtxt'}
   $('dknext').textContent=nx?`約 ${Math.max(0,Math.ceil(until))} 秒後轉入「${nx[0]}」`:'維持火候直到出爐';
   const bd=$('dkband');bd.style.left=p[1]+'%';bd.style.width=(p[2]-p[1])+'%';$('dkneedle').style.left=DKS.heat+'%';
   const sc=$('dkscene');sc.style.setProperty('--glow',DKS.heat/120);sc.style.setProperty('--flame',.42+DKS.heat/125);
@@ -32095,9 +32112,10 @@ $('modal').addEventListener('click',e=>{
   const b=navExit();if(b&&!b.disabled)b.click();
 });
 /* ===== V17.6.49 第五批：事件、結果、出關、主線信件與確認視窗 =====
-   全部在 modal 之後統一重排：前幾批已經換過樣式的不動；戰鬥、渡劫、手動控火與描符、創角、坐化維持原樣 */
+   全部在 modal 之後統一重排：前幾批已經換過樣式的不動；創角維持原樣。戰鬥、渡劫、衝關、控火、描符、坐化見 pages-act.js */
 let pgInj=null,pgInjS=null,pgSay=0;
-const PG_KEEP='[data-m=ba],[data-m=tb],#dkx.dkplay,#fux.fuplay,.fate-mode-btn,[data-m=fate_confirm]';
+const PG_KEEP='.fate-mode-btn,[data-m=fate_confirm]';
+const PG_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'],pgRealmArt=()=>PG_ART[S.realm]||'zhuji';
 // 會讓進度、存檔或靈寵回不來的按鈕：用紅字，旁邊的「再想想」改成主要按鈕
 const PG_RISK='[data-m=new],[data-m=sldelok],[data-m=imok],[data-m=oquit],[data-m=otraitor],[data-m=lifego2],[data-m=pfreeok]';
 
@@ -32146,6 +32164,11 @@ function pgGains(G,hurtMo){
   return pgEl(`<div class="pg-gain">${hurtMo?`<div class="wide bad"><span>${S.inj>24?'重傷':'負傷'}</span><b>要養 ${hurtMo} 個月</b></div>`:''}${L.map(g=>`<div class="${(g.n+g.u).length>6?'wide':''}"><span>${esc(g.n)}</span><b class="${pgBad(g)?'warn':'gtxt'}">${g.v>0?'+':'−'}${Math.abs(g.v)}${g.u}</b></div>`).join('')}</div>`);
 }
 
+// 上方插圖：預設是沒有人物的山水；art 是境界插圖，fx 是疊在上面的漩渦或天雷
+function pgSky(o){
+  const g='linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e)',u=n=>`url(./img/art/${n}.webp)`;
+  return pgEl(`<div class="pg-art${o.fx?' fx':''}"${o.fx?` style="background-image:${g},${u(o.fx)},linear-gradient(#0f0f1866,#0f0f1866),${u(o.art)}"`:o.art?` style="background-image:${g},${u(o.art)}"`:''}></div>`);
+}
 /* 整頁場景：上方山水、中間文字、底部固定選項。文字太長時只捲動中間 */
 function pgScene(c,o){
   const h=c.querySelector('h3'),dif=h.querySelector('.dif'),dock=[...(o.dock||[])].filter(Boolean),top=o.y||0;
@@ -32154,7 +32177,7 @@ function pgScene(c,o){
   ft.append(...dock);h.classList.add('pg-old');
   $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');
   const t=[...h.childNodes].filter(n=>n!==dif).map(n=>n.textContent).join('');
-  c.append(pgEl(`<div class="pg-art"${o.art?` style="background-image:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/${o.art}.webp)"`:''}></div>`),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
+  c.append(pgSky(o),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
   say.scrollTop=top;return {say,ft};
 }
 const pgLast=c=>[...c.children].reverse().find(e=>e.classList.contains('row')&&!e.classList.contains('inline'));
@@ -32225,8 +32248,7 @@ OH.pgtodo=k=>{
 
 /* 突破大境界：整頁新境界插圖；其他大字喜訊、提醒與確認從底部展開 */
 function pgBig(c){
-  const art=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'][S.realm]||'zhuji';
-  pgScene(c,{dock:[pgLast(c)],art});c.classList.add('rise');
+  pgScene(c,{dock:[pgLast(c)],art:pgRealmArt()});c.classList.add('rise');
 }
 function pgAsk(c){
   const wrap=c.querySelector(':scope>.dkx,:scope>.fux');if(wrap){wrap.classList.add('pg-wrap')}
@@ -32239,11 +32261,14 @@ function pgAsk(c){
 }
 function pgDress(html){
   const c=$('card'),q=s=>c.querySelector(s);
-  if(!h2On||!S||S.dead||creating||!navOpen())return;
+  if(!h2On||!S||creating||!navOpen())return;
+  if(S.dead)return q('[data-m=reborn]')&&!c.classList.contains('pg')?pgDeath(c):undefined;
   c.querySelectorAll(PG_RISK).forEach(b=>b.classList.add('risk'));
   if(c.classList.contains('pg')||c.classList.contains('sht')||c.classList.contains('create')||q(PG_KEEP))return;
-  const h=q('h3');if(!h)return;
-  const row=pgLast(c),t=h.textContent;
+  const h=q('h3');
+  const row=pgLast(c),t=h?.textContent;
+  if(pgAct(c,q,row))return;
+  if(!h)return;
   if(q('[data-m=ch],[data-m=fr],[data-m=jd]'))return pgEvent(c);
   if(q('.mail-box')&&q('.fate-opts')&&row)return pgMail(c);
   if(row?.querySelector('[data-m=area2],[data-m=tourmore],[data-m=judge],[data-m=flee],[data-m=cgshow],[data-m=dbnext]')||row&&t===curArea?.n&&!q(':scope>.items'))return pgResult(c,row);
@@ -32262,6 +32287,108 @@ $('card').addEventListener('click',e=>{
   if(!e.target.closest('.pg-art')||Date.now()-navAt<600)return;
   const b=navExit();if(b&&!b.disabled)b.click();
 });
+/* ===== V17.6.51 第六批：戰鬥、渡劫、衝關、手動控火、手動描符、坐化 =====
+   只重排版面，按鈕與數值仍由原函式產生。戰鬥的防禦、法術、攻擊固定在最底一排，道具用完也不會移位 */
+let pgLock=0,pgFought=false;
+const pgPair=(sp,b,w='')=>{const m=sp.textContent.trim().match(/^(.*?)[\s・]*(\d[\d ／/%.]*)$/)||[0,sp.textContent,''],d=pgEl(`<div class="${w}"><div><span>${esc(m[1].replace(/（強敵）/,''))}</span><b>${esc(m[2])}</b></div></div>`);if(b)d.append(b);return d};
+const pgStats=(...L)=>{const d=document.createElement('div');d.className='pg-st';d.append(...L);return d};
+const pgLast2=(log,n)=>{const P=[...log.children];P.slice(0,Math.max(0,P.length-n)).forEach(p=>p.remove());return log};
+
+function pgBattle(c){
+  const b=BT,box=c.querySelector('.bstat'),[me,foe]=box.children,[l1,b1,l2,b2]=me.children,grid=c.querySelector('.bgrid'),B=[...grid.children],id=x=>x.dataset.id;
+  l1.textContent=l1.textContent.replace(/^你・/,'你的');foe.children[0].textContent=foe.children[0].textContent.replace(b.name+(b.boss?'（強敵）':'')+'・','對方');
+  const mine=pgStats(pgPair(l1,b1),pgPair(l2,b2)),his=pgStats(pgPair(foe.children[0],foe.children[1],'w'));
+  const main=['def','skill','atk'].map(k=>B.find(x=>id(x)===k)).filter(Boolean),out=B.filter(x=>/^(dun|flee|yield|quick)$/.test(id(x))),it=B.filter(x=>!main.includes(x)&&!out.includes(x));
+  for(const x of it){const t=x.querySelector('b');t.textContent=t.textContent.replace(/^[祭佈]/,'')}
+  const def=main[0].querySelector('small');def.innerHTML=def.textContent.replace('・回20靈力','<br>靈力 +20');
+  // 這回合就要挨重擊時，提醒防禦；其餘時候主要按鈕是攻擊
+  main.find(x=>id(x)===(b.intent.k==='smash'&&!(b.stun>0)?'def':'atk'))?.classList.add('go');
+  const row=(k,L)=>{if(!L.length)return null;const d=document.createElement('div');d.className=k;d.append(...L);return d};
+  const dock=document.createElement('div');dock.className='pg-bt';dock.append(...[row('esc',out),row('its',it),row('main',main)].filter(Boolean));
+  box.replaceWith(his);pgLast2(c.querySelector('.blog'),4).after(mine);grid.replaceWith(dock);
+  pgScene(c,{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':''});pgFought=true;
+}
+const PG_TRIB={raw:1,guard:.55,art:.4,pill:1};
+function pgTrib(c){
+  const t=TB,L=tribL(),box=c.querySelector('.bstat'),[l1,b1,l2,b2]=box.children[0].children,grid=c.querySelector('.bgrid'),est=+(c.querySelector('.intent').textContent.match(/威力約(\d+)/)?.[1]||0),pick=document.createElement('div');
+  const B=[...grid.children];pick.className='pick'+(B.length>4?' two':'');
+  const hg=has('hus')?pqGrade(pqBestKey('hus')):0,heal=has('heal')?Math.round(35*PQM[pqGrade(pqBestKey('heal'))]):0;
+  for(const x of B){const k=x.dataset.id,f=k==='hus'?[.5,.5,.3,.1][hg]:k.startsWith('t:')?.6:PG_TRIB[k]??1,d=Math.round(est*f),hp=k==='pill'?Math.min(tribMaxHp(),t.hp+heal):t.hp;
+    if(!x.disabled)x.insertAdjacentHTML('beforeend',`<em class="warn">約 −${d}</em>`);
+    if(!x.disabled&&d*1.1>=hp)x.querySelector('small').insertAdjacentHTML('beforeend','<span class="warn">・可能撐不住</span>')}
+  // 傷得輕的放上面，硬抗放最後
+  const dmg=x=>+(x.querySelector('em')?.textContent.match(/\d+/)?.[0]??1e6);
+  pick.append(...B.filter(x=>x.dataset.id!=='raw').sort((a,b)=>(a.disabled-b.disabled)||dmg(b)-dmg(a)),B.find(x=>x.dataset.id==='raw'));
+  l1.textContent=`肉身 ${Math.round(t.hp)}／${tribMaxHp()}`;
+  box.replaceWith(pgEl(`<div class="pg-pips">${L.map((_,i)=>`<i class="${i<t.n?'on':i===t.n?'now':''}"></i>`).join('')}</div>`));
+  pgLast2(c.querySelector('.blog'),2).after(pgStats(pgPair(l1,b1),pgPair(l2,b2)));grid.remove();
+  pgScene(c,{dock:[pick],right:`<span>已扛過 ${t.n}／${L.length}</span>`,art:pgRealmArt(),fx:'fx_thunder'});pgFought=true;
+}
+function pgBreak(c,row){
+  const h=c.querySelector('h3');h.childNodes[0].textContent=h.textContent.replace(/^衝關之前・/,'');
+  const ps=[...c.querySelectorAll(':scope>p')].filter(p=>p.querySelector('b.gold')&&/%/.test(p.querySelector('b.gold').textContent)&&/font-size/.test(p.getAttribute('style')||''));
+  const L=ps.flatMap(p=>[...p.querySelectorAll('b.gold')].map(b=>[b.previousSibling.textContent.replace(/[：｜\s]/g,'').replace(/^當前/,''),b.textContent]));
+  if(L.length){ps[0].replaceWith(pgEl(`<div class="pg-odds${L.length>1?' two':''}">${L.map(([a,b])=>`<div><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join('')}</div>`));ps.slice(1).forEach(p=>p.remove())}
+  pgMain(row,row.querySelector('[data-m=btgo]'));
+  pgScene(c,{dock:[row],y:pgSay,right:`<span>${rn()}${R().st[S.stage]}</span>`,art:pgRealmArt(),fx:'fx_vortex'});c.querySelector('.pg-art').classList.add('vx');
+}
+
+/* 開始前的說明：各品級並排，材料一列一項 */
+const pgLi2=(a,b,k='')=>pgEl(`<div class="pg-li"><span>${a}</span><span class="${k}">${b}</span></div>`);
+const pgGrades=L=>{const n=Math.max(...L.map(x=>x[2].length))>9&&L.length>3?2:L.length;return pgEl(`<div class="pg-q4 n${n}">${L.map(([i,t,d,s])=>`<div>${i}<span>${t}</span>${s?`<small>${s}</small>`:''}<small>${esc(d)}</small></div>`).join('')}</div>`)};
+function pgPrep(c){
+  const w=c.querySelector('.dkx,.fux'),row=w.querySelector('.row'),h=w.querySelector('h3'),go=row.querySelector('.go'),mat=([k,n])=>pgLi2(esc(ITEMS[k].n),`${S.bag[k]||0}／${n}`,(S.bag[k]||0)<n?'warn':'');
+  let L;
+  if(w.classList.contains('dkx')){
+    const r=RECIPES[+go.dataset.id],b=dkBoost(r);
+    L=[pgEl('<p>按住升火，放開降溫，讓白線停在綠區。</p>'),pgGrades([1,2,3,4].map(g=>[dkPill(r.id,g),PQN[g],dkEffShort(r.id,g),`穩定 ${[40,63,80,92][g-1]}%`])),...Object.entries(r.mat).map(mat),pgLi2('綠區・耗時',`${b>0?`加寬 ${b*2}`:b<0?`<b class="warn">縮窄 ${-b*2}</b>`:'標準'}・一個月`),pgEl('<p class="small">開始就扣材料；穩定不到 40% 會炸爐，中途離開照現況結算。</p>')];
+  }else{
+    const id=go.dataset.id,t=TAL.find(z=>z.id===id),b=fuBonus(t),pw=FUPOW[FUMAP[id]];
+    L=[pgEl('<p>從金色圓點按下，沿虛線描到菱形再抬手。畫歪只重畫這一筆，每次扣 4 分；重畫整張，已扣的分不退。</p>'),pgGrades([1,2,3].map(g=>[fuIcon(id,'sm'),['下品','中品','上品'][g-1],pw[g-1],`${[55,75,90][g-1]} 分以上`])),...[[GPAPER[t.g],1],['ink',1]].map(mat),pgLi2('一次成符',`${GYIELD[t.g]} 張・一個月`)];
+    if(b)L.push(pgLi2(b>0?'符道造詣':'符道尚淺（或帶傷）',`成績 ${b>0?'+':'−'}${Math.abs(b)} 分`,b>0?'gtxt':'warn'));
+    L.push(pgEl('<p class="small">開始就扣材料；不到 55 分符紙燃成灰燼，中途離開以已畫的筆數結算。</p>'));
+  }
+  w.replaceChildren(h,...L,row);pgAsk(c);
+}
+// 控火、描符進行中：元件與監聽都沿用，只移動位置
+function pgPlayBox(c,root,...base){
+  $('modal').classList.add('pg');c.classList.add('pg','pg-play');const f=document.createElement('div');f.className='pg-base';f.append(...base);root.append(f);
+}
+function pgFire(c){
+  const x=$('dkx'),q=s=>x.querySelector(s),st=q('.dkstats'),sc=q('.dkscale'),two=pgEl('<div class="pg-two"><div>剩餘（秒）</div><div>穩定（秒）</div></div>'),nx=$('dknext'),tmp=$('dktmp');
+  two.children[0].append($('dktime'));two.children[1].append($('dkst'));st.replaceWith(two);
+  two.after(sc);sc.replaceChild(tmp,nx);q('.dktrack').after(nx);
+  pgPlayBox(c,x,$('dkfire'),q('.row'));
+  const s=$('dkscene');s.style.setProperty('--stove',Math.max(.8,Math.min(1.9,s.clientHeight/175,s.clientWidth/190)));
+}
+function pgDraw(c){
+  const x=$('fux'),mid=document.createElement('div');mid.className='pg-mid';x.querySelector('.fuhead').after(pgEl('<div class="pg-pips ink"></div>'),mid);mid.append($('fupaper'));
+  pgPlayBox(c,x,x.querySelector('.row'));pgPips();
+}
+function pgPips(){const e=document.querySelector('#fux .pg-pips'),D=S?.drawing;if(e&&D&&FUS.d)e.innerHTML=FUS.d.strokes.map((_,i)=>`<i class="${i<D.sc.length?'on':i===D.sc.length?'now':''}"></i>`).join('')}
+{const f=fuRender;fuRender=function(){f();pgPips()}}
+
+function pgDeath(c){
+  const ps=[...c.querySelectorAll(':scope>p:not(.mark)')],mk=c.querySelector('.mark');
+  if(ps[0])ps[0].textContent=ps[0].textContent.replace(/，享年\d+歲/,'');
+  if(ps[1]){ps[1].textContent=ps[1].textContent.replace(/^一生衝關失敗\d+次，/,'');ps[1].className='small'}
+  (ps[1]||ps[0]||c.querySelector('h3')).after(pgEl(`<div class="pg-gain"><div><span>享年</span><b>${Math.floor(S.age/12)} 歲</b></div><div><span>衝關失敗</span><b>${S.fails||0} 次</b></div></div>`));
+  if(mk)mk.className=S.mark?.k?'pg-mark':'small';
+  pgScene(c,{dock:[pgLast(c)],right:`<span>第 ${S.gen||1} 世</span>`});c.classList.add('gone');
+  if(pgFought){pgFought=false;pgLock=Date.now()}
+}
+function pgAct(c,q,row){
+  if(q('.bgrid [data-m=ba]')&&BT){pgBattle(c);return true}
+  if(q('.bgrid [data-m=tb]')&&TB){pgTrib(c);return true}
+  if(pgFought){pgFought=false;pgLock=Date.now()}
+  if(q('[data-m=btgo]')&&row){pgBreak(c,row);return true}
+  if(q('#dkx.dkplay')){pgFire(c);return true}
+  if(q('#fux.fuplay')){pgDraw(c);return true}
+  if(q('[data-m=dkgo],[data-m=fugo]')&&q('.dkx,.fux')){pgPrep(c);return true}
+  return false;
+}
+// 打完最後一下，結果頁的主要按鈕剛好在攻擊的位置：擋掉連按的那一下
+$('card').addEventListener('click',e=>{if(e.isTrusted&&Date.now()-pgLock<450&&e.target.closest('.pg-dock,.row')){e.stopImmediatePropagation();e.preventDefault()}},true);
 
 }
 </script>

@@ -477,6 +477,7 @@ SYSTEM_ANCHORS = {
     'pages-sect': b'function pgJoin(',
     'nav': b'function navBack(',
     'pages-event': b'function pgScene(',
+    'pages-act': b'function pgAct(',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]
 SYSTEM_TOKEN = re.compile(rb'^/\* @jx:systems/[^\n]+ \*/\n', re.M)
