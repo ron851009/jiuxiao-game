@@ -11,32 +11,7 @@ function pgSheet(c,right){
   if(right)c.querySelector('h3').insertAdjacentHTML('beforeend',`<small>${right}</small>`);
 }
 
-/* 宗門主頁與拜入宗門 */
-function pgOrg(c){
-  if(!S.org)return pgJoin(c);
-  const old=[...c.querySelectorAll('.pick button')],by=m=>old.find(b=>b.dataset.m===m),cur=orgCur(),cr=S.org.c,q=quota(),r=S.org.r,acad=inAcad(),left=duesLeft();
-  const go=(b,t,k)=>{b.className='pg-k'+(k||'');b.removeAttribute('style');b.textContent=t;return b},card=(b,s,btn,k='')=>{const e=pgEl(`<section class="pg-card pg-r ${k}"><div><b>${b}</b>${s}</div></section>`);if(btn)e.append(btn);return e};
-  const L=[],mc=by('omcrisis'),pay=by('opay'),pr=by('opromo'),ms=by('omaster')||old.find(b=>!b.dataset.m&&/師/.test(b.textContent)),db=by('odabi')||old.find(b=>!b.dataset.m&&/大比|大賽/.test(b.textContent)),ex=by('oexam');
-  if(mc)L.push(card(`<span class="warn">${mc.querySelector('b').textContent.replace('【緊急】','')}</span>`,`<small>${mc.querySelector('small').textContent}</small>`,go(mc,'救援',' go'),'gold-b'));
-  const head=pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/sect.webp" alt=""><div><b class="pg-big">${acad?`第 ${Math.floor((S.m-S.org.m0)/12)+1} 年`:rankName()}</b><small>累計${cur} ${S.org.earned||0}${acad?'・學制三十年':S.org.paidAll?`・累計年貢 ${S.org.paidAll}`:''}</small></div></div></section>`);
-  if(pr){const n=r+1,cost=promoCost(n),t=pr.querySelector('small').textContent.replace(/(\d+)貢獻（帳上\d+）/,(m,x)=>`${x-cr} 貢獻`).replace('還需：','還差：');head.insertAdjacentHTML('beforeend',pgBar(cr/cost*100)+pgStat(`晉升${SRANK[n]}`,`${cur} ${cr}／${cost}`)+(pr.disabled?`<p class="warn">${t}</p>`:''));go(pr,pr.disabled?'未達':'晉升',pr.disabled?'':' go');head.firstElementChild.append(pr)}
-  L.push(head);
-  if(S.org.strike)L.push(pgEl('<section class="pg-card"><b class="warn">已被記過一次</b><small>今年再繳不足就會被降級</small></section>'));
-  if(pay)L.push(card('今年年貢',left?`<small class="warn">還差 ${left}，${12-S.m%12} 個月後結算</small>`:`<small class="gtxt">${duesCovered()?'已由預繳涵蓋':'已經繳清'}</small>`,go(pay,left?cr&&cr<left?`先繳 ${cr}`:'繳年貢':'已繳')));
-  if(ms)L.push(card(ms.querySelector('b').textContent,`<small>${ms.querySelector('small').textContent}</small>`,ms.dataset.m?go(ms,ms.disabled?'已請教':'請教'):null));
-  const lec=[...c.querySelectorAll('[data-m=olec]')];
-  if(lec.length){const e=pgEl('<section class="pg-card"><b>講堂聽講</b> <span class="pg-sub">一個月</span></section>');lec.forEach(b=>b.className='');e.append(pgBtns(lec,4));L.push(e)}
-  if(ex)L.push(card('院試',`<small>${ex.querySelector('small').textContent}</small>`,go(ex,ex.disabled?'已考過':'應考')));
-  const grid=pgEl('<div class="pg-tiles"></div>'),tile=(b,t,s)=>{if(!b)return;b.className='pg-card';b.innerHTML=`<b>${t}</b><small>${s}</small>`;grid.append(b)},B=board();
-  tile(by('otask'),acad?'書院委託':'宗門任務',`${storyList().length?`找上門 ${storyList().length}・`:''}可接 ${B.filter(t=>!t.st).length}`);
-  tile(by('oshop'),acad?'院值殿':'貢獻堂','丹藥、功法、材料');tile(by('ocavem'),acad?'書院洞府':'宗門洞府',`修煉 +${caveB()+sectRootB()}%`);tile(by('oturn'),'上繳所得',`材料換${cur}`);
-  if(db)tile(db,acad?'書院大賽':'宗門大比',db.disabled?db.querySelector('small').textContent.replace(/^每十年一次，/,''):'今年舉行・一個月');
-  tile(by('ointro'),acad?'書院介紹':'宗門介紹',S.org.guest?'優劣、客卿待遇':acad?'優劣、學制':'優劣、職位表');L.push(grid);
-  const lv=by('oleave');lv.className='pg-card pg-go';lv.innerHTML=`<b>${lv.querySelector('b').textContent}</b><small>${acad||S.org.guest?'不受追究':r<=1?'退宗或叛逃':'只能叛逃'}</small>`;L.push(lv);
-  const help=[acad?null:pgEl(`<p>${q?'年貢年底自動從帳上扣繳；帳上不夠時，執事堂會提前三個月提醒，閉關中也會把你叫醒。':S.org.guest?'客卿長老不必繳年貢，也不能晉升。':'核心弟子以上免繳年貢。'}${duesNote()?`（${duesNote()}）`:''}</p>`),pgEl(`<p>${cur}靠任務、上繳材料與${acad?'大賽':'大比'}取得，可用來兌換${acad?'':'與晉升'}。</p>`)].filter(Boolean);
-  const t=c.querySelector('h3').textContent;pgPut(c,pgBox(...L));
-  pgShell(c,'org',{title:t,right:`<span>${cur} <b>${cr}</b></span>`,help,label:'返回'});
-}
+/* 拜入宗門（已入宗的主頁併在首頁底部選單，見 home.js h2Sect） */
 const pgSectWhy=k=>h2Lock('join')?'煉氣後可拜入':sectOk2(k)?'':sectWhy2(k);
 function pgJoin(c){
   const guest=c.querySelector('[data-m=ojoin][data-id=guest]'),info=c.querySelector('h3~p:not(.warn):not(.small)'),lock=c.querySelector(':scope>p.warn'),help=c.querySelector('p.small'),box=pgBox(),acad=[...c.querySelectorAll('[data-m=oexam],[data-m=ojoin][data-id=acad]')];
@@ -70,6 +45,8 @@ function pgIntroPage(c){
   if(acad)box.append(pgEl(`<section class="pg-card"><small class="pg-txt">${ACADINFO.intro}</small></section>`),pgEl(pgLines([['擅長',ACADINFO.good],['優勢',ACADINFO.pros],['劣勢',ACADINFO.cons,'warn'],['學制','三十年，沒有職位也不用繳費，結業後自由']])));
   else if(tab==='a'){box.append(...pgSectInfo(sid0(),0));if(S.org.guest)box.append(pgEl('<p class="small">你是客卿長老：不必繳年貢、不能晉升，洞府修煉 +30%。</p>'))}
   else{const e=pgEl('<section class="pg-card pg-tb"></section>');e.append(tb);box.append(e,note)}
+  // 離開宗門放在介紹頁最下面
+  if(acad||tab==='a')box.append(pgEl(`<button type="button" class="pg-card pg-go" data-m="oleave"><b>${acad?'退學':S.org.guest?'辭去客卿':`離開${t}`}</b><small>${acad||S.org.guest?'不受追究':S.org.r<=1?'退宗或叛逃':'只能叛逃'}</small></button>`));
   pgPut(c,tb?pgEl(`<div class="tabs">${[['a','特色'],['b','職位']].map(([k,n])=>pgBtn('pgintro',k,n,k===tab?'on':'')).join('')}</div>`):null,box);
   pgShell(c,'intro',{title:t,right:acad?'':`<span>${SECTS[sid0()].tag}</span>`,label:'返回'});
 }
@@ -188,8 +165,10 @@ Object.assign(OH,{
   pgturngo:id=>{const n=pgTurn?.id===id?pgTurn.n:0;if(!S.org||!UPJ.includes(id)||n<1||!has(id,n))return;const v=upVal(id)*n;take(id,n);S.org.c+=v;S.org.earned=(S.org.earned||0)+v;pgTurn=null;save();render();turnModal()}
 });
 {const is=(...T)=>x=>T.includes(x),P=(fn,dec,t)=>function(...A){const r=fn.apply(this,A),h=$('card').querySelector('h3');if(h2On&&(S||creating)&&$('modal').open&&(h?!h.classList.contains('pg-old')&&t(h.textContent,A):t(null)))dec($('card'),...A);return r};
-  orgModal=P(orgModal,pgOrg,x=>['宗門・書院','天衍書院'].includes(x)||!!S?.org&&x===SECTS[sid0()]?.n);sectIntro=P(sectIntro,pgIntroPage,x=>/・介紹$/.test(x||''));
-  leaveModal=P(leaveModal,c=>pgSheet(c),x=>!!x);taskDetail=P(taskDetail,pgTask1,x=>!['任務清單','委託清單'].includes(x));turnModal=P(turnModal,pgTurnPage,is('上繳所得'));baoModal=P(baoModal,pgBao,is('執事堂・閉關報備'));
+  orgModal=P(orgModal,pgJoin,is('宗門・書院'));
+  {const o0=orgModal;orgModal=function(...A){if(!h2On||!S?.org)return o0.apply(this,A);closeModal();navReset();h2Show('sect')}}
+  sectIntro=P(sectIntro,pgIntroPage,x=>/・介紹$/.test(x||''));
+  leaveModal=P(leaveModal,c=>{const b=c.querySelector('.row [data-m=org]');if(b)b.dataset.m='close';pgSheet(c)},x=>!!x);taskDetail=P(taskDetail,pgTask1,x=>!['任務清單','委託清單'].includes(x));turnModal=P(turnModal,pgTurnPage,is('上繳所得'));baoModal=P(baoModal,pgBao,is('執事堂・閉關報備'));
   realmTableModal=P(realmTableModal,pgPlain,x=>x===null);wnDetail=P(wnDetail,pgWn,(x,A)=>!!A&&wnFind(A[0])?.n===x);tnDetail=P(tnDetail,c=>pgSheet(c),(x,A)=>!!A&&TNP[A[0]]?.n===x);
   careModal=P(careModal,pgCare,is('託人照料'));healModal=P(healModal,pgHeal,is('閉關療傷'));secxModal=P(secxModal,pgSecx,is('自訂閉關'));saveModal=P(saveModal,pgSave,is('存檔'))}
 {const b0=OH.pcareb;OH.pcareb=()=>h2On&&navStack[navStack.length-1]?.k==='secxModal'?secxModal():b0()}

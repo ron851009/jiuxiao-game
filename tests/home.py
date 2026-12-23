@@ -89,7 +89,7 @@ def run(browser, width, height):
     check('宗門' in title(), '沒加入宗門直接看清單')
     close()
     org = base + ";S.org={t:'sect',r:1,guest:0,c:300,m0:S.m,joined:S.m,strike:0,best:0}"
-    for k in ('org', 'task', 'trade', 'hall'):
+    for k in ('ointro', 'oturn', 'task', 'trade', 'hall'):
         char(org)
         tap('#h2 [data-t=sect]')
         tap(f'#h2Sheet [data-h={k}]')

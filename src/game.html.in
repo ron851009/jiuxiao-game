@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.41";color:#ffab52}
-html.jx-test .foot::before{content:"首頁改版第三階段（四）・宗門主頁、拜入宗門、個人頁、存檔、照料、療傷、自訂閉關與小視窗換新樣式。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.42";color:#ffab52}
+html.jx-test .foot::before{content:"宗門主頁併入底部選單，點一次就能進任務、貢獻堂、洞府、上繳、大比與介紹。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -218,6 +218,10 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:7px 12px;border:1px solid transparent;border-radius:12px;background:var(--in);line-height:1.35}
 .h2-row .h2-ic{width:48px;height:48px;flex:none}.h2-row span{flex:1;min-width:0}.h2-row b{display:block;font-size:17px}.h2-row small{font-size:13px;color:var(--dim)}.h2-row small q,.h2-row em{font-size:14px}.h2-row small q{font-size:13px}.h2-row em{flex:none;color:#cfc8b8;max-width:46%}
 .h2-row.bad{border-color:#8a3a30;background:#331a17}.h2-row.bad b,.h2-row.bad em{color:#ff9c8c}.h2-row.bad small{color:#dcbab2}
+.h2-rank{padding:3px 0 10px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.h2-rank .h2-row{background:none;border:0}.h2-rank .h2-row b{font-size:19px}.h2-rank .h2-bar,.h2-rank .h2-sub{margin:4px 13px 0}
+#h2 .h2-org button.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}#h2 .h2-org button:disabled{border-color:#2c332f;color:#74776f}.h2-org button{flex:none}
+.h2-sg{gap:8px}.h2-sg .h2-row{gap:9px;padding:6px 10px}.h2-sg .h2-row .h2-ic{width:40px;height:40px}.h2-sg .h2-row b{font-size:16px}.h2-sg .h2-row small{font-size:12.5px}.h2-sg .h2-row:disabled{opacity:.5}
+.h2-lec{padding:9px 13px 12px;border-radius:12px;background:var(--in)}.h2-lec b{font-size:17px;margin-right:8px}.h2-lec small{font-size:13px;color:var(--dim)}.h2-lec div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.h2-lec button{text-align:center;min-height:44px;border:1px solid #6b706a;border-radius:9px;background:none;font-size:15px}
 .h2-org button{flex:none;min-height:44px;padding:0 12px;border:1px solid #6b706a;border-radius:9px;background:none;font-size:15px}
 .h2-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .h2-tile{padding:12px 14px;border:0;border-radius:12px;background:var(--in);line-height:1.35}.h2-tile .h2-ic{display:block;width:52px;height:52px;margin-bottom:4px}.h2-tile b{display:block;font-size:17px}.h2-tile small{font-size:13px;color:var(--dim)}
@@ -684,7 +688,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.46</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營與宗門各頁也換成新樣式；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.47</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營與宗門各頁也換成新樣式；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -2283,7 +2287,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>煉氣以後建議盡早加入宗門（十二個，含兩個邪教）或天衍書院，散修沒有洞府修煉加成。新手求穩可選<b>青雲宗</b>（資源全、任務貢獻與劍器強化 +10%）或<b>寒月宮</b>（心境衰減減半、突破 +5%、心魔關 +10%）；愛玩百藝可選<b>百花谷／玄符閣／千機樓</b>；愛自由遊歷可選<b>雲遊散盟</b>。</li>
 <li><b>靈石賺取與投資</b>：宗門／書院任務（尤其 4～5 星與組隊任務）會額外撥發靈石津貼，外出歷練與下山遊歷亦有機會獲得靈石，搭配靈田種高階藥草最穩。靈石建議優先投資「<b>洞府聚靈陣 → 開啟靈石輔修 → 聚靈戒／心紋法寶</b>」。</li>
-<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
+<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處，離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
 <li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>

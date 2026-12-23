@@ -167,6 +167,28 @@ function h2Render(){
 const h2Row=(ic,h,n,s,r='')=>{const lk=h2Lock(h);return `<button type="button" class="h2-row${lk?' lock':''}" data-h="${h}">${ic?h2Ic(ic):''}<span><b>${n}</b><small>${lk||s}</small></span><em>${lk?H2_KEYHOLE:r+' ›'}</em></button>`};
 const h2Tile=(ic,h,n,s)=>{const lk=h2Lock(h);return `<button type="button" class="h2-tile${lk?' lock':''}" data-h="${h}">${h2Ic(ic)}<b>${n}</b><small>${lk||s}</small>${lk?H2_KEYHOLE:''}</button>`};
 const h2New=L=>L.map(([i,n,s])=>`<div class="h2-row flat">${h2Ic(i)}<span><b>${n}</b><small>${s}</small></span></div>`).join('');
+/* V17.6.47：宗門主頁併入底部選單，一次點到 */
+function h2Sect(){
+  const mc=masterCrisis(),mt=h2Mentor(),ac=inAcad(),q=quota(),cur=orgCur(),c=S.org.c,left=duesLeft(),r=S.org.r,y=year();
+  const row=(b,sub,h,t,k='',bad)=>`<div class="h2-row h2-org"><span><b>${b}</b><small class="${bad?'r':''}">${sub}</small></span>${h?`<button type="button" data-h="${h}" class="${k}" ${k==='off'?'disabled':''}>${t}</button>`:''}</div>`;
+  const tile=(ic,h,n,sub,off)=>`<button type="button" class="h2-row" data-h="${h}" ${off?'disabled':''}>${h2Ic(ic)}<span><b>${n}</b><small>${sub}</small></span></button>`;
+  let up='',btn='';
+  if(!ac&&!S.org.guest&&r+1<SRANK.length){
+    const n=r+1,cost=promoCost(n),need=[];if(!rankOk(n))need.push(rankReq(n));if(c<cost)need.push(`${cost-c} 貢獻`);if(n===3&&(S.org.best||0)<2)need.push('大比前三');
+    up=`<div class="h2-bar"><i style="width:${clamp(c/cost*100,0,100)}%"></i></div><div class="h2-sub"><span class="${need.length?'r':'g'}">${need.length?`晉升${SRANK[n]}：差 ${need.join('、')}`:`可以晉升${SRANK[n]}`}</span><span>${c}／${cost}</span></div>`;
+    if(!need.length)btn='<button type="button" data-h="opromo" class="go">晉升</button>';
+  }
+  const dy=y%10<=5&&S.org.dbY!==y?y-y%10+5:y-y%10+15,db=dabiCan(),tried=S.org.exY===y,ask=S.org.mY===y,st=storyList().length;
+  return [orgN(),`${cur} ${c}`,
+    (mc?`<button type="button" class="h2-row bad" data-h="crisis"><span><b>師尊遇劫・速往救援</b><small>剩 ${Math.max(1,mc.dl-S.m)} 個月，逾期恐將隕落</small></span><em>前往 ›</em></button>`:'')
+    +(mt?`<button type="button" class="h2-row bad" data-h="mentor"><span><b>師尊${S.npc[mt].st===2?'道基受損':'重傷'}</b><small>可送丹藥相救</small></span><em>送丹 ›</em></button>`:'')
+    +`<div class="h2-rank"><div class="h2-row h2-org">${h2Ic('sect')}<span><b>${ac?`第 ${Math.floor((S.m-S.org.m0)/12)+1} 年`:rankName()}</b><small>累計${cur} ${S.org.earned||0}${ac?'・學制三十年':S.org.paidAll?`・累計年貢 ${S.org.paidAll}`:''}</small></span>${btn}</div>${up}</div>`
+    +(S.org.strike?'<div class="h2-row bad"><span><b>已被記過一次</b><small>今年再繳不足就會被降級</small></span></div>':'')
+    +(q?left?row(`今年年貢還差 ${left}`,`${12-S.m%12} 個月後結算${c?'':'，先做任務賺貢獻'}`,c?'opay':'task',c?c<left?`先繳 ${c}`:'繳年貢':'做任務','',1):row('今年年貢',duesCovered()?'已由預繳涵蓋':'已經繳清'):'')
+    +(!ac&&!mc&&hasMaster()?row('請師父指點',ask?'今年已請教過':'一個月・每年一次','omaster',ask?'已請教':'請教',ask?'off':''):!ac&&masterDead()?row('師尊已仙逝','無法再請教'):'')
+    +(ac?`<div class="h2-lec"><b>講堂聽講</b><small>一個月</small><div>${[['alch','丹道'],['tal','符道'],['qi','器道'],['zhen','陣道']].map(([k,n])=>`<button type="button" data-h="olec-${k}">${n}</button>`).join('')}</div></div>`+row('院試',tried?'今年已考過':`一個月・每年一次・把握 ${examP()}%`,'oexam',tried?'已考過':'應考',tried?'off':''):'')
+    +`<div class="h2-grid h2-sg">${tile('task','task',ac?'書院委託':'宗門任務',`${st?`找上門 ${st}・`:''}可接 ${board().filter(t=>!t.st).length}`)}${tile('trade','trade',ac?'院值殿':'貢獻堂','丹藥、功法、材料')}${tile('hall','hall',ac?'書院洞府':'宗門洞府',`修煉 +${caveB()+sectRootB()}%`)}${tile('bag','oturn','上繳所得',`材料換${cur}`)}${tile('art','odabi',ac?'書院大賽':'宗門大比',db?'今年舉行・一個月':`九霄曆 ${dy} 年`,!db)}${tile('gf','ointro',ac?'書院介紹':'宗門介紹',ac?'學制、退學':S.org.guest?'待遇、辭去客卿':'職位表、離宗')}</div>`];
+}
 const H2_SHEET={
   craft:()=>['百藝','丹・符・器・陣',`<div class="h2-grid">${h2Tile('pill','alch','煉丹','開爐煉製丹藥')}${h2Tile('talis','tal','制符','繪製符籙')}${h2Tile('forge','qi','煉器','鍛造法寶')}${h2Tile('array','zhen','陣法','佈陣、升層')}</div>`],
   world:()=>{const v=visitPending().length,w=S.wt;return ['江湖',`名聲 ${S.fame||0}`,
@@ -175,11 +197,7 @@ const H2_SHEET={
     +h2Row('quest','quest','任務',`<q class="${h2Urgent()?'r':xtClaimable().length||jyFinaleReady()?'au':''}">${h2Urgent()?'有支線快到期':$('qcount').textContent}</q>`)
     +h2Row('rel','rel','人際','好感・情緣',v?`<q class="au">口信 ${v}</q>`:'')]},
   cave:()=>['洞府','田・寵・陣・靈物',`<div class="h2-grid">${h2Tile('field','df-field','靈田','播種、收成')}${h2Tile('pet','df-pet','靈寵','餵養、進化、出戰')}${h2Tile('array','array','洞府大陣','看生效中的陣法')}${h2Tile('lw','df-lw','靈物錄','收服、煉化、融合')}</div>${h2Row('mount','df-mount','坐騎','縮短外出路程')}`],
-  sect:()=>{const mc=masterCrisis(),mt=h2Mentor(),ac=inAcad(),q=quota();return [ac?'書院':'宗門',`${orgCur()} ${S.org.c}`,
-    `<div class="h2-row h2-org">${h2Ic('sect')}<span><b>${orgN()}</b><small>${rankName()}${q?`・今年年貢 ${S.org.paid||0}／${q}`:''}</small></span><button type="button" data-h="org">宗門・書院</button></div>`
-    +(mc?`<button type="button" class="h2-row bad" data-h="crisis"><span><b>師尊遇劫・速往救援</b><small>剩 ${Math.max(1,mc.dl-S.m)} 個月，逾期恐將隕落</small></span><em>前往 ›</em></button>`:'')
-    +(mt?`<button type="button" class="h2-row bad" data-h="mentor"><span><b>師尊${S.npc[mt].st===2?'道基受損':'重傷'}</b><small>可送丹藥相救</small></span><em>送丹 ›</em></button>`:'')
-    +h2Row('task','task',ac?'書院委託':'宗門任務',`賺取${orgCur()}與獎勵`)+h2Row('trade','trade',ac?'院值殿':'貢獻堂','丹藥、功法、法寶、材料')+h2Row('hall','hall',ac?'學舍閉關':'宗門洞府閉關','閉關、加成、預繳年貢')]},
+  sect:h2Sect,
   bag:()=>['行囊',`靈石 ${fmtStones(S.stones)}`,h2Row('bag','bag','全部物品','丹藥・材料・雜物')+h2Row('art','art','法寶','裝備・本命')+h2Row('talent','talent','天賦',(S.talent||[]).length?`已覺醒 ${S.talent.length} 項`:'尚未覺醒')],
   menu:()=>{const pv=[...document.querySelectorAll('.acts [data-preview] button')];return ['選單',document.querySelector('.foot .jx-release').textContent,
     h2Row('','save','存檔','切換角色、備份存檔碼')+h2Row('','help','玩法說明','各系統的規則')+h2Row('','ver','版本說明','這一版改了什麼')
@@ -265,7 +283,7 @@ const H2_GO={
   realm:()=>realmTableModal(),save:()=>saveModal(),help:()=>helpOpen(),reset:()=>confirmReset(),
   heal:()=>healModal(),fate:()=>openFateModal(),cap:()=>h2Old('c120'),break:()=>$('bBreak').click(),
   explore:()=>h2Old('explore'),tour:()=>h2Old('tour'),wt:()=>h2Old('wt'),next:()=>h2Old('next'),shop:()=>h2Old('shop'),quest:()=>h2Old('quest'),rel:()=>h2Old('rel'),
-  gf:()=>h2Old('gf'),bag:()=>h2Old('bag'),art:()=>h2Old('art'),org:()=>h2Old('sect'),alch:()=>h2Old('alch'),
+  gf:()=>h2Old('gf'),bag:()=>h2Old('bag'),art:()=>h2Old('art'),org:()=>S.org?h2Show('sect'):h2Old('sect'),oturn:()=>OH.oturn(),opay:()=>OH.opay(),opromo:()=>OH.opromo(),omaster:()=>OH.omaster(),odabi:()=>OH.odabi(),oexam:()=>OH.oexam(),ointro:()=>OH.ointro(),alch:()=>h2Old('alch'),
   tal:()=>talModal(),qi:()=>qiModal(),zhen:()=>zhenModal(),mq:()=>$('mqBar').click(),
   task:()=>OH.otask(),trade:()=>OH.oshop(),hall:()=>OH.ocavem(),crisis:()=>OH.omcrisis(),
   mentor:()=>relDetail(h2Mentor()),dao:()=>relDetail(S.dao.id),side:()=>questModal('side'),miles:()=>questModal('guide'),
@@ -289,6 +307,7 @@ function h2Go(k){
   h2Hide();
   if(k.startsWith('pv-'))return document.querySelectorAll('.acts [data-preview] button')[+k.slice(3)]?.click();
   if(!H2_FREE.includes(k)&&blocked())return;
+  if(k.startsWith('olec-'))return OH.olec(k.slice(5));
   if(k.startsWith('df-')){dfTab=k.slice(3);return dfModal()}
   H2_GO[k]?.();
 }

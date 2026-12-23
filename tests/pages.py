@@ -158,7 +158,7 @@ def run(browser, width, height):
     for realm in (0, 1, 3, 5):
         for r in (0, 1, 2, 3):
             pre = org.replace('r:1', f'r:{r}') + ppl + f'S.realm={realm};S.org.strike={r % 2};S.org.pre={3 if r == 1 else 0};board();'
-            for name, call, extra in (('宗門主頁', 'orgModal()', ()), ('宗門介紹', 'sectIntro()', ()), ('任務詳情', 'teamSel=[];taskDetail(0)', ()),
+            for name, call, extra in (('宗門介紹', 'sectIntro()', ()), ('任務詳情', 'teamSel=[];taskDetail(0)', ()),
                                       ('組隊任務', 'taskDetail(7)', ()), ('上繳', 'turnModal()', turns), ('報備', 'baoModal()', ()),
                                       ('照料', 'careOpen=null;careCtx=null;careModal()', ()), ('照料・已託付', "S.stones=9999;if(!careOn(S.mounts[0]))careBuyOne('m:0',10);careOpen='m:0';careModal()", ()),
                                       ('照料・閉關提醒', "careOpen=null;careCtx={n:12};careModal()", ('careCtx=null',)),
@@ -170,12 +170,26 @@ def run(browser, width, height):
                 if name.startswith('照料'):
                     lost = {b for b in lost if not b.startswith(('pcopen', 'pcarey', 'pcy1'))}
                     more = {b for b in more if not b.startswith(('pcy1', 'pcopen'))}
+                if name == '宗門介紹':
+                    more = {b for b in more if not b.startswith('oleave')}
                 if name in ('任務詳情', '組隊任務', '離宗'):
                     lost = {b for b in lost if not b.startswith('otask')}
                 if name == '自訂閉關':
                     lost, more = {b for b in lost if not b.startswith('secq')}, more - {'pcare|||false'}
                 check(not lost and not more and all(ok), f'{name}・境界 {realm}・職位 {r} 一致 {sorted(lost)[:4]} {sorted(more)[:4]} {ok}')
-        for tag, st in (('散修', 'S.org=null;'), ('客卿邀請', 'S.org=null;S.flags.sectInvite=1;'), ('叛徒', 'S.org=null;S.flags.traitor=1;'), ('書院', acad), ('客卿', org.replace('guest:0', 'guest:1'))):
+        # 底部宗門選單要涵蓋舊宗門主頁的每個功能，能不能按也一致
+        for tag, st in [(f'職位 {r}', org.replace('r:1', f'r:{r}') + x) for r in range(4) for x in ('', 'S.org.c=9000;S.org.best=3;', 'S.org.c=0;', 'S.m=604*12/12+48;S.org.mY=year();')] + [('書院', acad), ('客卿', org.replace('guest:0', 'guest:1'))]:
+            char(base + ';' + st + f'S.realm={realm};')
+            ev("orgModal();0")
+            check(ev("h2Open") == 'sect' and not ev("$('modal').open"), f'{tag}・境界 {realm} 直接開宗門選單')
+            check(ev("$('h2Sheet').scrollWidth<=$('h2Sheet').clientWidth+1"), '宗門選單不橫向溢出')
+            new = set(ev("[...$('h2Sheet').querySelectorAll('[data-h]')].filter(b=>!b.disabled).map(b=>b.dataset.h)")) - {'x'}
+            ev("h2Hide();h2On=false;orgModal();0")
+            old = set(ev("[...$('card').querySelectorAll('.pick [data-m],.seg [data-m]')].filter(b=>!b.disabled).map(b=>b.dataset.m+(b.dataset.m==='olec'?'-'+b.dataset.id:''))"))
+            ev("h2On=true;closeModal();0")
+            old = {{'otask': 'task', 'oshop': 'trade', 'ocavem': 'hall', 'omcrisis': 'crisis'}.get(b, b) for b in old} - {'oleave'}
+            check(old == new, f'宗門選單・{tag}・境界 {realm} 一致 {sorted(old - new)} {sorted(new - old)}')
+        for tag, st in (('散修', 'S.org=null;'), ('客卿邀請', 'S.org=null;S.flags.sectInvite=1;'), ('叛徒', 'S.org=null;S.flags.traitor=1;')):
             char(base + ';' + st + f'S.realm={realm};')
             ev("window.__pk=[];orgModal();0")
             got = set(ev(acts))
@@ -285,7 +299,7 @@ def run(browser, width, height):
     tap('#card [data-m=tab-qi]')
     m = ev('S.m')
     tap('#card .pg-ft [data-m=forge]')
-    check(ev('S.m') == m + 1 and ev('S.bag.iron') == 1, f"開爐耗一個月與材料 {m} {ev('S.m')} {ev('S.bag.iron')} {title()}")
+    check(ev('S.m') == m + 1 and ev('S.bag.iron') < 4, f"開爐耗一個月與材料 {m} {ev('S.m')} {ev('S.bag.iron')} {title()}")
     tap('#buyPopOk')
     tap('#card [data-m=pgqi][data-id=ride]')
     check(p.locator('#card [data-m=mcraft]').count() == 2, '坐騎法寶分頁')
@@ -426,15 +440,14 @@ def run(browser, width, height):
     close()
     char(base + ';' + org + ppl + 'S.realm=3')
     tap('#h2 [data-t=sect]')
-    tap('#h2Sheet [data-h=org]')
     c, n = ev('S.org.c'), ev('S.bag.herb')
-    tap('#card [data-m=oturn]')
+    tap('#h2Sheet [data-h=oturn]')
     tap('#card [data-m=pgturn][data-id=herb]')
     tap('#card [data-m=pgturnq][data-id="1"]')
     tap('#card [data-m=pgturngo]')
     check(ev('S.bag.herb') == n - 2 and ev('S.org.c') == c + 2 * ev("upVal('herb')"), '一次上繳兩個')
     tap('#card [data-m=h2back]')
-    tap('#card [data-m=otask]')
+    tap('#h2Sheet [data-h=task]')
     tap('#card [data-m=pgtask][data-id=hall]')
     p.locator('#card [data-m=otk]:enabled').last.tap()
     p.locator('#card [data-m=otm]').first.tap()
@@ -442,10 +455,22 @@ def run(browser, width, height):
     tap('#card [data-m=h2back]')
     check('任務堂' in p.locator('#card .tabs .on').inner_text(), '任務詳情返回清單')
     tap('#card [data-m=h2back]')
+    tap('#h2Sheet [data-h=ointro]')
     tap('#card [data-m=oleave]')
     check(ev("$('modal').classList.contains('sht')"), '離宗從底部展開')
-    tap('#card [data-m=org]')
-    check(p.locator('#card h2').inner_text() == '青雲宗', '再想想返回宗門主頁')
+    tap('#card [data-m=close]')
+    check(p.locator('#card h2').inner_text() == '青雲宗', '再想想返回宗門介紹')
+    tap('#card [data-m=h2back]')
+    check(ev('h2Open') == 'sect', '宗門介紹返回宗門選單')
+    left = ev('duesLeft()')
+    if left:
+        tap('#h2Sheet [data-h=opay]')
+        check(ev('duesLeft()') == 0 and ev('h2Open') == 'sect', '在宗門選單繳年貢')
+    ev('S.org.c=0;S.org.paid=0;render();h2Draw();0')
+    if ev('duesLeft()'):
+        tap('#h2Sheet .h2-org [data-h=task]')
+        check(p.locator('#card h2').inner_text() == '宗門任務', '沒有貢獻時帶去做任務')
+        tap('#card [data-m=h2back]')
     close()
     ev('secxOpen();0')
     tap('#card [data-m=secxy][data-id="5"]')

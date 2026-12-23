@@ -474,7 +474,7 @@ SYSTEM_ANCHORS = {
     'home': b'function h2Render(',
     'pages': b'function pgShell(',
     'pages-life': b'function pgEstate(',
-    'pages-sect': b'function pgOrg(',
+    'pages-sect': b'function pgJoin(',
     'nav': b'function navBack(',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]

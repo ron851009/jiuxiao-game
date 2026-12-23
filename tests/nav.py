@@ -76,7 +76,7 @@ def run(browser, width, height):
     # 底部選單 → 頁面 → 關閉，回到同一個選單
     new()
     for t, hs in {'craft': ['alch', 'tal', 'qi', 'zhen'], 'world': ['wt', 'shop', 'quest', 'rel'],
-                  'cave': ['df-field', 'df-pet', 'array', 'df-lw'], 'sect': ['org', 'task', 'trade', 'hall'],
+                  'cave': ['df-field', 'df-pet', 'array', 'df-lw'], 'sect': ['task', 'trade', 'hall', 'oturn', 'ointro'],
                   'bag': ['bag', 'art', 'talent']}.items():
         for h in hs:
             new()
@@ -138,13 +138,12 @@ def run(browser, width, height):
 
     # 宗門：貢獻堂、介紹、離宗確認
     new()
-    sheet('sect', 'org')
+    sheet('sect', 'ointro')
     a = title()
-    for m in ('ointro', 'oshop', 'otask', 'ocavem', 'oturn', 'oleave'):
-        tap(f'#card [data-m={m}]')
-        check(title() != a, f'宗門 → {m}（{title()}）')
-        blank()
-        check(title() == a, f'{m} 點空白回宗門（{title()}）')
+    tap('#card [data-m=oleave]')
+    check(title() != a, f'介紹 → 離宗（{title()}）')
+    blank()
+    check(title() == a, f'離宗點空白回介紹（{title()}）')
     check(ev('!!S.org'), '離宗確認點空白不會離宗')
     # 結果視窗回到原頁，剛出現時不接受空白
     ev("big('win','測試結果','內容');0")
@@ -153,7 +152,7 @@ def run(browser, width, height):
     p.wait_for_timeout(40)
     check(title() == '測試結果', '結果剛出現時點空白不會消失')
     blank()
-    check(title() == a, '結果視窗點空白回宗門')
+    check(title() == a, '結果視窗點空白回原頁')
     close()
     check(title() == '選單:sect', '宗門關閉回選單')
 

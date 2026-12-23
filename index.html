@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.41";color:#ffab52}
-html.jx-test .foot::before{content:"首頁改版第三階段（四）・宗門主頁、拜入宗門、個人頁、存檔、照料、療傷、自訂閉關與小視窗換新樣式。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.42";color:#ffab52}
+html.jx-test .foot::before{content:"宗門主頁併入底部選單，點一次就能進任務、貢獻堂、洞府、上繳、大比與介紹。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -218,6 +218,10 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:7px 12px;border:1px solid transparent;border-radius:12px;background:var(--in);line-height:1.35}
 .h2-row .h2-ic{width:48px;height:48px;flex:none}.h2-row span{flex:1;min-width:0}.h2-row b{display:block;font-size:17px}.h2-row small{font-size:13px;color:var(--dim)}.h2-row small q,.h2-row em{font-size:14px}.h2-row small q{font-size:13px}.h2-row em{flex:none;color:#cfc8b8;max-width:46%}
 .h2-row.bad{border-color:#8a3a30;background:#331a17}.h2-row.bad b,.h2-row.bad em{color:#ff9c8c}.h2-row.bad small{color:#dcbab2}
+.h2-rank{padding:3px 0 10px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.h2-rank .h2-row{background:none;border:0}.h2-rank .h2-row b{font-size:19px}.h2-rank .h2-bar,.h2-rank .h2-sub{margin:4px 13px 0}
+#h2 .h2-org button.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}#h2 .h2-org button:disabled{border-color:#2c332f;color:#74776f}.h2-org button{flex:none}
+.h2-sg{gap:8px}.h2-sg .h2-row{gap:9px;padding:6px 10px}.h2-sg .h2-row .h2-ic{width:40px;height:40px}.h2-sg .h2-row b{font-size:16px}.h2-sg .h2-row small{font-size:12.5px}.h2-sg .h2-row:disabled{opacity:.5}
+.h2-lec{padding:9px 13px 12px;border-radius:12px;background:var(--in)}.h2-lec b{font-size:17px;margin-right:8px}.h2-lec small{font-size:13px;color:var(--dim)}.h2-lec div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.h2-lec button{text-align:center;min-height:44px;border:1px solid #6b706a;border-radius:9px;background:none;font-size:15px}
 .h2-org button{flex:none;min-height:44px;padding:0 12px;border:1px solid #6b706a;border-radius:9px;background:none;font-size:15px}
 .h2-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .h2-tile{padding:12px 14px;border:0;border-radius:12px;background:var(--in);line-height:1.35}.h2-tile .h2-ic{display:block;width:52px;height:52px;margin-bottom:4px}.h2-tile b{display:block;font-size:17px}.h2-tile small{font-size:13px;color:var(--dim)}
@@ -684,7 +688,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.46</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營與宗門各頁也換成新樣式；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.47</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營與宗門各頁也換成新樣式；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -7279,7 +7283,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>煉氣以後建議盡早加入宗門（十二個，含兩個邪教）或天衍書院，散修沒有洞府修煉加成。新手求穩可選<b>青雲宗</b>（資源全、任務貢獻與劍器強化 +10%）或<b>寒月宮</b>（心境衰減減半、突破 +5%、心魔關 +10%）；愛玩百藝可選<b>百花谷／玄符閣／千機樓</b>；愛自由遊歷可選<b>雲遊散盟</b>。</li>
 <li><b>靈石賺取與投資</b>：宗門／書院任務（尤其 4～5 星與組隊任務）會額外撥發靈石津貼，外出歷練與下山遊歷亦有機會獲得靈石，搭配靈田種高階藥草最穩。靈石建議優先投資「<b>洞府聚靈陣 → 開啟靈石輔修 → 聚靈戒／心紋法寶</b>」。</li>
-<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
+<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處，離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
 <li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>
@@ -31036,6 +31040,28 @@ function h2Render(){
 const h2Row=(ic,h,n,s,r='')=>{const lk=h2Lock(h);return `<button type="button" class="h2-row${lk?' lock':''}" data-h="${h}">${ic?h2Ic(ic):''}<span><b>${n}</b><small>${lk||s}</small></span><em>${lk?H2_KEYHOLE:r+' ›'}</em></button>`};
 const h2Tile=(ic,h,n,s)=>{const lk=h2Lock(h);return `<button type="button" class="h2-tile${lk?' lock':''}" data-h="${h}">${h2Ic(ic)}<b>${n}</b><small>${lk||s}</small>${lk?H2_KEYHOLE:''}</button>`};
 const h2New=L=>L.map(([i,n,s])=>`<div class="h2-row flat">${h2Ic(i)}<span><b>${n}</b><small>${s}</small></span></div>`).join('');
+/* V17.6.47：宗門主頁併入底部選單，一次點到 */
+function h2Sect(){
+  const mc=masterCrisis(),mt=h2Mentor(),ac=inAcad(),q=quota(),cur=orgCur(),c=S.org.c,left=duesLeft(),r=S.org.r,y=year();
+  const row=(b,sub,h,t,k='',bad)=>`<div class="h2-row h2-org"><span><b>${b}</b><small class="${bad?'r':''}">${sub}</small></span>${h?`<button type="button" data-h="${h}" class="${k}" ${k==='off'?'disabled':''}>${t}</button>`:''}</div>`;
+  const tile=(ic,h,n,sub,off)=>`<button type="button" class="h2-row" data-h="${h}" ${off?'disabled':''}>${h2Ic(ic)}<span><b>${n}</b><small>${sub}</small></span></button>`;
+  let up='',btn='';
+  if(!ac&&!S.org.guest&&r+1<SRANK.length){
+    const n=r+1,cost=promoCost(n),need=[];if(!rankOk(n))need.push(rankReq(n));if(c<cost)need.push(`${cost-c} 貢獻`);if(n===3&&(S.org.best||0)<2)need.push('大比前三');
+    up=`<div class="h2-bar"><i style="width:${clamp(c/cost*100,0,100)}%"></i></div><div class="h2-sub"><span class="${need.length?'r':'g'}">${need.length?`晉升${SRANK[n]}：差 ${need.join('、')}`:`可以晉升${SRANK[n]}`}</span><span>${c}／${cost}</span></div>`;
+    if(!need.length)btn='<button type="button" data-h="opromo" class="go">晉升</button>';
+  }
+  const dy=y%10<=5&&S.org.dbY!==y?y-y%10+5:y-y%10+15,db=dabiCan(),tried=S.org.exY===y,ask=S.org.mY===y,st=storyList().length;
+  return [orgN(),`${cur} ${c}`,
+    (mc?`<button type="button" class="h2-row bad" data-h="crisis"><span><b>師尊遇劫・速往救援</b><small>剩 ${Math.max(1,mc.dl-S.m)} 個月，逾期恐將隕落</small></span><em>前往 ›</em></button>`:'')
+    +(mt?`<button type="button" class="h2-row bad" data-h="mentor"><span><b>師尊${S.npc[mt].st===2?'道基受損':'重傷'}</b><small>可送丹藥相救</small></span><em>送丹 ›</em></button>`:'')
+    +`<div class="h2-rank"><div class="h2-row h2-org">${h2Ic('sect')}<span><b>${ac?`第 ${Math.floor((S.m-S.org.m0)/12)+1} 年`:rankName()}</b><small>累計${cur} ${S.org.earned||0}${ac?'・學制三十年':S.org.paidAll?`・累計年貢 ${S.org.paidAll}`:''}</small></span>${btn}</div>${up}</div>`
+    +(S.org.strike?'<div class="h2-row bad"><span><b>已被記過一次</b><small>今年再繳不足就會被降級</small></span></div>':'')
+    +(q?left?row(`今年年貢還差 ${left}`,`${12-S.m%12} 個月後結算${c?'':'，先做任務賺貢獻'}`,c?'opay':'task',c?c<left?`先繳 ${c}`:'繳年貢':'做任務','',1):row('今年年貢',duesCovered()?'已由預繳涵蓋':'已經繳清'):'')
+    +(!ac&&!mc&&hasMaster()?row('請師父指點',ask?'今年已請教過':'一個月・每年一次','omaster',ask?'已請教':'請教',ask?'off':''):!ac&&masterDead()?row('師尊已仙逝','無法再請教'):'')
+    +(ac?`<div class="h2-lec"><b>講堂聽講</b><small>一個月</small><div>${[['alch','丹道'],['tal','符道'],['qi','器道'],['zhen','陣道']].map(([k,n])=>`<button type="button" data-h="olec-${k}">${n}</button>`).join('')}</div></div>`+row('院試',tried?'今年已考過':`一個月・每年一次・把握 ${examP()}%`,'oexam',tried?'已考過':'應考',tried?'off':''):'')
+    +`<div class="h2-grid h2-sg">${tile('task','task',ac?'書院委託':'宗門任務',`${st?`找上門 ${st}・`:''}可接 ${board().filter(t=>!t.st).length}`)}${tile('trade','trade',ac?'院值殿':'貢獻堂','丹藥、功法、材料')}${tile('hall','hall',ac?'書院洞府':'宗門洞府',`修煉 +${caveB()+sectRootB()}%`)}${tile('bag','oturn','上繳所得',`材料換${cur}`)}${tile('art','odabi',ac?'書院大賽':'宗門大比',db?'今年舉行・一個月':`九霄曆 ${dy} 年`,!db)}${tile('gf','ointro',ac?'書院介紹':'宗門介紹',ac?'學制、退學':S.org.guest?'待遇、辭去客卿':'職位表、離宗')}</div>`];
+}
 const H2_SHEET={
   craft:()=>['百藝','丹・符・器・陣',`<div class="h2-grid">${h2Tile('pill','alch','煉丹','開爐煉製丹藥')}${h2Tile('talis','tal','制符','繪製符籙')}${h2Tile('forge','qi','煉器','鍛造法寶')}${h2Tile('array','zhen','陣法','佈陣、升層')}</div>`],
   world:()=>{const v=visitPending().length,w=S.wt;return ['江湖',`名聲 ${S.fame||0}`,
@@ -31044,11 +31070,7 @@ const H2_SHEET={
     +h2Row('quest','quest','任務',`<q class="${h2Urgent()?'r':xtClaimable().length||jyFinaleReady()?'au':''}">${h2Urgent()?'有支線快到期':$('qcount').textContent}</q>`)
     +h2Row('rel','rel','人際','好感・情緣',v?`<q class="au">口信 ${v}</q>`:'')]},
   cave:()=>['洞府','田・寵・陣・靈物',`<div class="h2-grid">${h2Tile('field','df-field','靈田','播種、收成')}${h2Tile('pet','df-pet','靈寵','餵養、進化、出戰')}${h2Tile('array','array','洞府大陣','看生效中的陣法')}${h2Tile('lw','df-lw','靈物錄','收服、煉化、融合')}</div>${h2Row('mount','df-mount','坐騎','縮短外出路程')}`],
-  sect:()=>{const mc=masterCrisis(),mt=h2Mentor(),ac=inAcad(),q=quota();return [ac?'書院':'宗門',`${orgCur()} ${S.org.c}`,
-    `<div class="h2-row h2-org">${h2Ic('sect')}<span><b>${orgN()}</b><small>${rankName()}${q?`・今年年貢 ${S.org.paid||0}／${q}`:''}</small></span><button type="button" data-h="org">宗門・書院</button></div>`
-    +(mc?`<button type="button" class="h2-row bad" data-h="crisis"><span><b>師尊遇劫・速往救援</b><small>剩 ${Math.max(1,mc.dl-S.m)} 個月，逾期恐將隕落</small></span><em>前往 ›</em></button>`:'')
-    +(mt?`<button type="button" class="h2-row bad" data-h="mentor"><span><b>師尊${S.npc[mt].st===2?'道基受損':'重傷'}</b><small>可送丹藥相救</small></span><em>送丹 ›</em></button>`:'')
-    +h2Row('task','task',ac?'書院委託':'宗門任務',`賺取${orgCur()}與獎勵`)+h2Row('trade','trade',ac?'院值殿':'貢獻堂','丹藥、功法、法寶、材料')+h2Row('hall','hall',ac?'學舍閉關':'宗門洞府閉關','閉關、加成、預繳年貢')]},
+  sect:h2Sect,
   bag:()=>['行囊',`靈石 ${fmtStones(S.stones)}`,h2Row('bag','bag','全部物品','丹藥・材料・雜物')+h2Row('art','art','法寶','裝備・本命')+h2Row('talent','talent','天賦',(S.talent||[]).length?`已覺醒 ${S.talent.length} 項`:'尚未覺醒')],
   menu:()=>{const pv=[...document.querySelectorAll('.acts [data-preview] button')];return ['選單',document.querySelector('.foot .jx-release').textContent,
     h2Row('','save','存檔','切換角色、備份存檔碼')+h2Row('','help','玩法說明','各系統的規則')+h2Row('','ver','版本說明','這一版改了什麼')
@@ -31134,7 +31156,7 @@ const H2_GO={
   realm:()=>realmTableModal(),save:()=>saveModal(),help:()=>helpOpen(),reset:()=>confirmReset(),
   heal:()=>healModal(),fate:()=>openFateModal(),cap:()=>h2Old('c120'),break:()=>$('bBreak').click(),
   explore:()=>h2Old('explore'),tour:()=>h2Old('tour'),wt:()=>h2Old('wt'),next:()=>h2Old('next'),shop:()=>h2Old('shop'),quest:()=>h2Old('quest'),rel:()=>h2Old('rel'),
-  gf:()=>h2Old('gf'),bag:()=>h2Old('bag'),art:()=>h2Old('art'),org:()=>h2Old('sect'),alch:()=>h2Old('alch'),
+  gf:()=>h2Old('gf'),bag:()=>h2Old('bag'),art:()=>h2Old('art'),org:()=>S.org?h2Show('sect'):h2Old('sect'),oturn:()=>OH.oturn(),opay:()=>OH.opay(),opromo:()=>OH.opromo(),omaster:()=>OH.omaster(),odabi:()=>OH.odabi(),oexam:()=>OH.oexam(),ointro:()=>OH.ointro(),alch:()=>h2Old('alch'),
   tal:()=>talModal(),qi:()=>qiModal(),zhen:()=>zhenModal(),mq:()=>$('mqBar').click(),
   task:()=>OH.otask(),trade:()=>OH.oshop(),hall:()=>OH.ocavem(),crisis:()=>OH.omcrisis(),
   mentor:()=>relDetail(h2Mentor()),dao:()=>relDetail(S.dao.id),side:()=>questModal('side'),miles:()=>questModal('guide'),
@@ -31158,6 +31180,7 @@ function h2Go(k){
   h2Hide();
   if(k.startsWith('pv-'))return document.querySelectorAll('.acts [data-preview] button')[+k.slice(3)]?.click();
   if(!H2_FREE.includes(k)&&blocked())return;
+  if(k.startsWith('olec-'))return OH.olec(k.slice(5));
   if(k.startsWith('df-')){dfTab=k.slice(3);return dfModal()}
   H2_GO[k]?.();
 }
@@ -31762,32 +31785,7 @@ function pgSheet(c,right){
   if(right)c.querySelector('h3').insertAdjacentHTML('beforeend',`<small>${right}</small>`);
 }
 
-/* 宗門主頁與拜入宗門 */
-function pgOrg(c){
-  if(!S.org)return pgJoin(c);
-  const old=[...c.querySelectorAll('.pick button')],by=m=>old.find(b=>b.dataset.m===m),cur=orgCur(),cr=S.org.c,q=quota(),r=S.org.r,acad=inAcad(),left=duesLeft();
-  const go=(b,t,k)=>{b.className='pg-k'+(k||'');b.removeAttribute('style');b.textContent=t;return b},card=(b,s,btn,k='')=>{const e=pgEl(`<section class="pg-card pg-r ${k}"><div><b>${b}</b>${s}</div></section>`);if(btn)e.append(btn);return e};
-  const L=[],mc=by('omcrisis'),pay=by('opay'),pr=by('opromo'),ms=by('omaster')||old.find(b=>!b.dataset.m&&/師/.test(b.textContent)),db=by('odabi')||old.find(b=>!b.dataset.m&&/大比|大賽/.test(b.textContent)),ex=by('oexam');
-  if(mc)L.push(card(`<span class="warn">${mc.querySelector('b').textContent.replace('【緊急】','')}</span>`,`<small>${mc.querySelector('small').textContent}</small>`,go(mc,'救援',' go'),'gold-b'));
-  const head=pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/sect.webp" alt=""><div><b class="pg-big">${acad?`第 ${Math.floor((S.m-S.org.m0)/12)+1} 年`:rankName()}</b><small>累計${cur} ${S.org.earned||0}${acad?'・學制三十年':S.org.paidAll?`・累計年貢 ${S.org.paidAll}`:''}</small></div></div></section>`);
-  if(pr){const n=r+1,cost=promoCost(n),t=pr.querySelector('small').textContent.replace(/(\d+)貢獻（帳上\d+）/,(m,x)=>`${x-cr} 貢獻`).replace('還需：','還差：');head.insertAdjacentHTML('beforeend',pgBar(cr/cost*100)+pgStat(`晉升${SRANK[n]}`,`${cur} ${cr}／${cost}`)+(pr.disabled?`<p class="warn">${t}</p>`:''));go(pr,pr.disabled?'未達':'晉升',pr.disabled?'':' go');head.firstElementChild.append(pr)}
-  L.push(head);
-  if(S.org.strike)L.push(pgEl('<section class="pg-card"><b class="warn">已被記過一次</b><small>今年再繳不足就會被降級</small></section>'));
-  if(pay)L.push(card('今年年貢',left?`<small class="warn">還差 ${left}，${12-S.m%12} 個月後結算</small>`:`<small class="gtxt">${duesCovered()?'已由預繳涵蓋':'已經繳清'}</small>`,go(pay,left?cr&&cr<left?`先繳 ${cr}`:'繳年貢':'已繳')));
-  if(ms)L.push(card(ms.querySelector('b').textContent,`<small>${ms.querySelector('small').textContent}</small>`,ms.dataset.m?go(ms,ms.disabled?'已請教':'請教'):null));
-  const lec=[...c.querySelectorAll('[data-m=olec]')];
-  if(lec.length){const e=pgEl('<section class="pg-card"><b>講堂聽講</b> <span class="pg-sub">一個月</span></section>');lec.forEach(b=>b.className='');e.append(pgBtns(lec,4));L.push(e)}
-  if(ex)L.push(card('院試',`<small>${ex.querySelector('small').textContent}</small>`,go(ex,ex.disabled?'已考過':'應考')));
-  const grid=pgEl('<div class="pg-tiles"></div>'),tile=(b,t,s)=>{if(!b)return;b.className='pg-card';b.innerHTML=`<b>${t}</b><small>${s}</small>`;grid.append(b)},B=board();
-  tile(by('otask'),acad?'書院委託':'宗門任務',`${storyList().length?`找上門 ${storyList().length}・`:''}可接 ${B.filter(t=>!t.st).length}`);
-  tile(by('oshop'),acad?'院值殿':'貢獻堂','丹藥、功法、材料');tile(by('ocavem'),acad?'書院洞府':'宗門洞府',`修煉 +${caveB()+sectRootB()}%`);tile(by('oturn'),'上繳所得',`材料換${cur}`);
-  if(db)tile(db,acad?'書院大賽':'宗門大比',db.disabled?db.querySelector('small').textContent.replace(/^每十年一次，/,''):'今年舉行・一個月');
-  tile(by('ointro'),acad?'書院介紹':'宗門介紹',S.org.guest?'優劣、客卿待遇':acad?'優劣、學制':'優劣、職位表');L.push(grid);
-  const lv=by('oleave');lv.className='pg-card pg-go';lv.innerHTML=`<b>${lv.querySelector('b').textContent}</b><small>${acad||S.org.guest?'不受追究':r<=1?'退宗或叛逃':'只能叛逃'}</small>`;L.push(lv);
-  const help=[acad?null:pgEl(`<p>${q?'年貢年底自動從帳上扣繳；帳上不夠時，執事堂會提前三個月提醒，閉關中也會把你叫醒。':S.org.guest?'客卿長老不必繳年貢，也不能晉升。':'核心弟子以上免繳年貢。'}${duesNote()?`（${duesNote()}）`:''}</p>`),pgEl(`<p>${cur}靠任務、上繳材料與${acad?'大賽':'大比'}取得，可用來兌換${acad?'':'與晉升'}。</p>`)].filter(Boolean);
-  const t=c.querySelector('h3').textContent;pgPut(c,pgBox(...L));
-  pgShell(c,'org',{title:t,right:`<span>${cur} <b>${cr}</b></span>`,help,label:'返回'});
-}
+/* 拜入宗門（已入宗的主頁併在首頁底部選單，見 home.js h2Sect） */
 const pgSectWhy=k=>h2Lock('join')?'煉氣後可拜入':sectOk2(k)?'':sectWhy2(k);
 function pgJoin(c){
   const guest=c.querySelector('[data-m=ojoin][data-id=guest]'),info=c.querySelector('h3~p:not(.warn):not(.small)'),lock=c.querySelector(':scope>p.warn'),help=c.querySelector('p.small'),box=pgBox(),acad=[...c.querySelectorAll('[data-m=oexam],[data-m=ojoin][data-id=acad]')];
@@ -31821,6 +31819,8 @@ function pgIntroPage(c){
   if(acad)box.append(pgEl(`<section class="pg-card"><small class="pg-txt">${ACADINFO.intro}</small></section>`),pgEl(pgLines([['擅長',ACADINFO.good],['優勢',ACADINFO.pros],['劣勢',ACADINFO.cons,'warn'],['學制','三十年，沒有職位也不用繳費，結業後自由']])));
   else if(tab==='a'){box.append(...pgSectInfo(sid0(),0));if(S.org.guest)box.append(pgEl('<p class="small">你是客卿長老：不必繳年貢、不能晉升，洞府修煉 +30%。</p>'))}
   else{const e=pgEl('<section class="pg-card pg-tb"></section>');e.append(tb);box.append(e,note)}
+  // 離開宗門放在介紹頁最下面
+  if(acad||tab==='a')box.append(pgEl(`<button type="button" class="pg-card pg-go" data-m="oleave"><b>${acad?'退學':S.org.guest?'辭去客卿':`離開${t}`}</b><small>${acad||S.org.guest?'不受追究':S.org.r<=1?'退宗或叛逃':'只能叛逃'}</small></button>`));
   pgPut(c,tb?pgEl(`<div class="tabs">${[['a','特色'],['b','職位']].map(([k,n])=>pgBtn('pgintro',k,n,k===tab?'on':'')).join('')}</div>`):null,box);
   pgShell(c,'intro',{title:t,right:acad?'':`<span>${SECTS[sid0()].tag}</span>`,label:'返回'});
 }
@@ -31939,8 +31939,10 @@ Object.assign(OH,{
   pgturngo:id=>{const n=pgTurn?.id===id?pgTurn.n:0;if(!S.org||!UPJ.includes(id)||n<1||!has(id,n))return;const v=upVal(id)*n;take(id,n);S.org.c+=v;S.org.earned=(S.org.earned||0)+v;pgTurn=null;save();render();turnModal()}
 });
 {const is=(...T)=>x=>T.includes(x),P=(fn,dec,t)=>function(...A){const r=fn.apply(this,A),h=$('card').querySelector('h3');if(h2On&&(S||creating)&&$('modal').open&&(h?!h.classList.contains('pg-old')&&t(h.textContent,A):t(null)))dec($('card'),...A);return r};
-  orgModal=P(orgModal,pgOrg,x=>['宗門・書院','天衍書院'].includes(x)||!!S?.org&&x===SECTS[sid0()]?.n);sectIntro=P(sectIntro,pgIntroPage,x=>/・介紹$/.test(x||''));
-  leaveModal=P(leaveModal,c=>pgSheet(c),x=>!!x);taskDetail=P(taskDetail,pgTask1,x=>!['任務清單','委託清單'].includes(x));turnModal=P(turnModal,pgTurnPage,is('上繳所得'));baoModal=P(baoModal,pgBao,is('執事堂・閉關報備'));
+  orgModal=P(orgModal,pgJoin,is('宗門・書院'));
+  {const o0=orgModal;orgModal=function(...A){if(!h2On||!S?.org)return o0.apply(this,A);closeModal();navReset();h2Show('sect')}}
+  sectIntro=P(sectIntro,pgIntroPage,x=>/・介紹$/.test(x||''));
+  leaveModal=P(leaveModal,c=>{const b=c.querySelector('.row [data-m=org]');if(b)b.dataset.m='close';pgSheet(c)},x=>!!x);taskDetail=P(taskDetail,pgTask1,x=>!['任務清單','委託清單'].includes(x));turnModal=P(turnModal,pgTurnPage,is('上繳所得'));baoModal=P(baoModal,pgBao,is('執事堂・閉關報備'));
   realmTableModal=P(realmTableModal,pgPlain,x=>x===null);wnDetail=P(wnDetail,pgWn,(x,A)=>!!A&&wnFind(A[0])?.n===x);tnDetail=P(tnDetail,c=>pgSheet(c),(x,A)=>!!A&&TNP[A[0]]?.n===x);
   careModal=P(careModal,pgCare,is('託人照料'));healModal=P(healModal,pgHeal,is('閉關療傷'));secxModal=P(secxModal,pgSecx,is('自訂閉關'));saveModal=P(saveModal,pgSave,is('存檔'))}
 {const b0=OH.pcareb;OH.pcareb=()=>h2On&&navStack[navStack.length-1]?.k==='secxModal'?secxModal():b0()}
