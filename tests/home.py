@@ -237,7 +237,7 @@ def run(browser, width, height):
     check(p.locator('#modal [data-m=cure_give]').count() == 3, '煉氣後可送藥')
     close()
 
-    # 指引：沒完成的里程碑一直顯示；接了委託先顯示委託；都完成才顯示本月委託
+    # 指引：沒完成的里程碑一直顯示；仙途指引排在委託前面；都完成才顯示委託，再來是下一個大境界
     line = "(()=>{const l=h2Line();return l.tag+'|'+l.t})()"
     q1 = "S.realm=1;S.stage=1;S.xw=69;S.flags.explored=1;S.flags.xt={xt1:1}"
     char(q1)
@@ -250,9 +250,13 @@ def run(browser, width, height):
     check(ev(line) == '指引|初入仙門', '只是看過，指引還在')
     ev("const w=wtS();const c=w.cards[0];OH.wtacc(c.k||c,{target:document.body});closeModal();render();0")
     if ev('S.wt.acc.length'):
-        check(ev(line).startswith('委託|'), '接了委託先顯示委託')
-        ev('S.wt.acc=[];render();0')
-    check(ev(line) == '指引|初入仙門', '委託結束換回指引')
+        check(ev(line) == '指引|初入仙門', '接了委託，仙途指引仍排前面')
+        ev('S.wt.acc[0].st=2;render();0')
+        check(ev("!!document.querySelector('#h2Nav [data-t=world] u')"), '委託可以交付時，江湖有紅點')
+        tap('#h2 [data-t=world]')
+        check('可以交付' in p.locator('#h2Sheet').inner_text(), '江湖選單標出可以交付')
+        ev('h2Hide();S.wt.acc=[];render();0')
+    check(ev(line) == '指引|初入仙門', '指引還在')
     ev("S.org={t:'sect',r:0,guest:0,c:0,m0:S.m,joined:S.m,strike:0,best:0};render();0")
     check('領獎' in p.locator('.h2-line').inner_text(), '達成後變成領獎')
     ev("S.flags.xt.xt2=1;render();0")
@@ -265,7 +269,34 @@ def run(browser, width, height):
     check('修煉' in p.locator('#h2Sheet').inner_text(), '聚靈輔修可直接到閉關')
     close()
     ev("for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1;render();0")
-    check(ev(line) == '下一步|本月有新的江湖委託', '里程碑都完成才顯示本月委託')
+    check(ev(line) == '下一步|準備衝擊築基' and '煉氣巔峰' in ev('h2Line().s'), '里程碑都完成，提示下一個大境界')
+    ev("const c2=wtS().cards[0];OH.wtacc(c2.k||c2,{target:document.body});closeModal();render();0")
+    if ev('S.wt.acc.length'):
+        check(ev(line).startswith('委託|'), '里程碑都完成後，才顯示已接的委託')
+        ev('S.wt.acc=[];render();0')
+    # 下一個大境界：各境界都說得清楚、按得過去，沒有「本月有新的江湖委託」
+    for r, nx in ((1, '築基'), (2, '金丹'), (3, '元嬰'), (4, '化神'), (5, '煉虛')):
+        done = "S.flags.explored=1;S.flags.xt={};for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1;S.flags.xtZhujiSkip=S.flags.xtGoldSkip=S.flags.xtFoundationSkip=S.flags.xtDanSkip=1"
+        char(f"S.realm={r};S.stage=1;S.inj=5;{done}")
+        ev("$('xtAdvice').innerHTML='';h2Render();0")
+        check(ev(line) == f'下一步|準備衝擊{nx}', f'境界 {r}：{ev(line)}・{ev("h2Line().s")}')
+        ev("h2Show('goal');0")
+        s = p.locator('#h2Sheet').inner_text()
+        check('成功率' in s and '還要 5 個月' in s and 'undefined' not in s and 'NaN' not in s, f'境界 {r} 準備清單')
+        check(ev("(()=>{const b=$('h2Sheet').querySelector('.h2-body');return b.scrollHeight<=b.clientHeight+1&&b.scrollWidth<=b.clientWidth+1})()"), f'境界 {r} 清單不捲動')
+        for g in ev("[...$('h2Sheet').querySelectorAll('[data-h^=gp-]')].map(b=>b.dataset.h)"):
+            ev("h2Show('goal');0")
+            tap(f'#h2Sheet [data-h={g}]')
+            check(bool(title()), f'境界 {r} {g} 開啟「{title()}」')
+            close()
+        char(f"S.realm={r};S.stage=3;S.xw=need();S.lawP={{}};{done}")
+        ev("$('xtAdvice').innerHTML='';h2Render();0")
+        if ev('canBreak()'):
+            check(ev(line) == f'下一步|可以衝擊{nx}' and '%' in ev('h2Line().s'), f'境界 {r} 修滿：{ev("h2Line().s")}')
+            ev("h2Go('line');0")
+            check('衝擊' in title(), '點了進衝關頁')
+            close()
+    char(q1 + ";for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1")
     for r in (2, 3, 4, 5, 6):
         char(f"S.realm={r};S.flags.explored=1;S.flags.xt={{}};for(const x of XIANTU_STEPS)if(x.req<{r}||x.ok())S.flags.xt[x.id]=1;S.flags.xtZhujiSkip=S.flags.xtGoldSkip=1")
         seen = []
