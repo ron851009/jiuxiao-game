@@ -479,6 +479,49 @@ def run(browser, width, height):
     ev('creating=false;inherit=null;0')
     char()
 
+    # 奇藥救親最後煉丹：寫明還差什麼、丹方看得到
+    cure = "S.realm=3;S.stage=1;S.fate={id:'cure',phase:41,gumuGot:1,sleep:1,coffinUntil:S.m+300,hist:[],mail:null,nextDailyM:9e9};S.bag.gumu=1;S.bag.lingzhi=1;"
+    char(cure + 'S.bag.lotus=1;S.alch.xp=0')
+    check('丹道先修到三品丹師' in ev('h2Line().t'), '丹道不足寫明')
+    ev('h2Go("fate");0'); p.wait_for_timeout(300)
+    tap('#card [data-id=cure]')
+    check(p.locator('#card .pg-chips [data-m=alsel]').first.is_visible() and '九陽續髓丹' in p.locator('#card .pg-chips [data-m=alsel]').first.inner_text(), '未學會也看得到九陽續髓丹')
+    tap('#card .pg-chips [data-m=alsel] >> nth=0')
+    check('目前丹道學徒' in txt(), '寫明目前丹道')
+    char(cure + 'S.bag.lotus=0;S.alch.xp=9999')
+    check('還缺千年雪蓮' in ev('h2Line().t'), '缺藥材寫明')
+    char(cure + 'S.bag.lotus=1;S.alch.xp=9999')
+    ev('h2Go("fate");0'); p.wait_for_timeout(300)
+    tap('#card [data-id=cure]')
+    check(p.locator('#card [data-m=dkman]:enabled').inner_text() == '親手控火', '條件齊全可直接控火')
+    # 化神準備清單：參悟法則可以點過去
+    god = "S.realm=5;S.stage=3;S.xw=need();S.law={};S.stones=9999;S.flags.explored=1;"
+    char(god + 'S.lw=[]')
+    ev("h2Show('goal');0"); p.wait_for_timeout(300)
+    check('還沒有天地靈物' in ev("$('h2Sheet').innerText"), '沒有靈物時寫明')
+    char(god + "S.lw=[{id:'beidou',r:12,c:'star',p:0,need:9}]")
+    ev("h2Show('goal');0"); p.wait_for_timeout(300)
+    tap('#h2Sheet [data-h=gp-law]')
+    check(p.locator('#card [data-m=lawgo][data-id=star]:enabled').count() == 1, '直接到參悟法則')
+
+    # 開場、創角、入道、擇定執念：貼齊底部
+    def low(label):
+        p.wait_for_timeout(450)
+        b = p.locator('#card').bounding_box()
+        check('sht' in cls() and abs(b['y'] + b['height'] - height) < 2 and b['y'] >= 0, f'{label}貼齊底部 {b}')
+    ev('closeModal();localStorage.clear();0')
+    p.reload(); p.wait_for_timeout(500)
+    low('開場')
+    tap('#card [data-m=introok]'); low('創角')
+    tap('#card [data-m=begin]'); low('入道方式')
+    p.touchscreen.tap(width // 2, 5); p.wait_for_timeout(450)
+    check(ev("$('modal').open"), '入道方式點空白不會關閉')
+    p.reload(); p.wait_for_timeout(500)
+    ev("if(!$('modal').open)$('h2').querySelector('[data-h=line]').click();0"); low('重新載入後入道方式')
+    tap('#card [data-m=mode_select][data-id=fate]'); tap('#card [data-m=mode_confirm]'); low('擇定執念')
+    ev("S.fate={id:'free',done:true};closeModal();0")
+    char()
+
     ev('closeModal();h2On=false;0')
     go("curArea=AREAS[1];showResult('測試。心境+3。')")
     check(cls().strip() == 'card' and '心境+3' in txt(), '舊版首頁維持原樣')

@@ -32,11 +32,13 @@ function pgDan(c){
   pgCraftTabs(tabs);
   // 丹方：學會的都列出，其餘收合
   strip.className='pg-chips';let hid=0;
-  [...strip.children].forEach((b,i)=>{const R=RECIPES[+b.dataset.id];if(rLock(R))b.classList.add('locked');if(!pgAll&&i>5&&rLock(R)&&+b.dataset.id!==alSel){b.hidden=true;hid++}});
+  // 主線要煉的丹排第一個，未學會也不收起
+  {const b=[...strip.children].find(b=>RECIPES[+b.dataset.id].cure);if(b)strip.prepend(b)}
+  [...strip.children].forEach((b,i)=>{const R=RECIPES[+b.dataset.id];if(rLock(R))b.classList.add('locked');if(!pgAll&&i>5&&!R.cure&&rLock(R)&&+b.dataset.id!==alSel){b.hidden=true;hid++}});
   if(hid||pgAll)strip.insertAdjacentHTML('afterend',pgBtn('pgall','',pgAll?'收起未學會的丹方':`還有 ${hid} 種未學會的丹方`,'pg-more'));
   const brew=c.querySelector('[data-m=brew]'),man=c.querySelector('[data-m=dkman]'),log=c.querySelector('[data-m=dklog]'),ul=c.querySelector('.items');
   const can=!lock&&hasMat(r);
-  ul.insertAdjacentHTML('beforebegin',`<section class="pg-card"><div class="pg-r"><b class="pg-big">${ITEMS[r.id].n}</b><span class="gold">${ATITLE[r.t+1].replace('丹師','')}</span></div><p class="gtxt">${ITEMS[r.id].d}</p><p class="pg-mat">${matHtml(r.mat)}</p>${lock?`<p class="warn">${r.realm>S.realm?'需化神期':`未學會：需${ATITLE[r.lv]}或對應丹方`}</p>`:`<p class="pg-rate">成功率 <b class="gold">${alchRate(r)}%</b>・耗時一個月</p>`}${r.cure?'<p class="gold">此丹只能親手控火</p>':''}</section>`);
+  ul.insertAdjacentHTML('beforebegin',`<section class="pg-card"><div class="pg-r"><b class="pg-big">${ITEMS[r.id].n}</b><span class="gold">${ATITLE[r.t+1].replace('丹師','')}</span></div><p class="gtxt">${ITEMS[r.id].d}</p><p class="pg-mat">${matHtml(r.mat)}</p>${lock?`<p class="warn">${r.realm>S.realm?'需化神期':`未學會：需${ATITLE[r.lv]}或對應丹方${r.cure?`（目前${ATITLE[l]}，多煉丹可提升）`:''}`}</p>`:`<p class="pg-rate">成功率 <b class="gold">${alchRate(r)}%</b>・耗時一個月</p>`}${r.cure?'<p class="gold">此丹只能親手控火</p>':''}</section>`);
   let main=brew;
   if(brew){brew.className='go';brew.textContent=lock?'未學會':can?'煉製':'材料不足'}
   if(man){

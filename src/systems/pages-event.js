@@ -1,7 +1,6 @@
 /* ===== V17.6.49 第五批：事件、結果、出關、主線信件與確認視窗 =====
-   全部在 modal 之後統一重排：前幾批已經換過樣式的不動；創角維持原樣。戰鬥、渡劫、衝關、控火、描符、坐化見 pages-act.js */
+   全部在 modal 之後統一重排：前幾批已經換過樣式的不動；戰鬥、渡劫、衝關、控火、描符、坐化見 pages-act.js */
 let pgInj=null,pgInjS=null,pgSay=0;
-const PG_KEEP='.fate-mode-btn,[data-m=fate_confirm]';
 const PG_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'],pgRealmArt=()=>PG_ART[S.realm]||'zhuji';
 // 會讓進度、存檔或靈寵回不來的按鈕：用紅字，旁邊的「再想想」改成主要按鈕
 const PG_RISK='[data-m=new],[data-m=sldelok],[data-m=imok],[data-m=oquit],[data-m=otraitor],[data-m=lifego2],[data-m=pfreeok]';
@@ -148,10 +147,12 @@ function pgAsk(c){
 }
 function pgDress(html){
   const c=$('card'),q=s=>c.querySelector(s);
-  if(!h2On||!S||creating||!navOpen())return;
+  if(!h2On||!navOpen())return;
+  // 開場、創角與入道方式：從底部展開（這時還沒有角色，或角色剛建立）
+  if(!S||creating||q('.fate-mode-btn,[data-m=fate_confirm]')){if(q('h3')&&!/\b(pg|sht)\b/.test(c.className))pgAsk(c);return}
   if(S.dead)return q('[data-m=reborn]')&&!c.classList.contains('pg')?pgDeath(c):undefined;
   c.querySelectorAll(PG_RISK).forEach(b=>b.classList.add('risk'));
-  if(c.classList.contains('pg')||c.classList.contains('sht')||c.classList.contains('create')||q(PG_KEEP))return;
+  if(c.classList.contains('pg')||c.classList.contains('sht'))return;
   const h=q('h3');
   const row=pgLast(c),t=h?.textContent;
   if(pgAct(c,q,row))return;

@@ -100,3 +100,5 @@ function pgAct(c,q,row){
 }
 // 打完最後一下，結果頁的主要按鈕剛好在攻擊的位置：擋掉連按的那一下
 $('card').addEventListener('click',e=>{if(e.isTrusted&&Date.now()-pgLock<450&&e.target.closest('.pg-dock,.row')){e.stopImmediatePropagation();e.preventDefault()}},true);
+// 開場頁或重新載入時接續的視窗，在這些樣式就緒之前就打開了，補排一次
+queueMicrotask(()=>pgDress($('card').innerHTML));

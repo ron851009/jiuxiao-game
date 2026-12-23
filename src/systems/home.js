@@ -84,10 +84,11 @@ function h2Goal(){
   if(!S.realm)return {tag:'下一步',t:'先閉關，修滿就能引氣入體',go:'sec',act:'前往'};
   return {tag:'下一步',t:`準備衝擊${nx}`,s:law?'還缺一道小成的法則':lastStage()?`修為還差 ${left}`:`先修到${rn()}${R().st[R().st.length-1]}`,go:'goal',act:'看看'};
 }
+const h2LawOk=()=>!!S.lawStudy||S.lawPick>0||LAWK.some(k=>lawHeld(k));
 function h2GoalSheet(){
   const nx=rn(S.realm+1),[lb,v]=h2Rate(),left=Math.max(0,Math.ceil(need()-S.xw)),list=[];
-  list.push(`<div class="h2-row flat"><span><b>${rn()}${R().st[R().st.length-1]}、修為修滿</b><small class="r">${lastStage()?`修為還差 ${left}`:`目前${R().st[S.stage]}，這一階還差 ${left}`}</small></span></div>`);
-  if(S.realm===5&&!lawAny())list.push('<div class="h2-row flat"><span><b>參悟一道法則到小成</b><small class="r">還沒小成</small></span></div>');
+  list.push(`<div class="h2-row flat"><span><b>${rn()}${R().st[R().st.length-1]}、修為修滿</b><small class="${lastStage()&&!left?'g':'r'}">${lastStage()?left?`修為還差 ${left}`:'已修滿':`目前${R().st[S.stage]}，這一階還差 ${left}`}</small></span></div>`);
+  if(S.realm===5&&!lawAny())list.push(h2Row('','gp-law','參悟一道法則到小成',`<q class="r">${S.lawStudy?`參悟中 ${Math.floor((S.lawStudy.p||0)/12)}／10 年`:h2LawOk()?'到靈物錄參悟，每層閉關十年':'還沒有天地靈物，要先在歷練時收服一縷'}</q>`));
   if(hurt())list.push(h2Row('','heal','先把傷養好',`<q class="r">還要 ${S.inj} 個月，帶傷衝關 −10%</q>`));
   if(S.demon>0)list.push(`<div class="h2-row flat"><span><b>化解心魔</b><small class="r">心魔 ×${S.demon}，行善可化解</small></span></div>`);
   for(const id of H2_PREP[S.realm]||[]){const n=pqCount(id),from=id==='hus'?'制符房可畫':id==='poxu'?'丹房可煉':`坊市 ${price(id)} 靈石`;
@@ -295,7 +296,7 @@ function h2Array(){
 }
 function h2Fated(){
   const f=S.fate,g=fateCurrentGuide(),p=g&&fateProg(g.txt),ahe=h2Ahe(),L=questList(),cl=xtClaimable().length;
-  modal(`<h3>主線・${getFateDefs()[f.id]?.n||''}</h3><div class="h2-box in ${fateBlocked()?'h2-warn':''}"><small class="gold">${g?esc(g.sub):''}</small><p>${g?esc(p?g.txt.replace(p.full,''):g.txt):'持續推進中'}</p>${p?`<div class="h2-bar"><i style="width:${clamp(p.a/p.b*100,0,100)}%"></i></div><div class="h2-sub"><span>已完成 ${p.a} ${p.u}</span>${p.a<p.b?`<span class="r">還差 ${p.b-p.a} ${p.u}</span>`:'<span class="g">已達成</span>'}</div>`:''}<small>已握破綻 ${f.flaw||0} 條・金丹中期須了結執念，否則修為難以寸進</small></div>
+  modal(`<h3>主線・${getFateDefs()[f.id]?.n||''}</h3><div class="h2-box in ${fateBlocked()?'h2-warn':''}"><small class="gold">${g?esc(g.sub):''}</small><p>${g?esc(p?g.txt.replace(p.full,''):g.txt):'持續推進中'}</p>${p?`<div class="h2-bar"><i style="width:${clamp(p.a/p.b*100,0,100)}%"></i></div><div class="h2-sub"><span>已完成 ${p.a} ${p.u}</span>${p.a<p.b?`<span class="r">還差 ${p.b-p.a} ${p.u}</span>`:'<span class="g">已達成</span>'}</div>`:''}${cureRecipeOn()?`<div class="h2-btns"><button class="go" data-m="h2go" data-id="cure">${rLock(RECIPES.find(r=>r.cure))?'前往丹房，提升丹道':'前往丹房'}</button></div>`:`<small>已握破綻 ${f.flaw||0} 條・金丹中期須了結執念，否則修為難以寸進</small>`}</div>
     ${ahe!==null?`<p><b class="${ahe<=36?'warn':'gold'}">${h2AheTxt(ahe)}</b></p>${h2Lock('shop')?'<p class="small">踏入煉氣、坊市與歷練開放後，就能送藥回鄉續命。</p>':cureActions(f)}`:''}
     <div class="pick"><button data-m="h2go" data-id="side"><b>支線${L.length?`・${L.length} 件`:''}</b><small>${h2Urgent()?'<span class="warn">有支線快到期</span>':'遊歷時接下的請託'}</small></button>
     <button data-m="h2go" data-id="miles"><b>里程碑獎勵${cl?`<span class="gold">・可領 ${cl}</span>`:''}</b><small>修行路上自動達成</small></button>
@@ -305,6 +306,7 @@ function h2Hist(){const H=S.fate.hist||[];modal(`<h3>章回紀錄</h3>${H.length
 
 /* 所有入口 */
 const H2_GO={
+  cure:()=>{const i=RECIPES.findIndex(r=>r.cure);alSel=rLock(RECIPES[i])?0:i;return alchModal()},
   me:h2Me,log:h2LogPage,all:h2All,talent:h2Talent,ver:h2Ver,array:h2Array,hist:h2Hist,
   realm:()=>realmTableModal(),save:()=>saveModal(),help:()=>helpOpen(),reset:()=>confirmReset(),
   heal:()=>healModal(),fate:()=>openFateModal(),cap:()=>h2Old('c120'),break:()=>$('bBreak').click(),
@@ -329,7 +331,7 @@ function h2Go(k){
   if(k==='line'){const L=h2Line();if(L.go==='goal')return h2Show('goal');if(L.go!=='guide'&&L.go!=='mile')return h2Go(L.go);S.flags.h2seen=L.key;save();h2Show(L.go);return h2Render()}
   if(k==='mskip'){const m=h2Mile();if(m)(S.flags.h2skip??={})[m.id]=1;save();h2Hide();return h2Render()}
   if(k==='stone'){S.useStone=!S.useStone;save();return render()}
-  if(k.startsWith('gp-')){const id=k.slice(3);h2Hide();if(id==='hus'){if(h2Lock('tal'))return h2Tip(h2Lock('tal'));FUS.sel='hus';return talModal()}if(id==='poxu'){alSel=RECIPES.findIndex(r=>r.id==='poxu');return alchModal()}shopTab='buy';pgShop='pills';return shopModal()}
+  if(k.startsWith('gp-')){const id=k.slice(3);h2Hide();if(id==='law'){if(!h2LawOk())return H2_GO.explore();dfTab='lw';pgLw='law';return dfModal()}if(id==='hus'){if(h2Lock('tal'))return h2Tip(h2Lock('tal'));FUS.sel='hus';return talModal()}if(id==='poxu'){alSel=RECIPES.findIndex(r=>r.id==='poxu');return alchModal()}shopTab='buy';pgShop='pills';return shopModal()}
   if(k.startsWith('mo-')){h2Mo=+k.slice(3);return h2Draw()}
   h2Hide();
   if(k.startsWith('pv-'))return document.querySelectorAll('.acts [data-preview] button')[+k.slice(3)]?.click();
