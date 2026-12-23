@@ -103,7 +103,7 @@ function pgMe(){
 function pgPlain(c){
   let h=c.querySelector('h3');if(!h){h=pgEl('<h3>境界表</h3>');c.prepend(h);c.querySelector('.rt-h')?.remove()}
   const L=[...c.children].filter(e=>!e.matches('h3,.row:not(.inline)'));pgPut(c,pgBox(...L));
-  pgShell(c,'plain',{title:h.textContent,label:'返回'});
+  pgShell(c,'plain',{title:h.textContent,label:'返回'});pgFit(c);
 }
 for(const k of ['log','talent','ver','hist']){const f=H2_GO[k];H2_GO[k]=function(){f();if(h2On&&$('modal').open)pgPlain($('card'))}}
 
@@ -141,7 +141,7 @@ function pgSecx(c){
   box.append(pgEl(`<section class="pg-card"><div class="pg-r"><div><b>${E.base?'打磨根基':'預估修為'}</b><small>${go.querySelector('small').textContent}</small></div><b class="pg-big ${bad?'warn':'gtxt'}">${bad?'+0':E.base?`+${E.bg.toFixed(1)}`:`+${E.gain}`}</b></div>${bad?`<small class="warn">${g0.textContent}</small>`:[...g0.querySelectorAll('.small')].map(e=>`<small class="${e.classList.contains('warn')?'warn':''}">${e.innerHTML}</small>`).join('')}</section>`));
   if(due){const L=[...due.els[0].children].map(e=>e.textContent),e=pgEl(`<section class="pg-card pg-plus"><b class="warn">會受影響</b>${L.map(t=>{const m=t.match(/^(.*?)：忠誠從 (\d+) 降到 (\d+)(.*)$/);return m?`<div class="pg-r"><span>${esc(m[1])}忠誠${m[4]?`<small>${esc(m[4].replace(/^[，、]/,''))}</small>`:''}</span><span class="warn">${m[2]} → ${m[3]}</span></div>`:`<div class="pg-r"><span class="warn">${esc(t)}</span></div>`}).join('')}</section>`);
     if(L.some(t=>/忠誠/.test(t)))e.append(pgBtns([pgEl('<button type="button" data-m="pcare">託人照料</button>')],1));box.append(e)}
-  if(fc){const F=duesForecast(E.mo||secxY*12,S.useStone&&!E.base&&!E.stall),sh=F.short.length,sum=F.rows.reduce((a,r)=>a+r.q,0),lis=[...fc.els[0].children],e=pgFold('pg-secxd',`宗門年貢`,sh?'<span class="warn">繳不齊</span>':'<span class="gtxt">繳得起</span>',!!sh);e.querySelector('summary').childNodes[0].textContent=`宗門年貢・共 ${sum}`;e.lastElementChild.append(...lis.map(l=>pgEl(`<p class="${l.className}">${l.innerHTML}</p>`)));box.append(e)}
+  if(fc){const F=duesForecast(E.mo||secxY*12,S.useStone&&!E.base&&!E.stall),sh=F.short.length,sum=F.rows.reduce((a,r)=>a+r.q,0),lis=[...fc.els[0].children],e=pgFold('pg-secxd',`宗門年貢`,sh?'<span class="warn">繳不齊</span>':`<span class="gtxt">${[F.cUsed&&`貢獻 ${F.cUsed}`,F.sUsed&&`${F.sUsed} 靈石`].filter(Boolean).join('＋')||'已繳清'}</span>`,!!sh);e.querySelector('summary').childNodes[0].textContent=`宗門年貢・${sum} 點`;e.lastElementChild.append(...lis.map(l=>pgEl(`<p class="${l.className}">${l.innerHTML}</p>`)));box.append(e)}
   const f=pgFold('pg-secxo','其他提醒','頓悟、心境試煉、根基');f.lastElementChild.append(...[...oth.children,...gain.slice(1)].map(l=>pgEl(`<p>${l.innerHTML}</p>`)));box.append(f);
   go.className='go';go.textContent=`閉關 ${secxY} 年`;const help=ps.find(p=>/^選的是/.test(p.textContent));
   pgPut(c,box);const left=lifeLeft();pgShell(c,'secx',{title:'自訂閉關',right:`<span class="${left<120?'warn':''}">壽元還有 ${Math.floor(left/12)} 年</span>`,help:[help],label:'取消',main:go});

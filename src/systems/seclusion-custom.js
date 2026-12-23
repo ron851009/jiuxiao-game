@@ -26,20 +26,20 @@ function secxEst(n){
 // 照年底結算的實際規則，推算閉關 mo 個月期間每次年底怎麼扣（預繳 → 貢獻 → 靈石）
 function duesForecast(mo,burn){
   if(!inSect()||S.org.guest)return null;const q=quota();if(!q)return null;duesLedger();
-  let c=S.org.c||0,s=S.stones||0,pre=S.org.pre||0,paid=S.org.paid||0,use=!!burn,rk=S.org.r||0,strike=S.org.strike||0,qq=q;const sc=stoneCost(),rows=[];let sUsed=0;
+  let c=S.org.c||0,s=S.stones||0,pre=S.org.pre||0,paid=S.org.paid||0,use=!!burn,rk=S.org.r||0,strike=S.org.strike||0,qq=q;const sc=stoneCost(),rows=[];let sUsed=0,cUsed=0;
   for(let i=1;i<=mo;i++){const m=S.m+i;
     if(use){if(s>=sc)s-=sc;else use=false}
     if(m%12||m-S.org.m0<12)continue;
     qq=quotaAt(m,rk);if(qq<=0){paid=0;strike=0;continue}
     const cov=(S.org.preE||[]).includes(m);let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||cov};
     if(cov){rem=0;r.src.push('預繳')}else if(rem<=0)r.src.push('已繳');paid=0;
-    if(rem>0){const d=Math.min(rem,c);c-=d;rem-=d;if(d)r.src.push('貢獻')}
+    if(rem>0){const d=Math.min(rem,c);c-=d;cUsed+=d;rem-=d;if(d)r.src.push('貢獻')}
     if(rem>0){const d=Math.min(rem,Math.floor(s/DUES_ST));s-=d*DUES_ST;sUsed+=d*DUES_ST;rem-=d;if(d)r.src.push('靈石')}
     r.short=rem;rows.push(r);
     // 照年底記過規則：連續兩年不足降級；外門弟子連續三年不足逐出
     if(rem>0){strike++;if(strike>=2&&rk>0){rk--;strike=0;r.demote=SRANK[rk];r.newQ=quotaBase(rk)}else if(strike>=3){r.expel=1;break}}else strike=0;
   }
-  return {q,rows,k:rows.length,c0:S.org.c||0,s0:S.stones||0,pre0:S.org.pre||0,sUsed,burn:!!burn,short:rows.filter(r=>r.short>0)};
+  return {q,rows,k:rows.length,c0:S.org.c||0,s0:S.stones||0,pre0:S.org.pre||0,sUsed,cUsed,burn:!!burn,short:rows.filter(r=>r.short>0)};
 }
 function duesFcHtml(F,full){
   if(!F||!F.k)return '';const ok=F.rows.filter(r=>!r.short),bad=F.short;

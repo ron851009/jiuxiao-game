@@ -1,9 +1,9 @@
 /* ===== V17.6.43：關閉視窗＝回上一頁；點視窗外的空白＝按那個視窗的關閉或返回 =====
    navStack 是玩家一路打開的頁面，navRoot 是出發前的首頁底部選單。
    沒有關閉或返回鈕的視窗（事件、戰鬥、渡劫、創角、二選一…）點空白不會有反應。 */
-let navStack=[],navRoot='',navCur=null,navAt=0,navN=0,navDeep=0;
+let navStack=[],navRoot='',navHomed=false,navCur=null,navAt=0,navN=0,navDeep=0;
 const navOpen=()=>$('modal').open,navTitle=()=>$('card').querySelector('h3')?.textContent||'';
-const navReset=()=>{navStack=[];navRoot='';navCur=null};
+const navReset=()=>{navStack=[];navRoot='';navHomed=false;navCur=null};
 {const m0=modal;modal=function(...A){
   const top=navStack[navStack.length-1],t0=navOpen()?navTitle():null;
   if(t0!==null&&navCur&&navCur===top){top.c=$('card').scrollTop;top.d=$('modal').scrollTop}
@@ -41,7 +41,7 @@ function navPage(key,fn,o={}){
 // 新樣式整頁的底部鍵：不是從該選單進來的，就只寫「返回」
 function navFoot(){
   const b=$('card').querySelector('.pg-ft [data-m=h2back]');
-  if(b&&(navStack.length>1||navRoot&&navRoot!==b.dataset.id)){if(b.textContent!=='取消')b.textContent='返回';b.dataset.id=''}
+  if(b&&(navStack.length>1||(navRoot||navHomed)&&navRoot!==b.dataset.id)){if(b.textContent!=='取消')b.textContent='返回';b.dataset.id=''}
 }
 function navHome(){const k=navRoot;closeModal();navReset();if(k&&h2On&&S&&!S.dead&&!creating&&!S.flee&&!S.pendJ&&!S.jud)h2Show(k)}
 function navBack(){
@@ -95,7 +95,7 @@ for(const m of ['ojoin','oexam']){const f=OH[m];OH[m]=(...A)=>{
   return r}}
 // 視窗真的關掉、沒有接著開下一個，就清掉這一路的紀錄
 {const c0=closeModal;closeModal=function(...A){const r=c0.apply(this,A);setTimeout(()=>{if(!navOpen()&&!$('hmodal').open)navReset()});return r}}
-document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();if(e.target.closest?.('#h2'))navRoot=h2Open},true);
+document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();if(e.target.closest?.('#h2')){navRoot=h2Open;navHomed=!navRoot}},true);
 $('hmodal').addEventListener('close',()=>{if(!navOpen()&&navRoot&&!h2Open)navHome()});
 
 /* 點空白：找出這個視窗的關閉或返回鈕，代按一次 */

@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.47";color:#ffab52}
-html.jx-test .foot::before{content:"首頁的提示改成仙途指引優先，再來是已接的委託；都做完就提示下一個大境界，不再提醒未接的江湖委託。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.48";color:#ffab52}
+html.jx-test .foot::before{content:"修正：兜售靈材寫明數量與價錢；年貢估算寫出貢獻與靈石各付多少，年底只留一筆結算；從首頁點進的頁面返回首頁；天賦與任務頁不再大片空白；說明「？」開合更穩定。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -688,7 +688,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.52</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.53</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -937,6 +937,8 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .pg-play .pg-base{flex:none;margin:0 -16px;padding:12px 16px calc(6px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632}.card.pg-play .dkfirebtn{height:clamp(84px,14dvh,120px);margin:0;border-radius:14px;background:linear-gradient(#f0b26a,#d98a3c);font-size:23px;font-weight:900}.card.pg-play .dkfirebtn.held{background:linear-gradient(#ffd892,#f0a552)}.card.pg-play .pg-base .row{position:static;margin:6px 0 0;padding:0;border:0;background:none}.card.pg-play .dkplay .pg-base .row button{min-height:44px;border:0;background:none;color:#a19c8f;font-size:15px}
 .card.pg-play .fuplay .pg-base{padding-bottom:calc(12px + var(--safe-bot))}.card.pg-play .fuplay .pg-base .row{margin:0}.card.pg-play .fuplay .pg-base .row button{min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c}.pg-play .pg-mid{flex:1;min-height:0;display:grid;place-items:center}.card.pg-play .fuplay .fupaper{width:min(100%,calc((100dvh - var(--safe-top) - var(--safe-bot) - 270px)*.888));margin:0}.card.pg-play .fumsg{min-height:3em;margin:0;text-align:center;font-size:15.5px;line-height:1.5}
 .pg-scene.gone .pg-art{filter:grayscale(1) brightness(.72)}.card .pg-mark{padding:12px 14px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.card.big.pg-scene.gone .pg-hd h2{color:#e4dcc8}.card .pg-say>.pg-mark{font-size:15.5px}.pg-mark b{color:var(--gold)}
+.modal.pg.fit{place-items:end center;background:rgba(6,7,6,.68)}.card.pg.fit{height:auto;max-height:calc(100dvh - var(--safe-top) - 24px);padding-top:14px;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;background:#161b19}.card.pg.fit>.pg-ft{background:#161b19}
+.card .pg-q{touch-action:manipulation}.card .pg-q[aria-expanded=true]{color:var(--gold)}
 .card.sht .tp-warn{margin:8px 0;font-size:15px}.card.sht .seg button.on{border-color:var(--gold);background:#2c2413}.card.sht .seg em.gold{color:var(--gold)}.card.big.pg-scene{text-align:left}.card.pg-ask>.pick:last-child{margin-bottom:calc(16px + var(--safe-bot))}.card.pg-ask button:focus-visible,.pg-dock button:focus-visible{outline:0}
 .card .pg-lis{display:grid;gap:7px;margin:0 0 10px;padding:0;list-style:none}.card .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 14px;border-radius:10px;background:#1b211e;font-size:15px}.pg-li small{display:block;font-size:13px;color:var(--dim)}
 </style>
@@ -1556,20 +1558,20 @@ function secxEst(n){
 // 照年底結算的實際規則，推算閉關 mo 個月期間每次年底怎麼扣（預繳 → 貢獻 → 靈石）
 function duesForecast(mo,burn){
   if(!inSect()||S.org.guest)return null;const q=quota();if(!q)return null;duesLedger();
-  let c=S.org.c||0,s=S.stones||0,pre=S.org.pre||0,paid=S.org.paid||0,use=!!burn,rk=S.org.r||0,strike=S.org.strike||0,qq=q;const sc=stoneCost(),rows=[];let sUsed=0;
+  let c=S.org.c||0,s=S.stones||0,pre=S.org.pre||0,paid=S.org.paid||0,use=!!burn,rk=S.org.r||0,strike=S.org.strike||0,qq=q;const sc=stoneCost(),rows=[];let sUsed=0,cUsed=0;
   for(let i=1;i<=mo;i++){const m=S.m+i;
     if(use){if(s>=sc)s-=sc;else use=false}
     if(m%12||m-S.org.m0<12)continue;
     qq=quotaAt(m,rk);if(qq<=0){paid=0;strike=0;continue}
     const cov=(S.org.preE||[]).includes(m);let rem=qq-paid;const r={y:m/12,q:qq,src:[],short:0,covered:rem<=0||cov};
     if(cov){rem=0;r.src.push('預繳')}else if(rem<=0)r.src.push('已繳');paid=0;
-    if(rem>0){const d=Math.min(rem,c);c-=d;rem-=d;if(d)r.src.push('貢獻')}
+    if(rem>0){const d=Math.min(rem,c);c-=d;cUsed+=d;rem-=d;if(d)r.src.push('貢獻')}
     if(rem>0){const d=Math.min(rem,Math.floor(s/DUES_ST));s-=d*DUES_ST;sUsed+=d*DUES_ST;rem-=d;if(d)r.src.push('靈石')}
     r.short=rem;rows.push(r);
     // 照年底記過規則：連續兩年不足降級；外門弟子連續三年不足逐出
     if(rem>0){strike++;if(strike>=2&&rk>0){rk--;strike=0;r.demote=SRANK[rk];r.newQ=quotaBase(rk)}else if(strike>=3){r.expel=1;break}}else strike=0;
   }
-  return {q,rows,k:rows.length,c0:S.org.c||0,s0:S.stones||0,pre0:S.org.pre||0,sUsed,burn:!!burn,short:rows.filter(r=>r.short>0)};
+  return {q,rows,k:rows.length,c0:S.org.c||0,s0:S.stones||0,pre0:S.org.pre||0,sUsed,cUsed,burn:!!burn,short:rows.filter(r=>r.short>0)};
 }
 function duesFcHtml(F,full){
   if(!F||!F.k)return '';const ok=F.rows.filter(r=>!r.short),bad=F.short;
@@ -4526,15 +4528,17 @@ function orgYear0(){
       S.org.paidAll=(S.org.paidAll||0)+paid+a;S.org.paid=0;S.org.strike=0;
       log(`年底結算：今年年貢${q}由閉關報備的預繳抵扣${paid?`（手動已繳 ${paid}＋預繳 ${a}）`:''}${duesHalf(S.m)?'（新弟子半價）':''}。${S.org.pre?`還可抵 ${S.org.pre} 年。`:'預繳的年貢用完了，明年起要照常繳納。'}`,'dim');return}
     if(paid>=q&&(S.org.pre||0)>0)log(`年底結算：今年年貢已經手動繳清，預繳的 ${S.org.pre} 年留給之後的年份。`,'dim');
-    if(paid<q){const rem=q-paid,d=Math.min(rem,S.org.c);if(d>0){S.org.c-=d;paid+=d;log(`年底結算：今年年貢沒有繳清，執事堂從你的貢獻帳上代扣${d}。`,'dim')}}
-    if(paid<q){const rem=q-paid,d=Math.min(rem,Math.floor((S.stones||0)/DUES_ST));if(d>0){S.stones-=d*DUES_ST;paid+=d;log(`年底結算：貢獻不夠，執事堂以靈石補繳${d}（耗${d*DUES_ST}靈石）。`,'dim')}}
+    const by=[];if(paid>0)by.push(`先前已繳 ${paid}`);
+    if(paid<q){const rem=q-paid,d=Math.min(rem,S.org.c);if(d>0){S.org.c-=d;paid+=d;by.push(`貢獻 ${d}`)}}
+    if(paid<q){const rem=q-paid,d=Math.min(rem,Math.floor((S.stones||0)/DUES_ST));if(d>0){S.stones-=d*DUES_ST;paid+=d;by.push(`${d*DUES_ST} 靈石抵 ${d}`)}}
+    const how=by.length?`（${by.join('＋')}）`:'';
     S.org.paidAll=(S.org.paidAll||0)+paid;S.org.paid=0;
-    if(paid>=q){S.org.strike=0;log(`年底結算：今年年貢${q}已繳清${duesHalf(S.m)?'（新弟子半價）':''}。`,'dim')}
+    if(paid>=q){S.org.strike=0;log(`年底結算：今年年貢 ${q} 已繳清${how}${duesHalf(S.m)?'，新弟子半價':''}。`,'dim')}
     else{
       S.org.strike=(S.org.strike||0)+1;
-      if(S.org.strike===1)log(`年底結算：今年年貢只繳了 ${paid}／${q}，已扣的不退，仍被執事堂記過一次。明年再繳不足，${S.org.r>0?'就會被降級':'會再記過一次'}。`,'red');
-      else if(S.org.r>0){S.org.r--;S.org.strike=0;log(`年底結算：今年年貢只繳了 ${paid}／${q}（已扣的不退），連續兩年不足，被降為${SRANK[S.org.r]}。`,'red')}
-      else if(S.org.strike===2)log(`年底結算：今年年貢只繳了 ${paid}／${q}，已扣的不退，再被記過一次。明年再繳不足，就會被逐出宗門。`,'red');
+      if(S.org.strike===1)log(`年底結算：今年年貢只繳了 ${paid}／${q}${how}，已扣的不退，仍被執事堂記過一次。明年再繳不足，${S.org.r>0?'就會被降級':'會再記過一次'}。`,'red');
+      else if(S.org.r>0){S.org.r--;S.org.strike=0;log(`年底結算：今年年貢只繳了 ${paid}／${q}${how}（已扣的不退），連續兩年不足，被降為${SRANK[S.org.r]}。`,'red')}
+      else if(S.org.strike===2)log(`年底結算：今年年貢只繳了 ${paid}／${q}${how}，已扣的不退，再被記過一次。明年再繳不足，就會被逐出宗門。`,'red');
       else{const nm=sectN();(S.flags.ban??={})[sid0()]=1;S.org=null;log(`連續三年年貢不足，被逐出${nm}。`,'red')}
     }
   }else if(inAcad()&&S.m-S.org.m0>=ACAD_YEARS*12){
@@ -5734,7 +5738,7 @@ for(const [a,o] of Object.entries(AP)){
     {const d=base;E('mat_gather',d,`${p}，靈氣比別處濃。仔細一看，${'藏著不少好東西'}。`,[{t:'仔細搜集',r:()=>{const id=pickT(o.pool,d);return `你收穫了${gv(id,d<=2?2:1,d<=2?3:2)}。`}},{t:'多找一會兒（可能驚動什麼）',r:()=>{if(chk(lk(55))){const id=pickT(o.pool,d+1);return `你翻遍了每個角落，得${gv(id,2,3)}。`}wound(2*d);return `你驚動了附近的東西，帶傷撤走，只抓到${gv(pickT(o.pool,d),1)}。`}}])}
     {const d=base+1,b=o.bs[pi%5];E('mat_guard',d,`${p}，${b}守著一處靈物，見你靠近，低吼了一聲。`,[{t:()=>win(lvl()+d-2),r:()=>{if(fight(lvl()+d-2)){const id=pickT(o.pool,d+1);return `${b.replace(/^一(頭|群|條|隻|具|個)/,'')}倒下了。你取得${gv(id,1,2)}${chk(40)?'，還有'+gv(['core1','core1','core2','core2','core3','core3','core3'][S.realm],1):''}。`}wound(3*d+2);return '你沒能得手，負傷退走。'}},{t:'繞開',r:()=>'你沒有冒險。'}],{foe:b.replace(/^一(頭|群|條|隻|具|個)/,'')})}
     {const d=base;E('mat_corpse',d,`${p}，你發現一具前人的遺骸，身旁的布包裡露出一角靈材。`,[{t:'取走布包',r:()=>`布包裡有${gv(pickT(o.pool,d+1),1,2)}。`},{t:'先替他安葬，再取',r:()=>{S.karma++;return `你替他立了個小墳。布包裡有${gv(pickT(o.pool,d+1),1,2)}。`}},{t:'不動',r:()=>'你朝遺骸行了一禮，離開了。'}])}
-    {const d=base,n=o.np[pi%5],id0=pickT(o.pool,d+1),pr=Math.max(10,Math.round(ITEMS[id0].sell*1.3));E('mat_sell',d,`${p}，${n}攔住你，說手上有${ITEMS[id0].n}，便宜賣。`,[{t:`花${pr}靈石買下`,c:()=>S.stones>=pr,r:()=>{S.stones-=pr;give(id0);return `你買下了${ITEMS[id0].n}。`}},{t:()=>`討價還價（把握${Math.round(clamp(30+S.wx*5,5,95))}%）`,c:()=>S.stones>=Math.round(pr*.6),r:()=>{if(chk(30+S.wx*5)){S.stones-=Math.round(pr*.6);give(id0);return `對方拗不過你，以${Math.round(pr*.6)}靈石成交。`}return '對方臉一沉，收攤走了。'}},{t:'不買',r:()=>'你搖搖頭。'}])}
+    {const d=base,n=o.np[pi%5],id0=pickT(o.pool,d+1),pr=Math.max(10,Math.round(ITEMS[id0].sell*1.3));E('mat_sell',d,`${p}，${n}攔住你，說手上有${ITEMS[id0].n}，便宜賣。`,[{t:`花 ${pr} 靈石買下 1 份`,c:()=>S.stones>=pr,r:()=>{S.stones-=pr;give(id0);return `你付了錢，把東西收進行囊。得${ITEMS[id0].n}×1，靈石−${pr}。`}},{t:()=>`討價還價（把握${Math.round(clamp(30+S.wx*5,5,95))}%）`,c:()=>S.stones>=Math.round(pr*.6),r:()=>{if(chk(30+S.wx*5)){S.stones-=Math.round(pr*.6);give(id0);return `對方拗不過你，便宜賣了。得${ITEMS[id0].n}×1，靈石−${Math.round(pr*.6)}。`}return '對方臉一沉，收攤走了。'}},{t:'不買',r:()=>'你搖搖頭。'}])}
     {const d=base+1,hz=HZ[pi%5];E('mat_hazard',d,`${p}，${hz}。一份${'難得的靈材'}就在對面。`,[{t:()=>`冒險去取（把握${Math.round(clamp(lk(40+S.gg*5-d*5),5,95))}%）`,r:()=>{if(chk(lk(40+S.gg*5-d*5)))return `你取到了${gv(pickT(o.pool,d+2),1,2)}。`;wound(3*d);return '你差一點就摔下去，負傷而回。'}},{t:'放棄',r:()=>'命比靈材重要。'}])}
   });
 }
@@ -8191,8 +8195,8 @@ S gg 25|在爐邊一起鍛體|你一邊添火一邊被烤，一個月下來，�
 @d=2
 殿令：採火靈芝。
 火靈芝長在熔岩河邊的岩縫裡，要在熔岩退潮的那一刻採下，晚一步就會被熔岩吞沒。
-S gg 35|踩著發燙的岩石衝過去|你的靴底燒穿了，但採到了三株火靈芝。|18|i:lingzhi*2
-S wx 30|算準熔岩退潮的時間|你等了七天，在第八天清晨熔岩退得最遠時採了五株。|18|i:lingzhi*2
+S gg 35|踩著發燙的岩石衝過去|你的靴底燒穿了，但採到了兩株火靈芝。|18|i:lingzhi*2
+S wx 30|算準熔岩退潮的時間|你等了七天，在第八天清晨熔岩退得最遠時採了兩株。|18|i:lingzhi*2
 C 用長竿子勾|竿子燒斷了三根，只勾回一株。|10|i:lingzhi
 
 @d=2 foe=火鱗蜥
@@ -31304,7 +31308,7 @@ function pgShell(c,key,o){
   c.querySelector('h3').classList.add('pg-old');
   const help=(o.help||[]).filter(Boolean),box=document.createElement('div');
   box.className='pg-help';box.hidden=pgHelp!==key;box.append(...help);
-  c.insertAdjacentHTML('afterbegin',`<header class="pg-hd"><h2>${o.title}</h2><div>${o.right||''}${help.length?`<button type="button" class="pg-q" data-m="pghelp" data-id="${key}" aria-label="說明">？</button>`:''}</div></header>`);
+  c.insertAdjacentHTML('afterbegin',`<header class="pg-hd"><h2>${o.title}</h2><div>${o.right||''}${help.length?`<button type="button" class="pg-q" data-m="pghelp" data-id="${key}" aria-label="說明" aria-expanded="${pgHelp===key}">？</button>`:''}</div></header>`);
   const tabs=c.querySelector('.tabs');
   (tabs||c.querySelector('.pg-hd')).after(box);
   let row=[...c.children].reverse().find(e=>e.classList.contains('row')&&!e.classList.contains('inline'));
@@ -31312,6 +31316,11 @@ function pgShell(c,key,o){
   row.className='row pg-ft';row.innerHTML=pgBtn('h2back',o.back||'',o.back?'返回'+o.backName:o.label||'返回首頁');
   if(o.main)row.append(o.main);
   c.append(row);
+}
+// 內容不多的整頁：改從底部展開、高度跟著內容，返回鍵緊接在內容下面；內容多才用整頁
+function pgFit(c){
+  const m=$('modal'),set=v=>{m.classList.toggle('fit',v);c.classList.toggle('fit',v)};
+  set(true);if(c.scrollHeight>innerHeight*.78)set(false);
 }
 const pgCraftTabs=tabs=>{for(const b of [...tabs.children]){const [t,k]={'tab-alch':['煉丹','alch'],'tab-tal':['制符','tal'],'tab-qi':['煉器','qi'],'tab-zhen':['陣法','zhen']}[b.dataset.m]||[b.textContent,''];b.textContent=t;if(k&&h2Lock(k))b.remove()}};
 const pgEl=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
@@ -31531,7 +31540,7 @@ function pgTrip(c,tour){
 }
 Object.assign(OH,{
   h2back:k=>{closeModal();if(k)h2Show(k)},
-  pghelp:k=>{pgHelp=pgHelp===k?'':k;$('card').querySelector('.pg-help').hidden=!pgHelp},
+  pghelp:k=>{const b=$('card').querySelector('.pg-help'),q=$('card').querySelector('.pg-q');if(!b)return;b.hidden=!b.hidden;pgHelp=b.hidden?'':k;q?.setAttribute('aria-expanded',String(!b.hidden));if(!b.hidden)$('card').scrollTop=0},
   pgall:()=>{pgAll=!pgAll;alchModal()},
   pgallt:()=>{pgAllT=!pgAllT;talModal()},
   pgqi:k=>{pgQi=k;qiModal();$('card').scrollTop=0},
@@ -31542,7 +31551,7 @@ Object.assign(OH,{
   pgq:id=>{pgQty=id;if(id)shopQty[id]=1;shopModal()},
   pgwt:k=>{pgWt=k;wtModal()}
 });
-{const m0=modal;modal=function(...A){$('modal').classList.remove('pg','sht');return m0.apply(this,A)}}
+{const m0=modal;modal=function(...A){$('modal').classList.remove('pg','sht','fit');return m0.apply(this,A)}}
 {const P=(fn,dec,t)=>function(...A){const r=fn.apply(this,A),h=$('card').querySelector('h3');if(h2On&&$('modal').open&&(!t||h&&t.includes(h.textContent)&&!h.classList.contains('pg-old')))dec($('card'));return r};
   talModal=P(talModal,pgTal,['洞府符房']);qiModal=P(qiModal,pgForge,['洞府器房']);zhenModal=P(zhenModal,pgZhenPage,['洞府陣房']);
   boardModal=P(boardModal,pgBoard,['任務清單','委託清單']);shopModal2=P(shopModal2,pgTrade,['貢獻堂','院值殿']);caveModal=P(caveModal,pgCave,['洞府閉關']);
@@ -31823,7 +31832,7 @@ function pgQuest(c){
   }
   for(const e of [...c.children])if(!e.matches('h3,.tabs,.row:not(.inline)'))e.remove();
   (seg||c.querySelector('h3')).after(box);
-  pgShell(c,'quest-'+mqTab,{title:c.querySelector('h3').textContent==='任務'?'任務':c.querySelector('h3').textContent,right:`<span>${right}</span>`,help,back:h2Quiet()?'':'world',backName:'江湖'});
+  pgShell(c,'quest-'+mqTab,{title:c.querySelector('h3').textContent==='任務'?'任務':c.querySelector('h3').textContent,right:`<span>${right}</span>`,help,back:h2Quiet()?'':'world',backName:'江湖'});pgFit(c);
 }
 
 Object.assign(OH,{
@@ -31943,7 +31952,7 @@ function pgMe(){
 function pgPlain(c){
   let h=c.querySelector('h3');if(!h){h=pgEl('<h3>境界表</h3>');c.prepend(h);c.querySelector('.rt-h')?.remove()}
   const L=[...c.children].filter(e=>!e.matches('h3,.row:not(.inline)'));pgPut(c,pgBox(...L));
-  pgShell(c,'plain',{title:h.textContent,label:'返回'});
+  pgShell(c,'plain',{title:h.textContent,label:'返回'});pgFit(c);
 }
 for(const k of ['log','talent','ver','hist']){const f=H2_GO[k];H2_GO[k]=function(){f();if(h2On&&$('modal').open)pgPlain($('card'))}}
 
@@ -31981,7 +31990,7 @@ function pgSecx(c){
   box.append(pgEl(`<section class="pg-card"><div class="pg-r"><div><b>${E.base?'打磨根基':'預估修為'}</b><small>${go.querySelector('small').textContent}</small></div><b class="pg-big ${bad?'warn':'gtxt'}">${bad?'+0':E.base?`+${E.bg.toFixed(1)}`:`+${E.gain}`}</b></div>${bad?`<small class="warn">${g0.textContent}</small>`:[...g0.querySelectorAll('.small')].map(e=>`<small class="${e.classList.contains('warn')?'warn':''}">${e.innerHTML}</small>`).join('')}</section>`));
   if(due){const L=[...due.els[0].children].map(e=>e.textContent),e=pgEl(`<section class="pg-card pg-plus"><b class="warn">會受影響</b>${L.map(t=>{const m=t.match(/^(.*?)：忠誠從 (\d+) 降到 (\d+)(.*)$/);return m?`<div class="pg-r"><span>${esc(m[1])}忠誠${m[4]?`<small>${esc(m[4].replace(/^[，、]/,''))}</small>`:''}</span><span class="warn">${m[2]} → ${m[3]}</span></div>`:`<div class="pg-r"><span class="warn">${esc(t)}</span></div>`}).join('')}</section>`);
     if(L.some(t=>/忠誠/.test(t)))e.append(pgBtns([pgEl('<button type="button" data-m="pcare">託人照料</button>')],1));box.append(e)}
-  if(fc){const F=duesForecast(E.mo||secxY*12,S.useStone&&!E.base&&!E.stall),sh=F.short.length,sum=F.rows.reduce((a,r)=>a+r.q,0),lis=[...fc.els[0].children],e=pgFold('pg-secxd',`宗門年貢`,sh?'<span class="warn">繳不齊</span>':'<span class="gtxt">繳得起</span>',!!sh);e.querySelector('summary').childNodes[0].textContent=`宗門年貢・共 ${sum}`;e.lastElementChild.append(...lis.map(l=>pgEl(`<p class="${l.className}">${l.innerHTML}</p>`)));box.append(e)}
+  if(fc){const F=duesForecast(E.mo||secxY*12,S.useStone&&!E.base&&!E.stall),sh=F.short.length,sum=F.rows.reduce((a,r)=>a+r.q,0),lis=[...fc.els[0].children],e=pgFold('pg-secxd',`宗門年貢`,sh?'<span class="warn">繳不齊</span>':`<span class="gtxt">${[F.cUsed&&`貢獻 ${F.cUsed}`,F.sUsed&&`${F.sUsed} 靈石`].filter(Boolean).join('＋')||'已繳清'}</span>`,!!sh);e.querySelector('summary').childNodes[0].textContent=`宗門年貢・${sum} 點`;e.lastElementChild.append(...lis.map(l=>pgEl(`<p class="${l.className}">${l.innerHTML}</p>`)));box.append(e)}
   const f=pgFold('pg-secxo','其他提醒','頓悟、心境試煉、根基');f.lastElementChild.append(...[...oth.children,...gain.slice(1)].map(l=>pgEl(`<p>${l.innerHTML}</p>`)));box.append(f);
   go.className='go';go.textContent=`閉關 ${secxY} 年`;const help=ps.find(p=>/^選的是/.test(p.textContent));
   pgPut(c,box);const left=lifeLeft();pgShell(c,'secx',{title:'自訂閉關',right:`<span class="${left<120?'warn':''}">壽元還有 ${Math.floor(left/12)} 年</span>`,help:[help],label:'取消',main:go});
@@ -32018,9 +32027,9 @@ Object.assign(OH,{
 /* ===== V17.6.43：關閉視窗＝回上一頁；點視窗外的空白＝按那個視窗的關閉或返回 =====
    navStack 是玩家一路打開的頁面，navRoot 是出發前的首頁底部選單。
    沒有關閉或返回鈕的視窗（事件、戰鬥、渡劫、創角、二選一…）點空白不會有反應。 */
-let navStack=[],navRoot='',navCur=null,navAt=0,navN=0,navDeep=0;
+let navStack=[],navRoot='',navHomed=false,navCur=null,navAt=0,navN=0,navDeep=0;
 const navOpen=()=>$('modal').open,navTitle=()=>$('card').querySelector('h3')?.textContent||'';
-const navReset=()=>{navStack=[];navRoot='';navCur=null};
+const navReset=()=>{navStack=[];navRoot='';navHomed=false;navCur=null};
 {const m0=modal;modal=function(...A){
   const top=navStack[navStack.length-1],t0=navOpen()?navTitle():null;
   if(t0!==null&&navCur&&navCur===top){top.c=$('card').scrollTop;top.d=$('modal').scrollTop}
@@ -32058,7 +32067,7 @@ function navPage(key,fn,o={}){
 // 新樣式整頁的底部鍵：不是從該選單進來的，就只寫「返回」
 function navFoot(){
   const b=$('card').querySelector('.pg-ft [data-m=h2back]');
-  if(b&&(navStack.length>1||navRoot&&navRoot!==b.dataset.id)){if(b.textContent!=='取消')b.textContent='返回';b.dataset.id=''}
+  if(b&&(navStack.length>1||(navRoot||navHomed)&&navRoot!==b.dataset.id)){if(b.textContent!=='取消')b.textContent='返回';b.dataset.id=''}
 }
 function navHome(){const k=navRoot;closeModal();navReset();if(k&&h2On&&S&&!S.dead&&!creating&&!S.flee&&!S.pendJ&&!S.jud)h2Show(k)}
 function navBack(){
@@ -32112,7 +32121,7 @@ for(const m of ['ojoin','oexam']){const f=OH[m];OH[m]=(...A)=>{
   return r}}
 // 視窗真的關掉、沒有接著開下一個，就清掉這一路的紀錄
 {const c0=closeModal;closeModal=function(...A){const r=c0.apply(this,A);setTimeout(()=>{if(!navOpen()&&!$('hmodal').open)navReset()});return r}}
-document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();if(e.target.closest?.('#h2'))navRoot=h2Open},true);
+document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();if(e.target.closest?.('#h2')){navRoot=h2Open;navHomed=!navRoot}},true);
 $('hmodal').addEventListener('close',()=>{if(!navOpen()&&navRoot&&!h2Open)navHome()});
 
 /* 點空白：找出這個視窗的關閉或返回鈕，代按一次 */

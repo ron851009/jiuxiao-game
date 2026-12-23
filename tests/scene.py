@@ -194,6 +194,78 @@ def run(browser, width, height):
     check(ev(title) == '外出歷練' and '靈石不足' in txt('#card .tp-warn'), '舊版首頁同樣留在面板')
     ev('h2On=true;closeModal();0')
 
+    # 兜售靈材：寫的數量、價錢和實際入帳一致
+    n = 0
+    for i in ev("EVENTS.map((e,i)=>e.tp==='mat_sell'?i:-1).filter(i=>i>=0)")[:40]:
+        for j in (0, 1):
+            r = ev(f"""(()=>{{S.bag={{}};S.stones=99999;S.wx=99;const e=EVENTS[{i}],nm=e.t.match(/手上有(.+?)，/)[1],id=Object.keys(ITEMS).find(k=>ITEMS[k].n===nm),l=e.ch[{j}],pr={j}?null:+l.t.match(/花 (\\d+) 靈石買下 1 份/)[1],x=l.r();return [S.bag[id]||0,99999-S.stones,pr,x,pgSplit(x).G.map(g=>[g.n,g.v]),nm]}})()""")
+            if not r[0] and r[1] == 0:
+                continue  # 沒談成
+            n += 1
+            assert r[0] == 1 and (r[2] is None or r[1] == r[2]) and [r[5], 1] in r[4] and ['靈石', -r[1]] in r[4], r
+    check(n > 40, f'兜售靈材 {n} 筆，文字、入帳、扣款一致')
+
+    # 年貢：預估與實扣一致，寫明貢獻與靈石，年底只有一筆結算
+    for c, st, paid in ((23, 800, 0), (500, 800, 0), (0, 800, 5), (10, 30, 0)):
+        char(f"S.stage=1;S.xw=10;S.m=120;S.age=360;S.stones={st};S.useStone=false;S.flags.dues1=null;S.org={{t:'sect',sid:'tianjian',r:1,guest:0,c:{c},m0:12,joined:12,strike:0,best:0,earned:300,paid:{paid}}}")
+        go('secxY=1;secxModal()')
+        s = [x for x in txt().split('\n') if '靈石' in x or '貢獻' in x or '繳' in x]
+        s = '・'.join(s)
+        f = ev('duesForecast(12,false)')
+        a = ev('[S.org.c,S.stones]')
+        ev('closeModal();for(let k=0;k<4&&S.m<132;k++)seclude(132-S.m);0')  # 不夠繳時年底前會被叫醒一次
+        b = ev('[S.org.c,S.stones]')
+        logs = [x for x in ev('S.log.slice(0,12).map(x=>x.s)') if x.startswith('年底結算')]
+        check(a[0] - b[0] == f['cUsed'] and a[1] - b[1] == f['sUsed'] and len(logs) == 1, f'年貢預估＝實扣（貢獻 {f["cUsed"]}、靈石 {f["sUsed"]}）：{logs[0]}')
+        if not f['short']:
+            check((f'貢獻 {f["cUsed"]}' in s or not f['cUsed']) and (f'{f["sUsed"]} 靈石' in s or not f['sUsed']), f'自訂閉關寫明「{s}」')
+        ev('curEv=null;closeModal();0')
+
+    # 說明「？」：連續開合、換頁再回來都能展開
+    char()
+    go('alchModal()')
+    for i in range(6):
+        tap('#card .pg-q')
+        check(p.locator('#card .pg-help').is_visible() == (i % 2 == 0), f'說明第 {i + 1} 次點擊')
+    ev("pgHelp='dan';$('card').querySelector('.pg-help').hidden=true;0")
+    tap('#card .pg-q')
+    check(p.locator('#card .pg-help').is_visible(), '狀態不同步時也一次就展開')
+    ev('closeModal();0')
+
+    # 首頁指引進任務頁，返回首頁或指引；從江湖進去仍回江湖
+    char('S.flags.xt={}')
+    tap('#h2 [data-h=line]')
+    check(ev(title) == '任務' and txt('#card .pg-ft') == '返回', '首頁領獎進任務頁')
+    tap('#card .pg-ft button')
+    check(not ev("$('modal').open") and not ev('h2Open'), '返回首頁')
+    char('S.realm=1;S.flags.xt={xt1:1}')
+    tap('#h2 [data-h=line]')
+    tap('#h2Sheet [data-h=mq]')
+    tap('#card .tabs button:nth-child(3)')
+    tap('#card .pg-ft button')
+    check(ev('h2Open') == 'mile', '從指引進去，返回指引')
+    ev('h2Hide();0')
+    tap('#h2 [data-t=world]')
+    tap('#h2Sheet [data-h=quest]')
+    check(txt('#card .pg-ft') == '返回江湖', '從江湖進去寫返回江湖')
+    tap('#card .pg-ft button')
+    check(ev('h2Open') == 'world', '返回江湖')
+    ev('h2Hide();0')
+
+    # 天賦、任務：內容少時高度跟著內容，沒有大片空白
+    gap = "(()=>{const c=$('card'),f=c.querySelector('.pg-ft'),p=f.previousElementSibling;return f.getBoundingClientRect().top-p.getBoundingClientRect().bottom})()"
+    char("S.talent=['tongling'];S.realm=1;S.flags.xt={};for(const x of XIANTU_STEPS)if(x.req<=1)S.flags.xt[x.id]=1;S.quests=[{id:Object.keys(QDEF)[0],due:S.m+9}]")
+    go("h2Go('talent')")
+    check(ev(gap) < 40 and 'fit' in cls(), f'天賦頁下方空白 {ev(gap):.0f}')
+    ev('closeModal();0')
+    go("questModal('guide')")
+    for k in (1, 3, 2, 1, 3):
+        tap(f'#card .tabs button:nth-child({k})')
+        check(ev(gap) < 40, f'任務頁籤 {k} 下方空白 {ev(gap):.0f}')
+        b = p.locator('#card .pg-ft button').bounding_box()
+        check(b['y'] + b['height'] <= height, '返回鍵在畫面內')
+    ev('closeModal();0')
+
     # 大境界、小喜訊
     char('S.realm=3')
     go("big('win','晉入金丹期','壽元增至500年。')")

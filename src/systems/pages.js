@@ -7,7 +7,7 @@ function pgShell(c,key,o){
   c.querySelector('h3').classList.add('pg-old');
   const help=(o.help||[]).filter(Boolean),box=document.createElement('div');
   box.className='pg-help';box.hidden=pgHelp!==key;box.append(...help);
-  c.insertAdjacentHTML('afterbegin',`<header class="pg-hd"><h2>${o.title}</h2><div>${o.right||''}${help.length?`<button type="button" class="pg-q" data-m="pghelp" data-id="${key}" aria-label="說明">？</button>`:''}</div></header>`);
+  c.insertAdjacentHTML('afterbegin',`<header class="pg-hd"><h2>${o.title}</h2><div>${o.right||''}${help.length?`<button type="button" class="pg-q" data-m="pghelp" data-id="${key}" aria-label="說明" aria-expanded="${pgHelp===key}">？</button>`:''}</div></header>`);
   const tabs=c.querySelector('.tabs');
   (tabs||c.querySelector('.pg-hd')).after(box);
   let row=[...c.children].reverse().find(e=>e.classList.contains('row')&&!e.classList.contains('inline'));
@@ -15,6 +15,11 @@ function pgShell(c,key,o){
   row.className='row pg-ft';row.innerHTML=pgBtn('h2back',o.back||'',o.back?'返回'+o.backName:o.label||'返回首頁');
   if(o.main)row.append(o.main);
   c.append(row);
+}
+// 內容不多的整頁：改從底部展開、高度跟著內容，返回鍵緊接在內容下面；內容多才用整頁
+function pgFit(c){
+  const m=$('modal'),set=v=>{m.classList.toggle('fit',v);c.classList.toggle('fit',v)};
+  set(true);if(c.scrollHeight>innerHeight*.78)set(false);
 }
 const pgCraftTabs=tabs=>{for(const b of [...tabs.children]){const [t,k]={'tab-alch':['煉丹','alch'],'tab-tal':['制符','tal'],'tab-qi':['煉器','qi'],'tab-zhen':['陣法','zhen']}[b.dataset.m]||[b.textContent,''];b.textContent=t;if(k&&h2Lock(k))b.remove()}};
 const pgEl=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
@@ -234,7 +239,7 @@ function pgTrip(c,tour){
 }
 Object.assign(OH,{
   h2back:k=>{closeModal();if(k)h2Show(k)},
-  pghelp:k=>{pgHelp=pgHelp===k?'':k;$('card').querySelector('.pg-help').hidden=!pgHelp},
+  pghelp:k=>{const b=$('card').querySelector('.pg-help'),q=$('card').querySelector('.pg-q');if(!b)return;b.hidden=!b.hidden;pgHelp=b.hidden?'':k;q?.setAttribute('aria-expanded',String(!b.hidden));if(!b.hidden)$('card').scrollTop=0},
   pgall:()=>{pgAll=!pgAll;alchModal()},
   pgallt:()=>{pgAllT=!pgAllT;talModal()},
   pgqi:k=>{pgQi=k;qiModal();$('card').scrollTop=0},
@@ -245,7 +250,7 @@ Object.assign(OH,{
   pgq:id=>{pgQty=id;if(id)shopQty[id]=1;shopModal()},
   pgwt:k=>{pgWt=k;wtModal()}
 });
-{const m0=modal;modal=function(...A){$('modal').classList.remove('pg','sht');return m0.apply(this,A)}}
+{const m0=modal;modal=function(...A){$('modal').classList.remove('pg','sht','fit');return m0.apply(this,A)}}
 {const P=(fn,dec,t)=>function(...A){const r=fn.apply(this,A),h=$('card').querySelector('h3');if(h2On&&$('modal').open&&(!t||h&&t.includes(h.textContent)&&!h.classList.contains('pg-old')))dec($('card'));return r};
   talModal=P(talModal,pgTal,['洞府符房']);qiModal=P(qiModal,pgForge,['洞府器房']);zhenModal=P(zhenModal,pgZhenPage,['洞府陣房']);
   boardModal=P(boardModal,pgBoard,['任務清單','委託清單']);shopModal2=P(shopModal2,pgTrade,['貢獻堂','院值殿']);caveModal=P(caveModal,pgCave,['洞府閉關']);

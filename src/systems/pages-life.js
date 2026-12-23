@@ -264,7 +264,7 @@ function pgQuest(c){
   }
   for(const e of [...c.children])if(!e.matches('h3,.tabs,.row:not(.inline)'))e.remove();
   (seg||c.querySelector('h3')).after(box);
-  pgShell(c,'quest-'+mqTab,{title:c.querySelector('h3').textContent==='任務'?'任務':c.querySelector('h3').textContent,right:`<span>${right}</span>`,help,back:h2Quiet()?'':'world',backName:'江湖'});
+  pgShell(c,'quest-'+mqTab,{title:c.querySelector('h3').textContent==='任務'?'任務':c.querySelector('h3').textContent,right:`<span>${right}</span>`,help,back:h2Quiet()?'':'world',backName:'江湖'});pgFit(c);
 }
 
 Object.assign(OH,{
