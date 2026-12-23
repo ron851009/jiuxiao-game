@@ -113,10 +113,9 @@ def run(browser, width, height):
     p.wait_for_timeout(80)
     check(abs(ev("$('card').scrollTop") - y) <= 2, '人際捲動位置還原')
     tap('#card [data-m=wnlist]')
-    blank()
-    check(title().startswith('人際'), '江湖過客點空白回人際')
-    blank()
-    check(title() == '選單:world', '人際點空白回江湖選單')
+    check(ev('navStack.length') == 1, '人際三個分頁算同一層')
+    close()
+    check(title() == '選單:world', '江湖過客分頁返回江湖選單')
 
     # 個人頁 → 天賦／全部狀態／境界表 → 個人頁
     for k in ('all', 'talent', 'realm'):

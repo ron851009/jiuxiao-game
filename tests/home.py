@@ -70,7 +70,7 @@ def run(browser, width, height):
     base = "S.realm=2;S.xw=24;S.flags.explored=1;S.stones=9999"
     pages = {'craft': {'alch': '煉丹', 'tal': '符', 'qi': '器', 'zhen': '陣'},
              'world': {'wt': '委託', 'shop': '坊市', 'quest': '任務', 'rel': '人際'},
-             'cave': {'df-field': '洞府', 'df-pet': '洞府', 'array': '洞府大陣', 'df-lw': '洞府', 'df-mount': '洞府'},
+             'cave': {'df-field': '靈田', 'df-pet': '靈寵', 'array': '洞府大陣', 'df-lw': '靈物錄', 'df-mount': '坐騎'},
              'bag': {'bag': '行囊', 'art': '法寶', 'talent': '天賦'}}
     for t, items in pages.items():
         for k, want in items.items():
@@ -149,7 +149,7 @@ def run(browser, width, height):
         check('主線' in title(), '主線頁')
         p.locator(f'#modal [data-m=h2go][data-id={k}]').tap()
         check(want in title() and '九幽之謎' not in p.locator('#modal').inner_text(), f'主線頁 → {want}')
-        p.locator('#modal [data-m=close]').tap()
+        p.locator('#modal [data-m=close],#modal [data-m=h2back]').tap()
         check('主線' in title(), f'{want}可返回主線')
         close()
     ev("give('ginseng');openFateModal();0")

@@ -31,6 +31,7 @@ def run(browser, width, height):
         else:
             route.abort()
     ctx.route('**/*', serve)
+    ctx.add_init_script('let seed=11;Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);')
     p = ctx.new_page()
     p.set_default_timeout(5000)
     errors = []
@@ -108,6 +109,45 @@ def run(browser, width, height):
     check(not lost and not more and all(ok), f'書院委託一致 {sorted(lost)[:3]} {sorted(more)[:3]}')
     lost, more, ok = pages(acad, "exTab='';shopModal2()")
     check(not lost and not more and all(ok), '院值殿一致')
+    # 第三批：洞府五頁、行囊、法寶、功法、人際、人物、任務
+    skip = ('pglw', 'pgbag', 'pgrel', 'rlist', 'wnlist', 'tnlist', 'h2go')
+    drop = lambda x: {b.replace('pgnatal|', 'natal|') for b in x if b.split('|')[0] not in skip}
+    life = ("S.bag.sd_gin=1;S.bag.sd_herb=3;S.bag.huo=2;S.bag.petegg=1;S.arts=[mkArt('jian',1,1,'',['攻']),mkArt('jia',1,1,'',[]),mkArt('jie',2,1,'',[])];S.eq={wpn:S.arts[0].u,arm:S.arts[1].u};S.arts[0].dur=60;S.qi.scrap=4;"
+            "S.field={n:3,p:[{s:'sd_herb',t:0},{s:'sd_gin',t:599},null]};S.alch.dregs=2;addMount('horse',{},1);addMount('boat',{},1);S.mount=S.mounts[0].u;S.mounts[1].dur=40;adopt('wolf','x');S.pets[0].lv=12;adopt('fox','x');S.pets[1].u='px2';petOpen.clear();"
+            "S.lw=LW.slice(3,6).map(e=>({id:e.id,p:30,need:24,r:e.r,c:e.c,n:e.n}));S.gfs=['tuna','qingyun'];S.gfp={qingyun:1};S.gf='qingyun';S.flags.su=1;S.flags.lin={s:'saved'};S.fav.su=90;S.fav.lin=-20;romOf('su').stg=3;romOf('su').tr=80;S.tgot=['摸索者'];")
+    poor = "S.flags.su=1;S.fav.su=35;"
+    for tag, st in (('齊全', life), ('空手', poor + 'S.bag={};S.stones=0;')):
+        for realm in (1, 3, 5, 6):
+            pre = org + st + f'S.realm={realm};'
+            for name, call, extra in (
+                    ('靈田', "dfTab='field';dfModal()", ()), ('靈寵', "dfTab='pet';dfModal()", ()),
+                    ('靈寵・展開', "(S.pets||[]).forEach(p=>petOpen.add(p.u));dfTab='pet';dfModal()", ()),
+                    ('大陣', "dfTab='zhen';dfModal()", ()), ('坐騎', "dfTab='mount';dfModal()", ()),
+                    ('靈物錄', "dfTab='lw';dfModal()", ("pgLw='law';dfModal()", "pgLw='rank';dfModal()", "pgLw='mine'")),
+                    ('靈物錄・融合', "fuseSel=[0,1];dfTab='lw';dfModal()", ("pgLw='law';dfModal()", "pgLw='mine';fuseSel=[]")),
+                    ('行囊', 'bagModal()', tuple(f"pgBagTab='{k}';bagModal()" for k in ('pills', 'tal', 'book', 'ore', 'mat')) + ('H2_GO.life()',)),
+                    ('法寶', 'artModal()', ()), ('功法', 'gfModal()', ()), ('人際', 'relModal()', ()),
+                    ('江湖過客', 'wnList()', ()), ('人間故人', 'tnList()', ()),
+                    *((f'人物 {n}', f"relDetail('{n}')", (f"pgRelTab='like';relDetail('{n}')", f"pgRelTab='past';relDetail('{n}')", "pgRelTab='talk'")) for n in ('su', 'lin')),
+                    ('里程碑', "questModal('guide')", ()), ('里程碑・展開', "['early','later','got'].forEach(k=>xtOpen.add(k));questModal('guide')", ('xtOpen.clear()',)),
+                    ('九幽之謎', "questModal('jiuyou')", ()), ('支線', "questModal('side')", ())):
+                lost, more, ok = pages(pre, call, extra)
+                lost, more = drop(lost), drop(more)
+                lost, more = lost - more, more - lost
+                if name == '法寶':
+                    more = {b for b in more if b.split('|')[0] not in ('enh', 'rep', 'repScrap')}
+                if name in ('靈寵', '靈寵・展開', '大陣', '坐騎', '靈物錄', '靈物錄・融合'):
+                    lost = {b for b in lost if not b.startswith('ylopen')}
+                check(not lost and not more and all(ok), f'{name}・{tag}・境界 {realm} 一致 {sorted(lost)[:4]} {sorted(more)[:4]} {ok}')
+            # 任務指引的跳轉按鈕也要一個不少
+            char(base + ';' + pre)
+            go = "[...$('card').querySelectorAll('[data-xtgo]')].map(b=>b.dataset.xtgo).sort()"
+            ev("questModal('guide');0")
+            a1 = ev(go)
+            ev("h2On=false;questModal('guide');0")
+            a2 = ev(go)
+            ev('h2On=true;closeModal();0')
+            check(a1 == a2, f'任務指引・{tag}・境界 {realm} 跳轉一致 {a1} {a2}')
     # 買物四家店：每件都買得到，價格與可買狀態一致
     char(base)
     ev("h2On=false;shopTab='buy';shopModal();0")
@@ -203,7 +243,7 @@ def run(browser, width, height):
     tap('#card [data-m=tab-qi]')
     m = ev('S.m')
     tap('#card .pg-ft [data-m=forge]')
-    check(ev('S.m') == m + 1 and ev('S.bag.iron') == 1, '開爐耗一個月與材料')
+    check(ev('S.m') == m + 1 and ev('S.bag.iron') == 1, f"開爐耗一個月與材料 {m} {ev('S.m')} {ev('S.bag.iron')} {title()}")
     tap('#buyPopOk')
     tap('#card [data-m=pgqi][data-id=ride]')
     check(p.locator('#card [data-m=mcraft]').count() == 2, '坐騎法寶分頁')
@@ -260,6 +300,76 @@ def run(browser, width, height):
     p.locator('#card [data-m=wtacc]:enabled').first.tap()
     check(ev('S.wt.acc.length') == 1 and '已接 1' in p.locator('#card .tabs .on').inner_text(), '接單後切到已接')
     tap('#card [data-m=wtdrop]')
+    close()
+    # 第三批實際操作
+    char(base + ';' + org + life + 'S.realm=3')
+    tap('#h2 [data-t=cave]')
+    tap('#h2Sheet [data-h=df-field]')
+    h = ev('S.bag.herb')
+    tap('#card [data-m=fharv]:enabled')
+    check(ev('S.bag.herb') > h, '靈田收成')
+    p.locator('#card [data-m=fplant]:enabled').first.tap()
+    check(ev('!!S.field.p[0]'), '靈田播種')
+    tap('#card [data-m=dft][data-id=pet]')
+    p.locator('#card [data-m=pmore]').first.tap()
+    check(p.locator('#card [data-m=pfree]').count() == 1, '靈寵更多可展開')
+    p.locator('#card [data-m=pmore]').first.tap()
+    tap('#card [data-m=pcare]')
+    tap('#card [data-m=pcareb]')
+    check(p.locator('#card h2').inner_text() == '靈寵', '託人照料返回靈寵')
+    tap('#card [data-m=dft][data-id=lw]')
+    tap('#card [data-m=pglw][data-id=law]')
+    check(p.locator('#card [data-m=lawgo]').count() == 5, '五道法則')
+    tap('#card [data-m=h2back]')
+    check(ev('h2Open') == 'cave', '洞府頁返回洞府選單')
+    ev('h2Hide();0')
+    tap('#h2 [data-t=bag]')
+    tap('#h2Sheet [data-h=art]')
+    lv = ev('S.arts[1].lv')
+    tap(f"#card [data-m=enh][data-id=\"{ev('S.arts[1].u')}\"]")
+    check(p.locator('#card h2').inner_text() == '法寶' and p.locator('#buyPopOv').is_visible(), '法寶頁強化後留在法寶頁')
+    tap('#buyPopOk')
+    tap('#card [data-m=rep]')
+    check(ev('S.arts[0].dur') == 100, '法寶頁修復')
+    tap('#buyPopOk')
+    p.locator('#card [data-m=pgnatal]').first.tap()
+    tap('#card [data-m=close]')
+    check(p.locator('#card h2').inner_text() == '法寶' and not ev('S.arts.some(a=>a.natal)'), '祭煉前先確認，取消不生效')
+    p.locator('#card [data-m=pgnatal]').first.tap()
+    tap('#card [data-m=natal]')
+    check(ev('S.arts.some(a=>a.natal)') and p.locator('#card h2').inner_text() == '法寶', '確定祭煉')
+    tap('#card [data-m=h2back]')
+    tap('#h2Sheet [data-h=bag]')
+    tap('#card [data-m=pgbag][data-id=mat]')
+    n = ev('S.bag.herb')
+    tap('#card [data-m=use][data-id=herb]')
+    check(ev('S.bag.herb') == n - 1 and '藥材' in p.locator('#card .tabs .on').inner_text(), '使用物品後留在同一類')
+    close()
+    tap('#h2 [data-h=me]')
+    tap('#card [data-id=life]')
+    if ev("$('card').querySelector('details[data-fold=titles]').open") is False:
+        tap('#card details[data-fold=titles] summary')
+    if p.locator('#card [data-m=title]').count():
+        p.locator('#card [data-m=title]').first.tap()
+        check(bool(ev('S.title')) and p.locator('#card h2').inner_text() == '身世', '在身世頁掛稱號')
+    tap('#card [data-m=h2back]')
+    check(title() == '甲', '身世返回個人頁')
+    close()
+    tap('#h2 [data-t=world]')
+    tap('#h2Sheet [data-h=rel]')
+    tap('#card [data-m=wnlist]')
+    tap('#card [data-m=rlist]')
+    tap('#card [data-m=rd][data-id=su]')
+    tap('#card .tabs [data-id="like:su"]')
+    check('喜歡' in p.locator('#card').inner_text(), '人物喜好分頁')
+    tap('#card [data-m=h2back]')
+    check(p.locator('#card h2').inner_text() == '人際', '人物返回人際')
+    tap('#card [data-m=h2back]')
+    check(ev('h2Open') == 'world', '切過分頁後人際仍一次返回江湖')
+    tap('#h2Sheet [data-h=quest]')
+    st = ev('S.stones')
+    tap('#card [data-m=xtall]')
+    check(ev('S.stones') > st, '全部領取')
     close()
     # 只看不出發：不耗坐騎、不扣天數
     char(base + ";addMount('boat',{},1);S.mount=S.mounts[0].u;mInit()")

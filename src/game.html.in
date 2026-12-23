@@ -98,8 +98,8 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test .foot .jx-release::after{content:"-test.39";color:#ffab52}
-html.jx-test .foot::before{content:"首頁改版第三階段（二）・制符、煉器、陣法、宗門任務、貢獻堂、宗門洞府換新樣式。";display:block}
+html.jx-test .foot .jx-release::after{content:"-test.40";color:#ffab52}
+html.jx-test .foot::before{content:"首頁改版第三階段（三）・靈田、靈寵、靈物錄、坐騎、行囊、法寶、功法、人際、任務換新樣式。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -684,7 +684,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.44</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、宗門任務、貢獻堂與宗門洞府也換成新樣式；貢獻堂可直接繳年貢，洞府閉關會先估算修為。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.45</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營與宗門各頁也換成新樣式；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -868,6 +868,19 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.pg .items .ex-det{min-height:36px;min-width:0;padding:4px 12px 4px 0;border:0;color:#8fbfa8;font-size:14px}
 .pg-cave{display:grid;grid-template-columns:1fr 1fr;gap:9px}.card .pg-cave button{min-height:64px;padding:4px;border:1px solid #454d48;border-radius:12px;background:#1a201d;color:var(--ink);font-size:18px;font-weight:700}.pg-cave small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
 .pg-plus .pg-r{margin-top:6px;font-size:15px}.pg-price.warn{color:#e0735f!important}
+/* V17.6.45 第三批 */
+.pg-ic{width:46px;height:46px;flex:none;object-fit:contain}.pg-bar{height:5px;border-radius:3px;background:#343b37;overflow:hidden;margin:9px 0 5px}.pg-bar i{display:block;height:100%;background:var(--gold)}
+.pg-stat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--dim)}
+.pg-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.pg-btns.n1{grid-template-columns:1fr}.pg-btns.n2{grid-template-columns:1fr 1fr}.pg-btns.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card .pg-btns button{min-height:44px;margin:0;padding:3px 4px;border:1px solid #5c635e;border-radius:9px;background:none;color:var(--ink);font-size:15px;line-height:1.25}.pg-btns button small{display:block;font-size:12px;color:inherit;opacity:.8}.card .pg-btns button.go,.card .pg-k.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}.card .pg-btns button:disabled,.card .pg-k:disabled{background:none;border-color:#2c332f;color:#74776f;opacity:1;font-weight:400}
+.card .pg-k{flex:none;font-size:15px}.card .pg-k.on{border-color:var(--gold);color:var(--gold)}.pg-em{flex:none;font-style:normal;font-size:13px;color:var(--dim)}
+.card.pg h4{margin:4px 0 -2px;font-size:15px}.card.pg .pg-list>.empty,.card.pg .pg-list>p{margin:0}.card.pg details.pg-bare>summary{display:none}
+.pg-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pg-slots div{padding:8px 4px;border:1px solid #2c332f;border-radius:10px;background:#141816;text-align:center;font-size:15px;color:var(--dim)}.pg-slots .on{border-color:#a07a3c;background:#241c10;color:var(--gold)}.pg-slots small{display:block;font-size:12.5px;color:var(--dim)}
+.pg-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg-g2 .pg-card{padding:8px 13px}.pg-g2 b{font-size:17px}.card.pg .pg-ft button.go small{display:block;font-size:12px;font-weight:400}
+.card.pg .items .dkpill,.card.pg .items .fuic{flex:none;margin:0}.card.pg .items .pg-sub{display:inline;margin-left:6px}
+.card.pg .pick{display:grid;grid-template-columns:1fr;gap:8px;margin:0}.card.pg .pick button{min-height:52px;padding:9px 14px;border:1px solid transparent;border-radius:12px;background:#1b211e;text-align:left}
+.card button.pg-man{min-height:0}.pg-man .tr{margin:8px 0 5px}.pg-blood p,.pg-blood .row{margin:6px 0 0}
+.card .pg-quest .mq-item,.card .pg-quest .mq-end{border:1px solid transparent;border-radius:12px;background:#1b211e;padding:12px 14px;margin:0}.card .pg-quest .mq-item.claim,.card .pg-quest .mq-end.got{border-color:#a07a3c;background:#241c10}.pg-quest .mq-clue{margin:0}.pg-quest .mq-end .mq-hd{display:flex;justify-content:space-between;gap:10px}.pg-quest .mq-end .mq-st,.pg-quest .mq-end .mq-d{font-size:13px;color:var(--dim)}.pg-quest .mq-end .mq-st{flex:none}.pg-quest .pg-card>.pg-fold{background:none!important}.pg-quest .pg-card>.pg-fold>summary{padding-left:0!important}.pg-quest .pg-card>.pg-fold>div{padding:0}.pg-bar .fav{background:#d78fb2}.pg-bar .same{background:#7fa8d8}.pg-bar .neg{background:#d0624f}.pg-quest .pg-row:last-child{border:0}.card .pg-done{opacity:.66}.pg-quest .pg-card small.gold{color:var(--gold)}
 /* 底部展開 */
 .modal.sht{padding:0;place-items:end center;background:rgba(6,7,6,.68);animation-duration:.2s}
 .card.sht{width:min(440px,100%);max-height:calc(100dvh - var(--safe-top) - 40px);padding:16px 16px 0;border:0;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;background:#161b19}
@@ -2233,7 +2246,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>丹藥品級</b>：一般煉製、坊市買到的都是中品；下品藥效約七成半，上品一又四分之一倍，九轉一倍半（回春丹分別減 4／6／8／12 個月的傷），賣價也跟著高低。任務、事件要「某種丹藥」時各品級都算，先扣中品；衝關前的清心丹會挑最好的一枚。</li>
 <li><b>符房</b>：上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
 <li><b>符籙品級</b>：一般繪製、坊市買到的都是中品。下品較弱（例如遁地符七成脫身、火球符勝算 +10%），上品較強（例如神行符連下一趟也免耗時、護身符擋傷再加心境）。自動使用的符（神行、護身、遁地、破禁）會先用品級最好的。</li>
-<li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。</li>
+<li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。裝備中的法寶也能直接在「行囊 → 法寶」強化、修復。</li>
 <li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務，分成四個分頁。</li>
 </ul>
 <p>每一藝都有等級與經驗條，越熟練成功率越高。研讀典籍可以增加心得、覺醒天賦、找到失傳的配方。</p>
@@ -2299,10 +2312,10 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>名聲</b>：惡名昭彰、無名之輩、小有名氣、一方俠士、名動一方，影響坊市價格、支線獎勵、宗門入門條件。一方俠士起坊市九五折；名動一方坊市九折、宗門貢獻 +10%。名聲與因果超過 ±10 後，每年會慢慢回歸一些。</li>
 <li><b>因果</b>：行善為正、作惡為負；影響奇遇與凶險機率、心魔。</li>
 <li><b>心魔</b>：虧心事做多了，突破時更難；行善可能化解。最多累積 9 層。金丹衝元嬰的心魔關，因果最多加減 20%。</li>
-<li><b>天賦</b>：在歷練、遊歷、百藝、行善中覺醒，每種天賦對應一個系統（例如丹心：煉丹成功率 +15%）。在行囊可以查看。「坐忘」（閉關修煉 +10%）要累計閉關滿一百年後，才有機會在「閉關十年」時覺醒。</li>
+<li><b>天賦</b>：在歷練、遊歷、百藝、行善中覺醒，每種天賦對應一個系統（例如丹心：煉丹成功率 +15%）。點首頁左上角的名字，在「天賦」查看。「坐忘」（閉關修煉 +10%）要累計閉關滿一百年後，才有機會在「閉關十年」時覺醒。</li>
 <li><b>心魔幻影</b>：因果 −4 以下且築基以上時，在黑霧山脈、古修遺跡歷練可能遇到惡念化成的心魔幻影攔路。斬散它可去掉一層心魔、心境 +3；打輸會受傷、心境大損。</li>
 <li><b>血脈</b>：龍、鳳、雷、玄龜、古魔，特定事件或衝關時可能覺醒，元嬰後可返祖。</li>
-<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前（行囊裡的「稱號」平常收成一行，點開才能選擇或查看未得稱號的條件）；畫面左上角第一行是稱號（和「存檔」同一排），第二行是名字（和名聲、「玩法說明」同一排）。</li>
+<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前（點首頁左上角的名字 →「身世」→「稱號」，可選擇或查看未得稱號的條件；名聲、因果、出身血脈也在「身世」）；畫面左上角第一行是稱號（和「存檔」同一排），第二行是名字（和名聲、「玩法說明」同一排）。</li>
 </ul>
 </div></details>
 
@@ -5068,6 +5081,7 @@ Object.assign(OH,{
 
 /* @jx:systems/home */
 /* @jx:systems/pages */
+/* @jx:systems/pages-life */
 /* @jx:systems/nav */
 
 }

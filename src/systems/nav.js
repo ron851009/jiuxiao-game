@@ -28,10 +28,10 @@ function navPage(key,fn,o={}){
     navDeep++;let r;
     try{r=fn.apply(this,A)}finally{navDeep--}
     if(!own||navN===n0||!navOpen())return r;
-    const i=navStack.findIndex(e=>e.k===k),top=navStack[navStack.length-1];
+    const i=navStack.findIndex(e=>e.k===k),top=navStack[navStack.length-1],g=typeof o.g==='function'?o.g():o.g;
     if(i>=0)navStack.length=i+1;
-    else if(o.g&&top?.g===o.g)navStack[navStack.length-1]={k,g:o.g};
-    else navStack.push({k,g:o.g});
+    else if(g&&top?.g===g)navStack[navStack.length-1]={k,g};
+    else navStack.push({k,g});
     navCur=navStack[navStack.length-1];
     navCur.go=()=>fn.apply(this,A);navCur.t=navTitle();
     navFoot();
@@ -72,14 +72,15 @@ Object.assign(OH,{
 {const P={areaModal:[areaModal,f=>areaModal=f],tourModal:[tourModal,f=>tourModal=f],shopModal:[shopModal,f=>shopModal=f],wtModal:[wtModal,f=>wtModal=f],
   bagModal:[bagModal,f=>bagModal=f],artModal:[artModal,f=>artModal=f],gfModal:[gfModal,f=>gfModal=f],dfModal:[dfModal,f=>dfModal=f],
   orgModal:[orgModal,f=>orgModal=f],boardModal:[boardModal,f=>boardModal=f],shopModal2:[shopModal2,f=>shopModal2=f],turnModal:[turnModal,f=>turnModal=f],caveModal:[caveModal,f=>caveModal=f],sectIntro:[sectIntro,f=>sectIntro=f],
-  questModal:[questModal,f=>questModal=f],relModal:[relModal,f=>relModal=f],tnList:[tnList,f=>tnList=f],wnList:[wnList,f=>wnList=f],
+  questModal:[questModal,f=>questModal=f],
   realmTableModal:[realmTableModal,f=>realmTableModal=f],healModal:[healModal,f=>healModal=f],secxModal:[secxModal,f=>secxModal=f],dkLogModal:[dkLogModal,f=>dkLogModal=f]};
  for(const [k,[fn,set]] of Object.entries(P))set(navPage(k,fn));}
 alchModal=navPage('alch',alchModal,{g:'craft'});talModal=navPage('tal',talModal,{g:'craft'});qiModal=navPage('qi',qiModal,{g:'craft'});zhenModal=navPage('zhen',zhenModal,{g:'craft'});
+{const g=()=>h2On?'people':'';relModal=navPage('relModal',relModal,{g});tnList=navPage('tnList',tnList,{g});wnList=navPage('wnList',wnList,{g})}
 relDetail=navPage('rel',relDetail,{id:1});tnDetail=navPage('tn',tnDetail,{id:1});wnDetail=navPage('wn',wnDetail,{id:1});questDetail=navPage('quest',questDetail,{id:1});
 saveModal=navPage('save',saveModal,{skip:()=>creating});
 openFateModal=navPage('fate',openFateModal,{skip:()=>!S?.fate||S.fate.mail});
-for(const k of ['me','log','all','talent','ver','array','hist'])H2_GO[k]=navPage('h2'+k,H2_GO[k]);
+for(const k of ['me','log','all','talent','ver','hist','life'])H2_GO[k]=navPage('h2'+k,H2_GO[k]);
 // 出門、閉關、療傷、突破之後時間已經過了：結果看完直接回主畫面
 {const done=(fn,time)=>function(...A){const m=S?.m,s=S;try{return fn.apply(this,A)}finally{if(!time||S!==s||S?.m!==m)navReset()}};
  explore=done(explore);tourGo=done(tourGo);renderEvent=done(renderEvent);showResult=done(showResult);breakThrough=done(breakThrough);
