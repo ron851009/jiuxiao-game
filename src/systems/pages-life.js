@@ -158,14 +158,15 @@ function pgArt(c){
     if(forge&&(!a.anc||left)){
       bs.push(pgEl(`<button type="button" data-m="enh" data-id="${a.u}" ${left&&has(o,enhNeed(a))?'':'disabled'}>${left?'強化':'已定型'}</button>`));if(left)L.push(enhCost(a));
       if(!a.anc&&!a.natal&&a.dur<100){bs.push(pgEl(`<button type="button" data-m="rep" data-id="${a.u}" ${has(o)?'':'disabled'}>修復</button>`));L.push(`修復需${matItemHtml(o,1)}`);if((S.qi.scrap||0)>=2)bs.push(pgEl(`<button type="button" data-m="repScrap" data-id="${a.u}">碎屑修復</button>`))}}
+    if(!forge&&left)bs.push(pgBtnEl('pgenh','','強化'));
     if(natal?.els.some(e=>e.querySelector?.(`[data-m=natal][data-id="${a.u}"]`)))bs.push(pgBtnEl('pgnatal',a.u,'祭煉'));
     const eff=effText(a),dur=eff.match(/・耐久(\d+)\/100/);
-    const card=pgEl(`<section class="pg-card"><b class="pg-big">${artCard(a)}</b><small class="gtxt">${artSub(a)}${eff.replace(/・耐久\d+\/100/,'')}・${enhTxt(a)}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}</section>`);
-    bs.forEach(b=>b.className='');card.append(pgBtns(bs,bs.length>4?3:Math.max(2,bs.length)));box.append(card)});
+    const card=pgEl(`<section class="pg-card"><b class="pg-big">${artCard(a)}</b><small class="gtxt">${artSub(a)}${eff.replace(/・耐久\d+\/100/,'')}・${enhTxt(a)}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}${left?`<small>${forge?ENH_NOTE:ENH_WAIT}</small>`:''}</section>`);
+    bs.forEach(b=>b.className=b.dataset.m==='pgenh'?'off':'');card.append(pgBtns(bs,bs.length>4?3:Math.max(2,bs.length)));box.append(card)});
   if(natal)help.push(pgEl(`<p>${natal.els[0].innerHTML}</p>`));
   help.push(pgEl(`<p>${t2||''}</p>`));
   const inv=find('儲物'),iu=inv.els[0];box.append(pgEl(`<h4>儲物${iu.matches('ul')?` ${iu.children.length}`:''}</h4>`));
-  if(iu.matches('ul'))for(const li of [...iu.children])box.append(pgLi(li));else box.append(iu);
+  if(iu.matches('ul')){box.append(pgEl(`<p class="small">${forge?'裝備後可在這裡強化，或到百藝的煉器頁強化。':ENH_WAIT+'。'}</p>`));for(const li of [...iu.children])box.append(pgLi(li))}else box.append(iu);
   for(const x of sec.slice(1))if(!/^(裝備中|本命法寶|儲物)/.test(x.t)){const f=pgFold('pg-set-'+x.t.replace(/\d.*$/,''),x.t.replace(/・?套裝.*$/,''),x.t.match(/\d\/3/)?.[0]||'');f.lastElementChild.append(...x.els);box.append(f)}
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
   c.querySelector('h3').after(box);
@@ -269,6 +270,7 @@ Object.assign(OH,{
   pglw:k=>{pgLw=k;dfModal();$('card').scrollTop=0},
   pgbag:k=>{pgBagTab=k;bagModal();$('card').scrollTop=0},
   pgrel:a=>{const [k,id]=a.split(':');pgRelTab=k;relDetail(id);$('card').scrollTop=0},
+  pgenh:()=>showCraftPop('強化法寶',`${ENH_WAIT}。完成第一次外出歷練，百藝就會開放。`),
   pgnatal:u=>{const a=S.arts.find(x=>x.u===u);if(a)modal(`<h3>祭煉本命</h3><p>將 <b class="gold">${artCard(a)}</b> 祭煉為本命法寶：效果×1.3、永不損耗。強化次數照舊，不會增加。</p><p class="warn">一生只能祭煉一件，祭煉後無法更改。</p><div class="row"><button data-m="close">再想想</button><button class="go" data-m="natal" data-id="${u}">確定祭煉</button></div>`)}
 });
 {const P=(fn,dec,t)=>function(...A){const r=fn.apply(this,A),h=$('card').querySelector('h3');if(h2On&&S&&$('modal').open&&h&&!h.classList.contains('pg-old')&&t(h.textContent,A))dec($('card'),...A);return r},is=(...T)=>x=>T.includes(x);

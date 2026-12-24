@@ -1,7 +1,8 @@
 const daiFee=r=>Math.round((ITEMS[r.id].buy||ITEMS[r.id].sell*2.5)*.3);
 function daiMax(r){
-  if(!r)return 0;
-  const fee=daiFee(r),stCap=fee>0?Math.floor(S.stones/fee):99;
+  // 沒有市價的丹（鎮心砂）算不出酬勞，坊市不代煉
+  if(!r||!(daiFee(r)>0))return 0;
+  const fee=daiFee(r),stCap=Math.floor(S.stones/fee);
   const matCap=Math.min(...Object.entries(r.mat).map(([k,n])=>Math.floor((typeof pqCount==='function'?pqCount(k):(S.bag[k]||0))/n)));
   return Math.max(0,Math.min(99,stCap,matCap));
 }

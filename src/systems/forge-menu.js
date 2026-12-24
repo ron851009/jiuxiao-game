@@ -15,7 +15,7 @@ function qiModal(){
   <p class="small">屬性只對劍有用：遇到相剋的對手，勝算再+15%（火剋寒、寒剋火、雷剋邪祟）。</p>
   <h4>四、篆刻靈紋（下品刻1道、中品2道、上品3道）</h4>${runes.length?`<div class="runes">${runes.map(r=>`<button data-m="qr" data-id="${r}" class="${qSel.runes.includes(r)?'on':''}">${r}</button>`).join('')}</div><p class="small">${runes.map(r=>`${qSel.runes.includes(r)?'✓':''}${r}：${MODD[r]}`).join('　')}</p>`:'<p class="small">還不會可篆刻的靈紋。學會符籙的攻、守、聚、心、土、遁紋後即可篆刻。</p>'}
   <div class="row inline">${(S.tal?.ash||0)>0?`<button data-m="qash" class="${qSel.ash?'on':''}">廢符灰燼助燃${qSel.ash?'（已啟用 +3%）':`（餘${S.tal.ash}）`}</button>`:''}<button data-m="forge" class="${!lockL&&!lockR&&matOk?'craft-ready':''}" ${!lockL&&!lockR&&matOk?'':'disabled'}>開爐煉製 ${GRADE[gr]}階${ABASE[b].n}（成功率${qiRate(gr)}%）</button></div>
-  <h4>修復與強化</h4>${list?`<ul class="items">${list}</ul>`:'<p class="empty">還沒有法寶。</p>'}
+  <h4>修復與強化</h4>${list?`<p class="small">每件可強化 10 次，用完定型；${ENH_NOTE}。</p><ul class="items">${list}</ul>`:'<p class="empty">還沒有法寶。</p>'}
   ${typeof mCraftHTML==='function'?mCraftHTML():''}
   <div class="row craft-exit"><button class="go" data-m="close">出器房</button></div>`);
   qMsg='';

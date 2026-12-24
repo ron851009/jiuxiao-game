@@ -131,7 +131,7 @@ function pgForge(c){
   const tabs=c.querySelector('.tabs'),l=qiLv(),{b,gr,el}=qSel,help=pgIntro(tabs,e=>e.tagName==='H4');pgCraftTabs(tabs);
   const sec={};let k='';
   for(const e of [...c.children]){if(e.tagName==='H4'){k=e.textContent.slice(0,2);sec[k]=[];e.remove();continue}if(!k||e.classList.contains('craft-exit'))continue;sec[k].push(e);e.remove()}
-  const fix=sec['修復'],ride=sec['坐騎'],nFix=fix[0].querySelectorAll('li').length,box=document.createElement('div');box.className='pg-list';
+  const fix=sec['修復'],ride=sec['坐騎'],nFix=fix.reduce((n,e)=>n+e.querySelectorAll('li').length,0),box=document.createElement('div');box.className='pg-list';
   tabs.after(...help,pgEl(`<div class="pg-chips">${[['make','煉製'],['fix',`修復強化 ${nFix}`],['ride','坐騎法寶']].map(([a,t])=>pgBtn('pgqi',a,t,pgQi===a?'on':'')).join('')}</div>`),box);
   let main=null;
   if(pgQi==='make'){

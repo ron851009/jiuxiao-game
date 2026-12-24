@@ -3,6 +3,7 @@ function repairArtScrap(u){const a=S.arts.find(x=>x.u===u);if(!a||a.anc||a.dur>=
 /* 強化：每件法寶一生 10 次機會（a.et＝已用次數）。成功 +1；失敗只扣次數，不掉級、不掉耐久
    舊存檔沒有 et：已用次數＝目前等級；本命 +11 以上保留威力，視為定型 */
 const ENH_MAX=10,ENH_RATE=[100,95,90,85,75,65,55,45,35,25];
+const ENH_NOTE='失敗不壞、不掉級，只耗一次機會與材料',ENH_WAIT='百藝開放後可強化';
 const enhLeft=a=>Math.max(0,ENH_MAX-(a.et??a.lv));
 const enhNeed=a=>Math.ceil((a.lv+1)/2);
 const enhRate=a=>Math.min(100,(ENH_RATE[a.lv]||0)+(inS('qingyun')&&a.b==='jian'?10:0));
