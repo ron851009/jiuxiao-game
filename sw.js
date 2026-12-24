@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jiuxiao-pwa-v17.6.70' + (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname) ? '-test.65' : '');
+const CACHE_NAME = 'jiuxiao-pwa-v17.6.71' + (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname) ? '-test.66' : '');
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -298,6 +298,9 @@ def run(browser, width, height):
         for k in range(n):
             if n > 1:
                 tap(f'#card .tabs button:nth-child({k + 1})')
+            if name == '上繳' and ev("$('card').scrollHeight>$('card').clientHeight+1"):  # 收購目錄較長，矮螢幕可捲動
+                check(height < 760, '上繳只在矮螢幕捲動')
+                continue
             check('fit' in cls() and ev(gap) < 40, f'{name} 第 {k + 1} 頁下方空白 {ev(gap):.0f}')
             b = p.locator('#card .pg-ft button').first.bounding_box()
             check(b['y'] + b['height'] <= height, f'{name} 返回鍵在畫面內')

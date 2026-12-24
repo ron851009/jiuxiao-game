@@ -35,3 +35,4 @@ function meltArt(n){
   log(`【熔煉】${t}`,'gold');
   return {a:o,t};
 }
+const MELT_NOTE='<section class="pg-card melt-note"><b>有名法寶・熔煉</b><small>重複得到同一件有名法寶，會直接熔進原本那件：強化 +1，必定成功，不扣強化次數，最高 +10；已經 +10 就換成材料包。</small><small>共 16 件：古寶四件（紫電古劍、玄龜古甲、星紋古戒、霜河古劍）、青冥與玄黃兩套八件、龍族秘寶三件、鎮幽古劍。</small></section>';

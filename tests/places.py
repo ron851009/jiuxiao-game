@@ -85,6 +85,8 @@ def run(browser, width, height):
         m = ev('[S.m,S.day||0]')
         tap(f"#card [data-m={'tourgo' if tour else 'area'}]")
         check(ev('!!curEv||S.dead||[S.m,S.day||0].join()!=="%s"' % ','.join(map(str, m))), f'{id} 照舊出發')
+        if ev("!!curEv&&!BT&&$('card').classList.contains('pg-scene')"):
+            check(f'place/{id}.webp' in ev("$('card').querySelector('.pg-art').style.backgroundImage"), f'{id} 事件用當地場景圖')
         ev('curEv=null;BT=null;closeModal();0')
     # 氛圍句隨境界換；境界不足紅字；未開放不能進
     char('S.realm=0;S.stage=0;S.m=228;S.unl=null')
@@ -111,20 +113,75 @@ def run(browser, width, height):
     # V17.6.66 守關者
     gear = ("S.realm=3;S.stage=2;S.gf='qingyun';S.gfs.push('qingyun');S.m=228;S.stones=9999;S.arts=[mkArt('jian',3,1,'',['攻'],{lv:5,u:'w'}),mkArt('jia',3,1,'',['守'],{lv:5,u:'a'})];"
             "S.eq={wpn:'w',arm:'a',acc:null};S.bag={honey:4,star:2};S.wx=6;")
+    def choose_btn(n):
+        p.wait_for_timeout(500)
+        p.locator('#card [data-m=ch]').nth(n).click()
+
+    def village():
+        # V17.6.71 青石村：進村、對話、選難度都在劇情裡
+        ev('BT=null;curEv=null;closeModal();0')
+        for ahe in (0, 1):
+            for a in range(3):
+                for b in range(2):
+                    char(gear + f"S.fame=0;S.karma=0;S.fate={'{id:`cure`,done:1,hist:[]}' if ahe else 'null'}")
+                    go("placeModal('home')")
+                    tap('#card [data-m=gdopen]')
+                    check(ev('curEv?.gd?.id') == 'home' and p.locator('#card [data-m=ch]').count() == 4 and '勢均力敵' not in card() and '火把' in card(), '青石村先進劇情，不直接選難度')
+                    check(('阿禾' in card()) == bool(ahe) and ('村長拄著拐杖' in card()) != bool(ahe), '阿禾還在才由他出面，否則是村長')
+                    check(ev("$('card').scrollWidth<=$('card').clientWidth+1"), '不超出畫面')
+                    w0 = ev("gdOdds('home',1,S.gd.cur.m).win")
+                    choose_btn(a)
+                    check(ev('S.gd.cur.st') == 1 and '每戶一石糧' in card() and p.locator('#card [data-m=ch]').count() == 3, '頭目開口要糧')
+                    p.reload()
+                    p.wait_for_timeout(300)
+                    check(ev('S.gd.cur.st') == 1 and '每戶一石糧' in card(), '劇情中途重新載入接得回來')
+                    choose_btn(b)
+                    t = card()
+                    check(all(x in t for x in ('勢均力敵', '險勝', '九死一生', '謝禮')) and t.count('預估') == 3, '難度與謝禮在劇情裡選')
+                    w = ev("gdOdds('home',1,S.gd.cur.m).win")
+                    check(w - w0 == (6 if a == 0 else 0) + (4 if b == 1 else 0), f'抉擇的勝算加成與文字相同 {w0}→{w}')
+                    choose_btn(1)
+                    check(ev('[BT.gd.t,Math.round(BT.sp*100)]') == [1, w], '選了就開打，照預估的勝算')
+                    ev("BT.ehp=1;Math.random=()=>.5;battleAct('atk');0")
+                    check(ev('S.gd.cur?.won') == 1 and p.locator('#card [data-m=ch]').count() == 3, '打贏後怎麼收謝禮')
+                    choose_btn(2)
+                    check(ev("[S.fame,S.karma>0,S.gd.hm,S.gd.b.home.w]") == [10 if a == 2 else 8, True, 2, 1] and 'undefined' not in card(), '名聲、因果、村裡記得的事')
+                    ev("S.m+=12;S.gd.b.home.cd=0;gdGo('home',0);0")
+                    check('那一夜' in card(), '下一次圍村會提起上回')
+                    ev('curEv=null;S.gd.cur=null;closeModal();0')
+        # 花錢打發、抱拳退走
+        char(gear + "S.stones=1000")
+        ev("gdGo('home',0);choose(0);choose(2);0")
+        check(ev("[S.stones,S.gd.cur,S.gd.b.home.cd-S.m,S.gd.b.home.w||0]") == [650, None, 3, 0], '花錢打發：扣靈石、不算勝場')
+        char(gear + "S.stones=1")
+        ev("gdGo('home',0);choose(0);0")
+        check(p.locator('#card [data-m=ch]:enabled').count() == 2, '靈石不夠不能打發')
+        ev('curEv=null;S.gd.cur=null;0')
+        char(gear)
+        ev("gdGo('home',0);choose(3);0")
+        check(ev('[S.gd.cur,S.inj||0]') == [None, 0] and '回青石村' in card(), '也可以退走')
+        ev('closeModal();0')
+
     GD = [g for g in AREAS + TOURS if ev(f"!!GUARD['{g}']")]
     check(set(AREAS) <= set(GD), f'歷練五地都有守關者 {GD}')
     for id in GD:
         char(gear)
         go(f"placeModal('{id}')")
         n = ev(f"GUARD['{id}'].n")
-        check(n in card() and '首勝獎勵未領' in card(), f'{id} 地點頁寫明守關者')
+        check(('回鄉救援' if id == 'home' else n) in card() and '首勝獎勵未領' in card(), f'{id} 地點頁寫明守關者')
+        if id == 'home':
+            village()
+            continue
         tap('#card [data-m=gdopen]')
         t = card()
         check(all(x in t for x in ('勢均力敵', '險勝', '九死一生', '金丹後期', '金丹巔峰', '元嬰後期', '首勝')) and t.count('勝算') >= 3, f'{id} 三檔寫明對方境界、勝算、獎勵')
         w = ev(f"[0,1,2].map(t=>gdOdds('{id}',t).win)")
-        check(w[0] > w[1] > w[2], f'{id} 難度遞增 {w}')
+        check(all(a <= x <= b for x, a, b in zip(w, (50, 35, 15), (75, 60, 40))), f'{id} 三檔勝算在目標區間 {w}')
         box = ev("(()=>{const c=$('card'),r=c.querySelector('.row').getBoundingClientRect();return [c.scrollHeight-c.clientHeight,c.scrollWidth-c.clientWidth,innerHeight-r.bottom,c.querySelector('.pl-art').offsetHeight]})()")
         check(max(box[:2]) <= 1 and abs(box[2]) < 2 and box[3] >= 90, f'{id} 選單一頁看完 {box}')
+        y = ev("(()=>{const e=$('card').querySelector('.pl-art'),h=e.clientHeight,ih=Math.max(h,e.clientWidth*4/3);return [parseFloat(e.style.backgroundPosition.split(',')[1].trim().split(' ')[1]),h,ih]})()")
+        f = {'lake': .27, 'mist': .36, 'valley': .29}.get(id, .18) * y[2] + y[0]
+        check(0 < f < y[1] * .7 and y[0] <= 0 and y[0] + y[2] >= y[1] - 1, f'{id} 選單看得到對方的臉（高 {y[1]}，臉在 {f:.0f}）')
         p.wait_for_timeout(120)
         check(p.evaluate(f"fetch('./img/boss/{id}.webp').then(r=>r.status)") == 200, f'{id} 畫像存在')
         tap('#card [data-m=close]')
@@ -161,12 +218,22 @@ def run(browser, width, height):
         # 敗北：受傷不死不掉裝；九死一生
         r = ev(f"(()=>{{S.inj=0;S.m+=6;S.bag={{core1:1}};S.gd.cur={{id:'{id}',t:2,m:{{}}}};const a=S.arts.length;gdEnd('{id}',2,false);return [S.dead||false,S.inj,S.arts.length===a,S.bag.core1,S.gd.b['{id}'].cd-S.m]}})()")
         check(not r[0] and 1 <= r[1] <= 14 and r[2] and r[3] == 1 and r[4] == 3, f'{id} 敗了只受傷 {r}')
+        ev(f"S.inj=0;S.gd.b['{id}'].cd=0;gdGo('{id}',0);choose(0);BT.hp=.01;BT.intent={{k:'smash',d:''}};Math.random=()=>.5;battleAct('atk');0")
+        p.wait_for_timeout(750)
+        check(ev("[...$('card').querySelectorAll('.row button')].map(b=>b.textContent)") == ['回地點清單', '回' + ev(f"PLACE['{id}'].n")] and ev('S.inj>0'), f'{id} 敗北結算只回地點頁或清單')
+        p.mouse.click(width // 2, 4)
+        if ev("!$('card').classList.contains('pg-place')"):
+            tap('#card [data-m=place]')
+        check(ev("$('card').classList.contains('pg-place')&&!$('card').classList.contains('pg-guard')"), f'{id} 結算返回地點頁')
+        ev(f"closeModal();S.inj=0;S.gd.b['{id}'].cd=0;gdGo('{id}',0);choose(0);BT.hp=.01;BT.intent={{k:'smash',d:''}};battleAct('atk');0")
+        tap('#card [data-m=gdareas],#card [data-m=gdtours]')
+        check(title().startswith('下山遊歷' if id in TOURS else '外出歷練'), f'{id} 結算也能回清單')
     # V17.6.67 遊歷三地：贏了之後的抉擇、懸賞榜、年節、阿禾、里程碑
     for id in TOURS:
         n = ev(f"GUARD['{id}'].after.ch.length")
         for k in range(n):
             char(gear + "S.fame=0;S.karma=0;S.xj=50")
-            ev(f"gdGo('{id}',0);choose(0);BT.ehp=1;Math.random=()=>.5;battleAct('atk');0")
+            ev(f"gdGo('{id}',0);if(S.gd.cur.st===0)choose(0),choose(0),choose(0);else choose(0);BT.ehp=1;Math.random=()=>.5;battleAct('atk');0")
             check(ev('S.gd.cur?.won') == 1 and ev('curEv.ch.length') == n and ev('!BT'), f'{id} 打贏後出現處置選項')
             p.reload()
             p.wait_for_timeout(300)
@@ -192,7 +259,7 @@ def run(browser, width, height):
     tap('#card [data-m=pgwt][data-id=bty]')
     check(p.locator('#card [data-m=gdgoto]').count() == 3 and '江匪頭目' in card() and ev("$('card').scrollWidth<=$('card').clientWidth+1"), '委託板有懸賞榜三張')
     tap('#card [data-m=gdgoto][data-id=east]')
-    check('勢均力敵' in card(), '接榜直接選難度')
+    check('勢均力敵' in card() and ev("[0,1,2].map(gdPay)") == [700, 1260, 2450], '接榜直接選難度，懸賞分三級')
     tap('#card [data-m=close]')
     check('懸賞榜' in card(), '返回回到委託板')
     go("closeModal();h2Switch(false)")
@@ -207,7 +274,10 @@ def run(browser, width, height):
     go("questModal('guide')")
     check('2 項可領獎' in card(), '里程碑頁可以領首勝獎勵')
     ev("OH.xtclaim('gd_valley');OH.xtclaim('gd_valley');OH.xtall();OH.xtall();0")
-    check(ev("[S.bag.core3,S.bag.meteor,xtClaimable().length]") == [4, 6, 0], '每條只能領一次')
+    check(ev("[S.bag.core3,S.bag.meteor||0,xtClaimable().length]") == [2, 0, 0], '每條只能領一次')
+    L = ev("GD_STEPS.map(x=>x.rw)")
+    check(len(set(L)) == len(L) and 'undefined' not in ''.join(L), f'里程碑每條獎勵不同 {L[:8]}')
+    check(ev("GD_STEPS.map(x=>x.d+x.stage).join().match(/黑霧林|古修洞府|墜星谷/)") is None and ev("GD_STEPS.slice(0,8).every(x=>x.d.includes(PLACE[x.id.slice(3)].n))"), '里程碑用現行地名')
     char(gear + "S.flags.xt={};for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1")
     check(ev("!xtClaimable().length&&h2Mile()===null"), '沒打守關者不會一直提醒')
     # 商路太平
@@ -311,10 +381,21 @@ def run(browser, width, height):
     # 掉落跟境界走、上限
     L = ev("[1,2,3,4,5,6].map(r=>{S.realm=r;return ['valley','beast','ruin'].map(id=>[0,2].map(t=>Object.keys(gdLoot(id,t))[0]))})")
     check(L[0][0] == ['core1', 'core2'] and L[5][0] == ['core4', 'core4'] and L[5][1] == ['core5', 'core5'] and L[1][2] == ['copper', 'meteor'] and L[4][2] == ['star', 'star'], f'妖丹與礦石跟著境界，不超過該地上限 {L}')
-    # 顯示的勝算接近實際
+    # 顯示的勝算就是實際勝率（重擊防禦、有靈力放招、專屬招用一次）
+    if width == 390:
+        for nm, st in (('煉氣無裝', "S.realm=1;S.gf='tuna';S.arts=[];S.eq={}"), ('金丹地階', ''), ('煉虛道階', "S.realm=6;S.gf='daoyi';S.arts=[mkArt('jian',6,1,'',['攻'],{lv:10,u:'w'}),mkArt('jia',6,1,'',['守'],{lv:10,u:'a'})]")):
+            for id in ('mist', 'valley', 'east', 'ruin'):
+                char(gear + st)
+                r = ev("(()=>{const rb=renderBattle,sv=save,eb=endBattle,sy=syncJudBT;let R=0;renderBattle=()=>{};save=()=>{};syncJudBT=()=>{};endBattle=o=>{BT=null;R=o===true?1:0};const out=[];"
+                       "for(const t of [0,1,2]){S.talent=[];S.gd={b:{},cur:{id:'%s',t,m:{}}};curArea=gdArea2('%s');curEv=gdEvent('%s',t);const w=gdOdds('%s',t).win;let n=0;for(let i=0;i<2000;i++){S.talent=[];R=0;startBattle(0,{e:lvl()+GD_K[t]});let k=0;"
+                       "while(BT&&k++<200){const b=BT,a=GUARD[b.gd.id].act.k,h=/charge|smash/.test(b.intent.k);battleAct(!b.gd.used&&(a==='break'||a==='yin'?h:b.mp<30&&b.intent.k!=='guard')?'gx':b.intent.k==='smash'?'def':b.mp>=30&&b.intent.k!=='guard'?'skill':'atk')}n+=R}out.push([w,Math.round(n/20)])}"
+                       "renderBattle=rb;save=sv;endBattle=eb;syncJudBT=sy;return out})()" % ((id,) * 4))
+                check(all(abs(a - b) <= 5 for a, b in r), f'{nm}・{id} 顯示勝算＝實際勝率 {r}')
+    # 加成打七折、上限與帶傷
     char(gear)
-    r = ev("(()=>{const rb=renderBattle,sv=save,eb=endBattle;let R=0;renderBattle=()=>{};save=()=>{};endBattle=o=>{BT=null;R=o===true?1:0};const out=[];for(const t of [0,1]){S.talent=[];S.gd={b:{},cur:{id:'mist',t,m:{}}};curArea=gdArea2('mist');curEv=gdEvent('mist',t);const w=gdOdds('mist',t).win;let n=0;for(let i=0;i<1500;i++){S.talent=[];R=0;startBattle(0,{e:lvl()+GD_K[t]});let k=0;while(BT&&k++<200)battleAct(BT.intent.k==='smash'?'def':BT.mp>=30&&BT.intent.k!=='guard'?'skill':'atk');n+=R}out.push([w,Math.round(n/15)])}renderBattle=rb;save=sv;endBattle=eb;curEv=null;return out})()")
-    check(all(abs(a - b) <= 6 for a, b in r), f'選單勝算接近手動打的結果 {r}')
+    r = ev("(()=>{const o=()=>[0,1,2].map(t=>gdOdds('mist',t).win),a=o(),b0=gdBonus,x=gdPower('mist');S.inj=3;const h=o();S.inj=0;const m=gdOdds('mist',0,{w:10}).win;S.arts=['jian','jia','jie'].map((k,i)=>mkArt(k,6,2,'',['攻'],{lv:10,u:'x'+i}));S.eq={wpn:'x0',arm:'x1',acc:'x2'};const y=gdPower('mist'),c=o();return [a,h,m,c,x,y]})()")
+    check(all(abs(a - b - 8) <= 1 for a, b in zip(r[0], r[1])) and r[2] == r[0][0] + 10, f'帶傷扣 8，抉擇加減直接反映 {r}')
+    check(r[5] > r[4] + 60 and all(a <= b for a, b in zip(r[0], r[3])) and r[3][0] <= 75 and r[3][1] <= 60 and r[3][2] <= 40, f'裝備疊滿也不超過 75／60／40 {r[3]}')
     # 妖市信用
     char("S.stones=999999;S.flags.yaoCr=1;S.xsBk={y:year(),L:[{k:'dr_jia',p:90000}]}")
     go("shopTab='black';shopModal()")

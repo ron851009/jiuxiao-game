@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.65"}
+html.jx-test{--jx-test:"-test.66"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"小修：地點頁氛圍句縮成一行。六版新內容已齊，請試玩驗收。";display:block}
+html.jx-test .foot::before{content:"守關者勝算校準、青石村劇情、里程碑獎勵、場景圖、指引返回等 13 項修正，請小夢哺驗收。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.70</span>：小修：地點頁的氛圍句都縮在一行內。上一版新增的境界守關：修到築基、金丹、元嬰、化神的巔峰期，可從衝關面板挑戰，打贏後那次衝關成功率 +5%，失敗時修為少損一半；煉虛巔峰的入口在首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.71</span>：守關者勝算重新校準：歷練與遊歷同一套，選單數字就是實際勝率，最高 75%、60%、40%。青石村回鄉救援改成有抉擇的劇情；遊歷三地懸賞與名聲提高；八地首勝里程碑獎勵各不相同。歷練與遊歷事件改用當地場景圖，守關結算回地點頁。煉器每階改用專屬礦石；仙階改粉金色；法寶頁加上熔煉規則與材料來源；宗門上繳頁列出全部收購項目。</p>
 </section>
 </div>
 
@@ -738,7 +738,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .info-btn{display:inline-grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;border:1px solid var(--gold2);background:rgba(216,176,103,.12);color:var(--gold);font-size:13px;font-weight:700;line-height:1;cursor:pointer;flex:none}
 .info-btn:hover{background:rgba(216,176,103,.24);border-color:var(--gold)}
 .roll-tip-ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(8,10,9,.45)}
-.roll-tip-ov[hidden]{display:none}
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.up-grid>span{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:36px;border-bottom:1px solid var(--line);font-size:15px;white-space:nowrap}.up-grid>span>b:last-child{color:var(--gold);font-size:14px}@media(max-width:350px){.up-grid{gap:0 10px}.up-grid>span{font-size:13.5px}}.card .pick[hidden],.card .small[hidden]{display:none}.roll-tip-ov[hidden]{display:none}
 .roll-tip-box{width:min(340px,100%);padding:14px 16px;border-radius:10px;border:1px solid rgba(216,176,103,.55);background:rgba(22,27,23,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#ebe4d3;font-size:14px;line-height:1.65;box-shadow:0 12px 32px rgba(0,0,0,.55)}
 .roll-tip-box b{display:block;color:var(--gold);font-size:15px;margin-bottom:6px}
 .card .row{display:flex;gap:10px;margin-top:16px}
@@ -819,7 +819,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 /* 階級標籤、強化、本命、品質 */
 .tg,.tq,.nt{display:inline-block;font-style:normal;white-space:nowrap}
 /* 階級只用字的顏色表示，不用底色；金色留給道階 */
-.g0{--g:#a9aaa4}.g1{--g:#c48a5c}.g2{--g:#6fc7ae}.g3{--g:#7fb2ee}.g4{--g:#b998ee}.g5{--g:#f0a3bd}.g6{--g:#ffd95e}
+.g0{--g:#a9aaa4}.g1{--g:#c48a5c}.g2{--g:#6fc7ae}.g3{--g:#7fb2ee}.g4{--g:#b998ee}.g5{--g:#f4bfa6}.g6{--g:#ffd95e}
 .tg{margin-right:7px;padding:0 5px;border:1px solid color-mix(in srgb,var(--g) 55%,transparent);border-radius:3px;font-size:12px;font-weight:400;line-height:17px;vertical-align:2px;color:var(--g)}
 .tn{color:var(--g)}.tn.q4{text-shadow:0 0 10px color-mix(in srgb,var(--g) 75%,transparent)}
 .tn.g6{background:linear-gradient(180deg,#fff8da 15%,#ffd24a 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px #ffd24a66)}
@@ -927,11 +927,11 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.pg .pl-pick{display:grid;gap:10px;margin:0 0 14px}.card.pg .pl-pick>button{min-height:72px;padding:10px 16px;border:1px solid #4a524c;border-radius:14px;background:#1c2320;text-align:left}.card.pg .pl-pick>button:focus-visible{outline:0}.card.pg .pl-pick b{font-size:19px}.card.pg .pl-pick small{font-size:14px}
 .card.pg .pl-pick>button.go{border-color:var(--gold);background:#2c2413}.card.pg .pl-pick>button.go b{color:var(--gold)}.card.pg .pl-pick>button:disabled{background:#151a18;border-color:#2c322f;opacity:1;color:#85877e}.card.pg .pl-pick>button:disabled small{color:#85877e}
 .card.pg.pg-place>.row{flex:none;margin:0 -16px;padding:11px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632}.card.pg.pg-place>.row button{flex:1;min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c;font-size:16px}
-.pg-scene.boss .pg-art{background-position:0 0,50% 0}
+.pg-scene.plc .pg-art{background-position:0 0,50% 40%}.pg-scene.boss .pg-art{background-position:0 0,50% 0}
 .pl-art.bs{background-position:0 0,50% 6%}.card.pg .pl-pick>.pl-boss{padding-right:84px;background:linear-gradient(90deg,#1c2320 55%,#1c232000),var(--bs) 100% 14%/92px auto no-repeat #1c2320}.card.pg .pl-pick>.pl-boss:disabled{filter:saturate(.35)}
 .card .gd-first{margin:-4px 0 12px;font-size:15px;color:#e4dcc8}.gd-first b{margin-right:8px;padding:2px 9px;border-radius:5px;background:#332712;color:var(--gold);font-size:13px}
 .card.pg .gd3>button{min-height:66px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:8px 14px}.card.pg .gd3 b{font-size:17.5px}.card.pg .gd3 small{grid-column:1;font-size:13.5px}.card.pg .gd3 em{grid-column:2;grid-row:1/4;align-self:center;font-style:normal;font-size:20px;font-weight:700;color:var(--gold);text-align:right}.card.pg .gd3 em.warn{color:#f08a7b}.gd3 em i{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--dim)}
-.card .gd-note{margin:-4px 0 12px;font-size:13px;color:var(--dim)}@media(max-height:700px){.pg-guard .pl-art{min-height:96px}.card.pg .gd3>button{min-height:58px;padding:5px 12px}.card .pg-guard .pl-say,.card.pg-guard .pl-say{margin:8px 0;font-size:15px}.card.pg .pl-pick.gd3{gap:7px;margin-bottom:9px}}
+.card .gd-note{margin:-4px 0 12px;font-size:13px;color:var(--dim)}@media(max-height:700px){.pg-guard .pl-art{min-height:96px}.pg-guard .pl-art h2{font-size:27px}.card.pg .gd3>button{min-height:58px;padding:5px 12px}.card .pg-guard .pl-say,.card.pg-guard .pl-say{margin:8px 0;font-size:15px}.card.pg .pl-pick.gd3{gap:7px;margin-bottom:9px}}
 .card.pg-scene .gdpk{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:0}.card .pg-dock .gdpk button{display:block;min-height:64px;padding:8px 6px;text-align:center}.card .pg-dock .gdpk b{display:block;font-size:17px}.card .pg-dock .gdpk small{display:block;font-size:13px;font-weight:400}.card .pg-dock .gdpk button:not(.go){border-color:#a07a3c;color:var(--gold)}.card .pg-dock .gdpk button:disabled{border-color:#3a413c;color:#74776f}
 .h2-pk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#h2 .h2-pk2 .h2-big{min-width:0;padding-left:6px;padding-right:6px}#h2 .h2-pk2 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* V17.6.49 事件、結果與確認 */
@@ -1198,7 +1198,7 @@ function big(kind,title,text){
 
 $('card').addEventListener('click',e=>{
   const m=e.target.closest('button')?.dataset.m;
-  const xt=e.target.closest('button')?.dataset.xtgo;if(xt)return xtGo(xt);if(!m)return;
+  const xt=e.target.closest('button')?.dataset.xtgo;if(xt){navReset();navHomed=true;return xtGo(xt)}if(!m)return;
   if(m==='close'){
     if($('card').querySelector('[data-m=area2],[data-m=tourmore]')&&visitRead(true))return;
     navClose();render();return
@@ -1242,7 +1242,7 @@ document.querySelector('.acts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!S||S.dead)return;
   const a=b.dataset.a;
   if(blocked())return;
-  if(b.dataset.xtgo)return xtGo(b.dataset.xtgo);
+  if(b.dataset.xtgo){navReset();navHomed=true;return xtGo(b.dataset.xtgo)}
   if(b.id==='mqBar'){questModal(b.dataset.tab||'guide');return}
   if(b.id==='bStone'){S.useStone=!S.useStone;save();render();return}
   if(b.id==='bSecx'||a==='secx'){secxOpen();return}
@@ -1394,7 +1394,7 @@ function fieldLift(c3,inj0,r,label,ev){
 }
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
-  if(c.pre){if(c.c&&!c.c())return;c.pre();curEv=gdEvent(curEv.gd.id,curEv.gd.t);return renderEvent()}
+  if(c.pre){if(c.c&&!c.c())return;c.pre();const u=S.gd.cur;curEv=gdEvent(u.id,u.t);renderEvent();if(u.auto){delete u.auto;return choose(0)}return}
   if(!force&&curFe[j]){allyHit=false;startBattle(j,curFe[j]);return}
   notes=[];
   const ev=curEv,label=typeof c.t==='function'?c.t():c.t;
@@ -1449,7 +1449,7 @@ function travelOutcome(){
 }
 function resBtns(){
   if(S.pendJ)return `<button class="go" data-m="judge">押回${trN()}</button>`;
-  if(curArea.gd)return `${PEAK[curArea.gd]?canBreak()?`<button data-m="gdout" data-id="${curArea.gd}">回衝關</button>`:'':`<button data-m="place" data-id="${curArea.gd}">回${PLACE[curArea.gd].n}</button>`}<button class="go" data-m="close">回洞府</button>`;
+  if(curArea.gd){const id=curArea.gd;return PEAK[id]?canBreak()?`<button data-m="close">回洞府</button><button class="go" data-m="gdout" data-id="${id}">回衝關</button>`:'<button class="go" data-m="close">回洞府</button>':`<button data-m="${PLACE[id].tour?'gdtours':'gdareas'}">回地點清單</button><button class="go" data-m="place" data-id="${id}">回${PLACE[id].n}</button>`}
   if(curArea.flee)return '<button class="go" data-m="flee">繼續逃</button>';
   if(curArea.trial)return '<button class="go" data-m="cgshow">出關</button>';
   if(curArea.jud)return '<button class="go" data-m="close">離開</button>';
@@ -2292,7 +2292,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>萬妖嶺：極危險，需金丹。</li>
 <li>九幽界域：需煉虛，並且找到進入九幽的路（見下方說明）。</li>
 </ul>
-<p><b>守關者</b>：歷練五地各有一位，百草谷守泉熊妖、黑霧山脈霧影豹王、古修遺跡守殿傀儡、萬妖嶺巡山大妖、墜星湖守星湖獸（湖開的那年才打得到）。隨時可以直接挑戰，也可以完全不理，不影響歷練與主線。<ul><li><b>三檔難度</b>：勢均力敵（與你同境）、險勝（高一小階）、九死一生（高一大境界）。強度跟著你的境界走，元嬰以後的守關者另外變強。選單上的勝算是照你現在的功法、法寶先推演過的，手動打大約就是這個數字；速戰速決照這個數字再 +5%。</li><li><b>抉擇</b>：開打前可以先用一個辦法佔便宜（成敗都有代價），戰鬥中另有一次專屬招。</li><li><b>輸贏</b>：輸了受傷，不會死、不掉裝備，三個月後再來；中途脫身等一個月；贏了牠休養半年。</li><li><b>獎勵</b>：妖丹或礦石跟著對方的境界走，難度越高越多；萬妖嶺另有機會得龍鱗碎片。每位的首勝有專屬獎勵，每世一次：靈泉之氣（不佔引靈次數）、隱匿陣盤、古寶與陣譜、妖市信用、星辰砂與延壽果。</li><li><b>里程碑</b>：八個地點的首勝各算一條，在「任務 → 里程碑」最下面，可以各領一次材料包（每世一次，依領取時的境界）。</li></ul></p>
+<p><b>守關者</b>：歷練五地各有一位，百草谷守泉熊妖、黑霧山脈霧影豹王、古修遺跡守殿傀儡、萬妖嶺巡山大妖、墜星湖守星湖獸（湖開的那年才打得到）。隨時可以直接挑戰，也可以完全不理，不影響歷練與主線。<ul><li><b>三檔難度</b>：勢均力敵（與你同境）、險勝（高一小階）、九死一生（高一大境界）。歷練與遊歷共用同一套勝算：勢均力敵約 50～60%、險勝約 35～45%、九死一生約 15～25%。守關者會跟著你的境界與裝備變強，你變強時牠吸收七成，勝算最高到 75%、60%、40%；帶傷再扣 8%。選單上的數字就是照規矩打的勝率（重擊時防禦、有靈力就放招、用一次專屬招），速戰速決再 +5%；服丹、用符、靈寵出擊能再拉高。</li><li><b>抉擇</b>：開打前可以先用一個辦法佔便宜（成敗都有代價），戰鬥中另有一次專屬招。</li><li><b>青石村</b>：年節前後山賊會圍村。回去後先決定怎麼進村、怎麼回頭目的話，最後才選難度；打贏後的選擇，村裡人下一次還記得。</li><li><b>輸贏</b>：輸了受傷，不會死、不掉裝備，三個月後再來；中途脫身等一個月；贏了牠休養半年。</li><li><b>獎勵</b>：妖丹或礦石跟著對方的境界走，難度越高越多；遊歷三地給懸賞靈石與名聲（+2、+3、+5），一份約抵三件同境界的委託；萬妖嶺另有機會得龍鱗碎片。每位的首勝有專屬獎勵，每世一次：靈泉之氣（不佔引靈次數）、隱匿陣盤、古寶與陣譜、妖市信用、星辰砂與延壽果。</li><li><b>里程碑</b>：八個地點的首勝各算一條，在「任務 → 里程碑」最下面，可以各領一次獎勵（每世一次）。每個地點給的東西不同，數量看該地境界與你現在的境界取高的。</li></ul></p>
 <p><b>歷練主線</b>：五地各有 2～3 條連續的冒險故事（百草谷的古藥圃與谷中瘴、黑霧山脈的霧中燈、獵妖隊與廢礦、古修遺跡的守陵人與殘碑、萬妖嶺的妖王之爭、狼孩與雪蓮崖、墜星湖的星階、沉舟與湖心島的同伴）。隔一段時間再去才會往下走；墜星湖的故事常要等到下一次秘境開啟。進度可在「人際 → 人間故人」查看。</p>
 <p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見三階妖王率獸巡山。</p>
 <p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），每趟外出歷練約四成機會遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>

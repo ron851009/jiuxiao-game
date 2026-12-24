@@ -89,6 +89,17 @@ def run(browser, width, height):
             how()
             check(ev("!$('modal').open&&$('h2Sheet').hidden&&$('h2Dim').hidden&&!h2Open"), f'{k} 看完里程碑返回，彈層一併關閉')
 
+    # 任務面板裡的指引按鈕：進任何頁面，關閉都直接回首頁
+    for k in ('field', 'equip', 'laws', 'matsrc', 'arrays', 'wardShop', 'ward', 'yingTour', 'manuals', 'forgeArt', 'soul', 'yingPill'):
+        for how in (close, blank):
+            new('S.realm=5')
+            go("questModal('guide');$('card').querySelector('.pg-list').insertAdjacentHTML('afterbegin','<button id=tq style=min-height:44px data-xtgo=%s>x</button>')" % k)
+            tap('#tq')
+            check(ev("$('modal').open") and title() != '任務', f'指引 {k} 開啟 {title()}')
+            p.wait_for_timeout(620 if how is blank else 60)
+            how()
+            check(title() == '首頁', f'指引 {k} 關閉直接回首頁（{title()}）')
+
     # 指引彈層 → 煉丹、坊市等頁面 → 返回：同樣直接回首頁
     for js, q in (("S.realm=1;S.stage=3;S.xw=need();S.org=null;S.stones=0;S.bag={ginseng:1,core2:1,herb:2};S.alch={...S.alch,xp:99}", '[data-xtgo=foundationPill]'),
                   ("S.realm=1;S.stage=3;S.xw=need();S.org=null;S.stones=9999;S.bag={}", '[data-xtgo=foundationShop]'),

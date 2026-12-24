@@ -44,16 +44,19 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     location.reload();
   };
   const chooser=document.createElement('dialog');
+  // 選了分類就換成那一類的清單，返回再回到分類
+  const page=(t,html)=>{const q=s=>chooser.querySelector(s);q('h3').textContent=t||'本版功能試玩';q('[data-groups]').hidden=q('[data-note]').hidden=!!t;q('#previewChoices').innerHTML=html||'';q('.card').scrollTop=0};
   chooser.className='modal';
   chooser.innerHTML=`<div class="card"><h3>本版功能試玩</h3>
-    <p class="small">獨立試玩角色，不占存檔槽。重新整理就回到原遊戲。</p>
-    <div class="pick"><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button></div>
+    <p class="small" data-note>獨立試玩角色，不占存檔槽。重新整理就回到原遊戲。</p>
+    <div class="pick" data-groups><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button></div>
     <div id="previewChoices" class="pick"></div><div class="row"><button data-dismiss>返回</button></div></div>`;
   document.body.append(chooser);
   chooser.onclick=e=>{
     const b=e.target.closest('button');if(!b)return e.target===chooser&&chooser.close();
     if(b.dataset.scene)return launch(b.dataset.scene);
-    if(b.hasAttribute('data-dismiss'))return chooser.close();
+    if(b.hasAttribute('data-dismiss'))return chooser.querySelector('[data-groups]').hidden?page():chooser.close();
+    if(!b.dataset.group)return;
     const list={
       a:[['peak','煉虛巔峰・準備到達瓶頸'],['polish','打磨根基・還差半年'],['swiftBase','打磨根基・天賦加速'],
          ['shortLife','打磨根基・壽元不足一年'],['summitReward','九霄圓滿・領獎'],
@@ -80,12 +83,12 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['myTurn','赫連驕初訪・這次換我來'],['whiteWolf','阿蠻初訪・大白想你了'],
          ['freeDay','陸行舟再訪・留給自己的一日'],['firstHill','許知意再訪・寫給自己的那一頁'],['swordRack','應無塵初訪・空著的半尺'],['tassel','韓烈初訪・最後一扣'],['solo','小蓮再訪・獨自採藥'],['fear','秦霜再訪・半步'],['cloudSea','陸行舟初訪・雲海'],['river','許知意初訪・書頁'],['kite','蘇晚晴再訪・放紙鳶'],['mapHome','林玄風再訪・歸途'],['porridge','小蓮初訪・栗子粥'],['spar','秦霜初訪・慢劍'],['journey','莫問再訪・遠行之前'],['tea','蘇晚晴初訪・溫茶'],['lamp','林玄風初訪・晚霞'],['season','花眠再訪・藥廬'],['rain','莫問初訪・荒坡撐傘'],['visit','花眠初訪・歷練結算']]
     }[b.dataset.group];
-    chooser.querySelector('#previewChoices').innerHTML=list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join('');
+    page(b.textContent,list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join(''));
   };
   const addControls=el=>{
     const row=document.createElement('div');row.className='row';row.dataset.preview='1';
     const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=e=>{e.stopPropagation();fn()};row.append(b)};
-    add(previewScene?'切換試玩':'本版功能試玩',()=>chooser.showModal());
+    add(previewScene?'切換試玩':'本版功能試玩',()=>{page();chooser.showModal()});
     if(previewScene){add('重置試玩',()=>launch(previewScene));add('退出試玩',()=>location.reload())}
     el.prepend(row);
   };

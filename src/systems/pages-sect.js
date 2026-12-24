@@ -62,7 +62,7 @@ function pgTask1(c,i){
   pgShell(c,'task1',{title:/任務$/.test(h)&&h.length<9?tTitle(ev).slice(0,10):h,right:`<span class="${t.d>=4?'warn':''}">${DIFF[t.d]}${t.team?'・組隊':''}</span>`,help,label:'返回',main:go});
 }
 function pgTurnPage(c){
-  const cur=orgCur(),ul=c.querySelector('.items'),help=c.querySelector('p.small'),box=document.createElement('div');
+  const cur=orgCur(),dir=c.querySelector('.up-dir'),ul=c.querySelector('.items:not(.up-dir)'),help=c.querySelector('p.small'),box=document.createElement('div');
   if(ul){for(const li of ul.children){
     const b=li.querySelector('button'),id=b.dataset.id,n=S.bag[id],v=upVal(id),op=pgTurn?.id===id,nm=li.querySelector('b'),sub=li.querySelector('.sub');
     nm.insertAdjacentHTML('beforeend',` <span class="pg-sub">×${n}</span>`);sub.outerHTML=`<small>每個換 ${v} ${cur}</small>`;
@@ -71,6 +71,7 @@ function pgTurnPage(c){
     li.append(pgEl(`<span class="pg-price">共 ${v*k}</span>`),pgEl(`<span class="qty-act">${pgBtn('pgturn','','取消')}<span class="qty-box">${pgBtn('pgturnq','-1','−',k<=1?'off':'')}<b class="qty-n">${k}</b>${pgBtn('pgturnq','1','＋',k>=n?'off':'')}</span>${pgBtn('pgturngo',id,`上繳 ${k} 個`,'go')}</span>`));
   }
   const w=document.createElement('div');w.className='shop-buy';w.append(ul);box.append(w)}else box.append(c.querySelector('.empty'));
+  if(dir)box.append(pgEl('<h4>也收這些</h4>'),pgEl(`<div class="up-grid">${UPJ.filter(id=>!has(id)).map(id=>`<span><span>${itCard(id)}</span><b>${upVal(id)}</b></span>`).join('')}</div>`));
   pgPut(c,box);pgShell(c,'turn',{title:'上繳所得',right:`<span>${cur} <b>${S.org.c}</b></span>`,help:[help],label:'返回'});
 }
 function pgBao(c){

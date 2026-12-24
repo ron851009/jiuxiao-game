@@ -135,7 +135,7 @@ def run(browser, width, height):
                 lost, more = drop(lost), drop(more)
                 lost, more = lost - more, more - lost
                 if name == '法寶':
-                    more = {b for b in more if b.split('|')[0] not in ('enh', 'rep', 'repScrap')}
+                    more = {b for b in more if b.split('|')[0] not in ('enh', 'rep', 'repScrap', 'matsrc')}
                 if name in ('靈寵', '靈寵・展開', '大陣', '坐騎', '靈物錄', '靈物錄・融合'):
                     lost = {b for b in lost if not b.startswith('ylopen')}
                 check(not lost and not more and all(ok), f'{name}・{tag}・境界 {realm} 一致 {sorted(lost)[:4]} {sorted(more)[:4]} {ok}')

@@ -431,14 +431,15 @@ function xtGo(k){
 /* 第一次拿到天階以上法寶：提示強化材料哪裡來，看過或略過就不再出現 */
 function xtMat(){
   if(S.dead||S.flags.xtMatSeen||h2Fate()||!S.arts?.some(a=>a.gr>=4))return '';
-  return xtGateHint(false,'強化材料','matSkip','天階以上法寶要用妖丹強化，看看材料哪裡來。','matsrc','看來源');
+  return xtGateHint(false,'強化材料','matSkip','天階以上法寶要用妖丹強化：守關者、江湖委託、黑市都拿得到。','matsrc','看來源');
 }
 const MAT_SRC=[
-  ['天階','星隕鐵＋三階妖丹','三階妖丹：萬妖嶺、守關者、宗門極難任務。星隕鐵：坊市器鋪、貢獻堂、古修遺跡守關者。'],
+  ['地階以下','寒鐵、赤銅、星隕鐵','凡、黃階用寒鐵，玄階赤銅，地階星隕鐵：坊市器鋪、歷練、古修遺跡守關者。'],
+  ['天階','星隕鐵＋三階妖丹','三階妖丹：守關者、萬妖嶺、黑市、宗門極難任務。星隕鐵：坊市器鋪、貢獻堂、古修遺跡守關者。'],
   ['仙階','星辰砂＋四階妖丹','四階妖丹：守關者、貢獻堂（每月 2 顆）、黑市偶爾、「查獸群遷徙」委託、元嬰以後的萬妖嶺。星辰砂：貢獻堂、黑市、墜星湖。'],
   ['道階','星辰砂＋五階妖丹＋龍鱗碎片','五階妖丹：煉虛守關者、「鐵匠傳藝」委託、宗門絕境任務、九幽深處。龍鱗碎片：萬妖嶺與巡山大妖、拍賣偶爾、九幽深處。']
 ];
 function matSrc(){
-  modal(`<h3>強化材料哪裡來</h3><ul class="items">${MAT_SRC.map(([g,m,t],i)=>`<li><div><b>${tn(i+4,m)}</b><small>${t}</small></div></li>`).join('')}</ul><p class="small">主材用量隨強化等級增加：天、仙階三倍，道階四倍。妖丹與碎片每次 1 份，+7 以上 2 份。</p><div class="row"><button data-m="close">返回</button></div>`);
+  modal(`<h3>強化材料哪裡來</h3><ul class="items">${MAT_SRC.map(([g,m,t],i)=>`<li><div><b>${i?tn(i+3,m):`地階以下　${m}`}</b><small>${t}</small></div></li>`).join('')}</ul><p class="small">主材用量隨強化等級增加：天、仙階三倍，道階四倍。妖丹與碎片每次 1 份，+7 以上 2 份。</p><div class="row"><button data-m="close">返回</button></div>`);
 }
 OH.matsrc=()=>matSrc();

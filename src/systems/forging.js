@@ -13,7 +13,7 @@ MSHOP.push(...QSHOP);
 const QDESC={jian:'劍：武器。提高戰鬥勝算。',jia:'甲：防具。減少戰鬥與歷練中受到的傷害。',jie:'靈戒：飾品。提高閉關修煉速度。',ding:'丹鼎：飾品。提高煉丹、畫符、煉器的成功率。'};
 const QLV=[0,5,15,35,70],QTITLE=['器道學徒','一品器師','二品器師','三品器師','四品器師'];
 const qiLv=()=>{const x=S.qi?.xp||0;let l=0;QLV.forEach((v,i)=>{if(x>=v)l=i});return l};
-const QMATS={1:{iron:3,core1:1},2:{copper:3,iron:2,core2:1},3:{meteor:2,copper:2,core3:1},4:{meteor:4,core3:2,star:1}};
+const QMATS={1:{iron:3,core1:1},2:{copper:4,core2:1},3:{meteor:3,core3:1},4:{meteor:4,core3:2,star:1}};
 const ELMAT={火:'lingzhi',寒:'lotus',雷:'leimu'};
 const ENGR=['攻','守','聚','心','土','遁'];
 const qiRate=gr=>Math.round(clamp(55+(qiLv()-(gr-1))*12+(S.wx-5)*2-(hurt()?10:0)+(hasT('craft')?15:0)+(inS('qianji')?12:0)+gfStat('cap')+dingB()+lwB('craft')+fuseB('qi')+(S.qi.jue||0)*3+(qSel?.ash&&(S.tal?.ash||0)>0?3:0),10,95));
