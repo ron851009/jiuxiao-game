@@ -46,7 +46,7 @@ function pgBreak(c,row){
 
 /* 開始前的說明：各品級並排，材料一列一項 */
 const pgLi2=(a,b,k='')=>pgEl(`<div class="pg-li"><span>${a}</span><span class="${k}">${b}</span></div>`);
-const pgGrades=L=>{const n=Math.max(...L.map(x=>x[2].length))>9&&L.length>3?2:L.length;return pgEl(`<div class="pg-q4 n${n}">${L.map(([i,t,d,s])=>`<div>${i}<span>${t}</span>${s?`<small>${s}</small>`:''}<small>${esc(d)}</small></div>`).join('')}</div>`)};
+const pgGrades=L=>{const n=Math.max(...L.map(x=>x[2].length))>9&&L.length>3?2:L.length;return pgEl(`<div class="pg-q4 n${n}">${L.map(([i,t,d,s])=>`<div><span>${t}</span>${s?`<small>${s}</small>`:''}<small>${esc(d)}</small></div>`).join('')}</div>`)};
 function pgPrep(c){
   const w=c.querySelector('.dkx,.fux'),row=w.querySelector('.row'),h=w.querySelector('h3'),go=row.querySelector('.go'),mat=([k,n])=>pgLi2(esc(ITEMS[k].n),`${S.bag[k]||0}／${n}`,(S.bag[k]||0)<n?'warn':'');
   let L;

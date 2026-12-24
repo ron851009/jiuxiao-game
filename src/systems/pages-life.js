@@ -99,7 +99,7 @@ function pgMount(c,box){
   const cur=curMount(),info=c.querySelector('p.small'),H=[...c.querySelectorAll('h4')],get=H.find(h=>h.textContent==='取得坐騎').nextElementSibling,uls=[...c.querySelectorAll('.items')],own=S.mounts.length?uls.shift():null,pets=uls.shift(),off=c.querySelector('[data-m=mride][data-id=""]');
   const cards=[];
   if(own)[...own.children].forEach((li,i)=>{const m=S.mounts[i],d=MOUNT[m.k],on=S.mount===m.u,brk=!d.live&&m.dur<50,sm=li.querySelector('small').innerHTML.split('<br>'),care=d.live?careTxt(m).replace('<br>',''):'',bs=[...li.querySelectorAll('button')];
-    const s=pgEl(`<section class="pg-card${on?' gold-b':''}"><b class="pg-big">${d.n}</b>${on?' <span class="pg-sub gold">騎乘中</span>':''}<small class="gtxt">${d.fx}</small><small>${sm[1]||''}</small>${care?`<small>${care}</small>`:''}${pgBar(d.live?m.loy:m.dur)}${pgStat(d.live?`<span class="${m.loy<40?'warn':''}">忠誠 ${m.loy}${m.loy<40?'，效果減半':''}</span>`:`<span class="${brk?'warn':''}">耐久 ${m.dur}</span>`,d.live?(S.m-m.fed>6?'<span class="warn">餓了</span>':'半年內要餵一次'):brk?'<span class="warn">必須維修</span>':'低於 50 要先維修')}</section>`);
+    const s=pgEl(`<section class="pg-card${on?' gold-b':''}"><b class="pg-big">${tn(MGR[m.k],d.n)}</b>${on?' <span class="pg-sub gold">騎乘中</span>':''}<small class="gtxt">${d.fx}</small><small>${sm[1]||''}</small>${care?`<small>${care}</small>`:''}${pgBar(d.live?m.loy:m.dur)}${pgStat(d.live?`<span class="${m.loy<40?'warn':''}">忠誠 ${m.loy}${m.loy<40?'，效果減半':''}</span>`:`<span class="${brk?'warn':''}">耐久 ${m.dur}</span>`,d.live?(S.m-m.fed>6?'<span class="warn">餓了</span>':'半年內要餵一次'):brk?'<span class="warn">必須維修</span>':'低於 50 要先維修')}</section>`);
     bs.forEach(b=>b.className='');if(on&&off){off.className='';bs.push(off)}
     if(bs.length)s.append(pgBtns(bs,bs.some(b=>b.dataset.m==='mrep')?1:bs.length===1?1:3));cards.push([on,s])});
   box.append(...cards.sort((a,b)=>b[0]-a[0]).map(x=>x[1]));
@@ -118,9 +118,8 @@ function pgBag(c){
   if(op)pgBagTab=op.dataset.bag;bagOpenCats.clear();
   const cur=cats.find(d=>d.dataset.bag===pgBagTab)||cats[0],box=document.createElement('div');if(cur)pgBagTab=cur.dataset.bag;
   if(cur){const ul=cur.querySelector('.items');for(const li of ul.children){
-      const b=li.querySelector('[data-m=use]'),em=li.querySelector('em'),sub=li.querySelector('.sub'),sm=li.querySelector('small'),n=li.querySelector('b'),id=b?.dataset.id||Object.keys(S.bag).find(k=>S.bag[k]>0&&ITEMS[k]&&bagCat(k)===pgBagTab&&n.textContent===gtagTxt(k)+ITEMS[k].n),base=id&&pqBase(id);
+      const b=li.querySelector('[data-m=use]'),em=li.querySelector('em'),sub=li.querySelector('.sub'),sm=li.querySelector('small'),n=li.querySelector('b'),id=li.dataset.id;
       sub.className='pg-sub';sub.textContent=' '+sub.textContent.replace('持有 ','');n.append(sub);
-      const ic=base&&(DKR[base]?dkPill(base,0):FUMAP[base]?fuIcon(base):'');if(ic)li.prepend(pgEl(ic));
       if(em&&em.textContent.length>6){em.remove();sm.insertAdjacentHTML('beforeend',`<br><span class="${/無|弱|需|不/.test(em.textContent)?'warn':''}">${em.textContent}</span>`)}}
     box.append(ul)}
   else box.append(pgEl('<p class="empty">空空如也。去百草谷走走吧。</p>'));
@@ -129,7 +128,6 @@ function pgBag(c){
   else c.querySelector('h3').after(box);
   pgShell(c,'bag',{title:'行囊',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,back:''});
 }
-const gtagTxt=k=>{const d=document.createElement('i');d.innerHTML=gtag(k);return d.textContent};
 function pgLife(){
   const again=$('modal').open&&$('card').querySelector('h3')?.textContent==='身世',y=again?$('card').scrollTop:0;
   bagRaw();const c=$('card'),h=c.querySelector('h3');h.textContent='身世';
@@ -153,21 +151,22 @@ H2_GO.array=()=>{dfTab='zhen';dfModal()};
 function pgArt(c){
   const sec=pgSecs(c),help=sec[0].els,eqs=['wpn','arm','acc'].map(s=>[s,eqA(s)]),find=k=>sec.find(x=>x.t.startsWith(k)),tot=find('裝備中').els[0],[t1,t2]=tot.innerHTML.split('<br>'),lis=[...find('裝備中').els[1].children],natal=find('本命法寶'),forge=!h2Lock('qi');
   const box=document.createElement('div');box.className='pg-list';
-  box.append(pgEl(`<div class="pg-slots">${eqs.map(([s,a])=>`<div class="${a?'on':''}"><small>${SLOTN[s]}</small>${a?esc(a.n):'空'}</div>`).join('')}</div>`),pgEl(`<p class="small">${t1.replace(/^裝備合計：/,'')}</p>`));
+  box.append(pgEl(`<div class="pg-slots">${eqs.map(([s,a])=>`<div class="${a?'on':''}"><small>${SLOTN[s]}</small>${a?tnm(a.gr,esc(a.n))+artPlus(a):'空'}</div>`).join('')}</div>`),pgEl(`<p class="small">${t1.replace(/^裝備合計：/,'')}</p>`));
   eqs.forEach(([s,a],i)=>{if(!a)return;const li=lis[i],un=li.querySelector('button'),bs=[un];
     un.textContent='卸下';
-    const o=ORE(a.gr),n=Math.ceil((a.lv+1)/2),cap=a.natal?20:10,L=[];
-    if(forge&&(!a.anc||a.lv<10)){
-      const full=a.lv>=cap;bs.push(pgEl(`<button type="button" data-m="enh" data-id="${a.u}" ${!full&&has(o,n)?'':'disabled'}>${full?'已滿':'強化'}</button>`));if(!full)L.push(`強化需${matItemHtml(o,n)}`);
+    const o=ORE(a.gr),left=enhLeft(a),L=[];
+    if(forge&&(!a.anc||left)){
+      bs.push(pgEl(`<button type="button" data-m="enh" data-id="${a.u}" ${left&&has(o,enhNeed(a))?'':'disabled'}>${left?'強化':'已定型'}</button>`));if(left)L.push(enhCost(a));
       if(!a.anc&&!a.natal&&a.dur<100){bs.push(pgEl(`<button type="button" data-m="rep" data-id="${a.u}" ${has(o)?'':'disabled'}>修復</button>`));L.push(`修復需${matItemHtml(o,1)}`);if((S.qi.scrap||0)>=2)bs.push(pgEl(`<button type="button" data-m="repScrap" data-id="${a.u}">碎屑修復</button>`))}}
+    if(!forge&&left)bs.push(pgBtnEl('pgenh','','強化'));
     if(natal?.els.some(e=>e.querySelector?.(`[data-m=natal][data-id="${a.u}"]`)))bs.push(pgBtnEl('pgnatal',a.u,'祭煉'));
     const eff=effText(a),dur=eff.match(/・耐久(\d+)\/100/);
-    const card=pgEl(`<section class="pg-card gold-b"><b class="pg-big">${artName(a)}</b> <span class="pg-sub">${artTag(a)}${a.natal?'・本命':''}</span><small class="gtxt">${eff.replace(/・耐久\d+\/100/,'')}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}</section>`);
-    bs.forEach(b=>b.className='');card.append(pgBtns(bs,bs.length>4?3:Math.max(2,bs.length)));box.append(card)});
+    const card=pgEl(`<section class="pg-card"><b class="pg-big">${artCard(a)}</b><small class="gtxt">${artSub(a)}${eff.replace(/・耐久\d+\/100/,'')}・${enhTxt(a)}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}${left?`<small>${forge?ENH_NOTE:ENH_WAIT}</small>`:''}</section>`);
+    bs.forEach(b=>b.className=b.dataset.m==='pgenh'?'off':'');card.append(pgBtns(bs,bs.length>4?3:Math.max(2,bs.length)));box.append(card)});
   if(natal)help.push(pgEl(`<p>${natal.els[0].innerHTML}</p>`));
   help.push(pgEl(`<p>${t2||''}</p>`));
   const inv=find('儲物'),iu=inv.els[0];box.append(pgEl(`<h4>儲物${iu.matches('ul')?` ${iu.children.length}`:''}</h4>`));
-  if(iu.matches('ul'))for(const li of [...iu.children])box.append(pgLi(li));else box.append(iu);
+  if(iu.matches('ul')){box.append(pgEl(`<p class="small">${forge?'裝備後可在這裡強化，或到百藝的煉器頁強化。':ENH_WAIT+'。'}</p>`));for(const li of [...iu.children])box.append(pgLi(li))}else box.append(iu);
   for(const x of sec.slice(1))if(!/^(裝備中|本命法寶|儲物)/.test(x.t)){const f=pgFold('pg-set-'+x.t.replace(/\d.*$/,''),x.t.replace(/・?套裝.*$/,''),x.t.match(/\d\/3/)?.[0]||'');f.lastElementChild.append(...x.els);box.append(f)}
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
   c.querySelector('h3').after(box);
@@ -183,7 +182,7 @@ $('card').addEventListener('click',e=>{
 function pgGf(c){
   const sec=pgSecs(c),P=sec[0].els,g=GF[S.gf],ch=gfCh(),can=c.querySelector('[data-m=canwu]'),stats=[...c.querySelector('.items').children],sk=SKILL[S.gf]||SKILL.tuna,over=P.find(e=>e.classList.contains('warn')),tail=P.slice(P.indexOf(c.querySelector('.items'))+1).filter(e=>e.matches('p'));
   const find=k=>sec.find(x=>x.t===k),box=document.createElement('div');box.className='pg-list';
-  box.append(pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/gf.webp" alt=""><div><b class="pg-big">${g.n}</b> <span class="pg-sub">${GRADE[g.gr]}階・主修${g.el?`・${g.el}屬性`:''}</span><small class="${over?'warn':'gtxt'}">${over?over.textContent:S.gf==='tuna'?`可修至${REALMS[gfMaxR(S.gf)].n}期`:ch>=3?'全篇大成':`已參悟：${CHN[ch]}`}</small></div></div>${S.gf==='tuna'?'':pgBar([0,50,75,100][ch]||0)+pgStat('上篇 五成','中篇 七成半','下篇 十成')}</section>`));
+  box.append(pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/gf.webp" alt=""><div><b class="pg-big">${tn(g.gr,g.n)}</b> <span class="pg-sub">主修${g.el?`・${g.el}屬性`:''}</span><small class="${over?'warn':'gtxt'}">${over?over.textContent:S.gf==='tuna'?`可修至${REALMS[gfMaxR(S.gf)].n}期`:ch>=3?'全篇大成':`已參悟：${CHN[ch]}`}</small></div></div>${S.gf==='tuna'?'':pgBar([0,50,75,100][ch]||0)+pgStat('上篇 五成','中篇 七成半','下篇 十成')}</section>`));
   box.append(pgEl(`<div class="pg-g2">${stats.map((li,i)=>{const [,n,d]=GFK[i],v=li.querySelector('b').textContent.replace(n,'').trim();return `<section class="pg-card"><small>${n}・${d}</small><b>${v}</b></section>`}).join('')}</div>`));
   box.append(pgEl(`<section class="pg-card"><b>鬥技　${sk[0]}</b><small>威力 ${sk[1]} 倍${SKD[S.gf]?'・'+SKD[S.gf]:''}</small></section>`),...tail);
   const f=pgFold('pg-gf','功法詳情','上限、進化');f.lastElementChild.innerHTML=gfInfo(S.gf).split('<br>').map(x=>`<p>${x}</p>`).join('');box.append(f);
@@ -271,7 +270,8 @@ Object.assign(OH,{
   pglw:k=>{pgLw=k;dfModal();$('card').scrollTop=0},
   pgbag:k=>{pgBagTab=k;bagModal();$('card').scrollTop=0},
   pgrel:a=>{const [k,id]=a.split(':');pgRelTab=k;relDetail(id);$('card').scrollTop=0},
-  pgnatal:u=>{const a=S.arts.find(x=>x.u===u);if(a)modal(`<h3>祭煉本命</h3><p>將 <b class="gold">${artName(a)}</b> 祭煉為本命法寶：效果×1.3、永不損耗、強化上限提升到+20。</p><p class="warn">一生只能祭煉一件，祭煉後無法更改。</p><div class="row"><button data-m="close">再想想</button><button class="go" data-m="natal" data-id="${u}">確定祭煉</button></div>`)}
+  pgenh:()=>showCraftPop('強化法寶',`${ENH_WAIT}。完成第一次外出歷練，百藝就會開放。`),
+  pgnatal:u=>{const a=S.arts.find(x=>x.u===u);if(a)modal(`<h3>祭煉本命</h3><p>將 <b class="gold">${artCard(a)}</b> 祭煉為本命法寶：效果×1.3、永不損耗。強化次數照舊，不會增加。</p><p class="warn">一生只能祭煉一件，祭煉後無法更改。</p><div class="row"><button data-m="close">再想想</button><button class="go" data-m="natal" data-id="${u}">確定祭煉</button></div>`)}
 });
 {const P=(fn,dec,t)=>function(...A){const r=fn.apply(this,A),h=$('card').querySelector('h3');if(h2On&&S&&$('modal').open&&h&&!h.classList.contains('pg-old')&&t(h.textContent,A))dec($('card'),...A);return r},is=(...T)=>x=>T.includes(x);
   dfModal=P(dfModal,pgEstate,is('洞府經營'));bagModal=P(bagModal,pgBag,is('行囊'));artModal=P(artModal,pgArt,is('法寶'));gfModal=P(gfModal,pgGf,is('功法'));

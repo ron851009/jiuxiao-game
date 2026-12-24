@@ -19,7 +19,7 @@ function dkOpen(i){
   const ml=matHtml(r.mat);
   const ef=[1,2,3,4].map(g=>`<li>${dkPill(id,g)}<div><b>${PQN[g]}</b>：${dkEffShort(id,g)}</div></li>`).join('');
   modal(`<div class="dkx"><h3>手動控火・${ITEMS[id].n}</h3>
-  <p class="small">按住升火、放開降溫，讓白線停在綠區（&lt;40% 炸爐；40/63/80/92% 分別成下／中／上／九轉）。</p>
+  <p class="small">按住升火、放開降溫，讓白線停在綠區（&lt;40% 炸爐；40/63/80/92% 分別成下／中／上／極品）。</p>
   <p class="small">材料：${ml}・耗時一月・綠區${b>0?`加寬 ${b*2}`:b<0?`縮窄 ${-b*2}`:'標準'}（開始即扣料，中途離開照現況結算）。</p>
   <ul class="dkeff">${ef}</ul>
   <div class="row"><button data-m="alch">取消</button><button class="go" data-m="dkgo" data-id="${i}" ${ok?'':'disabled'}>${ok?'開始煉丹':'材料不足'}</button></div></div>`);

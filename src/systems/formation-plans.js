@@ -26,7 +26,6 @@ Object.assign(ITEMS,{
   canpan:{n:'殘缺的陣盤',d:'陣紋斷了大半的舊陣盤。可在百藝・陣房修復，修好後是一面隨機的戰鬥陣盤；修復時有機會看懂它的陣圖。',sell:30,gr:1,how:'在陣房修復'},
   zpu:{n:'陣譜',d:'記載一種陣法佈法的殘譜。研讀後學會一張還沒學過的陣圖。',sell:120,gr:2,rd:1,use:()=>zhenPu().replace('機緣：你得到一卷陣譜，','你讀完這卷陣譜，')}
 });
-{const i=ATKS.indexOf('zp1');if(i>=0)ATKS.splice(i,1)}
 const PANS=['zp1','zp2','zp3','zp4','zp5'];
 const PAN={zp1:{lv:0,mat:{fz2:1,ink:2}},zp2:{lv:1,mat:{iron:2,core1:1,ink:2}},zp3:{lv:1,mat:{iron:3,fz2:1}},zp4:{lv:2,mat:{copper:1,fz2:2}},zp5:{lv:2,mat:{meteor:1,fz2:2}}};
 const zReq=k=>ZF[k]?ZF[k].need:PAN[k].lv;

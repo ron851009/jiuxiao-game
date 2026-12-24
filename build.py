@@ -67,7 +67,7 @@ def story_scripts(directory):
         titles.extend(f'{hero}:{name}' for name in names)
         scripts.append(raw)
     if sha256('\n'.join(titles).encode()).hexdigest() != STORY_DIGEST:
-        raise ValueError('角色劇情標題或順序與舊存檔基準不一致')
+        raise ValueError('角色劇情標題或順序與舊存檔基準不一致 ' + sha256('\n'.join(titles).encode()).hexdigest())
     return b''.join(scripts)
 
 
@@ -264,6 +264,7 @@ SYSTEM_ANCHORS = {
     'talisman-catalog': b'const RUNES=',
     'talisman-crafting': b'function tryRunes(',
     'talisman-menu': b'function talModal(',
+    'item-tiers': b'const TIER_IDS=',
     'manual-catalog': b'const GF={',
     'manual-practice': b'function canwu(',
     'manual-menu': b'function gfModal(',

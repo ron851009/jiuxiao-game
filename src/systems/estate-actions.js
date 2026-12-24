@@ -12,7 +12,6 @@ Object.assign(OH,{
   fharv:(id,i)=>{harvest(i);save();render();dfModal()},
   fexp:()=>{S.field??={n:2,p:[]};if(S.field.n<6&&S.stones>=PLOTC[S.field.n]){S.stones-=PLOTC[S.field.n];S.field.n++}save();render();dfModal()},
   zbuild:id=>{buildZ(id);if(!S.dead){save();render();dfModal()}},
-  zpan:()=>{craftZp();save();render();dfModal()},
   lwsel:(id,i)=>{fuseSel=fuseSel.includes(i)?fuseSel.filter(x=>x!==i):[...fuseSel,i].slice(-2);dfModal()},
   lwfuse:()=>{if(fuseSel.length===2)fuse(fuseSel[0],fuseSel[1]);fuseSel=[];save();render();dfModal()}
 });

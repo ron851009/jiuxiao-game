@@ -226,7 +226,7 @@ with sync_playwright() as p:
     order0 = ev("[...$('card').querySelectorAll('ul.items')[0].querySelectorAll('li b')].map(b=>b.textContent)")
     q('#modal [data-m=sell][data-id=herb]').click(); pg.wait_for_timeout(150)
     r = ev("(()=>{const L=[...$('card').querySelectorAll('ul.items')[0].querySelectorAll('li')];return {order:L.map(li=>li.querySelector('b').textContent),sold:L.filter(li=>li.classList.contains('sold')).map(li=>li.querySelector('b').textContent)}})()")
-    check(r['order'] == order0 and r['sold'] == [ev("ITEMS.herb.n")], f'賣完的列留著顯示已賣完，順序不變 {r["sold"]}')
+    check(r['order'] == order0 and r['sold'] == ['凡階' + ev("ITEMS.herb.n")], f'賣完的列留著顯示已賣完，順序不變 {r["sold"]}')
     q('#modal [data-m=stab][data-id=buy]').click(); q('#modal [data-m=stab][data-id=sell]').click(); pg.wait_for_timeout(150)
     check(ev("![...$('card').querySelectorAll('li.sold')].length"), '換分頁再回來，賣完的列才消失')
     # 黑市：兩段收合，收購同樣固定排序
@@ -236,7 +236,7 @@ with sync_playwright() as p:
     pg.locator('#modal [data-fold=bk-sell] > summary').click(); pg.wait_for_timeout(100)
     pg.evaluate("()=>{Math.random=()=>0.99}")
     q('#modal [data-m=bks][data-id=honey]').click(); pg.wait_for_timeout(150)
-    check(ev("[...$('card').querySelectorAll('[data-fold=bk-sell] li.sold b')].map(b=>b.textContent).includes(ITEMS.honey.n)"), '黑市收購賣完的列也留著')
+    check(ev("[...$('card').querySelectorAll('[data-fold=bk-sell] li.sold b')].some(b=>b.textContent.endsWith(ITEMS.honey.n))"), '黑市收購賣完的列也留著')
     ev("closeModal();0"); pg.wait_for_timeout(450)
     # 洞府閉關：說明收合，閉關按鈕在第一屏
     run("caveModal();return 0")

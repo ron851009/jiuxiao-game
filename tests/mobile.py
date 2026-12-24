@@ -8,6 +8,7 @@ baseline 指向正式版檔案目錄。省略時以本版做存讀檔往返測�
 import argparse
 import base64
 import json
+import re
 import os
 from pathlib import Path
 
@@ -408,7 +409,7 @@ def run(browser, baseline, width):
     expect(plus).to_be_disabled()
     inventory(p, 190, {}, '選購上限為兩顆，調整數量不扣款')
     buy.tap()
-    expect(p.locator('#buyPopMsg')).to_contain_text('回春丹 2')
+    expect(p.locator('#buyPopMsg')).to_contain_text(re.compile(r'回春丹\s*中品\s*2'))
     p.locator('#buyPopOk').tap()
     expect(buy).to_be_disabled()
     inventory(p, 0, {'heal': 2}, '買兩顆回春丹剛好扣完靈石，餘額不足不能再買')
@@ -897,7 +898,7 @@ def run(browser, baseline, width):
         p.evaluate('Math.random = () => 0.99')
         p.locator('[data-m=pmore]').tap()
         p.locator('[data-m=pevo]').tap()
-        expect(p.locator('#modal .items li b').first).to_have_text(form)
+        expect(p.locator('#modal .items li b').first).to_have_text(re.compile('^.階' + re.escape(form) + '$'))
         expect(p.locator('[data-m=pevo]')).to_have_count(0)
         p.reload()
         end = state(p)
@@ -1048,12 +1049,12 @@ def run(browser, baseline, width):
         p.close()
 
     # 聚靈戒和丹鼎共用飾品格。以不同識別碼核對換裝、售出和重開結果。
-    def gear_page(realm):
-        ring = dict(u='ring', b='jie', gr=1, sub=0, el='', mods=[], lv=9, dur=5, n='聚靈戒')
+    def gear_page(realm, dur=5, eq=None):
+        ring = dict(u='ring', b='jie', gr=1, sub=0, el='', mods=[], lv=8, dur=dur, n='聚靈戒')
         furnace = dict(ring, u='pot', b='ding', lv=0, dur=60, n='青銅丹鼎')
         armor = dict(ring, u='armor', b='jia', gr=2, lv=0, dur=100, n='玄鐵甲')
-        seed = {**before, 'realm': realm, 'arts': [ring, furnace, armor], 'eq': {},
-                'bag': {'iron': 120}, 'qi': {'xp': 0, 'scrap': 1}}
+        seed = {**before, 'realm': realm, 'arts': [ring, furnace, armor], 'eq': eq or {},
+                'bag': {'iron': 120}, 'qi': {'xp': 0, 'scrap': 2}}
         return open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
 
     def gear(s, uid):
@@ -1102,22 +1103,19 @@ def run(browser, baseline, width):
     gear_button('eq', 'ring').tap()
     gear_menu('alch')
     failed = improve('enh', 'ring', '強化失敗', 0.99)
-    check(gear(failed, 'ring')['dur'] == 0 and gear(failed, 'ring')['lv'] == 9
+    check(gear(failed, 'ring')['dur'] == 5 and gear(failed, 'ring')['lv'] == 8 and gear(failed, 'ring')['et'] == 9
           and failed['bag']['iron'] == 115 and failed['qi']['scrap'] == 2,
-          '強化失敗扣五塊寒鐵、增加一份碎屑，耐久最低為零')
-    gear_menu('art')
-    expect(modal).to_contain_text('修煉+0%・丹符器成功率+0%')
-    gear_menu('alch')
+          '強化失敗只扣五塊寒鐵和一次機會，不掉級、不掉耐久、不給碎屑')
     fixed = improve('rep', 'ring', '修復如初')
     check(gear(fixed, 'ring')['dur'] == 100 and fixed['bag']['iron'] == 114
-          and fixed['qi']['scrap'] == 2, '損毀後加成消失，用一塊寒鐵修復至滿耐久')
+          and fixed['qi']['scrap'] == 2, '用一塊寒鐵修復至滿耐久')
     fixed = improve('repScrap', 'pot', '修復如初')
     check(gear(fixed, 'pot')['dur'] == 100 and fixed['bag']['iron'] == 114
           and fixed['qi']['scrap'] == 0, '碎屑修復只消耗兩份碎屑')
     capped = improve('enh', 'ring', '強化成功', 0.01)
     expect(gear_button('enh', 'ring')).to_be_disabled()
-    check(gear(capped, 'ring')['lv'] == 10 and capped['bag']['iron'] == 109,
-          '一般法寶升至 +10 後即使材料充足也不能再強化')
+    check(gear(capped, 'ring')['lv'] == 9 and gear(capped, 'ring')['et'] == 10 and capped['bag']['iron'] == 109,
+          '舊存檔 +8 只剩兩次機會，用完後即使材料充足也不能再強化')
     reload_gear('重開保留裝備、強化等級及修復結果')
     p.locator('[data-a=art]').tap()
     expect(modal).to_contain_text('修煉+6%・丹符器成功率+0%')
@@ -1137,6 +1135,17 @@ def run(browser, baseline, width):
     reload_gear('重開保留卸下、出售和靈石入帳結果')
     p.close()
 
+    p = gear_page(0, 0, {'acc': 'ring'})
+    modal = p.locator('#modal')
+    p.locator('[data-a=art]').tap()
+    expect(modal).to_contain_text('修煉+0%・丹符器成功率+0%')
+    gear_menu('alch')
+    improve('rep', 'ring', '修復如初')
+    gear_menu('art')
+    expect(modal).to_contain_text('修煉+6%・丹符器成功率+0%')
+    check(gear(state(p), 'ring')['dur'] == 100, '損毀後加成消失，修復後恢復')
+    p.close()
+
     p = gear_page(3)
     p.locator('[data-a=art]').tap()
     gear_button('eq', 'ring').tap()
@@ -1152,17 +1161,12 @@ def run(browser, baseline, width):
           '金丹祭煉恢復耐久並提高加成，不能再祭煉第二件')
     gear_menu('alch')
     failed = improve('enh', 'ring', '強化失敗', 0.99)
-    check(gear(failed, 'ring') == gear(bound, 'ring') and failed['bag']['iron'] == 115
-          and failed['qi']['scrap'] == 2, '本命法寶強化失敗扣材料但不損耐久')
-    iron = 115
-    for level in range(10, 21):
-        upgraded = improve('enh', 'ring', '強化成功', 0.01)
-        iron -= (level + 1) // 2
-        if gear(upgraded, 'ring')['lv'] != level or upgraded['bag']['iron'] != iron:
-            raise AssertionError(f'本命法寶強化至 +{level} 的等級或扣料錯誤')
+    check(gear(failed, 'ring') == {**gear(bound, 'ring'), 'et': 9} and failed['bag']['iron'] == 115
+          and failed['qi']['scrap'] == 2, '本命法寶強化失敗只扣材料和一次機會')
+    upgraded = improve('enh', 'ring', '強化成功', 0.01)
     expect(gear_button('enh', 'ring')).to_be_disabled()
-    check(iron >= 11 and gear(upgraded, 'ring')['dur'] == 100,
-          '本命法寶逐級扣料至 +20 後停止強化')
+    check(gear(upgraded, 'ring')['lv'] == 9 and gear(upgraded, 'ring')['dur'] == 100
+          and upgraded['bag']['iron'] == 110, '本命法寶同樣十次機會，用完就定型')
     gear_menu('art')
     gear_button('uneq', 'acc').tap()
     expect(p.locator('#modal [data-m=natal]')).to_have_count(0)
@@ -1172,7 +1176,7 @@ def run(browser, baseline, width):
     expect(gear_button('sellart', 'pot')).to_be_enabled()
     check(not state(p)['eq'].get('acc') and gear(state(p), 'ring')['natal'],
           '卸下本命法寶仍不能賣，已穿戴的甲也不能賣')
-    reload_gear('重開保留本命身分、+20 強化和卸下狀態')
+    reload_gear('重開保留本命身分、強化次數和卸下狀態')
     p.close()
 
     # 同一金丹角色在同一事件受傷，只有第二份副本把甲祭煉為本命。
