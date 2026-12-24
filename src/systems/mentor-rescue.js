@@ -26,8 +26,8 @@ function masterCrisisWin(id,note){
   if(cfg.evil){extra=gain(220);S.fame=(S.fame||0)+1;extra+='名聲+1。'}
   else{S.karma=(S.karma||0)+3;goodDeed();extra=gain(150)+'功德+3。'}
   news(`你在危急關頭救下了${nm}，師徒情誼更深一層。`,id);
-  log(`【救師成功】你救下了師尊${nm}！師尊暫轉重傷休養（可至人際頁送丹加速痊癒），好感+30、師恩難忘（下次衝關+6%）。`,'gold');
-  return `${note}\n師尊${nm}脫離死劫，暫轉為重傷休養（可至人際頁送丹相救）。好感+30，師恩難忘（下次衝關+6%）。${extra}`;
+  log(`【救師成功】你救下了師尊${nm}！師尊暫轉重傷休養（可至${h2Quiet()?'宗門':'人際'}頁送丹加速痊癒），好感+30、師恩難忘（下次衝關+6%）。`,'gold');
+  return `${note}\n師尊${nm}脫離死劫，暫轉為重傷休養（可至${h2Quiet()?'宗門':'人際'}頁送丹相救）。好感+30，師恩難忘（下次衝關+6%）。${extra}`;
 }
 function masterCrisisFail(id,reason){
   const n=S.npc?.[id];if(!n||!n.alive)return '';

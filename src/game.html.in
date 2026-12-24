@@ -93,6 +93,14 @@ body{min-height:100dvh;touch-action:manipulation}
 html,body{height:auto;min-height:100dvh}
 .wrap{max-width:440px;padding:var(--safe-top) max(12px,var(--safe-r)) calc(36px + var(--safe-bot)) max(12px,var(--safe-l))}
 .mini .in{max-width:440px;padding:calc(6px + var(--safe-top)) max(12px,var(--safe-r)) 8px max(12px,var(--safe-l))}
+</style><script>
+if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) document.documentElement.classList.add('jx-test');
+</script>
+<style>
+html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
+html.jx-test{--jx-test:"-test.52"}
+html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
+html.jx-test .foot::before{content:"首頁改成緊湊版：主圖不再被卡片蓋住，提醒與指引各一行，其餘收進「還有」，一頁看完不用捲動。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -127,6 +135,122 @@ html,body{height:auto;min-height:100dvh}
 .mini .tr i{background:var(--gold)}
 .mini .details{font-size:13px;min-width:0}
 </style>
+<style>
+/* V17.6.41 新首頁（#h2）與第一層選單 */
+#h2[hidden],#h2 [hidden]{display:none!important}
+html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
+#h2{position:relative;max-width:440px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:clip;--box:#171d1a;--in:#232b27;--r:#f08a7b;--g:#8ecfae;--nav:calc(76px + var(--safe-bot));padding-bottom:var(--nav)}
+#h2 button{font:inherit;color:inherit;text-align:inherit;touch-action:manipulation}
+#h2 .r,.h2-box .r{color:var(--r,#f08a7b)}#h2 .g{color:var(--g)}#h2 .au{color:var(--gold)}#h2 q{quotes:none}#h2 i,#h2 em{font-style:normal}
+.h2-bg{position:absolute;inset:0 0 auto;aspect-ratio:1170/1340;pointer-events:none}
+.h2-bg{overflow:hidden;isolation:isolate}#h2Art{width:100%;height:100%;object-fit:cover;display:block}
+/* 快突破光效：黑底圖用濾色疊加，人物與懸崖蓋在光的前面 */
+.h2-bg>i,.h2-bg>.fx-vortex,.h2-bg>.fx-bolt{position:absolute;display:none}
+.fx>.fx-dark,.fx>.fx-beam,.fx>.fx-fig,.fx>.fx-vortex{display:block!important}
+.fx-dark,.fx-fig{inset:0}.fx-dark{background:radial-gradient(circle at 50% 36%,#0a0c0b00 16%,#070908b8 74%);opacity:.35}.fx.full .fx-dark{opacity:1}
+.fx-vortex{left:-1%;top:-11.500%;width:102%;aspect-ratio:1;mix-blend-mode:screen;opacity:.5;animation:h2spin 70s linear infinite}.fx.full .fx-vortex{opacity:.95}
+.fx-beam{left:28%;top:30%;width:44%;height:52%;mix-blend-mode:screen;opacity:.25;background:radial-gradient(ellipse 48% 50% at 50% 50%,#cdb98a88,#cdb98a33 50%,#0000 100%);animation:h2glow 5s ease-in-out infinite}.fx.full .fx-beam{opacity:.9}
+.fx-fig{background-size:100% 100%;-webkit-mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat;mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat}.fx.full .fx-fig{filter:brightness(.92)}
+.fx.r3 .fx-vortex,.fx.r5 .fx-vortex{top:-24%;opacity:.16}.fx.full.r3 .fx-vortex,.fx.full.r5 .fx-vortex{opacity:.38}.fx.full.r4 .fx-vortex{opacity:.36}.fx.full.r6 .fx-vortex{opacity:.6}.fx.r4 .fx-dark,.fx.r5 .fx-dark,.fx.r3 .fx-dark{background:radial-gradient(ellipse at 50% 40%,#0000 30%,#070908b8 80%)}
+.fx.r3 .fx-beam,.fx.r4 .fx-beam,.fx.r5 .fx-beam{display:none!important}
+.fx.full.r4 .fx-bolt{display:block;left:0;top:-3%;width:100%;mix-blend-mode:screen;animation:h2bolt 7s linear infinite}
+@keyframes h2spin{to{transform:rotate(-360deg)}}
+@keyframes h2glow{50%{filter:brightness(.62)}}
+@keyframes h2bolt{0%,100%{opacity:.22}46%{opacity:.18}48%{opacity:1}49.500%{opacity:.35}51%{opacity:.95}56%{opacity:.3}}
+/* 未開放：變暗加小鎖 */
+.h2-lk{width:15px;height:15px;fill:#d8d2c2}.h2-nav .h2-lk{position:absolute;top:8px;right:calc(50% - 30px)}
+.h2-nav .lock,.h2-tile.lock,.h2-row.lock{color:#7d7f78!important}.lock .h2-ic{filter:grayscale(1) brightness(.5)}
+.h2-tile{position:relative}.h2-tile .h2-lk{position:absolute;top:14px;right:14px}.h2-tile.lock small,.h2-row.lock small{color:#b99a5c}
+.h2-tile.lock,.h2-row.lock{background:#1b211e}#h2 .h2-three .lock{background:none;border-color:#3a413c;color:#7d7f78}
+.h2-tip-pop{position:fixed;z-index:6;left:50%;bottom:calc(var(--nav) + 14px);transform:translateX(-50%);margin:0;padding:10px 18px;border:1px solid var(--gold2);border-radius:10px;background:#241c10;color:#f3ead2;font-size:15px;white-space:nowrap;box-shadow:0 4px 18px #000a}
+.h2-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0f0ecc,#0d0f0e00 26%,#0d0f0e00 70%,var(--bg) 99%)}
+#h2Main{position:relative;flex:1;display:flex;flex-direction:column;padding:max(36px,calc(var(--safe-top) + 28px)) max(16px,var(--safe-r)) 10px max(16px,var(--safe-l))}
+.card .h2-testver,.h2-top .h2-testver{display:block;margin-top:2px;font-size:12.5px;color:#ffab52;white-space:nowrap}
+.h2-top{display:flex;align-items:center;gap:8px}
+.h2-who{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;line-height:1.3;text-shadow:0 1px 6px #000}
+.h2-who b{display:block;font-size:19px;font-weight:900;color:#f3ead2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-who b i{margin-left:8px;font-weight:400;color:var(--dim)}
+.h2-who small{font-size:13px;color:#e2dccd;white-space:nowrap}.h2-who small,.h2-st{text-shadow:0 0 3px #000,0 0 6px #000,0 1px 9px #000!important}
+.h2-st{font-size:13px;color:#cfc8b8;white-space:nowrap;text-shadow:0 1px 6px #000}.h2-st b{font-size:18px;color:#f3ead2;font-weight:700}
+.h2-sq{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #6b706a;border-radius:10px;background:#1a1f1ccc}
+.h2-sq svg{width:24px;height:24px;fill:#f3ead2}
+.h2-tide{align-self:flex-start;min-height:44px;padding:0;border:0;background:none}
+#h2 .h2-tide{color:#ffb3a6;font-size:13px;padding:6px 12px;min-height:36px;margin-top:6px;border:1px solid #8a3a30;border-radius:8px;background:#3a1512e6}
+.h2-low{position:relative;margin-top:auto;display:grid;gap:8px;padding-top:40px}
+.h2-low::before{content:"";position:absolute;inset:0 -16px -10px;background:linear-gradient(#0d0f0e00,var(--bg) 88px);z-index:-1}
+#h2Main{isolation:isolate}
+.h2-realm{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0;border:0;background:none;line-height:1.15}
+.h2-realm b{font-size:36px;font-weight:900;color:#f3ead2;letter-spacing:.04em;text-shadow:0 2px 10px #000}.h2-realm i{margin-left:10px;font-size:17px;color:var(--gold)}
+#h2 .h2-xw{text-align:right;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.h2-xw small{display:block;font-size:13px;color:#cfc8b8;margin-bottom:4px}
+.h2-bar{height:6px;border-radius:3px;background:#343b37;overflow:hidden}.h2-bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.h2-sub{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim)}.h2-sub b{margin-left:8px;color:var(--ink);font-weight:400}
+.h2-box{width:100%;border:1px solid transparent;border-radius:12px;background:var(--box,#171d1a);padding:12px 14px;margin:0}
+.h2-warn{background:#331a17;border-color:#8a3a30}
+#h2 .h2-warn,#h2 .h2-line,#h2 .h2-ahe{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border-radius:10px;line-height:1.3;white-space:nowrap}#h2 .h2-warn p{flex:1;min-width:0;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;height:1.35em;font-size:15px;overflow:hidden}
+.h2-warn p b{flex:none;font-size:15px;color:#ff9c8c}.h2-warn p small{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#dcbab2}
+#h2 .h2-warn button{flex:none;min-height:44px;min-width:44px;padding:0 2px;border:0;background:none;color:#ffc9bf;font-size:14.5px;text-align:right}
+.h2-warn .h2-all u{text-decoration:none;padding:2px 8px;border-radius:10px;background:#c8503f;color:#fff;font-size:12.5px;font-weight:700}
+.h2-box.h2-line>span{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px}
+.h2-line>i{flex:none;font-size:13px;padding:2px 8px;border-radius:5px;background:#332712;color:var(--gold)}
+.h2-line b{min-width:0;font-weight:400;font-size:15px;overflow:hidden;text-overflow:ellipsis}.h2-line span em{flex:none;color:var(--gold);font-size:15px}
+.h2-line small{flex:none;font-size:13px;color:var(--dim)}
+.h2-body>p{margin:2px 0;font-size:16px;line-height:1.5}.h2-btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px}.h2-btns button{min-height:48px;border:1px solid #5c635e;border-radius:10px;background:var(--in)}#h2 .h2-btns button{text-align:center}#h2 .h2-btns .go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}.h2-skip{min-height:44px;border:0;background:none;font-size:14px}#h2 .h2-skip{color:var(--dim);text-align:center}
+.h2-line>em{flex:none;color:var(--gold);font-size:15px}
+.h2-line.gold{border-color:#a07a3c;background:#241c10}.h2-line.red{border-color:#b0564a;background:#331a17}.h2-line.red>i{background:#4a221d;color:#ffb3a6}
+.h2-ahe{justify-content:space-between;font-size:15px}.h2-ahe em{flex:none;color:var(--gold)}
+.h2-act{padding:9px 12px 11px}.h2-hd p{margin:0;font-size:14px;text-align:right;white-space:nowrap}.h2-hd p span{font-size:14px}.h2-act .h2-hd{margin-bottom:8px}.h2-act .h2-hd b{white-space:nowrap}.h2-hd p i{font-style:normal;color:var(--dim)}.h2-act .h2-hd{justify-content:flex-start;gap:0}.h2-act .h2-hd b+p{margin-left:auto;padding-left:8px}.h2-hd.two{flex-wrap:wrap;row-gap:3px}.h2-hd.two p+p{width:100%}.h2-hd.two p+p i:first-child{display:none}.h2-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.h2-hd b{font-size:18px;font-weight:900}.h2-hd span{font-size:14.5px;text-align:right}
+.h2-big{display:block;width:100%;min-height:62px;margin-bottom:10px;padding:8px;border:1px solid var(--gold);border-radius:11px;background:var(--gold)}
+#h2 .h2-big{color:#1a1408;text-align:center}.h2-big b{display:block;font-size:21px;font-weight:900;letter-spacing:.24em;margin-right:-.24em;line-height:1.3}.h2-big small{font-size:13px;opacity:.85}
+#h2 .h2-big.line{background:#1f180d;color:var(--gold)}#h2 .h2-big.line small{color:var(--ink)}
+.h2-act .h2-big{min-height:52px;margin-bottom:8px;padding:4px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:14px}.h2-act .h2-big b{margin:0}.h2-act .h2-big small{font-size:14px}.h2-big.one{min-height:52px;margin:0}.h2-big.one b{font-size:18px;letter-spacing:.06em;margin:0}.h2-big:disabled{opacity:.4}
+.h2-three{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.h2-three button{min-height:56px;padding:4px 2px;border:1px solid #5c635e;border-radius:11px;background:var(--in);line-height:1.3}
+#h2 .h2-three button{text-align:center}.h2-three b{display:block;font-size:18px;font-weight:900;letter-spacing:.06em}.h2-three small{font-size:13px;color:var(--dim)}
+.h2-three .go{background:var(--gold);border-color:var(--gold)}#h2 .h2-three .go{color:#1a1408}.h2-three .go small{color:#4a3a18}#h2 .h2-three .go small.r{color:#8c1d10}
+.h2-log{display:flex;align-items:center;gap:12px;min-height:44px;width:100%;padding:0 2px;border:0;background:none;font-size:14px;color:#cfc8b8}.h2-log span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-log i,.h2-log em{flex:none;color:var(--dim)}
+.h2-nav{position:fixed;z-index:4;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);height:var(--nav);padding:6px 8px var(--safe-bot);display:grid;grid-template-columns:repeat(5,1fr);background:#121614;border-top:1px solid #2f3632}
+.h2-nav button{position:relative;padding:0;border:0;background:none;font-size:14px;line-height:1.3}#h2 .h2-nav button{text-align:center}
+.h2-nav .h2-ic{display:block;width:44px;height:44px;margin:0 auto}#h2 .h2-nav .on{color:var(--gold)}
+.h2-nav u{position:absolute;top:3px;right:calc(50% - 27px);width:9px;height:9px;border-radius:50%;background:#e8604c}
+.h2-dim{position:fixed;inset:0;z-index:2;background:rgba(6,7,6,.68)}
+.h2-sheet{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:var(--nav);width:min(440px,100%);max-height:calc(100dvh - var(--nav) - var(--safe-top) - 12px);display:flex;flex-direction:column;background:#161b19;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;padding:16px 16px 0}
+.h2-shd{flex:none;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.h2-shd b{font-size:21px;font-weight:900}.h2-shd span{font-size:14px;color:var(--dim)}
+.h2-body{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:9px}
+.h2-close{flex:none;min-height:48px;border:0;background:none;font-size:16px}#h2 .h2-close{text-align:center}
+.h2-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:7px 12px;border:1px solid transparent;border-radius:12px;background:var(--in);line-height:1.35}
+.h2-row .h2-ic{width:48px;height:48px;flex:none}.h2-row span{flex:1;min-width:0}.h2-row b{display:block;font-size:17px}.h2-row small{font-size:13px;color:var(--dim)}.h2-row small q,.h2-row em{font-size:14px}.h2-row small q{font-size:13px}.h2-row em{flex:none;color:#cfc8b8;max-width:46%}
+.h2-row.bad{border-color:#8a3a30;background:#331a17}.h2-row.bad b,.h2-row.bad em{color:#ff9c8c}.h2-row.bad small{color:#dcbab2}
+.h2-rank{padding:3px 0 10px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.h2-rank .h2-row{background:none;border:0}.h2-rank .h2-row b{font-size:19px}.h2-rank .h2-bar,.h2-rank .h2-sub{margin:4px 13px 0}
+#h2 .h2-org button.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}#h2 .h2-org button:disabled{border-color:#2c332f;color:#74776f}.h2-org button{flex:none}
+.h2-sg{gap:8px}.h2-sg .h2-row{gap:9px;padding:6px 10px}.h2-sg .h2-row .h2-ic{width:40px;height:40px}.h2-sg .h2-row b{font-size:16px}.h2-sg .h2-row small{font-size:12.5px}.h2-sg .h2-row:disabled{opacity:.5}
+.h2-lec{padding:9px 13px 12px;border-radius:12px;background:var(--in)}.h2-lec b{font-size:17px;margin-right:8px}.h2-lec small{font-size:13px;color:var(--dim)}.h2-lec div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.h2-lec button{text-align:center;min-height:44px;border:1px solid #6b706a;border-radius:9px;background:none;font-size:15px}
+.h2-org button{flex:none;min-height:44px;padding:0 12px;border:1px solid #6b706a;border-radius:9px;background:none;font-size:15px}
+.h2-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.h2-tile{padding:12px 14px;border:0;border-radius:12px;background:var(--in);line-height:1.35}.h2-tile .h2-ic{display:block;width:52px;height:52px;margin-bottom:4px}.h2-tile b{display:block;font-size:17px}.h2-tile small{font-size:13px;color:var(--dim)}
+.h2-ic{-webkit-user-drag:none;object-fit:contain}
+.h2-box.in{background:#232b27}.h2-six{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.h2-six button{min-height:44px;padding:0;border:1px solid #454d48;border-radius:9px;background:#1a201d}#h2 .h2-six button{text-align:center}#h2 .h2-six .on{border-color:var(--gold);background:#2c2413;color:var(--gold)}
+.h2-tog{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:4px 0;padding:0;border:0;background:none}.h2-tog b{font-weight:400}.h2-tog small{flex:1;font-size:13px;color:var(--dim)}
+.h2-bad{margin:0 0 10px;padding-left:18px;font-size:13.5px;line-height:1.45;color:#f08a7b}.h2-tip{margin:8px 0 0;font-size:13px;color:var(--dim)}
+.h2-xj b{display:block;font-weight:400;font-size:14.5px}.h2-xj small{font-size:13px;color:var(--dim)}
+.h2-note{margin:2px 0;font-size:15px;color:#cfc8b8}
+/* 警告多時收緊間距，避免首頁捲動 */
+#h2.tight .h2-low{padding-top:12px;gap:6px}.tight .h2-tide{margin-top:2px}.tight #h2Main{padding-bottom:5px}.tight .h2-act{padding:7px 12px 8px}.tight .h2-act .h2-hd,.tight .h2-act .h2-big{margin-bottom:6px}.tight .h2-three button{min-height:52px}
+@media(max-height:700px){.h2-low{gap:6px;padding-top:12px}#h2Main{padding-bottom:5px}#h2 .h2-warn,#h2 .h2-line,#h2 .h2-ahe{min-height:44px}.h2-act{padding:7px 12px 8px}.h2-act .h2-hd,.h2-act .h2-big{margin-bottom:6px}.h2-act .h2-big{min-height:46px}.h2-act .h2-big b{font-size:19px}.h2-three button{min-height:50px;padding:2px}}
+.h2-guide .xt-prep{font-size:16px}.h2-guide>button,.h2-guide .xt-prep button{min-height:44px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:var(--in)}.h2-guide>button,.h2-guide .xt-line{width:100%}.h2-guide .xt-line{flex-direction:column;align-items:stretch;gap:10px}.h2-guide .xt-line button,.h2-guide>button{background:var(--gold);border-color:var(--gold);font-weight:700}#h2 .h2-guide .xt-line button,#h2 .h2-guide>button{color:#1a1408;text-align:center}.h2-guide .xt-actions{margin-top:10px;flex-wrap:wrap}.h2-guide small{display:block;color:var(--gold)}.h2-guide .xt-path>small{display:none}
+.h2-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;margin:10px 0;text-align:center}.h2-kv dt{font-size:13px;color:var(--dim)}.h2-kv dd{margin:2px 0 0;font-weight:700}
+.card .chron .h2-chron{max-height:none;border-top:0}.h2-hist.mail-hist{max-height:none;font-size:14px;border:0}
+.card .h2-box p{margin:4px 0 10px}.card .h2-box small{font-size:13px;color:var(--dim)}.card .h2-box small.gold{color:var(--gold)}.card .h2-box .h2-sub{margin:6px 0}.card .h2-warn>small,.card .h2-warn>p{display:block}
+#bNewHome{border-color:var(--gold2);color:var(--gold)}
+</style>
+<main id="h2" hidden>
+  <div class="h2-bg" id="h2Bg" aria-hidden="true"><img id="h2Art" alt="" draggable="false">
+    <i class="fx-dark"></i><i class="fx-beam"></i><img class="fx-vortex" data-src="./img/art/fx_vortex.webp" alt="" draggable="false"><img class="fx-bolt" id="h2Bolt" data-src="./img/art/fx_thunder.webp" alt="" draggable="false"><i class="fx-fig" id="h2Fig"></i></div>
+  <div id="h2Main"></div>
+  <div class="h2-dim" id="h2Dim" hidden></div>
+  <section class="h2-sheet" id="h2Sheet" role="dialog" hidden></section>
+  <p class="h2-tip-pop" id="h2Tip" role="status" hidden></p>
+  <nav class="h2-nav" id="h2Nav" aria-label="主選單"></nav>
+</main>
 <div class="mini" id="mini" aria-hidden="true"><div class="in"><b id="mRealm">凡人</b><span class="xwm" id="mXw">0 / 100</span><div class="details"><span id="mSub"></span></div><span class="balance" id="mStones">靈石 20</span><div class="tr"><i id="mBar"></i></div></div></div>
 <div class="wrap">
 
@@ -521,6 +645,7 @@ html,body{height:auto;min-height:100dvh}
 .modal.closing .card{animation:fadeOutCard .38s ease forwards !important}
 </style>
 <section class="acts" aria-label="行動">
+  <button id="bNewHome" class="stone" type="button">換成新版首頁</button>
   <div id="xtAdvice" class="pick" hidden></div>
   <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">仙途</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
   <button id="fateBar" class="fatebar" type="button"><span class="ftag" id="fTag">主線</span><span class="fmid"><span class="ftxt" id="fTxt">載入中…</span><span class="fsub" id="fSub"></span></span><span class="fact" id="fAct">詳情 ›</span></button>
@@ -565,7 +690,7 @@ html,body{height:auto;min-height:100dvh}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.40</span>：謝清虛與無名再訪，新增《圈起來的清早》與《換我來開門》。十八位情緣各有兩段來訪。</p>
+  <p class="foot"><span class="jx-release">V17.6.57</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -706,6 +831,120 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .buy-pop-msg{font-size:15px;line-height:1.7;color:var(--ink);margin:0 0 14px}
 .buy-pop-box button{min-width:96px;padding:8px 18px;border-radius:6px;border:1px solid var(--gold);background:var(--gold);color:#1a1408;font-weight:700;font-size:15px}
 </style>
+<style>
+/* V17.6.42 第二層頁面：整頁（pg）與底部展開（sht） */
+.modal.pg{padding:0;background:var(--bg);place-items:stretch center;animation-duration:.2s}
+.card.pg{width:min(440px,100%);height:100%;max-height:none;border:0;border-radius:0;padding:max(36px,calc(var(--safe-top) + 28px)) 16px 0;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#0d0f0ea6,#0d0f0ed0 60%,#0d0f0e) 0 0/100% 200px no-repeat,url(./img/art/zhuji.webp) 50% 12%/116% auto no-repeat,var(--bg);background-clip:border-box}
+.card.pg{background:linear-gradient(#0d0f0ea6,#0d0f0ed6 90px,#0d0f0e 190px),url(./img/art/zhuji.webp) 50% 0/100% auto no-repeat #0d0f0e}
+.card.pg>*{flex:none;margin:0}.pg-old{display:none!important}
+.pg-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:44px}.pg-hd h2{margin:0;font-size:27px;font-weight:900;line-height:1.2;color:#f3ead2}
+.pg-hd>div{display:flex;align-items:center;gap:6px;font-size:14px;color:#cfc8b8;white-space:nowrap}.pg-hd b{font-size:17px;color:#f3ead2}
+.card .pg-q{width:44px;height:44px;margin-right:-7px;padding:0;border:0;background:none;display:grid;place-items:center;font-size:15px;color:#cfc8b8;position:relative}.pg-q::before{content:"";position:absolute;width:28px;height:28px;border:1px solid #6b706a;border-radius:50%}
+.pg-help{padding:12px 14px;border:1px solid #3a433e;border-radius:12px;background:#151a18}.pg-help p{margin:0 0 6px;font-size:14px;color:#cfc8b8}.pg-help>:last-child{margin-bottom:0}.pg-help[hidden]{display:none}
+.card.pg .tabs{display:flex;gap:0;border-bottom:1px solid #2f3632}.card.pg .tabs button{flex:1;min-height:44px;padding:0 2px;border:0;border-bottom:2px solid #0000;border-radius:0;background:none;margin-bottom:-1px;font-size:15px;color:#a19c8f}.card.pg .tabs button.on{border-color:var(--gold);color:var(--gold);background:none}
+.pg-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pg-chips.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card .pg-chips button{min-height:44px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #454d48;border-radius:9px;background:#1a201d;font-size:14.5px;white-space:nowrap;color:var(--ink)}.card .pg-chips button[hidden]{display:none}
+.card .pg-chips .dim{color:#a8a496}.card .pg-chips .locked{color:#74776f;border-color:#2c332f;background:#141816}.pg-chips .locked .dkpill{filter:grayscale(.8) brightness(.6)}.card .pg-chips .on{border-color:var(--gold);background:#2c2413;color:var(--gold)}
+.card .pg-more{min-height:44px;margin:-4px 0;border:0;background:none;font-size:14px;color:var(--dim)}
+.pg-card{display:block;width:100%;padding:12px 14px;border:1px solid transparent;border-radius:12px;background:#1b211e;text-align:left;color:inherit}.card .pg-card p{margin:3px 0 0;font-size:14.5px;line-height:1.5}.pg-card small{display:block;font-size:13px;color:var(--dim)}
+.pg-card.gold-b{border-color:#a07a3c;background:#241c10}.pg-r{display:flex;align-items:center;justify-content:space-between;gap:10px}.pg-r>div{flex:1;min-width:0}.pg-big{font-size:20px;font-weight:900}.card .pg-rate b{font-size:19px}
+.card button.pg-go{min-height:52px;display:flex;justify-content:space-between;align-items:center;font-size:16px}.card .pg-k{min-height:44px;min-width:64px;padding:0 14px;border:1px solid #5c635e;border-radius:9px;background:none;color:var(--ink)}
+.card.pg>.pg-ft{position:sticky;bottom:0;z-index:2;margin:auto -16px 0;padding:11px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632;display:flex;gap:10px}
+.card.pg .pg-ft button{flex:1;min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c;font-size:16px}.card.pg .pg-ft button.go{flex:1.6;background:var(--gold);border-color:var(--gold);color:#1a1408;font-size:18px;font-weight:900}.card.pg .pg-ft button.go:disabled{background:none;border-color:#3a413c;color:#8a8c83;opacity:1;font-size:16px;font-weight:400}
+.pg-price{flex:none;font-size:16px;font-weight:700;color:var(--gold);white-space:nowrap}
+.card.pg .shop-buy{display:block}.card.pg .shop-buy details{border:0;background:none;padding:0;margin:0}.card.pg .shop-buy details[hidden],.card.pg .shop-buy summary{display:none}.card.pg .items,.card.pg .shop-buy .items{margin:0;padding:0}
+.card.pg .items li{gap:10px;padding:8px 0;border-color:#262d2a}.card.pg .items b{font-size:16px}.card.pg .items small{font-size:13px;line-height:1.45}
+.card.pg .shop-buy li small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card.pg .shop-buy li.open small{display:block}
+.card.pg .items button{min-height:44px;min-width:64px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:none;color:var(--ink);font-size:15px}.card.pg .items button:disabled{border-color:#2c332f;color:#74776f;opacity:1}.card.pg .items button.go,.card.pg .items button.craft-ready{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
+.card.pg .shop-buy li.open{flex-wrap:wrap;margin:4px 0;padding:11px 12px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.card.pg li.open .qty-act{flex:1 1 100%;display:grid;grid-template-columns:auto auto 1fr;gap:8px;width:auto}.card.pg li.open .qty-box{height:44px}.card.pg li.open .qty-box button{min-width:44px;border:0}.card.pg li.open .go{padding:0 6px;font-size:14.5px;white-space:nowrap}
+.card.pg details.fold{margin:0 0 8px;border:1px solid #2f3632;border-radius:12px;background:#151a18}
+.pg-list{display:grid;gap:10px}.pg-list>p{margin:0}.wt-c{padding:10px 14px}.wt-c>.pg-r b{font-size:16.5px}.wt-row{display:flex;align-items:center;gap:10px;margin-top:2px}.wt-row.col{display:block}
+.card .wt-tx{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;text-align:left;font-size:13.5px;line-height:1.5;color:#cfc8b8}.wt-tx span{display:inline}.wt-tx small{font-size:13px;color:var(--dim)}.wt-tx .cut{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.wt-tx em{white-space:nowrap;margin-left:10px;font-style:normal;color:var(--gold);font-size:13px}
+.card .wt-c .wt-act{display:flex;flex-direction:row;gap:8px}.wt-row.col .wt-act{margin-top:8px;flex-wrap:wrap}.wt-row.col .wt-act button{flex:1}.card .wt-c .wt-act button{min-height:44px;min-width:64px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:none;font-size:15px;color:var(--ink)}.card .wt-c .wt-act button:disabled{color:#74776f;border-color:#2c332f}.card .wt-row.col .wt-act .go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}
+/* V17.6.44 第二批 */
+.pg-lb{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 -4px!important;font-size:13.5px;color:var(--dim)}.pg-lb b{flex:none;font-size:15px;color:var(--gold)}.pg-lb span{min-width:0;text-align:right}
+.card .pg-chips.runes{gap:8px;margin:0}.card .pg-chips.runes button{min-height:44px;font-size:15px;font-weight:400}.card .pg-chips button:disabled{opacity:1}.pg-chips .locked .fuic{filter:grayscale(.8) brightness(.6)}
+.pg-fu{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;align-items:center}.pg-fu .fupaper.sm{width:104px}.pg-fu>.warn{grid-column:1/-1}
+.card.pg details.pg-fold{margin:0;border:0;background:#1b211e}.card.pg details.pg-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0 38px 0 14px;font-size:16px;color:var(--ink)}.card.pg details.pg-fold>summary small{font-size:13px;font-weight:400;color:var(--dim)}.pg-fold>div{padding:0 14px 12px}
+.card .pg-sw{position:relative;flex:none;display:block;width:48px;height:44px;min-height:0;padding:0;border:0;background:none}.pg-sw::before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:#3a413c}.pg-sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;border-radius:50%;background:#a8a496;transition:transform .15s}.pg-sw.on::before{background:#8a682e}.pg-sw.on::after{transform:translateX(20px);background:#f3d596}
+.card button.pg-swr{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:15.5px}.card.pg .pg-due{font-size:15px}
+.pg-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #262d2a}.pg-row>div{flex:1;min-width:0}.pg-row b{font-size:16px}.pg-row small{display:block;font-size:13px;line-height:1.45;color:var(--dim)}.pg-row.dim>div{opacity:.66}
+.pg-sub{font-size:13px;color:var(--dim)}.pg-act{display:flex;gap:8px;margin-top:10px}.card .pg-act button{flex:1;min-height:46px;border:1px solid #3a413c;border-radius:9px;background:none;color:#74776f;font-size:16px}.card .pg-act button.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:900}
+.pg-list.tight{gap:7px}.card button.pg-task{min-height:58px;padding:8px 13px}.pg-task b{display:block;font-size:15.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pg-task small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pg-task.call b,.pg-task.call small{white-space:normal}.card .pg-task .dif{margin:0 6px 0 0!important;padding:0 7px!important;font-size:12px!important;font-weight:400;vertical-align:1px}.card button.pg-task:disabled{opacity:.55}.pg-task .d1{color:#8ecfae}.pg-task .d2,.pg-task .d3{color:#e0b15a}.pg-task .d4{color:#f08a7b}
+.card.pg .items .ex-det{min-height:36px;min-width:0;padding:4px 12px 4px 0;border:0;color:#8fbfa8;font-size:14px}
+.pg-cave{display:grid;grid-template-columns:1fr 1fr;gap:9px}.card .pg-cave button{min-height:64px;padding:4px;border:1px solid #454d48;border-radius:12px;background:#1a201d;color:var(--ink);font-size:18px;font-weight:700}.pg-cave small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.pg-plus .pg-r{margin-top:6px;font-size:15px}.pg-price.warn{color:#e0735f!important}
+/* V17.6.45 第三批 */
+.pg-ic{width:46px;height:46px;flex:none;object-fit:contain}.pg-bar{height:5px;border-radius:3px;background:#343b37;overflow:hidden;margin:9px 0 5px}.pg-bar i{display:block;height:100%;background:var(--gold)}
+.pg-stat{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--dim)}
+.pg-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.pg-btns.n1{grid-template-columns:1fr}.pg-btns.n2{grid-template-columns:1fr 1fr}.pg-btns.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card .pg-btns button{min-height:44px;margin:0;padding:3px 4px;border:1px solid #5c635e;border-radius:9px;background:none;color:var(--ink);font-size:15px;line-height:1.25}.pg-btns button small{display:block;font-size:12px;color:inherit;opacity:.8}.card .pg-btns button.go,.card .pg-k.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}.card .pg-btns button:disabled,.card .pg-k:disabled{background:none;border-color:#2c332f;color:#74776f;opacity:1;font-weight:400}
+.card .pg-k{flex:none;font-size:15px}.card .pg-k.on{border-color:var(--gold);color:var(--gold)}.pg-em{flex:none;font-style:normal;font-size:13px;color:var(--dim)}
+.card.pg h4{margin:4px 0 -2px;font-size:15px}.card.pg .pg-list>.empty,.card.pg .pg-list>p{margin:0}.card.pg details.pg-bare>summary{display:none}
+.pg-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pg-slots div{padding:8px 4px;border:1px solid #2c332f;border-radius:10px;background:#141816;text-align:center;font-size:15px;color:var(--dim)}.pg-slots .on{border-color:#a07a3c;background:#241c10;color:var(--gold)}.pg-slots small{display:block;font-size:12.5px;color:var(--dim)}
+.pg-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg-g2 .pg-card{padding:8px 13px}.pg-g2 b{font-size:17px}.card.pg .pg-ft button.go small{display:block;font-size:12px;font-weight:400}
+.card.pg .items .dkpill,.card.pg .items .fuic{flex:none;margin:0}.card.pg .items .pg-sub{display:inline;margin-left:6px}
+.card.pg .pick{display:grid;grid-template-columns:1fr;gap:8px;margin:0}.card.pg .pick button{min-height:52px;padding:9px 14px;border:1px solid transparent;border-radius:12px;background:#1b211e;text-align:left}
+.card button.pg-man{min-height:0}.pg-man .tr{margin:8px 0 5px}.pg-blood p,.pg-blood .row{margin:6px 0 0}
+.card .pg-quest .mq-item,.card .pg-quest .mq-end{border:1px solid transparent;border-radius:12px;background:#1b211e;padding:12px 14px;margin:0}.card .pg-quest .mq-item.claim,.card .pg-quest .mq-end.got{border-color:#a07a3c;background:#241c10}.pg-quest .mq-clue{margin:0}.pg-quest .mq-end .mq-hd{display:flex;justify-content:space-between;gap:10px}.pg-quest .mq-end .mq-st,.pg-quest .mq-end .mq-d{font-size:13px;color:var(--dim)}.pg-quest .mq-end .mq-st{flex:none}.pg-quest .pg-card>.pg-fold{background:none!important}.pg-quest .pg-card>.pg-fold>summary{padding-left:0!important}.pg-quest .pg-card>.pg-fold>div{padding:0}.pg-bar .fav{background:#d78fb2}.pg-bar .same{background:#7fa8d8}.pg-bar .neg{background:#d0624f}.pg-quest .pg-row:last-child{border:0}.card .pg-done{opacity:.66}.pg-quest .pg-card small.gold{color:var(--gold)}
+/* V17.6.46 第四批 */
+.pg-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.pg-kv>div{padding:8px 3px;border-radius:10px;background:#1b211e;font-size:15.5px;font-weight:700;overflow-wrap:anywhere}.pg-kv small{display:block;font-size:12.5px;font-weight:400;color:var(--dim)}
+.pg-ln{display:grid;gap:6px;font-size:14.5px;line-height:1.5}.pg-ln>div{display:flex;gap:12px}.pg-ln>div>span:first-child{flex:none;width:32px;color:var(--dim)}.pg-ln>div>span:last-child{flex:1;min-width:0}.pg-card small.pg-txt{font-size:14.5px;line-height:1.6;color:#cfc8b8}
+.pg-tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pg-tiles .pg-card{min-height:62px;padding:10px 13px}.pg-tiles .pg-card:disabled{opacity:.6}.pg-tiles b{font-size:16.5px}
+.pg-tb table{margin:0!important}.pg-tb th{font-size:12.5px;font-weight:400;color:var(--dim)}.pg-tb td{padding:5px 0}.card.pg .pg-story{margin:0;font-size:15.5px;line-height:1.65}.pg-btns button.on{border-color:var(--gold)!important;background:#2c2413!important;color:var(--gold)!important}
+.pg-btns.n5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pg-btns .off{opacity:.35}.card.pg .shop-buy .off{opacity:.35}.card.pg .pg-lim{text-align:center;margin:-4px 0 0}.card.pg .secx-y{margin:0}.card.pg .pg-org{margin:-6px 0 0}
+.card.pg li.pg-card{list-style:none}.card.pg .secx-y>button{border:1px solid #5c635e;border-radius:9px;background:none;color:var(--ink)}.card.pg .secx-y>button:disabled{border-color:#2c332f;color:#74776f}.card.pg-sheet>.row button:focus-visible{outline:0}.card.pg #exTx{white-space:nowrap;overflow:hidden}
+.card.pg textarea.svt{height:44px;margin-top:9px;font-size:16px;resize:none;border-radius:9px}.card.pg .pg-fold .pg-card{padding:8px 0;background:none}
+.card.pg-sheet>*{margin:0 0 10px}.card.pg-sheet h3{margin:0 0 4px}.card.pg-sheet .pick button.go{background:var(--gold);color:#1a1408}.card.pg-sheet .pick button.go small{color:#4a3a18}.card.pg-sheet>.row:last-child{margin:0 -16px}.card.pg-sheet .items{padding:0}
+/* 底部展開 */
+.modal.sht{padding:0;place-items:end center;background:rgba(6,7,6,.68);animation-duration:.2s}
+.card.sht{width:min(440px,100%);max-height:calc(100dvh - var(--safe-top) - 40px);padding:16px 16px 0;border:0;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;background:#161b19}
+.card.sht h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:22px;letter-spacing:0}.card.sht h3 small{font-size:14px;font-weight:400;color:var(--dim)}
+.sht-kv{margin-bottom:10px}.card .sht-kv p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc8b8}.sht-kv p>b{margin-right:12px;font-weight:400}
+.card.sht h4{margin:4px 0 6px;font-size:15px}.card.sht .pick{margin:0 0 9px;gap:9px}.card.sht .pick.two{grid-template-columns:1fr 1fr}
+.card.sht .pick button{min-height:62px;padding:9px 13px;border:1px solid transparent;border-radius:12px;background:#232b27;text-align:left}.card.sht .pick button:disabled{background:#1a1f1d;opacity:1;color:#74776f}.card.sht .pick button:disabled small{color:#74776f}.card.sht .pick b{font-size:17px}.card.sht .pick [data-m=wtgo]{border-color:#a07a3c;background:#2c2413}
+.card.sht .seg button{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #454d48;border-radius:11px;background:none;color:var(--ink)}.card.sht .seg small{flex:1;text-align:left;font-size:13px;color:var(--dim)}.card.sht .seg em{font-style:normal;font-size:14.5px;color:#cfc8b8}.card.sht .seg b{font-weight:400}
+.card.sht>.row:last-child{margin:0 -16px;padding:4px 16px calc(8px + var(--safe-bot));background:#161b19;border:0}.card.sht>.row button{border:0;background:none;color:var(--ink)}
+/* V17.6.49 事件、結果與確認 */
+.card.pg.pg-scene{padding-top:0;gap:0;background:#0d0f0e;overflow:hidden}
+.pg-art{flex:1 1 0!important;min-height:calc(var(--safe-top) + 64px);margin:0 -16px -26px!important;background:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/wild.webp);background-position:0 0,36% 40%;background-size:100% 100%,cover;background-repeat:no-repeat}.pg-scene.art .pg-art{background-position:0 0,50% 62%}
+.pg-scene>.pg-hd{position:relative;min-height:40px}.card .pg-hd .dif{padding:2px 10px;border:1px solid;border-radius:12px;font-size:13.5px;font-weight:700}
+.card.pg>.pg-say{flex:0 1 auto;min-height:72px;overflow-y:auto;padding:10px 0 14px}.pg-say>*{margin:0 0 10px!important}.pg-say>:last-child{margin-bottom:0!important}.pg-say>p,.pg-say .mail-body{font-size:16.5px;line-height:1.72;color:#e4dcc8}.pg-say>p.small{font-size:14px;color:var(--dim)}.pg-say>p.warn{color:#e0735f}.pg-say>p.gold{color:var(--gold)}.pg-say .mail-from{font-size:13.5px}
+.card.pg>.pg-dock{flex:none;max-height:60%;overflow-y:auto;margin:0 -16px;padding:12px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632;display:grid;gap:9px}
+.card.pg .pg-dock .pick{gap:9px;margin:0}.card.pg .pg-dock .pick button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:56px;border:1px solid #4a524c}.pg-dock .pick b{grid-column:1;font-size:16.5px;line-height:1.4}.pg-dock .pick b:only-child{grid-column:1/-1}.pg-dock .pick small{grid-column:1;font-size:13px}.pg-dock .pick em{grid-column:2;grid-row:1/span 2;font-style:normal;font-size:15px;font-weight:700;color:var(--gold)}.pg-dock .pick em.warn{color:#f08a7b}.pg-dock .pick em.gtxt{color:#8fcfa6}
+.card .pg-dock .talbar{margin:0}.card .pg-dock .talbar button{min-height:44px;border-color:#5c635e;border-radius:9px;background:none;color:var(--ink);font-size:14.5px}.card .pg-dock .talbar button.on{border-color:var(--gold);background:#2c2413;color:var(--gold)}
+.pg-dock .fate-opts{margin:0}.card .pg-dock .row,.card.pg-ask>.row:last-child,.card.pg-ask .pg-wrap>.row{display:flex;gap:10px;margin:0}
+.card .pg-dock .row button,.card.pg-ask>.row button,.card.pg-ask .pg-wrap>.row button{flex:1;min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c;color:var(--ink);font-size:16px}
+.card .pg-dock .row button.go,.card.pg-ask>.row button.go,.card.pg-ask .pg-wrap>.row button.go{flex:1.5;border-color:var(--gold);background:var(--gold);color:#1a1408;font-size:17.5px;font-weight:900}.card .pg-dock .row button.go:disabled,.card.pg-ask .row button.go:disabled{border-color:#3a413c;background:none;color:#74776f;opacity:1}.card .pg-dock .row button:only-child,.card.pg-ask .row button:only-child{flex:1}
+.card.pg-ask .row button.risk{border-color:#c4604f;background:#3a1a15;color:#ffb3a5;font-weight:700}.card.sht .pick button.risk{border-color:#8a4335;background:#2a1714}.card.sht .pick button.risk b{color:#ffb3a5}
+.card.pg-ask>.row:last-child{margin:0 -16px;padding:8px 16px calc(12px + var(--safe-bot))}.card.pg-ask .pg-wrap{margin:0}.card.pg-ask .pg-wrap>.row{margin:14px 0 calc(12px + var(--safe-bot))}.card.pg-ask>p{font-size:15.5px;line-height:1.65}.card.pg-ask>p.small{font-size:14px}
+.card.sht.big{text-align:left}.card.sht.big.win,.card.sht.big:not(.fail):not(.win){text-align:center}.card.sht.big h3{font-size:30px;margin:6px 0 10px}.card.sht.big.win h3,.card.sht.big:not(.fail):not(.win) h3{justify-content:center;font-size:36px}
+.pg-gain{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg-gain>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border-radius:10px;background:#1b211e;font-size:15px}.pg-gain b{flex:none;font-size:17px}.pg-gain .wide{grid-column:1/-1}.pg-gain .bad{border:1px solid #7a3b31;background:#2a1714}.pg-gain .bad b,.pg-gain b.warn{color:#f08a7b}.pg-gain b.gtxt{color:#8fcfa6}
+.card.pg .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;padding:10px 14px;border:0;border-radius:10px;background:#1b211e;color:var(--ink);font-size:15px;line-height:1.5;text-align:left}.card.pg button.pg-li{min-height:46px}.pg-li span:last-child:not(:first-child){flex:none}
+.card.pg.rise>.pg-say{padding-bottom:26px}.card.pg.rise>*{text-align:center}.card.pg.rise>.pg-hd{justify-content:center}.card.pg.rise>.pg-hd h2{font-size:42px}.card.pg.rise>.pg-hd>div{display:none}
+/* V17.6.51 戰鬥、渡劫、衝關、控火、描符、坐化 */
+.pg-art.fx{background-position:0 0,50% 0,0 0,50% 62%!important;background-size:100% 100%,112% auto,100% 100%,cover!important;background-blend-mode:normal,screen,normal,normal}.pg-art.fx.vx{background-position:0 0,50% -24px,0 0,50% 62%!important;background-size:100% 100%,100% auto,100% 100%,cover!important}
+.pg-st{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.pg-st>div{min-width:0}.pg-st .w{grid-column:1/-1}.pg-st>div>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;font-size:14px;color:var(--dim)}.pg-st b{font-size:17px;color:#f3ead2}.pg-st .tr{height:9px;border-radius:5px;overflow:hidden}
+.card .pg-say>.intent{padding:11px 14px;border:1px solid transparent;border-radius:10px;background:#1b211e;font-size:16px;line-height:1.5}.card .pg-say>.intent.warn{border-color:#7a3b31;background:#2a1714;color:#ffb3a5;font-weight:700}.card .pg-say>.blog{min-height:0;margin:0 0 10px!important}.pg-say .blog p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc8b8}
+.pg-pips{display:flex;gap:8px}.pg-pips i{flex:1;height:9px;border-radius:5px;background:#2a312d}.pg-pips .on{background:#8fcfa6}.pg-pips .now{background:#c9b6ff;box-shadow:0 0 12px #a995ff}.pg-pips.ink .on{background:#8a6d3c}.pg-pips.ink .now{background:var(--gold);box-shadow:none}
+.pg-bt{display:grid;gap:9px}.card .pg-bt>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card .pg-bt>.esc{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.card .pg-bt button{min-height:48px;padding:4px;border:1px solid #4a524c;border-radius:11px;background:#1b211e;color:var(--ink);line-height:1.3}.pg-bt b{display:block;font-size:15px}.card .pg-bt small{display:block;font-size:12px;color:#a19c8f}.card .pg-bt button:disabled{opacity:.42}.card .pg-bt>.esc button{background:none}
+.card .pg-bt>.main button{min-height:68px}.pg-bt>.main b{font-size:17.5px;overflow-wrap:anywhere}.card .pg-bt>.main button.go{border-color:var(--gold);background:var(--gold);color:#1a1408}.card .pg-bt>.main button.go small{color:#4a3a18}
+.card.pg .pg-dock .pick.two{grid-template-columns:1fr 1fr}.card.pg .pg-dock .pick.two button{align-content:center}.pg-dock .pick.two em{grid-column:1/-1;grid-row:auto}
+.pg-odds{display:flex;gap:24px;align-items:flex-end}.pg-odds small{display:block;font-size:13.5px;color:var(--dim)}.pg-odds b{font-size:52px;font-weight:900;line-height:1.05;color:var(--gold)}.pg-odds.two b{font-size:42px}.card.pg .pg-say .items{margin:0;padding:0}.card.pg .pg-say .items button.craft-ready{border-color:#5c635e;background:none;color:var(--ink);font-weight:400}.card .pg-say h4{margin:0 0 4px!important;font-size:15px}
+.pg-q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 9px;text-align:center}.pg-q4.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.pg-q4.n2{grid-template-columns:1fr 1fr}.pg-q4>div{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 4px;border-radius:10px;background:#1b211e;font-size:14.5px;font-weight:700}.card .pg-q4 small{font-size:12.5px;font-weight:400;line-height:1.45;color:#b5af9f}.pg-q4 .dkpill,.pg-q4 .fuic{margin:0}.card .pg-wrap>p{margin:0 0 9px;font-size:15.5px}.card .pg-wrap>p.small{font-size:14px}.card.pg-ask .pg-wrap .pg-li{margin:0 0 7px}
+.card.pg.pg-play{gap:0;overflow:hidden}.card.pg.pg-play>.dkplay,.card.pg.pg-play>.fuplay{flex:1;margin:0!important;min-height:0;max-width:none;display:flex;flex-direction:column;gap:10px;overflow:visible}.pg-play .dkhead,.pg-play .fuhead{min-height:44px;margin:0;align-items:flex-end}.pg-play .dkhead b,.pg-play .fuhead b{display:flex;align-items:center;gap:4px;font-size:27px;font-weight:900;line-height:1.2;color:#f3ead2}.pg-play .fuhead b .fuic{width:28px;height:28px;font-size:16px}.pg-play .fuhead span,.pg-play .dkhead span{flex:none}
+.pg-play .dkscene{flex:1;height:auto;min-height:110px;margin:0}.pg-play .dkstove{transform:scale(var(--stove,1.5))}.pg-play .dkpd{position:absolute;right:12px;top:10px}
+.pg-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pg-two div{padding:9px;border-radius:10px;background:#1b211e;text-align:center;font-size:14px;color:var(--dim)}.pg-two b{display:block;font-size:23px;color:#f3ead2;font-variant-numeric:tabular-nums}.pg-play .dkscale{margin:0;font-size:14px;align-items:center}.pg-play .dkscale .gtxt{color:#8fcfa6}.pg-play .dkscale .warn{color:#f08a7b}.pg-play .dktrack{height:26px;margin:0}.pg-play #dknext{margin:0;text-align:center;font-size:13.5px;color:var(--dim)}
+.pg-play .pg-base{flex:none;margin:0 -16px;padding:12px 16px calc(6px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632}.card.pg-play .dkfirebtn{height:clamp(84px,14dvh,120px);margin:0;border-radius:14px;background:linear-gradient(#f0b26a,#d98a3c);font-size:23px;font-weight:900}.card.pg-play .dkfirebtn.held{background:linear-gradient(#ffd892,#f0a552)}.card.pg-play .pg-base .row{position:static;margin:6px 0 0;padding:0;border:0;background:none}.card.pg-play .dkplay .pg-base .row button{min-height:44px;border:0;background:none;color:#a19c8f;font-size:15px}
+.card.pg-play .fuplay .pg-base{padding-bottom:calc(12px + var(--safe-bot))}.card.pg-play .fuplay .pg-base .row{margin:0}.card.pg-play .fuplay .pg-base .row button{min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c}.pg-play .pg-mid{flex:1;min-height:0;display:grid;place-items:center}.card.pg-play .fuplay .fupaper{width:min(100%,calc((100dvh - var(--safe-top) - var(--safe-bot) - 270px)*.888));margin:0}.card.pg-play .fumsg{min-height:3em;margin:0;text-align:center;font-size:15.5px;line-height:1.5}
+.pg-scene.gone .pg-art{filter:grayscale(1) brightness(.72)}.card .pg-mark{padding:12px 14px;border:1px solid #a07a3c;border-radius:12px;background:#241c10}.card.big.pg-scene.gone .pg-hd h2{color:#e4dcc8}.card .pg-say>.pg-mark{font-size:15.5px}.pg-mark b{color:var(--gold)}
+.modal.pg.fit{place-items:end center;background:rgba(6,7,6,.68)}.card.pg.fit{height:auto;max-height:calc(100dvh - var(--safe-top) - 24px);padding-top:14px;border-top:1px solid #3a423d;border-radius:20px 20px 0 0;background:#161b19}.card.pg.fit>.pg-ft{background:#161b19}
+.card .pg-q{touch-action:manipulation}.card .pg-q[aria-expanded=true]{color:var(--gold)}
+.card.sht.create{padding-top:14px}.card.sht.create .seg{display:flex;flex-wrap:nowrap;gap:8px;margin:4px 0}.card.sht.create .seg button{flex:1;width:auto;min-height:44px;justify-content:center;padding:0 6px}
+.card .pg-due small{display:block;margin:2px 0 0}.card.sht .tp-warn{margin:8px 0;font-size:15px}.card.sht .seg button.on{border-color:var(--gold);background:#2c2413}.card.sht .seg em.gold{color:var(--gold)}.card.big.pg-scene{text-align:left}.card.pg-ask>.pick:last-child{margin-bottom:calc(16px + var(--safe-bot))}.card.pg-ask button:focus-visible,.pg-dock button:focus-visible{outline:0}
+.card .pg-lis{display:grid;gap:7px;margin:0 0 10px;padding:0;list-style:none}.card .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 14px;border-radius:10px;background:#1b211e;font-size:15px}.pg-li small{display:block;font-size:13px;color:var(--dim)}
+</style>
 <dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="提示"><div class="buy-pop-title" id="buyPopTitle" hidden></div><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
 
 <style>
@@ -750,6 +989,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 
 <script>
 {
+/* @jx:systems/test-preview */
 /* @jx:systems/realm-catalog */
 /* @jx:systems/character-roots */
 const SEASON=['洞外落了一場大雪。','山下桃花開了又謝。','有雀鳥在洞口築了巢。','聽聞清河坊市新開了一家丹鋪。','夜半風雷大作，你心神不動。','一隻山貓在洞外徘徊數日後離去。','石壁滲出的泉水結了薄冰。'];
@@ -821,7 +1061,7 @@ function careRisk(n){const R=[],end=S.m+n;
   return R}
 function careGate(n,rep){
   if(n>=12){const R=careRisk(n),C=(typeof cureRisk==='function')?cureRisk(n):[];if(R.length||C.length){const y=Math.ceil(n/12),A=careRiskObj(n),c=A.reduce((s,t)=>s+t.rate*y,0);
-    modal(`<h3>閉關前提醒</h3>${C.length?`<p><b class="warn">主線・阿禾</b></p><ul>${C.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">可以先到「主線」送續命藥材或續棺，再來閉關。</p>`:''}${R.length?`<p>這次閉關期間沒人餵養，下面的靈寵與坐騎會受影響：</p><ul>${R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">可以花靈石請靈獸師代為照料，期間忠誠不會下降。目前靈石 ${S.stones||0}。</p>`:''}
+    modal(`<h3>閉關前提醒</h3>${C.length?`<p><b class="warn">主線・阿禾</b></p><ul>${C.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">${h2Lock('shop')?'可以改選短一點的閉關。':'可以先到「主線」送續命藥材或續棺，再來閉關。'}</p>`:''}${R.length?`<p>這次閉關期間沒人餵養，下面的靈寵與坐騎會受影響：</p><ul>${R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small">可以花靈石請靈獸師代為照料，期間忠誠不會下降。目前靈石 ${S.stones||0}。</p>`:''}
       <div class="pick">${A.length?`<button class="go" data-m="ocare" data-id="${n}:${rep?1:0}:${y}" ${c&&(S.stones||0)>=c?'':'disabled'}><b>${careOnlyTxt(A)} ${y} 年並閉關</b><small>${careNames(A)}・花費 ${c} 靈石${(S.stones||0)<c?'（靈石不足）':''}</small></button><button data-m="pcpick" data-id="${n}:${rep?1:0}:0"><b>逐隻挑選</b><small>到託人照料頁自己決定託哪幾隻、託幾年</small></button>`:''}
       <button data-m="ocarego" data-id="${n}:${rep?1:0}"><b>直接閉關</b><small>照上面的情況變化</small></button></div>
       <div class="row"><button data-m="close">取消，先去處理</button></div>`);return true}}
@@ -932,7 +1172,7 @@ $('card').addEventListener('click',e=>{
   const xt=e.target.closest('button')?.dataset.xtgo;if(xt)return xtGo(xt);if(!m)return;
   if(m==='close'){
     if($('card').querySelector('[data-m=area2],[data-m=tourmore]')&&visitRead(true))return;
-    closeModal();render();return
+    navClose();render();return
   }
   if(m==='rolltip'){const ov=$('rollTipOv');if(ov)ov.hidden=false;return}
   if(m==='heal'||m==='wander'){m==='heal'?heal():wander();if(!S.dead){save();render()}}
@@ -941,6 +1181,7 @@ $('card').addEventListener('click',e=>{
   if(travel!==undefined&&(m==='area'||m==='tourgo')){
     const destination=(m==='area'?AREAS:TOURS)[i];
     if(!S||S.dead||!destination?.ok())return;
+    if(travel==='array'&&tpShort()){tpMsg=tpWarn();return tpPanel()}
     S.tpNext=travel==='array'?1:0;
   }
   if(m==='wtacc')return OH.wtacc(id,e);
@@ -1077,11 +1318,11 @@ function showEvent(area,ev){
 }
 function areaTripInfo(){const tp=tpOwn()||S.tpNext;const base=tp?`本趟走${tpOwn()?'洞府':''}傳送陣出行，一日來回（一般步行耗時一個月），可能有收穫，也可能負傷。`:`每次歷練耗時一個月，可能有收穫，也可能負傷。${rideTxt()?'<br><span class="gold">'+rideTxt()+'</span>':''}`;return `<p>${base}${hurt()?'<br><span class="warn">你帶傷在身，更容易重傷。</span>':''}</p>`}
 function areaModal(){
-  modal(`<h3>外出歷練</h3>${areaTripInfo()}${tpBtn()}<div class="pick">${AREAS.map((a,i)=>`<button data-m="area" data-i="${i}" ${a.ok()?'':'disabled'}><b>${a.n}</b><small>${a.ok()?a.d:(typeof a.why==='function'?a.why():a.why)}</small></button>`).join('')}</div><div class="row"><button data-m="close">回洞府</button></div>`);
+  modal(`<h3>外出歷練</h3>${areaTripInfo()}${tpBtn()}<div class="pick">${AREAS.map((a,i)=>`<button data-m="area" data-i="${i}" ${a.ok()?'':'disabled'}><b>${a.n}</b><small>${a.ok()?a.d:(typeof a.why==='function'?a.why():a.why)}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
 }
 function tourTripInfo(){const tp=tpOwn()||S.tpNext;const base=tp?`本趟走${tpOwn()?'洞府':''}傳送陣出行，一日來回（一般遊歷十日）；`:`每趟遊歷十日（坐騎、飛行法寶可縮短，傳送陣一日來回）；`;return `<p>${base}遇到的事若選擇多留，會再多花時間。行善幫人越多，心境成長越多；袖手旁觀，可能種下心魔、心境下滑。${S.shxFree?'<br><span class="gold">上品神行符的餘力未散，此行不耗時間。</span>':has('shx')?`<br><span class="gold">身上有神行符，此行不耗時間${pqGrade(pqBestKey('shx'))===1?'（下品，七成機會）':pqGrade(pqBestKey('shx'))===3?'（上品，連下一趟也免）':''}。</span>`:''}${!tp&&rideTxt()?'<br><span class="gold">'+rideTxt()+'</span>':''}</p>`}
 function tourModal(){
-  modal(`<h3>下山遊歷</h3>${tourTripInfo()}${tpBtn()}<div class="pick">${TOURS.map((a,i)=>`<button data-m="tourgo" data-i="${i}"><b>${a.n}</b><small>${a.d}</small></button>`).join('')}</div><div class="row"><button data-m="close">留在洞府</button></div>`);
+  modal(`<h3>下山遊歷</h3>${tourTripInfo()}${tpBtn()}<div class="pick">${TOURS.map((a,i)=>`<button data-m="tourgo" data-i="${i}"><b>${a.n}</b><small>${a.d}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
 }
 function explore(i){
   const area=AREAS[i];if(!area.ok())return;
@@ -1682,7 +1923,12 @@ const pickT=(P,d)=>{const c=(d-1)/3*(P.length-1),rec=S?(S.rd??=[]):[];let id;
 const TP_COST=()=>S.zhen?.arr?.chuansong?0:([30,30,80,200,500,1200,2400][S.realm]??2400);
 const tpOwn=()=>!!S.zhen?.arr?.chuansong;
 /* @jx:systems/mount-travel */
-function tpBtn(){return tpOwn()?'':`<div class="seg"><button data-m="tpn" class="${S.tpNext?'on':''}">${S.tpNext?'已選：':''}下次走傳送陣（${TP_COST()}靈石・一日來回）</button></div>`}
+// 傳送陣要付得起才選得上；付不起就在原面板用紅字說明，不扣靈石、不推進時間
+let tpMsg='';
+const tpShort=()=>!tpOwn()&&(S.stones||0)<TP_COST();
+const tpWarn=()=>`靈石不足：傳送陣要 ${TP_COST()} 靈石，目前只有 ${fmtStones(S.stones||0)}。`;
+function tpPanel(){(/^下山遊歷/.test($('card').querySelector('h3')?.textContent||'')?tourModal:areaModal)()}
+function tpBtn(){if(S.tpNext&&tpShort()){S.tpNext=0;tpMsg=tpWarn()}const msg=tpMsg;tpMsg='';return tpOwn()?'':`<div class="seg"><button data-m="tpn" class="${S.tpNext?'on':''}">${S.tpNext?'已選：':''}下次走傳送陣（${TP_COST()}靈石・一日來回）</button></div>${msg?`<p class="warn tp-warn" role="alert">${msg}</p>`:''}`}
 /* ---- 代煉、拍賣、黑市 ---- */
 /* @jx:systems/commission */
 /* @jx:systems/auction */
@@ -1701,7 +1947,7 @@ const TITLES=[
 function titleSec(){const U=TITLES.filter(t=>t[2]());return `<details class="fold" data-fold="titles" ${foldO('titles',false)}><summary>稱號<small>已得 ${U.length} 個${S.title?`・掛著「${esc(S.title)}」`:''}・未得 ${TITLES.length-U.length} 個</small></summary><p class="small">稱號不是境界，是你這一生做過的事。可以選一個掛在名字前。</p>${U.length?`<div class="seg">${U.map(t=>`<button data-m="title" data-id="${t[0]}" class="${S.title===t[0]?'on':''}">${t[0]}</button>`).join('')}</div>`:''}<p class="small">${TITLES.filter(t=>!t[2]()).map(t=>`${t[0]}：${t[1]}`).join('　')}</p></details>`}
 {const bm0=bagModal;bagModal=function(){bm0();const c=$('card'),row=c.querySelector('.row');if(row)row.insertAdjacentHTML('beforebegin',titleSec())}}
 Object.assign(OH,{
-  tpn:()=>{S.tpNext=S.tpNext?0:1;closeModal();save();render()},
+  tpn:()=>{if(!S.tpNext&&tpShort())tpMsg=tpWarn();else S.tpNext=S.tpNext?0:1;save();render();tpPanel()},
 /* @jx:systems/market-controls */
   title:id=>{S.title=S.title===id?'':id;save();render();bagModal()}
 });
@@ -1927,7 +2173,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>煉氣期盡早加入宗門或書院：靈石靠宗門任務（尤其 4～5 星與組隊）、歷練、遊歷與靈田累積，優先投資「聚靈陣 → 靈石輔修 → 聚靈戒／心紋法寶」，築基後記得換高階功法避免跨階衰減。</li>
 <li>衝元嬰心魔關前拉滿心境並備妥清心丹；衝化神三道天雷前務必準備中／上品護身符、本命法寶與回春丹；遇到星源類天地靈物記得收服並閉關煉化。</li>
 <li>多經營人際與道侶（雙修加速且各有獨立劇情線）；金丹以上坐化會留下前世印記延續至下一世，煉虛巔峰根基滿 10/10 圓滿坐化還可多帶一項印記。</li>
-<li>到化神後記得收服天地靈物，在「洞府經營・靈物錄」參悟法則；至少一道法則小成才能衝擊煉虛。</li>
+<li>到化神後記得收服天地靈物，在「洞府經營・靈物錄」參悟法則；至少一道法則小成才能衝擊煉虛（首頁「準備衝擊煉虛」的清單可以直接點過去）。</li>
 </ul>
 </div></details>
 <details><summary>一、開局：出身與資質</summary><div class="hb">
@@ -1945,12 +2191,13 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>以五段序章開場，男角、女角各有不同的對象、信物與稱呼。</li>
 <li>主畫面會出現「主線」橫條：平時低調，達成條件或有新劇情時亮起金框，點進去接著走。</li>
+<li><b>執念未了結前</b>（新版首頁，只限改版後才開始的角色；改版前的存檔照樣有「江湖」）：畫面只留主線要用的功能。底部第二格是「坊市」；委託板、仙途指引、任務、人際先不出現，訪客與口信也先不來，歷練中遇到的人好感照記。了結後全部開放，第二格變回「江湖」。支線、里程碑獎勵、續命與章回紀錄都在「主線」頁（奇藥救親要踏入煉氣、坊市開放後，才能送藥回鄉）；已有道侶時，點名字可以找到道侶。</li>
 <li>煉氣、築基、金丹各有主線小任務，突破築基、金丹會觸發大境界事件；沿途另有 10 則江湖奇遇，輪完前不重複。</li>
 <li>修到金丹中期還沒了結恩怨，會遇到「心結瓶頸」：橫條亮紅框，修為卡在九成（這段期間閉關，修為不再增加的月份不扣輔修靈石），要依提示完成主線（悔婚雪恥是赴青雲台了斷；奇藥救親依進度是赴血丹窟、回丹房煉九陽續髓丹，或替阿禾討回公道）才能繼續突破。</li>
 <li><b>略過小任務</b>：小任務沒做完也可以直接突破（煉氣→築基、築基→金丹），金丹中期也會直接進入終章。突破前的「衝關之前」視窗、金丹初期的主線橫條與終章來信，會列出將被略過的任務與少拿的獎勵（任務完成獎勵、該階段最後一項的丹藥，以及可能拿到的破綻）。</li>
 <li><b>任務獎勵與進度</b>：小任務與大任務完成時，除了選項本身的收穫，還會另外發放黃字的【任務完成獎勵】（修為依該境界一小層的 5%～15%、靈石；每個境界最後一項小任務與大任務另有丹藥或材料）。任務要求的「外出歷練或下山遊歷 N 次」兩者都算；「宗門任務 N 則」包含任務清單與找上門的事。主線橫條上的紅字是目前進度，做滿會變成金色。</li>
 <li><b>破綻</b>：最後一戰「正面決戰」每條破綻 +10% 勝算；破綻 5 條以上或心境 85 以上時，第三個選項的勝算是 88%。</li>
-<li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石，最多預先續到 30 年後；續滿時按鈕會變灰，不會白扣）。閉關按鈕上方會顯示阿禾還能撐多久、閉關一年／十年後剩多少（紅字表示有危險）；閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前也會提醒。九陽續髓丹只能自己煉，不能找人代煉。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品）；丹藥品級決定阿禾醒來後的樣子，九轉時阿禾會覺醒靈根、成為修士。</li>
+<li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石，最多預先續到 30 年後；續滿時按鈕會變灰，不會白扣）。閉關按鈕上方會顯示阿禾還能撐多久、閉關一年／十年後剩多少（紅字表示有危險）；閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前也會提醒。九陽續髓丹只能自己煉，不能找人代煉。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品；丹道或藥材不足時主線會寫明還差什麼，炸爐蠱母不會消失，補齊藥材可再煉）；丹藥品級決定阿禾醒來後的樣子，九轉時阿禾會覺醒靈根、成為修士。</li>
 </ul></li>
 <li><b>創角擲骰</b>：天資可無限次重擲，滿意了再入山修行。前世印記固定，不受重擲或半妖的對應天資修正影響。</li>
 <li><b>靈根</b>：決定修煉速度。天靈根最快，再來是雙、三、四靈根，偽靈根最慢（不到天靈根的三分之一）。四靈根、偽靈根閉關較易頓悟，服用增加修為的丹藥藥效也較好（四靈根 +20%、偽靈根 +35%），而且大器晚成、壽元較長（四靈根 +5%、偽靈根 +10%）。</li>
@@ -1961,16 +2208,20 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
-<li><b>主畫面第一行</b>：「閉關」「委託板」「下一步」。<b>下一步</b>的大字直接寫你現在該做的事（例：百草谷採藥），小字寫進度；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
+<li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。中間最多兩條：上面一條是最急的提醒（受傷、被追捕、被記過、心中有愧；阿禾只剩 3 年或玉棺只剩 10 年內會排到最前面），其餘點「還有」看全部狀態；下面一條是主線或指引，只寫重點，點開看全文。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
+<li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）；歷練與遊歷的結果頁，點上方山水等於「回洞府」。歷練與遊歷的面板可以選「傳送陣」：付靈石換一日來回，出發時才扣；靈石不足時選不上，會用紅字寫明費用與目前靈石。結果頁的綠字是得到的，紅字是失去的；出關時「要處理的事」可以直接點過去，辦完按返回會回到出關頁。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
+<li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
+<li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
+<li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成，達成後變成領獎，領完換下一項；不想做可按「略過這一項」。仙途指引排在最前面；都做完了才顯示已接江湖委託的<b>下一步</b>（可以交付或快到期時，底部「江湖」會有紅點），沒接委託就顯示<b>下一個大境界</b>的準備與成功率。委託的下一步會直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
 <li><b>江湖委託板</b>：散修也能接的委託，每月初刷新 5 張（舊的未接委託消失），五張全做的靈石上限：煉氣 132、築基 390、金丹 1,140、元嬰 3,000、化神 7,200、煉虛 15,000；每月一張是高價委託。接單時就鎖定報酬，接單當月與下個月都可以交，逾期失效。出發前會先算來回與辦事要幾天，來不及在期限內辦完就不讓出發（不扣時間、不扣東西），入口會寫「來不及在期限內辦完」。做法固定三步：接單 → 到卡上寫的地點（外出歷練或下山遊歷的視窗最上方會出現這張單的入口，一趟約十天）做事 → 回委託板交付領賞。護送、護法、守衛遇到敵人可以繞路或撤退；輸了或撤退只是這張單失效，不扣修為、不掉錢。做完的委託不會再出現，湊不滿五張就少一張。修復類可以選「全領靈石」或「部分靈石＋材料」。</li>
-<li><b>閉關</b>：最穩定的修為來源。主畫面第一行第一顆「閉關」打開閉關面板：上方是<b>一月／一年／十年</b>（化神以後再加五十年／百年）快捷鍵，下方標著預計修為；也可以在下面自訂年數（化神以前 1～10 年，化神以後 1～100 年），送出前會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
+<li><b>閉關</b>：最穩定的修為來源。首頁的「閉關」打開修煉面板：先選<b>一月／一年／三年／五年／十年</b>（化神以後是一月／一年／十年／五十年／百年），右上標著預計修為，再按「開始閉關」；也可以選「自訂」（化神以前 1～10 年，化神以後 1～100 年），自訂面板會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
 <li><b>每月修為</b>受靈根、悟性、境界、功法、洞府、心境、傷勢影響。受傷時修煉 −30%。歷練、完成任務與耗時百藝可累積長期修煉心得（上限分別 +20%、+15%、+15%），並取得依實際耗時計算的修為；閉關本身也會累積「閉關悟道」心得（每閉關兩年 +1%，上限 +15%）。</li>
 <li><b>靈石輔修</b>：打開後，閉關時每月耗靈石、修煉 +50% 起（若有聚靈陣，還可額外吃聚靈陣半數加成）。只在閉關時生效。境界越高耗費越多（凡人到煉虛每月 1／2／6／15／35／70／140 靈石）。</li>
 <li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，會先推算這段期間每次年底結算怎麼扣（預繳 → 貢獻 → 靈石，每點貢獻 3 靈石；開著靈石輔修時先扣掉輔修會用的靈石）。只有算出會繳不齊時才跳出提醒，列出哪一年起不足，可以先用貢獻、或貢獻＋靈石預繳幾年再閉關；直接閉關的話，繳不齊的那一年年底前會叫醒你一次。自訂閉關的面板上直接顯示這段預估。</li>
 <li><b>瓶頸</b>：修為滿了不會再增加，要按「嘗試突破」。按鈕會顯示成功率。</li>
-<li><b>境界表</b>：點主畫面的境界大圓圈，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神、化神參悟、衝煉虛等大關的提醒（含目前心魔關成功率）。</li>
+<li><b>境界表</b>：點首頁的境界名稱，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神、化神參悟、衝煉虛等大關的提醒（含目前心魔關成功率）。</li>
 <li><b>突破失敗</b>：心境下降，但下次成功率提高（最多累積四次）；大境界失敗有機會進入「半步」，下次再加成。</li>
-<li><b>療傷</b>：受傷時修煉速度只剩七成、突破率 −10%，建議先療傷。主畫面紅字後面會出現「閉關療傷」，自己選閉關多久，系統會算出痊癒時間。專心療傷比平常快一倍（金剛天賦再快一倍，在宗門或書院洞府再快三成），但這段時間不增修為。平常閉關、歷練、遊歷時傷也會逐月自然好轉；回春丹一顆減六個月。</li>
+<li><b>療傷</b>：受傷時修煉速度只剩七成、突破率 −10%，建議先療傷。首頁紅框裡有「療傷」，自己選閉關多久，系統會算出痊癒時間。專心療傷比平常快一倍（金剛天賦再快一倍，在宗門或書院洞府再快三成），但這段時間不增修為。平常閉關、歷練、遊歷時傷也會逐月自然好轉；回春丹一顆減六個月。</li>
 <li><b>根基</b>（0～10）：卡在瓶頸時繼續閉關別急著跳過，打磨根基能直接提高突破成功率、戰鬥靈力上限，並加快傷勢恢復。</li>
 <li><b>衝關連敗保底</b>（金丹以上）：衝關失敗扣心境時最低只扣到 30（已低於 30 的不再扣）；同一個瓶頸連敗時，第 3 敗起每次只損瓶頸修為的一成，心魔反噬也不再另外扣修為；衝關失敗造成的傷勢最多累積 36 個月。衝關成功一次就重算。煉氣、築基與渡天劫失敗不適用。</li>
 <li><b>心境</b>：建議維持在 <b>80 以上</b>（修煉 ×1.1）；太低會拖慢修煉、降低突破率與心魔關把握。掉到 50 以下可下山遊歷行善、靜心或服清心丹回復。</li>
@@ -2014,7 +2265,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>手動</b>：每回合看對手的「意圖」再決定行動。
 <ul>
 <li>攻擊；鬥技（耗 30 靈力，傷害較高，依功法不同有回血、減傷等效果）。</li>
-<li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦。重擊即使防禦，仍可能受到 50 點以上的傷害；生命低時先服回春丹或撤退。</li>
+<li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦；那一回合「防禦」會變成金色提醒你，其餘時候金色是「攻擊」。這兩顆和法術固定在最底一排，逃跑、遁地符與速戰速決在最上排。重擊即使防禦，仍可能受到 50 點以上的傷害；生命低時先服回春丹或撤退。</li>
 <li>同行：和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老一起打的戰鬥，同伴每回合約三成機會出手，傷害約是你普通攻擊的一半，戰報用金色字寫出。速戰速決時同伴不出手。</li>
 <li>對手「防守」時，你的傷害減半。</li>
 <li>丹藥、符籙、戰鬥陣盤、靈寵助攻、遁地符、逃跑。</li>
@@ -2053,10 +2304,10 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>丹房</b>：照丹方煉丹，有成功率，失敗會炸爐。每張丹方旁有「<b>手動控火</b>」：按住升火、放開降溫，讓白線停在綠色區間，一爐只要幾秒（聚氣丹、清心丹 3 秒，回春、培元、築基丹 4 秒，結丹、凝嬰、大還丹 5 秒，元嬰丹 6 秒，天品神丹 7 秒）；穩定率 40% 起下品、63% 起中品、80% 起上品、92% 起九轉，未達 40% 炸爐。丹道越高（有丹心天賦更好），綠色區間越寬；帶傷會變窄。</li>
 <li><b>丹藥品級</b>：一般煉製、坊市買到的都是中品；下品藥效約七成半，上品一又四分之一倍，九轉一倍半（回春丹分別減 4／6／8／12 個月的傷），賣價也跟著高低。任務、事件要「某種丹藥」時各品級都算，先扣中品；衝關前的清心丹會挑最好的一枚。</li>
-<li><b>符房</b>：分「畫符」「符譜」兩頁。畫符頁上方可左右滑動選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。符譜可查十種符的靈紋與三種品級效果。也可以自行摸索新符。</li>
+<li><b>符房</b>：上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
 <li><b>符籙品級</b>：一般繪製、坊市買到的都是中品。下品較弱（例如遁地符七成脫身、火球符勝算 +10%），上品較強（例如神行符連下一趟也免耗時、護身符擋傷再加心境）。自動使用的符（神行、護身、遁地、破禁）會先用品級最好的。</li>
-<li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋），也能修復法寶、煉坐騎法寶。</li>
-<li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務。</li>
+<li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。裝備中的法寶也能直接在「行囊 → 法寶」強化、修復。</li>
+<li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務，分成四個分頁。</li>
 </ul>
 <p>每一藝都有等級與經驗條，越熟練成功率越高。研讀典籍可以增加心得、覺醒天賦、找到失傳的配方。</p>
 <p><b>事件也給百藝經驗</b>：歷練、遊歷、宗門任務裡用丹、符、器、陣檢定成功，可得 2 點經驗（耗時一個月以上、補封印、上古大陣等大事 3 點）；文中確實動手煉丹、畫符、鍛造、佈陣的事件也有 1～3 點。失敗不給。事件給的經驗只累積到 15 點（二品）為止，之後要親手煉製才會再進步。百花谷（丹）、玄符閣（符、陣）、千機樓（器）弟子在本行事件多 +1，天衍書院則靠講堂。</p>
@@ -2083,7 +2334,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>煉氣以後建議盡早加入宗門（十二個，含兩個邪教）或天衍書院，散修沒有洞府修煉加成。新手求穩可選<b>青雲宗</b>（資源全、任務貢獻與劍器強化 +10%）或<b>寒月宮</b>（心境衰減減半、突破 +5%、心魔關 +10%）；愛玩百藝可選<b>百花谷／玄符閣／千機樓</b>；愛自由遊歷可選<b>雲遊散盟</b>。</li>
 <li><b>靈石賺取與投資</b>：宗門／書院任務（尤其 4～5 星與組隊任務）會額外撥發靈石津貼，外出歷練與下山遊歷亦有機會獲得靈石，搭配靈田種高階藥草最穩。靈石建議優先投資「<b>洞府聚靈陣 → 開啟靈石輔修 → 聚靈戒／心紋法寶</b>」。</li>
-<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設只顯示換得起的，取消勾選可看全部；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
+<li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處（年貢的「還差」是扣掉帳上貢獻與靈石可抵後的淨差），離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
 <li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>
@@ -2121,10 +2372,10 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>名聲</b>：惡名昭彰、無名之輩、小有名氣、一方俠士、名動一方，影響坊市價格、支線獎勵、宗門入門條件。一方俠士起坊市九五折；名動一方坊市九折、宗門貢獻 +10%。名聲與因果超過 ±10 後，每年會慢慢回歸一些。</li>
 <li><b>因果</b>：行善為正、作惡為負；影響奇遇與凶險機率、心魔。</li>
 <li><b>心魔</b>：虧心事做多了，突破時更難；行善可能化解。最多累積 9 層。金丹衝元嬰的心魔關，因果最多加減 20%。</li>
-<li><b>天賦</b>：在歷練、遊歷、百藝、行善中覺醒，每種天賦對應一個系統（例如丹心：煉丹成功率 +15%）。在行囊可以查看。「坐忘」（閉關修煉 +10%）要累計閉關滿一百年後，才有機會在「閉關十年」時覺醒。</li>
+<li><b>天賦</b>：在歷練、遊歷、百藝、行善中覺醒，每種天賦對應一個系統（例如丹心：煉丹成功率 +15%）。點首頁左上角的名字，在「天賦」查看。「坐忘」（閉關修煉 +10%）要累計閉關滿一百年後，才有機會在「閉關十年」時覺醒。</li>
 <li><b>心魔幻影</b>：因果 −4 以下且築基以上時，在黑霧山脈、古修遺跡歷練可能遇到惡念化成的心魔幻影攔路。斬散它可去掉一層心魔、心境 +3；打輸會受傷、心境大損。</li>
 <li><b>血脈</b>：龍、鳳、雷、玄龜、古魔，特定事件或衝關時可能覺醒，元嬰後可返祖。</li>
-<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前（行囊裡的「稱號」平常收成一行，點開才能選擇或查看未得稱號的條件）；畫面左上角第一行是稱號（和「存檔」同一排），第二行是名字（和名聲、「玩法說明」同一排）。</li>
+<li><b>稱號</b>：依事蹟解鎖，可以掛在名字前（點首頁左上角的名字 →「身世」→「稱號」，可選擇或查看未得稱號的條件；名聲、因果、出身血脈也在「身世」）；畫面左上角第一行是稱號（和「存檔」同一排），第二行是名字（和名聲、「玩法說明」同一排）。</li>
 </ul>
 </div></details>
 
@@ -2817,7 +3068,7 @@ Object.assign(OH,{
 /* 救親第一封家書：列出續命的辦法 */
 function cureWaysTxt(){const g=MSHOP.find(v=>v.id==='ginseng'),gp=g?mprice(g):0,hp=price('heal')*2,st=S.stones||0;
   const L=[`百年紫參（坊市藥材行約 ${gp} 靈石，也能種在靈田）：多撐 2 年${gp&&st>=gp?'・你現在買得起':''}`,`回春丹兩顆（坊市丹鋪約 ${hp} 靈石）：多撐 1 年${st>=hp?'・你現在買得起':''}`,'火靈芝（黑霧山脈、靈田）：多撐 4 年'];
-  return `\n\n——續命的辦法：到「主線」把藥送回青石村。\n${L.map(x=>'・'+x).join('\n')}\n病勢最多能壓到 10 年。`}
+  return `\n\n——續命的辦法：${h2Lock('shop')?'踏入煉氣、坊市開放後，':''}到「主線」把藥送回青石村。\n${L.map(x=>'・'+x).join('\n')}\n病勢最多能壓到 10 年。`}
 
 /* ===== v17.6.7：半妖修煉人族功法較慢 ===== */
 /* @jx:systems/race-cultivation */
@@ -3925,12 +4176,19 @@ function buildCureIntro(step, f) {
   };
 }
 
+/* 蠱母到手後還差哪一步：丹道不足 → 缺藥材 → 開爐 */
+function cureStepTxt() {
+  const r = RECIPES.find(x => x.cure), lack = Object.entries(r.mat).filter(([k, n]) => pqCount(k) < n).map(([k]) => ITEMS[k].n);
+  if (rLock(r)) return `蠱母已到手！丹道先修到${ATITLE[r.lv]}（目前：${ATITLE[alchLv()]}），才能煉九陽續髓丹`;
+  if (lack.length) return `蠱母已到手！還缺${lack.join('、')}，湊齊後到丹房煉九陽續髓丹`;
+  return '蠱母已到手！到「百藝・丹房」親手控火煉製九陽續髓丹';
+}
 function cureGuide(f, dAdv, dCraft, dTask) {
   const st = cureSickTxt(f);
   if (fateBlocked() && !f.gumuGot && S.m < (f.finalNextM || 0)) return { txt: `血丹窟一戰負傷，九霄曆 ${Math.floor(f.finalNextM / 12) + 1} 年後可再戰`, sub: '金丹中期瓶頸鎖定' };
-  if (fateBlocked()) return { txt: f.aheDead ? '已至金丹中期、修為受阻！點擊主線赴血丹窟，替阿禾討回公道' : (f.gumuGot ? '蠱母已到手！到「百藝・丹房」親手控火煉製九陽續髓丹' : '已至金丹中期、修為受阻！點擊主線赴血丹窟奪取蠱母'), sub: '金丹中期瓶頸鎖定' };
+  if (fateBlocked()) return { txt: f.aheDead ? '已至金丹中期、修為受阻！點擊主線赴血丹窟，替阿禾討回公道' : (f.gumuGot ? cureStepTxt() : '已至金丹中期、修為受阻！點擊主線赴血丹窟奪取蠱母'), sub: '金丹中期瓶頸鎖定' };
   const P = f.phase;
-  if (P === 1) return S.xw >= need() ? { txt: '靈氣已盈，請在洞府按「嘗試突破」踏入煉氣期', sub: '凡人篇・引氣入體' } : { txt: f.aheDead ? '閉關引氣入體、突破煉氣' : '閉關引氣入體、突破煉氣；別忘了到「主線」送藥回鄉續命', sub: '凡人篇・引氣入體' };
+  if (P === 1) return S.xw >= need() ? { txt: '靈氣已盈，請在洞府按「嘗試突破」踏入煉氣期', sub: '凡人篇・引氣入體' } : { txt: f.aheDead ? '閉關引氣入體、突破煉氣' : '閉關引氣入體、突破煉氣'+(h2Lock('shop')?'':'；別忘了到「主線」送藥回鄉續命'), sub: '凡人篇・引氣入體' };
   if (P === 11) return S.org ? { txt: `在「宗門・書院」完成任務・${Math.min(10, dTask)}/10 則`, sub: '煉氣小任務 1/5・藥房的門' } : { txt: '先拜入宗門或書院，並完成 10 則任務', sub: '煉氣小任務 1/5・藥房的門' };
   if (P === 12) return { txt: `在「百藝」親手煉製成品・${Math.min(5, dCraft)}/5 件（煉丹最好）`, sub: '煉氣小任務 2/5・第一爐藥' };
   if (P === 13) return { txt: `「外出歷練」或「下山遊歷」・${Math.min(15, dAdv)}/15 次`, sub: '煉氣小任務 3/5・蠱的痕跡' };
@@ -3947,7 +4205,7 @@ function cureGuide(f, dAdv, dCraft, dTask) {
   if (P === 32) return { txt: `「外出歷練」或「下山遊歷」・${Math.min(15, dAdv)}/15 次`, sub: '金丹小任務 2/3・血丹窟' };
   if (P === 33) return { txt: '金丹修為過半（金丹初期一半以上）', sub: '金丹小任務 3/3・最後一夜' };
   if (P === 34) return { txt: '閉關修至金丹中期，赴血丹窟', sub: '終戰前夕' };
-  if (P === 41) return { txt: '到「百藝・丹房」親手控火煉製九陽續髓丹', sub: '開爐' };
+  if (P === 41) return { txt: cureStepTxt(), sub: '開爐' };
   return { txt: st, sub: '主線' };
 }
 
@@ -4211,7 +4469,7 @@ function cureResolve(fn, f, needS) {
   const go = p => { f.phase = p; snapFateProgress(f); };
   let res = '';
   switch (fn) {
-    case 'cur_p0': f.phase = 1; f.sick = CURE_START; res = '你踏上了青雲山的石階。阿禾的病勢開始倒數：還能撐 6 年。到「主線」可以送續命藥材回鄉。請先閉關引氣入體，踏入煉氣期。'; break;
+    case 'cur_p0': f.phase = 1; f.sick = CURE_START; res = '你踏上了青雲山的石階。阿禾的病勢開始倒數：還能撐 6 年。'+(h2Lock('shop')?'請先閉關引氣入體。踏入煉氣、坊市開放後，就能送續命藥材回鄉。':'到「主線」可以送續命藥材回鄉。請先閉關引氣入體，踏入煉氣期。'); break;
     case 'cur_p1_a': go(11); XJ_(5); res = '你把信貼身收好，心境 +5。煉氣小任務 1/5 開啟：拜入宗門或書院，完成 10 則任務。'; break;
     case 'cur_p1_b': if ((S.stones || 0) < 30) return { lackSt: 30 }; go(11); S.stones -= 30; sick(6); res = '你把身上所有的錢都換成了一株紫參，托商隊寄了回去。病勢多撐 6 個月。煉氣小任務 1/5 開啟：拜入宗門或書院，完成 10 則任務。'; break;
     case 'cur_q11_a': go(12); f.flaw++; XJ_(3); res = '「血煞宗。」那三個字你記住了。破綻 +1、心境 +3。下一任務：在「百藝」親手煉製 5 件成品。'; break;
@@ -4699,7 +4957,7 @@ function openFateModal() {
     ? `<div class="mail-hist">${f.hist.slice().reverse().map(x => { const [a, r] = fateRewSplit(x); return r ? `<div>${esc(a)}<br><span style="color:var(--gold,#d8b06a)">${esc(r)}</span></div>` : `<div>${esc(x)}</div>`; }).join('')}</div>`
     : '<p style="font-size:12.5px;color:var(--dim)">尚無章回紀錄。</p>';
   modal(`<h3>主線・${def ? def.n : ''}</h3><p style="font-size:14px;line-height:1.6">${status}</p>${f.id === 'cure' && !f.done ? cureActions(f) : ''}${histHtml}
-    <div class="row"><button type="button" class="go" data-m="close">回洞府</button></div>`);
+    <div class="row"><button type="button" class="go" data-m="close">返回</button></div>`);
   blurModalFocus();
 }
 
@@ -4887,6 +5145,14 @@ Object.assign(OH,{
   hcare:id=>{const [n,y]=id.split(':').map(Number);careBuyRisk(n,y);closeModal();healOk=1;healGo(n)}
 });
 {const c0=closeModal;closeModal=function(){careCtx=null;careOpen=null;return c0.apply(this,arguments)}}
+
+/* @jx:systems/home */
+/* @jx:systems/pages */
+/* @jx:systems/pages-life */
+/* @jx:systems/pages-sect */
+/* @jx:systems/nav */
+/* @jx:systems/pages-event */
+/* @jx:systems/pages-act */
 
 }
 </script>

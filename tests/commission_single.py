@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-url='https://ron851009.github.io/jiuxiao-game/'
+url='https://jiuxiao-test.pages.dev/'
 html=Path('index.html').read_text()
 slot='jiuxiao_map_rebased_v1_slot_1'
 with sync_playwright() as pw:
@@ -15,6 +15,7 @@ with sync_playwright() as pw:
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html;charset=utf-8') if r.request.url==url else r.abort())
+        p.add_init_script("try{localStorage.setItem('jx_home','old')}catch{}")
         p.goto(url)
         def press(selector):
             el=p.locator(selector).first

@@ -39,7 +39,7 @@ orgModal=function(){
     <button data-m="ocavem"><b>洞府閉關</b><small>${caveName()}・修煉+${caveB()}%${sectRootB()?`・靈脈+${sectRootB()}%`:''}・閉關、加成、閉關報備</small></button>
     <button data-m="otask"><b>任務清單</b><small>列出難度、貢獻與獎勵，點進去看詳情・可組隊</small></button>
     <button data-m="oturn"><b>上繳所得</b><small>材料換貢獻・不耗時間</small></button>
-    ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>提前繳納年貢</b><small>${duesLeft()?`今年還差 ${duesLeft()}，帳上有 ${c}`:'今年的年貢已經繳清'}</small></button>`:''}
+    ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>提前繳納年貢</b><small>${duesLeft()?`今年${duesTxt()}（${duesWhy()}）`:'今年的年貢已經繳清'}</small></button>`:''}
     <button data-m="oshop"><b>貢獻堂</b><small>丹藥、功法、法寶、材料</small></button>
     ${ms}${pr}${db}
     <button data-m="oleave"><b>離開${s.n}</b><small>${S.org.guest?'客卿可以自由離去':r<=1?'可以退宗，也可以叛逃':'核心以上不准退宗，只能叛逃'}</small></button>

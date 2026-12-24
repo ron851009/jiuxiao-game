@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jiuxiao-pwa-v17.6.40';
+const CACHE_NAME = 'jiuxiao-pwa-v17.6.57' + (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname) ? '-test.52' : '');
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,10 +6,48 @@ const CORE_ASSETS = [
   './icon-192.png',
   './icon-512.png'
 ];
+// 首頁插畫與圖示：逐張下載，缺圖或下載失敗都不影響遊戲安裝與離線遊玩
+const ART_ASSETS = [
+  './img/art/figure_mask.webp',
+  './img/art/fx_thunder.webp',
+  './img/art/fx_vortex.webp',
+  './img/art/huashen.webp',
+  './img/art/jindan.webp',
+  './img/art/lianqi.webp',
+  './img/art/lianxu.webp',
+  './img/art/mortal.webp',
+  './img/art/wild.webp',
+  './img/art/yuanying.webp',
+  './img/art/zhuji.webp',
+  './img/icons/array.webp',
+  './img/icons/art.webp',
+  './img/icons/bag.webp',
+  './img/icons/cave.webp',
+  './img/icons/craft.webp',
+  './img/icons/field.webp',
+  './img/icons/forge.webp',
+  './img/icons/gf.webp',
+  './img/icons/hall.webp',
+  './img/icons/lw.webp',
+  './img/icons/mount.webp',
+  './img/icons/pet.webp',
+  './img/icons/pill.webp',
+  './img/icons/quest.webp',
+  './img/icons/rel.webp',
+  './img/icons/sect.webp',
+  './img/icons/shop.webp',
+  './img/icons/talent.webp',
+  './img/icons/talis.webp',
+  './img/icons/task.webp',
+  './img/icons/trade.webp',
+  './img/icons/world.webp',
+  './img/icons/wt.webp'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)
+      .then(() => Promise.all(ART_ASSETS.map((u) => cache.add(u).catch(() => {})))))
   );
   self.skipWaiting();
 });

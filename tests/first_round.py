@@ -1,8 +1,8 @@
-"""Isolated touch tests on the production origin. No network or player saves."""
+"""Isolated touch tests on the test branch origin. No network or player saves."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-url='https://ron851009.github.io/jiuxiao-game/'
+url='https://jiuxiao-test.pages.dev/'
 html=Path('index.html').read_text().replace('function startBattle(j,fe){','window.inspectGame=s=>eval(s);function startBattle(j,fe){',1)
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)) or print(e))
     p.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html;charset=utf-8') if r.request.url==url else r.abort())
+    p.add_init_script("try{localStorage.setItem('jx_home','old')}catch{}")
     p.goto(url)
     def tap(q): p.locator(q).first.tap()
     def ev(s): return p.evaluate("s=>window.inspectGame(s)",s)
@@ -819,6 +820,8 @@ with sync_playwright() as pw:
         before=ev('JSON.stringify([S.stones,S.m,S.day,S.bag,S.qdone])')
         tap('#card [data-xtgo='+k+']')
         assert t in p.inner_text('#card') and before==ev('JSON.stringify([S.stones,S.m,S.day,S.bag,S.qdone])')
+        tap('[data-m=close]')
+        assert '任務' in p.inner_text('#card h3')  # 關閉回到來處
         tap('[data-m=close]')
     ev('delete S.flags.xtPathSeen;render()')
     p.locator('#xtAdvice .xt-path').scroll_into_view_if_needed()

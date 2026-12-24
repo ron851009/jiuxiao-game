@@ -11,7 +11,7 @@ function npcYear(quiet){
       if(Math.random()<n.tal*.06/(n.rl+1)){n.rl++;if(!quiet){news(`${nm}突破到了${REALMS[n.rl].n}期。`,id);log(`【故人】${nm}突破到了${REALMS[n.rl].n}期。`,'gold');if(favGet(id)>=50&&S.dead!==true){const g=['ginseng','core2','core3','star'][Math.min(3,n.rl-1)];give(g);news(`${nm}托人給你捎來一份賀禮：${ITEMS[g].n}。`,id)}}}
       else if(n.rl>=1&&Math.random()<.015*moRisk){
         if(Math.random()<.12){n.st=2;n.inj=0;news(`${nm}衝關反噬，道基受損，修為停滯。`,id);if(!quiet)log(`【故人】${nm}衝關反噬，道基受損，若無靈藥恐難再進境。`,'red')}
-        else{n.st=1;n.inj=rnd(2,5);news(`${nm}${moOn()?'在魔潮中力戰負傷':'歷練遇險，身受重傷'}。`,id);if(!quiet)log(`【故人】${nm}${moOn()?'在魔潮中力戰負傷':'在外遇險身受重傷'}，可至人際頁送丹相救。`,'red')}
+        else{n.st=1;n.inj=rnd(2,5);news(`${nm}${moOn()?'在魔潮中力戰負傷':'歷練遇險，身受重傷'}。`,id);if(!quiet)log(`【故人】${nm}${moOn()?'在魔潮中力戰負傷':'在外遇險身受重傷'}${h2Quiet()?(isCurM?'，可至宗門頁送丹相救':''):'，可至人際頁送丹相救'}。`,'red')}
       }
     }
     if(n.st===1&&!isCurM&&Math.random()<.04*moRisk){

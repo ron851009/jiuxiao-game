@@ -408,7 +408,7 @@ function xtGo(k){
     const source={herb:'百草谷採集',ginseng:'百草谷尋找紫參',core2:'黑霧山脈挑戰黑風蟒，有戰敗風險'};
     const rows=Object.entries(RECIPES.find(r=>r.id==='zjd').mat).filter(([k,n])=>!has(k,n))
       .map(([k,n])=>`<p>${ITEMS[k].n}・缺 ${n-pqCount(k)}<br>${source[k]}</p>`).join('');
-    modal(`<h3>築基丹・材料來源</h3>${rows}<p class="small">歷練途中有機會遇見，未必每趟都有。</p><div class="row"><button data-xtgo="field">選歷練地點</button><button data-m="close">回洞府</button></div>`);
+    modal(`<h3>築基丹・材料來源</h3>${rows}<p class="small">歷練途中有機會遇見，未必每趟都有。</p><div class="row"><button data-xtgo="field">選歷練地點</button><button data-m="close">返回</button></div>`);
     return;
   }
   if(['pathSkip','sect','tour'].includes(k)){

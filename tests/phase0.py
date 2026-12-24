@@ -236,7 +236,7 @@ def play(ctx, url, update, people):
     errors = []
     ctx.set_default_timeout(15000)
     ctx.on('weberror', lambda e: errors.append(str(e.error)))
-    ctx.add_init_script("""let seed=42;
+    ctx.add_init_script("""try{localStorage.setItem('jx_home','old')}catch{} let seed=42;
         Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);""")
 
     def slot(n):
@@ -326,7 +326,12 @@ def play(ctx, url, update, people):
     modal = page.locator('#modal')
     expect(modal).to_contain_text('好感 17')
     expect(modal).to_contain_text('（已了）')
+    # 逐層返回：人物 → 江湖過客 → 人際 → 主畫面
+    for back in ('江湖過客', '人際'):
+        act('close')
+        expect(modal.locator('h3')).to_have_text(back)
     act('close')
+    expect(modal).not_to_be_visible()
 
     def meet():
         page.locator('[data-a=rel]').tap()

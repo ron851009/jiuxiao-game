@@ -64,7 +64,8 @@ def verify_stories(page, seed, key):
         meet(hero, 1)
         page.locator('[data-m=romc][data-i="0"]').tap()
         check_result(slot(), hero)
-        page.locator('#modal [data-m=close]').tap()
+        while page.locator('#modal').is_visible():  # 結果 → 人物 → 人際 → 主畫面
+            page.locator('#modal [data-m=close]').tap()
     assert slot()['stones'] == 620
     print('PASS 18 位角色首則第一選項的進度、信任、好感、旗標及靈石結算', flush=True)
 

@@ -207,6 +207,7 @@ def legacy_scripts(template, source):
 
 # 系統仍在原作用域初始化，保留對既有函式加掛處理的順序。
 SYSTEM_ANCHORS = {
+    'test-preview': b'const previewHost=',
     'realm-catalog': b'const REALMS=[',
     'character-roots': b'const ROOTS=[',
     'character-roll': b'function rollRoot(',
@@ -470,6 +471,13 @@ SYSTEM_ANCHORS = {
     'dragon-migration': b'function xsMigrate(',
     'set-market': b'function xsPool(',
     'set-events': b"else if(t==='xhjia')",
+    'home': b'function h2Render(',
+    'pages': b'function pgShell(',
+    'pages-life': b'function pgEstate(',
+    'pages-sect': b'function pgJoin(',
+    'nav': b'function navBack(',
+    'pages-event': b'function pgScene(',
+    'pages-act': b'function pgAct(',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]
 SYSTEM_TOKEN = re.compile(rb'^/\* @jx:systems/[^\n]+ \*/\n', re.M)
