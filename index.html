@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.60"}
+html.jx-test{--jx-test:"-test.61"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"地點頁：八個地點各有場景圖與建議境界，一頁看完；返回回到清單。";display:block}
+html.jx-test .foot::before{content:"守關者：歷練五地各有一位強敵，三檔難度，首勝有專屬獎勵。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.65</span>：地點頁：外出歷練的五地與下山遊歷的三地，點進去會先看到該地的場景圖、建議境界與一句氛圍，再選「深入歷練」或「四處走走」出發；按返回回到地點清單。傳送陣仍在清單那頁開關。守關者即將現身。</p>
+  <p class="foot"><span class="jx-release">V17.6.66</span>：守關者：歷練五地各有一位強敵，百草谷守泉熊妖、黑霧山脈霧影豹王、古修遺跡守殿傀儡、萬妖嶺巡山大妖、墜星湖守星湖獸，從地點頁直接挑戰。難度分勢均力敵、險勝、九死一生，選單會寫明對方境界、勝算與獎勵。輸了只受傷，不死不掉裝，也不影響歷練與主線。獎勵以妖丹與礦石為主，每位首勝另有專屬獎勵。</p>
 </section>
 </div>
 
@@ -927,6 +927,11 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.pg .pl-pick{display:grid;gap:10px;margin:0 0 14px}.card.pg .pl-pick>button{min-height:72px;padding:10px 16px;border:1px solid #4a524c;border-radius:14px;background:#1c2320;text-align:left}.card.pg .pl-pick>button:focus-visible{outline:0}.card.pg .pl-pick b{font-size:19px}.card.pg .pl-pick small{font-size:14px}
 .card.pg .pl-pick>button.go{border-color:var(--gold);background:#2c2413}.card.pg .pl-pick>button.go b{color:var(--gold)}.card.pg .pl-pick>button:disabled{background:#151a18;border-color:#2c322f;opacity:1;color:#85877e}.card.pg .pl-pick>button:disabled small{color:#85877e}
 .card.pg.pg-place>.row{flex:none;margin:0 -16px;padding:11px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632}.card.pg.pg-place>.row button{flex:1;min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c;font-size:16px}
+.pg-scene.boss .pg-art{background-position:0 0,50% 0}
+.pl-art.bs{background-position:0 0,50% 6%}.card.pg .pl-pick>.pl-boss{padding-right:84px;background:linear-gradient(90deg,#1c2320 55%,#1c232000),var(--bs) 100% 14%/92px auto no-repeat #1c2320}.card.pg .pl-pick>.pl-boss:disabled{filter:saturate(.35)}
+.card .gd-first{margin:-4px 0 12px;font-size:15px;color:#e4dcc8}.gd-first b{margin-right:8px;padding:2px 9px;border-radius:5px;background:#332712;color:var(--gold);font-size:13px}
+.card.pg .gd3>button{min-height:66px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:8px 14px}.card.pg .gd3 b{font-size:17.5px}.card.pg .gd3 small{grid-column:1;font-size:13.5px}.card.pg .gd3 em{grid-column:2;grid-row:1/4;align-self:center;font-style:normal;font-size:20px;font-weight:700;color:var(--gold);text-align:right}.card.pg .gd3 em.warn{color:#f08a7b}.gd3 em i{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--dim)}
+.card .gd-note{margin:-4px 0 12px;font-size:13px;color:var(--dim)}@media(max-height:700px){.pg-guard .pl-art{min-height:96px}.card.pg .gd3>button{min-height:58px;padding:5px 12px}.card .pg-guard .pl-say,.card.pg-guard .pl-say{margin:8px 0;font-size:15px}.card.pg .pl-pick.gd3{gap:7px;margin-bottom:9px}}
 /* V17.6.49 事件、結果與確認 */
 .card.pg.pg-scene{padding-top:0;gap:0;background:#0d0f0e;overflow:hidden}
 .pg-art{flex:1 1 0!important;min-height:calc(var(--safe-top) + 64px);margin:0 -16px -26px!important;background:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/wild.webp);background-position:0 0,36% 40%;background-size:100% 100%,cover;background-repeat:no-repeat}.pg-scene.art .pg-art{background-position:0 0,50% 62%}
@@ -2448,6 +2453,7 @@ function fieldLift(c3,inj0,r,label,ev){
 }
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
+  if(c.pre){if(c.c&&!c.c())return;c.pre();curEv=gdEvent(curEv.gd.id,curEv.gd.t);return renderEvent()}
   if(!force&&curFe[j]){allyHit=false;startBattle(j,curFe[j]);return}
   notes=[];
   const ev=curEv,label=typeof c.t==='function'?c.t():c.t;
@@ -2502,6 +2508,7 @@ function travelOutcome(){
 }
 function resBtns(){
   if(S.pendJ)return `<button class="go" data-m="judge">押回${trN()}</button>`;
+  if(curArea.gd)return `<button data-m="place" data-id="${curArea.gd}">回${PLACE[curArea.gd].n}</button><button class="go" data-m="close">回洞府</button>`;
   if(curArea.flee)return '<button class="go" data-m="flee">繼續逃</button>';
   if(curArea.trial)return '<button class="go" data-m="cgshow">出關</button>';
   if(curArea.jud)return '<button class="go" data-m="close">離開</button>';
@@ -2835,7 +2842,7 @@ function renderEvent(){
     const own=atkKeys().filter(id=>!(curArea?.dabi&&pqBase(id)==='fy'));
     if(own.length)bar=`<div class="talbar"><small>祭符：</small>${own.map(id=>`<button data-m="arm" data-id="${id}" class="${S.armed===id?'on':''}">${ITEMS[id].n}×${S.bag[id]}</button>`).join('')}</div>`;
   }
-  const dunBtn=(ev.noDun||area?.org)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
+  const dunBtn=(ev.noDun||area?.org||area?.gd)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
   const lead=ev._lead?`<div class="storyPrev">${esc(gx(ev._lead)).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
   modal(`<h3>${area.n}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${gx(ev.t).split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
 }
@@ -3914,18 +3921,18 @@ const BEAST_RK=['','一','二','三','四','五'],beastRk=e=>e<6?1:e<10?2:e<14?3
 const fleeRate=b=>b?.yin>0?100:Math.round(clamp(30+S.gg*4+(b.p-.5)*40+mFlee(),10,90));
 function syncJudBT(){if(curEv?.jud&&S.jud&&BT)S.jud.bt=JSON.parse(JSON.stringify(BT));}
 function startBattle(j,fe){quickF=0;
-  const ev=curEv,p=odds(fe.e,fe.el)/100;
+  const ev=curEv,gd=ev?.gd?gdOdds(ev.gd.id,ev.gd.t,S.gd?.cur?.m):null,p=gd?gd.p:odds(fe.e,fe.el)/100;
   const fi=foeInfo(ev,fe),name=fi.n;lastFoeK=fi.k;
   const mmp=100+Math.round((S.base||0)*5)+(dragonEq('zhu')?30:0);
   let hp0=100,mp0=mmp;
   if(curEv?.dabi&&S.org?.db?.r>0&&S.org.db.hp!=null){hp0=Math.min(100,Math.round(S.org.db.hp+(100-S.org.db.hp)*.5));mp0=Math.min(mmp,Math.round(S.org.db.mp+(mmp-S.org.db.mp)*.5))}
-  const emhp=curEv?.dabiBoss?125:100;
-  BT={j,p,name,kind:fi.k,boss:isBoss(fe.e),rk:(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${Math.round(p*100)}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
+  const emhp=gd?gd.hp:curEv?.dabiBoss?125:100;
+  BT={j,p,...(gd?{sp:gd.win/100,atk:gd.atk,gd:{...ev.gd}}:{}),name,kind:fi.k,boss:!!gd||isBoss(fe.e),rk:!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${gd?gd.win:Math.round(p*100)}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
   nextIntent();renderBattle();syncJudBT();save();
 }
 const bv=()=>{const r=Math.random();return r<.12?0:r<.24?1.8:.5+Math.random()},bpr=()=>{const p=Math.min(.97,Math.max(.03,BT.p));return p/(1-p)};
 const pdmg=()=>17*Math.pow(bpr(),.2)*bv();
-const edmg=()=>40*Math.pow(bpr(),-.2)*bv()*(1-armorRed()/200);
+const edmg=()=>40*Math.pow(bpr(),-.2)*bv()*(1-armorRed()/200)*(BT.atk||1);
 function bar(v,c){return `<div class="tr bt"><i style="width:${Math.max(0,Math.min(100,v))}%" class="${c}"></i></div>`}
 function renderBattle(){
   const b=BT,[sn,sm,sel]=skill(),flee=fleeRate(b);
@@ -3938,6 +3945,7 @@ function renderBattle(){
     <button data-m="ba" data-id="atk"><b>攻擊</b><small>不耗靈力</small></button>
     <button data-m="ba" data-id="skill" ${b.mp>=30?'':'disabled'}><b>${sn}</b><small>耗30靈力${sel&&KE[sel]===b.el?'・屬性相剋':''}</small></button>
     ${actPet()&&!b.petUsed?`<button data-m="ba" data-id="pet"><b>${petN(actPet())}出擊</b><small>每戰一次</small></button>`:''}
+    ${b.gd&&!b.gd.used?`<button data-m="ba" data-id="gx"><b>${GUARD[b.gd.id].act.t}</b><small>${GUARD[b.gd.id].act.s}・一次</small></button>`:''}
     <button data-m="ba" data-id="def"><b>防禦</b><small>減傷六成・回20靈力</small></button>
     ${atks.map(id=>`<button data-m="ba" data-id="t:${id}"><b>祭${ITEMS[id].n}</b><small>剩${S.bag[id]}張</small></button>`).join('')}
     ${PANS.filter(id=>has(id)&&(id!=='zp5'||b.name.includes('禁制'))).map(id=>`<button data-m="ba" data-id="z:${id}"><b>佈${{zp1:'困敵陣',zp2:'殺陣',zp3:'守陣',zp4:'隱匿陣',zp5:'破禁陣'}[id]}</b><small>剩${S.bag[id]}面</small></button>`).join('')}
@@ -3950,7 +3958,7 @@ function renderBattle(){
 function battleAct(a){
   const b=BT;if(!b)return;
   const [sn,sm,sel]=skill();let dmg=0;b.def=false;b.weak=1;
-  if(a==='quick'){if(b.turn>0)return;const won=Math.random()<Math.min(.95,b.p+.05);if(!won&&S.flags?.craneFreed&&!S.flags.craneSaved&&['beast','lake'].includes(curArea?.id)&&!curEv?.noDun){S.flags.craneSaved=1;endBattle('fled','生死一線之際，雲端忽然傳來一聲清越鶴鳴——當年你在邊城荒灘放生的墨羽玄鶴俯衝而下，振翅捲起罡風替你逼退強敵，載著你無傷脫離險境！');return}quickF=1;endBattle(won);return}
+  if(a==='quick'){if(b.turn>0)return;const won=Math.random()<Math.min(.95,(b.sp??b.p)+.05);if(!won&&S.flags?.craneFreed&&!S.flags.craneSaved&&['beast','lake'].includes(curArea?.id)&&!curEv?.noDun){S.flags.craneSaved=1;endBattle('fled','生死一線之際，雲端忽然傳來一聲清越鶴鳴——當年你在邊城荒灘放生的墨羽玄鶴俯衝而下，振翅捲起罡風替你逼退強敵，載著你無傷脫離險境！');return}quickF=1;endBattle(won);return}
   if(a==='yield'){if(!curEv?.dabi)return;endBattle('fled','你拱手認輸，退下擂台。');return}
   if(a==='dun'){if(curEv?.noDun)return;const g=fuUse('dun');if(g===1&&Math.random()<.3){b.turn=(b.turn||0)+1;b.log.push('下品遁地符靈力不足，你沒能遁走。');renderBattle();save();return}if(g===3)S.xj=clamp(S.xj+3,0,100);endBattle('fled','你捏碎遁地符，身形沒入地下。');return}
   if(a==='flee'){if(curEv?.noDun)return;const f=fleeRate(b);if(b.yin>0||Math.random()*100<f){endBattle('fled',`你抓住空隙抽身而退，${fk().flee(b.name)}。`);return}b.log.push('你想逃，卻被攔了下來！')}
@@ -3958,6 +3966,7 @@ function battleAct(a){
   else if(a==='skill'){if(b.mp<30)return;b.mp-=30;b.used=true;dmg=pdmg()*sm*(sel&&KE[sel]===b.el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1);
     let x='';if(S.gf==='qingmu'||S.gf==='xuesha'){b.hp=Math.min(100,b.hp+10);x='，回復10點生命'}if(S.gf==='xuanming'){b.weak=.7;x=`，寒氣侵入${b.name}${['o','c','e','t','d'].includes(b.kind)?'':(b.kind==='s'?'的魂體':'經脈')}`}
     b.log.push(dmg?`你施展「${sn}」，造成${Math.round(dmg)}點傷害${x}。`:`你施展「${sn}」，卻${fk().dodge(b.name)}${x}。`)}
+  else if(a==='gx'){if(!b.gd||b.gd.used)return;dmg=gdAct(b)}
   else if(a==='pet'){const p=actPet();if(!p||b.petUsed)return;b.petUsed=1;dmg=pdmg()*(1+p.st*.5+p.lv*.05)*(hasT('yuling')?1.3:1);b.log.push(dmg?`${petN(p)}撲了上去，造成${Math.round(dmg)}點傷害。`:`${petN(p)}撲了上去，卻撲了個空。`)}
   else if(a==='def'){b.def=true;b.mp=Math.min(b.mmp||100,b.mp+20);b.log.push('你運功護體，嚴陣以待。')}
   else if(a==='pill'){if(!has('heal'))return;const qk=pqBestKey('heal'),hv=Math.round(35*PQM[pqGrade(qk)]);S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];b.hp=Math.min(100,b.hp+hv);b.log.push(`你服下${ITEMS[qk].n}，回復${hv}點生命。`);}
@@ -3987,7 +3996,7 @@ function battleAct(a){
 }
 function endBattle(out,txt){
   const j=BT.j,bhp=BT.hp,bmp=BT.mp;allyHit=!!(BT.ally&&BT.ally.hits>0);BT=null;if(S.jud?.bt)delete S.jud.bt;
-  if(out==='fled'){lastFoeK=null;const ev0=curEv;curEv=null;S.armed=null;notes=[];if(ev0?.jud)txt+=judEscape();if(curTask)txt+=taskEnd(0);if(ev0?.dabi)txt+=dabiEnd();showResult(txt);return}
+  if(out==='fled'){lastFoeK=null;const ev0=curEv;if(ev0?.gd)gdFled(ev0.gd.id);curEv=null;S.armed=null;notes=[];if(ev0?.jud)txt+=judEscape();if(curTask)txt+=taskEnd(0);if(ev0?.dabi)txt+=dabiEnd();showResult(txt);return}
   if(out===true&&curEv?.dabi&&S.org?.db){S.org.db.hp=Math.max(1,Math.round(bhp));S.org.db.mp=Math.max(0,Math.round(bmp))}
   forcedFight=out;choose(j,true);forcedFight=null;
 }
@@ -5984,12 +5993,12 @@ const BLK=[{id:'core3',p:470},{id:'star',p:790},{id:'lotus',p:630},{id:'meteor',
 // 四階妖丹偶爾才有：每年三成機會上架，至多兩顆
 const BLK4={id:'core4',p:1200,lim:2};
 function black4(){if(S.bk4?.y!==year())S.bk4={y:year(),n:chk(30)?BLK4.lim:0};return S.bk4.n}
-function blackRisk(){if(chk(inS('shihun')?7:15)){const l=Math.min(S.stones,Math.round(S.stones*.2));S.stones-=l;S.fame=(S.fame||0)-1;shopMsg+=`\n正道巡查的人闖了進來！你丟下${l}靈石才脫身。名聲−1。`}}
+function blackRisk(){if(chk(inS('shihun')||S.flags.yaoCr?7:15)){const l=Math.min(S.stones,Math.round(S.stones*.2));S.stones-=l;S.fame=(S.fame||0)-1;shopMsg+=`\n正道巡查的人闖了進來！你丟下${l}靈石才脫身。名聲−1。`}}
 const blackPrice=x=>Math.max(x.p,resaleCeiling(x.id)+1);
 function blackBuy(i){const x=+i===BLK.length?BLK4:BLK[i];if(!x||S.stones<blackPrice(x)||x===BLK4&&!black4())return;if(x===BLK4)S.bk4.n--;S.stones-=blackPrice(x);give(x.id);shopMsg=`黑市商人把${ITEMS[x.id].n}塞進你袖子裡。`;blackRisk()}
 function blackSell(id){if(!has(id)||!ITEMS[id].sell)return;take(id);const p=Math.round(sellP(id)*1.3);S.stones+=p;shopMsg=`黑市以${p}靈石收了${ITEMS[id].n}。`;blackRisk()}
 let shopMsg='';
-Object.assign(OH,{xsbk:k=>{const x=xsBlack().find(y=>y.k===k);if(!x||S.stones<x.p)return;S.stones-=x.p;S.xsBk.L=S.xsBk.L.filter(y=>y.k!==k);const t=xsGive(k);shopMsg=`黑市商人從暗格裡取出${xsName(k)}，收了你 ${x.p} 靈石。\n${t}`;log(`在黑市以${x.p}靈石買下${xsName(k)}。`,'gold');blackRisk();save();render();shopModal()}});
+Object.assign(OH,{xsbk:k=>{const x0=xsBlack().find(y=>y.k===k),x=x0&&{...x0,p:xsPrice(x0)};if(!x||S.stones<x.p)return;S.stones-=x.p;S.xsBk.L=S.xsBk.L.filter(y=>y.k!==k);const t=xsGive(k);shopMsg=`黑市商人從暗格裡取出${xsName(k)}，收了你 ${x.p} 靈石。\n${t}`;log(`在黑市以${x.p}靈石買下${xsName(k)}。`,'gold');blackRisk();save();render();shopModal()}});
 {const sm0=shopModal;shopModal=function(){
   if(!['auc','black','dai'].includes(shopTab)){sm0();shopMsg='';return}
   const tabs=`<div class="tabs">${[['buy','買物'],['sell','賣物'],['dai','代煉'],['auc','拍賣'],['black','黑市']].map(([k,n])=>`<button data-m="stab" data-id="${k}" class="${shopTab===k?'on':''}">${n}</button>`).join('')}</div>`;
@@ -5997,7 +6006,7 @@ Object.assign(OH,{xsbk:k=>{const x=xsBlack().find(y=>y.k===k);if(!x||S.stones<x.
   let body='';
   if(shopTab==='dai')body=`<p class="small">把材料交給坊市丹師代煉，成功率九成，抽成三成（以成丹的市價計）。不必是丹師，每份耗時十日，可一次委託多份。</p>${(()=>{const R=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!r.cure&&daiFee(r)>0),ok=R.filter(([r])=>daiMax(r)>=1),no=R.filter(([r])=>daiMax(r)<1);const row=([r,i])=>{const mx=daiMax(r),q=mx>0?clamp(daiQty[i]||1,1,mx):1;daiQty[i]=q;const fee=daiFee(r),tot=fee*q,feeTxt=q>1?`酬勞${tot}靈石（${q}份・${q*10}日）`:`酬勞${fee}靈石`;return `<li><div><b>${itCard(r.id)}</b><span class="sub">${feeTxt}</span><small>功效：${ITEMS[r.id].d}<br>材料（每份）：${matHtml(r.mat)}${mx>1?`｜最多可代煉 ${mx} 份`:''}</small></div><span class="qty-act"><span class="qty-box"><button data-m="dqty" data-id="${i}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="dqty" data-id="${i}" data-i="1" ${mx<=1||q>=mx?'disabled':''}>＋</button></span><button data-m="dai" data-id="${q}" data-i="${i}" class="${mx>=1?'craft-ready':''}" ${mx>=1?'':'disabled'}>代煉</button></span></li>`};return `<details class="fold" data-fold="dai-ok" ${foldO('dai-ok',true)}><summary>材料夠的<small>${ok.length} 種</small></summary>${ok.length?`<ul class="items">${ok.map(row).join('')}</ul>`:'<p class="empty">身上的材料還不夠代煉任何一種。</p>'}</details><details class="fold" data-fold="dai-no" ${foldO('dai-no',false)}><summary>材料不夠的<small>${no.length} 種</small></summary><ul class="items">${no.map(row).join('')}</ul></details>`})()}`;
   if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。<br>按鈕下方是拍下機率：出起標價幾乎拍不到，多出三成約三成，多出八成約八成。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${l.k==='xs'?xsCard(l.id):itMark(lotN(l))}</b><small>${l.k==='xs'?xsKind(l.id)+(l.st?'':xsOwn(l.id))+'・':''}起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}<small class="bid-p">${['幾乎拍不到','約三成','約八成'][v]}</small></button>`).join('')}</span>`}</li>`).join('')}</ul>`;
-  if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有一成半的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><details class="fold" data-fold="bk-buy" ${foldO('bk-buy',true)}><summary>黑市貨<small>${BLK.length+(black4()?1:0)+xsBlack().length} 件</small></summary><ul class="items">${(black4()?[...BLK,BLK4]:BLK).map((x,i)=>`<li><div><b>${itCard(x.id)}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}${x.lim?`<br>今年只剩 ${S.bk4.n} 顆`:''}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}${xsBlackRows()}</ul></details><details class="fold" data-fold="bk-sell" ${foldO('bk-sell',false)}><summary>黑市收購<small>${(bkKeep=keepSellList(bkKeep)).filter(id=>(S.bag[id]||0)>0).length} 種可賣</small></summary>${bkKeep.length?`<ul class="items">${bkKeep.map(id=>(S.bag[id]||0)>0?`<li><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${itCard(id)}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}</details>`}
+  if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有${S.flags.yaoCr?'不到一成（妖市信用）':'一成半'}的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><details class="fold" data-fold="bk-buy" ${foldO('bk-buy',true)}><summary>黑市貨<small>${BLK.length+(black4()?1:0)+xsBlack().length} 件</small></summary><ul class="items">${(black4()?[...BLK,BLK4]:BLK).map((x,i)=>`<li><div><b>${itCard(x.id)}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}${x.lim?`<br>今年只剩 ${S.bk4.n} 顆`:''}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}${xsBlackRows()}</ul></details><details class="fold" data-fold="bk-sell" ${foldO('bk-sell',false)}><summary>黑市收購<small>${(bkKeep=keepSellList(bkKeep)).filter(id=>(S.bag[id]||0)>0).length} 種可賣</small></summary>${bkKeep.length?`<ul class="items">${bkKeep.map(id=>(S.bag[id]||0)>0?`<li><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${itCard(id)}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}</details>`}
   modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b></p>${msg}${body}<div class="row"><button class="go" data-m="close">離開坊市</button></div>`);
 }}
 /* ---- 稱號 ---- */
@@ -7356,7 +7365,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 </div></details>
 
 <details><summary>三、外出歷練</summary><div class="hb">
-<p>點地點先進<b>地點頁</b>：上方是場景與建議境界（境界不到用紅字），下方兩顆大按鈕，「深入歷練」照舊出發，「挑戰守關者」是該地的強敵；按返回就回到地點清單。下山遊歷的三個地方也一樣，出發的按鈕叫「四處走走」。傳送陣在地點清單那頁開關。</p>
+<p>點地點先進<b>地點頁</b>：上方是場景與建議境界（境界不到用紅字），下方兩顆大按鈕，「深入歷練」照舊出發，「挑戰守關者」是該地的強敵（見下方）；按返回就回到地點清單。下山遊歷的三個地方也一樣，出發的按鈕叫「四處走走」。傳送陣在地點清單那頁開關。</p>
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
 <p>抽事件時，沒遇過的事件比較容易出現；同一種做法的事件（例如換個地點的採集、守護獸、遺骸）有別的可抽就不會連著出，最近幾次出現過的也會少見。採材料這類事件大約占兩成。奇遇不會連著遇到同一則（只剩一則可遇時例外）。下山遊歷也照這套抽法。</p>
 <p>外出歷練的江湖奇遇共 20 則，每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。奇遇觸發的機會沒有變，百年靈潮也一樣稀有。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
@@ -7369,6 +7378,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>萬妖嶺：極危險，需金丹。</li>
 <li>九幽界域：需煉虛，並且找到進入九幽的路（見下方說明）。</li>
 </ul>
+<p><b>守關者</b>：歷練五地各有一位，百草谷守泉熊妖、黑霧山脈霧影豹王、古修遺跡守殿傀儡、萬妖嶺巡山大妖、墜星湖守星湖獸（湖開的那年才打得到）。隨時可以直接挑戰，也可以完全不理，不影響歷練與主線。<ul><li><b>三檔難度</b>：勢均力敵（與你同境）、險勝（高一小階）、九死一生（高一大境界）。強度跟著你的境界走，元嬰以後的守關者另外變強。選單上的勝算是照你現在的功法、法寶先推演過的，手動打大約就是這個數字；速戰速決照這個數字再 +5%。</li><li><b>抉擇</b>：開打前可以先用一個辦法佔便宜（成敗都有代價），戰鬥中另有一次專屬招。</li><li><b>輸贏</b>：輸了受傷，不會死、不掉裝備，三個月後再來；中途脫身等一個月；贏了牠休養半年。</li><li><b>獎勵</b>：妖丹或礦石跟著對方的境界走，難度越高越多；萬妖嶺另有機會得龍鱗碎片。每位的首勝有專屬獎勵，每世一次：靈泉之氣（不佔引靈次數）、隱匿陣盤、古寶與陣譜、妖市信用、星辰砂與延壽果。</li></ul></p>
 <p><b>歷練主線</b>：五地各有 2～3 條連續的冒險故事（百草谷的古藥圃與谷中瘴、黑霧山脈的霧中燈、獵妖隊與廢礦、古修遺跡的守陵人與殘碑、萬妖嶺的妖王之爭、狼孩與雪蓮崖、墜星湖的星階、沉舟與湖心島的同伴）。隔一段時間再去才會往下走；墜星湖的故事常要等到下一次秘境開啟。進度可在「人際 → 人間故人」查看。</p>
 <p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見三階妖王率獸巡山。</p>
 <p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），每趟外出歷練約四成機會遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
@@ -12630,6 +12640,7 @@ function restoreTour(pending){
     curEv=wtEvent(a,wtDef(k));curEl='';touring=false;
     restoreEvOrBattle(curEv,pending.battle);return;
   }
+  if(typeof pending.event==='string'&&pending.event.startsWith('gd:')){queueMicrotask(()=>gdRestore(pending));return}// 守關者的資料排在後面才載入
   if(pending.kind==='trial'){
     const ev=TRIAL.find(e=>e.id===pending.event);
     if(!ev)return;
@@ -30910,7 +30921,8 @@ function xsTag(k){return k.startsWith('dr_')?'道階下品・龍族秘寶':`仙�
 // 卡片：階級與品質已在名字那行，第二行只寫來歷
 const xsKind=k=>xsTag(k).split('・').pop();
 const xsCard=k=>k.startsWith('dr_')?tn(6,xsName(k))+tq('下品'):tn(5,xsName(k))+tq('上品');
-function xsBlackRows(){return xsBlack().map(x=>`<li><div><b>${xsCard(x.k)}</b><span class="sub">${fmtStones(x.p)} 靈石</span><small>${xsKind(x.k)}${xsOwn(x.k)||'・不知從哪裡流出來的寶物，錯過了，下回不知道還有沒有。'}</small></div><button data-m="xsbk" data-id="${x.k}" ${S.stones>=x.p?'':'disabled'}>買</button></li>`).join('')}
+const xsPrice=x=>S.flags.yaoCr?Math.round(x.p*.9):x.p;// 妖市信用
+function xsBlackRows(){return xsBlack().map(x=>`<li><div><b>${xsCard(x.k)}</b><span class="sub">${fmtStones(xsPrice(x))} 靈石${S.flags.yaoCr?'・九折':''}</span><small>${xsKind(x.k)}${xsOwn(x.k)||'・不知從哪裡流出來的寶物，錯過了，下回不知道還有沒有。'}</small></div><button data-m="xsbk" data-id="${x.k}" ${S.stones>=xsPrice(x)?'':'disabled'}>買</button></li>`).join('')}
 function xsLotN(l){return `${xsName(l.id)}（${xsTag(l.id)}）`}
 function xsAucAdd(A){if(!S||!A||A.xsy===year())return;A.xsy=year();
   for(const dr of [0,1]){const P=xsPool(dr);if(P.length&&chk(12)){const id=P[rnd(0,P.length-1)],base=dr?75000:48000;A.L.push({k:'xs',id,n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}}}
@@ -32382,7 +32394,7 @@ function pgScene(c,o){
   const say=document.createElement('div'),ft=document.createElement('div');say.className='pg-say';ft.className='pg-dock';
   for(const e of [...c.children])if(e!==h&&!dock.includes(e))say.append(e);
   ft.append(...dock);h.classList.add('pg-old');
-  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');
+  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');c.classList.toggle('boss',!!o.boss);
   const t=[...h.childNodes].filter(n=>n!==dif).map(n=>n.textContent).join('');
   c.append(pgSky(o),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
   say.scrollTop=top;return {say,ft};
@@ -32391,10 +32403,12 @@ const pgLast=c=>[...c.children].reverse().find(e=>e.classList.contains('row')&&!
 // 主要按鈕放右邊、用金色
 const pgMain=(row,b)=>{for(const x of row.children)x.classList.toggle('go',x===b);row.append(b)};
 
+// 守關者：上方換成牠的畫像，右上角標「守關者・地點」
+const pgGd=()=>curArea?.gd?{art:'../boss/'+curArea.gd,boss:1,title:GUARD[curArea.gd].n,right:`<span class="gold">守關者・${PLACE[curArea.gd].n}</span>`}:{};
 function pgEvent(c){
   const pick=c.querySelector(':scope>.pick'),bar=c.querySelector(':scope>.talbar'),row=pgLast(c);if(!pick)return;
   pick.querySelectorAll('button').forEach(pgChoice);
-  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':''});
+  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':'',...pgGd()});
   if(curEv&&(pgInj===null||pgInjS!==curEv)){pgInj=S.inj||0;pgInjS=curEv}
 }
 function pgResult(c,row){
@@ -32410,7 +32424,7 @@ function pgResult(c,row){
   const g=pgGains(G,add),ps=[...c.querySelectorAll(':scope>p')].pop();
   if(g)(ps||c.querySelector('h3')).after(g);
   const go=more&&!hurt()?more:row.querySelector('.go')||home;if(go)pgMain(row,go);
-  pgScene(c,{dock:[row],right:span?'耗時 '+span:''});
+  pgScene(c,{dock:[row],right:span?'耗時 '+span:'',...pgGd()});
 }
 function pgMail(c){
   const box=c.querySelector('.mail-box'),opts=c.querySelector('.fate-opts'),row=pgLast(c);
@@ -32480,7 +32494,7 @@ function pgDress(html){
   if(!h)return;
   if(q('[data-m=ch],[data-m=fr],[data-m=jd]'))return pgEvent(c);
   if(q('.mail-box')&&q('.fate-opts')&&row)return pgMail(c);
-  if(row?.querySelector('[data-m=area2],[data-m=tourmore],[data-m=judge],[data-m=flee],[data-m=cgshow],[data-m=dbnext]')||row&&t===curArea?.n&&!q(':scope>.items'))return pgResult(c,row);
+  if(row?.querySelector('[data-m=area2],[data-m=tourmore],[data-m=place],[data-m=judge],[data-m=flee],[data-m=cgshow],[data-m=dbnext]')||row&&t===curArea?.n&&!q(':scope>.items'))return pgResult(c,row);
   if(t==='出關'&&row&&q('h4,ul'))return pgOut(c,html);
   if(c.classList.contains('win')&&/^晉入/.test(t)&&row)return pgBig(c);
   pgAsk(c);
@@ -32515,7 +32529,7 @@ function pgBattle(c){
   const row=(k,L)=>{if(!L.length)return null;const d=document.createElement('div');d.className=k;d.append(...L);return d};
   const dock=document.createElement('div');dock.className='pg-bt';dock.append(...[row('esc',out),row('its',it),row('main',main)].filter(Boolean));
   box.replaceWith(his);pgLast2(c.querySelector('.blog'),4).after(mine);grid.replaceWith(dock);
-  pgScene(c,{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':b.rk?`<span>${BEAST_RK[b.rk]}階妖獸</span>`:''});pgFought=true;
+  pgScene(c,b.gd?{dock:[dock],...pgGd()}:{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':b.rk?`<span>${BEAST_RK[b.rk]}階妖獸</span>`:''});pgFought=true;
 }
 const PG_TRIB={raw:1,guard:.55,art:.4,pill:1};
 function pgTrib(c){
@@ -32627,6 +32641,165 @@ function placeModal(id){
 placeModal=navPage('place',placeModal,{id:1});
 OH.place=id=>placeModal(id);
 {const m0=modal;modal=function(...A){$('card').classList.remove('pg-place');return m0.apply(this,A)}}
+/* ===== V17.6.66 守關者：八地各一位，定點可直達。強度跟著玩家境界走，三檔難度由玩家選 =====
+   GUARD：n 名字、k 對手種類（見 FK）、el 屬性、say 登場、pre 開打前的抉擇、act 戰鬥中一次的專屬招、win/lose 結果
+   S.gd＝{b:{地點:{w 勝場,cd 可再戰的月份}},cur:{id,t,m 抉擇效果,pre,won}} */
+const GUARD={
+  valley:{n:'守泉熊妖',k:'b',cap:4,line:'藥王舊僕，守著谷底的靈泉，只認規矩不認人。',
+    say:'谷底的靈泉邊，一頭披著青苔的巨熊慢慢站了起來，胸前掛著一塊舊銅牌。牠沒有撲過來，只是擋在泉眼前，朝你低吼：要取泉水，先過牠這一關。',
+    pre:{t:'獻上靈蜂蜜×3，先安牠的性子',c:()=>has('honey',3),r:()=>{take('honey',3);return [{atk:.8},'巨熊舔完了蜂蜜，眼神軟了幾分。規矩還是規矩，但牠下手輕了。（對方傷害 −20%）']}},
+    act:{t:'按住銅牌',s:'對方蓄力時最準',k:'break',ok:'你一掌按在牠胸前的銅牌上，牠猛地一頓，蓄起的力道散了',no:'你伸手去按銅牌，被牠側身避開'},
+    win:'巨熊退到泉邊，低頭朝你拱了拱手，像當年對藥王那樣。牠讓開了路。',lose:'巨熊一掌把你推下山坡，沒有追來。泉眼邊，牠又坐了回去。'},
+  mist:{n:'霧影豹王',k:'b',cap:4,line:'黑霧就是牠的皮毛，等你看見牠，牠已經到了。',
+    say:'霧忽然不動了。鐵索橋下傳來極輕的一聲落地，兩點青光在霧裡亮起來，繞著你轉了半圈。黑霧山脈的豹群，都聽這一頭的。',
+    pre:{t:()=>`點燈入霧，逼牠現形（把握${gdChk(30)}%）`,r:()=>chk(gdChk(30))?[{hp:.85},'燈火一照，霧裡的影子無處可藏，牠被逼得先露了身形。（對方生命 −15%）']:[{atk:1.15},'燈火暴露了你的位置，牠從背後撲來，你險險避開。（對方傷害 +15%）']},
+    act:{t:'閉眼聽風',s:'兩回合內對方易撲空',k:'yin',ok:'你閉上眼，只聽風裡的落足聲，牠的每一步都清清楚楚'},
+    win:'豹王伏在橋頭，青光黯了下去。牠看了你一眼，轉身沒入霧裡，留下了一地的戰利品。',lose:'你連牠的影子都沒看清，肩上已多了三道血痕。霧裡傳來一聲低低的呼嚕，像是在笑。'},
+  ruin:{n:'守殿傀儡',k:'c',cap:0,line:'跪守千年的甲士，殿門不開，它就不倒。',
+    say:'石殿前跪著一具銅甲傀儡，雙手拄劍，塵土積了千年。你踏上最後一級石階時，它的眼窩裡亮起了光，一寸一寸站了起來。',
+    pre:{t:()=>`先拆殿前的陣眼（把握${gdChk(20+zhenLv()*10)}%）`,r:()=>chk(gdChk(20+zhenLv()*10))?[{hp:.85},'陣眼一熄，傀儡身上的靈紋暗了一半。（對方生命 −15%）']:[{atk:1.15},'陣眼反震，傀儡身上的靈紋全亮了。（對方傷害 +15%）']},
+    act:{t:'刺它胸口的核心',s:'對方蓄力時最準',k:'break',ok:'劍尖刺進胸甲的縫隙，核心的光猛地一暗',no:'劍尖劃過胸甲，只留下一道白痕'},
+    win:'傀儡重新跪了下去，雙手拄劍，眼裡的光慢慢熄了。殿門在它身後開了一道縫。',lose:'銅甲巨劍橫掃，你飛出十幾級石階。傀儡走回殿前，又跪了下去。'},
+  beast:{n:'巡山大妖',k:'b',cap:5,line:'嶺主麾下的牛妖，腰間掛著妖市的令牌。',
+    say:'山道上站著一頭披甲的牛妖，斧柄往地上一頓，整條山道都在抖。「嶺主有令，過路的先跟我比劃比劃。贏了，妖市的門給你開。」',
+    pre:{t:'先講好規矩：點到為止',c:()=>S.xj>=50,r:()=>[{mild:1},'牛妖咧嘴一笑：「行，不傷筋骨，彩頭也少一份。」（敗了傷勢減半，勝了材料少一份）']},
+    act:{t:'斬他斧柄',s:'對方蓄力時最準',k:'break',ok:'你一劍斬在斧柄上，他虎口一麻，蓄好的力道洩了',no:'斧柄是玄鐵打的，你的劍被彈開'},
+    win:'牛妖把斧頭往肩上一扛，哈哈大笑：「痛快！嶺上的東西，拿去。」',lose:'牛妖收了斧頭，把你拎到路邊放下：「養好了再來。」'},
+  lake:{n:'守星湖獸',k:'b',el:'寒',cap:0,line:'星落之夜才浮出水面，鱗上映著整條星河。',
+    say:'湖心的隕鐵忽然沉了下去，水面隆起，一頭渾身星鱗的巨獸浮了上來。牠低頭看你，角上掛著的不是水，是星光。',
+    pre:{t:'把一份星辰砂撒進湖心',c:()=>has('star'),r:()=>{take('star');return [{p:8},'星砂入水，湖獸角上的光柔和下來，露出了幾分破綻。（勝算提高）']}},
+    act:{t:'潛入水下',s:'兩回合內對方易撲空',k:'yin',ok:'你一頭扎進湖裡，星光在水面碎開，牠一時找不到你'},
+    win:'湖獸長吟一聲，沉回湖底。牠沉下去的地方，星砂一層一層浮了上來。',lose:'湖水倒捲，把你送回了岸邊。湖獸在星光裡轉了一圈，慢慢沉下去。'}
+};
+const GD_T=[['勢均力敵','與你同境'],['險勝','高你一小階'],['九死一生','高你一大境界']],GD_K=[0,1,4];
+// 元嬰以後守關者另外加強，抵掉後期裝備與功法的優勢：GD_UP 壓勝算，GD_ATK 加傷害
+const GD_UP=[0,0,0,0,10,22,42],GD_ATK=[1,1,1,1,1.2,1.3,1.3],GD_HP=[100,100,115,125,130,130,130];
+const gdChk=n=>Math.round(clamp(n+S.wx*4,20,90));
+function gdS(id){S.gd??={};S.gd.b??={};return S.gd.b[id]||{w:0,cd:0}}
+const gdArea=id=>[...AREAS,...TOURS].find(a=>a.id===id);
+const gdFoe=t=>{const L=lvl0=>{const r=S.realm,s=S.stage;return t===0?[r,s]:t===1?(s+1<REALMS[r].st.length?[r,s+1]:[r+1,0]):[r+1,Math.min(s,3)]},[r,s]=L();return REALMS[r]?REALMS[r].n+(REALMS[r].st[s]||''):'煉虛之上'};
+/* 沒有上下限的勝算加成：借 odds() 算出來再還原 */
+function gdBonus(id){
+  const G=GUARD[id],sv=[curEv,curArea,lastOdds,lastScaled,curEl];let B=0;
+  curArea=null;curEl='';curEv={dabiBoss:1,foe:G.n,...(G.k==='b'?{beast:{n:G.n}}:{})};
+  for(let k=-10;k<=12;k++){const v=odds(lvl()+k,G.el||'');if(v>5&&v<95){B=v-50+k*15;break}}
+  [curEv,curArea,lastOdds,lastScaled,curEl]=sv;
+  return B+(id==='beast'&&S.race==='yao'?5:0);
+}
+/* 顯示的勝算：用同一套回合公式先模擬幾千場，讓數字接近手動打的結果 */
+const gdMemo={};
+function gdSim(p,hp,atk){
+  const [,sm,sel]=skill(),mul=sm*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1),arm=armorRed(),mmp=100+Math.round((S.base||0)*5)+(dragonEq('zhu')?30:0),heal=S.gf==='qingmu'||S.gf==='xuesha'?10:0,weak=S.gf==='xuanming'?.7:1;
+  const key=[p,hp,atk,mul,arm,mmp,heal,weak].join();if(gdMemo[key]!=null)return gdMemo[key];
+  let s=20261225;const R=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const bv=()=>{const r=R();return r<.12?0:r<.24?1.8:.5+R()},q=Math.min(.97,Math.max(.03,p)),o=q/(1-q),pd=17*Math.pow(o,.2),ed=40*Math.pow(o,-.2)*(1-arm/200)*atk,N=2500;let w=0;
+  const nx=c=>{if(c)return 'smash';const t=R()*100;return t<50?'atk':t<70?'charge':t<85?'guard':'rage'};
+  for(let i=0;i<N;i++){let h=100,m=mmp,e=hp,c=0,it=nx(0);
+    for(let n=0;n<80;n++){let d=0,df=1,wk=1;
+      if(it==='smash'){df=.4;m=Math.min(mmp,m+20)}else if(m>=30&&it!=='guard'){m-=30;d=pd*bv()*mul;h=Math.min(100,h+heal);wk=weak}else d=pd*bv();
+      if(it==='guard')d*=.5;e-=d;if(e<=0){w++;break}
+      const x=it==='atk'?ed*bv():it==='rage'?ed*bv()*1.5:it==='smash'?ed*bv()*2.3:0;c=it==='charge'?1:it==='smash'?0:c;h-=x*df*wk;if(h<=0)break;
+      m=Math.min(mmp,m+8);it=nx(c)}}
+  return gdMemo[key]=Math.round(clamp(w/N*100,2,95));
+}
+function gdOdds(id,t,m={}){
+  const p=clamp(50+gdBonus(id)-GD_UP[S.realm]-GD_K[t]*15+(m.p||0),3,97)/100,hp=Math.round(GD_HP[S.realm]*(m.hp||1)),atk=GD_ATK[S.realm]*(m.atk||1);
+  return {p,hp,atk,win:gdSim(p,hp,atk)};
+}
+/* 掉落跟著對方的境界走，最高到該地上限；次數 n 依難度 */
+function gdLoot(id,t,m={}){
+  const R=Math.min(6,S.realm+(t===2?1:0)),L={},n=i=>Math.max(1,i-(m.mild?1:0)),core=['core1','core1','core2','core3','core4','core4','core5'][R];
+  if(id==='ruin'){const [k,c]=R<=1?['iron',[3,5,8]]:R===2?['copper',[2,3,5]]:R<=4?['meteor',[2,3,5]]:['star',[2,3,5]];L[k]=n(c[t])}
+  else if(id==='lake')L.star=n((S.realm>=4?[3,5,8]:[1,2,4])[t]);
+  else{const g=Math.min(+core.slice(4),GUARD[id].cap);L['core'+g]=n(g>=4?[1,2,3][t]:[1,2,4][t])}
+  if(id==='valley')L.herb=[3,5,8][t];
+  if(id==='mist')L.fz2=[1,2,3][t];
+  return L;
+}
+const gdScale=t=>S.realm<4&&t<2?0:[6,12,20][t];// 萬妖嶺：龍鱗碎片機率
+const gdLootTxt=L=>Object.entries(L).map(([k,n])=>`${ITEMS[k].n}×${n}`).join('、');
+/* 首勝專屬：每世一次 */
+const GD_FIRST={
+  valley:['靈泉之氣一份，自選用處',()=>{S.gd.yl=1;return '熊妖用爪子捧了一捧泉水給你。這份靈泉之氣不佔每年的引靈次數，回百草谷可以選用在哪裡。'}],
+  mist:['隱匿陣盤×2',()=>{give('zp4',2);return '豹王巢裡，壓著前人留下的陣盤。得隱匿陣盤×2。'}],
+  ruin:['開偏殿：古寶一件、陣譜一卷',()=>{give('zpu');const a=giveAnc();return `偏殿的石匣裡放著一件古寶「${a.n}」，旁邊還有一卷陣譜。`}],
+  beast:['妖市信用：黑市寶物九折、巡查減半',()=>{S.flags.yaoCr=1;return '牛妖扔給你一塊令牌：「往後妖市的人見了這個，會替你把風。」黑市的寶物從此九折，撞上巡查的機會減半。'}],
+  lake:['星辰砂×6、延壽果×2',()=>{give('star',6);give('fruit',2);return '湖獸沉下去之前，用角把一塊隕鐵推到你腳邊，裡頭全是星砂。得星辰砂×6、延壽果×2。'}]
+};
+
+/* 地點頁的按鈕 */
+placeBoss=function(id){
+  const G=GUARD[id];if(!G)return '<button disabled><b>挑戰守關者</b><small>尚未現身</small></button>';
+  const b=gdS(id),cd=b.cd-S.m,st=cd>0?`<span class="warn">還在休養，再等 ${cd} 個月</span>`:b.w?`已勝 ${b.w} 次・隨時可戰`:'<span class="gtxt">首勝獎勵未領</span>';
+  return `<button class="pl-boss" data-m="gdopen" data-id="${id}" ${cd>0?'disabled':''} style="--bs:url(./img/boss/${id}.webp)"><b>挑戰守關者</b><small>${G.n}・${st}</small></button>${id==='valley'&&S.gd?.yl?'<button data-m="gdyl"><b>靈泉之氣待使用</b><small>選擇用在修煉、靈田或靈寵</small></button>':''}`;
+};
+function guardModal(id){
+  const G=GUARD[id],a=gdArea(id),P=PLACE[id];if(!G||!a?.ok()||gdS(id).cd>S.m)return placeModal(id);
+  const first=!gdS(id).w&&GD_FIRST[id];
+  modal(`<h3>守關者・${G.n}</h3><div class="pl-art bs" style="--pl:url(./img/boss/${id}.webp)"><span>守關者<b>${P.n}</b></span><h2>${G.n}</h2></div>
+    <p class="pl-say">${G.line}</p>${hurt()?`<p class="warn pl-hurt">傷勢未癒，還要 ${S.inj} 個月，勝算已扣</p>`:''}${first?`<p class="gd-first"><b>首勝</b>${first[0]}</p>`:''}
+    <div class="pick pl-pick gd3">${GD_T.map(([n],t)=>{const o=gdOdds(id,t);return `<button data-m="gdgo" data-id="${id}:${t}"><b>${n}</b><small>對方 ${gdFoe(t)}</small><small>${gdLootTxt(gdLoot(id,t))}${id==='beast'&&gdScale(t)?`・龍鱗碎片 ${gdScale(t)}%`:''}</small><em class="${o.win<40?'warn':''}"><i>勝算</i>${o.win}%</em></button>`}).join('')}</div>
+    <p class="gd-note">敗了只受傷，不死不掉裝。${P.tour?'路程十日':'路程一個月'}，勝後半年可再戰。</p>
+    <div class="row"><button data-m="close">返回</button></div>`);
+  $('modal').classList.add('pg');$('card').classList.add('pg','pg-place','pg-guard');$('card').querySelector('h3').classList.add('pg-old');
+}
+guardModal=navPage('guard',guardModal,{id:1});
+{const m0=modal;modal=function(...A){$('card').classList.remove('pg-guard');return m0.apply(this,A)}}
+
+const gdArea2=id=>({id:'gd_'+id,n:'守關者・'+PLACE[id].n,gd:id});
+function gdEvent(id,t){
+  const G=GUARD[id],c=S.gd.cur,o=()=>gdOdds(id,t,c.m),e=lvl()+GD_K[t];
+  const ch=[{t:()=>{const x=o();lastOdds={e,el:G.el||''};return `迎戰（勝算${x.win}%）`},r:()=>gdEnd(id,t,fight(e,G.el||''))}];
+  if(G.pre&&!c.pre)ch.push({t:G.pre.t,c:G.pre.c,pre:()=>{const [m,x]=G.pre.r();c.m=m;c.pre=x}});
+  ch.push({t:'抱拳退走',r:()=>{S.gd.cur=null;return '你看了看地勢，改日再來。對方也沒有為難你。'}});
+  return {id:`gd:${id}:${t}`,a:'gd',gd:{id,t},t:G.say+(c.pre?'\n'+c.pre:''),foe:G.n,...(G.k==='b'?{gdBeast:1}:{}),ch};
+}
+function gdGo(id,t){
+  const a=gdArea(id),P=PLACE[id];t=+t;if(!GUARD[id]||!a?.ok()||gdS(id).cd>S.m||!(t>=0&&t<3))return placeModal(id);
+  touring=false;useTp();const td=travelDays(P.tour?10:30);S.tpNext=0;
+  const st=practiceClock();if(!passDays(td))return;practiceGain('field',st,P.tour?.3:.45);
+  S.gd.cur={id,t,m:{}};
+  if(!a.ok()){S.gd.cur=null;curArea=gdArea2(id);curEv=null;notes=[];return showResult(`你趕到${P.n}時，路已經封了，只好折返。`)}
+  notes=[];curEv=gdEvent(id,t);curArea=gdArea2(id);S.armed=null;curEl=GUARD[id].el||'';renderEvent();
+}
+/* 讀檔回到開打前或戰鬥中 */
+function gdRestore(pending){
+  const [,id,t]=pending.event.split(':');if(!GUARD[id]||S.gd?.cur?.id!==id)return;
+  curArea=gdArea2(id);curEv=gdEvent(id,+t);curEl=GUARD[id].el||'';touring=false;
+  const b=pending.battle;if(b&&Number.isInteger(b.j)&&Array.isArray(b.log)&&b.intent){BT=b;renderBattle()}else renderEvent();
+}
+function gdEnd(id,t,ok){
+  const G=GUARD[id],c=S.gd.cur||{m:{}},b={...gdS(id)},m=c.m||{};S.gd.cur=null;S.gd.b[id]=b;
+  if(!ok){b.cd=S.m+3;wound(Math.max(2,Math.round([5,8,11][t]*(m.mild?.5:1))));return `${G.lose}\n養好傷，三個月後可以再來。`}
+  const L=gdLoot(id,t,m),first=!b.w;b.w++;b.cd=S.m+6;b.t=Math.max(b.t||0,t);
+  let o=`${G.win}\n你收下了戰利品。得${gdLootTxt(L)}。`;for(const [k,n] of Object.entries(L))give(k,n);
+  if(id==='beast'&&chk(gdScale(t))){give('dscale');o+='\n斧刃的缺口裡，卡著一片泛金的碎鱗。得龍鱗碎片×1。'}
+  if(first&&GD_FIRST[id])o+='\n'+GD_FIRST[id][1]();
+  log(first?`【守關者】${PLACE[id].n}首勝${G.n}（${GD_T[t][0]}）。`:`${PLACE[id].n}：再勝${G.n}（${GD_T[t][0]}）。`,first?'gold':'dim');
+  return o;
+}
+/* 專屬招：每戰一次 */
+function gdAct(b){
+  const A=GUARD[b.gd.id].act;b.gd.used=1;const f=Math.pow(bpr(),.2);
+  if(A.k==='yin'){b.yin=2;b.log.push(A.ok+'。');return 0}
+  const hot=b.intent.k==='charge'||b.intent.k==='smash';
+  if(Math.random()<(hot?.9:.5)){const d=17*f*(hot?2.2:1.5);if(hot){b.charge=0;b.stun=Math.max(b.stun||0,1)}b.log.push(`${A.ok}，造成${Math.round(d)}點傷害。`);return d}
+  b.log.push(A.no+'。');return 0;
+}
+/* 靈泉之氣：同一種已經有一份就不能再選 */
+const GD_YL=[['cult','修煉室','下次閉關第一年修為 +10%'],['field','藥圃','下次收成多幾株'],['pet','靈獸區','下次餵養多加忠誠']];
+function gdYlModal(){
+  if(!S.gd?.yl)return navBack();
+  modal(`<h3>靈泉之氣</h3><p>選一處用下去，不佔今年的引靈次數。</p><div class="pick">${GD_YL.map(([k,n,d])=>`<button data-m="gdylgo" data-id="${k}" ${S.yl?.[k]?'disabled':''}><b>${n}</b><small>${S.yl?.[k]?'已有一份，用掉後才能再選':d}</small></button>`).join('')}</div><div class="row"><button data-m="close">先留著</button></div>`);
+}
+gdYlModal=navPage('gdyl',gdYlModal);
+Object.assign(OH,{
+  gdopen:id=>guardModal(id),
+  gdgo:id=>{const [k,t]=id.split(':');gdGo(k,t);if(!S.dead){save();render()}},
+  gdyl:()=>gdYlModal(),
+  gdylgo:k=>{if(!S.gd?.yl||S.yl?.[k]||!GD_YL.some(x=>x[0]===k))return;delete S.gd.yl;(S.yl??={})[k]=1;log(`把守泉熊妖給的靈泉之氣用在${GD_YL.find(x=>x[0]===k)[1]}。`,'gold');save();render();navBack()}
+});
+function gdFled(id){S.gd.cur=null;S.gd.b[id]={...gdS(id),cd:S.m+1}}
 
 }
 </script>

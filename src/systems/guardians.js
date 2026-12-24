@@ -1,0 +1,159 @@
+/* ===== V17.6.66 守關者：八地各一位，定點可直達。強度跟著玩家境界走，三檔難度由玩家選 =====
+   GUARD：n 名字、k 對手種類（見 FK）、el 屬性、say 登場、pre 開打前的抉擇、act 戰鬥中一次的專屬招、win/lose 結果
+   S.gd＝{b:{地點:{w 勝場,cd 可再戰的月份}},cur:{id,t,m 抉擇效果,pre,won}} */
+const GUARD={
+  valley:{n:'守泉熊妖',k:'b',cap:4,line:'藥王舊僕，守著谷底的靈泉，只認規矩不認人。',
+    say:'谷底的靈泉邊，一頭披著青苔的巨熊慢慢站了起來，胸前掛著一塊舊銅牌。牠沒有撲過來，只是擋在泉眼前，朝你低吼：要取泉水，先過牠這一關。',
+    pre:{t:'獻上靈蜂蜜×3，先安牠的性子',c:()=>has('honey',3),r:()=>{take('honey',3);return [{atk:.8},'巨熊舔完了蜂蜜，眼神軟了幾分。規矩還是規矩，但牠下手輕了。（對方傷害 −20%）']}},
+    act:{t:'按住銅牌',s:'對方蓄力時最準',k:'break',ok:'你一掌按在牠胸前的銅牌上，牠猛地一頓，蓄起的力道散了',no:'你伸手去按銅牌，被牠側身避開'},
+    win:'巨熊退到泉邊，低頭朝你拱了拱手，像當年對藥王那樣。牠讓開了路。',lose:'巨熊一掌把你推下山坡，沒有追來。泉眼邊，牠又坐了回去。'},
+  mist:{n:'霧影豹王',k:'b',cap:4,line:'黑霧就是牠的皮毛，等你看見牠，牠已經到了。',
+    say:'霧忽然不動了。鐵索橋下傳來極輕的一聲落地，兩點青光在霧裡亮起來，繞著你轉了半圈。黑霧山脈的豹群，都聽這一頭的。',
+    pre:{t:()=>`點燈入霧，逼牠現形（把握${gdChk(30)}%）`,r:()=>chk(gdChk(30))?[{hp:.85},'燈火一照，霧裡的影子無處可藏，牠被逼得先露了身形。（對方生命 −15%）']:[{atk:1.15},'燈火暴露了你的位置，牠從背後撲來，你險險避開。（對方傷害 +15%）']},
+    act:{t:'閉眼聽風',s:'兩回合內對方易撲空',k:'yin',ok:'你閉上眼，只聽風裡的落足聲，牠的每一步都清清楚楚'},
+    win:'豹王伏在橋頭，青光黯了下去。牠看了你一眼，轉身沒入霧裡，留下了一地的戰利品。',lose:'你連牠的影子都沒看清，肩上已多了三道血痕。霧裡傳來一聲低低的呼嚕，像是在笑。'},
+  ruin:{n:'守殿傀儡',k:'c',cap:0,line:'跪守千年的甲士，殿門不開，它就不倒。',
+    say:'石殿前跪著一具銅甲傀儡，雙手拄劍，塵土積了千年。你踏上最後一級石階時，它的眼窩裡亮起了光，一寸一寸站了起來。',
+    pre:{t:()=>`先拆殿前的陣眼（把握${gdChk(20+zhenLv()*10)}%）`,r:()=>chk(gdChk(20+zhenLv()*10))?[{hp:.85},'陣眼一熄，傀儡身上的靈紋暗了一半。（對方生命 −15%）']:[{atk:1.15},'陣眼反震，傀儡身上的靈紋全亮了。（對方傷害 +15%）']},
+    act:{t:'刺它胸口的核心',s:'對方蓄力時最準',k:'break',ok:'劍尖刺進胸甲的縫隙，核心的光猛地一暗',no:'劍尖劃過胸甲，只留下一道白痕'},
+    win:'傀儡重新跪了下去，雙手拄劍，眼裡的光慢慢熄了。殿門在它身後開了一道縫。',lose:'銅甲巨劍橫掃，你飛出十幾級石階。傀儡走回殿前，又跪了下去。'},
+  beast:{n:'巡山大妖',k:'b',cap:5,line:'嶺主麾下的牛妖，腰間掛著妖市的令牌。',
+    say:'山道上站著一頭披甲的牛妖，斧柄往地上一頓，整條山道都在抖。「嶺主有令，過路的先跟我比劃比劃。贏了，妖市的門給你開。」',
+    pre:{t:'先講好規矩：點到為止',c:()=>S.xj>=50,r:()=>[{mild:1},'牛妖咧嘴一笑：「行，不傷筋骨，彩頭也少一份。」（敗了傷勢減半，勝了材料少一份）']},
+    act:{t:'斬他斧柄',s:'對方蓄力時最準',k:'break',ok:'你一劍斬在斧柄上，他虎口一麻，蓄好的力道洩了',no:'斧柄是玄鐵打的，你的劍被彈開'},
+    win:'牛妖把斧頭往肩上一扛，哈哈大笑：「痛快！嶺上的東西，拿去。」',lose:'牛妖收了斧頭，把你拎到路邊放下：「養好了再來。」'},
+  lake:{n:'守星湖獸',k:'b',el:'寒',cap:0,line:'星落之夜才浮出水面，鱗上映著整條星河。',
+    say:'湖心的隕鐵忽然沉了下去，水面隆起，一頭渾身星鱗的巨獸浮了上來。牠低頭看你，角上掛著的不是水，是星光。',
+    pre:{t:'把一份星辰砂撒進湖心',c:()=>has('star'),r:()=>{take('star');return [{p:8},'星砂入水，湖獸角上的光柔和下來，露出了幾分破綻。（勝算提高）']}},
+    act:{t:'潛入水下',s:'兩回合內對方易撲空',k:'yin',ok:'你一頭扎進湖裡，星光在水面碎開，牠一時找不到你'},
+    win:'湖獸長吟一聲，沉回湖底。牠沉下去的地方，星砂一層一層浮了上來。',lose:'湖水倒捲，把你送回了岸邊。湖獸在星光裡轉了一圈，慢慢沉下去。'}
+};
+const GD_T=[['勢均力敵','與你同境'],['險勝','高你一小階'],['九死一生','高你一大境界']],GD_K=[0,1,4];
+// 元嬰以後守關者另外加強，抵掉後期裝備與功法的優勢：GD_UP 壓勝算，GD_ATK 加傷害
+const GD_UP=[0,0,0,0,10,22,42],GD_ATK=[1,1,1,1,1.2,1.3,1.3],GD_HP=[100,100,115,125,130,130,130];
+const gdChk=n=>Math.round(clamp(n+S.wx*4,20,90));
+function gdS(id){S.gd??={};S.gd.b??={};return S.gd.b[id]||{w:0,cd:0}}
+const gdArea=id=>[...AREAS,...TOURS].find(a=>a.id===id);
+const gdFoe=t=>{const L=lvl0=>{const r=S.realm,s=S.stage;return t===0?[r,s]:t===1?(s+1<REALMS[r].st.length?[r,s+1]:[r+1,0]):[r+1,Math.min(s,3)]},[r,s]=L();return REALMS[r]?REALMS[r].n+(REALMS[r].st[s]||''):'煉虛之上'};
+/* 沒有上下限的勝算加成：借 odds() 算出來再還原 */
+function gdBonus(id){
+  const G=GUARD[id],sv=[curEv,curArea,lastOdds,lastScaled,curEl];let B=0;
+  curArea=null;curEl='';curEv={dabiBoss:1,foe:G.n,...(G.k==='b'?{beast:{n:G.n}}:{})};
+  for(let k=-10;k<=12;k++){const v=odds(lvl()+k,G.el||'');if(v>5&&v<95){B=v-50+k*15;break}}
+  [curEv,curArea,lastOdds,lastScaled,curEl]=sv;
+  return B+(id==='beast'&&S.race==='yao'?5:0);
+}
+/* 顯示的勝算：用同一套回合公式先模擬幾千場，讓數字接近手動打的結果 */
+const gdMemo={};
+function gdSim(p,hp,atk){
+  const [,sm,sel]=skill(),mul=sm*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1),arm=armorRed(),mmp=100+Math.round((S.base||0)*5)+(dragonEq('zhu')?30:0),heal=S.gf==='qingmu'||S.gf==='xuesha'?10:0,weak=S.gf==='xuanming'?.7:1;
+  const key=[p,hp,atk,mul,arm,mmp,heal,weak].join();if(gdMemo[key]!=null)return gdMemo[key];
+  let s=20261225;const R=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const bv=()=>{const r=R();return r<.12?0:r<.24?1.8:.5+R()},q=Math.min(.97,Math.max(.03,p)),o=q/(1-q),pd=17*Math.pow(o,.2),ed=40*Math.pow(o,-.2)*(1-arm/200)*atk,N=2500;let w=0;
+  const nx=c=>{if(c)return 'smash';const t=R()*100;return t<50?'atk':t<70?'charge':t<85?'guard':'rage'};
+  for(let i=0;i<N;i++){let h=100,m=mmp,e=hp,c=0,it=nx(0);
+    for(let n=0;n<80;n++){let d=0,df=1,wk=1;
+      if(it==='smash'){df=.4;m=Math.min(mmp,m+20)}else if(m>=30&&it!=='guard'){m-=30;d=pd*bv()*mul;h=Math.min(100,h+heal);wk=weak}else d=pd*bv();
+      if(it==='guard')d*=.5;e-=d;if(e<=0){w++;break}
+      const x=it==='atk'?ed*bv():it==='rage'?ed*bv()*1.5:it==='smash'?ed*bv()*2.3:0;c=it==='charge'?1:it==='smash'?0:c;h-=x*df*wk;if(h<=0)break;
+      m=Math.min(mmp,m+8);it=nx(c)}}
+  return gdMemo[key]=Math.round(clamp(w/N*100,2,95));
+}
+function gdOdds(id,t,m={}){
+  const p=clamp(50+gdBonus(id)-GD_UP[S.realm]-GD_K[t]*15+(m.p||0),3,97)/100,hp=Math.round(GD_HP[S.realm]*(m.hp||1)),atk=GD_ATK[S.realm]*(m.atk||1);
+  return {p,hp,atk,win:gdSim(p,hp,atk)};
+}
+/* 掉落跟著對方的境界走，最高到該地上限；次數 n 依難度 */
+function gdLoot(id,t,m={}){
+  const R=Math.min(6,S.realm+(t===2?1:0)),L={},n=i=>Math.max(1,i-(m.mild?1:0)),core=['core1','core1','core2','core3','core4','core4','core5'][R];
+  if(id==='ruin'){const [k,c]=R<=1?['iron',[3,5,8]]:R===2?['copper',[2,3,5]]:R<=4?['meteor',[2,3,5]]:['star',[2,3,5]];L[k]=n(c[t])}
+  else if(id==='lake')L.star=n((S.realm>=4?[3,5,8]:[1,2,4])[t]);
+  else{const g=Math.min(+core.slice(4),GUARD[id].cap);L['core'+g]=n(g>=4?[1,2,3][t]:[1,2,4][t])}
+  if(id==='valley')L.herb=[3,5,8][t];
+  if(id==='mist')L.fz2=[1,2,3][t];
+  return L;
+}
+const gdScale=t=>S.realm<4&&t<2?0:[6,12,20][t];// 萬妖嶺：龍鱗碎片機率
+const gdLootTxt=L=>Object.entries(L).map(([k,n])=>`${ITEMS[k].n}×${n}`).join('、');
+/* 首勝專屬：每世一次 */
+const GD_FIRST={
+  valley:['靈泉之氣一份，自選用處',()=>{S.gd.yl=1;return '熊妖用爪子捧了一捧泉水給你。這份靈泉之氣不佔每年的引靈次數，回百草谷可以選用在哪裡。'}],
+  mist:['隱匿陣盤×2',()=>{give('zp4',2);return '豹王巢裡，壓著前人留下的陣盤。得隱匿陣盤×2。'}],
+  ruin:['開偏殿：古寶一件、陣譜一卷',()=>{give('zpu');const a=giveAnc();return `偏殿的石匣裡放著一件古寶「${a.n}」，旁邊還有一卷陣譜。`}],
+  beast:['妖市信用：黑市寶物九折、巡查減半',()=>{S.flags.yaoCr=1;return '牛妖扔給你一塊令牌：「往後妖市的人見了這個，會替你把風。」黑市的寶物從此九折，撞上巡查的機會減半。'}],
+  lake:['星辰砂×6、延壽果×2',()=>{give('star',6);give('fruit',2);return '湖獸沉下去之前，用角把一塊隕鐵推到你腳邊，裡頭全是星砂。得星辰砂×6、延壽果×2。'}]
+};
+
+/* 地點頁的按鈕 */
+placeBoss=function(id){
+  const G=GUARD[id];if(!G)return '<button disabled><b>挑戰守關者</b><small>尚未現身</small></button>';
+  const b=gdS(id),cd=b.cd-S.m,st=cd>0?`<span class="warn">還在休養，再等 ${cd} 個月</span>`:b.w?`已勝 ${b.w} 次・隨時可戰`:'<span class="gtxt">首勝獎勵未領</span>';
+  return `<button class="pl-boss" data-m="gdopen" data-id="${id}" ${cd>0?'disabled':''} style="--bs:url(./img/boss/${id}.webp)"><b>挑戰守關者</b><small>${G.n}・${st}</small></button>${id==='valley'&&S.gd?.yl?'<button data-m="gdyl"><b>靈泉之氣待使用</b><small>選擇用在修煉、靈田或靈寵</small></button>':''}`;
+};
+function guardModal(id){
+  const G=GUARD[id],a=gdArea(id),P=PLACE[id];if(!G||!a?.ok()||gdS(id).cd>S.m)return placeModal(id);
+  const first=!gdS(id).w&&GD_FIRST[id];
+  modal(`<h3>守關者・${G.n}</h3><div class="pl-art bs" style="--pl:url(./img/boss/${id}.webp)"><span>守關者<b>${P.n}</b></span><h2>${G.n}</h2></div>
+    <p class="pl-say">${G.line}</p>${hurt()?`<p class="warn pl-hurt">傷勢未癒，還要 ${S.inj} 個月，勝算已扣</p>`:''}${first?`<p class="gd-first"><b>首勝</b>${first[0]}</p>`:''}
+    <div class="pick pl-pick gd3">${GD_T.map(([n],t)=>{const o=gdOdds(id,t);return `<button data-m="gdgo" data-id="${id}:${t}"><b>${n}</b><small>對方 ${gdFoe(t)}</small><small>${gdLootTxt(gdLoot(id,t))}${id==='beast'&&gdScale(t)?`・龍鱗碎片 ${gdScale(t)}%`:''}</small><em class="${o.win<40?'warn':''}"><i>勝算</i>${o.win}%</em></button>`}).join('')}</div>
+    <p class="gd-note">敗了只受傷，不死不掉裝。${P.tour?'路程十日':'路程一個月'}，勝後半年可再戰。</p>
+    <div class="row"><button data-m="close">返回</button></div>`);
+  $('modal').classList.add('pg');$('card').classList.add('pg','pg-place','pg-guard');$('card').querySelector('h3').classList.add('pg-old');
+}
+guardModal=navPage('guard',guardModal,{id:1});
+{const m0=modal;modal=function(...A){$('card').classList.remove('pg-guard');return m0.apply(this,A)}}
+
+const gdArea2=id=>({id:'gd_'+id,n:'守關者・'+PLACE[id].n,gd:id});
+function gdEvent(id,t){
+  const G=GUARD[id],c=S.gd.cur,o=()=>gdOdds(id,t,c.m),e=lvl()+GD_K[t];
+  const ch=[{t:()=>{const x=o();lastOdds={e,el:G.el||''};return `迎戰（勝算${x.win}%）`},r:()=>gdEnd(id,t,fight(e,G.el||''))}];
+  if(G.pre&&!c.pre)ch.push({t:G.pre.t,c:G.pre.c,pre:()=>{const [m,x]=G.pre.r();c.m=m;c.pre=x}});
+  ch.push({t:'抱拳退走',r:()=>{S.gd.cur=null;return '你看了看地勢，改日再來。對方也沒有為難你。'}});
+  return {id:`gd:${id}:${t}`,a:'gd',gd:{id,t},t:G.say+(c.pre?'\n'+c.pre:''),foe:G.n,...(G.k==='b'?{gdBeast:1}:{}),ch};
+}
+function gdGo(id,t){
+  const a=gdArea(id),P=PLACE[id];t=+t;if(!GUARD[id]||!a?.ok()||gdS(id).cd>S.m||!(t>=0&&t<3))return placeModal(id);
+  touring=false;useTp();const td=travelDays(P.tour?10:30);S.tpNext=0;
+  const st=practiceClock();if(!passDays(td))return;practiceGain('field',st,P.tour?.3:.45);
+  S.gd.cur={id,t,m:{}};
+  if(!a.ok()){S.gd.cur=null;curArea=gdArea2(id);curEv=null;notes=[];return showResult(`你趕到${P.n}時，路已經封了，只好折返。`)}
+  notes=[];curEv=gdEvent(id,t);curArea=gdArea2(id);S.armed=null;curEl=GUARD[id].el||'';renderEvent();
+}
+/* 讀檔回到開打前或戰鬥中 */
+function gdRestore(pending){
+  const [,id,t]=pending.event.split(':');if(!GUARD[id]||S.gd?.cur?.id!==id)return;
+  curArea=gdArea2(id);curEv=gdEvent(id,+t);curEl=GUARD[id].el||'';touring=false;
+  const b=pending.battle;if(b&&Number.isInteger(b.j)&&Array.isArray(b.log)&&b.intent){BT=b;renderBattle()}else renderEvent();
+}
+function gdEnd(id,t,ok){
+  const G=GUARD[id],c=S.gd.cur||{m:{}},b={...gdS(id)},m=c.m||{};S.gd.cur=null;S.gd.b[id]=b;
+  if(!ok){b.cd=S.m+3;wound(Math.max(2,Math.round([5,8,11][t]*(m.mild?.5:1))));return `${G.lose}\n養好傷，三個月後可以再來。`}
+  const L=gdLoot(id,t,m),first=!b.w;b.w++;b.cd=S.m+6;b.t=Math.max(b.t||0,t);
+  let o=`${G.win}\n你收下了戰利品。得${gdLootTxt(L)}。`;for(const [k,n] of Object.entries(L))give(k,n);
+  if(id==='beast'&&chk(gdScale(t))){give('dscale');o+='\n斧刃的缺口裡，卡著一片泛金的碎鱗。得龍鱗碎片×1。'}
+  if(first&&GD_FIRST[id])o+='\n'+GD_FIRST[id][1]();
+  log(first?`【守關者】${PLACE[id].n}首勝${G.n}（${GD_T[t][0]}）。`:`${PLACE[id].n}：再勝${G.n}（${GD_T[t][0]}）。`,first?'gold':'dim');
+  return o;
+}
+/* 專屬招：每戰一次 */
+function gdAct(b){
+  const A=GUARD[b.gd.id].act;b.gd.used=1;const f=Math.pow(bpr(),.2);
+  if(A.k==='yin'){b.yin=2;b.log.push(A.ok+'。');return 0}
+  const hot=b.intent.k==='charge'||b.intent.k==='smash';
+  if(Math.random()<(hot?.9:.5)){const d=17*f*(hot?2.2:1.5);if(hot){b.charge=0;b.stun=Math.max(b.stun||0,1)}b.log.push(`${A.ok}，造成${Math.round(d)}點傷害。`);return d}
+  b.log.push(A.no+'。');return 0;
+}
+/* 靈泉之氣：同一種已經有一份就不能再選 */
+const GD_YL=[['cult','修煉室','下次閉關第一年修為 +10%'],['field','藥圃','下次收成多幾株'],['pet','靈獸區','下次餵養多加忠誠']];
+function gdYlModal(){
+  if(!S.gd?.yl)return navBack();
+  modal(`<h3>靈泉之氣</h3><p>選一處用下去，不佔今年的引靈次數。</p><div class="pick">${GD_YL.map(([k,n,d])=>`<button data-m="gdylgo" data-id="${k}" ${S.yl?.[k]?'disabled':''}><b>${n}</b><small>${S.yl?.[k]?'已有一份，用掉後才能再選':d}</small></button>`).join('')}</div><div class="row"><button data-m="close">先留著</button></div>`);
+}
+gdYlModal=navPage('gdyl',gdYlModal);
+Object.assign(OH,{
+  gdopen:id=>guardModal(id),
+  gdgo:id=>{const [k,t]=id.split(':');gdGo(k,t);if(!S.dead){save();render()}},
+  gdyl:()=>gdYlModal(),
+  gdylgo:k=>{if(!S.gd?.yl||S.yl?.[k]||!GD_YL.some(x=>x[0]===k))return;delete S.gd.yl;(S.yl??={})[k]=1;log(`把守泉熊妖給的靈泉之氣用在${GD_YL.find(x=>x[0]===k)[1]}。`,'gold');save();render();navBack()}
+});
+function gdFled(id){S.gd.cur=null;S.gd.b[id]={...gdS(id),cd:S.m+1}}

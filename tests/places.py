@@ -108,6 +108,90 @@ def run(browser, width, height):
     check('外出歷練' in card(), '舊版首頁返回回清單')
     go('closeModal();h2Switch(true)')
 
+    # V17.6.66 守關者
+    gear = ("S.realm=3;S.stage=2;S.gf='qingyun';S.gfs.push('qingyun');S.m=228;S.stones=9999;S.arts=[mkArt('jian',3,1,'',['攻'],{lv:5,u:'w'}),mkArt('jia',3,1,'',['守'],{lv:5,u:'a'})];"
+            "S.eq={wpn:'w',arm:'a',acc:null};S.bag={honey:4,star:2};S.wx=6;")
+    GD = [g for g in AREAS + TOURS if ev(f"!!GUARD['{g}']")]
+    check(set(AREAS) <= set(GD), f'歷練五地都有守關者 {GD}')
+    for id in GD:
+        char(gear)
+        go(f"placeModal('{id}')")
+        n = ev(f"GUARD['{id}'].n")
+        check(n in card() and '首勝獎勵未領' in card(), f'{id} 地點頁寫明守關者')
+        tap('#card [data-m=gdopen]')
+        t = card()
+        check(all(x in t for x in ('勢均力敵', '險勝', '九死一生', '金丹後期', '金丹巔峰', '元嬰後期', '首勝')) and t.count('勝算') >= 3, f'{id} 三檔寫明對方境界、勝算、獎勵')
+        w = ev(f"[0,1,2].map(t=>gdOdds('{id}',t).win)")
+        check(w[0] > w[1] > w[2], f'{id} 難度遞增 {w}')
+        box = ev("(()=>{const c=$('card'),r=c.querySelector('.row').getBoundingClientRect();return [c.scrollHeight-c.clientHeight,c.scrollWidth-c.clientWidth,innerHeight-r.bottom,c.querySelector('.pl-art').offsetHeight]})()")
+        check(max(box[:2]) <= 1 and abs(box[2]) < 2 and box[3] >= 90, f'{id} 選單一頁看完 {box}')
+        p.wait_for_timeout(120)
+        check(p.evaluate(f"fetch('./img/boss/{id}.webp').then(r=>r.status)") == 200, f'{id} 畫像存在')
+        tap('#card [data-m=close]')
+        check(ev("$('card').classList.contains('pg-place')&&!$('card').classList.contains('pg-guard')"), f'{id} 取消回到地點頁')
+        # 進場、存讀檔、抉擇、戰鬥
+        m0 = ev('S.m*30+(S.day||0)')
+        ev(f"gdGo('{id}',0);save();0")
+        check(ev('curEv?.gd?.id') == id and ev('S.m*30+(S.day||0)') > m0, f'{id} 出發並扣路程')
+        check(f'守關者・{ev(f"PLACE[{json.dumps(id)}].n")}' in card(), f'{id} 右上角標守關者與地點')
+        p.reload()
+        p.wait_for_timeout(300)
+        check(ev('curEv?.gd?.id') == id and n in card(), f'{id} 重新載入回到開打前')
+        if ev('curEv.ch.length') == 3 and ev('!curEv.ch[1].c||curEv.ch[1].c()'):
+            ev("(()=>{const R=Math.random;Math.random=()=>0;choose(1);Math.random=R;save()})();0")
+            check(ev('curEv?.gd?.id') == id and ev('curEv.ch.length') == 2 and ev('!!S.gd.cur.pre'), f'{id} 抉擇只能用一次，回到迎戰')
+        x = ev("(()=>{const o=gdOdds(S.gd.cur.id,S.gd.cur.t,S.gd.cur.m);choose(0);return [o.win,Math.round(BT.sp*100),BT.ehp,o.hp,BT.atk,o.atk,BT.boss]})()")
+        check(x[0] == x[1] and x[2] == x[3] and x[4] == x[5] and x[6], f'{id} 戰鬥照選單的勝算與強度 {x}')
+        p.wait_for_timeout(60)
+        check(p.locator('#card [data-id=gx]').count() == 1 and '守關者・' in card(), f'{id} 戰鬥有專屬招')
+        ev("battleAct('gx');save();0")
+        check(ev('!BT||BT.gd.used===1'), f'{id} 專屬招每戰一次')
+        if ev('!!BT'):
+            p.reload()
+            p.wait_for_timeout(300)
+            check(ev('!!BT&&BT.gd.id') == id and p.locator('#card [data-id=gx]').count() == 0, f'{id} 戰鬥中重新載入，專屬招不重置')
+            ev("BT=null;0")
+        # 首勝與重複勝
+        r = ev(f"(()=>{{curEv=gdEvent('{id}',1);curArea=gdArea2('{id}');S.gd.cur={{id:'{id}',t:1,m:{{}}}};S.bag={{}};S.arts=S.arts.slice(0,2);const L=gdLoot('{id}',1);forcedFight=true;const t=gdEnd('{id}',1,fight(9));const ok=Object.entries(L).every(([k,n])=>S.bag[k]>=n);const cd=S.gd.b['{id}'].cd-S.m;return [ok,cd,S.gd.b['{id}'].w,t]}})()")
+        check(r[0] and r[1] == 6 and r[2] == 1 and 'undefined' not in r[3], f'{id} 首勝給獎，半年後可再戰')
+        r2 = ev(f"(()=>{{S.gd.cur={{id:'{id}',t:1,m:{{}}}};const f=GD_FIRST['{id}'];const s=JSON.stringify([S.gd.yl,S.flags.yaoCr]);S.bag={{}};const n=S.arts.length;const t=gdEnd('{id}',1,true);return [t,S.gd.b['{id}'].w,S.arts.length===n,JSON.stringify([S.gd.yl,S.flags.yaoCr])===s]}})()")
+        check(r2[1] == 2 and r2[2] and r2[3] and len(r2[0]) < len(r[3]), f'{id} 首勝獎勵只給一次')
+        go(f"curEv=null;closeModal();placeModal('{id}')")
+        check(p.locator('#card [data-m=gdopen]').is_disabled() and '再等 6 個月' in card(), f'{id} 休養中不能挑戰')
+        # 敗北：受傷不死不掉裝；九死一生
+        r = ev(f"(()=>{{S.inj=0;S.m+=6;S.bag={{core1:1}};S.gd.cur={{id:'{id}',t:2,m:{{}}}};const a=S.arts.length;gdEnd('{id}',2,false);return [S.dead||false,S.inj,S.arts.length===a,S.bag.core1,S.gd.b['{id}'].cd-S.m]}})()")
+        check(not r[0] and 1 <= r[1] <= 14 and r[2] and r[3] == 1 and r[4] == 3, f'{id} 敗了只受傷 {r}')
+    # 逃走、退走
+    char(gear)
+    ev("gdGo('mist',0);choose(0);BT.yin=3;battleAct('flee');0")
+    check(ev("[S.gd.b.mist.cd-S.m,S.gd.cur,S.gd.b.mist.w]") == [1, None, 0], '中途脫身等一個月')
+    check('回黑霧山脈' in card(), '結果頁可以回地點頁')
+    # 靈泉之氣自選
+    char(gear + "S.gd={b:{valley:{w:1,cd:0}},yl:1};S.yl={cult:1}")
+    go("placeModal('valley')")
+    check('靈泉之氣待使用' in card() and ev("$('card').scrollHeight<=$('card').clientHeight+1"), '百草谷顯示靈泉之氣待使用')
+    tap('#card [data-m=gdyl]')
+    check(p.locator('#card [data-id=cult]').is_disabled(), '已有一份的不能重複選')
+    tap('#card [data-m=gdylgo][data-id=pet]')
+    check(ev("[S.yl.pet,S.gd.yl??null]") == [1, None] and ev("$('card').classList.contains('pg-place')"), '選完回到百草谷，只能用一次')
+    # 掉落跟境界走、上限
+    L = ev("[1,2,3,4,5,6].map(r=>{S.realm=r;return ['valley','beast','ruin'].map(id=>[0,2].map(t=>Object.keys(gdLoot(id,t))[0]))})")
+    check(L[0][0] == ['core1', 'core2'] and L[5][0] == ['core4', 'core4'] and L[5][1] == ['core5', 'core5'] and L[1][2] == ['copper', 'meteor'] and L[4][2] == ['star', 'star'], f'妖丹與礦石跟著境界，不超過該地上限 {L}')
+    # 顯示的勝算接近實際
+    char(gear)
+    r = ev("(()=>{const rb=renderBattle,sv=save,eb=endBattle;let R=0;renderBattle=()=>{};save=()=>{};endBattle=o=>{BT=null;R=o===true?1:0};const out=[];for(const t of [0,1]){S.talent=[];S.gd={b:{},cur:{id:'mist',t,m:{}}};curArea=gdArea2('mist');curEv=gdEvent('mist',t);const w=gdOdds('mist',t).win;let n=0;for(let i=0;i<1500;i++){S.talent=[];R=0;startBattle(0,{e:lvl()+GD_K[t]});let k=0;while(BT&&k++<200)battleAct(BT.intent.k==='smash'?'def':BT.mp>=30&&BT.intent.k!=='guard'?'skill':'atk');n+=R}out.push([w,Math.round(n/15)])}renderBattle=rb;save=sv;endBattle=eb;curEv=null;return out})()")
+    check(all(abs(a - b) <= 6 for a, b in r), f'選單勝算接近手動打的結果 {r}')
+    # 妖市信用
+    char("S.stones=999999;S.flags.yaoCr=1;S.xsBk={y:year(),L:[{k:'dr_jia',p:90000}]}")
+    go("shopTab='black';shopModal()")
+    check('九折' in card() and '妖市信用' in ev("$('card').textContent"), '妖市信用：寶物九折、巡查減半')
+    ev("blackRisk=()=>{};OH.xsbk('dr_jia');0")
+    check(ev('S.stones') == 999999 - 81000, '照九折扣款')
+    # 不擋歷練
+    char(gear + "S.gd={b:{valley:{w:0,cd:999}}}")
+    go("placeModal('valley')")
+    check(p.locator('#card [data-m=area]').is_enabled(), '守關者休養時照常歷練')
+
     check(not errors, f'沒有錯誤 {errors}')
     ctx.close()
 

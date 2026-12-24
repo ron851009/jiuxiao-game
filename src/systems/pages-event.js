@@ -61,7 +61,7 @@ function pgScene(c,o){
   const say=document.createElement('div'),ft=document.createElement('div');say.className='pg-say';ft.className='pg-dock';
   for(const e of [...c.children])if(e!==h&&!dock.includes(e))say.append(e);
   ft.append(...dock);h.classList.add('pg-old');
-  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');
+  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');c.classList.toggle('boss',!!o.boss);
   const t=[...h.childNodes].filter(n=>n!==dif).map(n=>n.textContent).join('');
   c.append(pgSky(o),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
   say.scrollTop=top;return {say,ft};
@@ -70,10 +70,12 @@ const pgLast=c=>[...c.children].reverse().find(e=>e.classList.contains('row')&&!
 // 主要按鈕放右邊、用金色
 const pgMain=(row,b)=>{for(const x of row.children)x.classList.toggle('go',x===b);row.append(b)};
 
+// 守關者：上方換成牠的畫像，右上角標「守關者・地點」
+const pgGd=()=>curArea?.gd?{art:'../boss/'+curArea.gd,boss:1,title:GUARD[curArea.gd].n,right:`<span class="gold">守關者・${PLACE[curArea.gd].n}</span>`}:{};
 function pgEvent(c){
   const pick=c.querySelector(':scope>.pick'),bar=c.querySelector(':scope>.talbar'),row=pgLast(c);if(!pick)return;
   pick.querySelectorAll('button').forEach(pgChoice);
-  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':''});
+  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':'',...pgGd()});
   if(curEv&&(pgInj===null||pgInjS!==curEv)){pgInj=S.inj||0;pgInjS=curEv}
 }
 function pgResult(c,row){
@@ -89,7 +91,7 @@ function pgResult(c,row){
   const g=pgGains(G,add),ps=[...c.querySelectorAll(':scope>p')].pop();
   if(g)(ps||c.querySelector('h3')).after(g);
   const go=more&&!hurt()?more:row.querySelector('.go')||home;if(go)pgMain(row,go);
-  pgScene(c,{dock:[row],right:span?'耗時 '+span:''});
+  pgScene(c,{dock:[row],right:span?'耗時 '+span:'',...pgGd()});
 }
 function pgMail(c){
   const box=c.querySelector('.mail-box'),opts=c.querySelector('.fate-opts'),row=pgLast(c);
@@ -159,7 +161,7 @@ function pgDress(html){
   if(!h)return;
   if(q('[data-m=ch],[data-m=fr],[data-m=jd]'))return pgEvent(c);
   if(q('.mail-box')&&q('.fate-opts')&&row)return pgMail(c);
-  if(row?.querySelector('[data-m=area2],[data-m=tourmore],[data-m=judge],[data-m=flee],[data-m=cgshow],[data-m=dbnext]')||row&&t===curArea?.n&&!q(':scope>.items'))return pgResult(c,row);
+  if(row?.querySelector('[data-m=area2],[data-m=tourmore],[data-m=place],[data-m=judge],[data-m=flee],[data-m=cgshow],[data-m=dbnext]')||row&&t===curArea?.n&&!q(':scope>.items'))return pgResult(c,row);
   if(t==='出關'&&row&&q('h4,ul'))return pgOut(c,html);
   if(c.classList.contains('win')&&/^晉入/.test(t)&&row)return pgBig(c);
   pgAsk(c);

@@ -11,6 +11,7 @@ function restoreTour(pending){
     curEv=wtEvent(a,wtDef(k));curEl='';touring=false;
     restoreEvOrBattle(curEv,pending.battle);return;
   }
+  if(typeof pending.event==='string'&&pending.event.startsWith('gd:')){queueMicrotask(()=>gdRestore(pending));return}// 守關者的資料排在後面才載入
   if(pending.kind==='trial'){
     const ev=TRIAL.find(e=>e.id===pending.event);
     if(!ev)return;

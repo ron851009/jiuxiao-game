@@ -480,6 +480,7 @@ SYSTEM_ANCHORS = {
     'pages-event': b'function pgScene(',
     'pages-act': b'function pgAct(',
     'places': b'const PLACE={',
+    'guardians': b'const GUARD={',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]
 SYSTEM_TOKEN = re.compile(rb'^/\* @jx:systems/[^\n]+ \*/\n', re.M)

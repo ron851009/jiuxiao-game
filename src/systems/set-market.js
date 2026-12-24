@@ -12,7 +12,8 @@ function xsTag(k){return k.startsWith('dr_')?'道階下品・龍族秘寶':`仙�
 // 卡片：階級與品質已在名字那行，第二行只寫來歷
 const xsKind=k=>xsTag(k).split('・').pop();
 const xsCard=k=>k.startsWith('dr_')?tn(6,xsName(k))+tq('下品'):tn(5,xsName(k))+tq('上品');
-function xsBlackRows(){return xsBlack().map(x=>`<li><div><b>${xsCard(x.k)}</b><span class="sub">${fmtStones(x.p)} 靈石</span><small>${xsKind(x.k)}${xsOwn(x.k)||'・不知從哪裡流出來的寶物，錯過了，下回不知道還有沒有。'}</small></div><button data-m="xsbk" data-id="${x.k}" ${S.stones>=x.p?'':'disabled'}>買</button></li>`).join('')}
+const xsPrice=x=>S.flags.yaoCr?Math.round(x.p*.9):x.p;// 妖市信用
+function xsBlackRows(){return xsBlack().map(x=>`<li><div><b>${xsCard(x.k)}</b><span class="sub">${fmtStones(xsPrice(x))} 靈石${S.flags.yaoCr?'・九折':''}</span><small>${xsKind(x.k)}${xsOwn(x.k)||'・不知從哪裡流出來的寶物，錯過了，下回不知道還有沒有。'}</small></div><button data-m="xsbk" data-id="${x.k}" ${S.stones>=xsPrice(x)?'':'disabled'}>買</button></li>`).join('')}
 function xsLotN(l){return `${xsName(l.id)}（${xsTag(l.id)}）`}
 function xsAucAdd(A){if(!S||!A||A.xsy===year())return;A.xsy=year();
   for(const dr of [0,1]){const P=xsPool(dr);if(P.length&&chk(12)){const id=P[rnd(0,P.length-1)],base=dr?75000:48000;A.L.push({k:'xs',id,n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}}}
