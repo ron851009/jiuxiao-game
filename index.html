@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.66"}
+html.jx-test{--jx-test:"-test.67"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"守關者勝算校準、青石村劇情、里程碑獎勵、場景圖、指引返回等 13 項修正，請小夢哺驗收。";display:block}
+html.jx-test .foot::before{content:"首頁快突破光效加強：九成就看得出漩渦，金丹、元嬰、法相浮在漩渦前面。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -147,11 +147,15 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 /* 快突破光效：黑底圖用濾色疊加，人物與懸崖蓋在光的前面 */
 .h2-bg>i,.h2-bg>.fx-vortex,.h2-bg>.fx-bolt{position:absolute;display:none}
 .fx>.fx-dark,.fx>.fx-beam,.fx>.fx-fig,.fx>.fx-vortex{display:block!important}
-.fx-dark,.fx-fig{inset:0}.fx-dark{background:radial-gradient(circle at 50% 36%,#0a0c0b00 16%,#070908b8 74%);opacity:.35}.fx.full .fx-dark{opacity:1}
-.fx-vortex{left:-1%;top:-11.500%;width:102%;aspect-ratio:1;mix-blend-mode:screen;opacity:.5;animation:h2spin 70s linear infinite}.fx.full .fx-vortex{opacity:.95}
+.fx-dark,.fx-fig{inset:0}.fx-dark{background:radial-gradient(circle at 50% 36%,#0a0c0b00 16%,#070908b8 74%);opacity:.62}.fx.full .fx-dark{opacity:1}
+.fx-vortex{left:-1%;top:-11.500%;width:102%;aspect-ratio:1;mix-blend-mode:screen;opacity:.72;animation:h2spin 70s linear infinite}.fx.full .fx-vortex{opacity:.95}
 .fx-beam{left:28%;top:30%;width:44%;height:52%;mix-blend-mode:screen;opacity:.25;background:radial-gradient(ellipse 48% 50% at 50% 50%,#cdb98a88,#cdb98a33 50%,#0000 100%);animation:h2glow 5s ease-in-out infinite}.fx.full .fx-beam{opacity:.9}
 .fx-fig{background-size:100% 100%;-webkit-mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat;mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat}.fx.full .fx-fig{filter:brightness(.92)}
-.fx.r3 .fx-vortex,.fx.r5 .fx-vortex{top:-24%;opacity:.16}.fx.full.r3 .fx-vortex,.fx.full.r5 .fx-vortex{opacity:.38}.fx.full.r4 .fx-vortex{opacity:.36}.fx.full.r6 .fx-vortex{opacity:.6}.fx.r4 .fx-dark,.fx.r5 .fx-dark,.fx.r3 .fx-dark{background:radial-gradient(ellipse at 50% 40%,#0000 30%,#070908b8 80%)}
+/* 金丹、元嬰、法相浮在漩渦前面：前景層多開一塊柔邊橢圓（--ob 是那件東西的大小與位置），漩渦圍著它轉 */
+.fx.r3{--ob:15% 13% at 50% 33.5%}.fx.r4{--ob:15% 14% at 50% 36%}.fx.r5{--ob:25% 25% at 50% 38%}
+.fx.r3 .fx-fig,.fx.r4 .fx-fig,.fx.r5 .fx-fig{-webkit-mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat,radial-gradient(ellipse var(--ob),#000 55%,#0000);mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat,radial-gradient(ellipse var(--ob),#000 55%,#0000);filter:none}
+.fx.r4 .fx-vortex{top:-8.500%}.fx.r5 .fx-vortex{left:-9%;top:-13%;width:118%}
+.fx.r3 .fx-dark,.fx.r4 .fx-dark,.fx.r5 .fx-dark{background:radial-gradient(ellipse at 50% 38%,#0a0c0b59 0,#070908b8 74%)}.fx.r6 .fx-vortex{opacity:.42}.fx.full.r6 .fx-vortex{opacity:.6}
 .fx.r3 .fx-beam,.fx.r4 .fx-beam,.fx.r5 .fx-beam{display:none!important}
 .fx.full.r4 .fx-bolt{display:block;left:0;top:-3%;width:100%;mix-blend-mode:screen;animation:h2bolt 7s linear infinite}
 @keyframes h2spin{to{transform:rotate(-360deg)}}
@@ -690,7 +694,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.71</span>：守關者勝算重新校準：歷練與遊歷同一套，選單數字就是實際勝率，最高 75%、60%、40%。青石村回鄉救援改成有抉擇的劇情；遊歷三地懸賞與名聲提高；八地首勝里程碑獎勵各不相同。歷練與遊歷事件改用當地場景圖，守關結算回地點頁。煉器每階改用專屬礦石；仙階改粉金色；法寶頁加上熔煉規則與材料來源；宗門上繳頁列出全部收購項目。</p>
+  <p class="foot"><span class="jx-release">V17.6.72</span>：首頁快突破的畫面更清楚：每個大境界最後一階，修為到九成就看得出頭頂的漩渦，修滿時全亮；金丹、元嬰、法相浮在漩渦前面，不會被蓋住。元嬰修滿仍有天雷。</p>
 </section>
 </div>
 
@@ -7358,7 +7362,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。中間最多兩條：上面一條是最急的提醒（受傷、被追捕、被記過、心中有愧；阿禾只剩 3 年或玉棺只剩 10 年內會排到最前面），其餘點「還有」看全部狀態；下面一條是主線或指引，只寫重點，點開看全文。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
 <li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）；歷練與遊歷的結果頁，點上方山水等於「回洞府」。歷練與遊歷的面板可以選「傳送陣」：付靈石換一日來回，出發時才扣；靈石不足時選不上，會用紅字寫明費用與目前靈石。結果頁的綠字是得到的，紅字是失去的；出關時「要處理的事」可以直接點過去，辦完按返回會回到出關頁。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
-<li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
+<li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現靈氣漩渦；修滿時天色轉暗、漩渦全亮，金丹、元嬰與法相浮在漩渦前面，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
 <li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成（從指引進任何頁面，按返回都直接回首頁），達成後變成領獎，領完換下一項；不想做可按「略過這一項」。仙途指引排在最前面；都做完了才顯示已接江湖委託的<b>下一步</b>（可以交付或快到期時，底部「江湖」會有紅點），沒接委託就顯示<b>下一個大境界</b>的準備與成功率。委託的下一步會直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
 <li><b>江湖委託板</b>：散修也能接的委託，每月初刷新 5 張（舊的未接委託消失），五張全做的靈石上限：煉氣 132、築基 390、金丹 1,140、元嬰 3,000、化神 7,200、煉虛 15,000；每月一張是高價委託。接單時就鎖定報酬，接單當月與下個月都可以交，逾期失效。出發前會先算來回與辦事要幾天，來不及在期限內辦完就不讓出發（不扣時間、不扣東西），入口會寫「來不及在期限內辦完」。做法固定三步：接單 → 到卡上寫的地點（外出歷練或下山遊歷的視窗最上方會出現這張單的入口，一趟約十天）做事 → 回委託板交付領賞。護送、護法、守衛遇到敵人可以繞路或撤退；輸了或撤退只是這張單失效，不扣修為、不掉錢。做完的委託不會再出現，湊不滿五張就少一張。修復類可以選「全領靈石」或「部分靈石＋材料」。</li>
 <li><b>閉關</b>：最穩定的修為來源。首頁的「閉關」打開修煉面板：先選<b>一月／一年／三年／五年／十年</b>（化神以後是一月／一年／十年／五十年／百年），右上標著預計修為，再按「開始閉關」；也可以選「自訂」（化神以前 1～10 年，化神以後 1～100 年），自訂面板會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
