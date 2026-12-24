@@ -90,7 +90,7 @@ def run(browser, width, height):
     char('S.realm=0;S.stage=0;S.m=228;S.unl=null')
     L = ev("Object.keys(PLACE).map(id=>[...new Set([1,3,5].map(r=>PLACE[id].say[r<3?0:r<5?1:2]))].length)")
     check(L == [3] * 8, '每地三種氛圍句')
-    check(ev("[...Object.values(PLACE)].every(P=>P.say.every(s=>s.length<=27))"), '氛圍句都在一行上下')
+    check(ev("[...Object.values(PLACE)].every(P=>P.say.every(s=>s.length<=21))"), '氛圍句都在一行內')
     go("placeModal('valley')")
     check(ev("!!$('card').querySelector('.pl-art span.warn')"), '境界不足時建議境界用紅字')
     go("closeModal();placeModal('beast')")

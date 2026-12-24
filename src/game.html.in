@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.64"}
+html.jx-test{--jx-test:"-test.65"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"境界守關：築基到煉虛的巔峰期各有一位，打贏後那次衝關 +5%、失敗少損一半。";display:block}
+html.jx-test .foot::before{content:"小修：地點頁氛圍句縮成一行。六版新內容已齊，請試玩驗收。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.69</span>：境界守關：修到築基、金丹、元嬰、化神的巔峰期，衝關面板多一顆「挑戰境界守關」，分別是心魔雛形、丹劫守衛、元嬰劫影、法則守門人。打贏後，下一次衝關成功率 +5%，萬一失敗，修為少損一半，只算一次；不打也能直接衝關。煉虛巔峰另有飛升接引使，入口在首頁，贏了拿高階材料。首勝都記進紀事與里程碑。</p>
+  <p class="foot"><span class="jx-release">V17.6.70</span>：小修：地點頁的氛圍句都縮在一行內。上一版新增的境界守關：修到築基、金丹、元嬰、化神的巔峰期，可從衝關面板挑戰，打贏後那次衝關成功率 +5%，失敗時修為少損一半；煉虛巔峰的入口在首頁。</p>
 </section>
 </div>
 

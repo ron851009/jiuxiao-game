@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.64"}
+html.jx-test{--jx-test:"-test.65"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"境界守關：築基到煉虛的巔峰期各有一位，打贏後那次衝關 +5%、失敗少損一半。";display:block}
+html.jx-test .foot::before{content:"小修：地點頁氛圍句縮成一行。六版新內容已齊，請試玩驗收。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.69</span>：境界守關：修到築基、金丹、元嬰、化神的巔峰期，衝關面板多一顆「挑戰境界守關」，分別是心魔雛形、丹劫守衛、元嬰劫影、法則守門人。打贏後，下一次衝關成功率 +5%，萬一失敗，修為少損一半，只算一次；不打也能直接衝關。煉虛巔峰另有飛升接引使，入口在首頁，贏了拿高階材料。首勝都記進紀事與里程碑。</p>
+  <p class="foot"><span class="jx-release">V17.6.70</span>：小修：地點頁的氛圍句都縮在一行內。上一版新增的境界守關：修到築基、金丹、元嬰、化神的巔峰期，可從衝關面板挑戰，打贏後那次衝關成功率 +5%，失敗時修為少損一半；煉虛巔峰的入口在首頁。</p>
 </section>
 </div>
 
@@ -32666,7 +32666,7 @@ const PLACE={
   valley:{n:'百草谷',r:1,rec:'煉氣',say:['晨霧裡有藥香，溪水聲很近。','你認得每一條藥徑，霧裡的白鹿也認得你。','草木朝你微微低頭，谷底的靈泉像在等人。']},
   mist:{n:'黑霧山脈',r:1,rec:'煉氣',say:['霧壓得很低，鐵索橋那頭有一點燈火。','霧裡的腳步聲，聽見你來就遠了。','黑霧在你身前自己讓出一條路。']},
   ruin:{n:'古修遺跡',r:1,rec:'煉氣後期',say:['石獅缺了半張臉，門縫裡透著光。','殘陣還在轉，你已經看得懂大半。','石殿認出了故人的氣息，藤蔓一寸寸鬆開。']},
-  beast:{n:'萬妖嶺',r:3,rec:'金丹',say:['妖市的燈火從雪線一路排到火口。','妖市的燈火從雪線一路排到火口，有人在暗處打量你。','群妖避開你的影子，嶺上只剩風聲。']},
+  beast:{n:'萬妖嶺',r:3,rec:'金丹',say:['妖市的燈火從雪線一路排到火口。','火口的妖市亮著燈，有人在暗處打量你。','群妖避開你的影子，嶺上只剩風聲。']},
   lake:{n:'墜星湖',r:2,rec:'築基',say:['湖面映著整條星河，隕鐵還帶著餘溫。','星砂順著水紋聚到你腳邊。','湖底的星光一明一暗，像在數你的歲數。']},
   east:{n:'清河渡口',r:0,rec:'不限',tour:1,say:['渡船靠了岸，貨棧的夥計正在點燈。','船家遠遠朝你拱手，河燈剛放了一半。','換過幾代船家，渡口的燈火還是老樣子。']},
   north:{n:'邊城荒村',r:0,rec:'不限',tour:1,say:['風沙打著土牆，烽火台上沒有人。','商隊的駝鈴很遠，村裡有人在補牆。','城牆塌了又修，你還記得它原來的樣子。']},
