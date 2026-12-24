@@ -4,6 +4,7 @@ function aucLots(){
   const L=[],pool=AUCP.slice();for(let i=0;i<3;i++){const [id,n]=pool.splice(rnd(0,pool.length-1),1)[0];const base=Math.round(ITEMS[id].sell*n*1.5);L.push({k:'i',id,n,base,hid:Math.round(base*(1+Math.random())),st:0})}
   if(chk(50)){const g=pickGf(chk(30)?5:4);if(g){const base=[0,300,1500,6000,20000,60000][GF[g].gr];L.push({k:'gf',id:g,n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}}
   if(chk(40)){const base=8000;L.push({k:'anc',n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}
+  if(S.realm>=4&&chk(20))L.push({k:'i',id:'dscale',n:1,base:9000,hid:Math.round(9000*(1+Math.random())),st:0});
   S.auc={y:year(),L};xsAucAdd(S.auc);return L;
 }
 const lotN=l=>l.k==='xs'?xsLotN(l):l.k==='gf'?`${GRADE[GF[l.id].gr]}階功法《${GF[l.id].n}》`:l.k==='anc'?'一件來歷不明的古寶':`${ITEMS[l.id].n}×${l.n}`;

@@ -1,7 +1,7 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=xtNearYing()||S.realm>=4?xtLateGuide():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
+  const hint=$('xtAdvice'),html=xtMat()||(xtNearYing()||S.realm>=4?xtLateGuide():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath());
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -375,6 +375,8 @@ function xtGo(k){
   }
   if(k==='voidSkip'||k==='fuseSkip'){S.flags[k==='voidSkip'?'xtVoidSkip':'xtFuseSkip']=1;save();render();return}
   if(k==='tribSkip'||k==='lawSkip'){S.flags[k==='tribSkip'?'xtTribSkip':'xtLawSkip']=1;save();render();return}
+  if(k==='matSkip'){S.flags.xtMatSeen=1;save();render();return}
+  if(k==='matsrc'){S.flags.xtMatSeen=1;save();return matSrc()}
   if(k==='ward')return talModal();
   if(k==='wardShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=talismans]').open=true;return}
   if(k==='laws'||k==='fusion'){
@@ -425,3 +427,17 @@ function xtGo(k){
   if(k==='break')preBreak();
   if(k==='pill'&&xtRecipe()>=0){alSel=xtRecipe();alchModal()}
 }
+/* 第一次拿到天階以上法寶：提示強化材料哪裡來，看過或略過就不再出現 */
+function xtMat(){
+  if(S.dead||S.flags.xtMatSeen||h2Fate()||!S.arts?.some(a=>a.gr>=4))return '';
+  return xtGateHint(false,'強化材料','matSkip','天階以上法寶要用妖丹強化，看看材料哪裡來。','matsrc','看來源');
+}
+const MAT_SRC=[
+  ['天階','星隕鐵＋三階妖丹','三階妖丹：萬妖嶺、守關者、宗門極難任務。星隕鐵：坊市器鋪、貢獻堂、古修遺跡守關者。'],
+  ['仙階','星辰砂＋四階妖丹','四階妖丹：守關者、貢獻堂（每月 2 顆）、黑市偶爾、「查獸群遷徙」委託、元嬰以後的萬妖嶺。星辰砂：貢獻堂、黑市、墜星湖。'],
+  ['道階','星辰砂＋五階妖丹＋龍鱗碎片','五階妖丹：煉虛守關者、「鐵匠傳藝」委託、宗門絕境任務、九幽深處。龍鱗碎片：萬妖嶺與巡山大妖、拍賣偶爾、九幽深處。']
+];
+function matSrc(){
+  modal(`<h3>強化材料哪裡來</h3><ul class="items">${MAT_SRC.map(([g,m,t],i)=>`<li><div><b>${tn(i+4,m)}</b><small>${t}</small></div></li>`).join('')}</ul><p class="small">主材用量隨強化等級增加：天、仙階三倍，道階四倍。妖丹與碎片每次 1 份，+7 以上 2 份。</p><div class="row"><button data-m="close">返回</button></div>`);
+}
+OH.matsrc=()=>matSrc();

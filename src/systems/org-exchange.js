@@ -1,7 +1,8 @@
 const SSHOP=[{k:'pei',c:110,r:0},{k:'zjd',c:150,r:0},{k:'heal',c:35,r:0},{k:'jcd',c:500,r:1},{k:'meteor',c:120,r:1},{gf:'qingyun',c:600,r:1},{art:['jian',2,1,'',['攻']],c:400,r:1},{k:'nyd',c:400,r:2},{k:'dhd',c:1350,r:2},{k:'star',c:250,r:2},{art:['jia',3,1,'',['守','土']],c:1200,r:2},{k:'yyd',c:1500,r:3},{k:'fruit',c:2000,r:3}];
 const ASHOP=[{k:'qi',c:25},{k:'pei',c:120},{k:'calm',c:60},{k:'fz2',c:30},{k:'ink',c:5},{k:'fz3',c:200},{k:'copper',c:50},{k:'meteor',c:150},{gf:'tianyan',c:500},{k:'jcd',c:550},{k:'dhd',c:1450}];
-const UPJ=['herb','honey','ginseng','lingzhi','lotus','star','core1','core2','core3','iron','copper','meteor','leimu'];
-const upVal=id=>Math.max(1,Math.round(ITEMS[id].sell*.5));
+const UPJ=['herb','honey','ginseng','lingzhi','lotus','star','core1','core2','core3','core4','dscale','iron','copper','meteor','leimu'];
+// 四階妖丹照三階的三倍、龍鱗碎片五倍收
+const upVal=id=>({core4:3,dscale:5}[id]||0)*Math.round(ITEMS.core3.sell*.5)||Math.max(1,Math.round(ITEMS[id].sell*.5));
 // 各宗門都能換星辰砂（不限量）；四階妖丹每月限 2 顆
 const SEX4={k:'core4',c:900,r:2,lim:2};
 const shopList=()=>{if(inAcad())return ASHOP;const L=sid0()!=='qingyun'?sectShop(sid0()):SSHOP;return [...L,...(L.some(x=>x.k==='star')?[]:[{k:'star',c:250,r:2}]),SEX4]};

@@ -120,7 +120,10 @@ with sync_playwright() as pw:
             expected=base[1].copy()
             for key,n in pack.items():
                 if key!='stones':expected[key]=expected.get(key,0)+n
-            assert ev('[S.stones,S.bag]')==[base[0]+pack.get('stones',0),expected],ev('[S.stones,S.bag]')
+            # V17.6.68：另附一份高階材料，化神四階妖丹，煉虛五階妖丹或龍鱗碎片
+            got=ev('[S.stones,S.bag]');extra=[x for x in ('core4','core5','dscale') if got[1].pop(x,0)==1]
+            assert extra in ([['core4']] if beast else [['core5'],['dscale']]),extra
+            assert got==[base[0]+pack.get('stones',0),expected],got
             assert ev(f"S.wt.done.{k}&&!wtAccOf('{k}')")
             ev("closeModal();S.m++;render();0")
             assert ev(f"!wtS().cards.some(c=>c.k==='{k}')")

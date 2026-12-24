@@ -78,7 +78,7 @@ Object.assign(OH,{
 alchModal=navPage('alch',alchModal,{g:'craft'});talModal=navPage('tal',talModal,{g:'craft'});qiModal=navPage('qi',qiModal,{g:'craft'});zhenModal=navPage('zhen',zhenModal,{g:'craft'});
 {const g=()=>h2On?'people':'';relModal=navPage('relModal',relModal,{g});tnList=navPage('tnList',tnList,{g});wnList=navPage('wnList',wnList,{g})}
 relDetail=navPage('rel',relDetail,{id:1});tnDetail=navPage('tn',tnDetail,{id:1});wnDetail=navPage('wn',wnDetail,{id:1});questDetail=navPage('quest',questDetail,{id:1});
-pgPeek=navPage('peek',pgPeek,{id:1});
+pgPeek=navPage('peek',pgPeek,{id:1});matSrc=navPage('matsrc',matSrc);
 saveModal=navPage('save',saveModal,{skip:()=>creating});
 openFateModal=navPage('fate',openFateModal,{skip:()=>!S?.fate||S.fate.mail});
 for(const k of ['me','log','all','talent','ver','hist','life'])H2_GO[k]=navPage('h2'+k,H2_GO[k]);

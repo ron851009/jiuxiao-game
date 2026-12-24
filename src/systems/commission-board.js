@@ -146,8 +146,10 @@ function wtPacks(a){
 function wtPackName(pack){
   return Object.entries(pack).map(([id,n])=>id==='stones'?n+' 靈石':ITEMS[id].n+' ×'+n).join('＋');
 }
+// 化神、煉虛的手寫委託：不論選哪一份，都另附一份高階材料
+const WT_PLUS={h14:['另附四階妖丹×1',()=>'core4'],h15:['另附五階妖丹或龍鱗碎片×1',()=>chk(50)?'core5':'dscale']};
 function wtPrize(a){
-  return WT_PACKS[a.k]?'任選一份・'+wtPacks(a).map(wtPackName).join('／'):'靈石 '+a.amt;
+  return WT_PACKS[a.k]?WT_PLUS[a.k][0]+'；任選一份・'+wtPacks(a).map(wtPackName).join('／'):'靈石 '+a.amt;
 }
 function wtRoll(){const w=S.wt,t=wtTier(),caps=WT_SLOTS[t];w.m=S.m;
   const taken=new Set(w.acc.map(a=>a.k)),free=k=>!w.done[k]&&!taken.has(k);
@@ -299,13 +301,14 @@ Object.assign(OH,{
       if(item==='stones')S.stones+=n;
       else give(k==='h14'?pqKey(item,2):item,n);
     }
-    log(`交付江湖委託「${WT_HW[k].n}」：${wtPackName(pack)}。`,'gold');
-    save();render();wtModal();
+    const plus=WT_PLUS[k][1]();give(plus);
+    log(`交付江湖委託「${WT_HW[k].n}」：${wtPackName(pack)}，另附${ITEMS[plus].n}×1。`,'gold');
+    save();render();wtModal();$('card').querySelector('h3').insertAdjacentHTML('afterend',`<p class="gold">委託人另外塞給你一份謝禮：${ITEMS[plus].n}×1。</p>`);
   },
   wtpay:k=>{const w=wtS(),a=wtAccOf(k);if(!a||a.st!==2)return;const d=wtDef(k);
     if(WT_PACKS[k]){
       const buttons=wtPacks(a).map((pack,i)=>`<button data-m="wtpick" data-id="${k}:${i}">${wtPackName(pack)}</button>`).join('');
-      return modal(`<h3>${d.n}・交付</h3><p>任選一份，選定即結算。${k==='h14'?'符籙均為中品。':''}</p><div class="pick">${buttons}<button data-m="wtback">取消</button></div>`);
+      return modal(`<h3>${d.n}・交付</h3><p>${WT_PLUS[k][0]}。任選一份，選定即結算。${k==='h14'?'符籙均為中品。':''}</p><div class="pick">${buttons}<button data-m="wtback">取消</button></div>`);
     }
     w.acc=w.acc.filter(x=>x.k!==k);w.done[k]=1;S.stones+=a.amt;if(a.mat)give(a.mat);
     const extra={h7:'兩宗聯名的感謝回信也送到了。',h10:'過了幾日，老婦人托人捎來一封回信，字歪歪扭扭，只有一句：「了了，謝謝。」'}[k]||'';

@@ -224,10 +224,16 @@ def run(browser, width, height):
         for realm in range(1, 7):
             s = f"S.realm={realm};S.fame={fame * 6};S.wt=null;S.m={600 + realm + fame * 7};wtS()"
             lost, more, ok = pages(s, 'wtModal()')
+            # 懸賞榜在新版是另一個分頁
+            bty = {b for b in lost if b.startswith('gdgoto|')}
+            lost -= bty
+            ev("pgWt='bty';wtModal();0")
+            check(len(bty) == 3 and bty <= set(ev(acts)) and all(ev(layout)), f'懸賞榜分頁・境界 {realm} 一致')
+            ev("pgWt='';0")
             check(not lost and not more and all(ok), f'委託板可接・境界 {realm} 一致 {sorted(lost)[:3]} {sorted(more)[:3]}')
             n = ev('S.wt?S.wt.cards.length:0')
             for i in range(n):
-                lost, more, ok = pages(s + f";const c=S.wt.cards[{i}];S.wt.cards.splice({i},1);S.wt.acc.push({{k:c.k,amt:wtQuote(c).amt,m0:S.m,st:0,v:c.v,sec:0}})", "pgWt='acc';wtModal()", ("pgWt='new';wtModal()",))
+                lost, more, ok = pages(s + f";const c=S.wt.cards[{i}];S.wt.cards.splice({i},1);S.wt.acc.push({{k:c.k,amt:wtQuote(c).amt,m0:S.m,st:0,v:c.v,sec:0}})", "pgWt='acc';wtModal()", ("pgWt='new';wtModal()", "pgWt='bty';wtModal()"))
                 check(not lost and not more and all(ok), f'委託板已接・境界 {realm} 第 {i + 1} 張一致 {sorted(lost)[:3]} {sorted(more)[:3]}')
 
     # 實際操作
