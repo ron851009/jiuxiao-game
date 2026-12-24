@@ -244,7 +244,7 @@ def run(browser, width, height):
     tap('#h2Sheet [data-h=mq]')
     tap('#card .tabs button:nth-child(3)')
     tap('#card .pg-ft button')
-    check(ev('h2Open') == 'mile', '從指引進去，返回指引')
+    check(not ev('h2Open') and ev("$('h2Sheet').hidden") and not ev("$('modal').open"), '從指引看里程碑，返回直接回首頁')
     ev('h2Hide();0')
     tap('#h2 [data-t=world]')
     tap('#h2Sheet [data-h=quest]')

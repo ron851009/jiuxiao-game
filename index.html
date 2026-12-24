@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.54"}
+html.jx-test{--jx-test:"-test.55"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"第二版（共三版）：名字依階級上色，拿掉丹藥與符籙圖示，妖丹改回一、二、三階。";display:block}
+html.jx-test .foot::before{content:"第二版修正：坊市賣物、拍賣、黑市與坐騎法寶的名字補上階級顏色與標籤；從指引看完里程碑，返回直接回首頁。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.59</span>：物品名字改用階級的顏色：凡灰、黃赭、玄青、地藍、天紫、仙粉、道金，名字前面另有階級標籤，品質寫在後面。妖丹以一、二、三階區分，不放標籤，只看顏色。法寶強化數字跟名字同色，越高越亮，本命法寶另有標記。丹藥最高品質「九轉」改稱「極品」。丹藥與符籙的小圖示拿掉，畫面更清爽。</p>
+  <p class="foot"><span class="jx-release">V17.6.60</span>：物品名字改用階級的顏色：凡灰、黃赭、玄青、地藍、天紫、仙粉、道金，名字前面另有階級標籤，品質寫在後面。妖丹以一、二、三階區分，不放標籤，只看顏色。法寶強化數字跟名字同色，越高越亮，本命法寶另有標記。丹藥最高品質「九轉」改稱「極品」。丹藥與符籙的小圖示拿掉，畫面更清爽。坊市的賣物、拍賣與黑市也用同一套顏色與標籤；從指引看完全部里程碑，返回時直接回到首頁。</p>
 </section>
 </div>
 
@@ -2570,7 +2570,7 @@ function shopModal(){
   if(shopTab==='sell'){
     const arts=S.arts.filter(a=>!a.natal&&!a.dragon&&!a.xs&&!Object.values(S.eq).includes(a.u));
     modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b>。賣東西不耗時間。</p>
-    <h4>收購物品</h4>${(sellKeep=keepSellList(sellKeep)).length?`<ul class="items">${sellKeep.map(id=>{const it=ITEMS[id],n=S.bag[id]||0;return n>0?`<li><div><b>${it.n}</b><span class="sub">持有 ×${n}・每個 ${sellP(id)} 靈石</span></div><button data-m="sell" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${it.n}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`}).join('')}</ul>`:'<p class="empty">沒有可出售的物品。</p>'}
+    <h4>收購物品</h4>${(sellKeep=keepSellList(sellKeep)).length?`<ul class="items">${sellKeep.map(id=>{const n=S.bag[id]||0;return n>0?`<li><div><b>${itCard(id)}</b><span class="sub">持有 ×${n}・每個 ${sellP(id)} 靈石</span></div><button data-m="sell" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${itCard(id)}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`}).join('')}</ul>`:'<p class="empty">沒有可出售的物品。</p>'}
     <h4>收購法寶</h4><p class="small">價格看品階、品質、強化、耐久與靈紋；古寶三倍價。裝備中與本命法寶不能賣。</p>${arts.length?`<ul class="items">${arts.map(a=>`<li><div><b>${artCard(a)}</b><span class="sub">賣價 ${artPrice(a)} 靈石</span><small>${artSub(a)}${effText(a)}</small></div><button data-m="sellart" data-id="${a.u}">賣出</button></li>`).join('')}</ul>`:'<p class="empty">沒有可出售的法寶。</p>'}
     <div class="row"><button class="go" data-m="close">離開坊市</button></div>`);
     return;
@@ -5925,8 +5925,8 @@ Object.assign(OH,{xsbk:k=>{const x=xsBlack().find(y=>y.k===k);if(!x||S.stones<x.
   const msg=shopMsg?`<p class="gold">${esc(shopMsg).replace(/\n/g,'<br>')}</p>`:'';shopMsg='';
   let body='';
   if(shopTab==='dai')body=`<p class="small">把材料交給坊市丹師代煉，成功率九成，抽成三成（以成丹的市價計）。不必是丹師，每份耗時十日，可一次委託多份。</p>${(()=>{const R=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!r.cure),ok=R.filter(([r])=>daiMax(r)>=1),no=R.filter(([r])=>daiMax(r)<1);const row=([r,i])=>{const mx=daiMax(r),q=mx>0?clamp(daiQty[i]||1,1,mx):1;daiQty[i]=q;const fee=daiFee(r),tot=fee*q,feeTxt=q>1?`酬勞${tot}靈石（${q}份・${q*10}日）`:`酬勞${fee}靈石`;return `<li><div><b>${itCard(r.id)}</b><span class="sub">${feeTxt}</span><small>功效：${ITEMS[r.id].d}<br>材料（每份）：${matHtml(r.mat)}${mx>1?`｜最多可代煉 ${mx} 份`:''}</small></div><span class="qty-act"><span class="qty-box"><button data-m="dqty" data-id="${i}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="dqty" data-id="${i}" data-i="1" ${mx<=1||q>=mx?'disabled':''}>＋</button></span><button data-m="dai" data-id="${q}" data-i="${i}" class="${mx>=1?'craft-ready':''}" ${mx>=1?'':'disabled'}>代煉</button></span></li>`};return `<details class="fold" data-fold="dai-ok" ${foldO('dai-ok',true)}><summary>材料夠的<small>${ok.length} 種</small></summary>${ok.length?`<ul class="items">${ok.map(row).join('')}</ul>`:'<p class="empty">身上的材料還不夠代煉任何一種。</p>'}</details><details class="fold" data-fold="dai-no" ${foldO('dai-no',false)}><summary>材料不夠的<small>${no.length} 種</small></summary><ul class="items">${no.map(row).join('')}</ul></details>`})()}`;
-  if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。<br>按鈕下方是拍下機率：出起標價幾乎拍不到，多出三成約三成，多出八成約八成。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${itMark(lotN(l))}</b><small>起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}<small class="bid-p">${['幾乎拍不到','約三成','約八成'][v]}</small></button>`).join('')}</span>`}</li>`).join('')}</ul>`;
-  if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有一成半的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><details class="fold" data-fold="bk-buy" ${foldO('bk-buy',true)}><summary>黑市貨<small>${BLK.length} 件</small></summary><ul class="items">${BLK.map((x,i)=>`<li><div><b>${itCard(x.id)}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}${xsBlackRows()}</ul></details><details class="fold" data-fold="bk-sell" ${foldO('bk-sell',false)}><summary>黑市收購<small>${(bkKeep=keepSellList(bkKeep)).filter(id=>(S.bag[id]||0)>0).length} 種可賣</small></summary>${bkKeep.length?`<ul class="items">${bkKeep.map(id=>(S.bag[id]||0)>0?`<li><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${itCard(id)}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}</details>`}
+  if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。<br>按鈕下方是拍下機率：出起標價幾乎拍不到，多出三成約三成，多出八成約八成。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${l.k==='xs'?xsCard(l.id):itMark(lotN(l))}</b><small>${l.k==='xs'?xsKind(l.id)+'・':''}起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}<small class="bid-p">${['幾乎拍不到','約三成','約八成'][v]}</small></button>`).join('')}</span>`}</li>`).join('')}</ul>`;
+  if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有一成半的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><details class="fold" data-fold="bk-buy" ${foldO('bk-buy',true)}><summary>黑市貨<small>${BLK.length+xsBlack().length} 件</small></summary><ul class="items">${BLK.map((x,i)=>`<li><div><b>${itCard(x.id)}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}${xsBlackRows()}</ul></details><details class="fold" data-fold="bk-sell" ${foldO('bk-sell',false)}><summary>黑市收購<small>${(bkKeep=keepSellList(bkKeep)).filter(id=>(S.bag[id]||0)>0).length} 種可賣</small></summary>${bkKeep.length?`<ul class="items">${bkKeep.map(id=>(S.bag[id]||0)>0?`<li><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${itCard(id)}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}</details>`}
   modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b></p>${msg}${body}<div class="row"><button class="go" data-m="close">離開坊市</button></div>`);
 }}
 /* ---- 稱號 ---- */
@@ -7215,7 +7215,7 @@ Object.assign(OH,{
   mrep:u=>{mRepair(u);if(!S.dead){save();render();dfTab='mount';dfModal()}},
   mcraft:k=>{mCraft(k);if(!S.dead){save();render();const _m=mMsg;mMsg='';qiModal();if(_m&&$('modal').open&&$('card').querySelector('h3')?.textContent==='洞府器房')showCraftPop('煉製坐騎',_m)}}
 });
-function mCraftHTML(){return `<h4>坐騎法寶</h4><ul class="items">${Object.entries(MCRAFT).map(([k,r])=>{const ok=S.realm>=r.need&&Object.entries(r.mat).every(([a,n])=>has(a,n));return `<li><div><b>${r.n}</b><small>${MOUNT[k].fx}・成功率${qiRate(r.gr)}%・需${['凡人','煉氣','築基'][r.need]}期以上・耗時一個月<br>${matHtml(r.mat)}</small></div><button data-m="mcraft" data-id="${k}" class="${ok?'craft-ready':''}" ${ok?'':'disabled'}>煉製</button></li>`}).join('')}</ul><p class="small">法寶坐騎的維修在洞府經營的「坐騎」頁。</p>`}
+function mCraftHTML(){return `<h4>坐騎法寶</h4><ul class="items">${Object.entries(MCRAFT).map(([k,r])=>{const ok=S.realm>=r.need&&Object.entries(r.mat).every(([a,n])=>has(a,n));return `<li><div><b>${tn(MGR[k],r.n)}</b><small>${MOUNT[k].fx}・成功率${qiRate(r.gr)}%・需${['凡人','煉氣','築基'][r.need]}期以上・耗時一個月<br>${matHtml(r.mat)}</small></div><button data-m="mcraft" data-id="${k}" class="${ok?'craft-ready':''}" ${ok?'':'disabled'}>煉製</button></li>`}).join('')}</ul><p class="small">法寶坐騎的維修在洞府經營的「坐騎」頁。</p>`}
 /* ===== V1.0.19：玩法說明 ===== */
 const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
@@ -7263,7 +7263,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）；歷練與遊歷的結果頁，點上方山水等於「回洞府」。歷練與遊歷的面板可以選「傳送陣」：付靈石換一日來回，出發時才扣；靈石不足時選不上，會用紅字寫明費用與目前靈石。結果頁的綠字是得到的，紅字是失去的；出關時「要處理的事」可以直接點過去，辦完按返回會回到出關頁。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
 <li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
-<li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成，達成後變成領獎，領完換下一項；不想做可按「略過這一項」。仙途指引排在最前面；都做完了才顯示已接江湖委託的<b>下一步</b>（可以交付或快到期時，底部「江湖」會有紅點），沒接委託就顯示<b>下一個大境界</b>的準備與成功率。委託的下一步會直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
+<li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成（看完「全部里程碑」按返回就回首頁），達成後變成領獎，領完換下一項；不想做可按「略過這一項」。仙途指引排在最前面；都做完了才顯示已接江湖委託的<b>下一步</b>（可以交付或快到期時，底部「江湖」會有紅點），沒接委託就顯示<b>下一個大境界</b>的準備與成功率。委託的下一步會直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
 <li><b>江湖委託板</b>：散修也能接的委託，每月初刷新 5 張（舊的未接委託消失），五張全做的靈石上限：煉氣 132、築基 390、金丹 1,140、元嬰 3,000、化神 7,200、煉虛 15,000；每月一張是高價委託。接單時就鎖定報酬，接單當月與下個月都可以交，逾期失效。出發前會先算來回與辦事要幾天，來不及在期限內辦完就不讓出發（不扣時間、不扣東西），入口會寫「來不及在期限內辦完」。做法固定三步：接單 → 到卡上寫的地點（外出歷練或下山遊歷的視窗最上方會出現這張單的入口，一趟約十天）做事 → 回委託板交付領賞。護送、護法、守衛遇到敵人可以繞路或撤退；輸了或撤退只是這張單失效，不扣修為、不掉錢。做完的委託不會再出現，湊不滿五張就少一張。修復類可以選「全領靈石」或「部分靈石＋材料」。</li>
 <li><b>閉關</b>：最穩定的修為來源。首頁的「閉關」打開修煉面板：先選<b>一月／一年／三年／五年／十年</b>（化神以後是一月／一年／十年／五十年／百年），右上標著預計修為，再按「開始閉關」；也可以選「自訂」（化神以前 1～10 年，化神以後 1～100 年），自訂面板會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
 <li><b>每月修為</b>受靈根、悟性、境界、功法、洞府、心境、傷勢影響。受傷時修煉 −30%。歷練、完成任務與耗時百藝可累積長期修煉心得（上限分別 +20%、+15%、+15%），並取得依實際耗時計算的修為；閉關本身也會累積「閉關悟道」心得（每閉關兩年 +1%，上限 +15%）。</li>
@@ -30833,7 +30833,10 @@ function xsBlack(){
     S.xsBk={y:year(),L}}
   return S.xsBk.L.filter(x=>!xsHas(x.k))}
 function xsTag(k){return k.startsWith('dr_')?'道階下品・龍族秘寶':`仙階上品・${XSN[XS[k].set]}套`}
-function xsBlackRows(){return xsBlack().map(x=>`<li><div><b>${xsName(x.k)}</b><span class="sub">${fmtStones(x.p)} 靈石</span><small>${xsTag(x.k)}・不知從哪裡流出來的寶物，錯過了，下回不知道還有沒有。</small></div><button data-m="xsbk" data-id="${x.k}" ${S.stones>=x.p?'':'disabled'}>買</button></li>`).join('')}
+// 卡片：階級與品質已在名字那行，第二行只寫來歷
+const xsKind=k=>xsTag(k).split('・').pop();
+const xsCard=k=>k.startsWith('dr_')?tn(6,xsName(k))+tq('下品'):tn(5,xsName(k))+tq('上品');
+function xsBlackRows(){return xsBlack().map(x=>`<li><div><b>${xsCard(x.k)}</b><span class="sub">${fmtStones(x.p)} 靈石</span><small>${xsKind(x.k)}・不知從哪裡流出來的寶物，錯過了，下回不知道還有沒有。</small></div><button data-m="xsbk" data-id="${x.k}" ${S.stones>=x.p?'':'disabled'}>買</button></li>`).join('')}
 function xsLotN(l){return `${xsName(l.id)}（${xsTag(l.id)}）`}
 function xsAucAdd(A){if(!S||!A||A.xsy===year())return;A.xsy=year();
   for(const dr of [0,1]){const P=xsPool(dr);if(P.length&&chk(12)){const id=P[rnd(0,P.length-1)],base=dr?75000:48000;A.L.push({k:'xs',id,n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}}}
@@ -32216,7 +32219,8 @@ for(const m of ['ojoin','oexam']){const f=OH[m];OH[m]=(...A)=>{
   return r}}
 // 視窗真的關掉、沒有接著開下一個，就清掉這一路的紀錄
 {const c0=closeModal;closeModal=function(...A){const r=c0.apply(this,A);setTimeout(()=>{if(!navOpen()&&!$('hmodal').open)navReset()});return r}}
-document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();if(e.target.closest?.('#h2')){navRoot=h2Open;navHomed=!navRoot}},true);
+document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();// 指引彈層進「全部里程碑」：看完直接回首頁，不再跳出彈層
+  if(e.target.closest?.('#h2')){navRoot=e.target.closest('[data-h=mq]')?'':h2Open;navHomed=!navRoot}},true);
 $('hmodal').addEventListener('close',()=>{if(!navOpen()&&navRoot&&!h2Open)navHome()});
 
 /* 點空白：找出這個視窗的關閉或返回鈕，代按一次 */

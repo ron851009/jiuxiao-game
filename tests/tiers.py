@@ -136,6 +136,23 @@ def run(browser, width, height):
     char(base + "S.tal.known=TAL.map(t=>t.id);S.bag={fz1:2,ink:2}")
     go("FUS.sel='huo';fuOpen('huo')")
     check('下品' in card() and p.locator('#card').is_visible(), '描符準備頁正常')
+    # 坊市賣物、黑市、拍賣、坐騎法寶也用同一種寫法
+    char(base + "S.stones=999999;S.bag={core1:1,'qi~4':1,zjd:1,star:2};S.xsBk={y:year(),L:[{k:'dr_jia',p:90000},{k:'qm_jian',p:60000}]};S.auc={y:year(),xsy:year(),L:[{k:'xs',id:'dr_zhu',n:1,base:75000,hid:99999,st:0}]}")
+    li = lambda t: ev(f"(()=>{{const l=[...$('card').querySelectorAll('li')].find(l=>l.textContent.includes('{t}'));return [l.querySelector('.tg')?.textContent||'',l.querySelector('.tn')?.className||'',l.querySelector('.tq')?.textContent||'',l.textContent]}})()")
+    go("shopTab='sell';sellKeep=null;shopModal();take('zjd');shopModal()")
+    check(ev("[...$('card').querySelectorAll('.items>li')].every(l=>l.querySelector('.tn'))"), '賣物每一列都上色')
+    check(li('聚氣丹')[:3] == ['黃階', 'tn g1 q4', '極品'] and li('一階妖丹')[0] == '', '賣物有階級標籤與品質，妖丹不放標籤')
+    check(li('築基丹')[0] == '玄階' and '已賣完' in li('築基丹')[3], '賣完的列也有標籤')
+    go("shopTab='black';shopModal()")
+    check(li('龍鱗寶甲')[:3] == ['道階', 'tn g6', '下品'] and '道階下品' not in li('龍鱗寶甲')[3], '黑市龍鱗寶甲是道階金字')
+    check(li('青冥劍')[:3] == ['仙階', 'tn g5', '上品'], '黑市青冥劍是仙階')
+    check(ev("$('card').querySelector('[data-fold=bk-buy] small').textContent==='9 件'"), '黑市件數算進寶物')
+    go("shopTab='auc';shopModal()")
+    check(li('龍珠')[:3] == ['道階', 'tn g6', '下品'], '拍賣龍珠是道階金字')
+    check(ev("(()=>{const c=$('card');return c.scrollWidth<=c.clientWidth+1})()"), '拍賣不超寬')
+    go("pgQi='mount';h2Go('qi')")
+    check(li('流雲梭')[0] == '地階', '坐騎法寶有階級標籤')
+
     check(not errors, f'沒有錯誤 {errors[:2]}')
     ctx.close()
 

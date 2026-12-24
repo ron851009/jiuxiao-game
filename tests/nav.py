@@ -77,6 +77,18 @@ def run(browser, width, height):
         tap(f'#h2 [data-t={t}]')
         tap(f'#h2Sheet [data-h={h}]')
 
+    # 指引彈層 → 全部里程碑 → 返回：直接回首頁，彈層不再跳出
+    for k in ('guide', 'mile'):
+        for how in (close, blank):
+            new()
+            go(f"h2Show('{k}')")
+            if ev("$('h2Sheet').hidden"):
+                raise AssertionError(k + ' 彈層沒打開')
+            tap('#h2Sheet [data-h=mq]')
+            check(ev("$('modal').open"), f'{k} 打開全部里程碑')
+            how()
+            check(ev("!$('modal').open&&$('h2Sheet').hidden&&$('h2Dim').hidden&&!h2Open"), f'{k} 看完里程碑返回，彈層一併關閉')
+
     # 底部選單 → 頁面 → 關閉，回到同一個選單
     new()
     for t, hs in {'craft': ['alch', 'tal', 'qi', 'zhen'], 'world': ['wt', 'shop', 'quest', 'rel'],
