@@ -202,6 +202,8 @@ def run(browser, width, height):
     # 里程碑
     char(gear + "S.gd={b:{valley:{w:1,cd:0},east:{w:2,cd:0}}};S.flags.xt={};for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1;S.bag={}")
     check(ev("[xtClaimable().map(x=>x.id),GD_STEPS.length>=8,XIANTU_STEPS.length]") == [['gd_valley', 'gd_east'], True, 14], '首勝各一條里程碑，仙途指引仍是 14 階')
+    check(ev("GD_STEPS.map(x=>{S.gd.b[x.id.slice(3)]={w:1,cd:0};const k=XIANTU_STEPS.map(y=>y.id);for(const y of GD_STEPS)S.flags.xt[y.id]=1;delete S.flags.xt[x.id];S.realm=Math.max(3,x.req);render();const b=$('h2').querySelector('.h2-line b');return b.scrollWidth<=b.clientWidth+1&&b.textContent.includes('首勝')}).every(Boolean)") or width < 360, '首頁可領獎的字不截斷')
+    char(gear + "S.gd={b:{valley:{w:1,cd:0},east:{w:2,cd:0}}};S.flags.xt={};for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1;S.bag={}")
     go("questModal('guide')")
     check('2 項可領獎' in card(), '里程碑頁可以領首勝獎勵')
     ev("OH.xtclaim('gd_valley');OH.xtclaim('gd_valley');OH.xtall();OH.xtall();0")
@@ -217,6 +219,82 @@ def run(browser, width, height):
     ev("gdGo('east',0);0")
     check(ev('S.fate.advCnt') == 4, '挑戰守關者也算一趟')
     ev('curEv=null;S.gd.cur=null;closeModal();0')
+    # V17.6.69 境界守關：五位，只在該境界巔峰期
+    PK = {'zhuji': 2, 'jindan': 3, 'yuanying': 4, 'huashen': 5, 'lianxu': 6}
+    pkc = gear + "S.stage=3;S.xj=80;S.flags.xt={};for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1;S.stones=99999;S.laws={};"
+    LAW = "lawAny=()=>'fire';"
+    for id, r in PK.items():
+        char(pkc + f"S.realm={r};S.xw=need()")
+        check(ev('peakNow()') == id and ev(f"gdReady('{id}')"), f'{id} 巔峰期可挑戰')
+        check(ev(f"(()=>{{S.stage=2;const a=peakNow();S.stage=3;S.realm={r - 1};const b=peakNow();S.realm={r};return [a,b!=='{id}']}})()") == ['', True], f'{id} 只限該境界巔峰')
+        go('render()')
+        check('可挑戰境界守關' in ev("$('h2').querySelector('.h2-line').textContent"), f'{id} 首頁指引提示')
+        if id == 'lianxu':
+            check(p.locator('#h2 [data-h=peak]').count() == 1 and ev('!canBreak()'), '煉虛入口在首頁')
+            tap('#h2 [data-h=peak]')
+            check('這次衝關 +5%' not in card(), '煉虛沒有衝關加成的說明')
+        else:
+            if r == 5:
+                ev('window.__la=lawAny;' + 'lawAny=()=>1;0')
+            go('preBreak()')
+            b = p.locator('#card [data-m=gdopen]')
+            check(b.count() == 1 and b.is_enabled() and p.locator('#card [data-m=btgo]').is_enabled(), f'{id} 衝關面板兩顆並列')
+            y = ev("['gdopen','btgo'].map(m=>$('card').querySelector('[data-m='+m+']').getBoundingClientRect()).map(r=>[Math.round(r.top),Math.round(r.height)])")
+            check(y[0][0] == y[1][0] and y[0][1] >= 56, f'{id} 兩顆同一排、一樣大 {y}')
+            tap('#card [data-m=gdopen]')
+            check('這次衝關 +5%' in card(), f'{id} 寫明打贏的好處')
+        n = ev(f"GUARD['{id}'].n")
+        box = ev("(()=>{const c=$('card'),r=c.querySelector('.row').getBoundingClientRect();return [c.scrollHeight-c.clientHeight,c.scrollWidth-c.clientWidth,innerHeight-r.bottom]})()")
+        check(n in card() and '境界守關' in card() and max(box[:2]) <= 1 and abs(box[2]) < 2, f'{id} 選單一頁看完，角標境界守關 {box}')
+        check(p.evaluate(f"fetch('./img/boss/peak-{id}.webp').then(r=>r.status)") == 200, f'{id} 畫像存在')
+        tap('#card [data-m=gdout]')
+        check(ev("$('modal').open") == (id != 'lianxu') and (id == 'lianxu' or p.locator('#card [data-m=btgo]').count() == 1), f'{id} 返回回衝關面板或首頁')
+        go('closeModal()')
+        ev(f"gdGo('{id}',1);save();0")
+        p.reload()
+        p.wait_for_timeout(300)
+        check(ev('curEv?.gd?.id') == id and '境界守關・' in card(), f'{id} 重新載入接回來')
+        c0 = ev("(()=>{const x=chance();S.gd.buf=S.realm;const y=chance();delete S.gd.buf;return [x,y]})()")
+        t = ev(f"(()=>{{S.bag={{}};const L=gdLoot('{id}',1);S.gd.cur={{id:'{id}',t:1,m:{{}}}};const t=gdEnd('{id}',1,true);curEv=null;closeModal();return [t,Object.entries(L).every(([k,v])=>S.bag[k]===v),S.gd.buf||0,S.gd.b['{id}'].w,S.log.some(x=>x.s.includes('【境界守關】'))]}})()")
+        check(t[1] and t[3] == 1 and t[4] and 'undefined' not in t[0], f'{id} 首勝給材料、記進紀事')
+        check((t[2] == r) == (id != 'lianxu') and (id == 'lianxu' or c0[1] - c0[0] == 5 or c0[1] == 95), f'{id} 加成 +5% {c0}')
+        ev(f"S.flags.xt={{...S.flags.xt}};0")
+        check(ev(f"xtClaimable().map(x=>x.id).includes('gd_{id}')"), f'{id} 首勝可領里程碑')
+        L = ev(f"[0,1,2].map(t=>Object.values(gdLoot('{id}',t)).reduce((a,b)=>a+b))")
+        check(L[0] < L[1] < L[2], f'{id} 難度越高掉越多 {L}')
+        if r == 5:
+            ev('if(window.__la)lawAny=window.__la;0')
+    # 失敗損失減半，只限一次；成功也用掉
+    def fail(r, buf, trib):
+        char(pkc + f"S.realm={r};S.xw=need();S.xj=80;S.demon=0;S.rf=0;S.half=1;S.gd={{b:{{}},{'buf:' + str(r) if buf else ''}}}")
+        ev('window.__la=lawAny;lawAny=()=>1;0')
+        return ev(f"(()=>{{const R=Math.random;Math.random=()=>.9999;const x=S.xw;{'S._trib=1;' if trib else ''}breakThrough();Math.random=R;lawAny=window.__la;return [x-S.xw,S.realm,S.gd.buf??null,$('card').innerText]}})()")
+    for r, tr in ((2, 0), (3, 0), (4, 1), (5, 0), (5, 1)):
+        a0, b0 = fail(r, 0, tr), fail(r, 1, tr)
+        check(a0[1] == b0[1] == r and a0[0] > 0 and abs(b0[0] - a0[0] / 2) <= 1 and b0[2] is None and '境界守關' in b0[3] and '境界守關' not in a0[3], f'境界 {r} 失敗修為少損一半並用掉加成 {a0[0]}→{b0[0]}')
+    char(pkc + "S.realm=2;S.xw=need();S.gd={b:{},buf:2}")
+    ev("(()=>{const R=Math.random;Math.random=()=>0;breakThrough();Math.random=R})();0")
+    check(ev('[S.realm,S.gd.buf??null]') == [3, None], '衝關成功後加成消失')
+    char(pkc + "S.realm=2;S.xw=need();S.gd={b:{},buf:2}")
+    ev("(()=>{gdEnd('zhuji',0,true);gdEnd('zhuji',0,true)})();0")
+    x = ev("(()=>{const y=chance();delete S.gd.buf;return y-chance()})()")
+    check(x == 5, '多打幾次也不累積')
+    # 天劫失敗也減半
+    a0, b0 = [ (char(pkc + f"S.realm=4;S.xw=need();S.gd={{b:{{}}{b}}};S.ysUsed=1"), ev("(()=>{const R=Math.random;const x=S.xw;startTrib();TB.hp=1;Math.random=()=>.9;tribAct('raw');Math.random=R;return [x-S.xw,S.gd.buf??null,S.dead||false]})()"))[1] for b in ('', ',buf:4') ]
+    check(not a0[2] and abs(b0[0] - a0[0] / 2) <= 1 and b0[1] is None, f'天劫失敗也少損一半 {a0[0]}→{b0[0]}')
+    # 指引只提示一次；不打也能衝關
+    char(pkc + "S.realm=3;S.xw=need()")
+    tap('#h2 [data-h=line]')
+    tap('#h2Sheet [data-xtgo=peak]')
+    check('丹劫守衛' in card(), '指引直接進境界守關')
+    tap('#card [data-m=gdout]')
+    go('closeModal()')
+    check('可挑戰境界守關' not in ev("$('h2').textContent"), '看過就不再提示')
+    char(pkc + "S.realm=3;S.stage=1;S.xw=9")
+    check(ev("!gdPeakBtn()&&!xtPeak()"), '還沒到巔峰沒有入口')
+    go("guardModal('jindan')")
+    check(ev("!$('modal').open||!$('card').textContent.includes('丹劫守衛')"), '條件不到不能硬開')
+
     # 逃走、退走
     char(gear)
     ev("gdGo('mist',0);choose(0);BT.yin=3;battleAct('flee');0")

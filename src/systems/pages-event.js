@@ -71,7 +71,7 @@ const pgLast=c=>[...c.children].reverse().find(e=>e.classList.contains('row')&&!
 const pgMain=(row,b)=>{for(const x of row.children)x.classList.toggle('go',x===b);row.append(b)};
 
 // 守關者：上方換成牠的畫像，右上角標「守關者・地點」
-const pgGd=()=>curArea?.gd?{art:'../boss/'+curArea.gd,boss:1,title:GUARD[curArea.gd].n,right:`<span class="gold">守關者・${PLACE[curArea.gd].n}</span>`}:{};
+const pgGd=()=>curArea?.gd?{art:'../boss/'+gdImg(curArea.gd),boss:1,title:GUARD[curArea.gd].n,right:`<span class="gold">${gdTag(curArea.gd)}・${gdP(curArea.gd).n}</span>`}:{};
 function pgEvent(c){
   const pick=c.querySelector(':scope>.pick'),bar=c.querySelector(':scope>.talbar'),row=pgLast(c);if(!pick)return;
   pick.querySelectorAll('button').forEach(pgChoice);

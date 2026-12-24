@@ -123,7 +123,7 @@ function h2Line(){
   return h2Goal()||{tag:'仙途',t:'查看里程碑與獎勵',go:'mq',act:'查看'};
 }
 /* 首頁指引只有一行：去掉贅字，太長就只留第一句；全文在點進去的頁面 */
-const H2_CUT=[[/^.*(小任務.*(完成|圓滿)|整備已足)！請?/,''],[/^.*一戰負傷，/,''],[/，備好(百年紫參).*/,'，備$1'],[/，備好火靈芝與千年雪蓮.*/,'，備兩味主藥'],[/^煉築基丹需(.+?)或對應丹方.*/,'煉築基丹需$1或丹方'],[/^天階以上法寶要用妖丹強化.*/,'天階法寶強化材料'],[/^煉築基丹還缺(.+、.+)。$/,'缺$1'],[/^煉築基丹還缺/,'築基丹缺'],[/^築基丹可助衝關，清河坊市丹鋪售/,'坊市築基丹'],[/累計/g,''],[/^持有.{2}，(?=可參悟)/,''],[/^衝關未成，/,''],[/^材料已齊，可試煉/,'材料齊，可煉'],[/^材料齊(.*)輔助.*/,'材料齊$1'],[/有機會遇見/,'找'],[/^三道線索已齊・/,''],[/^已至金丹中期、修為受阻！/,''],[/^點擊(主線|前往)?/,''],[/^蠱母已到手！(?=.)/,''],[/^(靈氣已盈|傷勢已癒)，/,''],[/^請?在洞府(按)?/,''],[/請(先)?/g,'$1'],[/「?外出歷練」?(或|／)「?下山遊歷」?/g,'歷練或遊歷'],[/「?宗門・書院」?/g,()=>S?.org?inAcad()?'書院':'宗門':'宗門或書院'],[/宗門／書院任務/g,'任務'],[/任選丹、符、器、陣，(累計)?/,''],[/(進行|前往)(?=歷練|「)/g,''],[/[「」]/g,''],[/。$/,'']];
+const H2_CUT=[[/^.*(小任務.*(完成|圓滿)|整備已足)！請?/,''],[/^.*一戰負傷，/,''],[/，備好(百年紫參).*/,'，備$1'],[/，備好火靈芝與千年雪蓮.*/,'，備兩味主藥'],[/^煉築基丹需(.+?)或對應丹方.*/,'煉築基丹需$1或丹方'],[/^(.{2}巔峰)有境界守關.*/,'可挑戰境界守關'],[/^天階以上法寶要用妖丹強化.*/,'天階法寶強化材料'],[/^煉築基丹還缺(.+、.+)。$/,'缺$1'],[/^煉築基丹還缺/,'築基丹缺'],[/^築基丹可助衝關，清河坊市丹鋪售/,'坊市築基丹'],[/累計/g,''],[/^持有.{2}，(?=可參悟)/,''],[/^衝關未成，/,''],[/^材料已齊，可試煉/,'材料齊，可煉'],[/^材料齊(.*)輔助.*/,'材料齊$1'],[/有機會遇見/,'找'],[/^三道線索已齊・/,''],[/^已至金丹中期、修為受阻！/,''],[/^點擊(主線|前往)?/,''],[/^蠱母已到手！(?=.)/,''],[/^(靈氣已盈|傷勢已癒)，/,''],[/^請?在洞府(按)?/,''],[/請(先)?/g,'$1'],[/「?外出歷練」?(或|／)「?下山遊歷」?/g,'歷練或遊歷'],[/「?宗門・書院」?/g,()=>S?.org?inAcad()?'書院':'宗門':'宗門或書院'],[/宗門／書院任務/g,'任務'],[/任選丹、符、器、陣，(累計)?/,''],[/(進行|前往)(?=歷練|「)/g,''],[/[「」]/g,''],[/。$/,'']];
 function h2Short(t,n=15){
   for(const [a,b] of H2_CUT)t=t.replace(a,b);
   // 兩種材料寫不下就只說缺幾種，點進去看全文；× 與數字只佔半格
@@ -164,6 +164,7 @@ function h2Panel(){
   }
   if(cap)big='<button type="button" class="h2-big line" data-h="cap"><b>圓滿坐化</b><small>結束此世，多帶一項前世印記</small></button>';
   else if(ready)big=`<button type="button" class="h2-big" data-h="break"><b>${S.realm===4?'渡劫':'突破'}</b><small>${esc($('bBreakSub').textContent)}</small></button>`;
+  if(gdOn&&peakNow()==='lianxu'&&gdReady('lianxu')){const pk=`<button type="button" class="h2-big line" data-h="peak"><b>境界守關</b><small>${GUARD.lianxu.n}${gdS('lianxu').w?'':'・首勝未得'}</small></button>`;big=big?`<div class="h2-pk2">${pk}${big.replace('結束此世，','')}</div>`:pk}
   const a=h2Ahe();
   let sec=['自訂年月',''];
   if(stall)sec=['修為停滯','r'];else if(cap)sec=['已無寸進',''];else if(a!==null&&a<=secxCap()*12)sec=[a>12?`最多 ${Math.floor((a-1)/12)} 年`:a>1?`最多 ${a-1} 個月`:'先續命','r'];
@@ -339,7 +340,7 @@ const H2_GO={
   gf:()=>h2Old('gf'),bag:()=>h2Old('bag'),art:()=>h2Old('art'),org:()=>S.org?h2Show('sect'):h2Old('sect'),oturn:()=>OH.oturn(),opay:()=>OH.opay(),opromo:()=>OH.opromo(),omaster:()=>OH.omaster(),odabi:()=>OH.odabi(),oexam:()=>OH.oexam(),ointro:()=>OH.ointro(),alch:()=>h2Old('alch'),
   tal:()=>talModal(),qi:()=>qiModal(),zhen:()=>zhenModal(),mq:()=>$('mqBar').click(),
   task:()=>OH.otask(),trade:()=>OH.oshop(),hall:()=>OH.ocavem(),crisis:()=>OH.omcrisis(),
-  mentor:()=>relDetail(h2Mentor()),dao:()=>relDetail(S.dao.id),side:()=>questModal('side'),miles:()=>questModal('guide'),
+  peak:()=>guardModal(peakNow()),mentor:()=>relDetail(h2Mentor()),dao:()=>relDetail(S.dao.id),side:()=>questModal('side'),miles:()=>questModal('guide'),
   custom:()=>secxOpen(),craft:()=>h2Show('craft'),
   start:()=>{S._lawk=0;if(secludeWithDuesCheck(h2Mo,false))return;if(!S.dead){save();render()}},
   old:()=>h2Switch(false)

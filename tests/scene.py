@@ -417,7 +417,7 @@ def run(browser, width, height):
         if not ev("$('modal').open"):
             continue
         fits(f'衝關 {r}')
-        check('%' in txt('#card .pg-odds') and p.locator('#card .pg-dock button').count() == 2, f'衝關 {r}：{txt("#card .pg-odds")}'.replace(chr(10), ' '))
+        check('%' in txt('#card .pg-odds') and p.locator('#card .pg-dock button').count() == (2 if r == 1 else 3), f'衝關 {r}：{txt("#card .pg-odds")}'.replace(chr(10), ' '))
         tap('#card .items button:enabled')
         check('pg-scene' in cls() and ev('!!S.qx||true'), '服用後留在衝關頁')
         ev('closeModal();0')

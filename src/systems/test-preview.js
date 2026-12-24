@@ -123,6 +123,8 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   const order={migration:'h14',migrationHigh:'h14',apprentice:'h15'}[previewScene];
   if(order)Object.assign(actor,{realm:WT_HW[order].t,fame:previewScene==='migrationHigh'?8:7});
   start({S:actor});
+  // 各場景看的是原本的指引，境界守關與強化材料的一次性提示先標成看過
+  Object.assign(S.flags,{xtMatSeen:1,xtPk:{zhuji:1,jindan:1,yuanying:1,huashen:1,lianxu:1}});
   if(order){
     // 真實月板、接單與交付，僅展開並定位指定委託。
     wtOpenCard=order;

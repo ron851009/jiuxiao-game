@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.63"}
+html.jx-test{--jx-test:"-test.64"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"任務獎勵串接：宗門高難任務、化神與煉虛委託、拍賣與故事都有新材料；法寶頁可查材料來源。";display:block}
+html.jx-test .foot::before{content:"境界守關：築基到煉虛的巔峰期各有一位，打贏後那次衝關 +5%、失敗少損一半。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.68</span>：任務獎勵串接：宗門極難任務有機會得四階妖丹，絕境任務另有五階妖丹與龍鱗碎片；化神委託「查獸群遷徙」必附四階妖丹，煉虛委託「鐵匠傳藝」必附五階妖丹或龍鱗碎片。宗門開始收四階妖丹與龍鱗碎片換貢獻，拍賣偶爾出現龍鱗碎片。萬妖嶺三段故事的謝禮，化神以後改給四階妖丹。第一次得到天階以上法寶時，首頁會提示強化材料哪裡來，法寶頁也能隨時查。</p>
+  <p class="foot"><span class="jx-release">V17.6.69</span>：境界守關：修到築基、金丹、元嬰、化神的巔峰期，衝關面板多一顆「挑戰境界守關」，分別是心魔雛形、丹劫守衛、元嬰劫影、法則守門人。打贏後，下一次衝關成功率 +5%，萬一失敗，修為少損一半，只算一次；不打也能直接衝關。煉虛巔峰另有飛升接引使，入口在首頁，贏了拿高階材料。首勝都記進紀事與里程碑。</p>
 </section>
 </div>
 
@@ -932,6 +932,8 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card .gd-first{margin:-4px 0 12px;font-size:15px;color:#e4dcc8}.gd-first b{margin-right:8px;padding:2px 9px;border-radius:5px;background:#332712;color:var(--gold);font-size:13px}
 .card.pg .gd3>button{min-height:66px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:8px 14px}.card.pg .gd3 b{font-size:17.5px}.card.pg .gd3 small{grid-column:1;font-size:13.5px}.card.pg .gd3 em{grid-column:2;grid-row:1/4;align-self:center;font-style:normal;font-size:20px;font-weight:700;color:var(--gold);text-align:right}.card.pg .gd3 em.warn{color:#f08a7b}.gd3 em i{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--dim)}
 .card .gd-note{margin:-4px 0 12px;font-size:13px;color:var(--dim)}@media(max-height:700px){.pg-guard .pl-art{min-height:96px}.card.pg .gd3>button{min-height:58px;padding:5px 12px}.card .pg-guard .pl-say,.card.pg-guard .pl-say{margin:8px 0;font-size:15px}.card.pg .pl-pick.gd3{gap:7px;margin-bottom:9px}}
+.card.pg-scene .gdpk{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:0}.card .pg-dock .gdpk button{display:block;min-height:64px;padding:8px 6px;text-align:center}.card .pg-dock .gdpk b{display:block;font-size:17px}.card .pg-dock .gdpk small{display:block;font-size:13px;font-weight:400}.card .pg-dock .gdpk button:not(.go){border-color:#a07a3c;color:var(--gold)}.card .pg-dock .gdpk button:disabled{border-color:#3a413c;color:#74776f}
+.h2-pk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#h2 .h2-pk2 .h2-big{min-width:0;padding-left:6px;padding-right:6px}#h2 .h2-pk2 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* V17.6.49 事件、結果與確認 */
 .card.pg.pg-scene{padding-top:0;gap:0;background:#0d0f0e;overflow:hidden}
 .pg-art{flex:1 1 0!important;min-height:calc(var(--safe-top) + 64px);margin:0 -16px -26px!important;background:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/wild.webp);background-position:0 0,36% 40%;background-size:100% 100%,cover;background-repeat:no-repeat}.pg-scene.art .pg-art{background-position:0 0,50% 62%}
@@ -1447,7 +1449,7 @@ function travelOutcome(){
 }
 function resBtns(){
   if(S.pendJ)return `<button class="go" data-m="judge">押回${trN()}</button>`;
-  if(curArea.gd)return `<button data-m="place" data-id="${curArea.gd}">回${PLACE[curArea.gd].n}</button><button class="go" data-m="close">回洞府</button>`;
+  if(curArea.gd)return `${PEAK[curArea.gd]?canBreak()?`<button data-m="gdout" data-id="${curArea.gd}">回衝關</button>`:'':`<button data-m="place" data-id="${curArea.gd}">回${PLACE[curArea.gd].n}</button>`}<button class="go" data-m="close">回洞府</button>`;
   if(curArea.flee)return '<button class="go" data-m="flee">繼續逃</button>';
   if(curArea.trial)return '<button class="go" data-m="cgshow">出關</button>';
   if(curArea.jud)return '<button class="go" data-m="close">離開</button>';
@@ -2262,6 +2264,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，會先推算這段期間每次年底結算怎麼扣（預繳 → 貢獻 → 靈石，每點貢獻 3 靈石；開著靈石輔修時先扣掉輔修會用的靈石）。只有算出會繳不齊時才跳出提醒，列出哪一年起不足，可以先用貢獻、或貢獻＋靈石預繳幾年再閉關；直接閉關的話，繳不齊的那一年年底前會叫醒你一次。自訂閉關的面板上直接顯示這段預估。</li>
 <li><b>瓶頸</b>：修為滿了不會再增加，要按「嘗試突破」。按鈕會顯示成功率。</li>
 <li><b>境界表</b>：點首頁的境界名稱，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神、化神參悟、衝煉虛等大關的提醒（含目前心魔關成功率）。</li>
+<li><b>境界守關</b>：修到築基、金丹、元嬰、化神的巔峰期，衝關面板會多一顆「挑戰境界守關」（首頁指引也會提示一次），跟八地的守關者是兩回事。打贏後，下一次衝關成功率 +5%，萬一失敗，修為少損一半，只算一次、不累積；不打也能直接衝關。輸了只受傷，三個月後再來。煉虛是最高境界，入口在首頁，沒有衝關加成，贏了拿材料。各境界的獎勵：三階妖丹、星隕鐵與三階妖丹、星辰砂、四階妖丹、五階妖丹與龍鱗碎片，難度越高越多；首勝記進紀事與里程碑。</li>
 <li><b>突破失敗</b>：心境下降，但下次成功率提高（最多累積四次）；大境界失敗有機會進入「半步」，下次再加成。</li>
 <li><b>療傷</b>：受傷時修煉速度只剩七成、突破率 −10%，建議先療傷。首頁紅框裡有「療傷」，自己選閉關多久，系統會算出痊癒時間。專心療傷比平常快一倍（金剛天賦再快一倍，在宗門或書院洞府再快三成），但這段時間不增修為。平常閉關、歷練、遊歷時傷也會逐月自然好轉；回春丹一顆減六個月。</li>
 <li><b>根基</b>（0～10）：卡在瓶頸時繼續閉關別急著跳過，打磨根基能直接提高突破成功率、戰鬥靈力上限，並加快傷勢恢復。</li>

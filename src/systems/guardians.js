@@ -1,6 +1,9 @@
 /* ===== V17.6.66 守關者：八地各一位，定點可直達。強度跟著玩家境界走，三檔難度由玩家選 =====
    GUARD：n 名字、k 對手種類（見 FK）、el 屬性、say 登場、pre 開打前的抉擇、act 戰鬥中一次的專屬招、win/lose 結果
    S.gd＝{b:{地點:{w 勝場,cd 可再戰的月份}},cur:{id,t,m 抉擇效果,pre,won}} */
+/* 境界守關：築基到煉虛的巔峰期各一位，跟八地守關者是兩條線。r＝境界 */
+const PEAK={zhuji:{n:'築基巔峰',r:2},jindan:{n:'金丹巔峰',r:3},yuanying:{n:'元嬰巔峰',r:4},huashen:{n:'化神巔峰',r:5},lianxu:{n:'煉虛巔峰',r:6}};
+const gdP=id=>PLACE[id]||PEAK[id],gdImg=id=>PEAK[id]?'peak-'+id:id,gdTag=id=>PEAK[id]?'境界守關':'守關者';
 const GUARD={
   valley:{n:'守泉熊妖',k:'b',cap:4,line:'藥王舊僕，守著谷底的靈泉，只認規矩不認人。',
     say:'谷底的靈泉邊，一頭披著青苔的巨熊慢慢站了起來，胸前掛著一塊舊銅牌。牠沒有撲過來，只是擋在泉眼前，朝你低吼：要取泉水，先過牠這一關。',
@@ -47,7 +50,32 @@ const GUARD={
     act:{t:'繞著老井走',s:'兩回合內對方易撲空',k:'yin',ok:'你從小在這口井邊長大，閉著眼都知道哪塊石頭是鬆的'},
     lose:'你撐到了天黑，山賊搶了兩車糧就走了。村裡沒有人受傷，大家忙著替你包紮。',
     after:{say:()=>'頭目的刀斷成兩截，山賊丟下糧車跑了個乾淨。村長捧著一個布包走過來，說是每戶湊的一點心意。\n'+gdAhe(1),
-      ch:[['收下大家的心意',.6,(t)=>gdGain(1,4,t+1),'你收下了布包。沉甸甸的，有靈石，還有幾個熱饅頭。'],['留著給村裡修牆',0,(t)=>gdGain(3,8,t+2),'你把布包推了回去：「把牆修高一點。」那天晚上，全村的燈都亮到了很晚。']]}}
+      ch:[['收下大家的心意',.6,(t)=>gdGain(1,4,t+1),'你收下了布包。沉甸甸的，有靈石，還有幾個熱饅頭。'],['留著給村裡修牆',0,(t)=>gdGain(3,8,t+2),'你把布包推了回去：「把牆修高一點。」那天晚上，全村的燈都亮到了很晚。']]}},
+  zhuji:{n:'心魔雛形',k:'s',el:'邪',line:'還沒長成的心魔，記得你怕過的每一件事。',
+    say:'打坐到半夜，洞府裡的燭火一盞一盞滅了。你睜開眼，對面坐著另一個你，身上纏著鎖鏈，眼睛泛著紫光：「你怕的事，我都替你記著。」',
+    pre:{t:()=>`靜心凝神，不去看它（把握${gdChk(S.xj/3)}%）`,r:()=>chk(gdChk(S.xj/3))?[{hp:.85},'你數著自己的呼吸，它的輪廓淡了幾分。（對方生命 −15%）']:[{atk:1.15},'你越不去看，它的聲音越近。（對方傷害 +15%）']},
+    act:{t:'叫出自己的名字',s:'對方蓄力時最準',k:'break',ok:'你一字一字念出自己的名字，它身上的鎖鏈猛地收緊',no:'它笑著學你念了一遍'},
+    win:'鎖鏈斷了一地。它在燭光重新亮起時散去，留下了一縷凝而不散的精魄。你的心，從沒這麼靜過。',lose:'天亮時你從蒲團上驚醒，衣衫全濕。它說：「不急，我就在這裡。」'},
+  jindan:{n:'丹劫守衛',k:'c',line:'碎丹之前的一關，盾上走的是真正的雷。',
+    say:'丹田裡的金丹忽然一燙，雷雲在洞府頂上聚成一道人影。金甲、大盾，雷光在甲縫裡流轉。它把盾往地上一立，擋在你與元嬰之間。',
+    pre:{t:'先避其鋒，磨它的雷光',r:()=>[{atk:.85,hp:1.1},'你繞著它遊走，雷光漸漸暗了，它的盾卻越舉越穩。（對方傷害 −15%、生命 +10%）']},
+    act:{t:'繞到盾後',s:'兩回合內對方易撲空',k:'yin',ok:'你貼著盾緣一轉，已到了它身後'},
+    win:'盾上的雷光一道一道熄了。金甲散成漫天金屑，落進你的丹田，金丹又沉了幾分。',lose:'一記盾擊把你撞回蒲團上，雷光散去，洞府裡只剩焦味。'},
+  yuanying:{n:'元嬰劫影',k:'s',line:'你的元嬰在星空裡照見的影子，不說話，只看著你。',
+    say:'元神出竅的那一刻，你看見星空裡坐著另一個元嬰。它閉著眼，周身的光帶緩緩飄動。你往前一步，它也睜開了眼。',
+    pre:{t:()=>`以神識相探（把握${gdChk(30)}%）`,r:()=>chk(gdChk(30))?[{hp:.85},'兩道神識一觸，你先看清了它的來路。（對方生命 −15%）']:[{atk:1.15},'它的神識比你更早一步，刺得你識海生疼。（對方傷害 +15%）']},
+    act:{t:'元神合擊',s:'隨時可用，傷害高',k:'burst',ok:'肉身與元嬰同時出手，光影交疊成一擊',no:'元嬰慢了半拍，這一擊落了空'},
+    win:'劫影朝你點了點頭，化作一捧星光落在你掌心。你的元嬰睜開眼，比從前更亮。',lose:'星空一暗，元神被推回了肉身。你扶著牆站了很久，才分清哪邊是夢。'},
+  huashen:{n:'法則守門人',k:'p',line:'沒有臉的守門人，掌中各托著一道法則。',
+    say:'虛空裂開一線，一扇石門立在裂縫後面。門前的人沒有臉，衣袍上全是星圖，兩掌各托著一輪旋轉的法則。他開口，聲音像從你自己心裡傳來：「過此門者，先問己道。」',
+    pre:{t:'以所悟的法則相證',c:()=>!!lawAny(),r:()=>[{p:8},'你把悟得的法則托在掌心。守門人沉默了片刻，讓開了半步。（勝算提高）']},
+    act:{t:'打斷他掌中的法則',s:'對方蓄力時最準',k:'break',ok:'你一擊打散了其中一輪法則，他的身形晃了晃',no:'法則一轉，把你的力道原封不動地送了回來'},
+    win:'守門人把兩輪法則合在一起，收進袖裡，側身讓開：「你的道，自己走得通。」',lose:'石門合上了。你從虛空跌回洞府，耳邊還留著他那句話。'},
+  lianxu:{n:'飛升接引使',k:'p',line:'白衣持玉，立在天門之前，等一個走得上來的人。',
+    say:'雲海裂開一條路，石階一級一級鋪到天門前。白衣人站在階上，手裡握著一塊玉，低頭看你：「這條路很久沒有人走了。讓我看看，你走到哪一級。」',
+    pre:{t:'先行一禮，只論道、不論生死',r:()=>[{mild:1},'白衣人還了一禮，眼裡有了笑意。（敗了傷勢減半，勝了材料少一份）']},
+    act:{t:'踏階而上',s:'兩回合內對方易撲空',k:'yin',ok:'你踩著他的劍光往上走，一步比一步穩'},
+    win:'白衣人收了劍，把手裡的玉放在你掌心：「天門還沒開，可你已經站在門前了。」雲海合攏，石階一級一級隱去。',lose:'你在第七級停了下來，再也邁不動。白衣人輕輕一拂袖，把你送回了洞府。'}
 };
 /* 遊歷三地給靈石、名聲、因果，不給新材料 */
 function gdGain(k,xj,fm){S.karma=(S.karma||0)+k;S.fame=(S.fame||0)+fm;const x0=S.xj;S.xj=clamp(S.xj+xj,0,100);const L=[];if(fm)L.push(`名聲+${fm}`);if(k)L.push(`因果+${k}`);if(Math.round(S.xj-x0)>0)L.push(`心境+${Math.round(S.xj-x0)}`);return L.join('、')}
@@ -101,7 +129,8 @@ function gdOdds(id,t,m={}){
 function gdLoot(id,t,m={}){
   const R=Math.min(6,S.realm+(t===2?1:0)),L={},n=i=>Math.max(1,i-(m.mild?1:0)),core=['core1','core1','core2','core3','core4','core4','core5'][R];
   if(id==='ruin'){const [k,c]=R<=1?['iron',[3,5,8]]:R===2?['copper',[2,3,5]]:R<=4?['meteor',[2,3,5]]:['star',[2,3,5]];L[k]=n(c[t])}
-  else if(PLACE[id].tour)return L;
+  else if(gdP(id).tour)return L;
+  else if(PEAK[id]){const X={zhuji:{core3:[1,2,3]},jindan:{meteor:[3,5,8],core3:[1,1,2]},yuanying:{star:[3,5,8]},huashen:{core4:[1,2,3]},lianxu:{core5:[1,1,2],dscale:[0,1,2]}}[id];for(const k in X){const c=X[k][t];if(c)L[k]=n(c)}return L}
   else if(id==='lake')L.star=n((S.realm>=4?[3,5,8]:[1,2,4])[t]);
   else{const g=Math.min(+core.slice(4),GUARD[id].cap);L['core'+g]=n(g>=4?[1,2,3][t]:[1,2,4][t])}
   if(id==='valley')L.herb=[3,5,8][t];
@@ -122,30 +151,33 @@ const GD_FIRST={
   home:['全村謝禮：百年紫參×2、名聲+5、因果+3',()=>{give('ginseng',2);S.fame=(S.fame||0)+5;S.karma=(S.karma||0)+3;return '村裡最老的藥農，從箱底翻出兩株捨不得賣的紫參。得百年紫參×2、名聲+5、因果+3。'}]
 };
 const gdPayN=(id,t)=>id==='home'?`謝禮 ${Math.round(gdPay(t)*.6)} 靈石`:`懸賞 ${gdPay(t)} 靈石`;
-const gdPrizeTxt=(id,t)=>PLACE[id].tour?`${gdPayN(id,t)}・名聲+${t+1}`:gdLootTxt(gdLoot(id,t))+(id==='beast'&&gdScale(t)?`・龍鱗碎片 ${gdScale(t)}%`:'');
+const gdPrizeTxt=(id,t)=>gdP(id).tour?`${gdPayN(id,t)}・名聲+${t+1}`:gdLootTxt(gdLoot(id,t))+(id==='beast'&&gdScale(t)?`・龍鱗碎片 ${gdScale(t)}%`:'');
 
 /* 地點頁的按鈕 */
-const P0=id=>!!PLACE[id].tour;
-const gdReady=id=>!!GUARD[id]&&!!gdArea(id)?.ok()&&gdS(id).cd<=S.m&&(id!=='home'||gdFeast());
+const P0=id=>!!gdP(id).tour;
+const peakNow=()=>Object.keys(PEAK).find(k=>PEAK[k].r===S.realm&&lastStage())||'';
+const gdReady=id=>!!GUARD[id]&&(PEAK[id]?peakNow()===id:!!gdArea(id)?.ok())&&gdS(id).cd<=S.m&&(id!=='home'||gdFeast());
 placeBoss=function(id){
   const G=GUARD[id];if(!G)return '<button disabled><b>挑戰守關者</b><small>尚未現身</small></button>';
   const b=gdS(id),cd=b.cd-S.m,off=id==='home'&&!gdFeast(),st=cd>0?`<span class="warn">${P0(id)?'還沒再露面':'還在休養'}，再等 ${cd} 個月</span>`:off?`<span class="warn">年節才下山，下次${gdFeastNext()}月</span>`:b.w?`已勝 ${b.w} 次・隨時可戰`:'<span class="gtxt">首勝獎勵未領</span>';
   return `<button class="pl-boss" data-m="gdopen" data-id="${id}" ${cd>0||off?'disabled':''} style="--bs:url(./img/boss/${id}.webp)"><b>${id==='home'?'回鄉救援':P0(id)?'追捕懸賞':'挑戰守關者'}</b><small>${G.n}・${st}</small></button>${id==='valley'&&S.gd?.yl?'<button data-m="gdyl"><b>靈泉之氣待使用</b><small>選擇用在修煉、靈田或靈寵</small></button>':''}`;
 };
+// 離開：地點守關者回地點頁；境界守關回衝關面板或首頁
+function gdOut(id){if(!PEAK[id])return placeModal(id);navReset();closeModal();if(canBreak())preBreak()}
 function guardModal(id){
-  const G=GUARD[id],a=gdArea(id),P=PLACE[id];if(!G||!gdReady(id))return placeModal(id);
+  const G=GUARD[id],P=gdP(id);if(!G||!gdReady(id))return gdOut(id);
   const first=!gdS(id).w&&GD_FIRST[id];
-  modal(`<h3>守關者・${G.n}</h3><div class="pl-art bs" style="--pl:url(./img/boss/${id}.webp)"><span>守關者<b>${P.n}</b></span><h2>${G.n}</h2></div>
-    <p class="pl-say">${G.line}</p>${hurt()?`<p class="warn pl-hurt">傷勢未癒，還要 ${S.inj} 個月，勝算已扣</p>`:''}${first?`<p class="gd-first"><b>首勝</b>${first[0]}</p>`:''}
+  modal(`<h3>${gdTag(id)}・${G.n}</h3><div class="pl-art bs" style="--pl:url(./img/boss/${gdImg(id)}.webp)"><span>${gdTag(id)}<b>${P.n}</b></span><h2>${G.n}</h2></div>
+    <p class="pl-say">${G.line}</p>${hurt()?`<p class="warn pl-hurt">傷勢未癒，還要 ${S.inj} 個月，勝算已扣</p>`:''}${first?`<p class="gd-first"><b>首勝</b>${first[0]}</p>`:PEAK[id]&&id!=='lianxu'?'<p class="gd-first"><b>打贏</b>這次衝關 +5%，失敗修為少損一半</p>':''}
     <div class="pick pl-pick gd3">${GD_T.map(([n],t)=>{const o=gdOdds(id,t);return `<button data-m="gdgo" data-id="${id}:${t}"><b>${n}</b><small>對方 ${gdFoe(t)}</small><small>${gdPrizeTxt(id,t)}</small><em class="${o.win<40?'warn':''}"><i>勝算</i>${o.win}%</em></button>`}).join('')}</div>
-    <p class="gd-note">敗了只受傷，不死不掉裝。${P.tour?'路程十日':'路程一個月'}，${P.tour?'贏了他半年不敢露面':'勝後半年可再戰'}。</p>
-    <div class="row"><button data-m="close">返回</button></div>`);
+    <p class="gd-note">敗了只受傷，不死不掉裝。${PEAK[id]?'入定十日':P.tour?'路程十日':'路程一個月'}，${P.tour?'贏了他半年不敢露面':'勝後半年可再戰'}。</p>
+    <div class="row">${PEAK[id]?`<button data-m="gdout" data-id="${id}">返回</button>`:'<button data-m="close">返回</button>'}</div>`);
   $('modal').classList.add('pg');$('card').classList.add('pg','pg-place','pg-guard');$('card').querySelector('h3').classList.add('pg-old');
 }
 guardModal=navPage('guard',guardModal,{id:1});
 {const m0=modal;modal=function(...A){$('card').classList.remove('pg-guard');return m0.apply(this,A)}}
 
-const gdArea2=id=>({id:'gd_'+id,n:'守關者・'+PLACE[id].n,gd:id});
+const gdArea2=id=>({id:'gd_'+id,n:gdTag(id)+'・'+gdP(id).n,gd:id});
 function gdEvent(id,t){
   const G=GUARD[id],c=S.gd.cur,o=()=>gdOdds(id,t,c.m),e=lvl()+GD_K[t],tx=x=>typeof x==='function'?x():x;
   const ev0={id:`gd:${id}:${t}`,a:'gd',gd:{id,t},foe:G.n};
@@ -156,7 +188,8 @@ function gdEvent(id,t){
   return {...ev0,t:tx(G.say)+(c.pre?'\n'+c.pre:''),ch};
 }
 function gdGo(id,t){
-  const a=gdArea(id),P=PLACE[id];t=+t;if(!gdReady(id)||!(t>=0&&t<3))return placeModal(id);
+  const a=gdArea(id),P=gdP(id);t=+t;S.gd??={};S.gd.b??={};if(!gdReady(id)||!(t>=0&&t<3))return gdOut(id);
+  if(PEAK[id]){touring=false;if(!passDays(10))return;S.gd.cur={id,t,m:{}};notes=[];curEv=gdEvent(id,t);curArea=gdArea2(id);S.armed=null;curEl=GUARD[id].el||'';return renderEvent()}
   touring=false;useTp();const td=travelDays(P.tour?10:30);S.tpNext=0;
   const st=practiceClock();if(!passDays(td))return;practiceGain('field',st,P.tour?.3:.45);
   S.gd.cur={id,t,m:{}};
@@ -182,9 +215,10 @@ function gdEnd(id,t,ok,pick){
   if(G.after){const [,k,fx,x]=G.after.ch[pick]||G.after.ch[0],p=Math.round(gdPay(t)*k),g=fx(t);S.stones+=p;o=`${x}\n${p?`得${p}塊靈石。`:''}${g}${g?'。':''}`;
     if(id==='north'){S.flags.northSafe=S.m+12;o+='\n北邊的商路太平了，坊市一年內買價九五折。'}}
   else{o=`${G.win}\n你收下了戰利品。得${gdLootTxt(L)}。`;for(const [k,n] of Object.entries(L))give(k,n)}
+  if(PEAK[id]&&id!=='lianxu'){S.gd.buf=S.realm;o+='\n心神經此一戰更穩了：下一次衝關成功率 +5%，萬一失敗，修為少損一半（只限一次）。'}
   if(id==='beast'&&chk(gdScale(t))){give('dscale');o+='\n斧刃的缺口裡，卡著一片泛金的碎鱗。得龍鱗碎片×1。'}
   if(first&&GD_FIRST[id])o+='\n'+GD_FIRST[id][1](t);
-  log(first?`【守關者】${PLACE[id].n}首勝${G.n}（${GD_T[t][0]}）。`:`${PLACE[id].n}：再勝${G.n}（${GD_T[t][0]}）。`,first?'gold':'dim');
+  log(first?`【${gdTag(id)}】${gdP(id).n}首勝${G.n}（${GD_T[t][0]}）。`:`${gdP(id).n}：再勝${G.n}（${GD_T[t][0]}）。`,first?'gold':'dim');
   return o;
 }
 /* 專屬招：每戰一次 */
@@ -215,10 +249,23 @@ function gdFled(id){S.gd.cur=null;S.gd.b[id]={...gdS(id),cd:S.m+1}}
 /* 里程碑：每位守關者的首勝各一條，領一次材料包（每世） */
 function gdPack(){const r=S.realm,L={['core'+[1,1,2,3,4,4,5][r]]:r>=4?1:2};const [k,n]=[['iron',4],['iron',4],['copper',3],['meteor',3],['meteor',4],['star',3],['star',4]][r];L[k]=n;return L}
 const gdStep=(id,name,ok,req,stage)=>({id:'gd_'+id,gd:1,req,stage,n:name,get d(){return this.d0},get rw(){return gdLootTxt(gdPack())},ok,claim:()=>{const L=gdPack();for(const [k,n] of Object.entries(L))give(k,n);return gdLootTxt(L)}});
-for(const id of ['valley','mist','ruin','beast','lake','east','north','home']){const s=gdStep(id,`${PLACE[id].n}・首勝${GUARD[id].n}`,()=>gdS(id).w>0,PLACE[id].r,'守關者');s.d0=`在${PLACE[id].n}打贏${GUARD[id].n}，難度不限。`;GD_STEPS.push(s)}
-Object.assign(OH,{gdgoto:id=>gdReady(id)?guardModal(id):placeModal(id)});
+for(const id of ['valley','mist','ruin','beast','lake','east','north','home']){const s=gdStep(id,`首勝${GUARD[id].n}`,()=>gdS(id).w>0,gdP(id).r,'守關者');s.d0=`在${gdP(id).n}打贏${GUARD[id].n}，難度不限。`;GD_STEPS.push(s)}
+for(const id in PEAK){const s=gdStep(id,`首勝${GUARD[id].n}`,()=>gdS(id).w>0,PEAK[id].r,'境界守關');s.d0=`修到${PEAK[id].n}，打贏${GUARD[id].n}，難度不限。`;GD_STEPS.push(s)}
+/* 衝關面板的入口：跟「開始衝關」並列 */
+function gdPeakBtn(){const id=peakNow();if(!id||id==='lianxu')return '';const cd=gdS(id).cd-S.m;
+  return `<div class="row inline gdpk"><button data-m="gdopen" data-id="${id}" ${cd>0?'disabled':''}><b>挑戰境界守關</b><small>${cd>0?`<span class="warn">再等 ${cd} 個月</span>`:S.gd?.buf===S.realm?'加成已生效':`${GUARD[id].n}・贏了 +5%`}</small></button></div>`}
+/* 打贏後的加成只用一次：成功就消掉，失敗時把散失的修為補回一半 */
+function gdHalve(before){if(S.gd?.buf!==S.realm)return '';delete S.gd.buf;const n=Math.floor(Math.max(0,before-S.xw)/2);S.xw+=n;return n?`，境界守關的磨練護住一半（補回 ${n}）`:''}
+/* 指引卡：到巔峰期提示一次，看過或略過就不再出現 */
+// 開機時首頁會先畫一次，這個檔還沒載入完：gdOn 之前一律當作沒有
+var gdOn;
+function xtPeak(){if(!gdOn)return '';const id=peakNow();if(!id||S.dead||h2Fate()||!gdReady(id)||gdS(id).w||S.flags.xtPk?.[id])return '';
+  return xtGateHint(false,'境界守關','pkSkip',id==='lianxu'?'煉虛巔峰有境界守關，可到天門前一試。':`${PEAK[id].n}有境界守關，打贏後這次衝關 +5%。`,'peak','看守關')}
+Object.assign(OH,{gdout:id=>gdOut(id),gdgoto:id=>gdReady(id)?guardModal(id):placeModal(id)});
 
 /* 懸賞榜：跟江湖委託並存，在委託板另開一頁 */
 const GD_BTY=['east','north','home'];
 const gdBtySt=id=>{const cd=gdS(id).cd-S.m;return cd>0?`<span class="warn">再等 ${cd} 個月才會露面</span>`:id==='home'&&!gdFeast()?`<span class="warn">年節才下山，下次${gdFeastNext()}月</span>`:gdS(id).w?`已捉拿 ${gdS(id).w} 次`:'<span class="gtxt">首勝獎勵未領</span>'};
-function gdBtyList(){return `<ul class="items bty-list">${GD_BTY.map(id=>`<li><div><b>${GUARD[id].n}</b><span class="sub">${PLACE[id].n}・懸賞 ${gdPayN(id,0).match(/\d+/)[0]}～${gdPayN(id,2).match(/\d+/)[0]} 靈石</span><small>${GUARD[id].line}<br>${gdBtySt(id)}</small></div><button data-m="gdgoto" data-id="${id}" ${gdReady(id)?'':'disabled'}>接榜</button></li>`).join('')}</ul>`}
+function gdBtyList(){return `<ul class="items bty-list">${GD_BTY.map(id=>`<li><div><b>${GUARD[id].n}</b><span class="sub">${gdP(id).n}・懸賞 ${gdPayN(id,0).match(/\d+/)[0]}～${gdPayN(id,2).match(/\d+/)[0]} 靈石</span><small>${GUARD[id].line}<br>${gdBtySt(id)}</small></div><button data-m="gdgoto" data-id="${id}" ${gdReady(id)?'':'disabled'}>接榜</button></li>`).join('')}</ul>`}
+gdOn=true;
+if(S&&!creating){renderMqBar();h2Render()}

@@ -1,7 +1,7 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=xtMat()||(xtNearYing()||S.realm>=4?xtLateGuide():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath());
+  const hint=$('xtAdvice'),html=xtMat()||xtPeak()||(xtNearYing()||S.realm>=4?xtLateGuide():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath());
   hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
@@ -375,6 +375,7 @@ function xtGo(k){
   }
   if(k==='voidSkip'||k==='fuseSkip'){S.flags[k==='voidSkip'?'xtVoidSkip':'xtFuseSkip']=1;save();render();return}
   if(k==='tribSkip'||k==='lawSkip'){S.flags[k==='tribSkip'?'xtTribSkip':'xtLawSkip']=1;save();render();return}
+  if(k==='pkSkip'||k==='peak'){const id=peakNow();if(id)(S.flags.xtPk??={})[id]=1;save();render();return k==='peak'&&id?guardModal(id):undefined}
   if(k==='matSkip'){S.flags.xtMatSeen=1;save();render();return}
   if(k==='matsrc'){S.flags.xtMatSeen=1;save();return matSrc()}
   if(k==='ward')return talModal();

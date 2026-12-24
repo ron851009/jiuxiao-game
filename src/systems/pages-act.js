@@ -40,8 +40,9 @@ function pgBreak(c,row){
   const ps=[...c.querySelectorAll(':scope>p')].filter(p=>p.querySelector('b.gold')&&/%/.test(p.querySelector('b.gold').textContent)&&/font-size/.test(p.getAttribute('style')||''));
   const L=ps.flatMap(p=>[...p.querySelectorAll('b.gold')].map(b=>[b.previousSibling.textContent.replace(/[：｜\s]/g,'').replace(/^當前/,''),b.textContent]));
   if(L.length){ps[0].replaceWith(pgEl(`<div class="pg-odds${L.length>1?' two':''}">${L.map(([a,b])=>`<div><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join('')}</div>`));ps.slice(1).forEach(p=>p.remove())}
-  pgMain(row,row.querySelector('[data-m=btgo]'));
-  pgScene(c,{dock:[row],y:pgSay,right:`<span>${rn()}${R().st[S.stage]}</span>`,art:pgRealmArt(),fx:'fx_vortex'});c.querySelector('.pg-art').classList.add('vx');
+  pgMain(row,row.querySelector('[data-m=btgo]'));const pk=c.querySelector('.gdpk');
+  if(pk){const go=row.querySelector('[data-m=btgo]');go.innerHTML=`<b>開始衝關</b><small>${go.textContent==='開始衝關'?rn(S.realm+1):go.textContent.replace(/・.*/,'')}</small>`;pk.append(go)}
+  pgScene(c,{dock:[pk,row],y:pgSay,right:`<span>${rn()}${R().st[S.stage]}</span>`,art:pgRealmArt(),fx:'fx_vortex'});c.querySelector('.pg-art').classList.add('vx');
 }
 
 /* 開始前的說明：各品級並排，材料一列一項 */
