@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.59"}
+html.jx-test{--jx-test:"-test.60"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"新材料與熔煉：四、五階妖丹與龍鱗碎片；強化材料每階不同；有名法寶重複得到會熔煉 +1。";display:block}
+html.jx-test .foot::before{content:"地點頁：八個地點各有場景圖與建議境界，一頁看完；返回回到清單。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.64</span>：新材料與熔煉：新增四階妖丹、五階妖丹與龍鱗碎片。法寶強化改成每階用專屬材料，凡、黃階寒鐵，玄階赤銅，地階星隕鐵，天階加三階妖丹，仙階用星辰砂與四階妖丹，道階用星辰砂、五階妖丹與龍鱗碎片；修復的材料不變。紫電古劍、青冥與玄黃兩套、龍族秘寶等有名法寶重複得到時，會熔進原本那件，強化 +1，不佔強化次數。各宗貢獻堂都能換星辰砂，四階妖丹每月限 2 顆；黑市偶爾也有。元嬰以後的萬妖嶺、墜星湖、古修遺跡與九幽深處，有機會得到新材料。戰鬥中的妖獸會標出階級。</p>
+  <p class="foot"><span class="jx-release">V17.6.65</span>：地點頁：外出歷練的五地與下山遊歷的三地，點進去會先看到該地的場景圖、建議境界與一句氛圍，再選「深入歷練」或「四處走走」出發；按返回回到地點清單。傳送陣仍在清單那頁開關。守關者即將現身。</p>
 </section>
 </div>
 
@@ -919,6 +919,14 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.sht .pick button{min-height:62px;padding:9px 13px;border:1px solid transparent;border-radius:12px;background:#232b27;text-align:left}.card.sht .pick button:disabled{background:#1a1f1d;opacity:1;color:#74776f}.card.sht .pick button:disabled small{color:#74776f}.card.sht .pick b{font-size:17px}.card.sht .pick [data-m=wtgo]{border-color:#a07a3c;background:#2c2413}
 .card.sht .seg button{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #454d48;border-radius:11px;background:none;color:var(--ink)}.card.sht .seg small{flex:1;text-align:left;font-size:13px;color:var(--dim)}.card.sht .seg em{font-style:normal;font-size:14.5px;color:#cfc8b8}.card.sht .seg b{font-weight:400}
 .card.sht>.row:last-child{margin:0 -16px;padding:4px 16px calc(8px + var(--safe-bot));background:#161b19;border:0}.card.sht>.row button{border:0;background:none;color:var(--ink)}
+.card.pg.pg-place{padding:0 16px;gap:0;background:#0d0f0e;overflow:hidden}
+.pl-art{flex:1 1 0!important;min-height:140px;margin:0 -16px!important;padding:calc(var(--safe-top) + 14px) 16px 12px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#0d0f0e8c,#0d0f0e00 28%,#0d0f0e00 58%,#0d0f0e),var(--pl) 50% 42%/cover no-repeat}
+.pl-art span{align-self:flex-end;padding:4px 11px;border-radius:14px;background:#0d0f0eb8;font-size:13.5px;color:#cfc8b8}.pl-art span b{margin-left:6px;color:var(--gold)}.pl-art span.warn,.pl-art span.warn b{color:#f08a7b}
+.pl-art h2{margin:0;font-size:36px;font-weight:900;letter-spacing:.06em;color:#f3ead2;text-shadow:0 2px 10px #000,0 0 3px #000}
+.card .pl-say{margin:12px 0 14px;font-size:16.5px;line-height:1.6;color:#e4dcc8}.card .pl-hurt{margin:-6px 0 12px;font-size:14.5px}
+.card.pg .pl-pick{display:grid;gap:10px;margin:0 0 14px}.card.pg .pl-pick>button{min-height:72px;padding:10px 16px;border:1px solid #4a524c;border-radius:14px;background:#1c2320;text-align:left}.card.pg .pl-pick>button:focus-visible{outline:0}.card.pg .pl-pick b{font-size:19px}.card.pg .pl-pick small{font-size:14px}
+.card.pg .pl-pick>button.go{border-color:var(--gold);background:#2c2413}.card.pg .pl-pick>button.go b{color:var(--gold)}.card.pg .pl-pick>button:disabled{background:#151a18;border-color:#2c322f;opacity:1;color:#85877e}.card.pg .pl-pick>button:disabled small{color:#85877e}
+.card.pg.pg-place>.row{flex:none;margin:0 -16px;padding:11px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632}.card.pg.pg-place>.row button{flex:1;min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c;font-size:16px}
 /* V17.6.49 事件、結果與確認 */
 .card.pg.pg-scene{padding-top:0;gap:0;background:#0d0f0e;overflow:hidden}
 .pg-art{flex:1 1 0!important;min-height:calc(var(--safe-top) + 64px);margin:0 -16px -26px!important;background:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/wild.webp);background-position:0 0,36% 40%;background-size:100% 100%,cover;background-repeat:no-repeat}.pg-scene.art .pg-art{background-position:0 0,50% 62%}
@@ -1332,11 +1340,11 @@ function showEvent(area,ev){
 }
 function areaTripInfo(){const tp=tpOwn()||S.tpNext;const base=tp?`本趟走${tpOwn()?'洞府':''}傳送陣出行，一日來回（一般步行耗時一個月），可能有收穫，也可能負傷。`:`每次歷練耗時一個月，可能有收穫，也可能負傷。${rideTxt()?'<br><span class="gold">'+rideTxt()+'</span>':''}`;return `<p>${base}${hurt()?'<br><span class="warn">你帶傷在身，更容易重傷。</span>':''}</p>`}
 function areaModal(){
-  modal(`<h3>外出歷練</h3>${areaTripInfo()}${tpBtn()}<div class="pick">${AREAS.map((a,i)=>`<button data-m="area" data-i="${i}" ${a.ok()?'':'disabled'}><b>${a.n}</b><small>${a.ok()?a.d:(typeof a.why==='function'?a.why():a.why)}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
+  modal(`<h3>外出歷練</h3>${areaTripInfo()}${tpBtn()}<div class="pick">${AREAS.map((a,i)=>`<button ${a.id==='jiuyou'?`data-m="area" data-i="${i}"`:`data-m="place" data-id="${a.id}"`} ${a.ok()?'':'disabled'}><b>${a.n}</b><small>${a.ok()?a.d:(typeof a.why==='function'?a.why():a.why)}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
 }
 function tourTripInfo(){const tp=tpOwn()||S.tpNext;const base=tp?`本趟走${tpOwn()?'洞府':''}傳送陣出行，一日來回（一般遊歷十日）；`:`每趟遊歷十日（坐騎、飛行法寶可縮短，傳送陣一日來回）；`;return `<p>${base}遇到的事若選擇多留，會再多花時間。行善幫人越多，心境成長越多；袖手旁觀，可能種下心魔、心境下滑。${S.shxFree?'<br><span class="gold">上品神行符的餘力未散，此行不耗時間。</span>':has('shx')?`<br><span class="gold">身上有神行符，此行不耗時間${pqGrade(pqBestKey('shx'))===1?'（下品，七成機會）':pqGrade(pqBestKey('shx'))===3?'（上品，連下一趟也免）':''}。</span>`:''}${!tp&&rideTxt()?'<br><span class="gold">'+rideTxt()+'</span>':''}</p>`}
 function tourModal(){
-  modal(`<h3>下山遊歷</h3>${tourTripInfo()}${tpBtn()}<div class="pick">${TOURS.map((a,i)=>`<button data-m="tourgo" data-i="${i}"><b>${a.n}</b><small>${a.d}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
+  modal(`<h3>下山遊歷</h3>${tourTripInfo()}${tpBtn()}<div class="pick">${TOURS.map((a,i)=>`<button data-m="place" data-id="${a.id}"><b>${a.n}</b><small>${a.d}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
 }
 function explore(i){
   const area=AREAS[i];if(!area.ok())return;
@@ -2261,6 +2269,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 </div></details>
 
 <details><summary>三、外出歷練</summary><div class="hb">
+<p>點地點先進<b>地點頁</b>：上方是場景與建議境界（境界不到用紅字），下方兩顆大按鈕，「深入歷練」照舊出發，「挑戰守關者」是該地的強敵；按返回就回到地點清單。下山遊歷的三個地方也一樣，出發的按鈕叫「四處走走」。傳送陣在地點清單那頁開關。</p>
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
 <p>抽事件時，沒遇過的事件比較容易出現；同一種做法的事件（例如換個地點的採集、守護獸、遺骸）有別的可抽就不會連著出，最近幾次出現過的也會少見。採材料這類事件大約占兩成。奇遇不會連著遇到同一則（只剩一則可遇時例外）。下山遊歷也照這套抽法。</p>
 <p>外出歷練的江湖奇遇共 20 則，每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。奇遇觸發的機會沒有變，百年靈潮也一樣稀有。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
@@ -5182,6 +5191,7 @@ Object.assign(OH,{
 /* @jx:systems/nav */
 /* @jx:systems/pages-event */
 /* @jx:systems/pages-act */
+/* @jx:systems/places */
 
 }
 </script>

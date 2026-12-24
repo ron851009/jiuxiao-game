@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jiuxiao-pwa-v17.6.64' + (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname) ? '-test.59' : '');
+const CACHE_NAME = 'jiuxiao-pwa-v17.6.65' + (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname) ? '-test.60' : '');
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,14 @@ const ART_ASSETS = [
   './img/art/wild.webp',
   './img/art/yuanying.webp',
   './img/art/zhuji.webp',
+  './img/place/beast.webp',
+  './img/place/east.webp',
+  './img/place/home.webp',
+  './img/place/lake.webp',
+  './img/place/mist.webp',
+  './img/place/north.webp',
+  './img/place/ruin.webp',
+  './img/place/valley.webp',
   './img/icons/array.webp',
   './img/icons/art.webp',
   './img/icons/bag.webp',

@@ -213,6 +213,7 @@ def run(browser, width, height):
     new()
     go("areaModal()")
     p.wait_for_timeout(300)
+    tap('#card [data-m=place]:enabled')
     tap('#card [data-m=area]:enabled')
     for _ in range(60):
         if not ev("!!$('card').querySelector('[data-m=ch],[data-m=ba]')"):

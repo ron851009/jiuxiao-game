@@ -102,6 +102,7 @@ def verify_story(p, state, tap):
         event = f'tn_em_salt_{seg}'
         p.evaluate('id=>storyDraw(id)', event)
         tap('[data-a=tour]')
+        tap('[data-m=place][data-id=east]')
         tap('[data-m=tourgo][data-i="0"]')
         saved = state()
         p.reload()
@@ -120,6 +121,7 @@ def verify_story(p, state, tap):
 def verify_purse(p, state, tap):
     p.evaluate('purse()')
     tap('[data-a=tour]')
+    tap('[data-m=place][data-id=east]')
     tap('[data-m=tourgo][data-i="0"]')
     saved = state()
     pending = saved['pendingTour']
@@ -218,6 +220,7 @@ def verify_events(browser, mode='test'):
     for finish, label in [(False,'答應幫他找紫參'),(True,'交出百年紫參')]:
         event = p.evaluate('v=>draw(v)', finish)
         tap('[data-a=tour]')
+        tap('[data-m=place][data-id=east]')
         tap('[data-m=tourgo][data-i="0"]')
         before = state()
         pending = before['pendingTour']

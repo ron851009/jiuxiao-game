@@ -546,6 +546,7 @@ def run(browser, width, height):
     char(base)
     tap('#h2 [data-h=explore]')
     m = ev('S.m')
+    tap('#card [data-m=place][data-id=valley]')
     tap('#card [data-m=area][data-i="0"]')
     check(ev('S.m') == m + 1 and bool(title()), '從歷練頁出發')
     check(not ev("$('modal').classList.contains('sht')"), '事件頁不受影響')

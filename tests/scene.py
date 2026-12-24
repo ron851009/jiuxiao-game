@@ -186,6 +186,7 @@ def run(browser, width, height):
     tap('#h2 [data-h=explore]')
     tap('#card [data-m=tpn]')
     a = ev('[S.m,S.stones-TP_COST()]')
+    tap('#card [data-m=place][data-id=valley]')
     tap('#card [data-m=area][data-i="0"]')
     check(ev('S.m') == a[0] and ev('S.day') == 1 and ev('!S.tpNext'), '選好傳送陣出發：一日來回')
     ev('curEv=null;S.armed=null;closeModal();0')
