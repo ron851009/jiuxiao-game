@@ -151,7 +151,7 @@ function xtZhuji(id){
     if(art){
       detail='已有可用法寶，在「儲物」選一件裝備即可。';action='equip';label='看法寶';
     }else if(Object.entries(QMATS[1]).every(([k,n])=>has(k,n))){
-      detail='材料已齊，可試煉黃階法寶，成功後記得裝備。';action='forgeArt';label='去煉器';
+      detail='材料已齊，可煉黃階法寶，記得裝備。';action='forgeArt';label='去煉器';
     }else if(offer&&S.stones>=mprice(offer)){
       detail=`清河坊市器鋪有可用法寶，${mprice(offer)} 靈石起。買到後需裝備。`;action='gearShop';label='去坊市';
     }else{

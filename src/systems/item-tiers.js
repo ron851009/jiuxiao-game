@@ -1,5 +1,6 @@
 /* ===== V17.6.58：物品階級與卡片名稱（依物品稀有度清冊 v2）=====
-   階級只看這裡。文字句子用全名（黃階妖丹、聚氣丹（極品））；卡片用「階級標籤＋名字＋品質小字」 */
+   階級只看這裡。文字句子用全名（聚氣丹（極品））；卡片用「階級標籤＋名字＋品質小字」，標籤與名字用階級的顏色
+   妖丹以一、二、三階區分，不放階級標籤，只用顏色表示稀有度 */
 const TIER_IDS=['a_jian a_jia a_jie herb honey fz1 ink sd_herb',
   'ginseng qi calm heal core1 huo dun shx qx fbook iron gfqy sd_gin zp1 canpan dj1 fj1 qj1 zj1',
   'pei zjd lingzhi lei hus pj fz2 leimu copper horse sd_lz zp2 zp3 zp4 zpu m_tuo',
@@ -16,12 +17,14 @@ const lwGr=r=>r<=3?6:r<=6?5:r<=12?4:r<=18?3:2;
 const itGr=id=>TIER[pqBase(id)];
 const tg=g=>g==null?'':`<i class="tg g${g}">${GRADE[g]}階</i>`;
 const tq=t=>`<i class="tq">${t}</i>`;
-const CARDN={core1:'妖丹',core2:'妖丹',core3:'妖丹'};
+// 只上色的名字；標籤加名字
+const tnm=(g,n,q)=>g==null?n:`<span class="tn g${g}${q===4?' q4':''}">${n}</span>`;
+const tn=(g,n)=>tg(g)+tnm(g,n);
 // one：同時代表各種品質（丹方、贈禮）時不寫品質
-function itCard(id,one){const b=pqBase(id);return tg(TIER[b])+(CARDN[b]||ITEMS[b].n)+(one||!PQB.has(b)?'':tq(PQN[pqGrade(id)]))}
-const gfCard=id=>`${tg(GF[id].gr)}《${GF[id].n}》`;
-const artPlus=a=>a.lv?`<b class="plus p${a.lv>9?3:a.lv>4?2:1}">+${a.lv}</b>`:'';
-const artCard=a=>`${tg(a.gr)}${esc(a.n)}${artPlus(a)}${tq(SUB[a.sub]+'品')}${a.natal?'<i class="nt">本命</i>':''}`;
+function itCard(id,one){const b=pqBase(id);const g=TIER[b],q=one||!PQB.has(b)?0:pqGrade(id);return (/^core/.test(b)?'':tg(g))+tnm(g,ITEMS[b].n,q)+(q?tq(PQN[q]):'')}
+const gfCard=id=>tn(GF[id].gr,`《${GF[id].n}》`);
+const artPlus=a=>a.lv?`<b class="plus g${a.gr} p${a.lv>9?3:a.lv>4?2:1}">+${a.lv}</b>`:'';
+const artCard=a=>`${tn(a.gr,esc(a.n))}${artPlus(a)}${tq(SUB[a.sub]+'品')}${a.natal?'<i class="nt">本命</i>':''}`;
 // 卡片第二行：階級、品質、本命已在名字那行，這裡只留屬性與來歷
 const artSub=a=>{const t=artTag(a).split('・').slice(1).join('・');return t?t+'・':''};
 let itIdx=null,itRe=null;
@@ -31,9 +34,9 @@ function itMark(h){
   itFind('');itRe??=new RegExp([...itIdx.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
   const arts=(S?.arts||[]).filter(a=>a.lv&&h.includes(esc(artName(a)))).sort((a,b)=>b.lv-a.lv),hold=[];
   const put=x=>`\u0001${hold.push(x)-1}\u0002`;
-  h=h.replace(/([凡黃玄地天仙道])階([下中上])品「([^」]+)」/g,(m,g,q,n)=>put(tg(GRADE.indexOf(g))+n+tq(q+'品')));
-  h=h.replace(/([凡黃玄地天仙道])階(?:功法)?(《[^》]+》)/g,(m,g,n)=>put(tg(GRADE.indexOf(g))+n));
-  for(const a of arts)h=h.split(esc(artName(a))).join(put(esc(a.n)+artPlus(a)));
+  h=h.replace(/([凡黃玄地天仙道])階([下中上])品「([^」]+)」/g,(m,g,q,n)=>put(tn(GRADE.indexOf(g),n)+tq(q+'品')));
+  h=h.replace(/([凡黃玄地天仙道])階(?:功法)?(《[^》]+》)/g,(m,g,n)=>put(tn(GRADE.indexOf(g),n)));
+  for(const a of arts)h=h.split(esc(artName(a))).join(put(tnm(a.gr,esc(a.n))+artPlus(a)));
   h=h.replace(itRe,m=>put(itCard(itFind(m))));
   return h.replace(/\u0001(\d+)\u0002/g,(m,i)=>hold[i]);
 }

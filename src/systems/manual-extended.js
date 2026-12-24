@@ -19,7 +19,7 @@ Object.assign(GF,{
 Object.assign(SKILL,{yunbu:['流雲步',1.6,''],qingyunxin:['青雲指',1.7,''],panshi:['磐石拳',1.7,''],liuyun:['流雲掌',1.9,''],zixiao:['紫霄雷掌',2.0,'雷'],hantan:['寒潭凝冰',1.8,'寒'],zhenyue:['鎮岳崩山',2.0,''],wanjian:['萬劍歸宗',2.4,''],jiuxiao:['九霄神雷',2.4,'雷'],taiqing:['太清一氣',2.2,''],mingxin:['明心照影',1.6,''],baicao:['百草纏',1.6,'木'],fuyin:['符印爆',1.8,''],qianji:['千機刃',1.9,'火'],guanxing:['星落如雨',2.0,''],dayan:['大衍天機',2.3,'']});
 EVO.push(
   {to:'qingyun',from:['qingyunxin'],need:{iron:5},realm:2,d:'以寒鐵淬煉劍意，心法化為劍典'},
-  {to:'zhenyue',from:['panshi'],need:{core2:2},realm:2,d:'以地階妖丹的血氣錘煉肉身'},
+  {to:'zhenyue',from:['panshi'],need:{core2:2},realm:2,d:'以二階妖丹的血氣錘煉肉身'},
   {to:'liuyun',from:['yunbu'],need:{core2:1},realm:2,d:'步法入掌，身隨意走'},
   {to:'wanjian',from:['qingyun'],need:{meteor:2},realm:3,d:'以星隕鐵鑄萬劍之意'},
   {to:'jiuxiao',from:['zixiao'],need:{leimu:2},realm:3,d:'以雷擊木引九霄雷意入體'},

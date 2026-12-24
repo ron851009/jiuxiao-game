@@ -1,4 +1,4 @@
-"""V17.6.58 物品階級、卡片名稱與舊存檔。從儲存庫根目錄執行 python tests/tiers.py"""
+"""V17.6.59 物品階級、卡片名稱與舊存檔。從儲存庫根目錄執行 python tests/tiers.py"""
 import json
 import re
 from pathlib import Path
@@ -92,15 +92,22 @@ def run(browser, width, height):
     check(ev('JSON.stringify([S.bag,S.arts,S.eq])') == before, '重新載入後行囊與法寶完全不變')
     go("pgBagTab='mat';h2Go('bag')")
     t = card()
-    check(t.count('妖丹') == 3 and all(x in t for x in ('黃階', '地階', '天階')) and '一階' not in t and '二階' not in t, '三種妖丹名字相同，用階級標籤分辨')
+    col = lambda q: ev(f"getComputedStyle($('card').querySelector('{q}')).color")
+    check(all(x in t for x in ('一階妖丹', '二階妖丹', '三階妖丹')) and p.locator('#card li[data-id^=core] .tg').count() == 0, '妖丹以一二三階區分，不放階級標籤')
+    check(len({col(f'li[data-id=core{i}] .tn') for i in (1, 2, 3)}) == 3, '三種妖丹顏色不同')
+    check('妖獸精華' in t and not re.search('[黃地天]階妖', t), '妖丹說明與名字用同一套說法')
     go("pgBagTab='pills';h2Go('bag')")
     t = card()
     check(all(x in t for x in ('下品', '中品', '上品', '極品')) and '九轉' not in t and '（' not in p.locator('#card .items b').first.inner_text(), '品質是名字後的小字，九轉改稱極品')
+    check(p.locator('#card .dkpill,#card .fuic').count() == 0 and p.locator('#card .tn.q4').count() == 1, '行囊沒有圖示，只有極品發微光')
     go("pgBagTab='tal';h2Go('bag')")
     check(p.locator('#card li[data-id=fy] .tg').inner_text() == '天階' and p.locator('#card li[data-id=zp1] .tg').inner_text() == '黃階', '封妖符天階、困敵陣盤黃階')
     check('對手兩回合動彈不得' in p.locator('#card li[data-id=zp1]').inner_text() and p.locator('#card li[data-id=jh]').count() == 0, '困敵陣盤只剩一份說明，無定義的代號不顯示')
     go("h2Go('art')")
-    check([p.locator('#card .pg-big .plus.' + c).inner_text() for c in ('p2',)] == ['+7'] and p.locator('#card .pg-big .plus.p3').count() == 2, '強化數字依段位換顏色')
+    check([p.locator('#card .pg-big .plus.' + c).inner_text() for c in ('p2',)] == ['+7'] and p.locator('#card .pg-big .plus.p3').count() == 2, '強化數字分段位')
+    same = "(()=>{const b=[...$('card').querySelectorAll('.pg-big')].find(b=>b.textContent.includes('+7'));return getComputedStyle(b.querySelector('.tn')).getPropertyValue('--g')===getComputedStyle(b.querySelector('.plus')).getPropertyValue('--g')})()"
+    check(ev(same), '強化數字跟名字同一個色系')
+    check(ev("new Set([0,1,2,3,4,5,6].map(g=>{const d=document.createElement('i');d.className='tn g'+g;document.body.append(d);const c=getComputedStyle(d).getPropertyValue('--g');d.remove();return c})).size") == 7, '七個階級七種顏色')
     check(p.locator('#card .nt').count() == 1 and '本命法寶〕' not in card(), '本命只有一個小標記')
     check(ev("[...$('card').querySelectorAll('.pg-card .pg-big')].every(b=>b.querySelector('.tg')||!b.closest('.gold-b'))"), '裝備中的法寶都有階級標籤')
 
@@ -108,26 +115,27 @@ def run(browser, width, height):
     pages = {'煉丹': "alSel=0;h2Go('alch')", '制符': "S.tal.known=TAL.map(t=>t.id);FUS.sel='fy';h2Go('tal')", '煉器': "pgQi='fix';h2Go('qi')", '坊市': "h2Go('shop')", '貢獻堂丹藥': "exTab='pill';exAff=false;shopModal2()", '貢獻堂法寶': "exTab='art';shopModal2()", '功法': "h2Go('gf')", '陣法': "h2Go('zhen')", '上繳': 'turnModal()'}
     for name, js in pages.items():
         go("closeModal();" + js)
-        check(p.locator('#card .tg').count() > 0, name + '有階級標籤')
+        check(p.locator('#card .tn').count() > 0 and (name == '上繳' or p.locator('#card .tg').count() > 0), name + '名字依階級上色')
         check(ev("(()=>{const c=$('card');return c.scrollWidth<=c.clientWidth+1})()"), name + '不超寬')
         check(not re.search(r'[凡黃玄地天仙道]階・|<i class', card()), name + '沒有舊寫法')
+        check(p.locator('#card .dkpill,#card .fuic,#card .fupaper').count() == 0, name + '沒有物品圖示')
+        check(ev("[...$('card').querySelectorAll('b .plus')].every(e=>Math.abs(e.getBoundingClientRect().top-e.previousElementSibling.getBoundingClientRect().top)<12)"), name + '強化數字接在名字後面')
     check(ev("[...$('card').querySelectorAll('.items b')].every(b=>b.textContent.length<20)"), '名字不超過一行')
 
     # 彈窗與得失小格
     go("closeModal();alchModal();showCraftPop('開爐煉丹','開爐成丹，得聚氣丹（極品）一枚。')")
     check(p.locator('#buyPopMsg .tg').inner_text() == '黃階' and p.locator('#buyPopMsg .tq').inner_text() == '極品' and '（' not in p.locator('#buyPopMsg').inner_text(), '煉丹彈窗用階級標籤')
     go("showCraftPop('強化法寶','強化成功，玄鐵甲+7。')")
-    check(p.locator('#buyPopMsg .plus.p2').inner_text() == '+7', '強化彈窗的數字有顏色')
+    check(p.locator('#buyPopMsg .plus.p2').inner_text() == '+7', '強化彈窗的數字有段位')
     go("showCraftPop('開爐煉器','器成！得地階上品「赤炎劍」，篆刻攻紋。')")
     check(p.locator('#buyPopMsg').inner_text().replace(' ', '') == '器成！得地階赤炎劍上品，篆刻攻紋。', '煉器彈窗用階級標籤')
-    go("$('buyPopOv').hidden=true;curArea=AREAS.find(a=>a.id==='beast');curEv=EVENTS.find(e=>typeof e.t==='string'&&e.t.startsWith('一群赤目'));showResult('一場死戰，雕王墜落。得天階妖丹×2。心境+3。')")
-    check(p.locator('#card .pg-gain .tg').inner_text() == '天階' and '妖丹' in card(), '結果小格用階級標籤')
+    go("$('buyPopOv').hidden=true;curArea=AREAS.find(a=>a.id==='beast');curEv=EVENTS.find(e=>typeof e.t==='string'&&e.t.startsWith('一群赤目'));showResult('一場死戰，雕王墜落。得三階妖丹×2、千年雪蓮×1。心境+3。')")
+    check(p.locator('#card .pg-gain .tg').inner_text() == '地階' and '三階妖丹' in card(), '結果小格用階級標籤，妖丹只寫名字')
 
-    # 事件編號由原文算出：原文不動，只在顯示時換字
-    for k, want in (('一頭二階妖狼王', '一頭地階妖狼王'), ('一頭三階銀背猿王', '一頭天階銀背猿王')):
-        char(base.replace('S.realm=4', 'S.realm=3'))
-        go(f"curArea=AREAS.find(a=>a.id==='mist');curEv=EVENTS.find(e=>typeof e.t==='string'&&e.t.startsWith('{k}'));renderEvent()")
-        check(want in card() and k not in card(), want)
+    # 手動描符的操作畫面保留符紙
+    char(base + "S.tal.known=TAL.map(t=>t.id);S.bag={fz1:2,ink:2}")
+    go("FUS.sel='huo';fuOpen('huo')")
+    check('下品' in card() and p.locator('#card').is_visible(), '描符準備頁正常')
     check(not errors, f'沒有錯誤 {errors[:2]}')
     ctx.close()
 

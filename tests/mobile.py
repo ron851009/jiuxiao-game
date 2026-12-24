@@ -447,13 +447,13 @@ def run(browser, baseline, width):
     core.tap()
     p.locator('#buyPopOk').tap()
     expect(core).to_be_disabled()
-    inventory(p, 600, {'core3': 1}, '天階妖丹購入一份後當年售罄')
+    inventory(p, 600, {'core3': 1}, '三階妖丹購入一份後當年售罄')
     p.reload()
     p.locator('[data-a=shop]').tap()
     herbs.locator('summary').tap()
     expect(core).to_be_disabled()
     expect(core.locator('xpath=ancestor::li')).to_contain_text('今年已售罄')
-    inventory(p, 600, {'core3': 1}, '重開後仍限購，靈石和天階妖丹數量正確')
+    inventory(p, 600, {'core3': 1}, '重開後仍限購，靈石和三階妖丹數量正確')
     p.close()
 
     # 固定角色與拍品，仍由畫面操作交易、扣款和存檔。
@@ -500,7 +500,7 @@ def run(browser, baseline, width):
     p.locator('#buyPopOk').tap()
     end = state(p)
     check(end['stones'] == 80 and end['bag'] == {'core3': 1} and end['fame'] == -1,
-          '黑市買入天階妖丹後遇巡查，按餘額扣兩成並減一名聲')
+          '黑市買入三階妖丹後遇巡查，按餘額扣兩成並減一名聲')
     p.evaluate('Math.random = () => 0.8')
     p.locator('[data-fold=bk-sell] > summary').tap()  # V17.6.18：黑市收購預設收起
     p.locator('[data-m=bks][data-id=core3]').tap()
@@ -894,7 +894,7 @@ def run(browser, baseline, width):
         p.locator('[data-a=dongfu]').tap()
         detail = p.locator('#modal .items li small').first.inner_text()
         check([name for name in names if name in detail] == [names[branch]]
-              and '天階妖丹2/2' in detail, form + '重開只顯示選定形態所需材料')
+              and '三階妖丹2/2' in detail, form + '重開只顯示選定形態所需材料')
         p.evaluate('Math.random = () => 0.99')
         p.locator('[data-m=pmore]').tap()
         p.locator('[data-m=pevo]').tap()
@@ -1438,7 +1438,7 @@ def run(browser, baseline, width):
         expect(org_button('oti', 'core2')).to_have_count(0)
         paid = state(p)
         check(paid['bag'] == {'honey': 2} and paid['org']['c'] == amount + 45
-              and paid['org']['earned'] == amount + 45, label + '上繳一枚地階妖丹換 45 ' + currency)
+              and paid['org']['earned'] == amount + 45, label + '上繳一枚二階妖丹換 45 ' + currency)
         org_button('org').tap()
         org_button('oshop').tap()
         item, name, price = ('qi', '聚氣丹', 25) if acad else ('heal', '回春丹', 35)

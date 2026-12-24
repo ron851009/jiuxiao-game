@@ -18,8 +18,7 @@ FIRST_BATCH = {'valley': 48, 'mist': 40, 'ruin': 34, 'beast': 36, 'lake': 33}
 MARKER = b'/* @jx:passers */\n'
 STORY_MARKER = b'/* @jx:stories */\n'
 # 56575d1 的角色代號與每則標題。存檔用陣列索引接續，順序變動必須先審查遷移。
-# V17.6.58 阿蠻一則標題「二階妖丹的驚喜」改「地階妖丹的驚喜」，順序不變。
-STORY_DIGEST = '8af753255538f70db0a0481c23d54a608bb79e1b7bc401c27523000418b4be14'
+STORY_DIGEST = '91f9c48467987aa0fa7bc6ada1bb844a19616b3071b760df75f88469341aa609'
 REGISTRATION = re.compile(rb'^[ \t]*CHAR_ARCS\.(\w+)\s*=', re.M)
 # da62f7c 的過客 ID 與姓名對照，變動時先驗證舊檔遷移。
 NPC_DIGEST = '70b4153f28b46ee8af565d5dae5ed1ae5486df6a0e76e0dbbd56b628b4756031'
@@ -83,8 +82,7 @@ EVENT_NAMES = (
 EVENT_MARKERS = [f'/* @jx:events/{name} */\n'.encode() for name in EVENT_NAMES]
 EVENT_TOKEN = re.compile(rb'^/\* @jx:events/[^\n]+ \*/\n', re.M)
 EVENT_CALL = re.compile(r"^(T(?:V(?:J1|[HLJX])?|N[HJ]?))\(([^\n\x60]*)\x60\n([^\x60]+)^\x60([^\n]*)\);\n", re.M)
-# V17.6.58 只把選項文字的「三階妖丹」改稱「天階妖丹」，順序與編號不變。
-EVENT_DIGEST = '18be23a3c91c0ab85810ca8b37023099dc7648d344a7573d9493f3265b33202e'
+EVENT_DIGEST = '33592dfac233bcdc834229f2bba704cdba369929449b9e68a4525120138da17a'
 
 
 def event_scripts(template, directory):

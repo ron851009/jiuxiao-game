@@ -7,8 +7,8 @@ const ITEMS={
   heal:{n:'回春丹',d:'傷勢減少六個月。',buy:90,sell:60,ok:()=>hurt(),no:'你並未受傷',use:()=>{S.inj=Math.max(0,S.inj-6);return S.inj?`傷勢減輕，尚需${S.inj}個月`:'傷勢痊癒'}},
   zjd:{n:'築基丹',d:'煉氣修士適用。下次衝擊築基成功率+20%；同一次衝關連服，藥效遞減（第二顆+10%、第三顆+5%，之後無效）。',buy:400,sell:260,ok:()=>S.realm===1,no:'只對煉氣修士有用',use:()=>{const n=S.zjdN||0,v=[20,10,5][n]||0;S.zjdN=n+1;S.ins=(S.ins||0)+v;return v?`下次衝關+${v}%${n?'（藥力漸弱）':''}`:'藥力已經飽和，再服也沒有用了。'}},
   fruit:{n:'延壽果',d:'服用後壽元+5年。',sell:150,use:()=>{S.lifeB=(S.lifeB||0)+5;const a=awaken('life',.15,true);return `壽元增至${life()}年${a?'。'+a:''}`}},
-  core1:{n:'黃階妖丹',d:'黃階妖獸精華，可在坊市出售。',sell:25},
-  core2:{n:'地階妖丹',d:'地階妖獸精華，價值不菲。',sell:90},
+  core1:{n:'一階妖丹',d:'一階妖獸精華，可在坊市出售。',sell:25},
+  core2:{n:'二階妖丹',d:'二階妖獸精華，價值不菲。',sell:90},
   honey:{n:'靈蜂蜜',d:'清甜潤心。心境+8。',sell:12,use:()=>{S.xj=clamp(S.xj+8,0,100);return '心境+8'}},
   lingzhi:{n:'火靈芝',d:'珍稀靈藥。服用修為+400。小蓮的爺爺在等它。',sell:150,xw:400}
 };

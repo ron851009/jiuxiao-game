@@ -5,7 +5,7 @@ EVENTS.push(
     {t:'記下位置，改日再來',r:()=>'你斂息退開，免去一場無謂風險。'}
   ]},
   {a:'mist',w:2.2,c:()=>S.realm>=3,t:'黑霧山脈深處忽起腥風，林木俯伏——一頭三階妖王正率獸巡山，妖氣直逼而來！',ch:[
-    {t:()=>win(7),r:()=>{if(fight(7)){give('core3');give('star');return '一番激戰後你斬退天階妖王，奪得天階妖丹與星辰砂各一枚！'}wound(14);return '妖王威壓如山，你吐血遁走。'}},
+    {t:()=>win(7),r:()=>{if(fight(7)){give('core3');give('star');return '一番激戰後你斬退三階妖王，奪得三階妖丹與星辰砂各一枚！'}wound(14);return '妖王威壓如山，你吐血遁走。'}},
     {t:'藉機關木鳶／隱匿陣無傷脫身',c:()=>hasMount('muyuan')||has('zp4'),r:()=>{if(!hasMount('muyuan')&&has('zp4'))take('zp4');return '你催動法門斂去氣息遠遁，妖王巡過林梢卻未曾察覺。'}},
     {t:'屏息伏地賭牠沒看見',r:()=>{if(chk(45+S.gg*3))return '你死死壓住靈力波動，妖王自頭頂掠過，有驚無險。';wound(10);return '一縷靈氣外洩，被妖王餘波掃中！'}}
   ]},
