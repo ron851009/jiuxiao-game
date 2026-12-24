@@ -236,7 +236,7 @@ with sync_playwright() as p:
     pg.locator('#modal [data-fold=bk-sell] > summary').click(); pg.wait_for_timeout(100)
     pg.evaluate("()=>{Math.random=()=>0.99}")
     q('#modal [data-m=bks][data-id=honey]').click(); pg.wait_for_timeout(150)
-    check(ev("[...$('card').querySelectorAll('[data-fold=bk-sell] li.sold b')].map(b=>b.textContent).includes(ITEMS.honey.n)"), '黑市收購賣完的列也留著')
+    check(ev("[...$('card').querySelectorAll('[data-fold=bk-sell] li.sold b')].some(b=>b.textContent.endsWith(ITEMS.honey.n))"), '黑市收購賣完的列也留著')
     ev("closeModal();0"); pg.wait_for_timeout(450)
     # 洞府閉關：說明收合，閉關按鈕在第一屏
     run("caveModal();return 0")
@@ -345,7 +345,7 @@ with sync_playwright() as p:
       S.wt.cards=[{k,slot:2,amt:70}];OH.wtacc(k);const a2=wtAccOf(k);e.ch.length&&wtEvent(a2,d).ch[0].r();return {gone,xw:S.xw===xw0,amt:a2.amt,st:a2.st}})()""")
     check(r['gone'] and r['xw'] and r['amt'] == 56 and r['st'] == 2, f'護送：戰敗委託失效不扣修為，繞路拿八成 {r}')
     r = ev("""(()=>{closeModal();delete S.wt;S.realm=3;wtS();const k='3-3';S.wt.cards=[{k,slot:1,amt:194}];OH.wtacc(k+':m');const a=wtAccOf(k);return [a.amt,a.mat]})()""")
-    check(r == [155, 'core1'], f'修復百藝選材料：155 靈石＋一階妖丹 {r}')
+    check(r == [155, 'core1'], f'修復百藝選材料：155 靈石＋黃階妖丹 {r}')
     # 靈寵乙案：同類型只能帶一隻、不同類型全額
     r = ev("""(()=>{closeModal();S.realm=3;const mk=(sp,u,act=true)=>({u,sp,st:2,fm:0,lv:35,exp:0,loy:80,age:0,fed:S.m,act});
       S.pets=[mk('wolf','a'),mk('turtle','b'),mk('fox','c')];const three=[petB(),petArm(),+petQy().toFixed(4),actPet().u];
@@ -551,21 +551,21 @@ with sync_playwright() as p:
     check(r['old']['ok'] and r['old']['rtp'] == 1 and r['old']['seen'] == 1, f'舊檔沒有新欄位照常抽、出現後補上 {r}')
     check(r['qrep'] == 0 and r['lrep'] == 0, f'奇遇不連出上一則（湖外、墜星湖） {r}')
     check(r['capN'] <= 1200 and r['kb'] < 30, f'一生已看最多 1200 筆、存檔增加 {r["kb"]:.1f} KB {r}')
-    # 二階妖丹乙案第一入口：黑風蟒打贏 2 枚，戰敗、退走不補，事件 ID 不變
+    # 地階妖丹乙案第一入口：黑風蟒打贏 2 枚，戰敗、退走不補，事件 ID 不變
     r = ev("""(()=>{closeModal();const e=EVENTS.find(x=>typeof x.t==='string'&&x.t.startsWith('黑風蟒盤踞'));S.realm=1;S.stage=1;curArea=AREAS.find(a=>a.id==='mist');
       const run=(j,w)=>{curEv=e;S.bag.core2=0;S.bag.calm=0;S.inj=0;S.hurt=0;forcedFight=w;const r=e.ch[j].r();forcedFight=null;return [pqCount('core2'),pqCount('calm'),(S.inj||0)+(S.hurt||0)>0]};
       return {id:e.id,sid:'黑風蟒盤踞在山澗，鱗',win:run(0,true),lose:run(0,false),flee:run(1,null)}})()""")
-    check(r['id'] == r['sid'] and r['win'][:2] == [2, 1] and r['lose'][:2] == [0, 0] and r['lose'][2] and r['flee'][:2] == [0, 0], f'黑風蟒打贏得二階妖丹 2 枚＋清心丹，戰敗受傷不給、退走不給，事件 ID 不變 {r}')
+    check(r['id'] == r['sid'] and r['win'][:2] == [2, 1] and r['lose'][:2] == [0, 0] and r['lose'][2] and r['flee'][:2] == [0, 0], f'黑風蟒打贏得地階妖丹 2 枚＋清心丹，戰敗受傷不給、退走不給，事件 ID 不變 {r}')
     # 一般委託按詳情不出 undefined；接續章節開場白照版本
     r = ev("""(()=>{closeModal();const bad=[];const keys=[...Object.keys(WT_HW)];for(let t=1;t<=6;t++)for(let i=0;i<12;i++)keys.push(t+'-'+i);
       for(const k of keys){const d=wtDef(k);S.realm=d.t;S.m=12*210;S.day=0;S.wt={m:S.m,cards:[{k,slot:2,amt:100}],acc:[],done:{}};wtOpenCard=k;wtModal();const t=$('card').innerText;if(/undefined|NaN|null/.test(t))bad.push(k);closeModal()}
       wtOpenCard=null;const d=wtDef('h12');return {n:keys.length,bad,sk:wtOpen(wtDef('4-3')),h12:[wtOpen(d,{v:'a'})===WT_H12A.o,wtOpen(d,{})===d.o]}})()""")
     check(r['n'] == 87 and not r['bad'] and r['sk'] and 'undefined' not in r['sk'] and r['h12'] == [True, True], f'87 張委託按詳情都沒有 undefined；一般委託寫「委託人託你：事項」；接續章節開場白照版本 {r}')
-    # 二階妖丹甲案第二入口：霧影豹打贏 2 枚，戰敗、退走不給，事件 ID 不變
+    # 地階妖丹甲案第二入口：霧影豹打贏 2 枚，戰敗、退走不給，事件 ID 不變
     r = ev("""(()=>{closeModal();const e=EVENTS.find(x=>typeof x.t==='string'&&x.t.startsWith('黑霧深處，一頭霧影豹'));S.realm=1;S.stage=1;curArea=AREAS.find(a=>a.id==='mist');
       const run=(j,w)=>{curEv=e;S.bag.core2=0;S.inj=0;S.hurt=0;forcedFight=w;e.ch[j].r();forcedFight=null;return [pqCount('core2'),(S.inj||0)+(S.hurt||0)>0]};
       return {id:e.id,win:run(0,true),lose:run(0,false),flee:run(e.ch.length-1,null)}})()""")
-    check(r['id'] == '黑霧深處，一頭霧影豹' and r['win'][0] == 2 and r['lose'] == [0, True] and r['flee'][0] == 0, f'霧影豹打贏得二階妖丹 2 枚，戰敗受傷不給、退走不給，事件 ID 不變 {r}')
+    check(r['id'] == '黑霧深處，一頭霧影豹' and r['win'][0] == 2 and r['lose'] == [0, True] and r['flee'][0] == 0, f'霧影豹打贏得地階妖丹 2 枚，戰敗受傷不給、退走不給，事件 ID 不變 {r}')
     # 奇遇擴池 17 則：明寫適用地點、湖邊 14 則、百年靈潮稀有度、鐘聲赤銅、星匣跨轉世一次、下一戰 +5%
     r = ev("""(()=>{closeModal();const R0=Math.random;const A=id=>AREAS.find(a=>a.id===id)||{id};
       const old=EVENTS.filter(e=>e.a==='qiyu'&&!/^qy2_/.test(e.id));const oldLake=old.filter(e=>!/山腹|山澗|鹿精|溪底|落葉|古樹/.test(e.t)).map(e=>e.id).sort();

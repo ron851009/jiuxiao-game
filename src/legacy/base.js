@@ -2,7 +2,7 @@ const EVENTS=[
   {a:'valley',w:3,t:'谷中晨霧未散，一片凝露草沾著露水。',ch:[
     {t:'仔細採集',r:()=>{const n=rnd(2,4);give('herb',n);return `採得凝露草${n}株。`}}]},
   {a:'valley',w:3,lv:[0,1],t:'一株百年紫參長在崖縫，旁邊盤著一隻花背毒蛛。',ch:[
-    {t:()=>win(1),r:()=>{if(fight(1)){give('ginseng');give('core1');return '毒蛛斃命。你取得百年紫參與一階妖丹。'}wound(6);return '被毒蛛咬中，毒入經脈，負傷而回。'}},
+    {t:()=>win(1),r:()=>{if(fight(1)){give('ginseng');give('core1');return '毒蛛斃命。你取得百年紫參與黃階妖丹。'}wound(6);return '被毒蛛咬中，毒入經脈，負傷而回。'}},
     {t:'以碎石引開毒蛛',c:()=>S.wx>=6,r:()=>{if(Math.random()*100<lk(S.wx/12*100)){give('ginseng');return '你聲東擊西，趁隙摘走紫參。'}return '毒蛛不為所動，你只好作罷。'}},
     {t:'不冒此險',r:()=>'你記下位置，轉身離開。'}]},
   {a:'valley',w:2,c:()=>!S.flags.oldman,t:'山徑上，一位採藥老人扭傷了腳，竹簍翻倒在地。',ch:[
@@ -22,10 +22,10 @@ const EVENTS=[
     {t:'取其儲物袋',r:()=>{S.stones+=120;S.flags.lin={s:'robbed',m:S.m};S.karma-=3;S.xj=Math.max(0,S.xj-5);return '你取走他的儲物袋，得靈石120。他看著你，一句話也沒說。'}},
     {t:'離開',r:()=>{S.flags.lin={s:'left',m:S.m};return '你沒有停步。'}}]},
   {a:'mist',w:4,lv:[1,1],t:'三頭妖狼從林中包抄而來。',ch:[
-    {t:()=>win(3),r:()=>{if(fight(3)){const n=rnd(2,3),g=rnd(10,30);give('core1',n);S.stones+=g;return `斬殺妖狼，取得一階妖丹${n}枚，又在狼穴拾得${g}塊靈石。`}wound(8);return '寡不敵眾，負傷突圍。'}},
+    {t:()=>win(3),r:()=>{if(fight(3)){const n=rnd(2,3),g=rnd(10,30);give('core1',n);S.stones+=g;return `斬殺妖狼，取得黃階妖丹${n}枚，又在狼穴拾得${g}塊靈石。`}wound(8);return '寡不敵眾，負傷突圍。'}},
     {t:'轉身就逃',r:()=>{if(Math.random()*100<50+S.gg*4)return '你一路狂奔，甩掉了狼群。';wound(4);return '逃得狼狽，被狼爪劃傷。'}}]},
   {a:'mist',w:2,t:'黑風蟒盤踞在山澗，鱗片在霧中泛著冷光。牠還沒發現你。',ch:[
-    {t:()=>win(5),r:()=>{if(fight(5)){give('core2',2);give('calm');return '一番死鬥，你斬下蟒首，取得二階妖丹兩枚（蟒腹一枚、巢中蛻皮裡還裹著一枚），又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
+    {t:()=>win(5),r:()=>{if(fight(5)){give('core2',2);give('calm');return '一番死鬥，你斬下蟒首，取得地階妖丹兩枚（蟒腹一枚、巢中蛻皮裡還裹著一枚），又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
     {t:'悄悄退走',r:()=>'你屏住氣息，退出了山澗。'}]},
   {a:'mist',w:3,t:'三名劫修攔住去路：「留下靈石，饒你不死。」',ch:[
     {t:()=>`交出一半靈石（${Math.floor(S.stones/2)}）`,r:()=>{const n=Math.floor(S.stones/2);S.stones-=n;S.xj=Math.max(0,S.xj-3);return `你交出${n}塊靈石，忍氣吞聲地離開。`}},
@@ -67,7 +67,7 @@ const EVENTS=[
     {t:'冒雨趕路',r:()=>{if(Math.random()*100<40+S.gg*5)return '你踩著泥濘搶在山洪前出了谷。';wound(3);return '腳下一滑，被洪水沖出半里，負傷而回。'}}]},
   {a:'valley',w:3,lv:[2,2],t:'一頭白鹿在溪邊飲水，見了你也不逃，只是回頭看了一眼。',ch:[
     {t:'跟著牠走',r:()=>{give('ginseng',2);S.xj=clamp(S.xj+5,0,100);return '白鹿帶你到一處隱秘山坳，那裡長著兩株百年紫參。心境+5。'}},
-    {t:'獵殺取丹',r:()=>{give('core2');S.karma-=2;S.xj=Math.max(0,S.xj-8);return '白鹿沒有反抗。你取得二階妖丹，卻怎麼也忘不了牠最後的眼神。心境−8。'}}]},
+    {t:'獵殺取丹',r:()=>{give('core2');S.karma-=2;S.xj=Math.max(0,S.xj-8);return '白鹿沒有反抗。你取得地階妖丹，卻怎麼也忘不了牠最後的眼神。心境−8。'}}]},
   {a:'valley',w:3,lv:[2,2],t:'一名年輕散修攔住你，恭恭敬敬地請築基前輩指點修行。',ch:[
     {t:'指點他一個月',r:()=>{if(!passMonth())return '';S.karma++;S.xj=clamp(S.xj+6,0,100);S.stones+=30;return '教學相長，你自己也溫故知新。散修奉上30塊靈石。心境+6。'}},
     {t:'沒空',r:()=>'散修失望地退開。'}]},
@@ -92,7 +92,7 @@ const EVENTS=[
   {a:'*',w:0,pri:1,c:()=>S.flags.su?.fate==='dead'&&!S.flags.su.d&&S.m-S.flags.su.m>=96,t:'坊市裡有人在議論：一個叫蘇晚晴的女散修，死在了古修遺跡深處。',ch:[
     {t:'默然',r:()=>{S.flags.su.d=1;S.xj=Math.max(0,S.xj-10);return '你想起那句「後會有期」。心境−10。'}}]},
   {a:'mist',w:2,lv:[2,2],t:'一頭二階妖狼王帶著狼群，堵住了下山的路。',ch:[
-    {t:()=>win(7),r:()=>{if(fight(7)){give('core2',2);return '狼王伏誅，你取得二階妖丹兩枚。'}wound(10);return '狼王兇悍，你負傷殺出重圍。'}},
+    {t:()=>win(7),r:()=>{if(fight(7)){give('core2',2);return '狼王伏誅，你取得地階妖丹兩枚。'}wound(10);return '狼王兇悍，你負傷殺出重圍。'}},
     {t:()=>`以神識震懾（把握${Math.round(clamp(35+shenshi()*.5,35,95))}%）`,r:()=>{if(Math.random()*100<clamp(35+shenshi()*.5,35,95))return '狼王在你的神識壓迫下低伏耳朵，帶著狼群退入霧中。';wound(4);return '狼王不吃這一套，你挨了一爪才脫身。'}}]},
   {a:'*',w:0,pri:1,c:()=>S.flags.oldman?.q===1&&!has('lingzhi')&&S.m-S.flags.oldman.qm>=24,t:'小蓮披著麻衣找到你：「爺爺走了。他走前說，不怪你。」她遞來一本手抄藥經。',ch:[
     {t:'收下藥經',r:()=>{S.flags.oldman.q=-3;S.xj=Math.max(0,S.xj-8);S.ins=(S.ins||0)+5;return '你翻開藥經，裡頭夾著一張紙：「修仙之人，莫忘人間。」心境−8，下次衝關+5%。'}}]},

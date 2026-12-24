@@ -4,9 +4,9 @@ const BAG_CATS=[['pills','丹藥・靈果'],['tal','符籙・陣盤'],['book','�
 function bagCat(id){
   const it=ITEMS[id]||{},b=typeof pqBase==='function'?pqBase(id):id;
   if(['herb','ginseng','lingzhi','lotus','honey'].includes(b))return 'mat';
-  if(it.xw||it.dan||['qi','heal','calm','zjd','pei','nyd','dhd','yyd','hsd','jcd','shenxu','shenxin','shenyu','fruit','xisu','tsm','xmd'].includes(b))return 'pills';
+  if(it.xw||it.dan||['qi','heal','calm','zjd','pei','nyd','dhd','yyd','jcd','shenxu','shenxin','shenyu','fruit'].includes(b))return 'pills';
   if(it.rd||it.book||['fbook','zpu'].includes(id)||id.startsWith('sd_')||id.startsWith('gf'))return 'book';
-  if(it.tal||it.pan||id==='canpan'||id.startsWith('zp')||['fz1','fz2','fz3','ink'].includes(id)||['huo','lei','dun','hus','pj','shx','tl','fy','qx','jh','dhf'].includes(b))return 'tal';
+  if(it.tal||it.pan||id==='canpan'||id.startsWith('zp')||['fz1','fz2','fz3','ink'].includes(id)||['huo','lei','dun','hus','pj','shx','tl','fy','qx','dhf'].includes(b))return 'tal';
   if(['iron','copper','meteor','leimu','star'].includes(id)||it.how==='煉器材料')return 'ore';
   return 'mat';
 }
@@ -20,7 +20,7 @@ function bagModal(){
   for(const id of ids)groups[bagCat(id)].push(id);
   const catsHtml=BAG_CATS.filter(([k])=>groups[k].length).map(([k,title])=>{
     const arr=groups[k];
-    const items=arr.map(id=>{const it=ITEMS[id],w=canUse(id);return `<li><div><b>${gtag(id)}${it.n}</b><span class="sub">持有 ×${S.bag[id]}</span><small>${it.d}</small></div>${w?`<em>${w}</em>`:`<button data-m="use" data-id="${id}">使用</button>`}</li>`}).join('');
+    const items=arr.map(id=>{const it=ITEMS[id],w=canUse(id);return `<li data-id="${id}"><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}</span><small>${it.d}</small></div>${w?`<em>${w}</em>`:`<button data-m="use" data-id="${id}">使用</button>`}</li>`}).join('');
     return `<details data-bag="${k}" ${bagOpenCats.has(k)?'open':''}><summary>${title}（${arr.length}種）</summary><ul class="items">${items}</ul></details>`;
   }).join('');
   modal(`<h3>行囊</h3><p>靈石 <b class="gold">${fmtStones(S.stones)}</b>　人間名聲 <b class="gold">${S.fame||0}・${fameT()}</b>　因果 <b class="gold">${karmaText()}</b></p>

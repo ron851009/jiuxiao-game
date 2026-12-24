@@ -38,7 +38,7 @@ function pgDan(c){
   if(hid||pgAll)strip.insertAdjacentHTML('afterend',pgBtn('pgall','',pgAll?'收起未學會的丹方':`還有 ${hid} 種未學會的丹方`,'pg-more'));
   const brew=c.querySelector('[data-m=brew]'),man=c.querySelector('[data-m=dkman]'),log=c.querySelector('[data-m=dklog]'),ul=c.querySelector('.items');
   const can=!lock&&hasMat(r);
-  ul.insertAdjacentHTML('beforebegin',`<section class="pg-card"><div class="pg-r"><b class="pg-big">${ITEMS[r.id].n}</b><span class="gold">${ATITLE[r.t+1].replace('丹師','')}</span></div><p class="gtxt">${ITEMS[r.id].d}</p><p class="pg-mat">${matHtml(r.mat)}</p>${lock?`<p class="warn">${r.realm>S.realm?'需化神期':`未學會：需${ATITLE[r.lv]}或對應丹方${r.cure?`（目前${ATITLE[l]}，多煉丹可提升）`:''}`}</p>`:`<p class="pg-rate">成功率 <b class="gold">${alchRate(r)}%</b>・耗時一個月</p>`}${r.cure?'<p class="gold">此丹只能親手控火</p>':''}</section>`);
+  ul.insertAdjacentHTML('beforebegin',`<section class="pg-card"><div class="pg-r"><b class="pg-big">${itCard(r.id,1)}</b></div><p class="gtxt">${ITEMS[r.id].d}</p><p class="pg-mat">${matHtml(r.mat)}</p>${lock?`<p class="warn">${r.realm>S.realm?'需化神期':`未學會：需${ATITLE[r.lv]}或對應丹方${r.cure?`（目前${ATITLE[l]}，多煉丹可提升）`:''}`}</p>`:`<p class="pg-rate">成功率 <b class="gold">${alchRate(r)}%</b>・耗時一個月</p>`}<p class="small">${ATITLE[r.t+1].replace('丹師','')}丹方</p>${r.cure?'<p class="gold">此丹只能親手控火</p>':''}</section>`);
   let main=brew;
   if(brew){brew.className='go';brew.textContent=lock?'未學會':can?'煉製':'材料不足'}
   if(man){
@@ -118,7 +118,7 @@ function pgTal(c){
   let hid=0;[...strip.children].forEach((b,i)=>{if(!isK(b)){b.classList.add('locked');if(!pgAllT&&i>5&&b.dataset.id!==t.id){b.hidden=true;hid++}}});
   if(hid||pgAllT)strip.insertAdjacentHTML('afterend',pgBtn('pgallt','',pgAllT?'收起未學會的符':`還有 ${hid} 種未學會的符`,'pg-more'));
   const why=sel.querySelector('.warn'),own=[...sel.querySelectorAll('small')].find(e=>e.textContent.startsWith('身上：')),low=S.realm<GREALM[t.g],can=!draw.disabled;
-  sel.replaceWith(pgEl(`<section class="pg-card pg-fu">${sel.querySelector('.fupaper').outerHTML}<div><div class="pg-r"><b class="pg-big">${ITEMS[t.id].n}</b><span class="gold">${GN[t.g]}</span></div><p class="gtxt">中品：${pw[1]}</p><p>靈紋 ${t.r.join('・')}</p><p class="pg-mat">${matItemHtml(GPAPER[t.g],1)}・${matItemHtml('ink',1)}</p><p>一次 ${GYIELD[t.g]} 張・耗時一個月</p>${kn&&!low?`<p class="pg-rate">成功率 <b class="gold">${talRate(t)}%</b></p>`:''}${own?`<p>${own.textContent}</p>`:''}</div>${why?`<p class="warn">${why.textContent}</p>`:''}</section>`));
+  sel.replaceWith(pgEl(`<section class="pg-card pg-fu">${sel.querySelector('.fupaper').outerHTML}<div><div class="pg-r"><b class="pg-big">${itCard(t.id,1)}</b></div><p class="gtxt">中品：${pw[1]}</p><p>${GN[t.g]}符・靈紋 ${t.r.join('・')}</p><p class="pg-mat">${matItemHtml(GPAPER[t.g],1)}・${matItemHtml('ink',1)}</p><p>一次 ${GYIELD[t.g]} 張・耗時一個月</p>${kn&&!low?`<p class="pg-rate">成功率 <b class="gold">${talRate(t)}%</b></p>`:''}${own?`<p>${own.textContent}</p>`:''}</div>${why?`<p class="warn">${why.textContent}</p>`:''}</section>`));
   const row=fum.closest('.row');
   const man=pgEl('<section class="pg-card pg-r"><div><b>手動描符</b><small>自己沿筆順描，畫得準就出上品</small></div></section>');fum.textContent='描符';fum.className='pg-k';man.append(fum);row.before(man);row.remove();
   const fold=pgEl(`<details class="fold pg-fold" data-fold="pg-rune" ${foldO('pg-rune',false)}><summary>摸索新符<small>已學靈紋 ${S.tal.runes.length}/${RUNES.length}</small></summary><div></div></details>`);
@@ -143,7 +143,7 @@ function pgForge(c){
     box.append(label('圖譜',QDESC[b].replace(/^[^：]*：/,'').replace(/。$/,'').replace('。','，')),chips(sec['一、'][0],' four'),label('品階','決定主材'),chips(sec['二、'][0],' four'),
       label('屬性','可不選・只對劍有用'),chips(elSeg,''),label('靈紋',runes?'可不選・下品刻 1 道、中品 2、上品 3':'還沒學會可刻的靈紋'));
     if(runes){box.append(chips(runes,' four'));const on=qSel.runes.filter(r=>S.tal.runes.includes(r));if(on.length)box.append(pgEl(`<p class="small">${on.map(r=>`${r}：${MODD[r]}`).join('　')}</p>`))}
-    box.append(pgEl(`<section class="pg-card"><div class="pg-r"><b class="pg-big">${GRADE[gr]}階${ABASE[b].n}</b><span class="pg-rate">成功率 <b class="gold">${qiRate(gr)}%</b></span></div><p class="gtxt">${effN}${Math.round(v0)}%（下品）～${Math.round(v0*1.3)}%（上品）</p><p class="pg-mat">${mat}</p><p>耗時一個月${REQR[gr]?`・${REALMS[REQR[gr]].n}期才能驅使`:''}</p>${lockL?`<p class="warn">需${QTITLE[gr-1]}</p>`:''}${lockR?`<p class="warn">需${REALMS[REQR[gr]].n}期的靈力</p>`:''}</section>`));
+    box.append(pgEl(`<section class="pg-card"><div class="pg-r"><b class="pg-big">${tg(gr)}${ABASE[b].n}</b><span class="pg-rate">成功率 <b class="gold">${qiRate(gr)}%</b></span></div><p class="gtxt">${effN}${Math.round(v0)}%（下品）～${Math.round(v0*1.3)}%（上品）</p><p class="pg-mat">${mat}</p><p>耗時一個月${REQR[gr]?`・${REALMS[REQR[gr]].n}期才能驅使`:''}</p>${lockL?`<p class="warn">需${QTITLE[gr-1]}</p>`:''}${lockR?`<p class="warn">需${REALMS[REQR[gr]].n}期的靈力</p>`:''}</section>`));
     if(ash){const s=pgEl(`<section class="pg-card pg-r"><div><b>廢符灰燼助燃</b><small>成功率 +3%・餘 ${S.tal.ash} 份</small></div></section>`);ash.className='pg-sw'+(qSel.ash?' on':'');ash.textContent='';ash.setAttribute('role','switch');ash.setAttribute('aria-checked',!!qSel.ash);ash.setAttribute('aria-label','廢符灰燼助燃');s.append(ash);box.append(s)}
     main=forge;main.className='go';main.textContent=!forge.disabled?'開爐煉製':lockL?'造詣不足':lockR?'境界不足':'材料不足';
     help.push(pgEl(`<p>屬性輔材：${Object.entries(ELMAT).map(([e,id])=>`${e}用${ITEMS[id].n}`).join('、')}。遇到相剋的對手，勝算再 +15%（火剋寒、寒剋火、雷剋邪祟）。</p>`),pgEl('<p>靈紋：學會符籙的攻、守、聚、心、土、遁紋後，才能篆刻在法寶上。</p>'));
@@ -155,7 +155,7 @@ function pgForge(c){
 function pgZhenList(ul){
   const box=document.createElement('div');box.className='pg-list';const dim=document.createElement('div');
   for(const li of [...ul.children]){
-    const n=li.querySelector('b').textContent,sub=li.querySelector('.sub')?.textContent||'',sm=li.querySelector('small'),btns=[...li.querySelectorAll('button')],em=li.querySelector('em');
+    const n=li.querySelector('b').innerHTML,sub=li.querySelector('.sub')?.textContent||'',sm=li.querySelector('small'),btns=[...li.querySelectorAll('button')],em=li.querySelector('em');
     if(sub.includes('未學陣圖')&&!btns.length&&!/第\d+層/.test(sub)){dim.append(pgEl(`<div class="pg-row dim"><div><b>${n}</b><small>${sm.innerHTML.split('<br>')[0].replace(/^佈成後：|^戰鬥中佈下：/,'')}</small></div><small class="warn">未學陣圖</small></div>`));continue}
     let h=sm.innerHTML,rate='';h=h.replace(/([・，]?)成功率(\d+)%(・?)/,(m,a,x,b)=>{rate=x;return a&&b?'・':''});
     const L=h.split('<br>').filter(x=>x.trim()),ready=btns.some(b=>!b.disabled);
@@ -184,7 +184,7 @@ function pgBoard(c){
   const box=document.createElement('div');box.className='pg-list tight';
   if(tab==='call')for(const b of [...call.children]){b.className='pg-card pg-task call';box.append(b)}
   else [...hall.children].forEach((b,i)=>{const t=L[i],ev=EVENTS.find(e=>e.id===t.e),d=b.querySelector('.dif');b.className='pg-card pg-task pg-r';
-    b.innerHTML=`<div><b>${d.outerHTML}${esc(tTitle(ev).replace(/^任務牌：/,'').replace(/。$/,''))}</b><small>${t.st===1?'已完成':t.st===-1?'<span class="warn">失敗</span>':t.rew.map(rewLb).join('、')}</small></div>${t.st?'':`<span class="pg-price">${Math.round(25*tier()*tCm(t))}</span>`}`});
+    b.innerHTML=`<div><b>${d.outerHTML}${esc(tTitle(ev).replace(/^任務牌：/,'').replace(/。$/,''))}</b><small>${t.st===1?'已完成':t.st===-1?'<span class="warn">失敗</span>':t.rew.map(x=>itMark(rewLb(x))).join('、')}</small></div>${t.st?'':`<span class="pg-price">${Math.round(25*tier()*tCm(t))}</span>`}`});
   if(tab==='hall')box.append(...hall.children);
   call?.remove();
   hall.replaceWith(pgEl(`<div class="tabs">${pgBtn('pgtask','call',`找上門 ${nC}`,tab==='call'?'on':'')}${pgBtn('pgtask','hall',`${inAcad()?'書院委託':'任務堂'} ${L.filter(t=>!t.st).length}`,tab==='hall'?'on':'')}</div>`),box);

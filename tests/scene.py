@@ -89,7 +89,7 @@ def run(browser, width, height):
     go("pgInj=0;curArea=AREAS[1];notes=['得凝露草×2。','心境+3。','心境+2。'];showResult('你在石縫裡翻找半日。')")
     check(txt('#card .pg-say p') == '你在石縫裡翻找半日。' and p.locator('#card .pg-say>p').count() == 1, '得失從文字移走')
     g = txt('#card .pg-gain').split()
-    check(g == ['凝露草', '+2', '心境', '+5'], f'得失合併列出 {g}')
+    check(g == ['凡階凝露草', '+2', '心境', '+5'], f'得失合併列出 {g}')
     check(p.locator('#card .pg-dock .go').inner_text() == '繼續歷練', '沒受傷時金色是繼續歷練')
     check('心境+3' in ev('S.log[0].s'), '紀事保留完整文字')
     fits('結果')

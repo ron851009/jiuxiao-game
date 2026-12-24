@@ -7,5 +7,5 @@ const KE={火:'寒',寒:'火',雷:'邪'};
 const REQR=[0,0,1,2,3,4,4];
 const ORE=g=>g<=1?'iron':g===2?'copper':'meteor';
 function mkArt(b,gr,sub,el='',mods=[],o={}){return {u:Date.now().toString(36)+rnd(1000,9999),b,gr,sub,el,mods,lv:0,dur:100,n:ANAME[b][el||''],...o}}
-const artName=a=>`${a.n}${a.lv?`+${a.lv}`:''}${a.natal?'〔本命法寶〕':''}`;
-const artTag=a=>`${GRADE[a.gr]}階${SUB[a.sub]}品${a.el?'・'+a.el:''}${a.anc?'・古寶':''}${a.dragon?'・龍族秘寶':''}${a.xs&&typeof XS!=='undefined'&&XS[a.xs]?'・'+XSN[XS[a.xs].set]+'套':''}${a.natal?'・本命':''}`;
+const artName=a=>`${a.n}${a.lv?`+${a.lv}`:''}`;
+const artTag=a=>`${GRADE[a.gr]}階${SUB[a.sub]}品${a.el?'・'+a.el:''}${a.anc?'・古寶':''}${a.dragon?'・龍族秘寶':''}${a.xs&&typeof XS!=='undefined'&&XS[a.xs]?'・'+XSN[XS[a.xs].set]+'套':''}`;

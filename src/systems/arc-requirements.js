@@ -4,7 +4,7 @@ const arcClean=l=>l.replace(/(不|沒有|沒|別硬|別)(逼|追問|催|多問|�
 const arcNeg=(sty,l)=>(ARC_NEG[sty]||ARC_NEG['安定']).test(arcClean(l));
 const arcScore=(sty,l)=>{const P=ARC_POS[sty]||ARC_POS['安定'];return (P.test(l)?1:0)-(arcNeg(sty,l)?1:0)};
 const ARC_STC=()=>[20,40,80,150,300,600,1000][S.realm]||1000;
-const ARC_REQ=[[/回春丹/,'heal'],[/清心丹/,'calm'],[/赤銅/,'copper'],[/星辰砂/,'star'],[/凝露草/,'herb'],[/寒鐵/,'iron'],[/硃砂墨/,'ink'],[/獸皮符紙/,'fz2'],[/一階妖丹/,'core1']];
+const ARC_REQ=[[/回春丹/,'heal'],[/清心丹/,'calm'],[/赤銅/,'copper'],[/星辰砂/,'star'],[/凝露草/,'herb'],[/寒鐵/,'iron'],[/硃砂墨/,'ink'],[/獸皮符紙/,'fz2'],[/黃階妖丹/,'core1']];
 function arcReq(l){
   if(/推回|收下|接過|婉拒|不收/.test(l))return null;
   if(/拿出一袋靈石|掏出靈石|散碎靈石|補齊差額|靈石補齊|靈石與妖丹全數分給/.test(l))return {st:ARC_STC()};

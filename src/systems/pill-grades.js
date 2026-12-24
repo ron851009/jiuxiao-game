@@ -1,5 +1,5 @@
 /* ===== V1.0.32：丹藥品級、丹房手動控火 ===== */
-const PQM={1:.75,2:1,3:1.25,4:1.5},PQN={1:'下品',2:'中品',3:'上品',4:'九轉'};
+const PQM={1:.75,2:1,3:1.25,4:1.5},PQN={1:'下品',2:'中品',3:'上品',4:'極品'};
 const pqGrade=k=>{const i=String(k).indexOf('~');return i<0?2:+String(k).slice(i+1)};
 const pqKey=(id,g)=>g===2?id:id+'~'+g;
 const pqBestKey=id=>[4,3,2,1].map(g=>pqKey(id,g)).find(k=>(S.bag[k]||0)>0)||id;

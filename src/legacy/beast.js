@@ -1,18 +1,18 @@
 const BEV=[
-  {a:'beast',w:4,t:'一群赤目妖猿從樹冠撲下，每一頭都有三階的氣息。',ch:[
-    {t:()=>win(11),r:()=>{if(fight(11)){const g=rnd(100,250);give('core3');S.stones+=g;return `妖猿四散，你取得三階妖丹一枚，又在猿窟找到${g}塊靈石。`}wound(12);return '猿群圍攻，你負傷殺出。'}},
+  {a:'beast',w:4,t:'一群赤目妖猿從樹冠撲下，每一頭都有天階的氣息。',ch:[
+    {t:()=>win(11),r:()=>{if(fight(11)){const g=rnd(100,250);give('core3');S.stones+=g;return `妖猿四散，你取得天階妖丹一枚，又在猿窟找到${g}塊靈石。`}wound(12);return '猿群圍攻，你負傷殺出。'}},
     {t:'遁走',r:()=>{if(Math.random()*100<50+S.gg*4)return '你化作一道遁光脫身。';wound(6);return '遁走時被猿爪撕開一道血口。'}}]},
   {a:'beast',w:2,t:'金翅雕王盤旋在山巔，翼展遮天。牠是萬妖嶺的一方妖王。',ch:[
-    {t:()=>`${win(13)}・有性命之憂`,r:()=>{if(fight(13)){give('core3',2);give('lotus');return '一場死戰，雕王墜落。你取得三階妖丹兩枚，又從牠巢中得到一株千年雪蓮。'}wound(18);if(mortal(.15))return '';return '雕王一爪貫胸，你重傷逃回。'}},
+    {t:()=>`${win(13)}・有性命之憂`,r:()=>{if(fight(13)){give('core3',2);give('lotus');return '一場死戰，雕王墜落。你取得天階妖丹兩枚，又從牠巢中得到一株千年雪蓮。'}wound(18);if(mortal(.15))return '';return '雕王一爪貫胸，你重傷逃回。'}},
     {t:'避其鋒芒',r:()=>'你伏在岩下，直到雕王的影子遠去。'}]},
   {a:'beast',w:3,t:'絕壁上開著一株千年雪蓮，崖底盤著一條冰蛟。',ch:[
-    {t:()=>win(12),r:()=>{if(fight(12)){give('lotus');give('core3');return '冰蛟伏誅，雪蓮到手，另得三階妖丹一枚。'}wound(12);return '冰蛟寒氣入骨，你負傷而退。'}},
+    {t:()=>win(12),r:()=>{if(fight(12)){give('lotus');give('core3');return '冰蛟伏誅，雪蓮到手，另得天階妖丹一枚。'}wound(12);return '冰蛟寒氣入骨，你負傷而退。'}},
     {t:'攀崖暗取',r:()=>{if(Math.random()*100<lk(30+S.gg*5)){give('lotus');return '你貼著絕壁攀上去，冰蛟始終沒有察覺。'}wound(8);return '腳下一滑，驚動冰蛟，負傷逃走。'}}]},
   {a:'beast',w:2,t:'一名狐族女子攔住你：「我族幼崽從未傷人，求仙師高抬貴手。」她身後躲著幾隻小狐。',ch:[
     {t:'放她們走',r:()=>{S.karma+=2;if(Math.random()*100<lk(50)){give('star');return '狐女留下一撮星辰砂作為謝禮，帶著幼崽隱入山林。'}return '狐女深深一拜，帶著幼崽隱入山林。'}},
-    {t:'斬妖除魔',r:()=>{give('core3',2);S.karma-=3;S.xj=Math.max(0,S.xj-8);return '你取得三階妖丹兩枚。小狐的哭聲，你很久都忘不掉。心境−8。'}}]},
+    {t:'斬妖除魔',r:()=>{give('core3',2);S.karma-=3;S.xj=Math.max(0,S.xj-8);return '你取得天階妖丹兩枚。小狐的哭聲，你很久都忘不掉。心境−8。'}}]},
   {a:'beast',w:2,t:'山坳裡藏著一座妖市，化形妖修與散修在此私下交易。',ch:[
-    {t:'以兩枚三階妖丹換一株千年雪蓮',c:()=>has('core3',2),r:()=>{take('core3',2);give('lotus');return '交易完成。'}},
+    {t:'以兩枚天階妖丹換一株千年雪蓮',c:()=>has('core3',2),r:()=>{take('core3',2);give('lotus');return '交易完成。'}},
     {t:'花800靈石買一份星辰砂',c:()=>S.stones>=800,r:()=>{S.stones-=800;give('star');return '你買下了一小瓶星辰砂。'}},
     {t:'看看就走',r:()=>'妖市的東西太貴了。'}]},
   {a:'beast',w:2,t:'山洞裡坐著一具金丹修士的遺骸，儲物戒還戴在手上。',ch:[
@@ -23,7 +23,7 @@ const BEV=[
   {a:'lake',w:2,t:'夜裡湖面平靜如鏡，倒映著整條星河。',ch:[
     {t:'對湖參悟',r:()=>{if(Math.random()<.3+S.wx*.05){S.ins=(S.ins||0)+15;return '你看見星河在湖中流轉，也看見了自己的道。下次衝關+15%。'}S.xj=clamp(S.xj+5,0,100);return '星河很美，但你什麼也沒悟到。心境+5。'}}]},
   {a:'lake',w:2,t:'一頭星紋玄龜從湖心浮起，龜甲上的星紋緩緩轉動。牠是秘境的守護獸。',ch:[
-    {t:()=>`${win(lvl()+1)}・有性命之憂`,r:()=>{if(fight(lvl()+1)){give('core3');S.stones+=500;return '玄龜沉入湖底，留下一枚三階妖丹與500塊靈石。'}wound(15);if(mortal(.1))return '';return '玄龜一擊震碎你的護體靈光，你重傷遁走。'}},
+    {t:()=>`${win(lvl()+1)}・有性命之憂`,r:()=>{if(fight(lvl()+1)){give('core3');S.stones+=500;return '玄龜沉入湖底，留下一枚天階妖丹與500塊靈石。'}wound(15);if(mortal(.1))return '';return '玄龜一擊震碎你的護體靈光，你重傷遁走。'}},
     {t:'退開',r:()=>'玄龜沒有追來。'}]},
   {a:'lake',w:1,c:()=>!S.flags.starArt,t:'湖畔立著一塊石碑，刻著一部功法：《星衍訣》。字跡在月光下若隱若現。',ch:[
     {t:'參悟石碑',r:()=>{if(Math.random()<.3+S.wx*.05){S.flags.starArt=1;learnGf('xingyan');return '你將玄階功法《星衍訣》刻進了心裡。可在功法頁改修。'}S.xj=Math.max(0,S.xj-5);return '字跡太淡，你看得頭昏眼花。心境−5。'}}]},

@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.52"}
+html.jx-test{--jx-test:"-test.53"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"首頁改成緊湊版：主圖不再被卡片蓋住，提醒與指引各一行，其餘收進「還有」，一頁看完不用捲動。";display:block}
+html.jx-test .foot::before{content:"第一版（共三版）：名字與階級顯示統一。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.57</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.58</span>：物品改用統一的階級標籤（凡、黃、玄、地、天、仙、道），標在名字前面；名字只寫名字，品質寫在後面。法寶強化數字依段位換顏色，本命法寶另有標記。丹藥最高品質「九轉」改稱「極品」。妖丹與妖獸改用同一套階級說法：原本的一、二、三階妖丹，現在叫黃階、地階、天階妖丹，用途不變。</p>
 </section>
 </div>
 
@@ -816,6 +816,19 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.big.fail{border-color:var(--red)}
 .card.big.fail h3{color:#e0735f}
 .card.big.win h3{color:var(--gold)}
+/* 階級標籤、強化、本命、品質 */
+.tg,.tq,.nt{display:inline-block;font-style:normal;white-space:nowrap}
+.tg{margin-right:6px;padding:0 6px;border-radius:5px 2px 5px 2px;font-size:12px;font-weight:700;line-height:19px;vertical-align:2px;letter-spacing:.02em}
+.tg.g0{background:#4d514e;color:#eceee9}.tg.g1{background:#634a1f;color:#ffe3a6}.tg.g2{background:#17564d;color:#b4f3e5}.tg.g3{background:#214a80;color:#cfe3ff}.tg.g4{background:#553383;color:#e6d5ff}.tg.g5{background:#8a4a66;color:#ffe3ea}.tg.g6{background:#8f6c10;color:#fff3c4}
+.tq{margin-left:6px;font-size:12px;font-weight:400;color:#b9b3a3;vertical-align:1px}
+.buy-pop-msg .tg{margin-left:4px}.buy-pop-msg .tq{margin-right:4px}
+.nt{margin-left:6px;padding:0 5px;border:1px solid #c99b4e;border-radius:4px;font-size:11.5px;font-weight:700;line-height:17px;color:#f0c878;vertical-align:2px}
+.plus{margin-left:2px;font-weight:900}.card .items b .plus,.plus{display:inline}
+.plus.p1{color:#ff9f2e}.plus.p2{color:#ffc93c;text-shadow:0 0 6px #ffc93c99}.plus.p3{color:#ff5a3c;text-shadow:0 0 1px #000,0 0 2px #000,0 0 8px #ff8a3c}
+/* 流光只放在裝備中的大字，清單維持靜態 */
+.pg-big .plus.p3{background:linear-gradient(100deg,#ff5a3c 35%,#ffe9a8 50%,#ff5a3c 65%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 4px #ff6a3c88);animation:plusflow 3s linear infinite}
+@keyframes plusflow{from{background-position:120% 0}to{background-position:-60% 0}}
+@media(prefers-reduced-motion:reduce){.pg-big .plus.p3{animation:none}}
 .need-miss{color:#e0735f;font-weight:600}
 /* 警告、缺料一律紅字：不被清單、小字等一般文字顏色蓋掉 */
 #card .fl-note{color:#d9b864;font-size:.92em}
@@ -1852,7 +1865,7 @@ function showBuyPop(id,qty=1){
   if(!it||!ov||!msg)return;
   if(tt){tt.hidden=true;tt.textContent='';tt.className='buy-pop-title';}
   const q=Math.max(1,parseInt(qty,10)||1);
-  msg.innerHTML=`購買 <b>${esc(it.n)}</b> ${q}${itemUnit(id)}<br>靈石剩餘 <b class="gold">${fmtStones(S.stones)}</b>`;
+  msg.innerHTML=`購買 <b>${itCard(id)}</b> ${q}${itemUnit(id)}<br>靈石剩餘 <b class="gold">${fmtStones(S.stones)}</b>`;
   ov.hidden=false;
 }
 function showCraftPop(title,rawMsg){
@@ -1860,7 +1873,7 @@ function showCraftPop(title,rawMsg){
   if(!rawMsg||!ov||!msg)return;
   const isErr=/炸爐|焚毀|灰燼|失敗|崩散|裂成兩半|碎成了粉|沒能穩住|沒能完全|廢符|骨架裂了|已滿/.test(rawMsg);
   if(tt){tt.textContent=title||'煉製結果';tt.className='buy-pop-title'+(isErr?' err':'');tt.hidden=false;}
-  msg.innerHTML=esc(rawMsg).replace(/\n/g,'<br>');
+  msg.innerHTML=itMark(esc(rawMsg)).replace(/\n/g,'<br>');
   ov.hidden=false;
 }
 $('buyPopOv')?.addEventListener('click',e=>{if(!e.target.closest('.buy-pop-box')||e.target.id==='buyPopOk')$('buyPopOv').hidden=true;});
@@ -2051,7 +2064,7 @@ const LUCK=30,LCAP=70;
 /* 加成後最多到 LCAP%；原本就高於 LCAP 的維持原值，不削弱 */
 const lk=p=>Math.max(p,Math.min(p+LUCK,LCAP));
 const give=(id,n=1)=>{S.bag[id]=(S.bag[id]||0)+n};
-/* V1.0.33：丹藥品級。中品沿用原本的物品代號（聚氣丹 = qi），下品 qi~1、上品 qi~3、九轉 qi~4。
+/* V1.0.33：丹藥品級。中品沿用原本的物品代號（聚氣丹 = qi），下品 qi~1、上品 qi~3、極品 qi~4。
    一般需要「某種丹藥」的地方（任務、事件、贈禮條件）四種品級都算；扣的時候先扣中品，再由低到高。 */
 const PQB=new Set(['qi','calm','heal','pei','zjd','jcd','nyd','dhd','yyd','huo','dun','shx','qx','lei','hus','pj','tl','fy','dhf']);
 const pqKeys=id=>[id,id+'~1',id+'~3',id+'~4'];
@@ -2084,8 +2097,8 @@ const ITEMS={
   heal:{n:'回春丹',d:'傷勢減少六個月。',buy:90,sell:60,ok:()=>hurt(),no:'你並未受傷',use:()=>{S.inj=Math.max(0,S.inj-6);return S.inj?`傷勢減輕，尚需${S.inj}個月`:'傷勢痊癒'}},
   zjd:{n:'築基丹',d:'煉氣修士適用。下次衝擊築基成功率+20%；同一次衝關連服，藥效遞減（第二顆+10%、第三顆+5%，之後無效）。',buy:400,sell:260,ok:()=>S.realm===1,no:'只對煉氣修士有用',use:()=>{const n=S.zjdN||0,v=[20,10,5][n]||0;S.zjdN=n+1;S.ins=(S.ins||0)+v;return v?`下次衝關+${v}%${n?'（藥力漸弱）':''}`:'藥力已經飽和，再服也沒有用了。'}},
   fruit:{n:'延壽果',d:'服用後壽元+5年。',sell:150,use:()=>{S.lifeB=(S.lifeB||0)+5;const a=awaken('life',.15,true);return `壽元增至${life()}年${a?'。'+a:''}`}},
-  core1:{n:'一階妖丹',d:'妖獸精華，可在坊市出售。',sell:25},
-  core2:{n:'二階妖丹',d:'二階妖獸精華，價值不菲。',sell:90},
+  core1:{n:'黃階妖丹',d:'黃階妖獸精華，可在坊市出售。',sell:25},
+  core2:{n:'地階妖丹',d:'地階妖獸精華，價值不菲。',sell:90},
   honey:{n:'靈蜂蜜',d:'清甜潤心。心境+8。',sell:12,use:()=>{S.xj=clamp(S.xj+8,0,100);return '心境+8'}},
   lingzhi:{n:'火靈芝',d:'珍稀靈藥。服用修為+400。小蓮的爺爺在等它。',sell:150,xw:400}
 };
@@ -2122,7 +2135,7 @@ const EVENTS=[
   {a:'valley',w:3,t:'谷中晨霧未散，一片凝露草沾著露水。',ch:[
     {t:'仔細採集',r:()=>{const n=rnd(2,4);give('herb',n);return `採得凝露草${n}株。`}}]},
   {a:'valley',w:3,lv:[0,1],t:'一株百年紫參長在崖縫，旁邊盤著一隻花背毒蛛。',ch:[
-    {t:()=>win(1),r:()=>{if(fight(1)){give('ginseng');give('core1');return '毒蛛斃命。你取得百年紫參與一階妖丹。'}wound(6);return '被毒蛛咬中，毒入經脈，負傷而回。'}},
+    {t:()=>win(1),r:()=>{if(fight(1)){give('ginseng');give('core1');return '毒蛛斃命。你取得百年紫參與黃階妖丹。'}wound(6);return '被毒蛛咬中，毒入經脈，負傷而回。'}},
     {t:'以碎石引開毒蛛',c:()=>S.wx>=6,r:()=>{if(Math.random()*100<lk(S.wx/12*100)){give('ginseng');return '你聲東擊西，趁隙摘走紫參。'}return '毒蛛不為所動，你只好作罷。'}},
     {t:'不冒此險',r:()=>'你記下位置，轉身離開。'}]},
   {a:'valley',w:2,c:()=>!S.flags.oldman,t:'山徑上，一位採藥老人扭傷了腳，竹簍翻倒在地。',ch:[
@@ -2142,10 +2155,10 @@ const EVENTS=[
     {t:'取其儲物袋',r:()=>{S.stones+=120;S.flags.lin={s:'robbed',m:S.m};S.karma-=3;S.xj=Math.max(0,S.xj-5);return '你取走他的儲物袋，得靈石120。他看著你，一句話也沒說。'}},
     {t:'離開',r:()=>{S.flags.lin={s:'left',m:S.m};return '你沒有停步。'}}]},
   {a:'mist',w:4,lv:[1,1],t:'三頭妖狼從林中包抄而來。',ch:[
-    {t:()=>win(3),r:()=>{if(fight(3)){const n=rnd(2,3),g=rnd(10,30);give('core1',n);S.stones+=g;return `斬殺妖狼，取得一階妖丹${n}枚，又在狼穴拾得${g}塊靈石。`}wound(8);return '寡不敵眾，負傷突圍。'}},
+    {t:()=>win(3),r:()=>{if(fight(3)){const n=rnd(2,3),g=rnd(10,30);give('core1',n);S.stones+=g;return `斬殺妖狼，取得黃階妖丹${n}枚，又在狼穴拾得${g}塊靈石。`}wound(8);return '寡不敵眾，負傷突圍。'}},
     {t:'轉身就逃',r:()=>{if(Math.random()*100<50+S.gg*4)return '你一路狂奔，甩掉了狼群。';wound(4);return '逃得狼狽，被狼爪劃傷。'}}]},
   {a:'mist',w:2,t:'黑風蟒盤踞在山澗，鱗片在霧中泛著冷光。牠還沒發現你。',ch:[
-    {t:()=>win(5),r:()=>{if(fight(5)){give('core2',2);give('calm');return '一番死鬥，你斬下蟒首，取得二階妖丹兩枚（蟒腹一枚、巢中蛻皮裡還裹著一枚），又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
+    {t:()=>win(5),r:()=>{if(fight(5)){give('core2',2);give('calm');return '一番死鬥，你斬下蟒首，取得地階妖丹兩枚（蟒腹一枚、巢中蛻皮裡還裹著一枚），又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
     {t:'悄悄退走',r:()=>'你屏住氣息，退出了山澗。'}]},
   {a:'mist',w:3,t:'三名劫修攔住去路：「留下靈石，饒你不死。」',ch:[
     {t:()=>`交出一半靈石（${Math.floor(S.stones/2)}）`,r:()=>{const n=Math.floor(S.stones/2);S.stones-=n;S.xj=Math.max(0,S.xj-3);return `你交出${n}塊靈石，忍氣吞聲地離開。`}},
@@ -2187,7 +2200,7 @@ const EVENTS=[
     {t:'冒雨趕路',r:()=>{if(Math.random()*100<40+S.gg*5)return '你踩著泥濘搶在山洪前出了谷。';wound(3);return '腳下一滑，被洪水沖出半里，負傷而回。'}}]},
   {a:'valley',w:3,lv:[2,2],t:'一頭白鹿在溪邊飲水，見了你也不逃，只是回頭看了一眼。',ch:[
     {t:'跟著牠走',r:()=>{give('ginseng',2);S.xj=clamp(S.xj+5,0,100);return '白鹿帶你到一處隱秘山坳，那裡長著兩株百年紫參。心境+5。'}},
-    {t:'獵殺取丹',r:()=>{give('core2');S.karma-=2;S.xj=Math.max(0,S.xj-8);return '白鹿沒有反抗。你取得二階妖丹，卻怎麼也忘不了牠最後的眼神。心境−8。'}}]},
+    {t:'獵殺取丹',r:()=>{give('core2');S.karma-=2;S.xj=Math.max(0,S.xj-8);return '白鹿沒有反抗。你取得地階妖丹，卻怎麼也忘不了牠最後的眼神。心境−8。'}}]},
   {a:'valley',w:3,lv:[2,2],t:'一名年輕散修攔住你，恭恭敬敬地請築基前輩指點修行。',ch:[
     {t:'指點他一個月',r:()=>{if(!passMonth())return '';S.karma++;S.xj=clamp(S.xj+6,0,100);S.stones+=30;return '教學相長，你自己也溫故知新。散修奉上30塊靈石。心境+6。'}},
     {t:'沒空',r:()=>'散修失望地退開。'}]},
@@ -2212,7 +2225,7 @@ const EVENTS=[
   {a:'*',w:0,pri:1,c:()=>S.flags.su?.fate==='dead'&&!S.flags.su.d&&S.m-S.flags.su.m>=96,t:'坊市裡有人在議論：一個叫蘇晚晴的女散修，死在了古修遺跡深處。',ch:[
     {t:'默然',r:()=>{S.flags.su.d=1;S.xj=Math.max(0,S.xj-10);return '你想起那句「後會有期」。心境−10。'}}]},
   {a:'mist',w:2,lv:[2,2],t:'一頭二階妖狼王帶著狼群，堵住了下山的路。',ch:[
-    {t:()=>win(7),r:()=>{if(fight(7)){give('core2',2);return '狼王伏誅，你取得二階妖丹兩枚。'}wound(10);return '狼王兇悍，你負傷殺出重圍。'}},
+    {t:()=>win(7),r:()=>{if(fight(7)){give('core2',2);return '狼王伏誅，你取得地階妖丹兩枚。'}wound(10);return '狼王兇悍，你負傷殺出重圍。'}},
     {t:()=>`以神識震懾（把握${Math.round(clamp(35+shenshi()*.5,35,95))}%）`,r:()=>{if(Math.random()*100<clamp(35+shenshi()*.5,35,95))return '狼王在你的神識壓迫下低伏耳朵，帶著狼群退入霧中。';wound(4);return '狼王不吃這一套，你挨了一爪才脫身。'}}]},
   {a:'*',w:0,pri:1,c:()=>S.flags.oldman?.q===1&&!has('lingzhi')&&S.m-S.flags.oldman.qm>=24,t:'小蓮披著麻衣找到你：「爺爺走了。他走前說，不怪你。」她遞來一本手抄藥經。',ch:[
     {t:'收下藥經',r:()=>{S.flags.oldman.q=-3;S.xj=Math.max(0,S.xj-8);S.ins=(S.ins||0)+5;return '你翻開藥經，裡頭夾著一張紙：「修仙之人，莫忘人間。」心境−8，下次衝關+5%。'}}]},
@@ -2501,9 +2514,9 @@ const BAG_CATS=[['pills','丹藥・靈果'],['tal','符籙・陣盤'],['book','�
 function bagCat(id){
   const it=ITEMS[id]||{},b=typeof pqBase==='function'?pqBase(id):id;
   if(['herb','ginseng','lingzhi','lotus','honey'].includes(b))return 'mat';
-  if(it.xw||it.dan||['qi','heal','calm','zjd','pei','nyd','dhd','yyd','hsd','jcd','shenxu','shenxin','shenyu','fruit','xisu','tsm','xmd'].includes(b))return 'pills';
+  if(it.xw||it.dan||['qi','heal','calm','zjd','pei','nyd','dhd','yyd','jcd','shenxu','shenxin','shenyu','fruit'].includes(b))return 'pills';
   if(it.rd||it.book||['fbook','zpu'].includes(id)||id.startsWith('sd_')||id.startsWith('gf'))return 'book';
-  if(it.tal||it.pan||id==='canpan'||id.startsWith('zp')||['fz1','fz2','fz3','ink'].includes(id)||['huo','lei','dun','hus','pj','shx','tl','fy','qx','jh','dhf'].includes(b))return 'tal';
+  if(it.tal||it.pan||id==='canpan'||id.startsWith('zp')||['fz1','fz2','fz3','ink'].includes(id)||['huo','lei','dun','hus','pj','shx','tl','fy','qx','dhf'].includes(b))return 'tal';
   if(['iron','copper','meteor','leimu','star'].includes(id)||it.how==='煉器材料')return 'ore';
   return 'mat';
 }
@@ -2517,7 +2530,7 @@ function bagModal(){
   for(const id of ids)groups[bagCat(id)].push(id);
   const catsHtml=BAG_CATS.filter(([k])=>groups[k].length).map(([k,title])=>{
     const arr=groups[k];
-    const items=arr.map(id=>{const it=ITEMS[id],w=canUse(id);return `<li><div><b>${gtag(id)}${it.n}</b><span class="sub">持有 ×${S.bag[id]}</span><small>${it.d}</small></div>${w?`<em>${w}</em>`:`<button data-m="use" data-id="${id}">使用</button>`}</li>`}).join('');
+    const items=arr.map(id=>{const it=ITEMS[id],w=canUse(id);return `<li data-id="${id}"><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}</span><small>${it.d}</small></div>${w?`<em>${w}</em>`:`<button data-m="use" data-id="${id}">使用</button>`}</li>`}).join('');
     return `<details data-bag="${k}" ${bagOpenCats.has(k)?'open':''}><summary>${title}（${arr.length}種）</summary><ul class="items">${items}</ul></details>`;
   }).join('');
   modal(`<h3>行囊</h3><p>靈石 <b class="gold">${fmtStones(S.stones)}</b>　人間名聲 <b class="gold">${S.fame||0}・${fameT()}</b>　因果 <b class="gold">${karmaText()}</b></p>
@@ -2557,7 +2570,7 @@ function shopModal(){
     const arts=S.arts.filter(a=>!a.natal&&!a.dragon&&!a.xs&&!Object.values(S.eq).includes(a.u));
     modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b>。賣東西不耗時間。</p>
     <h4>收購物品</h4>${(sellKeep=keepSellList(sellKeep)).length?`<ul class="items">${sellKeep.map(id=>{const it=ITEMS[id],n=S.bag[id]||0;return n>0?`<li><div><b>${it.n}</b><span class="sub">持有 ×${n}・每個 ${sellP(id)} 靈石</span></div><button data-m="sell" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${it.n}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`}).join('')}</ul>`:'<p class="empty">沒有可出售的物品。</p>'}
-    <h4>收購法寶</h4><p class="small">價格看品階、品質、強化、耐久與靈紋；古寶三倍價。裝備中與本命法寶不能賣。</p>${arts.length?`<ul class="items">${arts.map(a=>`<li><div><b>${artName(a)}</b><span class="sub">賣價 ${artPrice(a)} 靈石</span><small>${artTag(a)}・${effText(a)}</small></div><button data-m="sellart" data-id="${a.u}">賣出</button></li>`).join('')}</ul>`:'<p class="empty">沒有可出售的法寶。</p>'}
+    <h4>收購法寶</h4><p class="small">價格看品階、品質、強化、耐久與靈紋；古寶三倍價。裝備中與本命法寶不能賣。</p>${arts.length?`<ul class="items">${arts.map(a=>`<li><div><b>${artCard(a)}</b><span class="sub">賣價 ${artPrice(a)} 靈石</span><small>${artSub(a)}${effText(a)}</small></div><button data-m="sellart" data-id="${a.u}">賣出</button></li>`).join('')}</ul>`:'<p class="empty">沒有可出售的法寶。</p>'}
     <div class="row"><button class="go" data-m="close">離開坊市</button></div>`);
     return;
   }
@@ -2573,7 +2586,7 @@ function shopModal(){
         shopQty[id]=q;
         const pTxt=q>1?`${up*q}靈石（${q}${itemUnit(id)}）`:`${up}靈石`;
         const act=singleOnly?`<button data-m="${isM?'mbuy':'buy'}" data-id="${id}" data-i="1" ${can?'':'disabled'}>購買</button>`:`<span class="qty-act"><span class="qty-box"><button data-m="sqty" data-id="${id}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="sqty" data-id="${id}" data-i="1" ${!can||q>=maxQ||S.stones<up*(q+1)?'disabled':''}>＋</button></span><button data-m="${isM?'mbuy':'buy'}" data-id="${id}" data-i="${q}" ${can?'':'disabled'}>購買</button></span>`;
-        return `<li><div><b>${gtag(id)}${it.n}</b><span class="sub">${pTxt}</span><small>${descHtml}</small></div>${act}</li>`;
+        return `<li><div><b>${itCard(id)}</b><span class="sub">${pTxt}</span><small>${descHtml}</small></div>${act}</li>`;
       };
       return shopSection('pills','丹鋪',SHOP.map(id=>buyRow(id,price(id),Infinity,false,ITEMS[id].d)).join(''))
         +shopSection('herbs','藥材行',MSHOP.filter(x=>!FSHOP.includes(x)&&!QSHOP.includes(x)).map(x=>{const l=mleft(x);return buyRow(x.id,mprice(x),l,true,x.lim?(l>0?`稀缺，今年還剩${l}份`:'今年已售罄，明年補貨'):`身上有${S.bag[x.id]||0}`)}).join(''))
@@ -2603,11 +2616,11 @@ const year=()=>Math.floor(S.m/12)+1;
 const lakeOpen=()=>year()%10===0;
 const lakeNext=()=>year()%10===0?year():(Math.floor(year()/10)+1)*10;
 AREAS.push(
-  {id:'beast',n:'萬妖嶺',d:'極危險・三階妖獸與妖王',ok:()=>S.realm>=3,why:'需金丹期'},
+  {id:'beast',n:'萬妖嶺',d:'極危險・天階妖獸與妖王',ok:()=>S.realm>=3,why:'需金丹期'},
   {id:'lake',n:'墜星湖秘境',d:'今年開啟中・機緣與殺機',ok:()=>S.realm>=2&&lakeOpen(),why:()=>S.realm<2?'需築基期・每十年開啟一次':`每十年開啟一次，下次：九霄曆${lakeNext()}年`}
 );
 Object.assign(ITEMS,{
-  core3:{n:'三階妖丹',d:'三階妖獸精華，高階丹藥的主材。',sell:300},
+  core3:{n:'天階妖丹',d:'天階妖獸精華，高階丹藥的主材。',sell:300},
   lotus:{n:'千年雪蓮',d:'生於萬妖嶺絕壁，高階丹藥的主材。',sell:400},
   star:{n:'星辰砂',d:'墜星湖底的星屑，能安定神魂。',sell:500},
   nyd:{n:'凝元丹',d:'金丹適用。修為+5000。',buy:1200,sell:780,xw:5000,ok:()=>S.realm===3,no:'需金丹期方能承受藥力'},
@@ -2650,26 +2663,26 @@ function alchModal(){
   const ml=r=>matHtml(r.mat);
   modal(`<h3>洞府丹房</h3>${craftTabs('a')}<p>${ATITLE[l]}・丹道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。每爐耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：失傳丹方 ${(S.alch.fang||[]).length} 張（可越級煉製）${hasT('alch')?'・丹心天賦 +15%':''}</p>
   <div class="fustrip">${RECIPES.map((r,i)=>`<button data-m="alsel" data-id="${i}" class="${i===alSel?'on':''}${rLock(r)||!hasMat(r)?' dim':''}">${dkPill(r.id,0)}${ITEMS[r.id].n}</button>`).join('')}</div>
-  <ul class="items"><li><div><b>${ATITLE[selected.t+1].replace('丹師','')}・${ITEMS[selected.id].n}</b><small>功效：${ITEMS[selected.id].d}<br>材料：${ml(selected)}<br>${rLock(selected)?(selected.realm>S.realm?'需化神期':`需${ATITLE[selected.lv]}或對應丹方`):`成功率 ${alchRate(selected)}%`}</small></div><button data-m="brew" data-i="${alSel}" class="${!rLock(selected)&&hasMat(selected)?'craft-ready':''}" ${!rLock(selected)&&hasMat(selected)?'':'disabled'}>煉製</button></li></ul>
+  <ul class="items"><li><div><b>${itCard(selected.id,1)}</b><small>${ATITLE[selected.t+1].replace('丹師','')}丹方・功效：${ITEMS[selected.id].d}<br>材料：${ml(selected)}<br>${rLock(selected)?(selected.realm>S.realm?'需化神期':`需${ATITLE[selected.lv]}或對應丹方`):`成功率 ${alchRate(selected)}%`}</small></div><button data-m="brew" data-i="${alSel}" class="${!rLock(selected)&&hasMat(selected)?'craft-ready':''}" ${!rLock(selected)&&hasMat(selected)?'':'disabled'}>煉製</button></li></ul>
   <div class="row craft-exit"><button class="go" data-m="close">出丹房</button></div>`);
   restoreCraftStrip();
   brewMsg='';
 }
 const BEV=[
-  {a:'beast',w:4,t:'一群赤目妖猿從樹冠撲下，每一頭都有三階的氣息。',ch:[
-    {t:()=>win(11),r:()=>{if(fight(11)){const g=rnd(100,250);give('core3');S.stones+=g;return `妖猿四散，你取得三階妖丹一枚，又在猿窟找到${g}塊靈石。`}wound(12);return '猿群圍攻，你負傷殺出。'}},
+  {a:'beast',w:4,t:'一群赤目妖猿從樹冠撲下，每一頭都有天階的氣息。',ch:[
+    {t:()=>win(11),r:()=>{if(fight(11)){const g=rnd(100,250);give('core3');S.stones+=g;return `妖猿四散，你取得天階妖丹一枚，又在猿窟找到${g}塊靈石。`}wound(12);return '猿群圍攻，你負傷殺出。'}},
     {t:'遁走',r:()=>{if(Math.random()*100<50+S.gg*4)return '你化作一道遁光脫身。';wound(6);return '遁走時被猿爪撕開一道血口。'}}]},
   {a:'beast',w:2,t:'金翅雕王盤旋在山巔，翼展遮天。牠是萬妖嶺的一方妖王。',ch:[
-    {t:()=>`${win(13)}・有性命之憂`,r:()=>{if(fight(13)){give('core3',2);give('lotus');return '一場死戰，雕王墜落。你取得三階妖丹兩枚，又從牠巢中得到一株千年雪蓮。'}wound(18);if(mortal(.15))return '';return '雕王一爪貫胸，你重傷逃回。'}},
+    {t:()=>`${win(13)}・有性命之憂`,r:()=>{if(fight(13)){give('core3',2);give('lotus');return '一場死戰，雕王墜落。你取得天階妖丹兩枚，又從牠巢中得到一株千年雪蓮。'}wound(18);if(mortal(.15))return '';return '雕王一爪貫胸，你重傷逃回。'}},
     {t:'避其鋒芒',r:()=>'你伏在岩下，直到雕王的影子遠去。'}]},
   {a:'beast',w:3,t:'絕壁上開著一株千年雪蓮，崖底盤著一條冰蛟。',ch:[
-    {t:()=>win(12),r:()=>{if(fight(12)){give('lotus');give('core3');return '冰蛟伏誅，雪蓮到手，另得三階妖丹一枚。'}wound(12);return '冰蛟寒氣入骨，你負傷而退。'}},
+    {t:()=>win(12),r:()=>{if(fight(12)){give('lotus');give('core3');return '冰蛟伏誅，雪蓮到手，另得天階妖丹一枚。'}wound(12);return '冰蛟寒氣入骨，你負傷而退。'}},
     {t:'攀崖暗取',r:()=>{if(Math.random()*100<lk(30+S.gg*5)){give('lotus');return '你貼著絕壁攀上去，冰蛟始終沒有察覺。'}wound(8);return '腳下一滑，驚動冰蛟，負傷逃走。'}}]},
   {a:'beast',w:2,t:'一名狐族女子攔住你：「我族幼崽從未傷人，求仙師高抬貴手。」她身後躲著幾隻小狐。',ch:[
     {t:'放她們走',r:()=>{S.karma+=2;if(Math.random()*100<lk(50)){give('star');return '狐女留下一撮星辰砂作為謝禮，帶著幼崽隱入山林。'}return '狐女深深一拜，帶著幼崽隱入山林。'}},
-    {t:'斬妖除魔',r:()=>{give('core3',2);S.karma-=3;S.xj=Math.max(0,S.xj-8);return '你取得三階妖丹兩枚。小狐的哭聲，你很久都忘不掉。心境−8。'}}]},
+    {t:'斬妖除魔',r:()=>{give('core3',2);S.karma-=3;S.xj=Math.max(0,S.xj-8);return '你取得天階妖丹兩枚。小狐的哭聲，你很久都忘不掉。心境−8。'}}]},
   {a:'beast',w:2,t:'山坳裡藏著一座妖市，化形妖修與散修在此私下交易。',ch:[
-    {t:'以兩枚三階妖丹換一株千年雪蓮',c:()=>has('core3',2),r:()=>{take('core3',2);give('lotus');return '交易完成。'}},
+    {t:'以兩枚天階妖丹換一株千年雪蓮',c:()=>has('core3',2),r:()=>{take('core3',2);give('lotus');return '交易完成。'}},
     {t:'花800靈石買一份星辰砂',c:()=>S.stones>=800,r:()=>{S.stones-=800;give('star');return '你買下了一小瓶星辰砂。'}},
     {t:'看看就走',r:()=>'妖市的東西太貴了。'}]},
   {a:'beast',w:2,t:'山洞裡坐著一具金丹修士的遺骸，儲物戒還戴在手上。',ch:[
@@ -2680,7 +2693,7 @@ const BEV=[
   {a:'lake',w:2,t:'夜裡湖面平靜如鏡，倒映著整條星河。',ch:[
     {t:'對湖參悟',r:()=>{if(Math.random()<.3+S.wx*.05){S.ins=(S.ins||0)+15;return '你看見星河在湖中流轉，也看見了自己的道。下次衝關+15%。'}S.xj=clamp(S.xj+5,0,100);return '星河很美，但你什麼也沒悟到。心境+5。'}}]},
   {a:'lake',w:2,t:'一頭星紋玄龜從湖心浮起，龜甲上的星紋緩緩轉動。牠是秘境的守護獸。',ch:[
-    {t:()=>`${win(lvl()+1)}・有性命之憂`,r:()=>{if(fight(lvl()+1)){give('core3');S.stones+=500;return '玄龜沉入湖底，留下一枚三階妖丹與500塊靈石。'}wound(15);if(mortal(.1))return '';return '玄龜一擊震碎你的護體靈光，你重傷遁走。'}},
+    {t:()=>`${win(lvl()+1)}・有性命之憂`,r:()=>{if(fight(lvl()+1)){give('core3');S.stones+=500;return '玄龜沉入湖底，留下一枚天階妖丹與500塊靈石。'}wound(15);if(mortal(.1))return '';return '玄龜一擊震碎你的護體靈光，你重傷遁走。'}},
     {t:'退開',r:()=>'玄龜沒有追來。'}]},
   {a:'lake',w:1,c:()=>!S.flags.starArt,t:'湖畔立著一塊石碑，刻著一部功法：《星衍訣》。字跡在月光下若隱若現。',ch:[
     {t:'參悟石碑',r:()=>{if(Math.random()<.3+S.wx*.05){S.flags.starArt=1;learnGf('xingyan');return '你將玄階功法《星衍訣》刻進了心裡。可在功法頁改修。'}S.xj=Math.max(0,S.xj-5);return '字跡太淡，你看得頭昏眼花。心境−5。'}}]},
@@ -2773,7 +2786,7 @@ function craftTabs(on){return `<div class="tabs"><button data-m="tab-alch" class
 function talModal(){
   const l=talLv(),x=S.tal.xp,nx=TLV[l+1];
   const known=TAL.filter(t=>S.tal.known.includes(t.id));
-  const list=known.length?`<ul class="items">${known.map(t=>{const lowR=S.realm<GREALM[t.g],pp=GPAPER[t.g],ok=!lowR&&has(pp)&&has('ink');return `<li><div><b>${GN[t.g]}・${ITEMS[t.id].n}</b>${lowR?'':`<span class="sub">成功率 ${talRate(t)}%</span>`}<small>功效：${ITEMS[t.id].d}<br>靈紋：${t.r.join('、')}｜${lowR?`靈力不足，需${REALMS[GREALM[t.g]].n}期`:`${matItemHtml(pp,1)}、${matItemHtml('ink',1)}，成符${GYIELD[t.g]}張`}</small></div><button data-m="draw" data-id="${t.id}" class="${ok?'craft-ready':''}" ${ok?'':'disabled'}>繪製</button></li>`}).join('')}</ul>`:'<p class="empty">還沒有學會任何符方。</p>';
+  const list=known.length?`<ul class="items">${known.map(t=>{const lowR=S.realm<GREALM[t.g],pp=GPAPER[t.g],ok=!lowR&&has(pp)&&has('ink');return `<li><div><b>${itCard(t.id,1)}</b>${lowR?'':`<span class="sub">成功率 ${talRate(t)}%</span>`}<small>功效：${ITEMS[t.id].d}<br>靈紋：${t.r.join('、')}｜${lowR?`靈力不足，需${REALMS[GREALM[t.g]].n}期`:`${matItemHtml(pp,1)}、${matItemHtml('ink',1)}，成符${GYIELD[t.g]}張`}</small></div><button data-m="draw" data-id="${t.id}" class="${ok?'craft-ready':''}" ${ok?'':'disabled'}>繪製</button></li>`}).join('')}</ul>`:'<p class="empty">還沒有學會任何符方。</p>';
   const runes=S.tal.runes.length?`<div class="runes">${S.tal.runes.map(r=>`<button data-m="rune" data-id="${r}" class="${pickR.includes(r)?'on':''}">${r}</button>`).join('')}</div>
     <p class="small">選三道靈紋試畫（材料：${matItemHtml('fz1',1)}、${matItemHtml('ink',1)}），不耗時間。對上未知的符方就能悟出新符。</p>
     <div class="row inline"><button data-m="tryr" class="${pickR.length===3&&has('fz1')&&has('ink')?'craft-ready':''}" ${pickR.length===3&&has('fz1')&&has('ink')?'':'disabled'}>試畫 ${pickR.join('・')||'—'}</button></div>`:'<p class="empty">你還不懂任何靈紋。可在清河坊市買《符道入門》，或往東遊歷時結識符師。</p>';
@@ -2955,8 +2968,45 @@ function awaken(k,p=1,toLog){
 
 /* ===== V0.6：統一品階、靈石三品、功法、法寶、煉器、半步、妖獸判斷 ===== */
 const GRADE=['凡','黃','玄','地','天','仙','道'],SUB=['下','中','上'],CHN=['','上篇','中篇','下篇'];
-Object.entries({herb:0,honey:0,ink:0,core1:1,ginseng:1,qi:1,calm:1,heal:1,fz1:1,fbook:1,huo:1,dun:1,shx:1,qx:1,core2:2,pei:2,zjd:2,lingzhi:2,leimu:2,fz2:2,lei:2,hus:2,pj:2,core3:3,lotus:3,jcd:3,nyd:3,fruit:3,fz3:3,tl:3,fy:3,dhf:3,star:4,dhd:4,yyd:4}).forEach(([k,g])=>{if(ITEMS[k])ITEMS[k].gr=g});
-const gtag=id=>ITEMS[id]?.gr!=null?`${GRADE[ITEMS[id].gr]}階・`:'';
+/* ===== V17.6.58：物品階級與卡片名稱（依物品稀有度清冊 v2）=====
+   階級只看這裡。文字句子用全名（黃階妖丹、聚氣丹（極品））；卡片用「階級標籤＋名字＋品質小字」 */
+const TIER_IDS=['a_jian a_jia a_jie herb honey fz1 ink sd_herb',
+  'ginseng qi calm heal core1 huo dun shx qx fbook iron gfqy sd_gin zp1 canpan dj1 fj1 qj1 zj1',
+  'pei zjd lingzhi lei hus pj fz2 leimu copper horse sd_lz zp2 zp3 zp4 zpu m_tuo',
+  'fruit core2 lotus nyd jcd tl dhf fz3 meteor boat sd_lotus petegg mojing zp5 dj2 fj2 qj2 zj2 m_zhuifeng m_muyuan zxsha',
+  'core3 star yyd dhd fy iceegg gumu jysd',
+  'shenxu shenxin shenyu xuyuan poxu wanshou yhm',
+  ''];
+const TIER={};TIER_IDS.forEach((s,g)=>{for(const k of s.split(' '))if(k)TIER[k]=g});
+// 陣法、靈寵、坐騎；宗門陣法一律地階，靈物依榜位
+const ZGR={juling:1,yangling:2,hushan:2,mizong:3,chuansong:4};
+const PGR={icejiao:4,molin:5,snake:2,fox:2,hawk:2,turtle:2,wolf:2};
+const MGR={horse:2,tuo:2,zhuifeng:3,muyuan:3,boat:3,chizong:3,xuanhe:4};
+const lwGr=r=>r<=3?6:r<=6?5:r<=12?4:r<=18?3:2;
+const itGr=id=>TIER[pqBase(id)];
+const tg=g=>g==null?'':`<i class="tg g${g}">${GRADE[g]}階</i>`;
+const tq=t=>`<i class="tq">${t}</i>`;
+const CARDN={core1:'妖丹',core2:'妖丹',core3:'妖丹'};
+// one：同時代表各種品質（丹方、贈禮）時不寫品質
+function itCard(id,one){const b=pqBase(id);return tg(TIER[b])+(CARDN[b]||ITEMS[b].n)+(one||!PQB.has(b)?'':tq(PQN[pqGrade(id)]))}
+const gfCard=id=>`${tg(GF[id].gr)}《${GF[id].n}》`;
+const artPlus=a=>a.lv?`<b class="plus p${a.lv>9?3:a.lv>4?2:1}">+${a.lv}</b>`:'';
+const artCard=a=>`${tg(a.gr)}${esc(a.n)}${artPlus(a)}${tq(SUB[a.sub]+'品')}${a.natal?'<i class="nt">本命</i>':''}`;
+// 卡片第二行：階級、品質、本命已在名字那行，這裡只留屬性與來歷
+const artSub=a=>{const t=artTag(a).split('・').slice(1).join('・');return t?t+'・':''};
+let itIdx=null,itRe=null;
+function itFind(n){if(!itIdx){itIdx=new Map();for(const k in ITEMS)if(TIER[pqBase(k)]!=null&&!itIdx.has(ITEMS[k].n))itIdx.set(ITEMS[k].n,k)}return itIdx.get(n)}
+/* 彈窗與得失小格：把已跳脫文字裡的物品全名換成卡片寫法 */
+function itMark(h){
+  itFind('');itRe??=new RegExp([...itIdx.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+  const arts=(S?.arts||[]).filter(a=>a.lv&&h.includes(esc(artName(a)))).sort((a,b)=>b.lv-a.lv),hold=[];
+  const put=x=>`\u0001${hold.push(x)-1}\u0002`;
+  h=h.replace(/([凡黃玄地天仙道])階([下中上])品「([^」]+)」/g,(m,g,q,n)=>put(tg(GRADE.indexOf(g))+n+tq(q+'品')));
+  h=h.replace(/([凡黃玄地天仙道])階(?:功法)?(《[^》]+》)/g,(m,g,n)=>put(tg(GRADE.indexOf(g))+n));
+  for(const a of arts)h=h.split(esc(artName(a))).join(put(esc(a.n)+artPlus(a)));
+  h=h.replace(itRe,m=>put(itCard(itFind(m))));
+  return h.replace(/\u0001(\d+)\u0002/g,(m,i)=>hold[i]);
+}
 function fmtStones(n){return String(Math.max(0,Math.floor(n||0)))}
 const stoneCost=()=>[1,2,6,15,35,70,140][S.realm]??140;
 let curEl='';
@@ -3005,10 +3055,10 @@ function gfModal(){
   else if(ch>=3)cw='<p class="small">此功已全篇大成。</p>';
   else cw=`<div class="row inline"><button data-m="canwu" ${canwuOk()?'':'disabled'}>參悟${CHN[ch+1]}（半年・把握${canwuRate()}%）</button></div>${!canwuOk()?`<p class="small">需${canwuNeedTxt()}方能參悟${CHN[ch+1]}。</p>`:''}`;
   const evo=EVO.map((e,i)=>({e,i})).filter(x=>x.e.from.includes(S.gf)&&!S.gfs.includes(x.e.to));
-  const evoH=evo.length?`<h4>功法進化</h4><ul class="items">${evo.map(({e,i})=>{const ok=ch>=3&&S.realm>=e.realm&&(!e.ok||e.ok())&&Object.entries(e.need).every(([k,n])=>has(k,n));return `<li><div><b>${GRADE[GF[e.to].gr]}階《${GF[e.to].n}》</b><small>${e.d}。需${nmiss(ch<3,'全篇大成')}、${nmiss(S.realm<e.realm,REALMS[e.realm].n+'期')}、${matHtml(e.need)}${e.why?'・'+e.why():''}</small></div><button data-m="evo" data-i="${i}" ${ok?'':'disabled'}>進化</button></li>`}).join('')}</ul>`:'';
+  const evoH=evo.length?`<h4>功法進化</h4><ul class="items">${evo.map(({e,i})=>{const ok=ch>=3&&S.realm>=e.realm&&(!e.ok||e.ok())&&Object.entries(e.need).every(([k,n])=>has(k,n));return `<li><div><b>${gfCard(e.to)}</b><small>${e.d}。需${nmiss(ch<3,'全篇大成')}、${nmiss(S.realm<e.realm,REALMS[e.realm].n+'期')}、${matHtml(e.need)}${e.why?'・'+e.why():''}</small></div><button data-m="evo" data-i="${i}" ${ok?'':'disabled'}>進化</button></li>`}).join('')}</ul>`:'';
   const others=S.gfs.filter(id=>id!==S.gf);
-  const sw=others.length?`<h4>已學功法</h4><ul class="items">${others.map(id=>`<li><div><b>${GRADE[GF[id].gr]}階《${GF[id].n}》</b><span class="sub">${CHN[S.gfp[id]||1]||'—'}</span><small>${gfOpen===id?gfInfo(id):`${GFK.map(([k,n])=>`${n}${GF[id][k]>=0?'+':''}${GF[id][k]}%`).join('・')}${GF[id].el?`・${GF[id].el}屬性`:''}`}<br><button type="button" class="ex-det" data-m="gfdet" data-id="${id}">${gfOpen===id?'收起 ▾':'詳情 ▸'}</button></small></div><button data-m="gfsw" data-id="${id}">改修</button></li>`).join('')}</ul>`:'';
-  modal(`<h3>功法</h3><p>主修：<b class="gold">${GRADE[g.gr]}階《${g.n}》</b>${S.gf==='tuna'?'':`・${CHN[ch]}${g.el?`・${g.el}屬性`:''}`}</p><p class="small">${gfInfo(S.gf)}</p>${S.realm>gfMaxR(S.gf)?`<p class="warn">你的境界已超過此功上限（${REALMS[gfMaxR(S.gf)].n}期），效果減半。該換更高階的功法了。</p>`:''}<p class="small">篇章越深，四項數值越完整：上篇五成、中篇七成半、下篇十成。</p><p>戰鬥鬥技：<b class="gold">「${(SKILL[S.gf]||SKILL.tuna)[0]}」</b>・威力${(SKILL[S.gf]||SKILL.tuna)[1]}倍${SKD[S.gf]?'・'+SKD[S.gf]:''}</p>
+  const sw=others.length?`<h4>已學功法</h4><ul class="items">${others.map(id=>`<li><div><b>${gfCard(id)}</b><span class="sub">${CHN[S.gfp[id]||1]||'—'}</span><small>${gfOpen===id?gfInfo(id):`${GFK.map(([k,n])=>`${n}${GF[id][k]>=0?'+':''}${GF[id][k]}%`).join('・')}${GF[id].el?`・${GF[id].el}屬性`:''}`}<br><button type="button" class="ex-det" data-m="gfdet" data-id="${id}">${gfOpen===id?'收起 ▾':'詳情 ▸'}</button></small></div><button data-m="gfsw" data-id="${id}">改修</button></li>`).join('')}</ul>`:'';
+  modal(`<h3>功法</h3><p>主修：<b class="gold">${gfCard(S.gf)}</b>${S.gf==='tuna'?'':`・${CHN[ch]}${g.el?`・${g.el}屬性`:''}`}</p><p class="small">${gfInfo(S.gf)}</p>${S.realm>gfMaxR(S.gf)?`<p class="warn">你的境界已超過此功上限（${REALMS[gfMaxR(S.gf)].n}期），效果減半。該換更高階的功法了。</p>`:''}<p class="small">篇章越深，四項數值越完整：上篇五成、中篇七成半、下篇十成。</p><p>戰鬥鬥技：<b class="gold">「${(SKILL[S.gf]||SKILL.tuna)[0]}」</b>・威力${(SKILL[S.gf]||SKILL.tuna)[1]}倍${SKD[S.gf]?'・'+SKD[S.gf]:''}</p>
   <ul class="items">${stats}</ul>${cw}${evoH}${sw}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
 }
 /* ---- 法寶 ---- */
@@ -3021,8 +3071,8 @@ const KE={火:'寒',寒:'火',雷:'邪'};
 const REQR=[0,0,1,2,3,4,4];
 const ORE=g=>g<=1?'iron':g===2?'copper':'meteor';
 function mkArt(b,gr,sub,el='',mods=[],o={}){return {u:Date.now().toString(36)+rnd(1000,9999),b,gr,sub,el,mods,lv:0,dur:100,n:ANAME[b][el||''],...o}}
-const artName=a=>`${a.n}${a.lv?`+${a.lv}`:''}${a.natal?'〔本命法寶〕':''}`;
-const artTag=a=>`${GRADE[a.gr]}階${SUB[a.sub]}品${a.el?'・'+a.el:''}${a.anc?'・古寶':''}${a.dragon?'・龍族秘寶':''}${a.xs&&typeof XS!=='undefined'&&XS[a.xs]?'・'+XSN[XS[a.xs].set]+'套':''}${a.natal?'・本命':''}`;
+const artName=a=>`${a.n}${a.lv?`+${a.lv}`:''}`;
+const artTag=a=>`${GRADE[a.gr]}階${SUB[a.sub]}品${a.el?'・'+a.el:''}${a.anc?'・古寶':''}${a.dragon?'・龍族秘寶':''}${a.xs&&typeof XS!=='undefined'&&XS[a.xs]?'・'+XSN[XS[a.xs].set]+'套':''}`;
 const artPow=a=>(!a||a.dur<=0)?0:(a.dragon?1.15:1)*AVAL[a.b][a.gr]*(1+.15*a.sub)*(1+.06*a.lv)*(a.natal?1.3:1)*(a.b==='jian'&&hasT('sword')?1.3:1);
 const eqA=s=>S.eq?.[s]?S.arts.find(a=>a.u===S.eq[s]):null;
 const modN=m=>['wpn','arm','acc'].reduce((n,s)=>{const a=eqA(s);return n+(a&&a.dur>0?a.mods.filter(x=>x===m).length:0)},0);
@@ -3033,14 +3083,14 @@ const dingB=()=>{const a=eqA('acc');return Math.round(a?.b==='ding'?artPow(a):0)
 function effText(a){const p=Math.round(artPow(a));const m={jian:`勝算+${p}%`,jia:`減傷${p}%`,jie:`修煉+${p}%`,ding:`丹符器成功率+${p}%`}[a.b];return `${m}${a.mods.length?'・'+a.mods.map(x=>`${x}紋（${MODD[x]}）`).join('、'):''}${a.natal?'':`・耐久${a.dur}/100`}`}
 function wear(slot,amt){const a=eqA(slot);if(!a||a.natal||a.dur<=0)return;if(a.anc||a.mods.includes('土')||inS('qianji'))amt=Math.ceil(amt/2);a.dur=Math.max(0,a.dur-amt);if(a.dur===0)notes.push(`${artName(a)}損毀了，${a.anc?'可惜古寶當世無人能修。':'需到器房修復。'}`)}
 function artModal(){
-  const slots=['wpn','arm','acc'].map(s=>{const a=eqA(s);return `<li><div><b>${SLOTN[s]}：${a?artName(a):'空'}</b><small>${a?`${artTag(a)}・${effText(a)}`:'—'}</small></div>${a?`<button data-m="uneq" data-id="${s}">卸下</button>`:''}</li>`}).join('');
+  const slots=['wpn','arm','acc'].map(s=>{const a=eqA(s);return `<li><div><b>${SLOTN[s]}：${a?artCard(a):'空'}</b><small>${a?`${artSub(a)}${effText(a)}`:'—'}</small></div>${a?`<button data-m="uneq" data-id="${s}">卸下</button>`:''}</li>`}).join('');
   const inv=S.arts.filter(a=>!Object.values(S.eq).includes(a.u));
   const natalOk=S.realm>=3&&!S.arts.some(a=>a.natal);
   const eqd=['wpn','arm','acc'].map(eqA).filter(Boolean);
   modal(`<h3>法寶</h3><p class="small">法寶需相應境界才能驅使：玄階需煉氣、地階需築基、天階需金丹、仙階與道階需元嬰。屬性相剋時勝算+15%（火剋寒、寒剋火、雷剋邪祟）。</p>
   <h4>裝備中</h4><p class="small">裝備合計：勝算+${Math.round(artPow(eqA('wpn'))+modN('攻')*4)}%・減傷 ${Math.round(artPow(eqA('arm'))+modN('守')*6)}%・修煉+${ringRate()}%・丹符器成功率+${dingB()}%<br>心紋 ${modN('心')}・土紋 ${modN('土')}・遁紋 ${modN('遁')}｜強化上限：一般 +10、本命 +20</p><ul class="items">${slots}</ul>
-  ${natalOk&&eqd.length?`<h4>本命法寶</h4><p class="small">金丹修士可將一件法寶祭煉為本命：效果×1.3、永不損耗、強化上限提升到+20。一經祭煉，無法更改。</p><ul class="items">${eqd.map(a=>`<li><div><b>${artName(a)}</b><small>${artTag(a)}</small></div><button data-m="natal" data-id="${a.u}">祭煉</button></li>`).join('')}</ul>`:''}
-  <h4>儲物</h4>${inv.length?`<ul class="items">${inv.map(a=>{const ok=S.realm>=REQR[a.gr];return `<li><div><b>${artName(a)}</b><small>${artTag(a)}・${effText(a)}</small></div>${ok?`<button data-m="eq" data-id="${a.u}">裝備</button>`:`<em>需${REALMS[REQR[a.gr]].n}期</em>`}</li>`}).join('')}</ul>`:'<p class="empty">沒有其他法寶。可在器房煉製、坊市購買，或在遺跡尋得古寶。</p>'}
+  ${natalOk&&eqd.length?`<h4>本命法寶</h4><p class="small">金丹修士可將一件法寶祭煉為本命：效果×1.3、永不損耗、強化上限提升到+20。一經祭煉，無法更改。</p><ul class="items">${eqd.map(a=>`<li><div><b>${artCard(a)}</b><small>${artSub(a)}${effText(a)}</small></div><button data-m="natal" data-id="${a.u}">祭煉</button></li>`).join('')}</ul>`:''}
+  <h4>儲物</h4>${inv.length?`<ul class="items">${inv.map(a=>{const ok=S.realm>=REQR[a.gr];return `<li><div><b>${artCard(a)}</b><small>${artSub(a)}${effText(a)}</small></div>${ok?`<button data-m="eq" data-id="${a.u}">裝備</button>`:`<em>需${REALMS[REQR[a.gr]].n}期</em>`}</li>`}).join('')}</ul>`:'<p class="empty">沒有其他法寶。可在器房煉製、坊市購買，或在遺跡尋得古寶。</p>'}
   <div class="row"><button class="go" data-m="close">關閉</button></div>`);
 }
 function equip(u){const a=S.arts.find(x=>x.u===u);if(!a||S.realm<REQR[a.gr])return;S.eq[ABASE[a.b].slot]=a.u}
@@ -3100,7 +3150,7 @@ function qiModal(){
   const matOk=Object.entries(mats).every(([k,n])=>has(k,n))&&(!el||has(ELMAT[el]));
   const ml=matHtml(mats)+(el?`、${matItemHtml(ELMAT[el],1)}`:'');
   const runes=ENGR.filter(r=>S.tal?.runes?.includes(r));
-  const list=S.arts.filter(a=>!a.anc||a.lv<10).map(a=>{const o=ORE(a.gr),n=Math.ceil((a.lv+1)/2),cap=a.natal?20:10;return `<li><div><b>${artName(a)}</b><small>${artTag(a)}・${effText(a)}<br>強化需${matItemHtml(o,n)}</small></div><span class="btns">${!a.anc&&!a.natal&&a.dur<100?`<button data-m="rep" data-id="${a.u}" class="${has(o)?'craft-ready':''}" ${has(o)?'':'disabled'}>修復</button>${(S.qi.scrap||0)>=2?`<button data-m="repScrap" data-id="${a.u}" class="craft-ready">碎屑修復</button>`:''}`:''}<button data-m="enh" data-id="${a.u}" class="${a.lv<cap&&has(o,n)?'craft-ready':''}" ${a.lv<cap&&has(o,n)?'':'disabled'}>強化</button></span></li>`}).join('');
+  const list=S.arts.filter(a=>!a.anc||a.lv<10).map(a=>{const o=ORE(a.gr),n=Math.ceil((a.lv+1)/2),cap=a.natal?20:10;return `<li><div><b>${artCard(a)}</b><small>${artSub(a)}${effText(a)}<br>強化需${matItemHtml(o,n)}</small></div><span class="btns">${!a.anc&&!a.natal&&a.dur<100?`<button data-m="rep" data-id="${a.u}" class="${has(o)?'craft-ready':''}" ${has(o)?'':'disabled'}>修復</button>${(S.qi.scrap||0)>=2?`<button data-m="repScrap" data-id="${a.u}" class="craft-ready">碎屑修復</button>`:''}`:''}<button data-m="enh" data-id="${a.u}" class="${a.lv<cap&&has(o,n)?'craft-ready':''}" ${a.lv<cap&&has(o,n)?'':'disabled'}>強化</button></span></li>`}).join('');
   const v0=AVAL[b][gr],effN={jian:'戰鬥勝算+',jia:'受到的傷害減少',jie:'閉關修煉+',ding:'丹、符、器成功率+'}[b];
   modal(`<h3>洞府器房</h3>${craftTabs('q')}<p>${QTITLE[l]}・器道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。每爐耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：器訣 ${S.qi.jue||0} / 5・煉器成功率 +${(S.qi.jue||0)*3}%${hasT('craft')?'・匠心天賦 +15%':''}｜靈金碎屑 ${S.qi.scrap||0} 份${(S.tal?.ash||0)>0?`｜廢符灰燼 ${S.tal.ash} 份`:''}</p>
   <h4>一、選圖譜</h4><div class="seg">${Object.entries(ABASE).map(([k,v])=>`<button data-m="qb" data-id="${k}" class="${b===k?'on':''}">${v.n}</button>`).join('')}</div>
@@ -3612,7 +3662,7 @@ const FOEFIX=`力戰|星紋玄龜|星紋玄龜|b
 殺上青竹門||青竹門弟子|g
 蒙面劫走長老||血煞宗守衛|g
 蒙面在村口攔人||血煞宗同門|g
-獵妖||二階妖獸|b
+獵妖||地階妖獸|b
 強攻據點||正一道宮道士|g
 鎮壓||暴動的血奴|g
 押送途中擊退正道||劫人的正道修士|g
@@ -4006,7 +4056,7 @@ function relDetail(id){
   modal(`<h3>${p.n}</h3><p class="small">${p.role()}・常見於：${p.where}</p>
   <h4>好感</h4><p><b class="gold">${v}・${favTier(v)}</b></p>${favBar(v,1,id)}
   <h4>喜好</h4><p>喜歡：${g.like.map(k=>ITEMS[k].n).join('、')}<br>最愛：${g.love.map(k=>ITEMS[k].n).join('、')}</p>
-  ${p.dead()?'':`<h4>贈禮</h4>${cd>0?`<p class="small">剛送過禮，${cd}個月後才能再送。</p>`:owned.length?`<ul class="items">${owned.map(k=>`<li><div><b>${ITEMS[k].n}</b><span class="sub">持有 ×${pqCount(k)}</span><small>${g.love.includes(k)?'最愛・好感+15':'喜歡・好感+8'}</small></div><button data-m="gift" data-id="${id}:${k}">贈送</button></li>`).join('')}</ul>`:'<p class="small">身上沒有對方喜歡的東西。</p>'}`}
+  ${p.dead()?'':`<h4>贈禮</h4>${cd>0?`<p class="small">剛送過禮，${cd}個月後才能再送。</p>`:owned.length?`<ul class="items">${owned.map(k=>`<li><div><b>${itCard(k,1)}</b><span class="sub">持有 ×${pqCount(k)}</span><small>${g.love.includes(k)?'最愛・好感+15':'喜歡・好感+8'}</small></div><button data-m="gift" data-id="${id}:${k}">贈送</button></li>`).join('')}</ul>`:'<p class="small">身上沒有對方喜歡的東西。</p>'}`}
   ${id==='lin'&&S.echoBook?.linLamp?'<button data-m="echo" data-id="linLamp">相關往事・林口的長明燈</button>':''}
   <h4>往事</h4>${p.log().length?`<ol class="steps">${p.log().map(x=>`<li>${x}</li>`).join('')}</ol>`:'<p class="small">—</p>'}
   ${p.romance()?`<h4>情緣攻略${S.dao?.id===id?' <span class="heart">♡</span>':''}</h4><p>目前：${p.dead()?'斯人已逝。':loveStage(v)}</p><p class="small">${p.tip}</p>`:''}
@@ -4695,8 +4745,10 @@ const UPJ=['herb','honey','ginseng','lingzhi','lotus','star','core1','core2','co
 const upVal=id=>Math.max(1,Math.round(ITEMS[id].sell*.5));
 const shopList=()=>inAcad()?ASHOP:(sid0()!=='qingyun'?sectShop(sid0()):SSHOP);
 const shopRank=x=>inSect()&&!S.org.guest&&(x.r||0)>S.org.r;
-function shopName(x){if(x.k)return `${gtag(x.k)}${ITEMS[x.k].n}`;if(x.gf)return `${GRADE[GF[x.gf].gr]}階《${GF[x.gf].n}》`;const a=mkArt(...x.art);return `${artTag(a)}「${a.n}」`}
-function shopDesc(x){if(x.k)return ITEMS[x.k].d;if(x.gf)return gfInfo(x.gf);return effText(mkArt(...x.art))}
+// 文字用全名；卡片用階級標籤
+function shopCard(x){return x.k?itCard(x.k):x.gf?gfCard(x.gf):artCard(mkArt(...x.art))}
+function shopName(x){if(x.k)return ITEMS[x.k].n;if(x.gf)return `${GRADE[GF[x.gf].gr]}階《${GF[x.gf].n}》`;const a=mkArt(...x.art);return `${artTag(a)}「${a.n}」`}
+function shopDesc(x){if(x.k)return ITEMS[x.k].d;if(x.gf)return gfInfo(x.gf);const a=mkArt(...x.art);return artSub(a)+effText(a)}
 function obuy(i){
   const x=shopList()[i];if(!x||!S.org||S.org.c<x.c||shopRank(x))return;
   if(x.gf&&S.gfs.includes(x.gf))return;
@@ -4718,14 +4770,14 @@ function shopModal2(){
   modal(`<h3>${inAcad()?'院值殿':'貢獻堂'}</h3><p>${cur} <b class="gold">${S.org.c}</b>${quota()?`　<span class="small">（今年年貢${duesLeft()?duesTxt():'已繳清'}）</span>`:''}</p>
   <div class="seg ex-tabs">${cats.map(([k,n])=>`<button data-m="extab" data-id="${k}" class="${k===exTab?'on':''}">${n}<small>${L.filter(x=>exCat(x)===k&&(!exAff||exOk(x))).length}</small></button>`).join('')}</div>
   <button type="button" class="ex-aff" data-m="exaff" aria-pressed="${exAff}"><i>${exAff?'✓':''}</i>只看換得起的</button>
-  ${rows.length?`<ul class="items">${rows.map(({x,i})=>{const lock=shopRank(x),own=x.gf&&S.gfs.includes(x.gf),open=x.gf&&exOpen===i;return `<li><div><b>${shopName(x)}</b><span class="sub">${x.c} ${cur}</span><small>${lock?`<span class="warn">需${SRANK[x.r]}以上</span>・`:''}${x.gf?(open?shopDesc(x):exShort(x)):shopDesc(x)}${x.gf?`<br><button type="button" class="ex-det" data-m="exdet" data-id="${i}">${open?'收起 ▾':'詳情 ▸'}</button>`:''}</small></div>${own?'<em>已學會</em>':`<button data-m="obuy" data-i="${i}" ${!lock&&S.org.c>=x.c?'':'disabled'}>兌換</button>`}</li>`}).join('')}</ul>`:`<p class="empty">這一類目前沒有換得起的。</p>`}
+  ${rows.length?`<ul class="items">${rows.map(({x,i})=>{const lock=shopRank(x),own=x.gf&&S.gfs.includes(x.gf),open=x.gf&&exOpen===i;return `<li><div><b>${shopCard(x)}</b><span class="sub">${x.c} ${cur}</span><small>${lock?`<span class="warn">需${SRANK[x.r]}以上</span>・`:''}${x.gf?(open?shopDesc(x):exShort(x)):shopDesc(x)}${x.gf?`<br><button type="button" class="ex-det" data-m="exdet" data-id="${i}">${open?'收起 ▾':'詳情 ▸'}</button>`:''}</small></div>${own?'<em>已學會</em>':`<button data-m="obuy" data-i="${i}" ${!lock&&S.org.c>=x.c?'':'disabled'}>兌換</button>`}</li>`}).join('')}</ul>`:`<p class="empty">這一類目前沒有換得起的。</p>`}
   ${exAff&&hid>0?`<p class="small">還有 ${hid} 件${cur}不夠或職位未到，取消「只看換得起的」就看得到。</p>`:''}
   <div class="row"><button data-m="org">返回</button><button class="go" data-m="close">關閉</button></div>`);
 }
 function turnModal(){
   const ids=UPJ.filter(id=>has(id));
   modal(`<h3>上繳所得</h3><p class="small">把歷練得來的材料上繳${inAcad()?'書院':'宗門'}，換取${orgCur()}。不耗時間。</p><p>${orgCur()} <b class="gold">${S.org.c}</b></p>
-  ${ids.length?`<ul class="items">${ids.map(id=>`<li><div><b>${ITEMS[id].n}</b><span class="sub">持有 ×${S.bag[id]}・每個換 ${upVal(id)} ${orgCur()}</span></div><button data-m="oti" data-id="${id}">上繳一個</button></li>`).join('')}</ul>`:'<p class="empty">身上沒有可以上繳的材料。</p>'}
+  ${ids.length?`<ul class="items">${ids.map(id=>`<li><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}・每個換 ${upVal(id)} ${orgCur()}</span></div><button data-m="oti" data-id="${id}">上繳一個</button></li>`).join('')}</ul>`:'<p class="empty">身上沒有可以上繳的材料。</p>'}
   <div class="row"><button data-m="org">返回</button><button class="go" data-m="close">關閉</button></div>`);
 }
 /* ---- 師父、講堂、院試、晉升 ---- */
@@ -5068,7 +5120,7 @@ Object.assign(GF,{
 Object.assign(SKILL,{yunbu:['流雲步',1.6,''],qingyunxin:['青雲指',1.7,''],panshi:['磐石拳',1.7,''],liuyun:['流雲掌',1.9,''],zixiao:['紫霄雷掌',2.0,'雷'],hantan:['寒潭凝冰',1.8,'寒'],zhenyue:['鎮岳崩山',2.0,''],wanjian:['萬劍歸宗',2.4,''],jiuxiao:['九霄神雷',2.4,'雷'],taiqing:['太清一氣',2.2,''],mingxin:['明心照影',1.6,''],baicao:['百草纏',1.6,'木'],fuyin:['符印爆',1.8,''],qianji:['千機刃',1.9,'火'],guanxing:['星落如雨',2.0,''],dayan:['大衍天機',2.3,'']});
 EVO.push(
   {to:'qingyun',from:['qingyunxin'],need:{iron:5},realm:2,d:'以寒鐵淬煉劍意，心法化為劍典'},
-  {to:'zhenyue',from:['panshi'],need:{core2:2},realm:2,d:'以二階妖丹的血氣錘煉肉身'},
+  {to:'zhenyue',from:['panshi'],need:{core2:2},realm:2,d:'以地階妖丹的血氣錘煉肉身'},
   {to:'liuyun',from:['yunbu'],need:{core2:1},realm:2,d:'步法入掌，身隨意走'},
   {to:'wanjian',from:['qingyun'],need:{meteor:2},realm:3,d:'以星隕鐵鑄萬劍之意'},
   {to:'jiuxiao',from:['zixiao'],need:{leimu:2},realm:3,d:'以雷擊木引九霄雷意入體'},
@@ -5104,7 +5156,7 @@ for(const [who,why] of [['三名外門師弟','下山採買'],['一位丹堂執�
   for(const [to,road] of [['清河坊市','官道'],['邊城','荒原'],['青石村','山路']])
     gE('sect',`執事派你護送${who}，${why}，目的地是${to}。\n走到${road}半途，幾名劫修攔住了去路。`,[fC(1,`劫修落荒而逃，${to}平安抵達。`,30,'你負傷擊退了劫修，總算沒丟東西。',6),{t:'繞道而行（多花十日）',r:()=>{if(!passDays(10))return '';return `多繞了十天路，一路平安到了${to}。`+gain(12)}}],{foe:'劫修'});
 /* 採集 10 */
-for(const [n,id,c,place] of [['凝露草','herb',3,'藥王坡'],['靈蜂蜜','honey',2,'東面花谷'],['寒鐵','iron',2,'舊礦洞'],['百年紫參','ginseng',1,'深山崖縫'],['赤銅','copper',1,'南邊的火山口'],['一階妖丹','core1',2,'獸潮過後的林地'],['硃砂','ink',3,'丹砂坑'],['黃符紙','fz1',3,'山下的造紙坊'],['火靈芝','lingzhi',1,'黑霧山脈邊緣'],['千年雪蓮','lotus',1,'雪線之上']])
+for(const [n,id,c,place] of [['凝露草','herb',3,'藥王坡'],['靈蜂蜜','honey',2,'東面花谷'],['寒鐵','iron',2,'舊礦洞'],['百年紫參','ginseng',1,'深山崖縫'],['赤銅','copper',1,'南邊的火山口'],['黃階妖丹','core1',2,'獸潮過後的林地'],['硃砂','ink',3,'丹砂坑'],['黃符紙','fz1',3,'山下的造紙坊'],['火靈芝','lingzhi',1,'黑霧山脈邊緣'],['千年雪蓮','lotus',1,'雪線之上']])
   gE('sect',`丹堂和器堂缺${n}，任務牌要你去${place}收一批回來。`,[{t:'照數收回，全部上繳',r:()=>`你把${n}如數交了上去。`+gain(15)},{t:'多收一些，私留一份',r:()=>{if(chk(65)){give(id,c);return `沒人發現。你私留了${ITEMS[id].n}×${c}。`+gain(10)}return '帳對不上，查到了你頭上。'+lose(15)}}]);
 /* 值守 10 */
 for(const [post,ev,st] of [['藥園','一群靈猴翻牆偷果','gg'],['礦脈','礦工為了工錢鬧了起來','wx'],['丹房','一爐丹的火候忽然失控','wx'],['藏經閣','有人影在書架間一閃而過','wx'],['山門','一個渾身是血的人倒在台階上','wx'],['靈獸園','一頭靈鹿撞開柵欄跑了','gg'],['劍冢','萬劍齊鳴，久久不停','wx'],['傳送陣','陣紋忽明忽暗','wx'],['膳堂','米倉的米少了一大袋','wx'],['庫房','帳上對不上一筆靈石','wx']])
@@ -5868,9 +5920,9 @@ Object.assign(OH,{xsbk:k=>{const x=xsBlack().find(y=>y.k===k);if(!x||S.stones<x.
   const tabs=`<div class="tabs">${[['buy','買物'],['sell','賣物'],['dai','代煉'],['auc','拍賣'],['black','黑市']].map(([k,n])=>`<button data-m="stab" data-id="${k}" class="${shopTab===k?'on':''}">${n}</button>`).join('')}</div>`;
   const msg=shopMsg?`<p class="gold">${esc(shopMsg).replace(/\n/g,'<br>')}</p>`:'';shopMsg='';
   let body='';
-  if(shopTab==='dai')body=`<p class="small">把材料交給坊市丹師代煉，成功率九成，抽成三成（以成丹的市價計）。不必是丹師，每份耗時十日，可一次委託多份。</p>${(()=>{const R=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!r.cure),ok=R.filter(([r])=>daiMax(r)>=1),no=R.filter(([r])=>daiMax(r)<1);const row=([r,i])=>{const mx=daiMax(r),q=mx>0?clamp(daiQty[i]||1,1,mx):1;daiQty[i]=q;const fee=daiFee(r),tot=fee*q,feeTxt=q>1?`酬勞${tot}靈石（${q}份・${q*10}日）`:`酬勞${fee}靈石`;return `<li><div><b>${gtag(r.id)}${ITEMS[r.id].n}</b><span class="sub">${feeTxt}</span><small>功效：${ITEMS[r.id].d}<br>材料（每份）：${matHtml(r.mat)}${mx>1?`｜最多可代煉 ${mx} 份`:''}</small></div><span class="qty-act"><span class="qty-box"><button data-m="dqty" data-id="${i}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="dqty" data-id="${i}" data-i="1" ${mx<=1||q>=mx?'disabled':''}>＋</button></span><button data-m="dai" data-id="${q}" data-i="${i}" class="${mx>=1?'craft-ready':''}" ${mx>=1?'':'disabled'}>代煉</button></span></li>`};return `<details class="fold" data-fold="dai-ok" ${foldO('dai-ok',true)}><summary>材料夠的<small>${ok.length} 種</small></summary>${ok.length?`<ul class="items">${ok.map(row).join('')}</ul>`:'<p class="empty">身上的材料還不夠代煉任何一種。</p>'}</details><details class="fold" data-fold="dai-no" ${foldO('dai-no',false)}><summary>材料不夠的<small>${no.length} 種</small></summary><ul class="items">${no.map(row).join('')}</ul></details>`})()}`;
-  if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。<br>按鈕下方是拍下機率：出起標價幾乎拍不到，多出三成約三成，多出八成約八成。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${lotN(l)}</b><small>起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}<small class="bid-p">${['幾乎拍不到','約三成','約八成'][v]}</small></button>`).join('')}</span>`}</li>`).join('')}</ul>`;
-  if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有一成半的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><details class="fold" data-fold="bk-buy" ${foldO('bk-buy',true)}><summary>黑市貨<small>${BLK.length} 件</small></summary><ul class="items">${BLK.map((x,i)=>`<li><div><b>${gtag(x.id)}${ITEMS[x.id].n}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}${xsBlackRows()}</ul></details><details class="fold" data-fold="bk-sell" ${foldO('bk-sell',false)}><summary>黑市收購<small>${(bkKeep=keepSellList(bkKeep)).filter(id=>(S.bag[id]||0)>0).length} 種可賣</small></summary>${bkKeep.length?`<ul class="items">${bkKeep.map(id=>(S.bag[id]||0)>0?`<li><div><b>${ITEMS[id].n}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${ITEMS[id].n}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}</details>`}
+  if(shopTab==='dai')body=`<p class="small">把材料交給坊市丹師代煉，成功率九成，抽成三成（以成丹的市價計）。不必是丹師，每份耗時十日，可一次委託多份。</p>${(()=>{const R=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!r.cure),ok=R.filter(([r])=>daiMax(r)>=1),no=R.filter(([r])=>daiMax(r)<1);const row=([r,i])=>{const mx=daiMax(r),q=mx>0?clamp(daiQty[i]||1,1,mx):1;daiQty[i]=q;const fee=daiFee(r),tot=fee*q,feeTxt=q>1?`酬勞${tot}靈石（${q}份・${q*10}日）`:`酬勞${fee}靈石`;return `<li><div><b>${itCard(r.id)}</b><span class="sub">${feeTxt}</span><small>功效：${ITEMS[r.id].d}<br>材料（每份）：${matHtml(r.mat)}${mx>1?`｜最多可代煉 ${mx} 份`:''}</small></div><span class="qty-act"><span class="qty-box"><button data-m="dqty" data-id="${i}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="dqty" data-id="${i}" data-i="1" ${mx<=1||q>=mx?'disabled':''}>＋</button></span><button data-m="dai" data-id="${q}" data-i="${i}" class="${mx>=1?'craft-ready':''}" ${mx>=1?'':'disabled'}>代煉</button></span></li>`};return `<details class="fold" data-fold="dai-ok" ${foldO('dai-ok',true)}><summary>材料夠的<small>${ok.length} 種</small></summary>${ok.length?`<ul class="items">${ok.map(row).join('')}</ul>`:'<p class="empty">身上的材料還不夠代煉任何一種。</p>'}</details><details class="fold" data-fold="dai-no" ${foldO('dai-no',false)}><summary>材料不夠的<small>${no.length} 種</small></summary><ul class="items">${no.map(row).join('')}</ul></details>`})()}`;
+  if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。<br>按鈕下方是拍下機率：出起標價幾乎拍不到，多出三成約三成，多出八成約八成。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${itMark(lotN(l))}</b><small>起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}<small class="bid-p">${['幾乎拍不到','約三成','約八成'][v]}</small></button>`).join('')}</span>`}</li>`).join('')}</ul>`;
+  if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有一成半的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><details class="fold" data-fold="bk-buy" ${foldO('bk-buy',true)}><summary>黑市貨<small>${BLK.length} 件</small></summary><ul class="items">${BLK.map((x,i)=>`<li><div><b>${itCard(x.id)}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}${xsBlackRows()}</ul></details><details class="fold" data-fold="bk-sell" ${foldO('bk-sell',false)}><summary>黑市收購<small>${(bkKeep=keepSellList(bkKeep)).filter(id=>(S.bag[id]||0)>0).length} 種可賣</small></summary>${bkKeep.length?`<ul class="items">${bkKeep.map(id=>(S.bag[id]||0)>0?`<li><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${itCard(id)}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}</details>`}
   modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b></p>${msg}${body}<div class="row"><button class="go" data-m="close">離開坊市</button></div>`);
 }}
 /* ---- 稱號 ---- */
@@ -5929,9 +5981,9 @@ for(const [sid,o] of Object.entries(SNPC)){
 /* 同門：新人物 */
 const PEER={
   guyan:{n:'顧言',sex:'m',sid:'xuanfu',role:'玄符閣弟子',style:'焦慮',tip:'心思細、怕被討厭的符修，總覺得自己畫得不夠好。持續的肯定與陪伴最能讓他安心；忽冷忽熱會讓他退縮。喜歡硃砂墨、獸皮符紙，最愛玉符胚。',like:['ink','fz2'],love:['fz3']},
-  helian:{n:'赫連驕',sex:'f',sid:'jinwu',role:'金烏殿弟子',style:'迴避',tip:'驕傲火爆、從不示弱的火修。尊重她的空間、在她撐不住時默默在旁，比甜言蜜語有用；逼她示弱只會被推開。喜歡赤銅、火靈芝，最愛三階妖丹。',like:['copper','lingzhi'],love:['core3']},
+  helian:{n:'赫連驕',sex:'f',sid:'jinwu',role:'金烏殿弟子',style:'迴避',tip:'驕傲火爆、從不示弱的火修。尊重她的空間、在她撐不住時默默在旁，比甜言蜜語有用；逼她示弱只會被推開。喜歡赤銅、火靈芝，最愛天階妖丹。',like:['copper','lingzhi'],love:['core3']},
   yuejian:{n:'月見清',sex:'m',sid:'hanyue',role:'寒月宮弟子',style:'迴避',tip:'清冷寡言的冰修，習慣一個人扛。不追問、不催促，等他自己開口；他願意說的時候，認真聽。喜歡清心丹、千年雪蓮，最愛星辰砂。',like:['calm','lotus'],love:['star']},
-  aman:{n:'阿蠻',sex:'f',sid:'yushou',role:'御獸宗弟子',style:'安定',tip:'直率熱情、跟靈獸比跟人熟的姑娘。真誠對待她和她的靈獸就好，她不玩心機。喜歡一階妖丹、靈蜂蜜，最愛二階妖丹。',like:['core1','honey'],love:['core2']},
+  aman:{n:'阿蠻',sex:'f',sid:'yushou',role:'御獸宗弟子',style:'安定',tip:'直率熱情、跟靈獸比跟人熟的姑娘。真誠對待她和她的靈獸就好，她不玩心機。喜歡黃階妖丹、靈蜂蜜，最愛地階妖丹。',like:['core1','honey'],love:['core2']},
   fangcun:{n:'方寸',sex:'m',sid:'qianji',role:'千機樓弟子',style:'矛盾',tip:'寡言的機關師，想靠近又怕受傷，常把心事做成機關。耐心、說話算話，讓他相信你不會走。喜歡寒鐵、赤銅，最愛星隕鐵。',like:['iron','copper'],love:['meteor']},
   xieqx:{n:'謝清虛',sex:'m',sid:'zhengyi',role:'正一道宮弟子',style:'安定',tip:'溫和堅定的道士，相信善有善報。與他同行善事、坦誠相待，他會給你同樣的坦誠。喜歡清心丹、雷擊木，最愛星辰砂。',like:['calm','leimu'],love:['star']},
   hongxiao:{n:'紅綃',sex:'f',sid:'xuesha',role:'血煞宗弟子',style:'矛盾',tip:'被擄進血煞宗長大的姑娘，嘴上狠，心裡一直想逃。不要騙她；她開口求你的時候，是她最勇敢的時候。喜歡回春丹、靈蜂蜜，最愛延壽果。',like:['heal','honey'],love:['fruit']},
@@ -6065,10 +6117,8 @@ Object.assign(ITEMS,{
   sd_lz:{n:'火靈芝種',d:'種在靈田。兩年成熟，收兩株火靈芝。',buy:220,sell:60,gr:2,how:'種在靈田'},
   sd_lotus:{n:'雪蓮種',d:'種在靈田。三年成熟，收兩株千年雪蓮。',buy:580,sell:160,gr:3,how:'種在靈田'},
   petegg:{n:'靈獸蛋',d:'不知道會孵出什麼。在洞府經營裡孵化。',buy:3600,sell:800,gr:3,how:'在洞府孵化'},
-  iceegg:{n:'寒淵冰蛟蛋',d:'萬妖嶺冰崖奇遇所得的稀世靈蛋，尋常坊市買不到。在洞府經營裡孵化，必出奇遇限定頂級靈寵「寒淵冰蛟」，戰力遠超一般靈寵且自帶寒氣護體。',sell:1800,gr:4,how:'在洞府孵化'},
-  zp1:{n:'困敵陣盤',d:'可攜帶的陣盤。戰鬥前祭出，勝算+20%。',sell:120,gr:2,atk:20,how:'遇戰鬥時祭出'}
+  iceegg:{n:'寒淵冰蛟蛋',d:'萬妖嶺冰崖奇遇所得的稀世靈蛋，尋常坊市買不到。在洞府經營裡孵化，必出奇遇限定頂級靈寵「寒淵冰蛟」，戰力遠超一般靈寵且自帶寒氣護體。',sell:1800,gr:4,how:'在洞府孵化'}
 });
-ATKS.push('zp1');
 const SEEDS={sd_herb:{m:3,o:'herb',n:4},sd_gin:{m:12,o:'ginseng',n:2},sd_lz:{m:24,o:'lingzhi',n:2},sd_lotus:{m:36,o:'lotus',n:2}};
 const MUT={herb:'ginseng',ginseng:'lingzhi',lingzhi:'lotus',lotus:'star'};
 MSHOP.push({id:'sd_herb',p:15},{id:'sd_gin',p:90},{id:'sd_lz',p:180,lim:3},{id:'sd_lotus',p:480,lim:2},{id:'petegg',p:3000,lim:1});
@@ -6091,7 +6141,6 @@ const zm=()=>hasT('zhenxin')?1.25:1;
 const zhenB=k=>{const l=S.zhen?.arr?.[k]||0;return (k==='juling'?12*l*zm():k==='yangling'?30*l*zm():k==='hushan'?25*l*zm():k==='mizong'?10*l*zm():l)+szB(k)};
 const zRate=l=>Math.round(clamp(60+(zhenLv()-l)*12+(S.wx-5)*2+(hasT('zhenxin')?15:0)+(inS('xuanfu')?8:0)+gfStat('cap')+lwB('craft')+starZB()+fuseB('zhen'),10,95));
 function buildZ(k){S.zhen??={xp:0,arr:{}};const z=ZF[k],l=(S.zhen.arr[k]||0);if(l>=z.max||zhenLv()<z.need+l||!z.r.every(r=>S.tal.runes.includes(r)))return;const c=z.cost[l],s=z.st[l];if(S.stones<s||!Object.entries(c).every(([a,n])=>has(a,n)))return;S.stones-=s;for(const [a,n] of Object.entries(c))take(a,n);if(!passMonth())return;S.zhen.xp+=2;if(chk(zRate(l))){S.zhen.arr[k]=l+1;S.zhen.xp+=1;dfMsg=`${z.n}${l?'升到第'+(l+1)+'層':'佈成'}！${z.d(l+1)}。`;dfMsg+=awaken('zhenxin',.05,true)}else dfMsg='陣紋在最後一刻崩散了，材料盡毀。陣道經驗+2。'}
-function craftZp(){if(!S.tal.runes.includes('封')||!S.tal.runes.includes('守')||!has('fz2')||!has('ink',2))return;take('fz2');take('ink',2);S.zhen??={xp:0,arr:{}};if(chk(zRate(0))){give('zp1');S.zhen.xp+=1;dfMsg='困敵陣盤煉成了。'}else dfMsg='陣盤裂了。'}
 /* ---------- 天地靈物錄 ---------- */
 const LWC={fire:['靈火','丹、符、器、陣的成功率提高；火屬性'],soul:['靈魄','戰鬥勝算提高'],thunder:['神雷','天劫雷傷減少，對邪祟更強'],ice:['玄冰','突破成功率提高'],star:['星源','修煉速度提高']};
 const LW=[
@@ -6129,7 +6178,7 @@ function dfModal(){
     <div class="pick"><button data-m="pcare"><b>託人照料</b><small>${(()=>{const L=[...(S.pets||[]),...(S.mounts||[])].filter(careOn);return L.length?`已託付 ${L.length} 隻，最早到九霄曆 ${Math.floor(Math.min(...L.map(o=>o.careUntil))/12)+1} 年`:'閉關前花靈石請人餵養，忠誠不會下降'})()}</small></button></div>
     ${S.flags.petEgg||has('petegg')||has('iceegg')?`<div class="pick">${S.flags.petEgg?'<button data-m="padopt" data-id="wolf"><b>收養阿蠻送的狼崽</b></button>':''}${has('petegg')?'<button data-m="padopt" data-id="egg"><b>孵化靈獸蛋</b></button>':''}${has('iceegg')?'<button data-m="padopt" data-id="iceegg"><b>孵化寒淵冰蛟蛋（奇遇限定靈寵）</b></button>':''}</div>`:''}
     ${P.length?feedAllBtn():''}
-    ${P.length?`<ul class="items">${P.map(p=>{const s=PETS[p.sp],need=petEvolutionOptions(p);return `<li><div><b>${petN(p)}</b><span class="sub">${p.lv}級${p.act?(actPets().includes(p)?`・出戰中${p===actPet()?'・出擊':''}`:'・未生效（同類型已有一隻出戰）'):''}</span><small>${s.t==='戰'?'戰鬥型':s.t==='守'?'守護型':'機緣型'}・忠誠 ${p.loy}・壽 ${Math.floor(p.age/12)}/${PLIFE[p.st]} 年・經驗 ${p.exp}/${p.lv*20}${careTxt(p)}<br>效果：${p.sp==='molin'?`勝算+${Math.round(petPow(p))}%、對九幽魔物勝算再+5%（奇遇限定）${p.st<2?'<br>二次進化為「九霄天麟」後可騎乘（路程縮短 2/3，忠誠 70 以上）':''}`:p.sp==='icejiao'?`勝算+${Math.round(petPow(p))}%、寒氣護體減傷+${Math.round(petPow(p)*.5)}%（奇遇限定）`:s.t==='戰'?`勝算+${Math.round(petPow(p))}%`:s.t==='守'?`減傷+${Math.round(petPow(p)*1.2)}%`:`奇遇機率+${(petPow(p)/2).toFixed(1)}%`}${p.st<2?`<br>進化：需${nmiss(p.lv<10*(p.st+1),`等級 ${p.lv}/${10*(p.st+1)}`)}、${nmiss(S.realm<PREALM[p.st+1],REALMS[PREALM[p.st+1]].n+'期')}、${need.map((n,fi)=>`${p.st===0&&need.length>1?PETS[p.sp].f[1][fi]+'：':''}${matHtml(n)}`).join('；')}`:''}</small>
+    ${P.length?`<ul class="items">${P.map(p=>{const s=PETS[p.sp],need=petEvolutionOptions(p);return `<li><div><b>${tg(PGR[p.sp])}${petN(p)}</b><span class="sub">${p.lv}級${p.act?(actPets().includes(p)?`・出戰中${p===actPet()?'・出擊':''}`:'・未生效（同類型已有一隻出戰）'):''}</span><small>${s.t==='戰'?'戰鬥型':s.t==='守'?'守護型':'機緣型'}・忠誠 ${p.loy}・壽 ${Math.floor(p.age/12)}/${PLIFE[p.st]} 年・經驗 ${p.exp}/${p.lv*20}${careTxt(p)}<br>效果：${p.sp==='molin'?`勝算+${Math.round(petPow(p))}%、對九幽魔物勝算再+5%（奇遇限定）${p.st<2?'<br>二次進化為「九霄天麟」後可騎乘（路程縮短 2/3，忠誠 70 以上）':''}`:p.sp==='icejiao'?`勝算+${Math.round(petPow(p))}%、寒氣護體減傷+${Math.round(petPow(p)*.5)}%（奇遇限定）`:s.t==='戰'?`勝算+${Math.round(petPow(p))}%`:s.t==='守'?`減傷+${Math.round(petPow(p)*1.2)}%`:`奇遇機率+${(petPow(p)/2).toFixed(1)}%`}${p.st<2?`<br>進化：需${nmiss(p.lv<10*(p.st+1),`等級 ${p.lv}/${10*(p.st+1)}`)}、${nmiss(S.realm<PREALM[p.st+1],REALMS[PREALM[p.st+1]].n+'期')}、${need.map((n,fi)=>`${p.st===0&&need.length>1?PETS[p.sp].f[1][fi]+'：':''}${matHtml(n)}`).join('；')}`:''}</small>
       ${petOpen.has(p.u)?`<button type="button" class="ex-det" data-m="pmore" data-id="${p.u}">收起 ▾</button><span class="seg">${['core1','core2','core3','herb','honey'].filter(k=>has(k)).map(k=>`<button data-m="pfeed" data-id="${p.u}:${k}">餵${ITEMS[k].n}</button>`).join('')}${(S.alch?.dregs||0)>0?`<button data-m="pdreg" data-id="${p.u}">餵藥渣</button>`:''}<button data-m="pact" data-id="${p.u}">${p.act?'休息':'出戰'}</button><button data-m="pfree" data-id="${p.u}">放生</button>${p.st<2?need.map((n,fi)=>`<button data-m="pevo" data-id="${p.u}:${fi}">進化${p.st===0&&need.length>1?'為'+PETS[p.sp].f[1][fi]:''}</button>`).join(''):''}${careBtn(p,'p')}</span>`:`<span class="seg">${(()=>{const k=petFeedPick();return k?`<button data-m="${k==='dregs'?'pdreg':'pfeed'}" data-id="${k==='dregs'?p.u:p.u+':'+k}">餵養<small>${k==='dregs'?'藥渣':ITEMS[k].n}</small></button>`:'<button disabled>餵養<small>沒有飼料</small></button>'})()}<button data-m="pact" data-id="${p.u}">${p.act?'休息':'出戰'}</button><button data-m="pmore" data-id="${p.u}">更多 ▸</button></span>`}</div></li>`}).join('')}</ul>`:'<p class="empty">還沒有靈寵。歷練時可能遇到受傷的幼獸；坊市與御獸宗偶爾有靈獸蛋。</p>'}`;
   }else if(dfTab==='field'){
     S.field??={n:2,p:[]};const F=S.field,seeds=Object.keys(SEEDS).filter(k=>has(k));
@@ -6137,14 +6186,13 @@ function dfModal(){
   }else if(dfTab==='zhen'){
     S.zhen??={xp:0,arr:{}};const l=zhenLv();
     b=`<p class="small">${ZT[l]}・陣道經驗 ${S.zhen.xp}${ZLV[l+1]?` / ${ZLV[l+1]}`:''}。陣法由陣圖加靈印（就是符籙的靈紋）佈成，每次佈陣耗時一個月。陣道越高，能佈的陣越多、越強；遺跡裡的禁制也能用陣道破解。</p>
-    <ul class="items">${Object.entries(ZF).map(([k,z])=>{const cl=S.zhen.arr[k]||0,mx=cl>=z.max,rOk=z.r.every(r=>S.tal.runes.includes(r)),lvOk=l>=z.need+cl,c=z.cost[cl],s=z.st[cl];return `<li><div><b>${z.n}</b>${cl?`<span class="sub">第${cl}層</span>`:''}<small>${cl?`現在：${z.d(cl)}<br>`:''}${mx?'已到頂':`${cl?'下一層':'佈成後'}：${z.d(cl+1)}<br>靈印：${z.r.map(r=>`${r}${S.tal.runes.includes(r)?'':'（未學）'}`).join('、')}・需${ZT[z.need+cl]||'四品陣師'}・成功率${zRate(cl)}%<br>材料：${matHtml(c)}・${stNeedHtml(s)}`}</small></div>${mx?'':`<button data-m="zbuild" data-id="${k}" ${rOk&&lvOk&&S.stones>=s&&Object.entries(c).every(([a,n])=>has(a,n))?'':'disabled'}>佈陣</button>`}</li>`}).join('')}
-    <li><div><b>困敵陣盤（可攜帶）</b><small>戰鬥前祭出，勝算+20%。靈印：封、守・材料：獸皮符紙1、硃砂墨2・不耗時間</small></div><button data-m="zpan" ${S.tal.runes.includes('封')&&S.tal.runes.includes('守')&&has('fz2')&&has('ink',2)?'':'disabled'}>煉製</button></li></ul>`;
+    <ul class="items">${Object.entries(ZF).map(([k,z])=>{const cl=S.zhen.arr[k]||0,mx=cl>=z.max,rOk=z.r.every(r=>S.tal.runes.includes(r)),lvOk=l>=z.need+cl,c=z.cost[cl],s=z.st[cl];return `<li><div><b>${z.n}</b>${cl?`<span class="sub">第${cl}層</span>`:''}<small>${cl?`現在：${z.d(cl)}<br>`:''}${mx?'已到頂':`${cl?'下一層':'佈成後'}：${z.d(cl+1)}<br>靈印：${z.r.map(r=>`${r}${S.tal.runes.includes(r)?'':'（未學）'}`).join('、')}・需${ZT[z.need+cl]||'四品陣師'}・成功率${zRate(cl)}%<br>材料：${matHtml(c)}・${stNeedHtml(s)}`}</small></div>${mx?'':`<button data-m="zbuild" data-id="${k}" ${rOk&&lvOk&&S.stones>=s&&Object.entries(c).every(([a,n])=>has(a,n))?'':'disabled'}>佈陣</button>`}</li>`}).join('')}</ul>`;
   }else{
     const L=S.lw||[];
     b=`<p class="small">天地間有限的靈物，有排行。遇到後要當場收服（有反噬風險），再靠閉關慢慢煉化（每閉關一個月進一格），煉化完才生效。最多同時擁有三縷；兩縷同類、都已煉化的靈物可以融合成更強的一縷（兩成會失敗）。</p>
-    <h4>你的靈物</h4>${L.length?`<ul class="items">${L.map((x,i)=>{const e=lwOf(x.id)||x,c=x.c||e.c;return `<li><div><b>${x.n||e.n}</b><span class="sub">${LWC[c][0]}・榜第 ${x.r}</span><small>${LWC[c][1]}${c==='thunder'?`（天劫雷傷 −${Math.round(lwPow(x.r||e.r)*1.5)}%、對邪祟勝算 +${Math.round(lwPow(x.r||e.r)*.6)}%）`:''}・${x.p>=x.need?'已煉化':`煉化 ${x.p}/${x.need}（閉關推進）`}</small></div>${x.p>=x.need?`<button data-m="lwsel" data-i="${i}" class="${fuseSel.includes(i)?'on':''}">${fuseSel.includes(i)?'已選':'選來融合'}</button>`:''}</li>`}).join('')}</ul>${fuseSel.length===2?'<div class="row inline"><button data-m="lwfuse">融合選中的兩縷</button></div>':''}`:'<p class="empty">還沒有。歷練時，越危險的地方越可能遇到高排名的靈物。</p>'}
+    <h4>你的靈物</h4>${L.length?`<ul class="items">${L.map((x,i)=>{const e=lwOf(x.id)||x,c=x.c||e.c;return `<li><div><b>${tg(lwGr(x.r||e.r))}${x.n||e.n}</b><span class="sub">${LWC[c][0]}・榜第 ${x.r}</span><small>${LWC[c][1]}${c==='thunder'?`（天劫雷傷 −${Math.round(lwPow(x.r||e.r)*1.5)}%、對邪祟勝算 +${Math.round(lwPow(x.r||e.r)*.6)}%）`:''}・${x.p>=x.need?'已煉化':`煉化 ${x.p}/${x.need}（閉關推進）`}</small></div>${x.p>=x.need?`<button data-m="lwsel" data-i="${i}" class="${fuseSel.includes(i)?'on':''}">${fuseSel.includes(i)?'已選':'選來融合'}</button>`:''}</li>`}).join('')}</ul>${fuseSel.length===2?'<div class="row inline"><button data-m="lwfuse">融合選中的兩縷</button></div>':''}`:'<p class="empty">還沒有。歷練時，越危險的地方越可能遇到高排名的靈物。</p>'}
     <h4>九霄靈物榜</h4>${Object.keys(LWC).filter(c=>LW.some(e=>e.c===c)).map(c=>{const G=LW.filter(e=>e.c===c),own=G.some(e=>L.some(x=>x.id===e.id)),seenN=G.filter(e=>L.some(x=>x.id===e.id)||(S.lwSeen||[]).includes(e.id)).length;
-      return `<details class="fold" data-fold="lw-${c}" ${foldO('lw-'+c,own)}><summary>${LWC[c][0]}<small>${G.length} 種・見過 ${seenN}${own?'・已收服':''}</small></summary><ul class="items">${G.map(e=>{const own=L.some(x=>x.id===e.id),seen=own||(S.lwSeen||[]).includes(e.id);return `<li><div><b>第 ${e.r}・${seen?e.n:'？？？'}</b><small>${LWC[e.c][0]}・${seen?LWC[e.c][1]:'尚未見過'}・出沒：${({lake:'墜星湖',beast:'萬妖嶺',ruin:'古修遺跡',mist:'黑霧山脈',valley:'百草谷'})[lwArea(e.r)]}</small></div>${own?'<em>已收服</em>':''}</li>`}).join('')}</ul></details>`}).join('')}`;
+      return `<details class="fold" data-fold="lw-${c}" ${foldO('lw-'+c,own)}><summary>${LWC[c][0]}<small>${G.length} 種・見過 ${seenN}${own?'・已收服':''}</small></summary><ul class="items">${G.map(e=>{const own=L.some(x=>x.id===e.id),seen=own||(S.lwSeen||[]).includes(e.id);return `<li><div><b>${tg(lwGr(e.r))}第 ${e.r}・${seen?e.n:'？？？'}</b><small>${LWC[e.c][0]}・${seen?LWC[e.c][1]:'尚未見過'}・出沒：${({lake:'墜星湖',beast:'萬妖嶺',ruin:'古修遺跡',mist:'黑霧山脈',valley:'百草谷'})[lwArea(e.r)]}</small></div>${own?'<em>已收服</em>':''}</li>`}).join('')}</ul></details>`}).join('')}`;
   }
   modal(`<h3>洞府經營</h3>${tabs}${msg}${b}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
 }
@@ -6172,7 +6220,6 @@ Object.assign(OH,{
   fharv:(id,i)=>{harvest(i);save();render();dfModal()},
   fexp:()=>{S.field??={n:2,p:[]};if(S.field.n<6&&S.stones>=PLOTC[S.field.n]){S.stones-=PLOTC[S.field.n];S.field.n++}save();render();dfModal()},
   zbuild:id=>{buildZ(id);if(!S.dead){save();render();dfModal()}},
-  zpan:()=>{craftZp();save();render();dfModal()},
   lwsel:(id,i)=>{fuseSel=fuseSel.includes(i)?fuseSel.filter(x=>x!==i):[...fuseSel,i].slice(-2);dfModal()},
   lwfuse:()=>{if(fuseSel.length===2)fuse(fuseSel[0],fuseSel[1]);fuseSel=[];save();render();dfModal()}
 });
@@ -6218,7 +6265,7 @@ const MASTER_CRISIS={
   hanyue:{title:'太陰寒氣逆行冰封神魂',foe:'玄冰魔影',item:'lingzhi',ally:'寒月長老',el:'寒',evil:0,
     desc:'寒月宮冰雪封峰：宮主冷霜月運功時太陰寒氣逆行，整座冰殿寒霧瀰漫，神魂瀕臨冰封！寒月長老無法久留寒心，急需你斬碎冰殿中的玄冰魔影，或以火靈芝替她溫脈化冰。'},
   yushou:{title:'本命古獸發狂反噬',foe:'發狂古獸',item:'core3',ally:'馴獸長老',el:'',evil:0,
-    desc:'御獸宗獸園大亂：熊大山長老的本命古獸受魔氣驚擾發狂反噬，若斬殺古獸則師尊同亡！馴獸長老正結陣牽制，急需你聯手鎮壓古獸狂性，或以三階妖丹安撫其血脈。'},
+    desc:'御獸宗獸園大亂：熊大山長老的本命古獸受魔氣驚擾發狂反噬，若斬殺古獸則師尊同亡！馴獸長老正結陣牽制，急需你聯手鎮壓古獸狂性，或以天階妖丹安撫其血脈。'},
   qianji:{title:'古傀核心失控反噬',foe:'失控古傀',item:'meteor',ally:'機關長老',el:'',evil:0,
     desc:'千機樓警鐘長鳴：樓主齊天工修復上古戰傀時核心失控暴走，將他死死困於地宮！機關長老正封鎖外廊，急需你衝入地宮擊毀暴走核心，或以星隕鐵強行替換核心構件。'},
   yunyou:{title:'遭舊敵設局封靈被擒',foe:'截殺頭目',item:'star',ally:'散盟故交',el:'',evil:0,
@@ -6226,7 +6273,7 @@ const MASTER_CRISIS={
   zhengyi:{title:'鎮壓魔口遭魔氣侵蝕',foe:'裂口魔煞',item:'leimu',ally:'掌雷長老',el:'邪',evil:0,
     desc:'正一道宮鐘鳴三聲：宮主玄真道長獨守魔氣裂口三晝夜，遭魔煞入體、道台搖搖欲墜！掌雷長老正以雷陣護住道宮，急需你誅殺裂口魔煞，或以雷擊木替師尊淨化魔氣。'},
   xuesha:{title:'血海反噬遭正道聯軍圍剿',foe:'正道圍剿先鋒',item:'core3',ally:null,el:'',evil:1,
-    desc:'血煞宗血雲壓頂：長老屠千秋功法反噬之際，正道聯軍趁機殺上分壇！教中長老各懷鬼胎全數袖手旁觀，沒人肯免費出力——你要麼獨自血戰突圍，要麼砸下重金收買教眾，或獻三階妖丹助他穩住血海。'},
+    desc:'血煞宗血雲壓頂：長老屠千秋功法反噬之際，正道聯軍趁機殺上分壇！教中長老各懷鬼胎全數袖手旁觀，沒人肯免費出力——你要麼獨自血戰突圍，要麼砸下重金收買教眾，或獻天階妖丹助他穩住血海。'},
   shihun:{title:'萬魂幡反噬遭厲鬼拖入魂海',foe:'噬主厲鬼',item:'dhd',ally:null,el:'邪',evil:1,
     desc:'噬魂教陰風怒號：鬼師祭煉萬魂幡時反遭噬主厲鬼拖入魂海，神魂隨時潰散！教中無人敢近魂海一步，此戰極度兇險且會侵蝕神魂心境，唯有硬斬厲鬼、或獻定魂丹方有一線生機。'}
 };
@@ -6352,7 +6399,7 @@ function npcYear(quiet){
 function npcDeath(id){if(S.dao?.id===id)daoLoss(id,'death')}
 const npcSt=id=>S.npc?.[id];
 for(const id of Object.keys(NSIM)){if(!NPC[id])continue;const d0=NPC[id].dead,r0=NPC[id].role;NPC[id].dead=()=>d0()||S.npc?.[id]?.alive===0;NPC[id].role=()=>{const n=S.npc?.[id];return r0()+(n?(n.alive?`・${REALMS[n.rl].n}期${n.crisis?'・劫難危殆':n.st===1?'・重傷':n.st===2?'・道基受損':''}`:'・已故'):'')}}
-{const rd=relDetail;relDetail=function(id){rd(id);const row=$('card').querySelector('.row');const n=S.npc?.[id];if(row&&n&&n.alive&&(n.st===1||n.st===2)){const isC=n.st===2,ks=(isC?['fruit','lotus','shenyu']:['heal','shenyu']).filter(k=>has(k));const desc=isC?'對方道基受損，難以自行破境。可贈延壽果、千年雪蓮或天髓續脈丹助其重續道基。':`對方身受重傷，尚需約${n.inj||1}年休養，期間恐有性命之憂。可贈回春丹或天髓續脈丹助其療傷。`;const body=ks.length?`<ul class="items">${ks.map(k=>`<li><div><b>${ITEMS[k].n}</b><span class="sub">持有 ×${pqCount(k)}</span><small>${isC?'修復道基・好感+30・功德+2':(k==='shenyu'?'立即痊癒・好感+25・功德+2':'立即痊癒・好感+18・功德+1')}</small></div><button data-m="${isC?'npccure':'npcheal'}" data-id="${id}:${k}">${isC?'送藥修復':'送丹相救'}</button></li>`).join('')}</ul>`:`<p class="small">身上目前沒有${isC?'延壽果、千年雪蓮或天髓續脈丹':'回春丹或天髓續脈丹'}。</p>`;row.insertAdjacentHTML('beforebegin',`<h4>${isC?'送藥修復（道基受損）':'送丹相救（重傷）'}</h4><p class="small">${desc}</p>${body}`)}const L=(S.news||[]).filter(x=>x.id===id).slice(0,3);if(L.length&&row){row.insertAdjacentHTML('beforebegin',`<h4>近況</h4><ul class="steps">${L.map(x=>`<li>${date(x.m)}：${esc(x.t)}</li>`).join('')}</ul>`)}}}
+{const rd=relDetail;relDetail=function(id){rd(id);const row=$('card').querySelector('.row');const n=S.npc?.[id];if(row&&n&&n.alive&&(n.st===1||n.st===2)){const isC=n.st===2,ks=(isC?['fruit','lotus','shenyu']:['heal','shenyu']).filter(k=>has(k));const desc=isC?'對方道基受損，難以自行破境。可贈延壽果、千年雪蓮或天髓續脈丹助其重續道基。':`對方身受重傷，尚需約${n.inj||1}年休養，期間恐有性命之憂。可贈回春丹或天髓續脈丹助其療傷。`;const body=ks.length?`<ul class="items">${ks.map(k=>`<li><div><b>${itCard(k,1)}</b><span class="sub">持有 ×${pqCount(k)}</span><small>${isC?'修復道基・好感+30・功德+2':(k==='shenyu'?'立即痊癒・好感+25・功德+2':'立即痊癒・好感+18・功德+1')}</small></div><button data-m="${isC?'npccure':'npcheal'}" data-id="${id}:${k}">${isC?'送藥修復':'送丹相救'}</button></li>`).join('')}</ul>`:`<p class="small">身上目前沒有${isC?'延壽果、千年雪蓮或天髓續脈丹':'回春丹或天髓續脈丹'}。</p>`;row.insertAdjacentHTML('beforebegin',`<h4>${isC?'送藥修復（道基受損）':'送丹相救（重傷）'}</h4><p class="small">${desc}</p>${body}`)}const L=(S.news||[]).filter(x=>x.id===id).slice(0,3);if(L.length&&row){row.insertAdjacentHTML('beforebegin',`<h4>近況</h4><ul class="steps">${L.map(x=>`<li>${date(x.m)}：${esc(x.t)}</li>`).join('')}</ul>`)}}}
 {const cg=chuguan;chuguan=function(st){cg(st);if(cgQuiet){cgQuiet=0;return}const L=(S.news||[]).filter(x=>x.m>=st.m).slice(0,6);if(L.length){const row=$('card').querySelector('.row');row&&row.insertAdjacentHTML('beforebegin',`<h4>故人近況</h4><ul class="steps">${L.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`)}}}
 /* ---------- 九幽魔潮 ---------- */
 Object.assign(ITEMS,{mojing:{n:'魔晶',d:'魔物體內的結晶，魔氣森森。可在坊市出售，或上繳宗門換貢獻。',sell:120,gr:3}});
@@ -6624,7 +6671,6 @@ Object.assign(ITEMS,{
   canpan:{n:'殘缺的陣盤',d:'陣紋斷了大半的舊陣盤。可在百藝・陣房修復，修好後是一面隨機的戰鬥陣盤；修復時有機會看懂它的陣圖。',sell:30,gr:1,how:'在陣房修復'},
   zpu:{n:'陣譜',d:'記載一種陣法佈法的殘譜。研讀後學會一張還沒學過的陣圖。',sell:120,gr:2,rd:1,use:()=>zhenPu().replace('機緣：你得到一卷陣譜，','你讀完這卷陣譜，')}
 });
-{const i=ATKS.indexOf('zp1');if(i>=0)ATKS.splice(i,1)}
 const PANS=['zp1','zp2','zp3','zp4','zp5'];
 const PAN={zp1:{lv:0,mat:{fz2:1,ink:2}},zp2:{lv:1,mat:{iron:2,core1:1,ink:2}},zp3:{lv:1,mat:{iron:3,fz2:1}},zp4:{lv:2,mat:{copper:1,fz2:2}},zp5:{lv:2,mat:{meteor:1,fz2:2}}};
 const zReq=k=>ZF[k]?ZF[k].need:PAN[k].lv;
@@ -6655,7 +6701,7 @@ function zhenPu(){
 const QJN=['《淬火三疊訣》','《九轉回爐訣》','《靈紋嵌金訣》','《百鍛歸一訣》','《斷水鑄鋒訣》'];
 function qijue(){
   const n=S.qi.jue||0;if(n>=5){S.qi.xp+=3;return '機緣：你得到一卷器訣，裡面的手法你都練熟了。器道經驗+3。'}
-  S.qi.jue=n+1;return `機緣：你得到一卷器訣${QJN[n]}，記載前人鑄器的火候與手法。煉器成功率永久+3%（器訣 ${n+1}/5）。`;
+  S.qi.jue=n+1;return `機緣：你得到一卷玄階器訣${QJN[n]}，記載前人鑄器的火候與手法。煉器成功率永久+3%（器訣 ${n+1}/5）。`;
 }
 const ARTN={dan:['丹道','丹心','alch'],fu:['符道','符骨','tal'],qi:['器道','匠心','craft'],zhen:['陣道','陣心','zhenxin']};
 const LOST={dan:'丹方',fu:'符譜或紋譜',qi:'器訣',zhen:'陣譜'};
@@ -6712,15 +6758,15 @@ function zhenModal(){
   }
   const z=zInit(),l=zhenLv(),nx=ZLV[l+1],sid=inSect()?sid0():null,sz=sid&&SZ[sid];
   const arr=Object.entries(ZF).map(([k,f])=>{const cl=z.arr[k]||0,mx=cl>=f.max,kn=knowZ(k),lvOk=l>=f.need+cl,c=f.cost[cl],s=f.st[cl];
-    return `<li><div><b>${f.n}</b>${(cl||!kn)?`<span class="sub">${[cl?`第${cl}層`:'',kn?'':'未學陣圖'].filter(Boolean).join('・')}</span>`:''}<small>${cl?`現在：${f.d(cl)}<br>`:''}${mx?'已到頂':`${cl?'下一層':'佈成後'}：${f.d(cl+1)}<br>需${ZT[f.need+cl]||'四品陣師'}${kn?`・成功率${zRate(cl)}%<br>材料：${matTxt(c)}・${stNeedHtml(s)}・耗時一個月`:''}`}</small></div>${mx||!kn?'':`<button data-m="zbuild" data-id="${k}" class="${lvOk&&S.stones>=s&&matOk(c)?'craft-ready':''}" ${lvOk&&S.stones>=s&&matOk(c)?'':'disabled'}>${cl?'升層':'佈陣'}</button>`}</li>`}).join('');
-  const pans=PANS.map(k=>{const p=PAN[k],kn=knowZ(k),ok=l>=p.lv;return `<li><div><b>${ITEMS[k].n}</b>${(has(k)||!kn)?`<span class="sub">${[has(k)?`持有 ×${S.bag[k]}`:'',kn?'':'未學陣圖'].filter(Boolean).join('・')}</span>`:''}<small>${ITEMS[k].d}${kn?`<br>需${ZT[p.lv]}・成功率${zRate(p.lv)}%・材料：${matTxt(p.mat)}・耗時十日`:''}</small></div>${kn?`<button data-m="zcraft" data-id="${k}" class="${ok&&matOk(p.mat)?'craft-ready':''}" ${ok&&matOk(p.mat)?'':'disabled'}>煉製</button>`:''}</li>`}).join('');
-  const fix=has('canpan')?`<li><div><b>修復殘缺的陣盤</b><span class="sub">持有 ×${S.bag.canpan}</span><small>成功率${zRate(1)}%・材料：${matTxt({copper:1,ink:1})}・耗時十日。修好是一面隨機陣盤，三成機會順便看懂它的陣圖。${(S.tal?.ash||0)>0?`<br>亦可用「廢符灰燼×1 + 赤銅×1」代墨修復（成功率 ${Math.min(95,zRate(1)+5)}%，餘灰燼 ${S.tal.ash} 份）。`:''}</small></div><span class="btns"><button data-m="zfix" class="${matOk({copper:1,ink:1})?'craft-ready':''}" ${matOk({copper:1,ink:1})?'':'disabled'}>修復</button>${(S.tal?.ash||0)>0?`<button data-m="zfixash" class="${has('copper')?'craft-ready':''}" ${has('copper')?'':'disabled'}>灰燼代墨</button>`:''}</span></li>`:'';
+    return `<li><div><b>${tg(ZGR[k])}${f.n}</b>${(cl||!kn)?`<span class="sub">${[cl?`第${cl}層`:'',kn?'':'未學陣圖'].filter(Boolean).join('・')}</span>`:''}<small>${cl?`現在：${f.d(cl)}<br>`:''}${mx?'已到頂':`${cl?'下一層':'佈成後'}：${f.d(cl+1)}<br>需${ZT[f.need+cl]||'四品陣師'}${kn?`・成功率${zRate(cl)}%<br>材料：${matTxt(c)}・${stNeedHtml(s)}・耗時一個月`:''}`}</small></div>${mx||!kn?'':`<button data-m="zbuild" data-id="${k}" class="${lvOk&&S.stones>=s&&matOk(c)?'craft-ready':''}" ${lvOk&&S.stones>=s&&matOk(c)?'':'disabled'}>${cl?'升層':'佈陣'}</button>`}</li>`}).join('');
+  const pans=PANS.map(k=>{const p=PAN[k],kn=knowZ(k),ok=l>=p.lv;return `<li><div><b>${itCard(k)}</b>${(has(k)||!kn)?`<span class="sub">${[has(k)?`持有 ×${S.bag[k]}`:'',kn?'':'未學陣圖'].filter(Boolean).join('・')}</span>`:''}<small>${ITEMS[k].d}${kn?`<br>需${ZT[p.lv]}・成功率${zRate(p.lv)}%・材料：${matTxt(p.mat)}・耗時十日`:''}</small></div>${kn?`<button data-m="zcraft" data-id="${k}" class="${ok&&matOk(p.mat)?'craft-ready':''}" ${ok&&matOk(p.mat)?'':'disabled'}>煉製</button>`:''}</li>`}).join('');
+  const fix=has('canpan')?`<li><div><b>${tg(itGr('canpan'))}修復殘缺的陣盤</b><span class="sub">持有 ×${S.bag.canpan}</span><small>成功率${zRate(1)}%・材料：${matTxt({copper:1,ink:1})}・耗時十日。修好是一面隨機陣盤，三成機會順便看懂它的陣圖。${(S.tal?.ash||0)>0?`<br>亦可用「廢符灰燼×1 + 赤銅×1」代墨修復（成功率 ${Math.min(95,zRate(1)+5)}%，餘灰燼 ${S.tal.ash} 份）。`:''}</small></div><span class="btns"><button data-m="zfix" class="${matOk({copper:1,ink:1})?'craft-ready':''}" ${matOk({copper:1,ink:1})?'':'disabled'}>修復</button>${(S.tal?.ash||0)>0?`<button data-m="zfixash" class="${has('copper')?'craft-ready':''}" ${has('copper')?'':'disabled'}>灰燼代墨</button>`:''}</span></li>`:'';
   let sect='<p class="small">加入宗門後，可以承接陣務賺貢獻，也能學到各宗門的鎮宗陣法。</p>';
   if(S.org){
     const own=S.zhen.sz?`<p class="small">你的洞府佈著<b class="gold">${SZ[S.zhen.sz][0]}</b>：${SZ[S.zhen.sz][1]}。</p>`:'';
     let sc='';
     if(sz){const learned=(z.szl||[]).includes(sid),cost=600,okR=S.org.guest||S.org.r>=1;
-      sc=`<li><div><b>${sz[0]}</b><span class="sub">${SECTS[sid].n}鎮宗陣法</span><small>${sz[1]}（佈在你的洞府；洞府只能有一座宗門陣法，換佈會取代舊的）<br>${learned?`佈陣：需一品陣師・材料：${matTxt({meteor:2})}・${stNeedHtml(3000)}・耗時一個月・成功率${zRate(2)}%`:`學陣圖：需內門弟子以上、一品陣師・${cost} ${orgCur()}（帳上 ${S.org.c}）`}</small></div>${learned?(S.zhen.sz===sid?'<em>已佈下</em>':`<button data-m="szbuild" class="${l>=1&&S.stones>=3000&&has('meteor',2)?'craft-ready':''}" ${l>=1&&S.stones>=3000&&has('meteor',2)?'':'disabled'}>佈陣</button>`):`<button data-m="szlearn" class="${okR&&l>=1&&S.org.c>=cost?'craft-ready':''}" ${okR&&l>=1&&S.org.c>=cost?'':'disabled'}>學陣圖</button>`}</li>`}
+      sc=`<li><div><b>${tg(3)}${sz[0]}</b><span class="sub">${SECTS[sid].n}鎮宗陣法</span><small>${sz[1]}（佈在你的洞府；洞府只能有一座宗門陣法，換佈會取代舊的）<br>${learned?`佈陣：需一品陣師・材料：${matTxt({meteor:2})}・${stNeedHtml(3000)}・耗時一個月・成功率${zRate(2)}%`:`學陣圖：需內門弟子以上、一品陣師・${cost} ${orgCur()}（帳上 ${S.org.c}）`}</small></div>${learned?(S.zhen.sz===sid?'<em>已佈下</em>':`<button data-m="szbuild" class="${l>=1&&S.stones>=3000&&has('meteor',2)?'craft-ready':''}" ${l>=1&&S.stones>=3000&&has('meteor',2)?'':'disabled'}>佈陣</button>`):`<button data-m="szlearn" class="${okR&&l>=1&&S.org.c>=cost?'craft-ready':''}" ${okR&&l>=1&&S.org.c>=cost?'':'disabled'}>學陣圖</button>`}</li>`}
     const zwL=zWorkLeft();
     sect=`${own}<ul class="items">${sc}<li><div><b>承接${inAcad()?'書院':'宗門'}陣務</b><small>修補大陣、值守傳送陣、替長老佈陣。耗時一個月，成功率${Math.min(95,zRate(0)+10)}%。可賺${orgCur()}和陣道經驗。<br>今年剩餘：<span class="${zwL?'':'need-miss'}">${zwL} / ${ZWORK_MAX} 次</span>（每年重置）</small></div><button data-m="zwork" class="${zwL?'craft-ready':''}" ${zwL?'':'disabled'}>${zwL?'承接':'今年已滿'}</button></li></ul>`;
   }
@@ -6745,7 +6791,7 @@ function zWork(){if(!S.org)return;const z=zInit(),y=Math.floor((S.m||0)/12);if(z
 craftTabs=function(on){return `<div class="tabs"><button data-m="tab-alch" class="${on==='a'?'on':''}">丹房</button><button data-m="tab-tal" class="${on==='t'?'on':''}">符房</button><button data-m="tab-qi" class="${on==='q'?'on':''}">器房</button><button data-m="tab-zhen" class="${on==='z'?'on':''}">陣房</button></div>`};
 /* 洞府經營・陣法：只顯示，佈陣到陣房 */
 {const d0=dfModal;dfModal=function(){if(dfTab!=='zhen')return d0();const z=zInit();const tabs=`<div class="tabs">${[['pet','靈寵'],['field','靈田'],['zhen','陣法'],['lw','靈物錄'],['mount','坐騎']].map(([k,n])=>`<button data-m="dft" data-id="${k}" class="${dfTab===k?'on':''}">${n}</button>`).join('')}</div>`;
-  modal(`<h3>洞府經營</h3>${tabs}<p class="small">洞府裡佈下的大陣。佈陣、升層都在百藝的陣房。${ZT[zhenLv()]}・陣道經驗 ${z.xp}</p><ul class="items">${Object.entries(ZF).map(([k,f])=>{const l=z.arr[k]||0;return `<li><div><b>${f.n}</b>${l?`<span class="sub">第${l}層</span>`:''}<small>${l?f.d(l):'尚未佈下'}</small></div></li>`}).join('')}${z.sz?`<li><div><b>${SZ[z.sz][0]}</b><span class="sub">宗門陣法</span><small>${SZ[z.sz][1]}</small></div></li>`:''}</ul><div class="row"><button data-m="tab-zhen">前往陣房</button><button class="go" data-m="close">關閉</button></div>`)}}
+  modal(`<h3>洞府經營</h3>${tabs}<p class="small">洞府裡佈下的大陣。佈陣、升層都在百藝的陣房。${ZT[zhenLv()]}・陣道經驗 ${z.xp}</p><ul class="items">${Object.entries(ZF).map(([k,f])=>{const l=z.arr[k]||0;return `<li><div><b>${tg(ZGR[k])}${f.n}</b>${l?`<span class="sub">第${l}層</span>`:''}<small>${l?f.d(l):'尚未佈下'}</small></div></li>`}).join('')}${z.sz?`<li><div><b>${tg(3)}${SZ[z.sz][0]}</b><span class="sub">宗門陣法</span><small>${SZ[z.sz][1]}</small></div></li>`:''}</ul><div class="row"><button data-m="tab-zhen">前往陣房</button><button class="go" data-m="close">關閉</button></div>`)}}
 /* 遺跡禁制：破禁陣盤 */
 for(const e of EVENTS){if(!e.zhp||e.zpp)continue;e.zpp=1;e.ch.splice(0,0,{t:'佈下破禁陣盤（必定破開）',c:()=>has('zp5'),r:()=>{take('zp5');zInit().xp+=1;const x=chk(30)?'，還有'+giveBook(.2):chk(40)?'，還有一卷陣譜':'';if(x==='，還有一卷陣譜')give('zpu');return `陣盤落地，禁制的紋路一圈圈亮起，又一圈圈熄滅。你走進去，取出了${gv(['fz2','copper','meteor','core3'][clamp(S.realm-1,0,3)],1,3)}和${stn(80*(S.realm+1),180*(S.realm+1))}${x}。`}})}
 Object.assign(OH,{
@@ -6860,7 +6906,7 @@ RV('north',()=>rcOk('yao',2,2),'邊城外，三名獵妖師把你圍了起來。
   {t:()=>`殺出重圍（勝算${odds(lvl()+1)}%）`,r:()=>{rcNext();if(fight(lvl()+1)){S.flags.yClue=1;return `你從為首那人的懷裡搜出一封信：青鸞沒有死，被囚在萬妖嶺西邊的鎖妖塔裡。得${gv('core2',1,2)}。`}wound(12);return '你重傷逃走，只來得及聽見一句：「鎖妖塔……」'}},
   {t:'說服他們（看悟性）',r:()=>{rcNext();if(chk(30+S.wx*5)){S.flags.yClue=1;S.karma=(S.karma||0)+1;return '你說了很久。最後，最年輕的那個獵妖師把刀放下了，偷偷告訴你：青鸞被關在鎖妖塔。因果+1。'}wound(6);return '他們不聽。你挨了一刀，好不容易才脫身。'}}],{foe:'獵妖師'});
 RV('beast',()=>rcOk('yao',3,3),'萬妖嶺的妖王親自來見你：「人族容不下你，萬妖嶺容得下。回來吧——做我的客卿，鎖妖塔的事，我幫你。」',[
-  {t:'答應做妖王的客卿',r:()=>{rcNext();S.flags.yKing=1;give('core3',2);return '妖王大笑，賜你兩枚三階妖丹。從此萬妖嶺的妖獸見了你，都會低頭讓路。'}},
+  {t:'答應做妖王的客卿',r:()=>{rcNext();S.flags.yKing=1;give('core3',2);return '妖王大笑，賜你兩枚天階妖丹。從此萬妖嶺的妖獸見了你，都會低頭讓路。'}},
   {t:'婉拒：「我的事，我自己來。」',r:()=>{rcNext();S.flags.yKing=0;S.xj=clamp(S.xj+5,0,100);return '妖王沒有生氣：「有骨氣。鎖妖塔在西邊，你自己去吧。」心境+5。'}}]);
 RV('beast',()=>rcOk('yao',4,3),'鎖妖塔的最底層，一隻羽毛褪盡的青鸞睜開了眼睛。牠看著你，眼淚流了下來：「你長得……像你的另一半血。」\n牠告訴你：半妖到了這一步，要選一條路——化形為人，或返本歸妖。',[
   {t:'化形為人：從此以人族的身分活下去',r:()=>{rcNext();S.hx='ren';S.fame=Math.max(S.fame||0,0);S.xj=clamp(S.xj+10,0,100);const aw=awaken('tongling',1,true);return `你救出了青鸞，也在牠面前，親手封住了體內的妖血。從此人族宗門待你如常，妖獸卻不再那麼親近你。心境+10。\n${aw}`}},
@@ -7009,14 +7055,14 @@ function qyPick(area){
 function qyW(pool,area){const F=pool.reduce((s,e)=>s+(e.qs?e.qs(area):0),0),base=pool.reduce((s,e)=>s+(e.qs?0:e.w),0);return pool.map(e=>e.qs?e.qs(area)*base/Math.max(.01,1-F):e.w)}
 function qyMark(ev){S.qyLast=ev.id}
 wnLoad('valley',"石老根|m|種了四十年靈草的老藥農|皺紋深得像田埂，指甲縫裡永遠帶著黑泥|han|他看一株草，比看人還仔細，說靈草也會害羞|靈草跟人一樣，你對它好，它就長給你看|F:0:偷啃藥田的赤眼鼠妖|藥田讓一窩赤眼鼠妖啃了大半，再這樣下去，今年的收成全完了。|honey\n柳青禾|f|百花谷外門採藥弟子|背著比她還高的藥簍，辮子上插著一朵白色小花|wen|說話輕聲細語，看見受傷的小獸總要蹲下來看看|別怕，我不是來傷你的|I:heal:1|師妹採藥時被毒蛛咬了，谷裡的回春丹都分完了，我手上一顆也沒有。|herb\n錢不多|m|谷口擺攤收購靈草的小販|胖得像顆圓球，算盤從不離手|qian|他收草的價錢永遠比別人低半成，賣出去的永遠高半成|這價錢已經是虧本賣給你了|S:40|攤子讓人掀了，貨全被搶走，我得先湊本錢再收一批貨。|ginseng\n丹小九|m|某位丹師的藥童，十二三歲|臉上被爐火燻得黑一塊白一塊，衣袖燒了好幾個洞|hua|一張嘴就停不下來，連師父昨晚打了幾個呼嚕都要跟你說|跟你說喔，我師父其實怕狗|T:5|師父罰我五天內採齊三十株凝露草，我才採到一半，回去要挨打了。|honey\n溫如玉|f|雲遊的女丹師|一襲月白長衫，腰間掛著一隻小小的紫銅藥爐|tan|她煉丹從不急，說火候到了丹自然會成|丹成不成，看緣分|W|有個病人等我的丹等到斷了氣。我到現在還在想，是不是我煉得太慢了。|lingzhi\n牛大壯|m|上山採藥的樵夫|膀大腰圓，扛著一捆比人還粗的柴|han|他力氣大得嚇人，卻連一隻螞蟻都捨不得踩|俺娘說，力氣是拿來幫人的|F:1:攔路的青鱗蟒|後山那條路被一條青鱗蟒佔了，俺娘的藥就長在那裡，俺打不過牠。|qi\n蘇三娘|f|開在谷口的茶寮老闆娘|髮髻上插著一根木簪，手腳麻利，嗓門很大|hao|進門的都是客，沒錢的她也給一碗熱茶|喝完再走，天塌不下來|I:herb:3|茶寮的招牌就是凝露草茶，這陣子草被收光了，客人都快跑光了。|honey\n白鹿生|m|隱居谷中的落第書生|瘦得像一根竹竿，衣服洗得發白，手裡永遠捧著書|gu|他在谷裡住了十年，認得每一種草，卻記不得自己幾歲|草不會問我為什麼沒考上|W|家裡來信，說母親病重，問我還回不回去。我不敢回去。|ink\n花小滿|f|百花谷最小的弟子|圓圓的臉，笑起來有兩個酒窩，袖子裡總藏著糖|hua|她認識谷裡每一隻蝴蝶，還給牠們都取了名字|你看你看，那隻叫阿黃，牠又來了|T:3|我養的靈蝶跑丟了三隻，師姐說找不回來就不讓我吃飯了！|honey\n陳半仙|m|在谷口替人算命看相的江湖術士|戴著一副缺了腳的眼鏡，手裡搖著一面寫著鐵口直斷的旗子|jiao|他算的十卦有九卦不準，剩下那一卦是他自己去安排的|這位仙長印堂發亮，必有大運，卦金隨意|S:30|算錯了一個大戶人家的卦，被人追著要錢，再不還我就得跑路了。|qi\n葛婆婆|f|住在谷底茅屋的老婆婆|駝著背，一雙眼睛卻亮得驚人，屋前曬滿了草藥|wen|來求藥的人她從不收錢，只要你陪她說說話|孩子，吃飯了沒有|T:7|屋頂漏了，藥草都受了潮。我這把老骨頭，爬不上去了。|honey\n鐵三刀|m|專門獵殺毒蛛的獵戶|臉上三道爪痕，左手少了一根小指|gu|他說毒蛛比人好懂，咬人之前會先抬腳|別碰那片葉子，下面有東西|F:1:結網的毒蛛母|谷東那窩毒蛛出了一隻母蛛，個頭比磨盤還大，我一個人拿不下。|core1\n林小雀|f|離家出走的富家千金|一身綾羅綢緞被樹枝勾得破破爛爛，卻還昂著頭|ao|她說要自己闖出名堂，可是連火都生不起來|本姑娘才不是迷路，是在看風景|I:qi:2|我想拜入百花谷，可是她們說我根骨太差。我得先自己修出點樣子給她們看。|honey\n郝大夫|m|替山下村民看病的赤腳大夫|背著一個舊藥箱，鞋底磨穿了也捨不得換|wen|村裡沒錢的人看病，他就收一把青菜當診金|病好了就好，錢不急|I:ginseng:1|村裡的王老漢只剩一口氣，非得百年紫參吊著命不可，我買不起。|herb\n賈正經|m|自稱丹道世家傳人的青年|衣服很新，說話很大聲，丹爐卻是坊市最便宜的那一種|ao|他每次炸爐都說是天氣不好|我家祖上可是出過三品丹師的|I:herb:4|家裡給我三個月，煉不出一爐像樣的聚氣丹就別回去了。我、我只是缺材料。|calm\n阿蘭|f|谷中蜂農的女兒|臉上蒙著紗巾，手臂上有幾個蜂叮的紅點|han|她說蜂比人好相處，蜂只叮壞人|你身上沒有壞味道，蜂不叮你|F:0:搶蜜的熊妖|一頭熊妖天天來偷蜜，蜂箱壞了一大半，爹急得病倒了。|herb\n吳鉤|m|來谷裡躲仇家的江湖刀客|斗笠壓得很低，刀從不離身，吃飯也握著|yi|你走近三步之內，他的手就會按上刀柄|你是誰派來的|F:2:追來的仇家|仇家找到這裡了。我一個人死了不要緊，可我不想連累收留我的人。|heal\n小葫蘆|m|藥鋪學徒|腰上真的掛著一個小葫蘆，裡面裝的是師父的酒|qie|他背藥名背得很熟，可是一緊張就全忘了|我、我沒偷喝，是師父自己喝的|I:calm:1|明天師父要考我認藥，我認錯一味就要被趕出去。我緊張得睡不著。|honey\n柳絮|f|在谷中寫生的畫師|指尖沾著石青石綠，衣襟上別著一支禿筆|tan|她畫了一輩子的花，說最美的永遠是還沒開的那一朵|再等等，它就要開了|T:5|我想畫月圓夜的曇花，可是一個人守夜，總是撐不到它開。|herb\n趙鐵柱|m|山下村子的獵戶|皮膚曬得黝黑，背上一張自己削的木弓|re|他聽說修士能飛，天天上山想找人教他|仙長仙長，飛一個給俺看看|F:0:咬傷村童的野狼|一頭野狼咬傷了村裡的孩子，大人們都不敢上山，只有俺敢。|core1\n孟婆子|f|收藥渣煉肥的怪婆婆|身上總有一股說不出的怪味，牙齒掉得只剩三顆|jiao|她說藥渣裡藏著寶貝，還真讓她撿到過幾次|別人不要的，才是好東西|S:25|看中一爐別人倒掉的藥渣，裡面有半顆沒化開的丹。主人家要價，我錢不夠。|ink\n秦夫子|m|教谷外孩子識字的老夫子|戴著方巾，說話之乎者也，戒尺卻從來沒打下去過|tan|他說修仙的人也該讀讀書，不然活得再久也是糊塗|讀書明理，修仙也一樣|I:ink:2|學堂的墨用完了，孩子們只能拿炭在地上寫字。|herb\n紅豆|f|谷中藥園的丫鬟|雙手總是紅紅的，說是被藥汁染的|qie|主家很兇，她說話總是先看別人臉色|奴婢、奴婢什麼都沒看見|W|主家丟了一株靈芝，硬說是我偷的。我沒有，可是沒人信我。|honey\n羅漢松|m|在谷中苦修的行腳和尚|光頭上有九個戒疤，袈裟補了又補|tan|他在一棵老松下坐了三年，松鼠都敢爬到他肩上|阿彌陀佛，施主可要喝口水|W|我修了一輩子的禪，昨夜卻夢見我還俗前的妻子。我的心亂了。|herb\n司空曉|m|丹道書院出身的年輕丹師|一身書卷氣，袖口卻被爐火燎得焦黃|ao|他看不起野路子丹師，卻總是偷偷向石老根請教|丹道講究的是學問|I:lingzhi:1|我答應書院交一爐地品丹的論文，主藥火靈芝卻怎麼也找不到。|ink\n阿福|m|谷中藥園的長工|憨憨地笑，挑著兩大桶水走山路不喘一口氣|han|他說人只要肯幹，天就餓不死你|幹活嘛，就是要出力|T:4|藥園主人說這個月收成不好就辭了我，我想多幹幾天活換點表現。|qi\n溫小魚|f|溫如玉的徒弟|紮著兩個包包頭，腰間掛著一串叮噹響的藥瓶|re|她立志成為天下第一的丹師，每天比師父早起兩個時辰|我以後一定比師父厲害|I:herb:5|我想偷偷煉一爐聚氣丹給師父一個驚喜，材料都還沒湊齊。|lingzhi\n曲老頭|m|谷中釣魚的老人|戴著斗笠，魚竿從來沒釣上過魚|tan|他說釣的不是魚，是時間|魚上不上鉤，跟我沒關係|W|我年輕時也修過仙，後來放棄了。看見你，就想起那時候的我。|honey\n田七|m|專挖地下靈根的採藥人|手指又粗又短，像兩把小鏟子|qian|他挖到的靈根從來不說在哪裡挖的|地方？什麼地方？我忘了|S:35|我找到一處靈根，地主要我先付錢才肯讓我挖。|ginseng\n春桃|f|谷口茶寮的跑堂丫頭|手腳麻利，嘴巴更麻利，誰的閒話她都知道|hua|她知道哪家藥園新來了丹師，也知道哪個散修欠了誰的錢|噓，這事我只跟你說|T:3|老闆娘病了，茶寮只剩我一個人，忙不過來啦！|honey\n樊遲|m|被逐出宗門的前內門弟子|左臉上有一道烙印，眼神陰鬱|yi|他說宗門冤枉了他，可是沒人肯聽他解釋|你們這些宗門的人，都一樣|W|我被冤枉偷了宗門的丹方，可我師父到死都沒替我說一句話。|calm\n小翠|f|百花谷看守藥田的弟子|手裡拎著一根比她還長的竹竿，用來趕鳥|re|誰敢偷谷裡的藥，她就追誰三里地|站住！把草放下|F:1:偷藥的散修|有個散修偷了我們谷裡的靈草，我追了兩天都沒追上，師姐要罰我了。|herb\n姜太白|m|自稱懂天文地理的遊方道士|拂塵掉了一半的毛，道袍上全是油漬|jiao|他說能看出哪裡有靈脈，收了錢就跑|此地有寶氣沖天|S:30|我發現一條靈脈，只差一點本錢就能開採，到時候分你一半。|qi\n沈碧|f|谷中藥鋪的女掌櫃|手指纖長，撥算盤快得看不清|qian|她的帳一筆都不會錯，就算是自己人也一樣|親兄弟，明算帳|I:ginseng:2|有大主顧訂了兩株百年紫參，我答應了，貨卻遲遲沒到。|honey\n楊小樹|m|在谷中迷路的孩子|七八歲，臉上掛著鼻涕和淚痕|qie|他跟著蝴蝶走進谷裡，再也找不到回家的路|我要找我娘|T:2|我家在山下的楊家村，可是我走了好久都走不出去。|honey\n燕歸來|m|每年春天回谷採藥的老丹師|鬢角全白，腰板卻挺得筆直|gu|他每年只在谷裡住一個月，住的是同一個山洞|又是一年|W|我每年回來，是等一個說好要回來的人。今年是第三十年了。|lingzhi\n韓梅|f|谷中種梅的女修|一身淡粉，走過的地方會留下淡淡梅香|wen|她種的梅花能入藥，從不賣，只送人|梅花開的時候，你再來|I:honey:2|我想用靈蜂蜜醃一罈梅子，送給谷口的葛婆婆過壽。|herb\n朱大福|m|來谷裡收貨的大藥商|大腹便便，左右跟著兩個保鏢|ao|他看人先看衣服，再看靈石|小本生意，我不做|F:1:半路劫貨的山匪|我的貨在半路被山匪截了，保鏢都是飯桶。誰能拿回來，價錢好說。|ginseng\n甘草|m|甘草村出來的少年|名字跟村子一樣，因為村裡人都姓甘|han|他說他是村裡第一個想修仙的人，全村都湊錢送他出來|俺不能讓村裡人失望|I:qi:1|全村湊的錢都花完了，修為還是沒長進。俺沒臉回去。|herb\n玉玲瓏|f|雲遊的女符師|手腕上戴著一串鈴鐺，走起路叮叮噹噹|hua|她畫的符不怎麼樣，講故事卻是一流|你知道三百年前這裡發生過什麼嗎|I:ink:3|我答應給谷口的孩子們畫平安符，硃砂墨卻用完了。|honey\n獨孤夜|m|只在夜裡出現的採藥人|穿一身黑，臉色白得不像活人|gu|他說有些草只在夜裡開，有些人也是|白天太吵了|F:2:夜裡出沒的屍傀|谷西有一具屍傀夜夜遊蕩，嚇得我採不了月見草。|ginseng\n小桑|f|蠶農的女兒|手指上纏著細細的蠶絲，說話時會害羞地低頭|qie|她養的靈蠶吐的絲能織成法衣，卻從不敢拿去賣|我、我的絲不好的|T:4|靈蠶要結繭了，這幾天得日夜守著，可我爹上山去了。|herb\n胡一刀|m|谷口的屠戶|手起刀落，一刀下去分毫不差|hao|他說殺豬跟修仙一樣，講究一個準字|來，嚐嚐俺的醬肉|F:0:偷雞的狐狸精|有隻狐狸精天天來偷俺的雞，還會變成人樣跟俺討價還價！|core1\n楚離|f|來谷裡療情傷的女修|眼睛總是紅紅的，卻從不在人前哭|yi|她說再也不相信任何人，卻還是會偷偷看你|你對我好，是想要什麼|W|我的道侶為了一顆築基丹，把我推下了懸崖。我活下來了，可是我不知道該恨誰。|calm\n魯班頭|m|替藥園修籬笆的木匠|嘴裡叼著一根釘子，腰間插滿了工具|han|他修的籬笆連妖獸都撞不開|東西壞了就修，人也一樣|I:iron:2|藥園要做一道鐵籬笆擋妖獸，寒鐵卻怎麼也湊不齊。|qi\n花婆|f|谷中賣花的老婦人|籃子裡永遠是當天最新鮮的花，自己卻總是穿得很樸素|tan|她說花謝了明年還會開，人走了就不回來了|買一朵吧，不買看看也好|W|老頭子走了十年，我每天賣花，就是想有個人說說話。|honey\n九斤|m|丹小九的哥哥，在谷中打雜|比弟弟高一個頭，話卻少一半|han|他省下工錢供弟弟學丹，自己一天只吃兩頓|弟弟以後要當大丹師的|S:30|弟弟的師父要收束脩了，我攢的錢還差一點。|qi\n雲裳|f|宗門裡下來歷練的內門弟子|衣裳一塵不染，連鞋底都是乾淨的|ao|她是第一次出宗門，對什麼都皺眉頭|這種地方也能住人？|F:1:她惹惱的蛇妖|我、我只是踩了牠一下，牠就一直追著我不放！|calm");
-wnLoad('mist',"燕三|m|在黑霧裡帶路的嚮導|左眼蒙著黑布，說是被霧裡的東西挖走的|jiao|他帶路收雙倍的錢，說另一半是買命錢|跟緊我，走丟了可不退錢|S:40|上回帶的客人死在霧裡，家屬要我賠錢，我、我手頭緊。|heal\n石敢當|m|在山中守礦的老礦工|渾身是礦灰，咳嗽聲像拉破風箱|han|他在礦裡待了一輩子，說石頭會說話|聽，山在喘氣|F:1:礦洞裡的石甲蟲|礦洞深處鑽出一窩石甲蟲，已經咬死兩個工人了。|iron\n冷月|f|獨行的女劍客|一身黑衣，劍穗是褪了色的紅|gu|她殺妖從不說話，殺完了就坐在屍體旁邊擦劍|別擋路|F:2:她追了三年的妖狼王|那頭妖狼王殺了我全家。我追了牠三年，昨天終於找到牠的巢了。|core2\n包打聽|m|專賣消息的山中商人|一雙小眼睛滴溜溜地轉，袖子裡塞滿了紙條|hua|山裡哪裡有寶、哪裡有妖、誰欠了誰，他都知道|消息嘛，一兩靈石一條|S:30|我賣錯了一條消息，害人掉進了陷阱。人家要我賠，不然要我的命。|qi\n屠千秋|m|殺過上百頭妖獸的老獵妖師|滿頭白髮，背上的刀比門板還寬|ao|他說現在的年輕修士都是軟腳蝦|老夫殺妖的時候，你爺爺還沒出生|F:2:吃掉他徒弟的血影豹|我那不成器的徒弟被一頭血影豹叼走了。老夫……老夫老了，打不動了。|core2\n霧娘|f|住在霧中小屋的神秘女人|看不清她的臉，只聽得見她的聲音|yi|沒人知道她在霧裡住了多久，也沒人敢問|你迷路了嗎|W|我在等一個人帶我出霧。可是我已經忘了，自己為什麼要進來。|calm\n二愣子|m|上山砍柴迷了路的少年|抱著一把斧頭瑟瑟發抖|qie|他已經在霧裡轉了三天，餓得眼冒金星|有、有鬼啊|T:2|我想回家，可是到處都是霧，我分不清東南西北。|qi\n鐵面判官|m|專抓逃犯的捕快|臉上戴著一張鐵面具，從不摘下|yi|他說每個人都有罪，只是還沒被抓到|你身上有血腥味|F:2:躲進霧裡的殺人犯|一個殺了十幾口人的魔修躲進了黑霧，我追不進去。|heal\n阿七|f|在霧中採毒草的苗女|赤著腳，脖子上掛著一串獸牙|re|她說毒草和藥草是姊妹，看你怎麼用|毒死人的，也能救人|I:core1:2|族裡的巫醫要用妖丹煉解藥，我得湊兩顆一階妖丹回去。|herb\n獨眼龍|m|劫道的山匪頭子|獨眼，滿臉橫肉，說話卻出奇地客氣|jiao|他劫富不劫貧，劫完了還會留下回家的盤纏|此山是我開，留下買路財，不多，夠吃頓飯就行|F:1:黑吃黑的另一夥山匪|另一夥山匪搶了我的地盤，兄弟們都受了傷。你幫我，我以後不劫你。|heal\n柳三變|m|來山裡尋找靈感的詩人|喝得醉醺醺的，衣服上寫滿了詩|hua|他寫的詩沒人看得懂，他自己也看不懂|霧裡看花，花也看我|T:3|我丟了一卷詩稿在霧裡，那是我這輩子最好的詩。|honey\n骨婆|f|在山中收屍的老婦人|背著一捆白布，走路沒有聲音|tan|她說死在霧裡的人都很寂寞，她來陪他們最後一程|讓他們安心走吧|T:5|山谷裡又多了幾具屍骨，我一個人搬不動，可是他們該入土為安。|calm\n張麻子|m|在山中燒炭的炭工|臉上被炭灰抹得只剩一雙眼睛|han|他燒的炭是最好的，修士煉器都愛用|火要旺，人要直|F:0:搶炭的山魈|一隻山魈天天來搗亂，把我的炭窯都弄塌了。|iron\n蕭瑟|m|被雷劈過的落魄散修|頭髮全是捲的，身上還帶著焦味|tan|他說渡劫失敗是天意，從此不再修煉，只在山裡看雲|雲比我自在|W|我渡劫失敗，修為散了一半。我不知道該不該再試一次。|leimu\n小狐|f|化成人形的小狐妖|頭上的狐耳藏不住，一緊張尾巴就跑出來|qie|她偷偷溜出萬妖嶺，想看看人族的世界|我、我不是妖怪|F:1:追捕她的獵妖師|有個獵妖師一直在追我，我只是想看看人族的燈會。|honey\n姚大嘴|m|山中驛站的老闆|嗓門大得能把霧震散|hao|過路的人在他這裡吃飯，付不起錢就記帳，記了也不催|天冷，喝碗熱湯|I:core1:1|驛站的燈籠要用妖丹做燈芯，霧裡才看得見。我的用完了。|honey\n陸長風|m|宗門派來巡山的弟子|穿著整齊的宗門服，卻滿身是傷|re|他說巡山是弟子的本分，哪怕只剩一口氣|宗門的地界，妖物休想撒野|F:1:咬傷他的霧中蝠妖|一群蝠妖從霧裡衝出來，我的同伴都受了傷，我得回去報信。|heal\n黑寡婦|f|在山中開黑店的女人|塗著紅唇，指甲又長又尖|jiao|她的店裡賣的酒很香，喝了的人卻總是醒不過來|客官，喝一杯再走嘛|S:50|有個煞星在我店裡喝醉了不肯走，我得用錢請人把他弄走。|calm\n葉知秋|m|研究霧氣的老學究|隨身帶著一本寫滿數字的冊子|gu|他說黑霧是一座大陣的殘留，可是沒人信他|霧有規律，只是你們看不見|T:6|我得在霧中不同的地方取樣，一個人做不完。|ink\n阿炳|m|在山道上拉胡琴的瞎眼樂師|雙眼緊閉，琴聲卻能穿透濃霧|tan|他說眼睛瞎了，耳朵就聽得見霧裡的哭聲|你聽，有人在哭|W|我年輕時為了一首曲子，把自己的眼睛熬瞎了。值不值得，我到現在還不知道。|honey\n鍾離雪|f|來霧中尋找失蹤師兄的女弟子|握劍的手在發抖，卻一步也不肯退|re|她說師兄一定還活著|我不信他就這樣死了|F:2:困住她師兄的霧鬼|師兄被霧鬼困住了，我聽得見他的聲音，卻怎麼也找不到他。|heal\n王鐵匠|m|山腳下的鐵匠|胳膊比別人的腿還粗|hao|他打的刀能砍斷妖獸的骨頭，賣給窮人卻只收成本|好鐵要配好人|I:iron:3|有個獵戶等著我打一把刀去報仇，寒鐵卻還差三塊。|copper\n麻姑|f|山中採蘑菇的婦人|背著竹簍，手裡的蘑菇五顏六色|hua|她說哪種蘑菇能吃哪種會死，她嚐過就知道|這朵紅的，吃了會看見死去的人|T:2|我男人吃錯了蘑菇，躺了三天還沒醒。我得去採解毒的草。|herb\n趙無極|m|在霧中修煉邪功的魔修|臉色青黑，身上纏著黑氣|ao|他說正道都是偽君子，只有他活得真|你也想變強，不是嗎|W|我修了邪功，回不了頭了。可是我娘……還在等我回家。|calm\n羊倌老吳|m|在山坡上放羊的老人|手裡一根羊鞭，嘴裡哼著聽不懂的山歌|han|他的羊從不走進霧裡，他說羊比人聰明|霧裡沒有草，只有狼|F:0:叼羊的霧狼|一頭霧狼天天來叼我的羊，再這樣下去就沒羊了。|honey\n小石頭|m|礦工的兒子|瘦瘦小小，眼睛卻很亮|re|他說長大了要當修士，把霧裡的妖怪都打跑|我以後要保護我爹|I:qi:1|我想修仙，可是沒錢買丹藥。我爹說等我長大，可我等不及了。|honey\n花蝴蝶|f|在霧中行騙的女賊|臉上帶著甜甜的笑，手卻伸進了你的口袋|jiao|她說騙壞人不算騙|哎呀，不好意思，認錯人了|S:40|我騙錯了人，騙到了一個黑道老大的頭上。他放話要我的命。|calm\n苦禪|m|在霧中坐關的老僧|身上長滿了青苔，像一塊石頭|tan|他已經坐了五十年，說要等霧散了才起來|霧不散，我不起|W|五十年了，霧還沒散。我開始懷疑，是霧沒散，還是我的心沒散。|herb\n龍阿四|m|走鏢的鏢師|一身短打，腰間掛著鏢局的令牌|re|他說鏢在人在，鏢丟人亡|這趟鏢，誰也別想劫|F:1:劫鏢的妖匪|有一夥妖匪盯上了我的鏢車，我一個人護不住。|heal\n葛優|m|在霧中迷路的商隊管事|胖胖的，一直在擦汗|qie|他的商隊在霧裡走散了，只剩他一個人|天啊，我的貨，我的貨|T:3|我的夥計們都走散了，我得找到他們，不然我回去沒法交代。|qi\n寒鴉|f|在霧中刺探情報的密探|聲音沙啞，穿一身灰衣，像霧的一部分|yi|她說她是替某個宗門做事，問是哪個她就不說話|你看見了不該看的|F:2:追殺她的另一名密探|我拿到了一份情報，可是有人一路追殺我。|calm\n楊老憨|m|住在霧邊的老農|一輩子沒離開過這片山|han|他說霧裡有神仙，也有鬼，看你遇到哪一個|好人遇神，壞人遇鬼|I:heal:1|我老伴兒摔斷了腿，郎中說要回春丹才能好，我買不起。|qi\n謝玄|m|山中隱居的棋士|和自己下棋，一下就是一整天|gu|他說人生如棋，落子無悔|你會下棋嗎|W|我年輕時下錯了一步棋，害死了我的兄弟。從此我只跟自己下。|ink\n小蠻|f|山寨大當家的女兒|騎著一頭黑豹，腰間插著兩把匕首|ao|她說山寨的規矩她說了算|看什麼看，沒見過美人啊|F:1:想吞併山寨的妖王手下|有個妖王的手下想吞了我們山寨，我爹病了，只能靠我了。|core1\n范老闆|m|山中客棧的老闆|笑瞇瞇的，手裡永遠在擦一個杯子|qian|他的客棧房錢貴，但是霧裡只有他一家|不住？那您就睡霧裡吧|I:core1:2|客棧的護陣要用妖丹續命，不然霧裡的東西就要闖進來了。|honey\n空明|m|下山歷練的小和尚|光頭圓臉，見了誰都雙手合十|wen|他說出家人慈悲為懷，連妖怪也要渡|施主，妖怪也是眾生|T:4|師父讓我把一本經書送到山那邊的寺廟，可是霧太大，我走不過去。|honey\n魏老三|m|專挖古墓的盜墓賊|手上全是老繭，身上帶著一股土味|jiao|他說死人的東西，活人用才不浪費|這叫物盡其用|S:45|我挖到一座大墓，可是要請幫手才挖得開。先墊點錢，挖到了分你三成。|copper\n白頭翁|m|研究草藥的老神醫|頭髮全白，眉毛也白，鬍子也白|tan|他說霧裡的毒草，能治人間的瘟疫|毒和藥，只隔一線|I:herb:4|山下起了瘟疫，我得用凝露草配霧裡的毒草煉藥。|lingzhi\n朱砂|f|在霧中尋找父親遺骸的少女|一身孝衣，手裡捧著一個骨灰罈|qie|她說父親進霧裡採藥就沒再出來|爹，我來帶你回家了|F:1:守著屍骨的霧蛇|我找到我爹了，可是有條大蛇盤在他身上，我、我不敢過去。|honey\n鐵牛|m|替修士扛東西的苦力|個子高大，背上的貨堆得像小山|han|他說一步一個腳印，總能走到|東西重，路要慢慢走|T:3|雇我的修士死在霧裡了，我得把他的東西送回宗門，這是答應過的。|qi");
+wnLoad('mist',"燕三|m|在黑霧裡帶路的嚮導|左眼蒙著黑布，說是被霧裡的東西挖走的|jiao|他帶路收雙倍的錢，說另一半是買命錢|跟緊我，走丟了可不退錢|S:40|上回帶的客人死在霧裡，家屬要我賠錢，我、我手頭緊。|heal\n石敢當|m|在山中守礦的老礦工|渾身是礦灰，咳嗽聲像拉破風箱|han|他在礦裡待了一輩子，說石頭會說話|聽，山在喘氣|F:1:礦洞裡的石甲蟲|礦洞深處鑽出一窩石甲蟲，已經咬死兩個工人了。|iron\n冷月|f|獨行的女劍客|一身黑衣，劍穗是褪了色的紅|gu|她殺妖從不說話，殺完了就坐在屍體旁邊擦劍|別擋路|F:2:她追了三年的妖狼王|那頭妖狼王殺了我全家。我追了牠三年，昨天終於找到牠的巢了。|core2\n包打聽|m|專賣消息的山中商人|一雙小眼睛滴溜溜地轉，袖子裡塞滿了紙條|hua|山裡哪裡有寶、哪裡有妖、誰欠了誰，他都知道|消息嘛，一兩靈石一條|S:30|我賣錯了一條消息，害人掉進了陷阱。人家要我賠，不然要我的命。|qi\n屠千秋|m|殺過上百頭妖獸的老獵妖師|滿頭白髮，背上的刀比門板還寬|ao|他說現在的年輕修士都是軟腳蝦|老夫殺妖的時候，你爺爺還沒出生|F:2:吃掉他徒弟的血影豹|我那不成器的徒弟被一頭血影豹叼走了。老夫……老夫老了，打不動了。|core2\n霧娘|f|住在霧中小屋的神秘女人|看不清她的臉，只聽得見她的聲音|yi|沒人知道她在霧裡住了多久，也沒人敢問|你迷路了嗎|W|我在等一個人帶我出霧。可是我已經忘了，自己為什麼要進來。|calm\n二愣子|m|上山砍柴迷了路的少年|抱著一把斧頭瑟瑟發抖|qie|他已經在霧裡轉了三天，餓得眼冒金星|有、有鬼啊|T:2|我想回家，可是到處都是霧，我分不清東南西北。|qi\n鐵面判官|m|專抓逃犯的捕快|臉上戴著一張鐵面具，從不摘下|yi|他說每個人都有罪，只是還沒被抓到|你身上有血腥味|F:2:躲進霧裡的殺人犯|一個殺了十幾口人的魔修躲進了黑霧，我追不進去。|heal\n阿七|f|在霧中採毒草的苗女|赤著腳，脖子上掛著一串獸牙|re|她說毒草和藥草是姊妹，看你怎麼用|毒死人的，也能救人|I:core1:2|族裡的巫醫要用妖丹煉解藥，我得湊兩顆黃階妖丹回去。|herb\n獨眼龍|m|劫道的山匪頭子|獨眼，滿臉橫肉，說話卻出奇地客氣|jiao|他劫富不劫貧，劫完了還會留下回家的盤纏|此山是我開，留下買路財，不多，夠吃頓飯就行|F:1:黑吃黑的另一夥山匪|另一夥山匪搶了我的地盤，兄弟們都受了傷。你幫我，我以後不劫你。|heal\n柳三變|m|來山裡尋找靈感的詩人|喝得醉醺醺的，衣服上寫滿了詩|hua|他寫的詩沒人看得懂，他自己也看不懂|霧裡看花，花也看我|T:3|我丟了一卷詩稿在霧裡，那是我這輩子最好的詩。|honey\n骨婆|f|在山中收屍的老婦人|背著一捆白布，走路沒有聲音|tan|她說死在霧裡的人都很寂寞，她來陪他們最後一程|讓他們安心走吧|T:5|山谷裡又多了幾具屍骨，我一個人搬不動，可是他們該入土為安。|calm\n張麻子|m|在山中燒炭的炭工|臉上被炭灰抹得只剩一雙眼睛|han|他燒的炭是最好的，修士煉器都愛用|火要旺，人要直|F:0:搶炭的山魈|一隻山魈天天來搗亂，把我的炭窯都弄塌了。|iron\n蕭瑟|m|被雷劈過的落魄散修|頭髮全是捲的，身上還帶著焦味|tan|他說渡劫失敗是天意，從此不再修煉，只在山裡看雲|雲比我自在|W|我渡劫失敗，修為散了一半。我不知道該不該再試一次。|leimu\n小狐|f|化成人形的小狐妖|頭上的狐耳藏不住，一緊張尾巴就跑出來|qie|她偷偷溜出萬妖嶺，想看看人族的世界|我、我不是妖怪|F:1:追捕她的獵妖師|有個獵妖師一直在追我，我只是想看看人族的燈會。|honey\n姚大嘴|m|山中驛站的老闆|嗓門大得能把霧震散|hao|過路的人在他這裡吃飯，付不起錢就記帳，記了也不催|天冷，喝碗熱湯|I:core1:1|驛站的燈籠要用妖丹做燈芯，霧裡才看得見。我的用完了。|honey\n陸長風|m|宗門派來巡山的弟子|穿著整齊的宗門服，卻滿身是傷|re|他說巡山是弟子的本分，哪怕只剩一口氣|宗門的地界，妖物休想撒野|F:1:咬傷他的霧中蝠妖|一群蝠妖從霧裡衝出來，我的同伴都受了傷，我得回去報信。|heal\n黑寡婦|f|在山中開黑店的女人|塗著紅唇，指甲又長又尖|jiao|她的店裡賣的酒很香，喝了的人卻總是醒不過來|客官，喝一杯再走嘛|S:50|有個煞星在我店裡喝醉了不肯走，我得用錢請人把他弄走。|calm\n葉知秋|m|研究霧氣的老學究|隨身帶著一本寫滿數字的冊子|gu|他說黑霧是一座大陣的殘留，可是沒人信他|霧有規律，只是你們看不見|T:6|我得在霧中不同的地方取樣，一個人做不完。|ink\n阿炳|m|在山道上拉胡琴的瞎眼樂師|雙眼緊閉，琴聲卻能穿透濃霧|tan|他說眼睛瞎了，耳朵就聽得見霧裡的哭聲|你聽，有人在哭|W|我年輕時為了一首曲子，把自己的眼睛熬瞎了。值不值得，我到現在還不知道。|honey\n鍾離雪|f|來霧中尋找失蹤師兄的女弟子|握劍的手在發抖，卻一步也不肯退|re|她說師兄一定還活著|我不信他就這樣死了|F:2:困住她師兄的霧鬼|師兄被霧鬼困住了，我聽得見他的聲音，卻怎麼也找不到他。|heal\n王鐵匠|m|山腳下的鐵匠|胳膊比別人的腿還粗|hao|他打的刀能砍斷妖獸的骨頭，賣給窮人卻只收成本|好鐵要配好人|I:iron:3|有個獵戶等著我打一把刀去報仇，寒鐵卻還差三塊。|copper\n麻姑|f|山中採蘑菇的婦人|背著竹簍，手裡的蘑菇五顏六色|hua|她說哪種蘑菇能吃哪種會死，她嚐過就知道|這朵紅的，吃了會看見死去的人|T:2|我男人吃錯了蘑菇，躺了三天還沒醒。我得去採解毒的草。|herb\n趙無極|m|在霧中修煉邪功的魔修|臉色青黑，身上纏著黑氣|ao|他說正道都是偽君子，只有他活得真|你也想變強，不是嗎|W|我修了邪功，回不了頭了。可是我娘……還在等我回家。|calm\n羊倌老吳|m|在山坡上放羊的老人|手裡一根羊鞭，嘴裡哼著聽不懂的山歌|han|他的羊從不走進霧裡，他說羊比人聰明|霧裡沒有草，只有狼|F:0:叼羊的霧狼|一頭霧狼天天來叼我的羊，再這樣下去就沒羊了。|honey\n小石頭|m|礦工的兒子|瘦瘦小小，眼睛卻很亮|re|他說長大了要當修士，把霧裡的妖怪都打跑|我以後要保護我爹|I:qi:1|我想修仙，可是沒錢買丹藥。我爹說等我長大，可我等不及了。|honey\n花蝴蝶|f|在霧中行騙的女賊|臉上帶著甜甜的笑，手卻伸進了你的口袋|jiao|她說騙壞人不算騙|哎呀，不好意思，認錯人了|S:40|我騙錯了人，騙到了一個黑道老大的頭上。他放話要我的命。|calm\n苦禪|m|在霧中坐關的老僧|身上長滿了青苔，像一塊石頭|tan|他已經坐了五十年，說要等霧散了才起來|霧不散，我不起|W|五十年了，霧還沒散。我開始懷疑，是霧沒散，還是我的心沒散。|herb\n龍阿四|m|走鏢的鏢師|一身短打，腰間掛著鏢局的令牌|re|他說鏢在人在，鏢丟人亡|這趟鏢，誰也別想劫|F:1:劫鏢的妖匪|有一夥妖匪盯上了我的鏢車，我一個人護不住。|heal\n葛優|m|在霧中迷路的商隊管事|胖胖的，一直在擦汗|qie|他的商隊在霧裡走散了，只剩他一個人|天啊，我的貨，我的貨|T:3|我的夥計們都走散了，我得找到他們，不然我回去沒法交代。|qi\n寒鴉|f|在霧中刺探情報的密探|聲音沙啞，穿一身灰衣，像霧的一部分|yi|她說她是替某個宗門做事，問是哪個她就不說話|你看見了不該看的|F:2:追殺她的另一名密探|我拿到了一份情報，可是有人一路追殺我。|calm\n楊老憨|m|住在霧邊的老農|一輩子沒離開過這片山|han|他說霧裡有神仙，也有鬼，看你遇到哪一個|好人遇神，壞人遇鬼|I:heal:1|我老伴兒摔斷了腿，郎中說要回春丹才能好，我買不起。|qi\n謝玄|m|山中隱居的棋士|和自己下棋，一下就是一整天|gu|他說人生如棋，落子無悔|你會下棋嗎|W|我年輕時下錯了一步棋，害死了我的兄弟。從此我只跟自己下。|ink\n小蠻|f|山寨大當家的女兒|騎著一頭黑豹，腰間插著兩把匕首|ao|她說山寨的規矩她說了算|看什麼看，沒見過美人啊|F:1:想吞併山寨的妖王手下|有個妖王的手下想吞了我們山寨，我爹病了，只能靠我了。|core1\n范老闆|m|山中客棧的老闆|笑瞇瞇的，手裡永遠在擦一個杯子|qian|他的客棧房錢貴，但是霧裡只有他一家|不住？那您就睡霧裡吧|I:core1:2|客棧的護陣要用妖丹續命，不然霧裡的東西就要闖進來了。|honey\n空明|m|下山歷練的小和尚|光頭圓臉，見了誰都雙手合十|wen|他說出家人慈悲為懷，連妖怪也要渡|施主，妖怪也是眾生|T:4|師父讓我把一本經書送到山那邊的寺廟，可是霧太大，我走不過去。|honey\n魏老三|m|專挖古墓的盜墓賊|手上全是老繭，身上帶著一股土味|jiao|他說死人的東西，活人用才不浪費|這叫物盡其用|S:45|我挖到一座大墓，可是要請幫手才挖得開。先墊點錢，挖到了分你三成。|copper\n白頭翁|m|研究草藥的老神醫|頭髮全白，眉毛也白，鬍子也白|tan|他說霧裡的毒草，能治人間的瘟疫|毒和藥，只隔一線|I:herb:4|山下起了瘟疫，我得用凝露草配霧裡的毒草煉藥。|lingzhi\n朱砂|f|在霧中尋找父親遺骸的少女|一身孝衣，手裡捧著一個骨灰罈|qie|她說父親進霧裡採藥就沒再出來|爹，我來帶你回家了|F:1:守著屍骨的霧蛇|我找到我爹了，可是有條大蛇盤在他身上，我、我不敢過去。|honey\n鐵牛|m|替修士扛東西的苦力|個子高大，背上的貨堆得像小山|han|他說一步一個腳印，總能走到|東西重，路要慢慢走|T:3|雇我的修士死在霧裡了，我得把他的東西送回宗門，這是答應過的。|qi");
 wnLoad('ruin',"古不語|m|守了遺跡一輩子的老守墓人|鬍子拖到地上，手裡提著一盞永不熄的燈|gu|他說遺跡裡的東西都是有主的，只是主人睡著了|別吵醒他們|W|我守了六十年，還沒等到那位主人回來。我怕我等不到了。|calm\n鑽地鼠|m|專鑽遺跡的尋寶人|瘦小精幹，一身土色，鼻子特別靈|jiao|他說他能聞出寶貝的味道，十次有三次是真的|這裡，這裡有寶氣|S:40|我找到一個密室，可是要先付錢請陣法師開門，挖到了分你一半。|copper\n沈墨|m|研究古文字的書院學者|戴著水晶片做的眼鏡，衣襟上全是墨漬|hua|他能讀懂上古的碑文，講起來三天三夜都講不完|你知道這個字怎麼念嗎|T:5|我得把這面石壁上的字拓下來，可是一個人拓不完，石壁又在崩塌。|ink\n蘇小陣|f|天才少女陣法師|十四五歲，手指在空中比劃著別人看不懂的紋路|ao|她破陣從不失手，卻總是忘記帶乾糧|這種陣，我閉著眼都能破|I:fz1:3|我想用黃符紙畫一張陣圖試試新想法，可是帶來的都用完了。|ink\n石翁|m|在遺跡外賣乾糧的老人|擺著一個小攤，賣燒餅和清水|hao|進遺跡的人他都賣，出來的人他都送|活著出來就好，這個不收錢|I:qi:1|我孫子想進遺跡試試運氣，我只想給他一顆聚氣丹防身。|herb\n無面|f|戴著白色面具的神秘女修|面具上沒有五官，只有兩個眼洞|yi|沒人見過她的臉，也沒人知道她找什麼|你也是來找東西的|W|我在找我的臉。三十年前，我被一座古陣奪走了它。|calm\n胖頭陀|m|在遺跡裡迷路的胖和尚|圓滾滾的，卡在一道石縫裡出不來|hua|他說他是來找舍利的，找著找著就找到這裡來了|施主，拉貧僧一把|T:1|貧僧卡住了，阿彌陀佛，施主拉一把吧。|honey\n韓鐵|m|遺跡外營地的保鏢|一身鎧甲，從不笑|gu|他護過的人都活著出來了，除了一個|我只負責活人|F:2:從遺跡裡爬出來的古屍|有一具古屍從地宮爬出來了，營地裡都是普通人。|heal\n金不換|m|收購古寶的掮客|十根手指戴了九個戒指|qian|他收古寶的價錢永遠是市價的一半|這東西，也就值這個數|I:copper:2|有個主顧訂了一件古器，要用赤銅修補，貨還差兩塊。|star\n林小書|f|跟著師父來遺跡抄經的小書童|揹著一個比她還大的書箱|qie|她一看見骷髏就嚇得把書掉了一地|師、師父，那個在動|I:ink:2|師父讓我抄完這部殘經才能回去，可是墨用完了。|honey\n歐陽烈|m|自負的年輕劍修|劍眉星目，劍不離身|re|他說遺跡的守護獸是天下最好的磨劍石|來，跟我一起闖|F:2:鎮守石門的石像傀儡|我一個人闖不過那道石門，石像傀儡太硬了。|core2\n晏婆婆|f|在遺跡外熬湯的老婦人|鍋裡永遠熬著一鍋看不出是什麼的湯|wen|她說進遺跡的人都需要一碗熱湯壓壓驚|喝了湯，就不怕了|I:herb:3|湯裡的凝露草用完了，沒有它，湯就壓不住陰氣。|honey\n魯七|m|會修古陣的老匠人|手上纏滿了符線|han|他說古人的陣法比今人的好，因為古人有耐心|慢慢來，陣法急不得|T:6|遺跡外圍的護陣快塌了，我得修好它，不然營地會被陰氣淹沒。|fz1\n秋水|f|被困在遺跡裡的殘魂|淡淡的影子，像一縷煙|tan|她說她已經在這裡三百年了，忘了自己是誰|你能看見我嗎|W|我想起來了一點點：我在等一個人。可是三百年了，他還會來嗎。|calm\n黃三|m|專門偷別人寶貝的賊|瘦得像猴子，手快得像閃電|jiao|他說遺跡裡的寶貝誰拿到就是誰的|哎呀，你的錢袋掉了，我幫你撿起來|S:35|我偷錯了東西，偷了一個魔修的令牌。他要我拿錢贖命。|copper\n宇文朔|m|來遺跡尋找家族傳承的世家公子|錦衣玉帶，身後跟著三個家僕|ao|他說遺跡是他祖上留下的，誰也別想跟他搶|這是我宇文家的東西|F:1:搶他傳承的散修|有幾個散修搶在我前面進了祖祠，我的家僕都是廢物。|star\n小蝶|f|跟著父親來遺跡挖寶的少女|臉上沾著泥巴，眼睛卻很亮|re|她說她要找到傳說中的不死藥，給病重的娘吃|我一定要找到|F:1:守護藥圃的古陣靈|遺跡深處有一片藥圃，可是有一個陣靈守著，我爹打不過。|herb\n慕容白|m|研究古代符籙的符師|手上永遠拿著一支筆，在空中比劃|gu|他說古符比今符強十倍，可惜沒人懂|這一筆，失傳了三千年|I:fz1:4|我要用古法重繪一道符，黃符紙要四張，我只剩一張了。|ink\n牛二|m|遺跡營地的伙夫|一身油膩，炒菜的鍋比臉盆還大|hao|他做的飯是營地裡唯一讓人笑出來的東西|吃飽了才有力氣挖|T:2|營地裡來了好多人，我一個人炒不過來，幫把手吧！|honey\n司徒靜|f|陣法世家的大小姐|手裡拿著一把精緻的羅盤|ao|她說遺跡的陣法在她眼裡就是小孩子的遊戲|讓開，別擋本小姐的路|I:copper:1|我的羅盤壞了，要用赤銅修。在這種地方，竟然買不到。|star\n阿木|m|跟著尋寶隊的挑夫|沉默寡言，背上的東西是別人的兩倍|han|他說挑夫不問寶貝，只管挑擔子|挑完了，有飯吃|T:3|尋寶隊把我丟下了，說我走得慢。我得把他們的東西送回去。|qi\n鬼手七|m|拆陣拆斷了三根手指的老陣師|說話時總是習慣性地摸斷指|gu|他說每一道陣都有它的脾氣|陣法會咬人|W|我年輕時破陣害死了師兄。從此我只拆陣，不佈陣。|zpu\n月嬋|f|遺跡外營地的女大夫|手上總是乾乾淨淨，衣服上卻是血跡|wen|她說從遺跡出來的人，十個有八個需要她|別動，我先替你止血|I:heal:2|營地裡受傷的人太多了，回春丹不夠用。|herb\n郝貪|m|貪財的落魄修士|一雙眼睛只盯著別人身上的寶貝|qian|他說他只是想要一點點，每次都要很多很多|給我一點，就一點|S:30|我欠了賭債，不還就要被剁手指。借我點，我挖到寶就還你。|copper\n空空兒|m|會穿牆術的怪人|整個人看起來像一團影子|hua|他說牆是假的，只是你以為它在那裡|你看，牆後面還有牆|T:4|我在牆裡迷路了，出不來，你在外面敲敲，讓我聽聽方向。|honey\n皇甫雲|f|來遺跡尋找師父遺物的女修|一身素白，鬢邊別著一朵白花|tan|她說師父死在這裡，她只想把師父的劍帶回去|劍回去了，師父也就回去了|F:2:佔據她師父洞府的屍王|師父的洞府被一具屍王佔了，我打不過它。|calm\n老鼠精|f|化形的鼠妖，在遺跡裡安家|灰撲撲的，說話吱吱喳喳|qie|她說遺跡是她的家，人類來了她就躲起來|你、你不會吃我吧|F:0:佔了她窩的貓妖|一隻貓妖佔了我的窩，我的孩子們都沒地方住了。|herb\n程大膽|m|自稱天不怕地不怕的散修|嗓門很大，腳卻在發抖|qie|他說他要一個人闖地宮，說完就躲到你身後|我、我只是在試探你膽子大不大|T:2|我答應了朋友要闖地宮一層，可是我一個人……你陪我走一趟就好。|qi\n黎老|m|遺跡周邊村落的村長|拄著拐杖，說話慢慢的|wen|他說遺跡帶來了財富，也帶來了災禍|平安就好，寶貝不重要|F:1:從遺跡裡跑出來的陰兵|遺跡裡跑出了一隊陰兵，晚上在村子裡遊蕩，孩子們都不敢出門。|honey\n柳如煙|f|在遺跡外營地唱曲的歌女|嗓子很好，眼神卻很空|tan|她說她唱的是遺跡裡傳出來的曲子|這首曲子，三千年前有人唱過|W|我每晚都夢見一個古人在唱歌，醒來就會唱了。我是不是被什麼附身了。|calm\n蠻牛|m|力大無窮的體修|赤著上身，肌肉像石頭|re|他說體修不靠法寶，靠拳頭|來，打我一拳試試|F:2:地宮裡的銅甲屍|地宮裡有一具銅甲屍，我的拳頭打不穿它的甲。|core2\n馮半城|m|富甲一方的大商人|穿金戴銀，到哪都有人抬轎|ao|他說遺跡裡的東西他全包了|開個價，我全要|I:star:1|我想買一件古寶送給上司，聽說要星辰砂才能啟動。|copper\n小青|f|遺跡裡的看門古傀儡|一個木頭做的少女，關節會咯吱作響|han|她說她的主人讓她守門，她就一直守|主人說，不能讓人進去|T:3|我的關節壞了，動不了。你能幫我修一修嗎？|iron\n雲中鶴|m|雲遊四方的老散修|仙風道骨，腰間掛著一個酒葫蘆|tan|他說遺跡不過是古人的家，進去要敲門|打擾了，打擾了|W|我年輕時在這裡得了一件寶貝，害死了一個朋友。我來還給他。|honey");
-wnLoad('beast',"狼女|f|被狼群養大的女孩|頭髮亂蓬蓬的，眼神像狼一樣警覺|yi|她不太會說人話，卻聽得懂每一聲狼嚎|你，人。人，壞|F:1:要殺她狼媽媽的獵妖師|獵妖師要殺狼媽媽，狼媽媽是好狼，沒有吃過人。|core1\n熊大|m|萬妖嶺邊的熊妖獵戶|說是獵戶，其實自己就是一頭化形的熊妖|han|他說他吃素，見了人卻還是會流口水|俺、俺真的吃素|I:honey:3|俺想給山下的小孩送蜂蜜，可是俺的蜂巢被人搗了。|herb\n白七爺|m|萬妖嶺的老狐妖|白髮白眉，笑起來眼睛瞇成一條縫|jiao|他說人族的修士都很傻，可是他喜歡傻的人|小友，來喝杯茶|S:50|我欠了妖王一筆債，不還的話，我的尾巴要被剁一條。|honey\n馴獸師阿古|m|御獸宗出身的流浪馴獸師|身上總趴著幾隻小獸|wen|他說妖獸也有心，只是人族不懂|摸摸牠，牠不咬你|I:core1:2|我收養的小獸們餓了，要用妖丹餵。|honey\n鐵爪|m|退隱的獵妖師|雙手是鐵打的義肢，走路一瘸一拐|gu|他說他殺了一輩子的妖，現在只想種菜|不殺了，殺不完的|W|我殺了一頭懷孕的母狼，那隻小狼現在長大了，每晚都在我屋外嚎。|calm\n彩鳳|f|化形的鳥妖歌姬|羽衣五彩斑斕，聲音像清泉|ao|她說人族的歌難聽死了|你們人族，唱的都是什麼東西|F:1:想抓她做籠中鳥的富商打手|有個富商想抓我回去關在籠子裡唱歌，他的手下一直追我。|honey\n小石猴|m|頑皮的猴妖|個子小小，手裡總是抓著別人的東西|jiao|他說拿東西不算偷，是借|嘿嘿，借來玩玩|S:25|我借了猴王的桃子，不小心吃掉了。他要我賠，我沒錢。|honey\n巫老|m|部落的老巫醫|臉上畫著油彩，脖子上掛滿了骨頭|tan|他說妖和人本是一家，後來吵架了|祖先說，萬物有靈|I:core2:1|部落的聖火要熄了，需要一顆二階妖丹才能點燃。|herb\n虎妞|f|部落的女戰士|身上披著虎皮，手持長矛|re|她說部落的女人比男人還能打|來，跟我比比|F:2:闖進部落的妖虎|一頭成了精的妖虎闖進部落，抓走了三個孩子。|core2\n青鱗|m|化形的蛇妖|皮膚上有若隱若現的鱗片，眼睛是豎瞳|yi|他說人族看見蛇就打，他不信任何人|你手裡拿的是什麼|W|我救過一個人族的孩子，可是他爹看見我，拿著鋤頭追了我三里地。|herb\n大黃|m|會說人話的老黃狗|毛色斑白，走路很慢|han|他說他活了一百年，看過好多主人|汪，你身上有好人味|T:3|我的老主人去世了，我想在他墳前守幾天，可是山裡有狼。|honey\n花姑子|f|山中開客棧的貓妖|笑起來有兩顆小虎牙，喜歡捉弄客人|hua|她說她的客棧只收有趣的客人|客官，你夠有趣嗎|T:2|客棧裡來了一群兇巴巴的客人，你幫我陪他們喝兩杯吧。|honey\n獨角|m|頭上長角的牛妖|脾氣很暴躁，一言不合就頂人|re|他說他是萬妖嶺第一勇士|不服？來頂一頂|F:1:搶他地盤的野豬妖|一群野豬妖搶了我的地盤，我一個打不過一群。|core1\n月牙兒|f|化形不久的兔妖|耳朵還收不起來，一害怕就抖|qie|她說她想去人族的城裡看看|人族的城裡，有胡蘿蔔嗎|T:3|我想去山下的城裡看燈會，可是我不敢一個人去。|herb\n黑山老妖|m|自稱黑山之主的老妖|長得很兇，說話卻很文雅|ao|他說他當年也是讀過書的|老夫當年，也曾考過秀才|W|我活了五百年，忘了自己是怎麼變成妖的。我原本，好像是個人。|ink\n蜂后|f|萬妖嶺的蜂妖首領|身後總跟著一群嗡嗡作響的蜜蜂|qian|她的蜂蜜是萬妖嶺最好的，價錢也是最貴的|一滴蜜，一滴血汗|F:1:偷蜜的熊妖|有一頭熊妖天天來偷我的蜜，我的孩子們都被拍死了好多。|honey\n陸壓|m|被逐出妖族的混血兒|一半人臉，一半妖紋|gu|他說人族不要他，妖族也不要他|我是什麼，我也不知道|W|我想去找我娘，她是人族。可是我怕她看見我的樣子會害怕。|calm\n小龜|m|活了三百年的烏龜妖|慢吞吞的，一句話要說半天|tan|他說急什麼，反正活得長|慢……慢……來|T:5|我……想……去……湖邊……看……看……日出，太……遠了……|herb\n赤焰|f|火狐妖|尾巴尖上帶著火苗，脾氣也像火|re|她說她要當萬妖嶺第一美妖|看我的狐火|I:lingzhi:1|我要用火靈芝修煉狐火，這樣就能打贏那隻臭白狐了。|honey\n苗老爹|m|萬妖嶺邊的採藥老人|一輩子住在妖獸地盤旁，從沒被咬過|han|他說只要你不惹牠們，牠們也不惹你|互不相犯，日子就太平|I:heal:1|我救了一頭受傷的小鹿妖，牠的傷口化膿了，要回春丹。|herb\n蝙蝠先生|m|倒掛在樹上說話的蝠妖|穿著一身黑袍，白天總是瞇著眼|hua|他說夜裡的萬妖嶺比白天熱鬧多了|晚上來，晚上才有意思|T:2|我白天看不清東西，能幫我把這封信送到山洞那邊嗎？|honey\n鹿仙|f|萬妖嶺的鹿妖醫者|頭上長著漂亮的鹿角，身上有藥香|wen|她替妖獸看病，也替人看病|不管是人是妖，痛都是一樣的|I:herb:4|妖獸們生病了，我需要凝露草配藥。|lingzhi\n野狗幫老大|m|一群野狗妖的頭頭|一身傷疤，說話很江湖|jiao|他說他們野狗幫講義氣，給錢就辦事|給錢，什麼都好說|S:40|兄弟們好幾天沒吃東西了，你借點錢，以後你的事我們包了。|core1\n石頭人|m|石頭化形的妖精|全身都是石頭，走起路來轟隆隆|han|他說他是一塊石頭，所以不會說謊|我，石頭，不說謊|F:1:想把他碾碎的煉器師|有個煉器師想把我抓去煉成法寶，我不想被煉。|iron\n九尾小狐|f|萬妖嶺最小的九尾狐|只有一條尾巴，說另外八條還在長|ao|她說她以後會是萬妖嶺最厲害的妖|等我長出九條尾巴，你們都得聽我的|I:core2:1|我需要二階妖丹修煉，這樣才能長出第二條尾巴。|honey\n巴蛇|m|萬妖嶺的巨蛇|身體比樹還粗，卻很溫順|tan|他說他吃飽了就睡，睡醒了再吃|吃飽了，就不想打架了|W|我年輕時吃過一個人，到現在還記得他的眼神。|herb\n金翅|m|驕傲的鷹妖|翅膀展開比屋子還大|ao|他說天空是他的，誰也別想飛得比他高|地上的螻蟻|F:2:搶他巢穴的雷鵰|一頭雷鵰佔了我的巢，我的蛋還在裡面。|core2\n豬八|m|貪吃的豬妖|圓滾滾的，嘴裡永遠在嚼東西|hao|他說吃是天下第一大事|來來來，一起吃|I:honey:2|我想吃靈蜂蜜，可是蜂后不賣給我，說我上次吃了沒給錢。|herb\n畫皮|f|會變臉的妖|每次見她都是不同的臉|jiao|她說臉只是一張皮，換一張又何妨|你喜歡哪一張臉|W|我換了太多張臉，忘了自己原本長什麼樣子了。|calm\n山魈|m|萬妖嶺的山魈|長得很嚇人，卻喜歡跟人開玩笑|hua|他說他嚇人只是想跟人說說話|嘿！嚇到你了吧|T:2|我想學人族說故事，你教教我吧。|honey\n老樹精|m|活了千年的樹精|臉長在樹幹上，說話時樹葉沙沙作響|tan|他說他看過萬妖嶺的興衰|千年了，什麼都見過了|T:5|有人在砍我的根，我動不了，你能幫我守幾天嗎？|herb\n白狼|m|狼群的頭狼|一身雪白，眼神冷冽|yi|他說人族最狡猾|人族，最不可信|F:2:屠殺狼群的獵妖隊|獵妖隊殺了我一半的族人，我必須保護剩下的。|core2\n小蛟|m|還沒化龍的小蛟|頭上剛冒出兩個小角|re|他說他以後一定會化龍|等我化了龍，就帶你飛|I:core1:3|我要吃妖丹才能長大，可是我打不過那些大妖怪。|honey\n狐婆婆|f|萬妖嶺的老狐狸|老得掉了牙，卻還是很愛美|hua|她說她年輕時是萬妖嶺第一美狐|我年輕的時候啊|I:honey:1|我想吃點甜的，年紀大了，就想吃點甜的。|herb\n牛魔|m|萬妖嶺的牛妖大王手下|一身肌肉，腦子卻不太靈光|han|他說大王讓他守山口，他就守|大王說，不讓過|T:3|大王讓我守山口，可是我好想回家看看我娘。你幫我守三天？|core1\n老蚌|f|萬妖嶺溪邊的蚌精婆婆|殼上長滿了青苔，說話時會吐泡泡|tan|她說溪水流了一千年，她就在這裡聽了一千年|咕嘟，坐下歇歇|I:herb:2|溪水被上游的毒蜈蚣弄髒了，我想用凝露草淨一淨水。|honey");
+wnLoad('beast',"狼女|f|被狼群養大的女孩|頭髮亂蓬蓬的，眼神像狼一樣警覺|yi|她不太會說人話，卻聽得懂每一聲狼嚎|你，人。人，壞|F:1:要殺她狼媽媽的獵妖師|獵妖師要殺狼媽媽，狼媽媽是好狼，沒有吃過人。|core1\n熊大|m|萬妖嶺邊的熊妖獵戶|說是獵戶，其實自己就是一頭化形的熊妖|han|他說他吃素，見了人卻還是會流口水|俺、俺真的吃素|I:honey:3|俺想給山下的小孩送蜂蜜，可是俺的蜂巢被人搗了。|herb\n白七爺|m|萬妖嶺的老狐妖|白髮白眉，笑起來眼睛瞇成一條縫|jiao|他說人族的修士都很傻，可是他喜歡傻的人|小友，來喝杯茶|S:50|我欠了妖王一筆債，不還的話，我的尾巴要被剁一條。|honey\n馴獸師阿古|m|御獸宗出身的流浪馴獸師|身上總趴著幾隻小獸|wen|他說妖獸也有心，只是人族不懂|摸摸牠，牠不咬你|I:core1:2|我收養的小獸們餓了，要用妖丹餵。|honey\n鐵爪|m|退隱的獵妖師|雙手是鐵打的義肢，走路一瘸一拐|gu|他說他殺了一輩子的妖，現在只想種菜|不殺了，殺不完的|W|我殺了一頭懷孕的母狼，那隻小狼現在長大了，每晚都在我屋外嚎。|calm\n彩鳳|f|化形的鳥妖歌姬|羽衣五彩斑斕，聲音像清泉|ao|她說人族的歌難聽死了|你們人族，唱的都是什麼東西|F:1:想抓她做籠中鳥的富商打手|有個富商想抓我回去關在籠子裡唱歌，他的手下一直追我。|honey\n小石猴|m|頑皮的猴妖|個子小小，手裡總是抓著別人的東西|jiao|他說拿東西不算偷，是借|嘿嘿，借來玩玩|S:25|我借了猴王的桃子，不小心吃掉了。他要我賠，我沒錢。|honey\n巫老|m|部落的老巫醫|臉上畫著油彩，脖子上掛滿了骨頭|tan|他說妖和人本是一家，後來吵架了|祖先說，萬物有靈|I:core2:1|部落的聖火要熄了，需要一顆地階妖丹才能點燃。|herb\n虎妞|f|部落的女戰士|身上披著虎皮，手持長矛|re|她說部落的女人比男人還能打|來，跟我比比|F:2:闖進部落的妖虎|一頭成了精的妖虎闖進部落，抓走了三個孩子。|core2\n青鱗|m|化形的蛇妖|皮膚上有若隱若現的鱗片，眼睛是豎瞳|yi|他說人族看見蛇就打，他不信任何人|你手裡拿的是什麼|W|我救過一個人族的孩子，可是他爹看見我，拿著鋤頭追了我三里地。|herb\n大黃|m|會說人話的老黃狗|毛色斑白，走路很慢|han|他說他活了一百年，看過好多主人|汪，你身上有好人味|T:3|我的老主人去世了，我想在他墳前守幾天，可是山裡有狼。|honey\n花姑子|f|山中開客棧的貓妖|笑起來有兩顆小虎牙，喜歡捉弄客人|hua|她說她的客棧只收有趣的客人|客官，你夠有趣嗎|T:2|客棧裡來了一群兇巴巴的客人，你幫我陪他們喝兩杯吧。|honey\n獨角|m|頭上長角的牛妖|脾氣很暴躁，一言不合就頂人|re|他說他是萬妖嶺第一勇士|不服？來頂一頂|F:1:搶他地盤的野豬妖|一群野豬妖搶了我的地盤，我一個打不過一群。|core1\n月牙兒|f|化形不久的兔妖|耳朵還收不起來，一害怕就抖|qie|她說她想去人族的城裡看看|人族的城裡，有胡蘿蔔嗎|T:3|我想去山下的城裡看燈會，可是我不敢一個人去。|herb\n黑山老妖|m|自稱黑山之主的老妖|長得很兇，說話卻很文雅|ao|他說他當年也是讀過書的|老夫當年，也曾考過秀才|W|我活了五百年，忘了自己是怎麼變成妖的。我原本，好像是個人。|ink\n蜂后|f|萬妖嶺的蜂妖首領|身後總跟著一群嗡嗡作響的蜜蜂|qian|她的蜂蜜是萬妖嶺最好的，價錢也是最貴的|一滴蜜，一滴血汗|F:1:偷蜜的熊妖|有一頭熊妖天天來偷我的蜜，我的孩子們都被拍死了好多。|honey\n陸壓|m|被逐出妖族的混血兒|一半人臉，一半妖紋|gu|他說人族不要他，妖族也不要他|我是什麼，我也不知道|W|我想去找我娘，她是人族。可是我怕她看見我的樣子會害怕。|calm\n小龜|m|活了三百年的烏龜妖|慢吞吞的，一句話要說半天|tan|他說急什麼，反正活得長|慢……慢……來|T:5|我……想……去……湖邊……看……看……日出，太……遠了……|herb\n赤焰|f|火狐妖|尾巴尖上帶著火苗，脾氣也像火|re|她說她要當萬妖嶺第一美妖|看我的狐火|I:lingzhi:1|我要用火靈芝修煉狐火，這樣就能打贏那隻臭白狐了。|honey\n苗老爹|m|萬妖嶺邊的採藥老人|一輩子住在妖獸地盤旁，從沒被咬過|han|他說只要你不惹牠們，牠們也不惹你|互不相犯，日子就太平|I:heal:1|我救了一頭受傷的小鹿妖，牠的傷口化膿了，要回春丹。|herb\n蝙蝠先生|m|倒掛在樹上說話的蝠妖|穿著一身黑袍，白天總是瞇著眼|hua|他說夜裡的萬妖嶺比白天熱鬧多了|晚上來，晚上才有意思|T:2|我白天看不清東西，能幫我把這封信送到山洞那邊嗎？|honey\n鹿仙|f|萬妖嶺的鹿妖醫者|頭上長著漂亮的鹿角，身上有藥香|wen|她替妖獸看病，也替人看病|不管是人是妖，痛都是一樣的|I:herb:4|妖獸們生病了，我需要凝露草配藥。|lingzhi\n野狗幫老大|m|一群野狗妖的頭頭|一身傷疤，說話很江湖|jiao|他說他們野狗幫講義氣，給錢就辦事|給錢，什麼都好說|S:40|兄弟們好幾天沒吃東西了，你借點錢，以後你的事我們包了。|core1\n石頭人|m|石頭化形的妖精|全身都是石頭，走起路來轟隆隆|han|他說他是一塊石頭，所以不會說謊|我，石頭，不說謊|F:1:想把他碾碎的煉器師|有個煉器師想把我抓去煉成法寶，我不想被煉。|iron\n九尾小狐|f|萬妖嶺最小的九尾狐|只有一條尾巴，說另外八條還在長|ao|她說她以後會是萬妖嶺最厲害的妖|等我長出九條尾巴，你們都得聽我的|I:core2:1|我需要地階妖丹修煉，這樣才能長出第二條尾巴。|honey\n巴蛇|m|萬妖嶺的巨蛇|身體比樹還粗，卻很溫順|tan|他說他吃飽了就睡，睡醒了再吃|吃飽了，就不想打架了|W|我年輕時吃過一個人，到現在還記得他的眼神。|herb\n金翅|m|驕傲的鷹妖|翅膀展開比屋子還大|ao|他說天空是他的，誰也別想飛得比他高|地上的螻蟻|F:2:搶他巢穴的雷鵰|一頭雷鵰佔了我的巢，我的蛋還在裡面。|core2\n豬八|m|貪吃的豬妖|圓滾滾的，嘴裡永遠在嚼東西|hao|他說吃是天下第一大事|來來來，一起吃|I:honey:2|我想吃靈蜂蜜，可是蜂后不賣給我，說我上次吃了沒給錢。|herb\n畫皮|f|會變臉的妖|每次見她都是不同的臉|jiao|她說臉只是一張皮，換一張又何妨|你喜歡哪一張臉|W|我換了太多張臉，忘了自己原本長什麼樣子了。|calm\n山魈|m|萬妖嶺的山魈|長得很嚇人，卻喜歡跟人開玩笑|hua|他說他嚇人只是想跟人說說話|嘿！嚇到你了吧|T:2|我想學人族說故事，你教教我吧。|honey\n老樹精|m|活了千年的樹精|臉長在樹幹上，說話時樹葉沙沙作響|tan|他說他看過萬妖嶺的興衰|千年了，什麼都見過了|T:5|有人在砍我的根，我動不了，你能幫我守幾天嗎？|herb\n白狼|m|狼群的頭狼|一身雪白，眼神冷冽|yi|他說人族最狡猾|人族，最不可信|F:2:屠殺狼群的獵妖隊|獵妖隊殺了我一半的族人，我必須保護剩下的。|core2\n小蛟|m|還沒化龍的小蛟|頭上剛冒出兩個小角|re|他說他以後一定會化龍|等我化了龍，就帶你飛|I:core1:3|我要吃妖丹才能長大，可是我打不過那些大妖怪。|honey\n狐婆婆|f|萬妖嶺的老狐狸|老得掉了牙，卻還是很愛美|hua|她說她年輕時是萬妖嶺第一美狐|我年輕的時候啊|I:honey:1|我想吃點甜的，年紀大了，就想吃點甜的。|herb\n牛魔|m|萬妖嶺的牛妖大王手下|一身肌肉，腦子卻不太靈光|han|他說大王讓他守山口，他就守|大王說，不讓過|T:3|大王讓我守山口，可是我好想回家看看我娘。你幫我守三天？|core1\n老蚌|f|萬妖嶺溪邊的蚌精婆婆|殼上長滿了青苔，說話時會吐泡泡|tan|她說溪水流了一千年，她就在這裡聽了一千年|咕嘟，坐下歇歇|I:herb:2|溪水被上游的毒蜈蚣弄髒了，我想用凝露草淨一淨水。|honey");
 wnLoad('lake',"星婆|f|在湖邊觀星的老婦人|眼睛像星星一樣亮，卻看不見眼前的東西|tan|她說星星會說話，只是人聽不見|今晚，有顆星要落了|W|我看見了自己的死星。還有三年。我不怕死，只是想再見一個人。|star\n撈星人|m|在湖中撈隕石的漁夫|皮膚被湖水泡得發白，網子上掛滿了碎星|han|他說湖底有一顆會發光的大石頭|網一撒，星星就上來了|I:meteor:1|我想打一把新的網，要用星隕鐵做墜子，不然撈不上大星石。|star\n沐星辰|m|觀星宗的天才弟子|一身星紋道袍，手裡拿著星盤|ao|他說秘境的開啟是他算出來的|這點小事，我早就算到了|I:star:2|我推演星圖缺了兩顆星辰砂，差一點就能算出下一次秘境的位置。|meteor\n湖心老翁|m|住在湖心小島的老人|划著一艘破木船，船上養著一隻白鶴|tan|他說他在湖心住了一百年，等湖水變清|湖會清的，心也會|W|我年輕時在湖裡丟了一樣東西，丟了一百年，也找了一百年。|star\n秦小月|f|秘境開啟時來碰運氣的散修|年紀輕輕，眼睛裡全是對秘境的嚮往|re|她說這是她這輩子唯一的機會|我一定要拿到機緣|F:1:搶她機緣的宗門弟子|我先找到的星露，卻被宗門弟子搶走了。|star\n水猴子|m|湖中的水妖|渾身是水，說話咕嚕咕嚕的|jiao|他說湖底的寶貝都是他的|咕嚕，給錢，咕嚕，帶你找|S:45|咕嚕，我欠了龍王一筆債，咕嚕，不還要被抓去當苦力。|star\n雲夢|f|觀星宗的女長老|一身白衣，像湖上的霧|gu|她說秘境裡藏著星辰的秘密|你也聽得見星星的聲音嗎|W|我的徒弟死在上次秘境裡。我在這裡等，是想問問星星，為什麼是她。|meteor\n大頭|m|宗門派來搶機緣的外門弟子|頭特別大，腦子卻不太好|han|他說師兄讓他搶，他就搶|師兄說，搶到了有賞|T:3|師兄讓我找到星露池，可是我找了三天都沒找到。|qi\n鐵匠李|m|在湖邊收隕石的煉器師|手被燒得通紅，眼睛卻很專注|re|他說星隕鐵是天下最好的煉器材料|星隕鐵，天上掉下來的寶貝|I:meteor:2|我答應給宗門煉一把星劍，星隕鐵還差兩塊。|copper\n湖仙子|f|湖中的精靈|透明的身體，像湖水凝成的|tan|她說她是湖的心，湖在她就在|湖水會記得每一個人|W|湖水越來越濁，我也越來越弱了。我不知道還能撐多久。|star\n算盤張|m|在湖邊賣地圖的商人|手裡的地圖一張比一張貴|qian|他說他的地圖是秘境裡最準的|這張圖，十條命換來的|I:star:1|我想畫一張秘境深處的地圖，要用星辰砂做墨才能畫出光脈。|qi\n小星|f|觀星宗的小弟子|圓臉大眼，袖子裡藏著一張偷畫的星圖|hua|她說她以後要當最厲害的觀星師|你知道那顆星叫什麼名字嗎|T:2|我偷偷溜出來看星星，可是迷路了，師父會罵死我的。|star\n蒼狼客|m|獨來獨往的劍客|一身灰衣，劍鞘上刻著一頭狼|gu|他說秘境裡的機緣，強者得之|別擋我的路|F:2:秘境裡的星獸|一頭星獸守著我要的東西，我一個人打不過。|core2\n鏡花|f|在湖邊照鏡子的女修|手裡永遠捧著一面銅鏡|yi|她說湖水能照出人心|你敢照照湖水嗎|W|湖水照出我的心是黑的。可是我不記得自己做過什麼壞事。|calm\n老船夫|m|在湖上擺渡的老人|划了一輩子的船，背駝得像弓|hao|他說渡人不收錢，渡心要收一壺酒|上船吧，不收錢|T:3|我的船漏了，得修，可是我一個人修不好。|honey\n星落|m|觀星宗的叛徒|眼神陰鬱，身上帶著星紋傷痕|yi|他說觀星宗藏著一個大秘密|你知道的太多了|F:2:追殺他的觀星宗執法|觀星宗派人追殺我，就因為我知道了他們的秘密。|star\n珠珠|f|湖中蚌精|身上穿著珍珠做的衣裳|ao|她說湖裡的珍珠都是她的眼淚|你看我美不美|F:1:想剖她取珠的漁霸|有個漁霸想把我抓去剖珠，我躲在湖底都不敢出來。|star\n張天師|m|自稱能呼風喚雨的道士|拿著一把桃木劍，一身道袍洗得發白|jiao|他說他能算出秘境的開啟時間|貧道掐指一算|S:40|我算錯了秘境開啟的時間，收了人家的錢，現在人家要我還。|qi\n晨露|f|在湖邊收集露水的少女|手裡捧著一個玉瓶|wen|她說湖邊的晨露能治眼疾|每一滴，都是星星的眼淚|T:3|我想收集一瓶晨露給我爹治眼睛，可是一個人收得太慢了。|star\n鬼影|m|在秘境裡獵殺修士的魔修|來無影去無蹤，只留下一道黑影|ao|他說弱者的機緣，就該是強者的|你的東西，現在是我的了|W|我殺了太多人，晚上閉上眼，全是他們的臉。|calm\n龍公子|m|湖中龍王的兒子|穿著華麗的龍袍，頭上有兩隻小角|ao|他說整座湖都是他家的|在本公子的地盤上，要守本公子的規矩|I:star:2|我想送父王一份壽禮，聽說星辰砂做的燈最好看。|meteor\n阿星|m|撈星人的兒子|瘦瘦小小，水性卻極好|re|他說他要撈到湖底那顆最大的星石|我一定要撈到|F:1:湖底的鐵甲魚怪|湖底有一條鐵甲魚怪，每次我下去都被牠趕上來。|meteor\n葉孤舟|m|獨自在湖上修煉的老散修|一葉小舟，一壺清茶|tan|他說湖上的風最乾淨|來，喝杯茶|W|我在湖上修煉了八十年，始終突破不了。也許我該放下了。|honey\n紫煙|f|觀星宗的天才女弟子|一身紫衣，氣質出塵|ao|她說秘境裡的星露池只有她配得上|閒雜人等，退下|F:2:守池的星辰傀儡|星露池的傀儡太強了，我的同門都受傷了。|star\n算命瞎子|m|在湖邊算命的盲人|手裡拿著一根竹杖，卻走得比明眼人還穩|hua|他說他看不見，所以看得更清楚|你的命，有意思|W|我算到自己的死期了，就在下一次秘境開啟時。|star\n小魚兒|f|湖邊漁村的小女孩|赤著腳，手裡拎著一串小魚|han|她說湖裡的魚都是她的朋友|魚魚好可愛|T:2|我的小船被大浪打翻了，你能幫我找回來嗎？|honey\n羅剎|f|秘境中的女魔頭|一身紅衣，手上的指甲染得鮮紅|yi|她說她只是想找回被搶走的東西|把我的東西還給我|F:3:搶她星魂的觀星宗長老|觀星宗的長老奪走了我的星魂，我變成這樣，都是他們害的。|calm\n周老實|m|湖邊漁村的村長|一輩子老老實實，從沒說過謊|han|他說湖給了漁村飯吃，漁村要守護湖|做人要對得起良心|I:heal:2|村裡好多人在秘境開啟時被誤傷了，回春丹不夠用。|herb\n星宿|m|觀星宗的老長老|鬍子白得像雪，眼睛卻像星|tan|他說星辰有命，人也有命|命中注定，強求不得|W|我推演了一輩子的星圖，卻算不出自己的弟子會背叛我。|meteor\n彩虹|f|湖中彩鯉化形|身上的鱗片會變色|hua|她說她最喜歡人族的胭脂|你有胭脂嗎|T:2|我想去山下的城裡買胭脂，可是我不知道怎麼用人族的錢。|honey\n胡老三|m|在湖邊收購星石的商人|一雙眼睛只盯著石頭|qian|他說星石的價錢是他說了算|就這個價，愛賣不賣|I:meteor:1|我答應給大客戶一塊上好的星隕鐵，現在找不到貨。|star\n雪鴞|f|觀星宗養的白鴞化形|一雙金色的眼睛，在夜裡會發光|gu|她說她只聽師父的話|師父說，不跟陌生人說話|W|師父閉關三十年了，再也沒出來過。我在洞口等了三十年。|meteor\n天機子|m|號稱知道秘境所有秘密的神秘人|披著斗篷，看不清臉|jiao|他說他知道秘境深處藏著什麼|想知道？先給錢|S:50|我知道秘境深處的秘密，可是我需要錢買一件護身法寶才敢去。|star");
 wnLoad('valley',"商陸|m|替丹師跑腿送藥的信差|腿上綁著皮綁腿，一天能跑兩座山頭|re|他說藥晚送一刻，病人就多痛一刻|讓讓，救命的藥|T:2|山洪沖斷了路，這包藥再不送到，山那頭的孩子就撐不住了。|qi\n薄荷|f|在谷中種香草的少女|身上帶著一股清涼的香氣，說話也涼涼的|gu|她說香草比人誠實，香就是香，苦就是苦|你身上的味道，很亂|I:honey:1|我想試試用靈蜂蜜調香，可是蜂后那邊的價錢，我付不起。|herb");
 wnLoad('mist',"啞叔|m|霧中驛站的馬夫|不會說話，只會用手比劃|han|他養的馬從不在霧裡迷路，他說馬聞得到回家的路|（比劃著要你跟緊）|T:3|（他比劃了半天：一匹老馬跑進霧裡了，那是他兒子生前騎的馬。）|honey\n秋娘|f|在山中守寡的獵戶遺孀|一身粗布衣，背著丈夫留下的弓|re|丈夫死在霧裡之後，她就自己上山打獵|他能做的，我也能做|F:1:咬死她丈夫的霧豹|那頭霧豹又出現了。我要替他報仇，可是我的箭射不穿牠的皮。|core1\n馬千里|m|跑山貨的行腳商|揹著一個比人高的貨架，叮叮噹噹掛滿雜貨|hua|走過的路比吃過的鹽還多，最愛講各地奇聞|你知道北邊有個村子，全村人都不會笑嗎|S:30|貨架上的東西被霧裡的山魈搶了一半，這趟虧本了。|qi\n程鐵衣|m|鎮守霧口哨站的老兵|鎧甲生了鏽，腰板卻挺得筆直|gu|他守了二十年哨站，沒人來換他|軍令如山|W|朝廷早就忘了這個哨站。可我答應過將軍，要守到有人來換崗。|heal\n銀杏|f|在霧中尋找失傳藥方的女醫|手裡拿著一本缺頁的醫書|wen|她說霧裡長著一種草，能治她師父的怪病|醫者不能見死不救|I:herb:3|師父的病要用霧中的毒草配凝露草才能治，可我的凝露草不夠了。|lingzhi\n何瞎子|m|在霧中算路的卜者|雙眼翻白，手裡搖著三枚銅錢|jiao|他說霧裡的路他用銅錢算，從沒算錯過，錯的都死了，沒人回來說|往左三步，再往右七步|S:35|我給一個大人物算錯了路，他的商隊全困在霧裡了。我得先賠一筆錢消災。|calm\n小鐵|m|王鐵匠的學徒|十三四歲，手臂已經練得很結實|qie|他說他想打一把自己的刀，可是師父說他還不行|我、我會更努力的|I:copper:1|我想偷偷打一把刀給師父當生辰禮，可是赤銅太貴了。|iron\n紫鳶|f|霧中山寨的女軍師|一身青衣，手裡搖著一把羽扇|yi|她說山寨能活到今天，靠的不是刀，是腦子|你的來意，寫在臉上|W|大當家要我設計害一個好人，說不做就把我趕出寨子。我不想做，可我無處可去。|calm\n陳老酒|m|在霧口賣酒的老人|酒罈子比人還多，自己卻從不喝|tan|他說他的酒是給從霧裡活著出來的人喝的|活著出來，喝一碗|I:honey:2|我想釀一罈蜜酒，等我兒子從霧裡出來的那天喝。他進去十年了。|herb\n吳小六|m|山寨裡最小的嘍囉|個子瘦小，刀比他的人還長|qie|他說他是被抓上山的，從沒殺過人|我、我只是負責看門|T:2|我想偷偷下山回家，可是霧太大，一個人走不出去。|qi");
 wnLoad('ruin',"陸觀|m|書院派來記錄遺跡的畫師|身上揹著一卷又一卷的畫軸|gu|他說畫下來的東西就不會消失|別動，讓我畫完|T:4|地宮的壁畫在風化，我得在它消失前全部畫下來。|ink\n苗小苗|f|跟著尋寶隊打雜的孤兒|瘦瘦的，眼睛卻很靈|hua|她說她什麼都不怕，就怕被丟下|姐姐哥哥，帶我一起嘛|T:2|尋寶隊說我太小，不讓我跟。我想證明我也能幫忙。|honey\n范長老|m|某宗門派駐遺跡的執事|胖胖的，腰間掛著宗門令牌|ao|他說遺跡外圍是宗門的地盤，散修進去要交錢|規矩就是規矩|I:pj:1|上面要我在月底前打開一間密室，可我的破禁符用完了。|star\n石小虎|m|遺跡村裡的少年|皮膚黝黑，揹著一把柴刀|re|他說他要當第一個從地宮最深處活著出來的人|我不怕|F:1:地宮入口的骨蛇|地宮入口有一條骨蛇，村裡已經有三個人被咬了。|core1\n青黛|f|研究古毒的女藥師|指甲是青色的，說是試毒試出來的|gu|她說古人的毒比今人的毒有意思多了|這種毒，三千年前就失傳了|I:herb:2|我要用凝露草試解一種古毒，看看古人當年是怎麼死的。|lingzhi\n孫三|m|專收破爛法寶的修補匠|揹著一個裝滿碎鐵的麻袋|han|他說再破的法寶都修得好，只要你肯等|破了就修，修了還能用|I:iron:2|有人送來一件古寶要修，要用寒鐵補上缺口。|copper\n褚夫人|f|來遺跡尋找失蹤丈夫的貴婦|衣著華貴，臉色憔悴|qie|她說她丈夫三個月前進了遺跡就沒出來|求求你，幫我找找他|F:2:困住她丈夫的古陣傀儡|我聽說他被困在地宮二層，那裡有傀儡守著。|calm\n老錢頭|m|遺跡外的當鋪老闆|戴著一頂瓜皮帽，算盤打得震天響|qian|他說從遺跡出來的人什麼都當，連命都當過|當不當？不當我收攤了|S:40|有個修士押了一件古寶就再也沒回來，那東西邪門得很，我得花錢請人鎮住它。|copper\n慧覺|m|在遺跡外誦經超渡的老僧|袈裟洗得發白，念珠磨得發亮|tan|他說遺跡裡死了太多人，總得有人替他們念經|南無阿彌陀佛|T:5|地宮的怨氣越來越重，我得誦經七日，可一個人撐不住。|honey\n阿秀|f|遺跡外營地洗衣的姑娘|手被河水泡得發紅，臉上卻總是笑|han|她說每件衣服都有主人的故事|這件衣服的主人，好久沒回來了|T:2|營地的井水被古屍的屍氣污染了，我得去上游挑水。|honey\n獨孤劍|m|在遺跡中尋劍的劍癡|身上掛了七把劍，沒有一把是好的|re|他說遺跡深處有一把會說話的劍|我要找到它|F:2:守劍的劍靈|我找到那把劍了，可是劍靈不讓我碰。|iron\n鄭瞎子|m|遺跡外說書的老人|眼睛看不見，故事卻講得活靈活現|hua|他說他年輕時進過遺跡，眼睛就是在那裡瞎的|那一年，地宮的門開了|W|我在地宮裡看見了不該看的東西，從此就瞎了。我想知道那是什麼。|ink\n霜華|f|遺跡中冰窟的守窟人|全身籠著寒氣，連睫毛都結著霜|gu|她說冰窟裡封著一個不能放出來的東西|不要靠近冰窟|W|冰封快撐不住了。我守了一百年，累了。|calm\n雷大炮|m|專門用火藥炸地宮的莽夫|臉被炸得黑一塊紅一塊|hao|他說什麼陣法，一炮轟開就完事了|躲遠點，要炸了|I:huo:2|我的火藥受潮了，借兩張火球符引火！|iron\n丁香|f|書院派來的女學者|戴著薄紗面巾，說話輕聲細語|wen|她說遺跡是古人留給後人的信|每一塊石頭，都在說話|T:3|我要把石碑上的字抄下來，可是石碑在崩塌，得快。|ink\n花和尚|m|酒肉和尚|袈裟敞開，手裡拿著一隻雞腿|hao|他說佛在心中，酒肉穿腸過|來，喝一口|F:1:偷他酒的小鬼|地宮裡跑出幾隻小鬼，偷了我三罈好酒！|honey");
-wnLoad('beast',"石磯|f|萬妖嶺的石妖|全身是灰色的岩石，說話慢吞吞|tan|她說石頭不急，石頭有的是時間|嗯……讓我想想|W|我等了一千年，等一個說要回來看我的人族少年。|iron\n小雪|f|被遺棄的雪狼幼崽化形|一頭白髮，總是縮成一團|qie|她說狼群不要她，因為她太小|我、我會長大的|I:core1:1|我想吃一顆妖丹，這樣就能長大，狼群就會要我了。|honey\n鬥雞|m|好鬥的雞妖|頭上的雞冠紅得發亮|re|他說萬妖嶺沒有他不敢打的|來！單挑|F:1:欺負他的黃鼠狼妖|那隻黃鼠狼妖每天都來偷我的蛋，我打不過他。|core1\n柳樹娘|f|萬妖嶺入口的柳樹精|長髮垂地，像柳條一樣|wen|她說每一個進萬妖嶺的人，她都會偷偷保佑|小心點，裡面很危險|T:3|有人在我的樹根下埋了毒，我的頭髮一直在掉。|herb\n酒糟鼻|m|萬妖嶺邊酒館的猴妖掌櫃|鼻子紅通通的，總是醉醺醺|hua|他說他的酒能讓妖獸醉三天|來來來，嚐嚐猴兒酒|I:honey:2|我的猴兒酒要用靈蜂蜜釀，蜂后不賣給我。|herb\n黑鬃|m|萬妖嶺的馬妖|一身黑亮的鬃毛，跑起來像風|ao|他說萬妖嶺沒有比他更快的|追得上我再說|F:1:想馴服他的御獸師|有個御獸師一直想抓我當坐騎，我才不要被人騎！|honey\n玉兔|f|萬妖嶺的藥兔精|雪白的毛，手裡總抱著一個藥杵|han|她說她搗的藥是萬妖嶺最好的|搗搗搗，搗藥好開心|I:herb:3|我搗藥用的凝露草用完了，好多小妖等著我的藥。|lingzhi\n赤蠍|f|萬妖嶺的蠍子精|紅色的甲殼，尾巴高高翹起|yi|她說萬妖嶺裡誰都不能信|離我遠一點|W|我愛上了一個人族的郎中，他知道我是蠍子精之後，再也不來了。|calm\n大嘴|m|萬妖嶺的蛙妖|嘴巴大得能吞下一頭牛|hao|他說萬妖嶺的蟲子都是他的零食|呱！一起吃|F:0:佔他池塘的水蛇|一條水蛇佔了我的池塘，我的孩子們都沒地方住了。|honey\n銀狐|f|萬妖嶺的銀狐商人|一身銀毛，手裡拿著一個小算盤|qian|她說萬妖嶺的生意，她說了算|一分錢一分貨|S:40|我的貨被野狗幫搶了，得先周轉一下。|honey\n灰灰|m|膽小的灰鼠妖|一身灰毛，總是躲在石頭後面|qie|他說他只想安安靜靜地活著|別、別打我|T:2|我的洞被大雨淹了，我得搬家，可是我一個人搬不動。|herb\n鐵背|m|萬妖嶺的穿山甲妖|背上的甲片硬得像鐵|han|他說他能挖通萬妖嶺的每一座山|挖挖挖，通了|F:1:佔他洞穴的毒蜈蚣|一隻毒蜈蚣佔了我的洞，我的甲片都被牠咬裂了。|iron\n夜鶯|f|萬妖嶺的夜鶯精|聲音像月光一樣溫柔|tan|她說她的歌是唱給月亮聽的|你也睡不著嗎|W|我唱了一百年的歌，從來沒有人聽懂過。|honey\n老鷹婆|f|萬妖嶺的老鷹|眼睛銳利，能看見十里外的老鼠|gu|她說她在天上看得見萬妖嶺的一切|我看見你了|I:core2:1|我的孩子摔斷了翅膀，要用二階妖丹療傷。|honey");
+wnLoad('beast',"石磯|f|萬妖嶺的石妖|全身是灰色的岩石，說話慢吞吞|tan|她說石頭不急，石頭有的是時間|嗯……讓我想想|W|我等了一千年，等一個說要回來看我的人族少年。|iron\n小雪|f|被遺棄的雪狼幼崽化形|一頭白髮，總是縮成一團|qie|她說狼群不要她，因為她太小|我、我會長大的|I:core1:1|我想吃一顆妖丹，這樣就能長大，狼群就會要我了。|honey\n鬥雞|m|好鬥的雞妖|頭上的雞冠紅得發亮|re|他說萬妖嶺沒有他不敢打的|來！單挑|F:1:欺負他的黃鼠狼妖|那隻黃鼠狼妖每天都來偷我的蛋，我打不過他。|core1\n柳樹娘|f|萬妖嶺入口的柳樹精|長髮垂地，像柳條一樣|wen|她說每一個進萬妖嶺的人，她都會偷偷保佑|小心點，裡面很危險|T:3|有人在我的樹根下埋了毒，我的頭髮一直在掉。|herb\n酒糟鼻|m|萬妖嶺邊酒館的猴妖掌櫃|鼻子紅通通的，總是醉醺醺|hua|他說他的酒能讓妖獸醉三天|來來來，嚐嚐猴兒酒|I:honey:2|我的猴兒酒要用靈蜂蜜釀，蜂后不賣給我。|herb\n黑鬃|m|萬妖嶺的馬妖|一身黑亮的鬃毛，跑起來像風|ao|他說萬妖嶺沒有比他更快的|追得上我再說|F:1:想馴服他的御獸師|有個御獸師一直想抓我當坐騎，我才不要被人騎！|honey\n玉兔|f|萬妖嶺的藥兔精|雪白的毛，手裡總抱著一個藥杵|han|她說她搗的藥是萬妖嶺最好的|搗搗搗，搗藥好開心|I:herb:3|我搗藥用的凝露草用完了，好多小妖等著我的藥。|lingzhi\n赤蠍|f|萬妖嶺的蠍子精|紅色的甲殼，尾巴高高翹起|yi|她說萬妖嶺裡誰都不能信|離我遠一點|W|我愛上了一個人族的郎中，他知道我是蠍子精之後，再也不來了。|calm\n大嘴|m|萬妖嶺的蛙妖|嘴巴大得能吞下一頭牛|hao|他說萬妖嶺的蟲子都是他的零食|呱！一起吃|F:0:佔他池塘的水蛇|一條水蛇佔了我的池塘，我的孩子們都沒地方住了。|honey\n銀狐|f|萬妖嶺的銀狐商人|一身銀毛，手裡拿著一個小算盤|qian|她說萬妖嶺的生意，她說了算|一分錢一分貨|S:40|我的貨被野狗幫搶了，得先周轉一下。|honey\n灰灰|m|膽小的灰鼠妖|一身灰毛，總是躲在石頭後面|qie|他說他只想安安靜靜地活著|別、別打我|T:2|我的洞被大雨淹了，我得搬家，可是我一個人搬不動。|herb\n鐵背|m|萬妖嶺的穿山甲妖|背上的甲片硬得像鐵|han|他說他能挖通萬妖嶺的每一座山|挖挖挖，通了|F:1:佔他洞穴的毒蜈蚣|一隻毒蜈蚣佔了我的洞，我的甲片都被牠咬裂了。|iron\n夜鶯|f|萬妖嶺的夜鶯精|聲音像月光一樣溫柔|tan|她說她的歌是唱給月亮聽的|你也睡不著嗎|W|我唱了一百年的歌，從來沒有人聽懂過。|honey\n老鷹婆|f|萬妖嶺的老鷹|眼睛銳利，能看見十里外的老鼠|gu|她說她在天上看得見萬妖嶺的一切|我看見你了|I:core2:1|我的孩子摔斷了翅膀，要用地階妖丹療傷。|honey");
 wnLoad('lake',"柳映月|f|湖邊撫琴的女修|琴聲能讓湖面泛起漣漪|tan|她說琴聲是給湖聽的，人聽見是緣分|有緣人，坐|W|我在等一個會吹簫的人。他說秘境開的時候，會來和我合奏。|honey\n石憨|m|湖邊搬石頭的苦力|力氣大得能扛起一塊巨石|han|他說他不懂秘境，只知道搬石頭有飯吃|搬完了，吃飯|T:3|雇我的修士要在湖邊蓋屋，我一個人搬不完石頭。|qi\n魚婆|f|湖邊賣魚的老婦人|身上總有一股魚腥味，笑起來卻很慈祥|hao|她說湖裡的魚養活了漁村三百年|來，拿條魚回去|I:heal:1|我孫子被秘境裡的妖獸咬傷了，要回春丹。|honey\n青冥|m|觀星宗的外門執事|一臉嚴肅，手裡拿著名冊|ao|他說進秘境的人都要登記|名字，門派|I:star:1|宗門要我收齊星辰砂交差，我還差一份。|meteor\n阿蓮|f|湖邊採蓮的少女|划著一條小船，船上堆滿了蓮蓬|wen|她說湖裡的蓮花是星星落下來變的|送你一個蓮蓬|T:2|我的船被湖心的漩渦捲走了，你能幫我找回來嗎？|honey\n冷鋒|m|秘境中的散修劍客|一身白衣，劍法如霜|gu|他說秘境裡只能靠自己|別跟著我|F:2:伏擊他的散修團夥|一夥散修在秘境裡伏擊我，我受了傷，他們還在找我。|heal\n星辰|f|觀星宗的星官|一頭銀髮，眼睛裡映著星光|tan|她說每一顆星都對應一個人|你的星，很亮|W|我看見師父的星暗了。我想去救他，可是宗門不許我離開。|star\n貪狼|m|秘境中的盜寶賊|動作快得像影子|jiao|他說秘境裡的寶貝，誰拿到就是誰的|手慢無|S:50|我偷了觀星宗的東西，他們懸賞要我的人頭，我得先跑路。|star\n白鷺|f|湖中白鷺化形|一身白衣，脖子很長，走路優雅|ao|她說湖是她的家，人族都是客人|客人，要守規矩|F:1:想抓她的獵鳥人|有個獵鳥人在湖邊佈了網，我的族人都被抓走了。|star\n老龜丞相|m|湖中龍宮的老龜|背著一個長滿青苔的殼|hua|他說他在湖裡活了三千年，什麼都知道|老臣當年啊|T:4|龍王讓我去湖底找一顆夜明珠，老臣腿腳不便。|meteor\n小漁|m|撈星人的鄰居孩子|光著上身，皮膚曬得黝黑|re|他說他要比阿星撈到更多星石|我一定比他厲害|I:meteor:1|我想打一把撈星網，要用星隕鐵做墜子。|star\n月影|f|夜裡才出現在湖邊的神秘女子|只在月光下才看得見她的身影|yi|她說她是湖的影子|你看得見我？|W|我只能在月光下存在。我想看一次日出。|star\n鐵算子|m|湖邊替人估價的老鑑寶師|手裡拿著一個放大鏡|qian|他說秘境裡出來的東西，他一眼就知道值多少|這個，最多值十兩|I:star:1|我需要星辰砂做試劑，才能鑑定一件古寶的真假。|copper\n蒼梧|m|在湖邊種梧桐的老人|身邊總有幾隻鳥圍著他|tan|他說鳳凰非梧桐不棲|種樹的人，不一定能乘涼|T:5|湖邊的梧桐樹被秘境的星力灼傷了，得一棵棵救。|herb\n花火|f|秘境中尋找機緣的女散修|性子急，說話像放鞭炮|re|她說機緣不等人|快快快，別磨蹭|F:1:搶她星露的散修|我找到的星露被人搶了，我要搶回來！|star\n雲遊僧|m|在湖邊打坐的遊方僧人|一身破袈裟，臉上帶著微笑|tan|他說湖水和佛法一樣，看起來平靜，底下深不可測|施主，請坐|W|我在湖邊坐了十年，還沒參透一個問題：星星落下來，算不算死。|honey\n畫舫娘子|f|湖上畫舫的主人|一身紅衣，笑起來很嫵媚|jiao|她說畫舫上什麼都有，只要你付得起|客官，上船嗎|S:45|畫舫欠了龍宮的保護費，不交的話，龍宮要掀了我的船。|honey");
 /* 人際：江湖過客 */
 {const rm=relModal;relModal=function(){rm();const n=Object.values(S.wn||{}).filter(s=>s.k>0).length;const row=$('card').querySelector('.row');row&&row.insertAdjacentHTML('beforebegin',`<h4>江湖過客</h4><p class="small">外出歷練時萍水相逢的人，各有各的脾氣與心事。已結識 ${n} 位，幫過 ${S.wnDone||0} 位。</p><div class="row inline"><button data-m="wnlist">查看江湖過客</button></div>`)}}
@@ -7150,9 +7196,9 @@ function mountTab(){
     const st=d.live?`忠誠 ${m.loy}${m.loy<40?'（太低，效果減半）':''}${S.m-m.fed>6?'・餓了':''}`:`耐久 ${m.dur}%${brk?'（低於五成，必須維修）':''}`;
     const feed=d.live?['core1','core2','honey','herb'].filter(k=>has(k)).map(k=>`<button data-m="mfeed" data-id="${m.u}:${k}">餵${ITEMS[k].n}</button>`).join(''):'';
     const rep=!d.live&&m.dur<100?(()=>{const c=mRepCost(m);return `<button data-m="mrep" data-id="${m.u}" ${S.stones>=c.st&&has('iron',c.iron)?'':'disabled'}>維修（${stNeedHtml(c.st)}・${matItemHtml('iron',c.iron)}・五日）</button>`})():'';
-    return `<li class="mrow"><div><b>${d.n}</b>${on?'<span class="sub">騎乘中</span>':''}<small>${d.fx}・${st}<br>來源：${d.src}${m.tamed?'・親手馴服':''}${d.live?careTxt(m):''}</small></div><div class="mbtns">${on?'':`<button data-m="mride" data-id="${m.u}" ${brk?'disabled':''}>騎乘</button>`}${feed}${rep}${d.live?careBtn(m,'m'):''}</div></li>`}).join('');
+    return `<li class="mrow"><div><b>${tg(MGR[m.k])}${d.n}</b>${on?'<span class="sub">騎乘中</span>':''}<small>${d.fx}・${st}<br>來源：${d.src}${m.tamed?'・親手馴服':''}${d.live?careTxt(m):''}</small></div><div class="mbtns">${on?'':`<button data-m="mride" data-id="${m.u}" ${brk?'disabled':''}>騎乘</button>`}${feed}${rep}${d.live?careBtn(m,'m'):''}</div></li>`}).join('');
   const P=(S.pets||[]).filter(p=>p.st>=2&&PRIDE[p.sp]);
-  const pl=P.map(p=>{const on=S.mount==='pet:'+p.u;return `<li><div><b>${petN(p)}</b>${on?'<span class="sub">騎乘中</span>':''}<small>靈寵騎乘：路程−${Math.round(PRIDE[p.sp]*100)}%，保留出戰效果。忠誠 ${p.loy}${p.loy<70?'（要 70 以上才肯載你）':''}</small></div>${on?'':`<button data-m="mride" data-id="pet:${p.u}" ${p.loy>=70?'':'disabled'}>騎乘</button>`}</li>`}).join('');
+  const pl=P.map(p=>{const on=S.mount==='pet:'+p.u;return `<li><div><b>${tg(PGR[p.sp])}${petN(p)}</b>${on?'<span class="sub">騎乘中</span>':''}<small>靈寵騎乘：路程−${Math.round(PRIDE[p.sp]*100)}%，保留出戰效果。忠誠 ${p.loy}${p.loy<70?'（要 70 以上才肯載你）':''}</small></div>${on?'':`<button data-m="mride" data-id="pet:${p.u}" ${p.loy>=70?'':'disabled'}>騎乘</button>`}</li>`}).join('');
   return `${mMsg?`<p class="gold">${esc(mMsg)}</p>`:''}<p class="small">${c?`目前騎乘：<b>${c.n}</b>，路程 −${Math.round(mRed()*100)}%${mBroken(c)?'（損壞，無法使用）':''}`:'目前沒有騎乘坐騎，出行步行。'}${hasT('zongheng')?'・縱橫：再縮短一成':''}</p>
   ${S.mounts.length?`<ul class="items">${L}</ul>`:'<p class="empty">還沒有坐騎。</p>'}${pl?`<h4>靈寵騎乘</h4><ul class="items">${pl}</ul>`:''}
   ${c?'<div class="row inline"><button data-m="mride" data-id="">下來步行</button></div>':''}
@@ -7198,7 +7244,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>略過小任務</b>：小任務沒做完也可以直接突破（煉氣→築基、築基→金丹），金丹中期也會直接進入終章。突破前的「衝關之前」視窗、金丹初期的主線橫條與終章來信，會列出將被略過的任務與少拿的獎勵（任務完成獎勵、該階段最後一項的丹藥，以及可能拿到的破綻）。</li>
 <li><b>任務獎勵與進度</b>：小任務與大任務完成時，除了選項本身的收穫，還會另外發放黃字的【任務完成獎勵】（修為依該境界一小層的 5%～15%、靈石；每個境界最後一項小任務與大任務另有丹藥或材料）。任務要求的「外出歷練或下山遊歷 N 次」兩者都算；「宗門任務 N 則」包含任務清單與找上門的事。主線橫條上的紅字是目前進度，做滿會變成金色。</li>
 <li><b>破綻</b>：最後一戰「正面決戰」每條破綻 +10% 勝算；破綻 5 條以上或心境 85 以上時，第三個選項的勝算是 88%。</li>
-<li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石，最多預先續到 30 年後；續滿時按鈕會變灰，不會白扣）。閉關按鈕上方會顯示阿禾還能撐多久、閉關一年／十年後剩多少（紅字表示有危險）；閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前也會提醒。九陽續髓丹只能自己煉，不能找人代煉。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品；丹道或藥材不足時主線會寫明還差什麼，炸爐蠱母不會消失，補齊藥材可再煉）；丹藥品級決定阿禾醒來後的樣子，九轉時阿禾會覺醒靈根、成為修士。</li>
+<li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石，最多預先續到 30 年後；續滿時按鈕會變灰，不會白扣）。閉關按鈕上方會顯示阿禾還能撐多久、閉關一年／十年後剩多少（紅字表示有危險）；閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前也會提醒。九陽續髓丹只能自己煉，不能找人代煉。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品；丹道或藥材不足時主線會寫明還差什麼，炸爐蠱母不會消失，補齊藥材可再煉）；丹藥品級決定阿禾醒來後的樣子，極品時阿禾會覺醒靈根、成為修士。</li>
 </ul></li>
 <li><b>創角擲骰</b>：天資可無限次重擲，滿意了再入山修行。前世印記固定，不受重擲或半妖的對應天資修正影響。</li>
 <li><b>靈根</b>：決定修煉速度。天靈根最快，再來是雙、三、四靈根，偽靈根最慢（不到天靈根的三分之一）。四靈根、偽靈根閉關較易頓悟，服用增加修為的丹藥藥效也較好（四靈根 +20%、偽靈根 +35%），而且大器晚成、壽元較長（四靈根 +5%、偽靈根 +10%）。</li>
@@ -7248,7 +7294,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>九幽界域：需煉虛，並且找到進入九幽的路（見下方說明）。</li>
 </ul>
 <p><b>歷練主線</b>：五地各有 2～3 條連續的冒險故事（百草谷的古藥圃與谷中瘴、黑霧山脈的霧中燈、獵妖隊與廢礦、古修遺跡的守陵人與殘碑、萬妖嶺的妖王之爭、狼孩與雪蓮崖、墜星湖的星階、沉舟與湖心島的同伴）。隔一段時間再去才會往下走；墜星湖的故事常要等到下一次秘境開啟。進度可在「人際 → 人間故人」查看。</p>
-<p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見三階妖王率獸巡山。</p>
+<p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見天階妖王率獸巡山。</p>
 <p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），每趟外出歷練約四成機會遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
 <p><b>煉虛期的法則感應</b>：煉虛以後，學過某道法則（小成以上；少數要大成），就會在各地遇到對應的事件：替人擋天劫、冰封的上古修士、守城的千年亡魂、將熄的地火、缺角的星圖等，獎勵以天地靈物、法則參悟進度、古寶等為主。另外三族各有一條成聖短線：人族「煉虛之路」（接著你金丹時守護凡間或斬斷塵緣的選擇）、半妖「妖聖」、古魔遺族「魔聖」，每段相隔約五十年，結局各有專屬稱號。</p>
 <p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
@@ -7303,8 +7349,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>七、百藝：丹、符、器、陣</summary><div class="hb">
 <ul>
-<li><b>丹房</b>：照丹方煉丹，有成功率，失敗會炸爐。每張丹方旁有「<b>手動控火</b>」：按住升火、放開降溫，讓白線停在綠色區間，一爐只要幾秒（聚氣丹、清心丹 3 秒，回春、培元、築基丹 4 秒，結丹、凝嬰、大還丹 5 秒，元嬰丹 6 秒，天品神丹 7 秒）；穩定率 40% 起下品、63% 起中品、80% 起上品、92% 起九轉，未達 40% 炸爐。丹道越高（有丹心天賦更好），綠色區間越寬；帶傷會變窄。</li>
-<li><b>丹藥品級</b>：一般煉製、坊市買到的都是中品；下品藥效約七成半，上品一又四分之一倍，九轉一倍半（回春丹分別減 4／6／8／12 個月的傷），賣價也跟著高低。任務、事件要「某種丹藥」時各品級都算，先扣中品；衝關前的清心丹會挑最好的一枚。</li>
+<li><b>丹房</b>：照丹方煉丹，有成功率，失敗會炸爐。每張丹方旁有「<b>手動控火</b>」：按住升火、放開降溫，讓白線停在綠色區間，一爐只要幾秒（聚氣丹、清心丹 3 秒，回春、培元、築基丹 4 秒，結丹、凝嬰、大還丹 5 秒，元嬰丹 6 秒，天品神丹 7 秒）；穩定率 40% 起下品、63% 起中品、80% 起上品、92% 起極品，未達 40% 炸爐。丹道越高（有丹心天賦更好），綠色區間越寬；帶傷會變窄。</li>
+<li><b>物品階級</b>：由低到高是凡、黃、玄、地、天、仙、道，標在名字前面，代表稀有程度。品質（下品、中品、上品、極品）是同一種東西做得好不好，寫在名字後面。法寶的「+3」是強化次數，+5、+10 會換顏色；「本命」是祭煉過的法寶。</li>
+<li><b>丹藥品級</b>：一般煉製、坊市買到的都是中品；下品藥效約七成半，上品一又四分之一倍，極品一倍半（回春丹分別減 4／6／8／12 個月的傷），賣價也跟著高低。任務、事件要「某種丹藥」時各品級都算，先扣中品；衝關前的清心丹會挑最好的一枚。</li>
 <li><b>符房</b>：上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
 <li><b>符籙品級</b>：一般繪製、坊市買到的都是中品。下品較弱（例如遁地符七成脫身、火球符勝算 +10%），上品較強（例如神行符連下一趟也免耗時、護身符擋傷再加心境）。自動使用的符（神行、護身、遁地、破禁）會先用品級最好的。</li>
 <li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。裝備中的法寶也能直接在「行囊 → 法寶」強化、修復。</li>
@@ -7484,7 +7531,7 @@ EVENTS.push(
     {t:'記下位置，改日再來',r:()=>'你斂息退開，免去一場無謂風險。'}
   ]},
   {a:'mist',w:2.2,c:()=>S.realm>=3,t:'黑霧山脈深處忽起腥風，林木俯伏——一頭三階妖王正率獸巡山，妖氣直逼而來！',ch:[
-    {t:()=>win(7),r:()=>{if(fight(7)){give('core3');give('star');return '一番激戰後你斬退三階妖王，奪得三階妖丹與星辰砂各一枚！'}wound(14);return '妖王威壓如山，你吐血遁走。'}},
+    {t:()=>win(7),r:()=>{if(fight(7)){give('core3');give('star');return '一番激戰後你斬退天階妖王，奪得天階妖丹與星辰砂各一枚！'}wound(14);return '妖王威壓如山，你吐血遁走。'}},
     {t:'藉機關木鳶／隱匿陣無傷脫身',c:()=>hasMount('muyuan')||has('zp4'),r:()=>{if(!hasMount('muyuan')&&has('zp4'))take('zp4');return '你催動法門斂去氣息遠遁，妖王巡過林梢卻未曾察覺。'}},
     {t:'屏息伏地賭牠沒看見',r:()=>{if(chk(45+S.gg*3))return '你死死壓住靈力波動，妖王自頭頂掠過，有驚無險。';wound(10);return '一縷靈氣外洩，被妖王餘波掃中！'}}
   ]},
@@ -7862,7 +7909,7 @@ C 說自己只管煉丹不管接生|穩婆哭著下山去了。你聽說那對�
 谷令：救治受傷的靈鹿。
 谷口躺著一頭被獵人的箭射傷的靈鹿，箭頭有毒，鹿已經站不起來了。
 S alch 30|拔箭解毒|你守了靈鹿三天三夜。第四天清晨，牠站起來，舔了舔你的手，跑回了林子。|14|karma+1
-C 送去御獸宗|御獸宗的人接走了靈鹿。三個月後，他們回贈了一顆一階妖丹。|10|i:core1
+C 送去御獸宗|御獸宗的人接走了靈鹿。三個月後，他們回贈了一顆黃階妖丹。|10|i:core1
 C 去找那個獵人|獵人說他不知道那是靈鹿。你讓他賠了一副藥錢。|8
 
 @d=3 r=2
@@ -9521,7 +9568,7 @@ F 1|蒙面在村口攔人|你蒙著面在村口擋住了血煞宗的人，村民
 
 @d=2
 血令：獵妖取血。
-妖獸的血也能煉功。宗主要你去黑霧山脈獵十頭二階妖獸，帶血回來。
+妖獸的血也能煉功。宗主要你去黑霧山脈獵十頭地階妖獸，帶血回來。
 F 0|獵妖|你獵了十頭妖獸，帶回了十壺妖血。|20|一頭妖熊把你拍傷了。|3
 S wx 30|只獵作惡的妖獸|你專挑吃人的妖獸下手，獵了八頭。|18|karma+1
 C 只獵五頭|你帶回了五壺妖血，刑堂的人說你偷懶。|8
@@ -13285,7 +13332,7 @@ C 在山腳立一塊碑|碑上寫著：「霧中見燈，閉目勿隨。」|karm
 
 TN('mist','xm_lang','獵妖隊','黑霧山脈的狼王',`
 # 1 r=1
-山脈東麓的獵妖營地裡，一個叫「笑面」的散修正在招人：「三眼黑狼王，三階妖丹，誰跟我去？分成按出力算。」他笑起來很和氣，臉上一道刀疤都笑彎了。隊裡還有一個沉默的女劍修叫齊九，和一個話很多的胖符師。
+山脈東麓的獵妖營地裡，一個叫「笑面」的散修正在招人：「三眼黑狼王，天階妖丹，誰跟我去？分成按出力算。」他笑起來很和氣，臉上一道刀疤都笑彎了。隊裡還有一個沉默的女劍修叫齊九，和一個話很多的胖符師。
 C 加入獵妖隊|笑面拍拍你的肩膀：「好！多一個人，多一分把握。」|set:a
 S wx 25|先打聽笑面這個人|營地裡的老人小聲說：「跟笑面出去的人，十個回來六個。回不來的那四個，都是分到最多的。」|set:ab|沒人肯多說。|set:a
 C 不加入|你看著他們進了山。|stop
@@ -14672,7 +14719,7 @@ function xbStarBlock(){if((S.lw||[]).some(x=>x.id==='beidou'))return `你已有$
 {const ch0=choose;choose=function(j,force){const had=S.qyEdge;lastOdds=null;const r=ch0.apply(this,arguments);if(had&&lastOdds&&S.qyEdge)delete S.qyEdge;return r}}
 
 /* ===== V1.0.32：丹藥品級、丹房手動控火 ===== */
-const PQM={1:.75,2:1,3:1.25,4:1.5},PQN={1:'下品',2:'中品',3:'上品',4:'九轉'};
+const PQM={1:.75,2:1,3:1.25,4:1.5},PQN={1:'下品',2:'中品',3:'上品',4:'極品'};
 const pqGrade=k=>{const i=String(k).indexOf('~');return i<0?2:+String(k).slice(i+1)};
 const pqKey=(id,g)=>g===2?id:id+'~'+g;
 const pqBestKey=id=>[4,3,2,1].map(g=>pqKey(id,g)).find(k=>(S.bag[k]||0)>0)||id;
@@ -15235,7 +15282,7 @@ const SV2_DEMO=new Set(Object.keys(SV2));
 /* 故事線 32 則（冠霖 2026-12-20 定稿「故事線32則合併版」），每地 4 則，照定稿四批依序加入。
    共用規則照 story-v2.js：同地同時一條、開頭約 6.5%/趟、隔 7 遊戲日（湖 1 日）、第一次一半第二次保底、拒絕是暫停（零獎、不記完成）。
    記號（set:）一律單一字母；結局照定稿的優先序用記號判斷。實物對照：藥材／靈草一份＝凝露草×3（煉氣、築基）、百年紫參（金丹）、火靈芝（元嬰以上）；
-   獸材一份＝一階妖丹（煉氣）、二階妖丹（築基、金丹）、三階妖丹（元嬰以上）；傀儡材料一份＝寒鐵×3（煉氣、築基）、赤銅（金丹以上）。 */
+   獸材一份＝黃階妖丹（煉氣）、地階妖丹（築基、金丹）、天階妖丹（元嬰以上）；傀儡材料一份＝寒鐵×3（煉氣、築基）、赤銅（金丹以上）。 */
 
 /* ===== 第一批 ===== */
 svDef('valley','v2_sib','谷口的採藥兄妹','谷口的兄妹',`
@@ -16090,10 +16137,14 @@ const cP=()=>cureCast().p,cCall=()=>cureCast().call;
 const TXR=[
   [isR5,'一位築基邪修盯上了你的儲物袋','一位與你修為相當的邪修盯上了你的儲物袋'],
   [isR5,'一位金丹散修攔住你','一位與你同階的散修攔住你'],
-  [isR5,'每一頭都有三階的氣息','每一頭的氣息都不弱'],
+  // 存檔編號由事件原文算出，原文不動，只在顯示時換成新的階級說法
+  [()=>!isR5(),'一頭三階銀背猿王','一頭天階銀背猿王'],
+  [()=>true,'一頭二階妖狼王','一頭地階妖狼王'],
+  [isR5,'每一頭都有天階的氣息','每一頭的氣息都不弱'],
   [isR5,'一頭三階銀背猿王','一頭銀背猿王'],
+  [()=>!isR5(),'一頭三階妖王正率獸巡山','一頭天階妖王正率獸巡山'],
   [isR5,'一頭三階妖王正率獸巡山','一頭妖王正率獸巡山'],
-  [isR5,'你斬退三階妖王','你斬退妖王'],
+  [isR5,'你斬退天階妖王','你斬退妖王'],
   [isR5,'能射穿金丹修士的護體靈光','能射穿化神修士的護體靈光'],
   [isR5,'太危險了，不關我的事','不想插手'],
   [isR5,'你的錢袋被一個瘦得像竹竿的少年摸走了。你追上他時','一個商人的錢袋被一個瘦得像竹竿的少年摸走了。你跟上他時'],
@@ -17811,7 +17862,7 @@ function dkOpen(i){
   const ml=matHtml(r.mat);
   const ef=[1,2,3,4].map(g=>`<li>${dkPill(id,g)}<div><b>${PQN[g]}</b>：${dkEffShort(id,g)}</div></li>`).join('');
   modal(`<div class="dkx"><h3>手動控火・${ITEMS[id].n}</h3>
-  <p class="small">按住升火、放開降溫，讓白線停在綠區（&lt;40% 炸爐；40/63/80/92% 分別成下／中／上／九轉）。</p>
+  <p class="small">按住升火、放開降溫，讓白線停在綠區（&lt;40% 炸爐；40/63/80/92% 分別成下／中／上／極品）。</p>
   <p class="small">材料：${ml}・耗時一月・綠區${b>0?`加寬 ${b*2}`:b<0?`縮窄 ${-b*2}`:'標準'}（開始即扣料，中途離開照現況結算）。</p>
   <ul class="dkeff">${ef}</ul>
   <div class="row"><button data-m="alch">取消</button><button class="go" data-m="dkgo" data-id="${i}" ${ok?'':'disabled'}>${ok?'開始煉丹':'材料不足'}</button></div></div>`);
@@ -17991,13 +18042,13 @@ talModal=function(){
   const sub=`<div class="futabs"><button data-m="futab" data-id="draw" class="${FUS.tab==='draw'?'on':''}">畫符</button><button data-m="futab" data-id="book" class="${FUS.tab==='book'?'on':''}">符譜</button></div>`;
   let body='';
   if(FUS.tab==='book'){
-    body=`<p class="small">十種符的階級、靈紋與三種品級的效果。能不能畫，要看你學會了哪些符方。</p><div class="fubook">${TAL.map(t=>{const pw=FUPOW[FUMAP[t.id]],kn=S.tal.known.includes(t.id);return `<article>${fuIcon(t.id)}<div><strong>${ITEMS[t.id].n}</strong><small>${GN[t.g]}・${t.r.join('・')}｜${FUD[FUMAP[t.id]].effect}${kn?'':'・尚未學會'}</small><p>下品　${pw[0]}<br>中品　${pw[1]}<br>上品　${pw[2]}</p></div></article>`}).join('')}</div>`;
+    body=`<p class="small">十種符的階級、靈紋與三種品級的效果。能不能畫，要看你學會了哪些符方。</p><div class="fubook">${TAL.map(t=>{const pw=FUPOW[FUMAP[t.id]],kn=S.tal.known.includes(t.id);return `<article>${fuIcon(t.id)}<div><strong>${itCard(t.id,1)}</strong><small>${GN[t.g]}符・${t.r.join('・')}｜${FUD[FUMAP[t.id]].effect}${kn?'':'・尚未學會'}</small><p>下品　${pw[0]}<br>中品　${pw[1]}<br>上品　${pw[2]}</p></div></article>`}).join('')}</div>`;
   }else{
     const t=TAL.find(z=>z.id===FUS.sel),kn=S.tal.known.includes(t.id),lowR=S.realm<GREALM[t.g],pp=GPAPER[t.g],okM=has(pp)&&has('ink'),can=kn&&!lowR&&okM;
     const strip=`<div class="fustrip">${TAL.map(z=>`<button data-m="fusel" data-id="${z.id}" class="${z.id===FUS.sel?'on':''}${S.tal.known.includes(z.id)&&S.realm>=GREALM[z.g]&&has(GPAPER[z.g])&&has('ink')?'':' dim'}">${fuIcon(z.id)}${ITEMS[z.id].n}</button>`).join('')}</div>`;
     const why=!kn?'尚未學會這張符方（往東遊歷結識符師，或在符房摸索新符）':lowR?`靈力不足，需${REALMS[GREALM[t.g]].n}期`:!okM?'材料不足':'';
     const own=[3,2,1].map(g=>pqKey(t.id,g)).filter(k=>S.bag[k]>0).map(k=>`${FUG3[pqGrade(k)]}×${S.bag[k]}`).join('、');
-    body=`${strip}<div class="fusel"><div class="fupaper sm">${fuPaperStatic(t.id)}</div><div class="fuinfo"><b>${fuIcon(t.id,'sm')}${ITEMS[t.id].n}</b><small>${GN[t.g]}・靈紋 ${t.r.join('・')}</small><small>${matItemHtml(pp,1)}・${matItemHtml('ink',1)}・一次成符 ${GYIELD[t.g]} 張・耗時一個月</small>${kn&&!lowR?`<small>繪製成功率 ${talRate(t)}%（中品）</small>`:''}${own?`<small>身上：${own}</small>`:''}${why?`<small class="warn">${why}</small>`:''}</div></div>
+    body=`${strip}<div class="fusel"><div class="fupaper sm">${fuPaperStatic(t.id)}</div><div class="fuinfo"><b>${fuIcon(t.id,'sm')}${itCard(t.id,1)}</b><small>${GN[t.g]}符・靈紋 ${t.r.join('・')}</small><small>${matItemHtml(pp,1)}・${matItemHtml('ink',1)}・一次成符 ${GYIELD[t.g]} 張・耗時一個月</small>${kn&&!lowR?`<small>繪製成功率 ${talRate(t)}%（中品）</small>`:''}${own?`<small>身上：${own}</small>`:''}${why?`<small class="warn">${why}</small>`:''}</div></div>
     <div class="row"><button data-m="draw" data-id="${t.id}" class="${can?'craft-ready':''}" ${can?'':'disabled'}>繪製</button><button class="go" data-m="fum" data-id="${t.id}" ${can?'':'disabled'}>手動描符</button></div>`;
     const runes=S.tal.runes.length?`<div class="runes">${S.tal.runes.map(r=>`<button data-m="rune" data-id="${r}" class="${pickR.includes(r)?'on':''}">${r}</button>`).join('')}</div><p class="small">選三道靈紋試畫（材料：${matItemHtml('fz1',1)}、${matItemHtml('ink',1)}），不耗時間。對上未知的符方就能悟出新符。</p><div class="row inline"><button data-m="tryr" class="${pickR.length===3&&has('fz1')&&has('ink')?'craft-ready':''}" ${pickR.length===3&&has('fz1')&&has('ink')?'':'disabled'}>試畫 ${pickR.join('・')||'—'}</button></div>`:'<p class="empty">你還不懂任何靈紋。可在清河坊市買《符道入門》，或往東遊歷時結識符師。</p>';
     body+=`<h4>摸索新符（已學靈紋 ${S.tal.runes.length}/${RUNES.length}）</h4>${runes}`;
@@ -19375,7 +19426,7 @@ Object.assign(OH,{alsel:id=>{alSel=+id;alchModal()}});
 /* === CHAR_ARCS_ENGINE_START === */
 const CHAR_ARCS = {};
 if (NPC.han && !NPC.han.tip) {
-  NPC.han.tip = '青雲宗內門劍修，性子直倔好勝卻重義護短。不善言辭，心事全寫在劍痕與練劍日誌裡；喜歡二階妖丹與回春丹，最愛三階妖丹。';
+  NPC.han.tip = '青雲宗內門劍修，性子直倔好勝卻重義護短。不善言辭，心事全寫在劍痕與練劍日誌裡；喜歡地階妖丹與回春丹，最愛天階妖丹。';
 }
 CHAR_ARCS.han = [
   /* ===== 第一幕：初識與碰撞（第1–5則）===== */
@@ -19550,7 +19601,7 @@ CHAR_ARCS.han = [
       {
         l: '偏開視線把乾淨布巾遞過去，輕聲問起肩上那道舊疤的來歷',
         r: () => ({
-          t: '他披好衣衫才接過布巾，沉默了一會兒：「剛入宗門那年，為了搶一株給師弟續命的血靈草，被一頭二階鐵爪狼撕的。那時候劍太慢。」他看了看你，「現在不會了。再遇上，一劍就夠。」',
+          t: '他披好衣衫才接過布巾，沉默了一會兒：「剛入宗門那年，為了搶一株給師弟續命的血靈草，被一頭地階鐵爪狼撕的。那時候劍太慢。」他看了看你，「現在不會了。再遇上，一劍就夠。」',
           tr: 8, fv: 7, set: { knowsScar: 1 }
         })
       },
@@ -19655,7 +19706,7 @@ CHAR_ARCS.han = [
   /* ===== 第三幕：暗湧與升溫（第11–15則）===== */
   {
     t: '黑風谷的背靠背',
-    s: () => `一次聯手清剿妖獸的途中，你們誤入二階妖獸赤焰狼群的包圍圈。血霧瀰漫，狼群從四面撲來。韓烈一步跨到你身前，青鐵重劍橫掃出半圓火光，回頭朝你低喝：「左翼交給你，後背交給我！敢退半步，回去我笑你十年！」`,
+    s: () => `一次聯手清剿妖獸的途中，你們誤入地階妖獸赤焰狼群的包圍圈。血霧瀰漫，狼群從四面撲來。韓烈一步跨到你身前，青鐵重劍橫掃出半圓火光，回頭朝你低喝：「左翼交給你，後背交給我！敢退半步，回去我笑你十年！」`,
     ch: [
       {
         l: '毫不猶豫與他背靠背站定，將所有破綻全交給他看守',
@@ -20285,7 +20336,7 @@ CHAR_ARCS.su = [
   },
   {
     t: '墜星湖畔的星辰砂',
-    s: () => `你們途經墜星湖外圍，退潮後的淺灘上偶爾能撿到細碎的星辰砂。蘇晚晴提著裙擺蹲在水邊，專注地拿細篩淘洗泥沙，陽光落在她側臉上，少見地少了幾分精明，多了幾分少女般的專注。一隻二階水蛭妖突然從暗礁後彈射而出，直撲她面門！`,
+    s: () => `你們途經墜星湖外圍，退潮後的淺灘上偶爾能撿到細碎的星辰砂。蘇晚晴提著裙擺蹲在水邊，專注地拿細篩淘洗泥沙，陽光落在她側臉上，少見地少了幾分精明，多了幾分少女般的專注。一隻地階水蛭妖突然從暗礁後彈射而出，直撲她面門！`,
     ch: [
       {
         l: '身形一閃擋在她身前，反手一劍將水蛭妖斬成兩截',
@@ -21700,7 +21751,7 @@ CHAR_ARCS.lin = [
         })
       },
       {
-        l: '暗中巡視四周山林，替他清退了幾頭被雷氣吸引而來的三階妖獸',
+        l: '暗中巡視四周山林，替他清退了幾頭被雷氣吸引而來的天階妖獸',
         r: () => ({
           t: '渡劫圓滿後，林玄風見你衣袂微染妖血，心中又暖又疼：「你總是默默替我把外頭的風雨全擋乾淨。」',
           tr: 11, fv: 11, xw: 75, km: 3
@@ -21923,7 +21974,7 @@ CHAR_ARCS.lu = [
       {
         l: '接過他手裡的陣旗，把剩餘三處陣眼一次修補加固完成',
         r: () => ({
-          t: '陸行舟在旁看得連連喝彩：「漂亮！有你在，這護山大陣穩得連三階妖獸都撞不破。」',
+          t: '陸行舟在旁看得連連喝彩：「漂亮！有你在，這護山大陣穩得連天階妖獸都撞不破。」',
           tr: 8, fv: 7, xw: 40
         })
       }
@@ -22151,7 +22202,7 @@ CHAR_ARCS.lu = [
   },
   {
     t: '山外除妖的生死一瞬',
-    s: () => `奉命清剿山外一頭作亂的二階巔峰赤鱗蟒時，妖蟒臨死反撲噴出漫天毒火，封死了半邊山谷！陸行舟本能地張開防禦劍幕要把你推出火海，自己卻站在最內圈，連回頭看你最後一眼時都還強撐著笑：「快走，師兄斷後！」`,
+    s: () => `奉命清剿山外一頭作亂的地階巔峰赤鱗蟒時，妖蟒臨死反撲噴出漫天毒火，封死了半邊山谷！陸行舟本能地張開防禦劍幕要把你推出火海，自己卻站在最內圈，連回頭看你最後一眼時都還強撐著笑：「快走，師兄斷後！」`,
     ch: [
       {
         l: '不但沒退，反而逆著火浪衝進劍幕與他並肩，將全部靈力注入陣法共同掀翻毒火！',
@@ -22861,7 +22912,7 @@ CHAR_ARCS.qin = [
   },
   {
     t: '第一次爭執・獨行的代價',
-    s: () => `宗門外圍出現三階妖獸行蹤，秦霜明知危險，卻趁你打坐時悄悄接下單人清剿令，留字條寫「此事我一人足以」。你在山門外追上她時，她眉頭微皺：「多一個人，只會多一份牽掛。我習慣一個人出劍。」`,
+    s: () => `宗門外圍出現天階妖獸行蹤，秦霜明知危險，卻趁你打坐時悄悄接下單人清剿令，留字條寫「此事我一人足以」。你在山門外追上她時，她眉頭微皺：「多一個人，只會多一份牽掛。我習慣一個人出劍。」`,
     ch: [
       {
         l: '直視她冷靜地說：「你怕牽掛我，所以寧可把我推開；可你知不知道，你這樣獨自犯險，我反而更無法安心？」',
@@ -23974,7 +24025,7 @@ CHAR_ARCS.ying = [
   },
   {
     t: '嘴硬心軟的解圍',
-    s: () => `你在黑霧山脈採藥時不慎驚動三頭二階幽影豹，正準備硬拚，一道凜冽劍光從天而降，瞬間斬落兩頭妖獸！應無塵落地收劍，眉頭微蹙像在嫌麻煩：「路過而已。你連妖獸巢穴都不避開，真愛找死。」可你清楚看見，他衣擺沾滿了遠道趕來的夜露。`,
+    s: () => `你在黑霧山脈採藥時不慎驚動三頭地階幽影豹，正準備硬拚，一道凜冽劍光從天而降，瞬間斬落兩頭妖獸！應無塵落地收劍，眉頭微蹙像在嫌麻煩：「路過而已。你連妖獸巢穴都不避開，真愛找死。」可你清楚看見，他衣擺沾滿了遠道趕來的夜露。`,
     ch: [
       {
         l: '忍笑拱手：「那真是太巧了，每次我遇險，應劍修都剛好『路過』。」',
@@ -25141,7 +25192,7 @@ CHAR_ARCS.guyan = [
   },
   {
     t: '不敢送出的護身符',
-    s: () => `坊市茶樓遇見顧言時，他手裡一直緊緊攥著一枚疊成三角的朱砂護身符，欲言又止了好幾次。直到快散場，他才鼓起勇氣小聲問你：「聽說你最近常去黑霧山脈歷練……我畫了一張二階護身符，不過品階不算頂尖，你會不會嫌棄？」`,
+    s: () => `坊市茶樓遇見顧言時，他手裡一直緊緊攥著一枚疊成三角的朱砂護身符，欲言又止了好幾次。直到快散場，他才鼓起勇氣小聲問你：「聽說你最近常去黑霧山脈歷練……我畫了一張地階護身符，不過品階不算頂尖，你會不會嫌棄？」`,
     ch: [
       {
         l: '立刻笑著接過貼身收進衣襟：「你親手畫的符比拍賣行買的都安心，我怎麼會嫌棄？」',
@@ -25330,7 +25381,7 @@ CHAR_ARCS.guyan = [
   },
   {
     t: '幽林秘境的符陣救主',
-    s: () => `兩人同探幽林古洞時遭遇三階石甲獸伏擊，你一時被落石震退、護體靈光破碎！危急關頭，昔日總是怯生生的顧言竟毫不猶豫踏前一步，雙手連揚七道連環困陣玉符，硬生生將巨獸定在原地，回頭朝你大喊：「我鎖住它了，快攻它眉心！」`,
+    s: () => `兩人同探幽林古洞時遭遇天階石甲獸伏擊，你一時被落石震退、護體靈光破碎！危急關頭，昔日總是怯生生的顧言竟毫不猶豫踏前一步，雙手連揚七道連環困陣玉符，硬生生將巨獸定在原地，回頭朝你大喊：「我鎖住它了，快攻它眉心！」`,
     ch: [
       {
         l: '毫無猶豫一劍貫穿石甲獸眉心，戰後由衷誇讚：「今天多虧顧大符師救場，帥呆了！」',
@@ -25565,7 +25616,7 @@ CHAR_ARCS.helian = [
         })
       },
       {
-        l: '直接說：「我知道你撐得住，不過這附近有三階火蜥出沒，我坐這兒歇會兒順便看風景。」',
+        l: '直接說：「我知道你撐得住，不過這附近有天階火蜥出沒，我坐這兒歇會兒順便看風景。」',
         r: () => ({
           t: '她哼了一聲沒拆穿你，嘴角卻悄悄翹起一絲弧度：「隨便你愛坐哪兒。」有你在外圍坐著，她終於安心閉眼調息。',
           tr: 10, fv: 9, xj: 2
@@ -25575,7 +25626,7 @@ CHAR_ARCS.helian = [
   },
   {
     t: '火靈芝的賭局',
-    s: () => `赤炎谷深處長出一株罕見的百年火靈芝，守在一旁的是一頭暴躁的二階巔峰烈焰獅。赫連驕早就盯上了這株靈芝，見你也來了，雙手抱胸哼道：「先說好，我可不靠別人讓！咱倆比誰先牽制住這頭獅子，誰贏火靈芝歸誰！」`,
+    s: () => `赤炎谷深處長出一株罕見的百年火靈芝，守在一旁的是一頭暴躁的地階巔峰烈焰獅。赫連驕早就盯上了這株靈芝，見你也來了，雙手抱胸哼道：「先說好，我可不靠別人讓！咱倆比誰先牽制住這頭獅子，誰贏火靈芝歸誰！」`,
     ch: [
       {
         l: '與她定下君子之約，兩人一左一右同時出手，堂堂正正以實力拿下烈焰獅！',
@@ -25628,11 +25679,11 @@ CHAR_ARCS.helian = [
     ]
   },
   {
-    t: '三階妖丹的歸屬',
-    s: () => `一場秘境硬仗，你們聯手斬殺了一頭三階赤炎妖蛟，剖出一顆滾燙耀眼的三階火屬性妖丹——正是赫連驕夢寐以求的破境至寶。她盯著妖丹眼熱無比，卻硬是繃著臉說：「最後一擊是你補的，按規矩歸你。」`,
+    t: '天階妖丹的歸屬',
+    s: () => `一場秘境硬仗，你們聯手斬殺了一頭天階赤炎妖蛟，剖出一顆滾燙耀眼的天階火屬性妖丹——正是赫連驕夢寐以求的破境至寶。她盯著妖丹眼熱無比，卻硬是繃著臉說：「最後一擊是你補的，按規矩歸你。」`,
     ch: [
       {
-        l: '隨手把三階妖丹拋進她懷裡：「火屬性妖丹在我手裡發揮不了十成，給你煉化了，下回切磋別讓我失望。」',
+        l: '隨手把天階妖丹拋進她懷裡：「火屬性妖丹在我手裡發揮不了十成，給你煉化了，下回切磋別讓我失望。」',
         r: () => ({
           t: '赫連驕手忙腳亂接住妖丹，耳尖在火光下微微泛紅，咬牙道：「……行！這份大人情我赫連驕記下了！等我破境成功，第一個護你闖秘境！」',
           tr: 11, fv: 11, xj: 3, set: { gaveCore3: 1 }
@@ -25646,7 +25697,7 @@ CHAR_ARCS.helian = [
         })
       },
       {
-        l: '提議把蛟龍鱗甲歸你煉器、三階妖丹歸她修煉，分得清清楚楚',
+        l: '提議把蛟龍鱗甲歸你煉器、天階妖丹歸她修煉，分得清清楚楚',
         r: () => ({
           t: '赫連驕爽快擊掌：「公道！跟你合作最省心，從不欠糊塗帳！」',
           tr: 10, fv: 10, st: 80
@@ -26144,7 +26195,7 @@ CHAR_ARCS.yuejian = [
   },
   {
     t: '冰原遺跡的同舟共濟',
-    s: () => `北域冰原古殿開啟，你們聯手對抗守護殿門的三階冰霜巨傀！巨傀寒息足以冰封金丹修士，千鈞一髮之際，月見清雙袖一拂召出「月華星幕」將你牢牢護在身側，低聲道：「我的冰幕能扛三息，你破它胸口冰核！」`,
+    s: () => `北域冰原古殿開啟，你們聯手對抗守護殿門的天階冰霜巨傀！巨傀寒息足以冰封金丹修士，千鈞一髮之際，月見清雙袖一拂召出「月華星幕」將你牢牢護在身側，低聲道：「我的冰幕能扛三息，你破它胸口冰核！」`,
     ch: [
       {
         l: '毫無猶豫衝出冰幕一劍斬碎巨傀冰核，兩人完美拿下古殿傳承！',
@@ -26345,7 +26396,7 @@ CHAR_ARCS.aman = [
         })
       },
       {
-        l: '從行囊掏出一顆一階妖丹遞給大白當見面禮',
+        l: '從行囊掏出一顆黃階妖丹遞給大白當見面禮',
         r: () => ({
           t: '大白歡快地一口吞下妖丹，阿蠻連忙擺手又忍不住笑：「太客氣啦！大白最愛吃這個！行，下回進山採到靈蜂蜜，我分你一大罐！」',
           tr: 9, fv: 9, it: ['honey', 1]
@@ -26442,11 +26493,11 @@ CHAR_ARCS.aman = [
     ]
   },
   {
-    t: '二階妖丹的驚喜',
-    s: () => `坊市裡有人高價兜售一顆品相極佳的風屬性二階妖丹，正好是大白進階急需的口糧。阿蠻翻遍自己鼓囊囊的獸皮袋，掏出一堆奇奇怪怪的獸骨、松果和幾塊零碎靈石，撓著頭苦惱道：「哎呀，上次買靈蜜把靈石花光了……」`,
+    t: '地階妖丹的驚喜',
+    s: () => `坊市裡有人高價兜售一顆品相極佳的風屬性地階妖丹，正好是大白進階急需的口糧。阿蠻翻遍自己鼓囊囊的獸皮袋，掏出一堆奇奇怪怪的獸骨、松果和幾塊零碎靈石，撓著頭苦惱道：「哎呀，上次買靈蜜把靈石花光了……」`,
     ch: [
       {
-        l: '直接掏出靈石買下二階妖丹遞給大白：「算我請大白吃大餐，以後出門讓它多罩著我！」',
+        l: '直接掏出靈石買下地階妖丹遞給大白：「算我請大白吃大餐，以後出門讓它多罩著我！」',
         r: () => ({
           t: '大白開心得繞著你轉了三圈！阿蠻感動得差點跳起來抱住你：「你對大白也太好了吧！這份情我記死了，以後不管你要找什麼秘境妖獸，我都帶你去！」',
           tr: 11, fv: 11, st: -50, set: { boughtWolfCore: 1 }
@@ -26460,7 +26511,7 @@ CHAR_ARCS.aman = [
         })
       },
       {
-        l: '笑著提議：「坊市賣太貴，不如咱倆聯手去黑霧外圍現獵一頭二階風狼，既省錢又能練手！」',
+        l: '笑著提議：「坊市賣太貴，不如咱倆聯手去黑霧外圍現獵一頭地階風狼，既省錢又能練手！」',
         r: () => ({
           t: '阿蠻一拍大腿：「太有道理了！走，現在就出發！」兩人一狼配合默契，半日便大獲全勝！',
           tr: 11, fv: 10, xw: 60, it: ['core2', 1]
@@ -26497,7 +26548,7 @@ CHAR_ARCS.aman = [
   },
   {
     t: '大白進階的守夜',
-    s: () => `銀毛大白終於迎來突破三階妖獸的關鍵時刻，山洞外風雨大作，許多低階妖獸被進階靈息吸引而來蠢蠢欲動！阿蠻專心替大白施展御獸血契引導，額頭滿是汗水，無法分心應對洞外獸群。`,
+    s: () => `銀毛大白終於迎來突破天階妖獸的關鍵時刻，山洞外風雨大作，許多低階妖獸被進階靈息吸引而來蠢蠢欲動！阿蠻專心替大白施展御獸血契引導，額頭滿是汗水，無法分心應對洞外獸群。`,
     ch: [
       {
         l: '提劍穩穩守在洞口整整一夜，把所有靠近的妖獸全數震退，沒讓任何動靜打擾到她和大白',
@@ -26514,7 +26565,7 @@ CHAR_ARCS.aman = [
         })
       },
       {
-        l: '取出珍藏的二階妖丹碾成靈粉撒入聚靈陣，替大白補上最關鍵的一股後勁',
+        l: '取出珍藏的地階妖丹碾成靈粉撒入聚靈陣，替大白補上最關鍵的一股後勁',
         r: () => ({
           t: '進階後的大白皮毛銀光閃閃，親暱地把阿蠻輕輕往你懷裡拱了拱，阿蠻羞紅臉大笑不止！',
           tr: 12, fv: 13, xj: 4
@@ -26581,7 +26632,7 @@ CHAR_ARCS.aman = [
     s: () => `御獸宗年度大比，阿蠻與進階後威風凜凜的大白攜手出戰，戰術靈活俐落，一路過關斬將拿下頭名！領獎時她抓著冠軍獎盃朝觀戰席上的你用力揮手，笑容明媚得像正午暖陽。`,
     ch: [
       {
-        l: '衝下看台遞上一大罐頂級靈蜂蜜與二階妖丹犒勞一人一狼',
+        l: '衝下看台遞上一大罐頂級靈蜂蜜與地階妖丹犒勞一人一狼',
         r: () => ({
           t: '阿蠻高興得原地轉了個圈，當眾撲過來挽住你手臂：「今晚大慶功！我親自烤十條蜜汁靈魚！」',
           tr: 12, fv: 13, xj: 5
@@ -26605,7 +26656,7 @@ CHAR_ARCS.aman = [
   },
   {
     t: '上古獸園的並肩探險',
-    s: () => `兩人一狼深入上古萬獸園遺跡，突遇一頭失控的三階石紋巨熊攔路！阿蠻沒有絲毫退縮，吹響清越獸笛指揮大白牽制巨熊側翼，轉頭朝你爽朗一笑：「我跟大白吸引它注意，看你給它來記狠的！」`,
+    s: () => `兩人一狼深入上古萬獸園遺跡，突遇一頭失控的天階石紋巨熊攔路！阿蠻沒有絲毫退縮，吹響清越獸笛指揮大白牽制巨熊側翼，轉頭朝你爽朗一笑：「我跟大白吸引它注意，看你給它來記狠的！」`,
     ch: [
       {
         l: '與她和大白形成絕妙三角合擊，一舉擊退巨熊奪下萬獸園靈泉機緣！',
@@ -28408,7 +28459,7 @@ const arcClean=l=>l.replace(/(不|沒有|沒|別硬|別)(逼|追問|催|多問|�
 const arcNeg=(sty,l)=>(ARC_NEG[sty]||ARC_NEG['安定']).test(arcClean(l));
 const arcScore=(sty,l)=>{const P=ARC_POS[sty]||ARC_POS['安定'];return (P.test(l)?1:0)-(arcNeg(sty,l)?1:0)};
 const ARC_STC=()=>[20,40,80,150,300,600,1000][S.realm]||1000;
-const ARC_REQ=[[/回春丹/,'heal'],[/清心丹/,'calm'],[/赤銅/,'copper'],[/星辰砂/,'star'],[/凝露草/,'herb'],[/寒鐵/,'iron'],[/硃砂墨/,'ink'],[/獸皮符紙/,'fz2'],[/一階妖丹/,'core1']];
+const ARC_REQ=[[/回春丹/,'heal'],[/清心丹/,'calm'],[/赤銅/,'copper'],[/星辰砂/,'star'],[/凝露草/,'herb'],[/寒鐵/,'iron'],[/硃砂墨/,'ink'],[/獸皮符紙/,'fz2'],[/黃階妖丹/,'core1']];
 function arcReq(l){
   if(/推回|收下|接過|婉拒|不收/.test(l))return null;
   if(/拿出一袋靈石|掏出靈石|散碎靈石|補齊差額|靈石補齊|靈石與妖丹全數分給/.test(l))return {st:ARC_STC()};
@@ -29249,7 +29300,7 @@ function fateCheckProgress() {
       key: 'rev_big_2', urgent: true, title: '築基大任務・坊市暗戰', from: '無名情報客',
       body: `恭喜踏入築基！當年那個在青石村被踩進泥裡的凡人，如今已真正在仙途站穩腳跟。\n\n一枚暗金傳書悄然送至：\n「${c.rivalClan}護法正押運築基靈材途經黑霧山外，車隊裡竟藏著${c.rival}修煉${c.rivalArt}的脈絡批註。這第一記反擊，你打算花錢買穩、正面血戰奪寶，還是走偏門？」`,
       opts: [
-        { t: '【穩健籌備】花 120 靈石向黑市買斷破綻並買通內應', sub: '需 120 靈石｜100% 成功：宿敵破綻 +1、二階妖丹×1、心境 +6', fn: 'rev_big2_safe' },
+        { t: '【穩健籌備】花 120 靈石向黑市買斷破綻並買通內應', sub: '需 120 靈石｜100% 成功：宿敵破綻 +1、地階妖丹×1、心境 +6', fn: 'rev_big2_safe' },
         { t: `【硬拚博弈】直闖山道截殺護法奪寶・勝算 ${fightP}%`, sub: '勝：免費破綻 +1＋靈石 200＋療傷丹×1＋名聲 +1；敗：負中傷但修為 +70', fn: 'rev_big2_gamble' },
         { t: '【偏門奇計】夜放迷煙擾亂車隊，趁亂劫取密卷・勝算 85%', sub: '高勝率得破綻 +1＋靈石 150，但因果 −2', fn: 'rev_big2_scheme' }
       ]
@@ -29388,7 +29439,7 @@ function fateCheckProgress() {
       key: 'rev_q25', urgent: false, title: '築基小任務 5/5・長老暗蹤', from: '清河茶樓暗探',
       body: `你已修至築基圓滿、百藝大成，結丹只差一步。茶樓暗探卻傳來加急密報：\n「${c.rivalClan}終於坐不住了！他們暗中請動了一名金丹執法長老南下，只等你結丹之日便要親臨施壓，逼你在踏上青雲台前主動折腰認輸！」`,
       opts: [
-        { t: '花 80 靈石收買沿途耳目，提前摸清那名長老的殺招路數', sub: '需 80 靈石｜宿敵破綻 +1、二階妖丹×1｜築基 5 項小任務全數完成', fn: 'rev_q25_a' },
+        { t: '花 80 靈石收買沿途耳目，提前摸清那名長老的殺招路數', sub: '需 80 靈石｜宿敵破綻 +1、地階妖丹×1｜築基 5 項小任務全數完成', fn: 'rev_q25_a' },
         { t: '兵來將擋，先靜心儲備丹藥與修為，等結丹之日正面迎擊', sub: '修為 +110、心境 +8、療傷丹×1｜築基 5 項小任務全數完成', fn: 'rev_q25_b' }
       ]
     };
@@ -29590,7 +29641,7 @@ Object.assign(ITEMS, {
 }
 const cureHasPill = () => [4, 3, 2, 1].some(g => (S.bag[pqKey('jysd', g)] || 0) > 0);
 const cureBestPill = () => [4, 3, 2, 1].find(g => (S.bag[pqKey('jysd', g)] || 0) > 0) || 0;
-/* 阿禾（九轉結局後成為修士，會成長、會送禮） */
+/* 阿禾（極品結局後成為修士，會成長、會送禮） */
 NPC.ahe = {
   n: '阿禾', met: () => !!S?.fate?.aheNpc, romance: () => false,
   role: () => { const n = S?.npc?.ahe, c = cureCast(); return n ? (n.alive ? `你一手帶大的${c.sib}・${REALMS[n.rl].n}期` : '已坐化') : `你一手帶大的${c.sib}`; },
@@ -29821,7 +29872,7 @@ function cureCheckProgress(f, dAdv, dCraft, dTask) {
         ? `你築基那夜，段九針找上門：「血煞宗的人在打聽純陰之體的下落——死了的也要。」\n\n他說，只有冰魄玉棺能封住純陰之骨的氣息，讓那些人找不到阿禾。玉棺要用萬妖嶺冰潭底的寒髓玉打造。`
         : `你築基那夜，溫郎中的急信到了：「阿禾昏過去三天了。手腳都結了霜。」\n\n你趕回青石村，阿禾躺在床上，呼出的氣都是白的。段九針不知從哪裡冒了出來，蹲在床邊看了一眼：\n「蠱長大了。再這樣下去，撐不過今年冬天。」\n\n「有一個法子。冰魄玉棺。讓${c.p}睡過去，蠱也跟著睡。${c.p}睡著，就不會老，也不會死。」段九針看著你，「但玉棺要用萬妖嶺冰潭底的寒髓玉打造。你去拿，還是花錢求我？」`,
       opts: [
-        { t: `【硬闖冰潭】從冰蛟眼皮底下取寒髓玉・勝算 ${fightP}%`, sub: '勝：玉棺可撐 10 年、二階妖丹×1；敗：重傷，寒髓玉碎了一角，玉棺只撐 5 年', fn: 'cur_big2_fight' },
+        { t: `【硬闖冰潭】從冰蛟眼皮底下取寒髓玉・勝算 ${fightP}%`, sub: '勝：玉棺可撐 10 年、地階妖丹×1；敗：重傷，寒髓玉碎了一角，玉棺只撐 5 年', fn: 'cur_big2_fight' },
         { t: '【以寒鐵代替】交出寒鐵×6，請千機樓代為打造', sub: '需寒鐵×6｜玉棺可撐 10 年', fn: 'cur_big2_iron' },
         { t: '【求段九針出手】付 400 靈石', sub: '需 400 靈石｜玉棺可撐 10 年、破綻 +1，但從此欠段九針一個人情', fn: 'cur_big2_duan' }
       ]
@@ -30121,9 +30172,9 @@ function cureResolve(fn, f, needS) {
       if (g === 4) {
         if (!S.title) S.title = '妙手回春';
         give('fruit');
-        f.aheNpc = 1; f.aheLog = [`寒髓蝕骨，沉睡玉棺多年`, `九轉九陽續髓丹解蠱，寒髓化為純陽，覺醒靈根`];
+        f.aheNpc = 1; f.aheLog = [`寒髓蝕骨，沉睡玉棺多年`, `極品九陽續髓丹解蠱，寒髓化為純陽，覺醒靈根`];
         S.fav ??= {}; S.fav.ahe = 80;
-        res = head + `丹藥入口的瞬間，玉棺裡的寒氣倒捲而回，全被吸進了${c.p}的身體。\n\n然後，你看見阿禾的皮膚下透出了一層金色的光，像冬天的井口忽然照進了太陽。\n\n${c.p}睜開了眼睛。\n\n「${c.call}？」${c.p}看著你，愣了好一會兒，「你怎麼……變老了？」\n\n你笑著，眼淚卻怎麼也止不住。\n\n段九針在一旁嘖了一聲：「九轉。寒髓化成了純陽，這孩子有靈根了。」\n\n稱號「妙手回春」、延壽果×1。阿禾從此踏上仙途，可在「人際」找到${c.p}。`;
+        res = head + `丹藥入口的瞬間，玉棺裡的寒氣倒捲而回，全被吸進了${c.p}的身體。\n\n然後，你看見阿禾的皮膚下透出了一層金色的光，像冬天的井口忽然照進了太陽。\n\n${c.p}睜開了眼睛。\n\n「${c.call}？」${c.p}看著你，愣了好一會兒，「你怎麼……變老了？」\n\n你笑著，眼淚卻怎麼也止不住。\n\n段九針在一旁嘖了一聲：「極品。寒髓化成了純陽，這孩子有靈根了。」\n\n稱號「妙手回春」、延壽果×1。阿禾從此踏上仙途，可在「人際」找到${c.p}。`;
       } else if (g === 3) {
         res = head + `阿禾睜開了眼睛，第一句話是：「${c.call}，我好餓。」\n\n${c.p}的病好了，好得乾乾淨淨。可${c.p}終究只是一個凡人。那年春天，阿禾在青石村開了一間小藥鋪，門口掛著一塊木牌，上面寫著：「看病不收錢，只收醃梅。」`;
       } else {
@@ -30269,7 +30320,7 @@ function resolveFateMail(fnName) {
     case 'rev_big2_safe':
       if (!needS(120)) return lackModal(120);
       f.big2Done = 1; f.phase = 21; snapFateProgress(f); f.flaw++; give('core2'); S.xj = clamp(S.xj + 6, 0, 100);
-      res = `【築基大任務完成】你穩妥買斷${c.rivalArt}脈絡批註，獲破綻 +1、二階妖丹×1、心境 +6！\n\n【進入築基期 5 項小任務】請先前往「百藝」任選丹、符、器、陣，累計完成 10 件成品！`;
+      res = `【築基大任務完成】你穩妥買斷${c.rivalArt}脈絡批註，獲破綻 +1、地階妖丹×1、心境 +6！\n\n【進入築基期 5 項小任務】請先前往「百藝」任選丹、符、器、陣，累計完成 10 件成品！`;
       break;
     case 'rev_big2_gamble': {
       const fightP = clamp(50 + Math.floor((S.gg + S.wx - 10) * 2.5) + (S.org ? 8 : 0), 35, 85);
@@ -30332,7 +30383,7 @@ function resolveFateMail(fnName) {
     case 'rev_q25_a':
       if (!needS(80)) return lackModal(80);
       f.phase = 26; snapFateProgress(f); f.flaw++; give('core2');
-      res = '你提前佈局摸清長老行蹤，獲破綻 +1、二階妖丹×1！築基 5 項小任務已圓滿，請全力衝擊「金丹期」觸發第二大任務！';
+      res = '你提前佈局摸清長老行蹤，獲破綻 +1、地階妖丹×1！築基 5 項小任務已圓滿，請全力衝擊「金丹期」觸發第二大任務！';
       break;
     case 'rev_q25_b': f.phase = 26; snapFateProgress(f); S.xw += 110; S.xj = clamp(S.xj + 8, 0, 100); give('heal'); res = '你靜心蓄勢，修為 +110、心境 +8、療傷丹×1！築基 5 項小任務已圓滿，請全力衝擊「金丹期」觸發第二大任務！'; break;
 
@@ -30707,10 +30758,10 @@ function showExchPop(name,cur,left){
   const ov=$('buyPopOv'),msg=$('buyPopMsg'),tt=$('buyPopTitle');
   if(!ov||!msg)return;
   if(tt){tt.hidden=true;tt.textContent='';tt.className='buy-pop-title';}
-  msg.innerHTML=`兌換 <b>${esc(name)}</b><br>${cur}剩餘 <b class="gold">${left}</b>`;
+  msg.innerHTML=`兌換 <b>${name}</b><br>${cur}剩餘 <b class="gold">${left}</b>`;
   ov.hidden=false;
 }
-Object.assign(OH,{obuy:(id,i)=>{const x=shopList()[i],c0=S.org?.c;const nm=x?shopName(x).replace(/<[^>]*>/g,''):'';const cur=orgCur();obuy(i);save();render();shopModal2();if(S.org&&x&&S.org.c<c0)showExchPop(nm,cur,S.org.c)}});
+Object.assign(OH,{obuy:(id,i)=>{const x=shopList()[i],c0=S.org?.c;const nm=x?shopCard(x):'';const cur=orgCur();obuy(i);save();render();shopModal2();if(S.org&&x&&S.org.c<c0)showExchPop(nm,cur,S.org.c)}});
 
 /* 4. 神雷：煉化完成後，對邪祟勝算 +（25−榜名）×0.6 */
 function lwXieB(){let v=0;for(const x of (typeof lwDone==='function'?lwDone():[])){const e=lwOf(x.id)||x;if((x.c||e.c)==='thunder')v+=lwPow(x.r||e.r)*.6}return Math.round(v)}
@@ -30867,7 +30918,7 @@ TVX('beast','xh_jian',`
 @r=4 w=.35
 一群小妖抬著祭品往妖王的洞府走：一柄裹著黃布的古劍，和一個被綁著的人族小孩。小孩沒有哭，只是一直看著你。
 F 1|出手救人|小妖們丟下祭品四散逃走。你解開繩子，小孩抱著那柄古劍不肯放手，最後還是把劍給了你。|xs:xh_jian karma+2 good|妖群越聚越多，你只好退開。|hurt6
-C 用三階妖丹×3 換|小妖們捧著妖丹歡天喜地地走了，把古劍和小孩都留給了你。|hasn:core3:3 take:core3:3 xs:xh_jian karma+1
+C 用天階妖丹×3 換|小妖們捧著妖丹歡天喜地地走了，把古劍和小孩都留給了你。|hasn:core3:3 take:core3:3 xs:xh_jian karma+1
 C 不管|你繞開了那支隊伍。|ignore
 `);
 TVX('home','xh_jie',`
@@ -31247,7 +31298,7 @@ const h2VerNo=()=>document.querySelector('.foot .jx-release').textContent+h2Test
 function h2Ver(){const v=document.querySelector('.foot .jx-release').textContent;modal(`<h3>版本說明</h3><p>${esc(document.querySelector('.foot').textContent.trim().replace(v,h2VerNo()))}</p>${h2Foot()}`)}
 function h2Array(){
   const z=zInit(),on=Object.keys(ZF).filter(k=>z.arr[k]>0).length+(z.sz?1:0);
-  modal(`<h3>洞府大陣</h3><p class="small">生效中 ${on} 座</p><ul class="items">${Object.entries(ZF).sort(([a],[b])=>(z.arr[b]||0)-(z.arr[a]||0)).map(([k,f])=>{const l=z.arr[k]||0;return `<li><div><b>${f.n}</b>${l?`<span class="sub">第${l}層・生效中</span>`:''}<small>${f.d(l||1)}</small></div>${l?'':'<em>尚未佈下</em>'}</li>`}).join('')}${z.sz?`<li><div><b>${SZ[z.sz][0]}</b><span class="sub">宗門陣法・生效中</span><small>${SZ[z.sz][1]}</small></div></li>`:''}</ul><p class="gold">佈陣、升層請到「百藝 → 陣法」的陣房</p>${h2Foot()}`);
+  modal(`<h3>洞府大陣</h3><p class="small">生效中 ${on} 座</p><ul class="items">${Object.entries(ZF).sort(([a],[b])=>(z.arr[b]||0)-(z.arr[a]||0)).map(([k,f])=>{const l=z.arr[k]||0;return `<li><div><b>${tg(ZGR[k])}${f.n}</b>${l?`<span class="sub">第${l}層・生效中</span>`:''}<small>${f.d(l||1)}</small></div>${l?'':'<em>尚未佈下</em>'}</li>`}).join('')}${z.sz?`<li><div><b>${tg(3)}${SZ[z.sz][0]}</b><span class="sub">宗門陣法・生效中</span><small>${SZ[z.sz][1]}</small></div></li>`:''}</ul><p class="gold">佈陣、升層請到「百藝 → 陣法」的陣房</p>${h2Foot()}`);
 }
 function h2Fated(){
   const f=S.fate,g=fateCurrentGuide(),p=g&&fateProg(g.txt),ahe=h2Ahe(),L=questList(),cl=xtClaimable().length;
@@ -31380,7 +31431,7 @@ function pgDan(c){
   if(hid||pgAll)strip.insertAdjacentHTML('afterend',pgBtn('pgall','',pgAll?'收起未學會的丹方':`還有 ${hid} 種未學會的丹方`,'pg-more'));
   const brew=c.querySelector('[data-m=brew]'),man=c.querySelector('[data-m=dkman]'),log=c.querySelector('[data-m=dklog]'),ul=c.querySelector('.items');
   const can=!lock&&hasMat(r);
-  ul.insertAdjacentHTML('beforebegin',`<section class="pg-card"><div class="pg-r"><b class="pg-big">${ITEMS[r.id].n}</b><span class="gold">${ATITLE[r.t+1].replace('丹師','')}</span></div><p class="gtxt">${ITEMS[r.id].d}</p><p class="pg-mat">${matHtml(r.mat)}</p>${lock?`<p class="warn">${r.realm>S.realm?'需化神期':`未學會：需${ATITLE[r.lv]}或對應丹方${r.cure?`（目前${ATITLE[l]}，多煉丹可提升）`:''}`}</p>`:`<p class="pg-rate">成功率 <b class="gold">${alchRate(r)}%</b>・耗時一個月</p>`}${r.cure?'<p class="gold">此丹只能親手控火</p>':''}</section>`);
+  ul.insertAdjacentHTML('beforebegin',`<section class="pg-card"><div class="pg-r"><b class="pg-big">${itCard(r.id,1)}</b></div><p class="gtxt">${ITEMS[r.id].d}</p><p class="pg-mat">${matHtml(r.mat)}</p>${lock?`<p class="warn">${r.realm>S.realm?'需化神期':`未學會：需${ATITLE[r.lv]}或對應丹方${r.cure?`（目前${ATITLE[l]}，多煉丹可提升）`:''}`}</p>`:`<p class="pg-rate">成功率 <b class="gold">${alchRate(r)}%</b>・耗時一個月</p>`}<p class="small">${ATITLE[r.t+1].replace('丹師','')}丹方</p>${r.cure?'<p class="gold">此丹只能親手控火</p>':''}</section>`);
   let main=brew;
   if(brew){brew.className='go';brew.textContent=lock?'未學會':can?'煉製':'材料不足'}
   if(man){
@@ -31460,7 +31511,7 @@ function pgTal(c){
   let hid=0;[...strip.children].forEach((b,i)=>{if(!isK(b)){b.classList.add('locked');if(!pgAllT&&i>5&&b.dataset.id!==t.id){b.hidden=true;hid++}}});
   if(hid||pgAllT)strip.insertAdjacentHTML('afterend',pgBtn('pgallt','',pgAllT?'收起未學會的符':`還有 ${hid} 種未學會的符`,'pg-more'));
   const why=sel.querySelector('.warn'),own=[...sel.querySelectorAll('small')].find(e=>e.textContent.startsWith('身上：')),low=S.realm<GREALM[t.g],can=!draw.disabled;
-  sel.replaceWith(pgEl(`<section class="pg-card pg-fu">${sel.querySelector('.fupaper').outerHTML}<div><div class="pg-r"><b class="pg-big">${ITEMS[t.id].n}</b><span class="gold">${GN[t.g]}</span></div><p class="gtxt">中品：${pw[1]}</p><p>靈紋 ${t.r.join('・')}</p><p class="pg-mat">${matItemHtml(GPAPER[t.g],1)}・${matItemHtml('ink',1)}</p><p>一次 ${GYIELD[t.g]} 張・耗時一個月</p>${kn&&!low?`<p class="pg-rate">成功率 <b class="gold">${talRate(t)}%</b></p>`:''}${own?`<p>${own.textContent}</p>`:''}</div>${why?`<p class="warn">${why.textContent}</p>`:''}</section>`));
+  sel.replaceWith(pgEl(`<section class="pg-card pg-fu">${sel.querySelector('.fupaper').outerHTML}<div><div class="pg-r"><b class="pg-big">${itCard(t.id,1)}</b></div><p class="gtxt">中品：${pw[1]}</p><p>${GN[t.g]}符・靈紋 ${t.r.join('・')}</p><p class="pg-mat">${matItemHtml(GPAPER[t.g],1)}・${matItemHtml('ink',1)}</p><p>一次 ${GYIELD[t.g]} 張・耗時一個月</p>${kn&&!low?`<p class="pg-rate">成功率 <b class="gold">${talRate(t)}%</b></p>`:''}${own?`<p>${own.textContent}</p>`:''}</div>${why?`<p class="warn">${why.textContent}</p>`:''}</section>`));
   const row=fum.closest('.row');
   const man=pgEl('<section class="pg-card pg-r"><div><b>手動描符</b><small>自己沿筆順描，畫得準就出上品</small></div></section>');fum.textContent='描符';fum.className='pg-k';man.append(fum);row.before(man);row.remove();
   const fold=pgEl(`<details class="fold pg-fold" data-fold="pg-rune" ${foldO('pg-rune',false)}><summary>摸索新符<small>已學靈紋 ${S.tal.runes.length}/${RUNES.length}</small></summary><div></div></details>`);
@@ -31485,7 +31536,7 @@ function pgForge(c){
     box.append(label('圖譜',QDESC[b].replace(/^[^：]*：/,'').replace(/。$/,'').replace('。','，')),chips(sec['一、'][0],' four'),label('品階','決定主材'),chips(sec['二、'][0],' four'),
       label('屬性','可不選・只對劍有用'),chips(elSeg,''),label('靈紋',runes?'可不選・下品刻 1 道、中品 2、上品 3':'還沒學會可刻的靈紋'));
     if(runes){box.append(chips(runes,' four'));const on=qSel.runes.filter(r=>S.tal.runes.includes(r));if(on.length)box.append(pgEl(`<p class="small">${on.map(r=>`${r}：${MODD[r]}`).join('　')}</p>`))}
-    box.append(pgEl(`<section class="pg-card"><div class="pg-r"><b class="pg-big">${GRADE[gr]}階${ABASE[b].n}</b><span class="pg-rate">成功率 <b class="gold">${qiRate(gr)}%</b></span></div><p class="gtxt">${effN}${Math.round(v0)}%（下品）～${Math.round(v0*1.3)}%（上品）</p><p class="pg-mat">${mat}</p><p>耗時一個月${REQR[gr]?`・${REALMS[REQR[gr]].n}期才能驅使`:''}</p>${lockL?`<p class="warn">需${QTITLE[gr-1]}</p>`:''}${lockR?`<p class="warn">需${REALMS[REQR[gr]].n}期的靈力</p>`:''}</section>`));
+    box.append(pgEl(`<section class="pg-card"><div class="pg-r"><b class="pg-big">${tg(gr)}${ABASE[b].n}</b><span class="pg-rate">成功率 <b class="gold">${qiRate(gr)}%</b></span></div><p class="gtxt">${effN}${Math.round(v0)}%（下品）～${Math.round(v0*1.3)}%（上品）</p><p class="pg-mat">${mat}</p><p>耗時一個月${REQR[gr]?`・${REALMS[REQR[gr]].n}期才能驅使`:''}</p>${lockL?`<p class="warn">需${QTITLE[gr-1]}</p>`:''}${lockR?`<p class="warn">需${REALMS[REQR[gr]].n}期的靈力</p>`:''}</section>`));
     if(ash){const s=pgEl(`<section class="pg-card pg-r"><div><b>廢符灰燼助燃</b><small>成功率 +3%・餘 ${S.tal.ash} 份</small></div></section>`);ash.className='pg-sw'+(qSel.ash?' on':'');ash.textContent='';ash.setAttribute('role','switch');ash.setAttribute('aria-checked',!!qSel.ash);ash.setAttribute('aria-label','廢符灰燼助燃');s.append(ash);box.append(s)}
     main=forge;main.className='go';main.textContent=!forge.disabled?'開爐煉製':lockL?'造詣不足':lockR?'境界不足':'材料不足';
     help.push(pgEl(`<p>屬性輔材：${Object.entries(ELMAT).map(([e,id])=>`${e}用${ITEMS[id].n}`).join('、')}。遇到相剋的對手，勝算再 +15%（火剋寒、寒剋火、雷剋邪祟）。</p>`),pgEl('<p>靈紋：學會符籙的攻、守、聚、心、土、遁紋後，才能篆刻在法寶上。</p>'));
@@ -31497,7 +31548,7 @@ function pgForge(c){
 function pgZhenList(ul){
   const box=document.createElement('div');box.className='pg-list';const dim=document.createElement('div');
   for(const li of [...ul.children]){
-    const n=li.querySelector('b').textContent,sub=li.querySelector('.sub')?.textContent||'',sm=li.querySelector('small'),btns=[...li.querySelectorAll('button')],em=li.querySelector('em');
+    const n=li.querySelector('b').innerHTML,sub=li.querySelector('.sub')?.textContent||'',sm=li.querySelector('small'),btns=[...li.querySelectorAll('button')],em=li.querySelector('em');
     if(sub.includes('未學陣圖')&&!btns.length&&!/第\d+層/.test(sub)){dim.append(pgEl(`<div class="pg-row dim"><div><b>${n}</b><small>${sm.innerHTML.split('<br>')[0].replace(/^佈成後：|^戰鬥中佈下：/,'')}</small></div><small class="warn">未學陣圖</small></div>`));continue}
     let h=sm.innerHTML,rate='';h=h.replace(/([・，]?)成功率(\d+)%(・?)/,(m,a,x,b)=>{rate=x;return a&&b?'・':''});
     const L=h.split('<br>').filter(x=>x.trim()),ready=btns.some(b=>!b.disabled);
@@ -31526,7 +31577,7 @@ function pgBoard(c){
   const box=document.createElement('div');box.className='pg-list tight';
   if(tab==='call')for(const b of [...call.children]){b.className='pg-card pg-task call';box.append(b)}
   else [...hall.children].forEach((b,i)=>{const t=L[i],ev=EVENTS.find(e=>e.id===t.e),d=b.querySelector('.dif');b.className='pg-card pg-task pg-r';
-    b.innerHTML=`<div><b>${d.outerHTML}${esc(tTitle(ev).replace(/^任務牌：/,'').replace(/。$/,''))}</b><small>${t.st===1?'已完成':t.st===-1?'<span class="warn">失敗</span>':t.rew.map(rewLb).join('、')}</small></div>${t.st?'':`<span class="pg-price">${Math.round(25*tier()*tCm(t))}</span>`}`});
+    b.innerHTML=`<div><b>${d.outerHTML}${esc(tTitle(ev).replace(/^任務牌：/,'').replace(/。$/,''))}</b><small>${t.st===1?'已完成':t.st===-1?'<span class="warn">失敗</span>':t.rew.map(x=>itMark(rewLb(x))).join('、')}</small></div>${t.st?'':`<span class="pg-price">${Math.round(25*tier()*tCm(t))}</span>`}`});
   if(tab==='hall')box.append(...hall.children);
   call?.remove();
   hall.replaceWith(pgEl(`<div class="tabs">${pgBtn('pgtask','call',`找上門 ${nC}`,tab==='call'?'on':'')}${pgBtn('pgtask','hall',`${inAcad()?'書院委託':'任務堂'} ${L.filter(t=>!t.st).length}`,tab==='hall'?'on':'')}</div>`),box);
@@ -31713,7 +31764,7 @@ function pgMount(c,box){
   const cur=curMount(),info=c.querySelector('p.small'),H=[...c.querySelectorAll('h4')],get=H.find(h=>h.textContent==='取得坐騎').nextElementSibling,uls=[...c.querySelectorAll('.items')],own=S.mounts.length?uls.shift():null,pets=uls.shift(),off=c.querySelector('[data-m=mride][data-id=""]');
   const cards=[];
   if(own)[...own.children].forEach((li,i)=>{const m=S.mounts[i],d=MOUNT[m.k],on=S.mount===m.u,brk=!d.live&&m.dur<50,sm=li.querySelector('small').innerHTML.split('<br>'),care=d.live?careTxt(m).replace('<br>',''):'',bs=[...li.querySelectorAll('button')];
-    const s=pgEl(`<section class="pg-card${on?' gold-b':''}"><b class="pg-big">${d.n}</b>${on?' <span class="pg-sub gold">騎乘中</span>':''}<small class="gtxt">${d.fx}</small><small>${sm[1]||''}</small>${care?`<small>${care}</small>`:''}${pgBar(d.live?m.loy:m.dur)}${pgStat(d.live?`<span class="${m.loy<40?'warn':''}">忠誠 ${m.loy}${m.loy<40?'，效果減半':''}</span>`:`<span class="${brk?'warn':''}">耐久 ${m.dur}</span>`,d.live?(S.m-m.fed>6?'<span class="warn">餓了</span>':'半年內要餵一次'):brk?'<span class="warn">必須維修</span>':'低於 50 要先維修')}</section>`);
+    const s=pgEl(`<section class="pg-card${on?' gold-b':''}"><b class="pg-big">${tg(MGR[m.k])}${d.n}</b>${on?' <span class="pg-sub gold">騎乘中</span>':''}<small class="gtxt">${d.fx}</small><small>${sm[1]||''}</small>${care?`<small>${care}</small>`:''}${pgBar(d.live?m.loy:m.dur)}${pgStat(d.live?`<span class="${m.loy<40?'warn':''}">忠誠 ${m.loy}${m.loy<40?'，效果減半':''}</span>`:`<span class="${brk?'warn':''}">耐久 ${m.dur}</span>`,d.live?(S.m-m.fed>6?'<span class="warn">餓了</span>':'半年內要餵一次'):brk?'<span class="warn">必須維修</span>':'低於 50 要先維修')}</section>`);
     bs.forEach(b=>b.className='');if(on&&off){off.className='';bs.push(off)}
     if(bs.length)s.append(pgBtns(bs,bs.some(b=>b.dataset.m==='mrep')?1:bs.length===1?1:3));cards.push([on,s])});
   box.append(...cards.sort((a,b)=>b[0]-a[0]).map(x=>x[1]));
@@ -31732,7 +31783,7 @@ function pgBag(c){
   if(op)pgBagTab=op.dataset.bag;bagOpenCats.clear();
   const cur=cats.find(d=>d.dataset.bag===pgBagTab)||cats[0],box=document.createElement('div');if(cur)pgBagTab=cur.dataset.bag;
   if(cur){const ul=cur.querySelector('.items');for(const li of ul.children){
-      const b=li.querySelector('[data-m=use]'),em=li.querySelector('em'),sub=li.querySelector('.sub'),sm=li.querySelector('small'),n=li.querySelector('b'),id=b?.dataset.id||Object.keys(S.bag).find(k=>S.bag[k]>0&&ITEMS[k]&&bagCat(k)===pgBagTab&&n.textContent===gtagTxt(k)+ITEMS[k].n),base=id&&pqBase(id);
+      const b=li.querySelector('[data-m=use]'),em=li.querySelector('em'),sub=li.querySelector('.sub'),sm=li.querySelector('small'),n=li.querySelector('b'),id=li.dataset.id,base=id&&pqBase(id);
       sub.className='pg-sub';sub.textContent=' '+sub.textContent.replace('持有 ','');n.append(sub);
       const ic=base&&(DKR[base]?dkPill(base,0):FUMAP[base]?fuIcon(base):'');if(ic)li.prepend(pgEl(ic));
       if(em&&em.textContent.length>6){em.remove();sm.insertAdjacentHTML('beforeend',`<br><span class="${/無|弱|需|不/.test(em.textContent)?'warn':''}">${em.textContent}</span>`)}}
@@ -31743,7 +31794,6 @@ function pgBag(c){
   else c.querySelector('h3').after(box);
   pgShell(c,'bag',{title:'行囊',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,back:''});
 }
-const gtagTxt=k=>{const d=document.createElement('i');d.innerHTML=gtag(k);return d.textContent};
 function pgLife(){
   const again=$('modal').open&&$('card').querySelector('h3')?.textContent==='身世',y=again?$('card').scrollTop:0;
   bagRaw();const c=$('card'),h=c.querySelector('h3');h.textContent='身世';
@@ -31767,7 +31817,7 @@ H2_GO.array=()=>{dfTab='zhen';dfModal()};
 function pgArt(c){
   const sec=pgSecs(c),help=sec[0].els,eqs=['wpn','arm','acc'].map(s=>[s,eqA(s)]),find=k=>sec.find(x=>x.t.startsWith(k)),tot=find('裝備中').els[0],[t1,t2]=tot.innerHTML.split('<br>'),lis=[...find('裝備中').els[1].children],natal=find('本命法寶'),forge=!h2Lock('qi');
   const box=document.createElement('div');box.className='pg-list';
-  box.append(pgEl(`<div class="pg-slots">${eqs.map(([s,a])=>`<div class="${a?'on':''}"><small>${SLOTN[s]}</small>${a?esc(a.n):'空'}</div>`).join('')}</div>`),pgEl(`<p class="small">${t1.replace(/^裝備合計：/,'')}</p>`));
+  box.append(pgEl(`<div class="pg-slots">${eqs.map(([s,a])=>`<div class="${a?'on':''}"><small>${SLOTN[s]}</small>${a?esc(a.n)+artPlus(a):'空'}</div>`).join('')}</div>`),pgEl(`<p class="small">${t1.replace(/^裝備合計：/,'')}</p>`));
   eqs.forEach(([s,a],i)=>{if(!a)return;const li=lis[i],un=li.querySelector('button'),bs=[un];
     un.textContent='卸下';
     const o=ORE(a.gr),n=Math.ceil((a.lv+1)/2),cap=a.natal?20:10,L=[];
@@ -31776,7 +31826,7 @@ function pgArt(c){
       if(!a.anc&&!a.natal&&a.dur<100){bs.push(pgEl(`<button type="button" data-m="rep" data-id="${a.u}" ${has(o)?'':'disabled'}>修復</button>`));L.push(`修復需${matItemHtml(o,1)}`);if((S.qi.scrap||0)>=2)bs.push(pgEl(`<button type="button" data-m="repScrap" data-id="${a.u}">碎屑修復</button>`))}}
     if(natal?.els.some(e=>e.querySelector?.(`[data-m=natal][data-id="${a.u}"]`)))bs.push(pgBtnEl('pgnatal',a.u,'祭煉'));
     const eff=effText(a),dur=eff.match(/・耐久(\d+)\/100/);
-    const card=pgEl(`<section class="pg-card gold-b"><b class="pg-big">${artName(a)}</b> <span class="pg-sub">${artTag(a)}${a.natal?'・本命':''}</span><small class="gtxt">${eff.replace(/・耐久\d+\/100/,'')}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}</section>`);
+    const card=pgEl(`<section class="pg-card gold-b"><b class="pg-big">${artCard(a)}</b><small class="gtxt">${artSub(a)}${eff.replace(/・耐久\d+\/100/,'')}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}</section>`);
     bs.forEach(b=>b.className='');card.append(pgBtns(bs,bs.length>4?3:Math.max(2,bs.length)));box.append(card)});
   if(natal)help.push(pgEl(`<p>${natal.els[0].innerHTML}</p>`));
   help.push(pgEl(`<p>${t2||''}</p>`));
@@ -31797,7 +31847,7 @@ $('card').addEventListener('click',e=>{
 function pgGf(c){
   const sec=pgSecs(c),P=sec[0].els,g=GF[S.gf],ch=gfCh(),can=c.querySelector('[data-m=canwu]'),stats=[...c.querySelector('.items').children],sk=SKILL[S.gf]||SKILL.tuna,over=P.find(e=>e.classList.contains('warn')),tail=P.slice(P.indexOf(c.querySelector('.items'))+1).filter(e=>e.matches('p'));
   const find=k=>sec.find(x=>x.t===k),box=document.createElement('div');box.className='pg-list';
-  box.append(pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/gf.webp" alt=""><div><b class="pg-big">${g.n}</b> <span class="pg-sub">${GRADE[g.gr]}階・主修${g.el?`・${g.el}屬性`:''}</span><small class="${over?'warn':'gtxt'}">${over?over.textContent:S.gf==='tuna'?`可修至${REALMS[gfMaxR(S.gf)].n}期`:ch>=3?'全篇大成':`已參悟：${CHN[ch]}`}</small></div></div>${S.gf==='tuna'?'':pgBar([0,50,75,100][ch]||0)+pgStat('上篇 五成','中篇 七成半','下篇 十成')}</section>`));
+  box.append(pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/gf.webp" alt=""><div><b class="pg-big">${tg(g.gr)}${g.n}</b> <span class="pg-sub">主修${g.el?`・${g.el}屬性`:''}</span><small class="${over?'warn':'gtxt'}">${over?over.textContent:S.gf==='tuna'?`可修至${REALMS[gfMaxR(S.gf)].n}期`:ch>=3?'全篇大成':`已參悟：${CHN[ch]}`}</small></div></div>${S.gf==='tuna'?'':pgBar([0,50,75,100][ch]||0)+pgStat('上篇 五成','中篇 七成半','下篇 十成')}</section>`));
   box.append(pgEl(`<div class="pg-g2">${stats.map((li,i)=>{const [,n,d]=GFK[i],v=li.querySelector('b').textContent.replace(n,'').trim();return `<section class="pg-card"><small>${n}・${d}</small><b>${v}</b></section>`}).join('')}</div>`));
   box.append(pgEl(`<section class="pg-card"><b>鬥技　${sk[0]}</b><small>威力 ${sk[1]} 倍${SKD[S.gf]?'・'+SKD[S.gf]:''}</small></section>`),...tail);
   const f=pgFold('pg-gf','功法詳情','上限、進化');f.lastElementChild.innerHTML=gfInfo(S.gf).split('<br>').map(x=>`<p>${x}</p>`).join('');box.append(f);
@@ -31885,7 +31935,7 @@ Object.assign(OH,{
   pglw:k=>{pgLw=k;dfModal();$('card').scrollTop=0},
   pgbag:k=>{pgBagTab=k;bagModal();$('card').scrollTop=0},
   pgrel:a=>{const [k,id]=a.split(':');pgRelTab=k;relDetail(id);$('card').scrollTop=0},
-  pgnatal:u=>{const a=S.arts.find(x=>x.u===u);if(a)modal(`<h3>祭煉本命</h3><p>將 <b class="gold">${artName(a)}</b> 祭煉為本命法寶：效果×1.3、永不損耗、強化上限提升到+20。</p><p class="warn">一生只能祭煉一件，祭煉後無法更改。</p><div class="row"><button data-m="close">再想想</button><button class="go" data-m="natal" data-id="${u}">確定祭煉</button></div>`)}
+  pgnatal:u=>{const a=S.arts.find(x=>x.u===u);if(a)modal(`<h3>祭煉本命</h3><p>將 <b class="gold">${artCard(a)}</b> 祭煉為本命法寶：效果×1.3、永不損耗、強化上限提升到+20。</p><p class="warn">一生只能祭煉一件，祭煉後無法更改。</p><div class="row"><button data-m="close">再想想</button><button class="go" data-m="natal" data-id="${u}">確定祭煉</button></div>`)}
 });
 {const P=(fn,dec,t)=>function(...A){const r=fn.apply(this,A),h=$('card').querySelector('h3');if(h2On&&S&&$('modal').open&&h&&!h.classList.contains('pg-old')&&t(h.textContent,A))dec($('card'),...A);return r},is=(...T)=>x=>T.includes(x);
   dfModal=P(dfModal,pgEstate,is('洞府經營'));bagModal=P(bagModal,pgBag,is('行囊'));artModal=P(artModal,pgArt,is('法寶'));gfModal=P(gfModal,pgGf,is('功法'));
@@ -32237,7 +32287,7 @@ const pgBad=g=>/心魔|業障|傷/.test(g.n)?g.v>0:g.v<0;
 function pgGains(G,hurtMo){
   const L=[];for(const g of G){const o=L.find(x=>x.n===g.n&&x.u===g.u&&(x.v>0)===(g.v>0));o?o.v=Math.round((o.v+g.v)*10)/10:L.push({...g})}
   if(!L.length&&!hurtMo)return null;
-  return pgEl(`<div class="pg-gain">${hurtMo?`<div class="wide bad"><span>${S.inj>24?'重傷':'負傷'}</span><b>要養 ${hurtMo} 個月</b></div>`:''}${L.map(g=>`<div class="${(g.n+g.u).length>6?'wide':''}"><span>${esc(g.n)}</span><b class="${pgBad(g)?'warn':'gtxt'}">${g.v>0?'+':'−'}${Math.abs(g.v)}${g.u}</b></div>`).join('')}</div>`);
+  return pgEl(`<div class="pg-gain">${hurtMo?`<div class="wide bad"><span>${S.inj>24?'重傷':'負傷'}</span><b>要養 ${hurtMo} 個月</b></div>`:''}${L.map(g=>`<div class="${(g.n+g.u).length+(itFind(g.n)?2:0)>6?'wide':''}"><span>${itMark(esc(g.n))}</span><b class="${pgBad(g)?'warn':'gtxt'}">${g.v>0?'+':'−'}${Math.abs(g.v)}${g.u}</b></div>`).join('')}</div>`);
 }
 
 // 上方插圖：預設是沒有人物的山水；art 是境界插圖，fx 是疊在上面的漩渦或天雷
