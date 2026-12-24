@@ -155,6 +155,8 @@ def run(browser, width, height):
         check(ev("(()=>{const i=$('h2Art');return Math.abs(i.offsetWidth/i.offsetHeight-i.naturalWidth/i.naturalHeight)<.01})()"), '主圖比例不變')
     char("S.realm=5;S.stage=R().st.length-1;S.xw=5;S.demon=3;S.ins=40;S.law={};S.flags.explored=1")
     check(ev("(()=>{const h=document.querySelector('.h2-act .h2-hd');return h.scrollWidth<=h.clientWidth})()") and '法則未小成' in p.locator('.h2-act .h2-hd').inner_text(), '條件再多，標題列也不超寬')
+    check(ev("[h2Short('煉築基丹還缺百年紫參×1、二階妖丹×1。',14),h2Short('煉築基丹還缺百年紫參×1、二階妖丹×1。',12),h2Short('煉築基丹還缺百年紫參×1、二階妖丹×1、凝露草×2。',14),h2Short('煉築基丹還缺二階妖丹×1。',14)]")
+          == ['缺百年紫參×1、二階妖丹×1', '築基丹還缺 2 種材料', '築基丹還缺 3 種材料', '築基丹缺二階妖丹×1'], '缺材料的指引不截字尾')
     check(ev("h2Short('煉氣小任務全數完成！閉關衝擊築基，觸發大任務',13)") == '閉關衝擊築基，觸發大任務', '指引縮短後保留要做的事')
     char((many % 60).replace('S.inj=5;', '').replace('strike:1', 'strike:0'))
     check('阿禾還能撐' in p.locator('.h2-ahe').inner_text(), '沒有其他提醒時直接顯示阿禾')

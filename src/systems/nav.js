@@ -95,8 +95,8 @@ for(const m of ['ojoin','oexam']){const f=OH[m];OH[m]=(...A)=>{
   return r}}
 // 視窗真的關掉、沒有接著開下一個，就清掉這一路的紀錄
 {const c0=closeModal;closeModal=function(...A){const r=c0.apply(this,A);setTimeout(()=>{if(!navOpen()&&!$('hmodal').open)navReset()});return r}}
-document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();// 指引彈層進「全部里程碑」：看完直接回首頁，不再跳出彈層
-  if(e.target.closest?.('#h2')){navRoot=e.target.closest('[data-h=mq]')?'':h2Open;navHomed=!navRoot}},true);
+document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();// 從指引彈層進任何頁面：看完直接回首頁，不再跳出彈層
+  if(e.target.closest?.('#h2')){navRoot=e.target.closest('[data-h=mq]')||/^(guide|mile|goal)$/.test(h2Open)?'':h2Open;navHomed=!navRoot}},true);
 $('hmodal').addEventListener('close',()=>{if(!navOpen()&&navRoot&&!h2Open)navHome()});
 
 /* 點空白：找出這個視窗的關閉或返回鈕，代按一次 */

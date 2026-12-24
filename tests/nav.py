@@ -89,6 +89,20 @@ def run(browser, width, height):
             how()
             check(ev("!$('modal').open&&$('h2Sheet').hidden&&$('h2Dim').hidden&&!h2Open"), f'{k} 看完里程碑返回，彈層一併關閉')
 
+    # 指引彈層 → 煉丹、坊市等頁面 → 返回：同樣直接回首頁
+    for js, q in (("S.realm=1;S.stage=3;S.xw=need();S.org=null;S.stones=0;S.bag={ginseng:1,core2:1,herb:2};S.alch={...S.alch,xp:99}", '[data-xtgo=foundationPill]'),
+                  ("S.realm=1;S.stage=3;S.xw=need();S.org=null;S.stones=9999;S.bag={}", '[data-xtgo=foundationShop]'),
+                  ("S.realm=2;S.stage=0;S.gfs=['tuna'];S.gf='tuna'", '[data-xtgo=field]')):
+        for how in (close, blank):
+            new(js)
+            go("S.flags.xtFoundationSkip=0;h2Show('guide')")
+            if not ev(f"!!$('h2Sheet').querySelector('{q}')"):
+                raise AssertionError(q + ' 不在指引彈層 ' + ev("$('h2Sheet').innerText"))
+            tap('#h2Sheet ' + q)
+            check(ev("$('modal').open"), f'指引 {q} 開啟「{title()}」')
+            how()
+            check(ev("!$('modal').open&&$('h2Sheet').hidden&&!h2Open"), f'指引 {q} 返回直接回首頁（{title()}）')
+
     # 底部選單 → 頁面 → 關閉，回到同一個選單
     new()
     for t, hs in {'craft': ['alch', 'tal', 'qi', 'zhen'], 'world': ['wt', 'shop', 'quest', 'rel'],
