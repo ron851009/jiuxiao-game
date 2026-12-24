@@ -199,7 +199,7 @@ function pgTrade(c){
   if(ul)for(const li of ul.children){
     const b=li.querySelector('[data-m=obuy]'),sub=li.querySelector('.sub'),em=li.querySelector('em'),i=+(b?.dataset.i??li.querySelector('.ex-det')?.dataset.id),x=L[i];
     sub.className='pg-price';if(x){sub.textContent=x.c;if(!em&&S.org.c<x.c)sub.classList.add('warn')}li.firstElementChild.after(sub);
-    if(b?.disabled)b.textContent=x&&shopRank(x)?'未達':'不足';
+    if(b?.disabled)b.textContent=x&&shopRank(x)?'未達':x&&shopLeft(x)<1?'換完':'不足';
   }
   pgShell(c,'trade',{title:inAcad()?'院值殿':'貢獻堂',right:pgCtr(),back:'sect',backName:'宗門'});
 }

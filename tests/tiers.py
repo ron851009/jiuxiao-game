@@ -60,7 +60,7 @@ def run(browser, width, height):
     base = "S.realm=4;S.stage=1;S.stones=99999;S.org={id:'yunyou',t:'sect',r:3,c:9999,m0:S.m,joined:S.m,strike:0,best:0,earned:99};"
     card = lambda sel='#card': p.locator(sel).inner_text()
 
-    # 清冊 251 件逐件核對（tests/tiers.json 由 v2 清冊匯出）
+    # 清冊 254 件逐件核對（tests/tiers.json 由 v2 清冊匯出）
     char(base)
     rows = json.loads((ROOT / 'tests/tiers.json').read_text(encoding='utf8'))
     items = ev("Object.entries(ITEMS).map(([k,x])=>[k,x.n,itGr(k)??null,x.gr??null])")
@@ -82,7 +82,7 @@ def run(browser, width, height):
         got = byid[core[code]] if code in core else other.get(code[:2], {}).get(name, byname.get(name.split('（')[0]))
         if got != G7.index(gr):
             bad.append((code, name, gr, got))
-    check(len(rows) == 251 and not bad, f'清冊 251 件階級相符 {bad}')
+    check(len(rows) == 254 and not bad, f'清冊 254 件階級相符 {bad}')
 
     # 舊存檔：代號不變，直接顯示新名稱；強化、本命照舊
     ev("S.bag={core1:1,core2:2,core3:3,qi:1,'qi~1':1,'qi~3':1,'qi~4':2,huo:1,fy:1,zp1:1,jh:3};S.arts=[mkArt('jian',1,0),mkArt('jian',4,2,'',['攻'],{lv:3}),mkArt('jia',3,1,'',[],{lv:7}),mkArt('jie',5,2,'',[],{lv:10}),mkArt('jian',3,2,'',[],{n:'紫電古劍',anc:1,lv:15,natal:1})];S.arts.forEach((a,i)=>a.u='u'+i);S.eq={wpn:'u4',arm:'u2',acc:'u3'};save();0")

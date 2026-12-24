@@ -156,7 +156,7 @@ function pgArt(c){
     un.textContent='卸下';
     const o=ORE(a.gr),left=enhLeft(a),L=[];
     if(forge&&(!a.anc||left)){
-      bs.push(pgEl(`<button type="button" data-m="enh" data-id="${a.u}" ${left&&has(o,enhNeed(a))?'':'disabled'}>${left?'強化':'已定型'}</button>`));if(left)L.push(enhCost(a));
+      bs.push(pgEl(`<button type="button" data-m="enh" data-id="${a.u}" ${enhOk(a)?'':'disabled'}>${left?'強化':'已定型'}</button>`));if(left)L.push(enhCost(a));
       if(!a.anc&&!a.natal&&a.dur<100){bs.push(pgEl(`<button type="button" data-m="rep" data-id="${a.u}" ${has(o)?'':'disabled'}>修復</button>`));L.push(`修復需${matItemHtml(o,1)}`);if((S.qi.scrap||0)>=2)bs.push(pgEl(`<button type="button" data-m="repScrap" data-id="${a.u}">碎屑修復</button>`))}}
     if(!forge&&left)bs.push(pgBtnEl('pgenh','','強化'));
     if(natal?.els.some(e=>e.querySelector?.(`[data-m=natal][data-id="${a.u}"]`)))bs.push(pgBtnEl('pgnatal',a.u,'祭煉'));

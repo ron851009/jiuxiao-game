@@ -17,7 +17,7 @@ function pgBattle(c){
   const row=(k,L)=>{if(!L.length)return null;const d=document.createElement('div');d.className=k;d.append(...L);return d};
   const dock=document.createElement('div');dock.className='pg-bt';dock.append(...[row('esc',out),row('its',it),row('main',main)].filter(Boolean));
   box.replaceWith(his);pgLast2(c.querySelector('.blog'),4).after(mine);grid.replaceWith(dock);
-  pgScene(c,{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':''});pgFought=true;
+  pgScene(c,{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':b.rk?`<span>${BEAST_RK[b.rk]}階妖獸</span>`:''});pgFought=true;
 }
 const PG_TRIB={raw:1,guard:.55,art:.4,pill:1};
 function pgTrib(c){

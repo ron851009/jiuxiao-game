@@ -14,8 +14,7 @@ function xsHas(k){if(!S)return false;if(k.startsWith('dr_'))return (S.arts||[]).
 function xsName(k){return k.startsWith('dr_')?DRG[k.slice(3)].n:XS[k].n}
 function xsGive(k){
   if(!S||!(XS[k]||(k.startsWith('dr_')&&DRG[k.slice(3)])))return '';
-  if(xsHas(k)){give('fruit',1);return `你已經有${xsName(k)}了，這一件留不住，只換得延壽果×1。`}
   if(k.startsWith('dr_'))return giveDragon(k.slice(3));
-  const d=XS[k],a=mkArt(d.b,5,2,d.el,[...d.mods],{n:d.n,xs:k});S.arts.push(a);log(`得到仙寶「${d.n}」。`,'gold');
+  const d=XS[k],a=mkArt(d.b,5,2,d.el,[...d.mods],{n:d.n,xs:k}),m=meltArt(a);if(m)return `得到「${d.n}」。${m.t}`;S.arts.push(a);log(`得到仙寶「${d.n}」。`,'gold');
   return `得到「${d.n}」（${artTag(a)}・${effText(a)}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
 function xsN(set){if(!S||!S.eq)return 0;return ['wpn','arm','acc'].filter(s=>{const a=eqA(s);return a&&a.xs&&XS[a.xs]?.set===set}).length}

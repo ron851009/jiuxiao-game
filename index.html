@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.58"}
+html.jx-test{--jx-test:"-test.59"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"指引小修：缺材料的提示不再截字；從指引進任何頁面，返回都直接回首頁。";display:block}
+html.jx-test .foot::before{content:"新材料與熔煉：四、五階妖丹與龍鱗碎片；強化材料每階不同；有名法寶重複得到會熔煉 +1。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.63</span>：首頁指引整理：煉築基丹同時缺幾種材料時，指引那一行不再被截掉尾端，寫不下就改說還缺幾種，點進去看全部。從指引進煉丹、坊市、歷練等頁面，按返回都直接回到首頁，跟看里程碑一樣。</p>
+  <p class="foot"><span class="jx-release">V17.6.64</span>：新材料與熔煉：新增四階妖丹、五階妖丹與龍鱗碎片。法寶強化改成每階用專屬材料，凡、黃階寒鐵，玄階赤銅，地階星隕鐵，天階加三階妖丹，仙階用星辰砂與四階妖丹，道階用星辰砂、五階妖丹與龍鱗碎片；修復的材料不變。紫電古劍、青冥與玄黃兩套、龍族秘寶等有名法寶重複得到時，會熔進原本那件，強化 +1，不佔強化次數。各宗貢獻堂都能換星辰砂，四階妖丹每月限 2 顆；黑市偶爾也有。元嬰以後的萬妖嶺、墜星湖、古修遺跡與九幽深處，有機會得到新材料。戰鬥中的妖獸會標出階級。</p>
 </section>
 </div>
 
@@ -2087,8 +2087,11 @@ const scaleOn=()=>curArea&&!curArea.org&&!curArea.flee&&!curArea.jud&&!curArea.d
 let quickF=0;
 const isBoss=e=>!!curEv?.dabiBoss||e>=12||e-lvl()>=3||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||''));
 const odds=(e,el)=>(scaleOn()&&e<lvl()&&(e<lvl()-1&&(lastScaled=1),e=lvl()),scaleOn()&&S.realm<=1&&e>lvl()+1&&!(curEv?.dabiBoss||e>=12||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||'')))&&(e=lvl()+1),curArea?.org&&!curArea.dabi&&curTask&&(e+=curTask.lv),lastOdds={e,el},pqBase(S.armed)==='fy'&&pqGrade(S.armed)>=2&&!isBoss(e)&&!curArea?.dabi)?100:Math.round(clamp(50+(lvl()-e)*15+(S.gg-5)*2-(hurt()?10:0)+(hasT('war')?10:0)+(S.armed?(pqBase(S.armed)==='fy'&&isBoss(e)?[0,15,30,40][pqGrade(S.armed)]:ITEMS[S.armed].atk):0)+wpnBonus(el)+gfStat('qual')+(curArea?.org&&curTask?curTask.tb||0:0)+lwB('fight')+petB()+mFight()+bloodB('fight')+szB('fight')+(el==='邪'?szB('xie'):0)+(S.race==='mo'?5:0)+mwB()+(S.race==='yao'&&S.hx==='yao'?8:0)+(S.race==='yao'&&curArea?.id==='beast'?5:0)+(typeof daoOk==='function'&&daoOk()?5+(hasT('qingshen')?10:0):0)+(el==='邪'?fuseB('xie')+(hasT('pomo')?15:0)+(bk()==='lei'?8*bloodLv():0):0),5,95));
+// 四、五階妖獸：元嬰起偶爾掉四階妖丹，五階更少
+const beastCore=()=>{const r=S.realm,x=Math.random()*100;if(r<4)return ['core1','core1','core2','core2'][r];
+  const [five,four]={4:[1,12],5:[3,25],6:[10,40]}[r]||[10,40];return x<five?'core5':x<five+four?'core4':'core3'};
 let lastScaled=0,lastFoeK=null;
-const fight=(e,el)=>{let ok;lastScaled=0;if(forcedFight!==null){ok=forcedFight;forcedFight=null;odds(e,el)}else ok=Math.random()*100<odds(e,el);if(ok&&lastScaled&&(lastFoeK?lastFoeK==='b':!!curEv?.beast)&&Math.random()<.6){const id=['core1','core1','core2','core2','core3','core3','core3'][S.realm];give(id);notes.push(`這頭妖獸修為不俗，你從牠身上取得${ITEMS[id].n}。`)}if(ok){(S.cnt??={}).kills=(S.cnt.kills||0)+1;awaken('war',.02);if(eqA('wpn'))awaken('sword',.02)}wear('wpn',rnd(1,4));if(S.armed){take(S.armed);notes.push(`${ITEMS[S.armed].n}化為飛灰。`);S.armed=null}return ok};
+const fight=(e,el)=>{let ok;lastScaled=0;if(forcedFight!==null){ok=forcedFight;forcedFight=null;odds(e,el)}else ok=Math.random()*100<odds(e,el);if(ok&&lastScaled&&(lastFoeK?lastFoeK==='b':!!curEv?.beast)&&Math.random()<.6){const id=beastCore();give(id);notes.push(`這頭妖獸修為不俗，你從牠身上取得${ITEMS[id].n}。`)}if(ok){(S.cnt??={}).kills=(S.cnt.kills||0)+1;awaken('war',.02);if(eqA('wpn'))awaken('sword',.02)}wear('wpn',rnd(1,4));if(S.armed){take(S.armed);notes.push(`${ITEMS[S.armed].n}化為飛灰。`);S.armed=null}return ok};
 const ITEMS={
   herb:{n:'凝露草',d:'常見靈草。服用修為+20。',sell:8,xw:20},
   ginseng:{n:'百年紫參',d:'百年靈藥。服用修為+250。',sell:80,xw:250},
@@ -2422,6 +2425,19 @@ function tourGo(i){
   if(event.echoId)return echoShow(area,event.echoId);
   showEvent(area,event);
 }
+/* 高境界地點的新材料：不改事件原文，只在結果後面補一句 */
+function fieldLift(c3,inj0,r,label,ev){
+  const id=curArea?.id;if(!AREAS.some(a=>a.id===id)||ev.sv32)return '';
+  let o='';
+  // 元嬰以上，萬妖嶺、墜星湖、古修遺跡：這次拿到的三階妖丹有兩成機會其中一枚是四階
+  if(S.realm>=4&&['beast','lake','ruin'].includes(id)&&(S.bag.core3||0)>c3&&chk(20)){take('core3');give('core4');o+='\n回頭細看，其中一枚妖丹的妖氣格外凝實，原來是四階妖丹。'}
+  if(ev.tnId||(S.inj||0)>inj0||/失敗|負傷|反噬|徒勞/.test(r)||/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label))return o;
+  if(id==='beast'&&S.realm>=4&&chk(S.realm>=5?3:1)){give('dscale');o+='\n下山時，你在崖縫裡拾到一片泛著金光的鱗。得龍鱗碎片×1。'}
+  if(id==='beast'&&S.realm>=4&&chk(S.realm>=5?2:1)){give('core5');o+='\n嶺上兩頭大妖剛拚得同歸於盡，你撿了個便宜。得五階妖丹×1。'}
+  if(id==='lake'&&S.realm>=5&&chk(30)){const n=rnd(1,2);give('star',n);o+=`\n湖灘上的星屑比往年厚了許多，你順手收了一把。得星辰砂×${n}。`}
+  if(id==='jiuyou'&&(S.jyTrip?.L||1)>=3){if(chk(8)){give('core5');o+='\n魔物的殘骸裡，藏著一枚被魔氣裹住的妖丹。得五階妖丹×1。'}else if(chk(3)){give('dscale');o+='\n魔殿的磚縫裡，嵌著一片古龍的碎鱗。得龍鱗碎片×1。'}}
+  return o;
+}
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
   if(!force&&curFe[j]){allyHit=false;startBattle(j,curFe[j]);return}
@@ -2430,7 +2446,8 @@ function choose(j,force){
   const rewardBefore=curArea?.tour||curArea?.explore||AREAS.some(a=>a.id===curArea?.id)?travelOutcome():null;
   const xj0=S.xj,e0=S.org?.earned||0,inj0=S.inj||0;
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
-  let r=c.r();curEv=null;S.armed=null;lastFoeK=null;
+  const c3=S.bag.core3||0;
+  let r=c.r();if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;
   if(!S.dead&&!ev.sv32)r+=craftFixAfter(label,r,cfx0);
   const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0){S.org.completed=(S.org.completed||0)+1;(S.cnt??={}).fateTk=(S.cnt.fateTk||0)+1}
   if(!S.dead&&curTask)r+=taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0);
@@ -2518,7 +2535,7 @@ function bagCat(id){
   if(it.xw||it.dan||['qi','heal','calm','zjd','pei','nyd','dhd','yyd','jcd','shenxu','shenxin','shenyu','fruit'].includes(b))return 'pills';
   if(it.rd||it.book||['fbook','zpu'].includes(id)||id.startsWith('sd_')||id.startsWith('gf'))return 'book';
   if(it.tal||it.pan||id==='canpan'||id.startsWith('zp')||['fz1','fz2','fz3','ink'].includes(id)||['huo','lei','dun','hus','pj','shx','tl','fy','qx','dhf'].includes(b))return 'tal';
-  if(['iron','copper','meteor','leimu','star'].includes(id)||it.how==='煉器材料')return 'ore';
+  if(['iron','copper','meteor','leimu','star','dscale'].includes(id)||it.how==='煉器材料')return 'ore';
   return 'mat';
 }
 function bagModal(){
@@ -2622,6 +2639,9 @@ AREAS.push(
 );
 Object.assign(ITEMS,{
   core3:{n:'三階妖丹',d:'三階妖獸精華，高階丹藥的主材。',sell:300},
+  core4:{n:'四階妖丹',d:'四階妖獸精華，仙階法寶強化的輔材。',sell:760},
+  core5:{n:'五階妖丹',d:'五階妖獸精華，道階法寶強化的輔材。',sell:2000},
+  dscale:{n:'龍鱗碎片',d:'真龍褪下的碎鱗，與龍族秘寶同源，道階法寶強化專用。',sell:3000},
   lotus:{n:'千年雪蓮',d:'生於萬妖嶺絕壁，高階丹藥的主材。',sell:400},
   star:{n:'星辰砂',d:'墜星湖底的星屑，能安定神魂。',sell:500},
   nyd:{n:'凝元丹',d:'金丹適用。修為+5000。',buy:1200,sell:780,xw:5000,ok:()=>S.realm===3,no:'需金丹期方能承受藥力'},
@@ -2971,14 +2991,14 @@ function awaken(k,p=1,toLog){
 const GRADE=['凡','黃','玄','地','天','仙','道'],SUB=['下','中','上'],CHN=['','上篇','中篇','下篇'];
 /* ===== V17.6.58：物品階級與卡片名稱（依物品稀有度清冊 v2）=====
    階級只看這裡。文字句子用全名（聚氣丹（極品））；卡片用「階級標籤＋名字＋品質小字」，標籤與名字用階級的顏色
-   妖丹以一、二、三階區分，不放階級標籤，只用顏色表示稀有度 */
+   妖丹以一到五階區分，不放階級標籤，只用顏色表示稀有度 */
 const TIER_IDS=['a_jian a_jia a_jie herb honey fz1 ink sd_herb',
   'ginseng qi calm heal core1 huo dun shx qx fbook iron gfqy sd_gin zp1 canpan dj1 fj1 qj1 zj1',
   'pei zjd lingzhi lei hus pj fz2 leimu copper horse sd_lz zp2 zp3 zp4 zpu m_tuo',
   'fruit core2 lotus nyd jcd tl dhf fz3 meteor boat sd_lotus petegg mojing zp5 dj2 fj2 qj2 zj2 m_zhuifeng m_muyuan zxsha',
   'core3 star yyd dhd fy iceegg gumu jysd',
-  'shenxu shenxin shenyu xuyuan poxu wanshou yhm',
-  ''];
+  'shenxu shenxin shenyu xuyuan poxu wanshou yhm core4',
+  'core5 dscale'];
 const TIER={};TIER_IDS.forEach((s,g)=>{for(const k of s.split(' '))if(k)TIER[k]=g});
 // 陣法、靈寵、坐騎；宗門陣法一律地階，靈物依榜位
 const ZGR={juling:1,yangling:2,hushan:2,mizong:3,chuansong:4};
@@ -3147,17 +3167,36 @@ function repairArtScrap(u){const a=S.arts.find(x=>x.u===u);if(!a||a.anc||a.dur>=
    舊存檔沒有 et：已用次數＝目前等級；本命 +11 以上保留威力，視為定型 */
 const ENH_MAX=10,ENH_RATE=[100,95,90,85,75,65,55,45,35,25];
 const ENH_NOTE='失敗不壞、不掉級，只耗一次機會與材料',ENH_WAIT='百藝開放後可強化';
-const enhLeft=a=>Math.max(0,ENH_MAX-(a.et??a.lv));
+const enhLeft=a=>a.lv>=ENH_MAX?0:Math.max(0,ENH_MAX-(a.et??a.lv));
+/* 每階專屬材料：主材＝基礎（1～5）×階級倍率；天階起另加輔材，每次 1 份，+7 以上 2 份 */
+const ENH_MAT=[['iron',1],['iron',1],['copper',1],['meteor',2],['meteor',3,'core3'],['star',3,'core4'],['star',4,'core5','dscale']];
+// 地階：入過邪教或古魔遺族，星隕鐵不夠時可用魔晶替代
+const enhMo=a=>a.gr===3&&(isEvil()||S.race==='mo')&&has('mojing',enhNeed(a)*2)&&!has('meteor',enhNeed(a)*2);
+function enhMats(a){const [k,x,...aux]=ENH_MAT[a.gr],m={[enhMo(a)?'mojing':k]:enhNeed(a)*x};for(const y of aux)m[y]=a.lv>=7?2:1;return m}
+const enhOk=a=>!!enhLeft(a)&&Object.entries(enhMats(a)).every(([k,n])=>has(k,n));
 const enhNeed=a=>Math.ceil((a.lv+1)/2);
 const enhRate=a=>Math.min(100,(ENH_RATE[a.lv]||0)+(inS('qingyun')&&a.b==='jian'?10:0));
 const enhTxt=a=>enhLeft(a)?`可強化 ${enhLeft(a)}/${ENH_MAX}`:'已定型';
-const enhCost=a=>`強化成功率 ${enhRate(a)}%・需${matItemHtml(ORE(a.gr),enhNeed(a))}`;
+const enhCost=a=>`強化成功率 ${enhRate(a)}%・需${matHtml(enhMats(a))}`;
 function enhArt(u){
   const a=S.arts.find(x=>x.u===u);if(!a||!enhLeft(a))return;
-  const o=ORE(a.gr),n=enhNeed(a);if(!has(o,n))return;take(o,n);
+  if(!enhOk(a))return;for(const [k,n] of Object.entries(enhMats(a)))take(k,n);
   const ok=Math.random()*100<enhRate(a);a.et=(a.et??a.lv)+1;if(ok)a.lv++;
   const l=enhLeft(a),end=l?`還能強化 ${l} 次。`:'強化次數已用完，就此定型。';
   qMsg=ok?`強化成功，${artName(a)}。${end}`:`強化失敗，${artName(a)}靈光一黯，法寶無損。${end}`;
+}
+/* 有名法寶重複取得：直接熔進已有的那件，強化 +1，不佔強化次數；已 +10 換材料
+   只認這 16 件：古寶四件、青冥玄黃八件、龍族秘寶三件、鎮幽古劍。舊存檔裡已經重複的不動 */
+const meltKey=a=>a.dragon?'d:'+a.dragon:a.xs?'x:'+a.xs:a.zy?'zy':a.anc&&ANC.some(t=>t.n===a.n)?'a:'+a.n:'';
+const MELT_PACK={3:{meteor:4},4:{meteor:6,core3:2},5:{star:6,core4:1},6:{star:6,dscale:1}};
+function meltArt(n){
+  const k=meltKey(n),o=k&&S.arts.filter(x=>meltKey(x)===k).sort((a,b)=>(b.lv<ENH_MAX)-(a.lv<ENH_MAX)||b.lv-a.lv)[0];
+  if(!o)return null;
+  let t;
+  if(o.lv<ENH_MAX){o.et??=o.lv;o.lv++;t=`${o.n}與原${/劍$/.test(o.n)?'劍':'物'}相融，強化 +1，現為 +${o.lv}（不佔強化次數）。`}
+  else{const p=MELT_PACK[n.gr];for(const [id,c] of Object.entries(p))give(id,c);t=`${o.n}已是 +${o.lv}，新得的這件化為${Object.entries(p).map(([id,c])=>`${ITEMS[id].n}×${c}`).join('、')}。`}
+  log(`【熔煉】${t}`,'gold');
+  return {a:o,t};
 }
 function qiModal(){
   const l=qiLv(),x=S.qi.xp,nx=QLV[l+1],{b,gr,el}=qSel,mats=QMATS[gr];
@@ -3165,7 +3204,7 @@ function qiModal(){
   const matOk=Object.entries(mats).every(([k,n])=>has(k,n))&&(!el||has(ELMAT[el]));
   const ml=matHtml(mats)+(el?`、${matItemHtml(ELMAT[el],1)}`:'');
   const runes=ENGR.filter(r=>S.tal?.runes?.includes(r));
-  const list=S.arts.filter(a=>!a.anc||enhLeft(a)).map(a=>{const o=ORE(a.gr),can=enhLeft(a)&&has(o,enhNeed(a));return `<li><div><b>${artCard(a)}</b><small>${artSub(a)}${effText(a)}<br>${enhTxt(a)}${enhLeft(a)?`・${enhCost(a)}`:''}</small></div><span class="btns">${!a.anc&&!a.natal&&a.dur<100?`<button data-m="rep" data-id="${a.u}" class="${has(o)?'craft-ready':''}" ${has(o)?'':'disabled'}>修復</button>${(S.qi.scrap||0)>=2?`<button data-m="repScrap" data-id="${a.u}" class="craft-ready">碎屑修復</button>`:''}`:''}<button data-m="enh" data-id="${a.u}" class="${can?'craft-ready':''}" ${can?'':'disabled'}>${enhLeft(a)?'強化':'已定型'}</button></span></li>`}).join('');
+  const list=S.arts.filter(a=>!a.anc||enhLeft(a)).map(a=>{const o=ORE(a.gr),can=enhOk(a);return `<li><div><b>${artCard(a)}</b><small>${artSub(a)}${effText(a)}<br>${enhTxt(a)}${enhLeft(a)?`・${enhCost(a)}`:''}</small></div><span class="btns">${!a.anc&&!a.natal&&a.dur<100?`<button data-m="rep" data-id="${a.u}" class="${has(o)?'craft-ready':''}" ${has(o)?'':'disabled'}>修復</button>${(S.qi.scrap||0)>=2?`<button data-m="repScrap" data-id="${a.u}" class="craft-ready">碎屑修復</button>`:''}`:''}<button data-m="enh" data-id="${a.u}" class="${can?'craft-ready':''}" ${can?'':'disabled'}>${enhLeft(a)?'強化':'已定型'}</button></span></li>`}).join('');
   const v0=AVAL[b][gr],effN={jian:'戰鬥勝算+',jia:'受到的傷害減少',jie:'閉關修煉+',ding:'丹、符、器成功率+'}[b];
   modal(`<h3>洞府器房</h3>${craftTabs('q')}<p>${QTITLE[l]}・器道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。每爐耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：器訣 ${S.qi.jue||0} / 5・煉器成功率 +${(S.qi.jue||0)*3}%${hasT('craft')?'・匠心天賦 +15%':''}｜靈金碎屑 ${S.qi.scrap||0} 份${(S.tal?.ash||0)>0?`｜廢符灰燼 ${S.tal.ash} 份`:''}</p>
   <h4>一、選圖譜</h4><div class="seg">${Object.entries(ABASE).map(([k,v])=>`<button data-m="qb" data-id="${k}" class="${b===k?'on':''}">${v.n}</button>`).join('')}</div>
@@ -3207,7 +3246,11 @@ const ANC=[
   {b:'jie',gr:4,sub:2,el:'',mods:['聚','心'],n:'星紋古戒'},
   {b:'jian',gr:4,sub:2,el:'寒',mods:['攻','遁'],n:'霜河古劍'}
 ];
-function giveAnc(){const t=ANC[rnd(0,ANC.length-1)];const a=mkArt(t.b,t.gr,t.sub,t.el,t.mods,{n:t.n,anc:1});S.arts.push(a);return a}
+function giveAnc(){const t=ANC[rnd(0,ANC.length-1)];const a=mkArt(t.b,t.gr,t.sub,t.el,t.mods,{n:t.n,anc:1}),m=meltArt(a);
+  if(m){ancMelt=m.t;if(curEv)notes.push(m.t);return m.a}
+  ancMelt='';S.arts.push(a);return a}
+// 不在事件裡取得時（拍賣），由呼叫的地方接著顯示
+let ancMelt='';
 EVENTS.push(
   {a:'mist',w:3,t:'山壁上露出一道黑沉沉的礦脈，敲下去叮噹作響，是寒鐵。',ch:[
     {t:'開採礦石',r:()=>{const n=rnd(2,4);give('iron',n);return `你敲了大半天，採得寒鐵${n}塊。`}}]},
@@ -3858,6 +3901,8 @@ function foeInfo(ev,fe){
   return {n:'對手',k:'p'};
 }
 const fk=()=>FK[BT?.kind]||FK[BT?foeKind(BT.name):'p']||FK.p;
+/* 普通妖獸依實力標一到五階：煉氣一、築基二、金丹三、元嬰化神四、煉虛五。守關者與強敵標自己的名字，不標階 */
+const BEAST_RK=['','一','二','三','四','五'],beastRk=e=>e<6?1:e<10?2:e<14?3:e<22?4:5;
 const fleeRate=b=>b?.yin>0?100:Math.round(clamp(30+S.gg*4+(b.p-.5)*40+mFlee(),10,90));
 function syncJudBT(){if(curEv?.jud&&S.jud&&BT)S.jud.bt=JSON.parse(JSON.stringify(BT));}
 function startBattle(j,fe){quickF=0;
@@ -3867,7 +3912,7 @@ function startBattle(j,fe){quickF=0;
   let hp0=100,mp0=mmp;
   if(curEv?.dabi&&S.org?.db?.r>0&&S.org.db.hp!=null){hp0=Math.min(100,Math.round(S.org.db.hp+(100-S.org.db.hp)*.5));mp0=Math.min(mmp,Math.round(S.org.db.mp+(mmp-S.org.db.mp)*.5))}
   const emhp=curEv?.dabiBoss?125:100;
-  BT={j,p,name,kind:fi.k,boss:isBoss(fe.e),mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${FK[fi.k].open}。這一戰的勝算約${Math.round(p*100)}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
+  BT={j,p,name,kind:fi.k,boss:isBoss(fe.e),rk:(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${Math.round(p*100)}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
   nextIntent();renderBattle();syncJudBT();save();
 }
 const bv=()=>{const r=Math.random();return r<.12?0:r<.24?1.8:.5+Math.random()},bpr=()=>{const p=Math.min(.97,Math.max(.03,BT.p));return p/(1-p)};
@@ -4758,16 +4803,19 @@ const SSHOP=[{k:'pei',c:110,r:0},{k:'zjd',c:150,r:0},{k:'heal',c:35,r:0},{k:'jcd
 const ASHOP=[{k:'qi',c:25},{k:'pei',c:120},{k:'calm',c:60},{k:'fz2',c:30},{k:'ink',c:5},{k:'fz3',c:200},{k:'copper',c:50},{k:'meteor',c:150},{gf:'tianyan',c:500},{k:'jcd',c:550},{k:'dhd',c:1450}];
 const UPJ=['herb','honey','ginseng','lingzhi','lotus','star','core1','core2','core3','iron','copper','meteor','leimu'];
 const upVal=id=>Math.max(1,Math.round(ITEMS[id].sell*.5));
-const shopList=()=>inAcad()?ASHOP:(sid0()!=='qingyun'?sectShop(sid0()):SSHOP);
+// 各宗門都能換星辰砂（不限量）；四階妖丹每月限 2 顆
+const SEX4={k:'core4',c:900,r:2,lim:2};
+const shopList=()=>{if(inAcad())return ASHOP;const L=sid0()!=='qingyun'?sectShop(sid0()):SSHOP;return [...L,...(L.some(x=>x.k==='star')?[]:[{k:'star',c:250,r:2}]),SEX4]};
+const shopLeft=x=>x.lim?x.lim-(S.org.lm?.m===S.m?S.org.lm.n:0):1;
 const shopRank=x=>inSect()&&!S.org.guest&&(x.r||0)>S.org.r;
 // 文字用全名；卡片用階級標籤
 function shopCard(x){return x.k?itCard(x.k):x.gf?gfCard(x.gf):artCard(mkArt(...x.art))}
 function shopName(x){if(x.k)return ITEMS[x.k].n;if(x.gf)return `${GRADE[GF[x.gf].gr]}階《${GF[x.gf].n}》`;const a=mkArt(...x.art);return `${artTag(a)}「${a.n}」`}
 function shopDesc(x){if(x.k)return ITEMS[x.k].d;if(x.gf)return gfInfo(x.gf);const a=mkArt(...x.art);return artSub(a)+effText(a)}
 function obuy(i){
-  const x=shopList()[i];if(!x||!S.org||S.org.c<x.c||shopRank(x))return;
+  const x=shopList()[i];if(!x||!S.org||S.org.c<x.c||shopRank(x)||shopLeft(x)<1)return;
   if(x.gf&&S.gfs.includes(x.gf))return;
-  S.org.c-=x.c;
+  S.org.c-=x.c;if(x.lim)S.org.lm={m:S.m,n:x.lim-shopLeft(x)+1};
   if(x.k)give(x.k);else if(x.gf)learnGf(x.gf);else S.arts.push(mkArt(...x.art));
   log(`以${x.c}${orgCur()}換得${shopName(x)}。`,'dim');
 }
@@ -4775,7 +4823,7 @@ function obuy(i){
 let exTab='',exAff=true,exOpen=-1;
 const EXCATS=[['pill','丹藥'],['mat','材料'],['gf','功法'],['art','法寶']];
 const exCat=x=>x.gf?'gf':x.art?'art':bagCat(x.k)==='pills'?'pill':'mat';
-const exOk=x=>!shopRank(x)&&S.org.c>=x.c&&!(x.gf&&S.gfs.includes(x.gf));
+const exOk=x=>!shopRank(x)&&shopLeft(x)>0&&S.org.c>=x.c&&!(x.gf&&S.gfs.includes(x.gf));
 function exShort(x){const g=GF[x.gf];return `${GFK.map(([k,n])=>`${n}${g[k]>=0?'+':''}${g[k]}%`).join('・')}${g.el?`・${g.el}屬性`:''}`}
 function shopModal2(){
   const L=shopList(),cur=orgCur(),cats=EXCATS.filter(([k])=>L.some(x=>exCat(x)===k));
@@ -4785,7 +4833,7 @@ function shopModal2(){
   modal(`<h3>${inAcad()?'院值殿':'貢獻堂'}</h3><p>${cur} <b class="gold">${S.org.c}</b>${quota()?`　<span class="small">（今年年貢${duesLeft()?duesTxt():'已繳清'}）</span>`:''}</p>
   <div class="seg ex-tabs">${cats.map(([k,n])=>`<button data-m="extab" data-id="${k}" class="${k===exTab?'on':''}">${n}<small>${L.filter(x=>exCat(x)===k&&(!exAff||exOk(x))).length}</small></button>`).join('')}</div>
   <button type="button" class="ex-aff" data-m="exaff" aria-pressed="${exAff}"><i>${exAff?'✓':''}</i>只看換得起的</button>
-  ${rows.length?`<ul class="items">${rows.map(({x,i})=>{const lock=shopRank(x),own=x.gf&&S.gfs.includes(x.gf),open=x.gf&&exOpen===i;return `<li><div><b>${shopCard(x)}</b><span class="sub">${x.c} ${cur}</span><small>${lock?`<span class="warn">需${SRANK[x.r]}以上</span>・`:''}${x.gf?(open?shopDesc(x):exShort(x)):shopDesc(x)}${x.gf?`<br><button type="button" class="ex-det" data-m="exdet" data-id="${i}">${open?'收起 ▾':'詳情 ▸'}</button>`:''}</small></div>${own?'<em>已學會</em>':`<button data-m="obuy" data-i="${i}" ${!lock&&S.org.c>=x.c?'':'disabled'}>兌換</button>`}</li>`}).join('')}</ul>`:`<p class="empty">這一類目前沒有換得起的。</p>`}
+  ${rows.length?`<ul class="items">${rows.map(({x,i})=>{const lock=shopRank(x),own=x.gf&&S.gfs.includes(x.gf),open=x.gf&&exOpen===i;return `<li><div><b>${shopCard(x)}</b><span class="sub">${x.c} ${cur}</span><small>${lock?`<span class="warn">需${SRANK[x.r]}以上</span>・`:''}${x.lim?`<span class="${shopLeft(x)?'':'warn'}">${shopLeft(x)?`本月還可換 ${shopLeft(x)} 顆`:'本月已換完，下個月補'}</span>・`:''}${x.gf?(open?shopDesc(x):exShort(x)):shopDesc(x)}${x.gf?`<br><button type="button" class="ex-det" data-m="exdet" data-id="${i}">${open?'收起 ▾':'詳情 ▸'}</button>`:''}</small></div>${own?'<em>已學會</em>':`<button data-m="obuy" data-i="${i}" ${!lock&&S.org.c>=x.c&&shopLeft(x)>0?'':'disabled'}>兌換</button>`}</li>`}).join('')}</ul>`:`<p class="empty">這一類目前沒有換得起的。</p>`}
   ${exAff&&hid>0?`<p class="small">還有 ${hid} 件${cur}不夠或職位未到，取消「只看換得起的」就看得到。</p>`:''}
   <div class="row"><button data-m="org">返回</button><button class="go" data-m="close">關閉</button></div>`);
 }
@@ -5923,11 +5971,14 @@ function aucLots(){
   S.auc={y:year(),L};xsAucAdd(S.auc);return L;
 }
 const lotN=l=>l.k==='xs'?xsLotN(l):l.k==='gf'?`${GRADE[GF[l.id].gr]}階功法《${GF[l.id].n}》`:l.k==='anc'?'一件來歷不明的古寶':`${ITEMS[l.id].n}×${l.n}`;
-function bid(i,lv){const l=aucLots()[i];if(!l||l.st)return;const p=Math.round(l.base*[1,1.3,1.8][lv]);if(S.stones<p)return;if(l.k==='xs'){if(p>=l.hid){S.stones-=p;l.st=1;const t=xsGive(l.id);shopMsg=`落槌！你以${p}靈石拍下${xsName(l.id)}。\n${t}`;log(`以${p}靈石拍下${xsName(l.id)}。`,'gold')}else{l.st=-1;shopMsg=`有人出得比你高。${xsLotN(l)}被別人拍走了。`}return}if(p>=l.hid){S.stones-=p;l.st=1;if(l.k==='gf')learnGf(l.id);else if(l.k==='anc'){const a=giveAnc();shopMsg=`你以${p}靈石拍下古寶「${a.n}」。`;log(shopMsg,'gold');return}else give(l.id,l.n);shopMsg=`落槌！你以${p}靈石拍下${lotN(l)}。`;log(shopMsg,'gold')}else{l.st=-1;shopMsg=`有人出得比你高。${lotN(l)}被別人拍走了。`}}
+function bid(i,lv){const l=aucLots()[i];if(!l||l.st)return;const p=Math.round(l.base*[1,1.3,1.8][lv]);if(S.stones<p)return;if(l.k==='xs'){if(p>=l.hid){S.stones-=p;l.st=1;const t=xsGive(l.id);shopMsg=`落槌！你以${p}靈石拍下${xsName(l.id)}。\n${t}`;log(`以${p}靈石拍下${xsName(l.id)}。`,'gold')}else{l.st=-1;shopMsg=`有人出得比你高。${xsLotN(l)}被別人拍走了。`}return}if(p>=l.hid){S.stones-=p;l.st=1;if(l.k==='gf')learnGf(l.id);else if(l.k==='anc'){const a=giveAnc();shopMsg=`你以${p}靈石拍下古寶「${a.n}」。`;log(shopMsg,'gold');if(ancMelt)shopMsg+='\n'+ancMelt;return}else give(l.id,l.n);shopMsg=`落槌！你以${p}靈石拍下${lotN(l)}。`;log(shopMsg,'gold')}else{l.st=-1;shopMsg=`有人出得比你高。${lotN(l)}被別人拍走了。`}}
 const BLK=[{id:'core3',p:470},{id:'star',p:790},{id:'lotus',p:630},{id:'meteor',p:470},{id:'fy',p:900},{id:'tl',p:600},{id:'dhd',p:5200}];
+// 四階妖丹偶爾才有：每年三成機會上架，至多兩顆
+const BLK4={id:'core4',p:1200,lim:2};
+function black4(){if(S.bk4?.y!==year())S.bk4={y:year(),n:chk(30)?BLK4.lim:0};return S.bk4.n}
 function blackRisk(){if(chk(inS('shihun')?7:15)){const l=Math.min(S.stones,Math.round(S.stones*.2));S.stones-=l;S.fame=(S.fame||0)-1;shopMsg+=`\n正道巡查的人闖了進來！你丟下${l}靈石才脫身。名聲−1。`}}
 const blackPrice=x=>Math.max(x.p,resaleCeiling(x.id)+1);
-function blackBuy(i){const x=BLK[i];if(!x||S.stones<blackPrice(x))return;S.stones-=blackPrice(x);give(x.id);shopMsg=`黑市商人把${ITEMS[x.id].n}塞進你袖子裡。`;blackRisk()}
+function blackBuy(i){const x=+i===BLK.length?BLK4:BLK[i];if(!x||S.stones<blackPrice(x)||x===BLK4&&!black4())return;if(x===BLK4)S.bk4.n--;S.stones-=blackPrice(x);give(x.id);shopMsg=`黑市商人把${ITEMS[x.id].n}塞進你袖子裡。`;blackRisk()}
 function blackSell(id){if(!has(id)||!ITEMS[id].sell)return;take(id);const p=Math.round(sellP(id)*1.3);S.stones+=p;shopMsg=`黑市以${p}靈石收了${ITEMS[id].n}。`;blackRisk()}
 let shopMsg='';
 Object.assign(OH,{xsbk:k=>{const x=xsBlack().find(y=>y.k===k);if(!x||S.stones<x.p)return;S.stones-=x.p;S.xsBk.L=S.xsBk.L.filter(y=>y.k!==k);const t=xsGive(k);shopMsg=`黑市商人從暗格裡取出${xsName(k)}，收了你 ${x.p} 靈石。\n${t}`;log(`在黑市以${x.p}靈石買下${xsName(k)}。`,'gold');blackRisk();save();render();shopModal()}});
@@ -5937,8 +5988,8 @@ Object.assign(OH,{xsbk:k=>{const x=xsBlack().find(y=>y.k===k);if(!x||S.stones<x.
   const msg=shopMsg?`<p class="gold">${esc(shopMsg).replace(/\n/g,'<br>')}</p>`:'';shopMsg='';
   let body='';
   if(shopTab==='dai')body=`<p class="small">把材料交給坊市丹師代煉，成功率九成，抽成三成（以成丹的市價計）。不必是丹師，每份耗時十日，可一次委託多份。</p>${(()=>{const R=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!r.cure&&daiFee(r)>0),ok=R.filter(([r])=>daiMax(r)>=1),no=R.filter(([r])=>daiMax(r)<1);const row=([r,i])=>{const mx=daiMax(r),q=mx>0?clamp(daiQty[i]||1,1,mx):1;daiQty[i]=q;const fee=daiFee(r),tot=fee*q,feeTxt=q>1?`酬勞${tot}靈石（${q}份・${q*10}日）`:`酬勞${fee}靈石`;return `<li><div><b>${itCard(r.id)}</b><span class="sub">${feeTxt}</span><small>功效：${ITEMS[r.id].d}<br>材料（每份）：${matHtml(r.mat)}${mx>1?`｜最多可代煉 ${mx} 份`:''}</small></div><span class="qty-act"><span class="qty-box"><button data-m="dqty" data-id="${i}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="dqty" data-id="${i}" data-i="1" ${mx<=1||q>=mx?'disabled':''}>＋</button></span><button data-m="dai" data-id="${q}" data-i="${i}" class="${mx>=1?'craft-ready':''}" ${mx>=1?'':'disabled'}>代煉</button></span></li>`};return `<details class="fold" data-fold="dai-ok" ${foldO('dai-ok',true)}><summary>材料夠的<small>${ok.length} 種</small></summary>${ok.length?`<ul class="items">${ok.map(row).join('')}</ul>`:'<p class="empty">身上的材料還不夠代煉任何一種。</p>'}</details><details class="fold" data-fold="dai-no" ${foldO('dai-no',false)}><summary>材料不夠的<small>${no.length} 種</small></summary><ul class="items">${no.map(row).join('')}</ul></details>`})()}`;
-  if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。<br>按鈕下方是拍下機率：出起標價幾乎拍不到，多出三成約三成，多出八成約八成。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${l.k==='xs'?xsCard(l.id):itMark(lotN(l))}</b><small>${l.k==='xs'?xsKind(l.id)+'・':''}起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}<small class="bid-p">${['幾乎拍不到','約三成','約八成'][v]}</small></button>`).join('')}</span>`}</li>`).join('')}</ul>`;
-  if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有一成半的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><details class="fold" data-fold="bk-buy" ${foldO('bk-buy',true)}><summary>黑市貨<small>${BLK.length+xsBlack().length} 件</small></summary><ul class="items">${BLK.map((x,i)=>`<li><div><b>${itCard(x.id)}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}${xsBlackRows()}</ul></details><details class="fold" data-fold="bk-sell" ${foldO('bk-sell',false)}><summary>黑市收購<small>${(bkKeep=keepSellList(bkKeep)).filter(id=>(S.bag[id]||0)>0).length} 種可賣</small></summary>${bkKeep.length?`<ul class="items">${bkKeep.map(id=>(S.bag[id]||0)>0?`<li><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${itCard(id)}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}</details>`}
+  if(shopTab==='auc')body=`<p class="small">清河坊市拍賣行每年開一次，拍品每年換一批。每件只能出一次價，出得比暗中競價的人高就能拍下。<br>按鈕下方是拍下機率：出起標價幾乎拍不到，多出三成約三成，多出八成約八成。</p><ul class="items">${aucLots().map((l,i)=>`<li><div><b>${l.k==='xs'?xsCard(l.id):itMark(lotN(l))}</b><small>${l.k==='xs'?xsKind(l.id)+(l.st?'':xsOwn(l.id))+'・':''}起標 ${l.base} 靈石${l.st===1?'・已拍下':l.st===-1?'・已被別人拍走':''}</small></div>${l.st?'':`<span class="btns">${[0,1,2].map(v=>`<button data-m="bid" data-id="${v}" data-i="${i}" ${S.stones>=Math.round(l.base*[1,1.3,1.8][v])?'':'disabled'}>${Math.round(l.base*[1,1.3,1.8][v])}<small class="bid-p">${['幾乎拍不到','約三成','約八成'][v]}</small></button>`).join('')}</span>`}</li>`).join('')}</ul>`;
+  if(shopTab==='black'){const sells=Object.keys(S.bag).filter(id=>ITEMS[id]?.sell);body=`<p class="small warn">黑市東西便宜、收購價高三成，但每筆交易有一成半的機會撞上正道巡查：丟兩成靈石、名聲−1。</p><details class="fold" data-fold="bk-buy" ${foldO('bk-buy',true)}><summary>黑市貨<small>${BLK.length+(black4()?1:0)+xsBlack().length} 件</small></summary><ul class="items">${(black4()?[...BLK,BLK4]:BLK).map((x,i)=>`<li><div><b>${itCard(x.id)}</b><span class="sub">${blackPrice(x)} 靈石</span><small>${ITEMS[x.id].d}${x.lim?`<br>今年只剩 ${S.bk4.n} 顆`:''}</small></div><button data-m="bkb" data-i="${i}" ${S.stones>=blackPrice(x)?'':'disabled'}>買</button></li>`).join('')}${xsBlackRows()}</ul></details><details class="fold" data-fold="bk-sell" ${foldO('bk-sell',false)}><summary>黑市收購<small>${(bkKeep=keepSellList(bkKeep)).filter(id=>(S.bag[id]||0)>0).length} 種可賣</small></summary>${bkKeep.length?`<ul class="items">${bkKeep.map(id=>(S.bag[id]||0)>0?`<li><div><b>${itCard(id)}</b><span class="sub">持有 ×${S.bag[id]}・每個 ${Math.round(sellP(id)*1.3)} 靈石</span></div><button data-m="bks" data-id="${id}">賣一個</button></li>`:`<li class="sold"><div><b>${itCard(id)}</b><span class="sub">已賣完</span></div><button disabled>已賣完</button></li>`).join('')}</ul>`:'<p class="empty">沒有可賣的東西。</p>'}</details>`}
   modal(`<h3>清河坊市</h3>${tabs}<p>身上靈石 <b class="gold">${fmtStones(S.stones)}</b></p>${msg}${body}<div class="row"><button class="go" data-m="close">離開坊市</button></div>`);
 }}
 /* ---- 稱號 ---- */
@@ -5959,7 +6010,7 @@ Object.assign(OH,{
   dqty:(id,d)=>{daiQty[id]=Math.max(1,(daiQty[id]||1)+(d||0));shopModal()},
   dai:(id,i)=>{daiLian(i,+id||1);save();render();shopModal()},
   bid:(id,i)=>{bid(i,+id);save();render();shopModal()},
-  bkb:(id,i)=>{const prev=S.stones;blackBuy(i);save();render();shopModal();if(S.stones<prev&&BLK[i])showBuyPop(BLK[i].id)},
+  bkb:(id,i)=>{const prev=S.stones;blackBuy(i);save();render();shopModal();if(S.stones<prev&&(BLK[i]||+i===BLK.length))showBuyPop((BLK[i]||BLK4).id)},
   bks:id=>{blackSell(id);save();render();shopModal()},
   title:id=>{S.title=S.title===id?'':id;save();render();bagModal()}
 });
@@ -6484,7 +6535,7 @@ function bloodUp(){if(!S.blood||S.blood.lv>=2||S.realm<4)return;const need=BLOOD
 let pendW=null;
 function worldSnap(){
   npcInit();
-  const st={};for(const id of ['ginseng','lingzhi','lotus','star','meteor','core3','fruit','nyd','yyd'])if(S.bag[id])st[id]=Math.ceil(S.bag[id]/2);
+  const st={};for(const id of ['ginseng','lingzhi','lotus','star','meteor','core3','core4','core5','dscale','fruit','nyd','yyd'])if(S.bag[id])st[id]=Math.ceil(S.bag[id]/2);
   const art=[...(S.arts||[])].sort((a,b)=>artPow(b)-artPow(a))[0];
   const pet=[...(S.pets||[])].sort((a,b)=>b.st-a.st||b.lv-a.lv)[0];
   const fav={};for(const [k,v] of Object.entries(S.fav||{}))if(v>=60)fav[k]=v;
@@ -7366,12 +7417,12 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>七、百藝：丹、符、器、陣</summary><div class="hb">
 <ul>
 <li><b>丹房</b>：照丹方煉丹，有成功率，失敗會炸爐。每張丹方旁有「<b>手動控火</b>」：按住升火、放開降溫，讓白線停在綠色區間，一爐只要幾秒（聚氣丹、清心丹 3 秒，回春、培元、築基丹 4 秒，結丹、凝嬰、大還丹 5 秒，元嬰丹 6 秒，天品神丹 7 秒）；穩定率 40% 起下品、63% 起中品、80% 起上品、92% 起極品，未達 40% 炸爐。丹道越高（有丹心天賦更好），綠色區間越寬；帶傷會變窄。</li>
-<li><b>物品階級</b>：由低到高是凡（灰）、黃（赭）、玄（青）、地（藍）、天（紫）、仙（粉）、道（金），名字用階級的顏色，前面也有標籤，代表稀有程度。妖丹以一、二、三階區分，階數越高越珍貴，不放標籤。品質（下品、中品、上品、極品）是同一種東西做得好不好，寫在名字後面，極品的名字會微微發光。法寶的「+3」是強化等級，越高越亮，+10 會發光；「本命」是祭煉過的法寶。</li>
+<li><b>物品階級</b>：由低到高是凡（灰）、黃（赭）、玄（青）、地（藍）、天（紫）、仙（粉）、道（金），名字用階級的顏色，前面也有標籤，代表稀有程度。妖丹與妖獸以一到五階區分，階數越高越珍貴，不放標籤。品質（下品、中品、上品、極品）是同一種東西做得好不好，寫在名字後面，極品的名字會微微發光。法寶的「+3」是強化等級，越高越亮，+10 會發光；「本命」是祭煉過的法寶。</li>
 <li><b>丹藥品級</b>：一般煉製、坊市買到的都是中品；下品藥效約七成半，上品一又四分之一倍，極品一倍半（回春丹分別減 4／6／8／12 個月的傷），賣價也跟著高低。任務、事件要「某種丹藥」時各品級都算，先扣中品；衝關前的清心丹會挑最好的一枚。</li>
 <li><b>符房</b>：上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
 <li><b>符籙品級</b>：一般繪製、坊市買到的都是中品。下品較弱（例如遁地符七成脫身、火球符勝算 +10%），上品較強（例如神行符連下一趟也免耗時、護身符擋傷再加心境）。自動使用的符（神行、護身、遁地、破禁）會先用品級最好的。</li>
 <li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。裝備中的法寶也能直接在「行囊 → 法寶」強化、修復。
-<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數。百藝要第一次歷練回來後才開放，開放後才能強化。本命法寶同樣是 10 次。</li>
+<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數。百藝要第一次歷練回來後才開放，開放後才能強化。<br><b>強化材料</b>（每階不同）：凡、黃階用寒鐵，玄階赤銅，地階星隕鐵，天階星隕鐵＋三階妖丹，仙階星辰砂＋四階妖丹，道階星辰砂＋五階妖丹＋龍鱗碎片。主材用量隨等級由 1 增到 5，地階加倍，天、仙階三倍，道階四倍；妖丹與碎片每次 1 份，+7 以上 2 份。邪教弟子與古魔遺族強化地階時，星隕鐵不夠可用魔晶替代。修復仍用寒鐵、赤銅或星隕鐵 1 塊。<br><b>新材料哪裡來</b>：四階妖丹看宗門貢獻堂（每月 2 顆）、黑市（偶爾），以及元嬰以後的萬妖嶺、墜星湖、古修遺跡；五階妖丹與龍鱗碎片在元嬰以後的萬妖嶺與九幽深處，相當少見。<br><b>熔煉</b>：紫電古劍、玄龜古甲、星紋古戒、霜河古劍、青冥與玄黃兩套、龍族秘寶三件、鎮幽古劍，重複得到時會直接熔進原本那件，強化 +1、必定成功、不佔強化次數，最高 +10；已經 +10 就換成材料。本命法寶同樣是 10 次。</li>
 <li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務，分成四個分頁。</li>
 </ul>
 <p>每一藝都有等級與經驗條，越熟練成功率越高。研讀典籍可以增加心得、覺醒天賦、找到失傳的配方。</p>
@@ -7390,8 +7441,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>功法</b>有四項（功法頁「已學功法」每部只列一行重點，點「詳情」展開，旁邊就是「改修」）：吸收（修煉速度）、質量（勝算）、運轉（突破）、容量（丹符器）。可以參悟進篇、沿進化線升級。築基以上若主修太低階的功法會觸發跨階衰減（差 1 階效率八成、差 2 階以上六成半），貢獻足夠時應優先換高階功法。<b>篇章解鎖</b>：中篇要修到功法「可修至」境界的前一個大境界，下篇要修到可修至境界的<b>後期</b>（例：天階可修至化神，中篇元嬰、下篇化神後期；道階中篇煉虛初期、下篇煉虛後期）。已參悟的篇章不會倒退。</li>
 <li><b>道階功法</b>（適用到煉虛）：《九霄仙籙》可進化成全能的《大道歸一》，或五部偏科的<b>法則真經</b>——《焚天真解》（火）、《太霄雷典》（雷）、《太陰玄冰錄》（冰）、《幽冥鎮魂經》（魂）、《周天星斗經》（星）。法則真經要對應法則「大成」；十二宗門的天階功法也能直接進化成法則真經（材料較多）。大道歸一與法則真經只能選一部，選了就定。</li>
 <li><b>法寶</b>：武器、防具、飾品三格；有品階、屬性相剋、耐久。金丹後可煉本命法寶（古寶、龍族秘寶也可以）。</li>
-<li><b>龍族秘寶</b>（道階下品）：龍角戰戟（化神期「霧蛟化龍」）、龍鱗寶甲（墜星湖湖底龍骨）、龍珠（萬妖嶺「妖皇之位」）；黑市每年約 8%、拍賣每年約 12% 會出現一件你還沒有的（黑市 80,000～100,000 靈石、拍賣起標 75,000）。不會損壞、不能賣。裝備兩件：勝算 +5%；三件「龍威」：妖獸更常放你一馬（+15%）、心魔關 +5%；覺醒龍血者套裝效果 ×1.5。</li>
-<li><b>仙寶兩套</b>（仙階上品，元嬰以上可裝備，器房煉不出來）：<b>青冥</b>（雷屬）劍、甲、戒、爐，兩件勝算 +5%，三件「劍仙」天劫雷傷 −10%、鬥技威力 +15%；<b>玄黃</b>劍、甲、戒、鼎，兩件修煉 +5%，三件「丹仙」丹符器成功率 +8%、心魔關 +5%。戒指和丹爐（鼎）共用飾品格。取得：古修遺跡「青冥劍塚」（劍、甲）、邊城「老劍客的戒指」、墜星湖「雷落湖心」（化神）、清河渡口「丹仙舊居」（鼎、甲）、萬妖嶺「妖王的祭品」、青石村「村口的老槐樹」（化神）；黑市每年約 8%、拍賣每年約 12% 會出現一件你還沒有的（黑市 50,000～70,000 靈石、拍賣起標 48,000）。每件每一世只能拿一次，已有的再遇到改給延壽果。不會損壞、不能賣，可以祭煉為本命法寶。</li>
+<li><b>龍族秘寶</b>（道階下品）：龍角戰戟（化神期「霧蛟化龍」）、龍鱗寶甲（墜星湖湖底龍骨）、龍珠（萬妖嶺「妖皇之位」）；黑市每年約 8%、拍賣每年約 12% 會出現一件（多半是你還沒有的；已有的買下直接熔煉 +1）（黑市 80,000～100,000 靈石、拍賣起標 75,000）。不會損壞、不能賣。裝備兩件：勝算 +5%；三件「龍威」：妖獸更常放你一馬（+15%）、心魔關 +5%；覺醒龍血者套裝效果 ×1.5。</li>
+<li><b>仙寶兩套</b>（仙階上品，元嬰以上可裝備，器房煉不出來）：<b>青冥</b>（雷屬）劍、甲、戒、爐，兩件勝算 +5%，三件「劍仙」天劫雷傷 −10%、鬥技威力 +15%；<b>玄黃</b>劍、甲、戒、鼎，兩件修煉 +5%，三件「丹仙」丹符器成功率 +8%、心魔關 +5%。戒指和丹爐（鼎）共用飾品格。取得：古修遺跡「青冥劍塚」（劍、甲）、邊城「老劍客的戒指」、墜星湖「雷落湖心」（化神）、清河渡口「丹仙舊居」（鼎、甲）、萬妖嶺「妖王的祭品」、青石村「村口的老槐樹」（化神）；黑市每年約 8%、拍賣每年約 12% 會出現一件（多半是你還沒有的；已有的買下直接熔煉 +1）（黑市 50,000～70,000 靈石、拍賣起標 48,000）。每件每一世只能拿一次，已有的再遇到改給延壽果。不會損壞、不能賣，可以祭煉為本命法寶。</li>
 </ul>
 </div></details>
 
@@ -14963,7 +15014,7 @@ function TNH(a,id,name,role,src,o={}){const n0=EVENTS.length;TN(a,id,name,role,s
   if(o.need){const e1=segs.find(e=>e.tnSeg===1);if(e1){const c0=e1.c;e1.c=()=>!!S.flags?.['tnok_'+id]&&c0()}}}
 /* 龍族秘寶 */
 const DRG={jian:{b:'jian',n:'龍角戰戟',fx:'對妖獸勝算+5%'},jia:{b:'jia',n:'龍鱗寶甲',fx:'天劫雷傷−10%'},zhu:{b:'jie',n:'龍珠',fx:'戰鬥靈力上限+30、靈寵忠誠不降'}};
-function giveDragon(k){const d=DRG[k];if(!d)return '';if((S.arts||[]).some(a=>a.dragon===k))return '';const a=mkArt(d.b,6,0,'',[],{n:d.n,dragon:k});S.arts.push(a);log(`得到龍族秘寶「${d.n}」。`,'gold');return `得到龍族秘寶「${d.n}」（${d.fx}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
+function giveDragon(k){const d=DRG[k];if(!d)return '';const a=mkArt(d.b,6,0,'',[],{n:d.n,dragon:k}),m=meltArt(a);if(m)return `得到龍族秘寶「${d.n}」。${m.t}`;S.arts.push(a);log(`得到龍族秘寶「${d.n}」。`,'gold');return `得到龍族秘寶「${d.n}」（${d.fx}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
 function dragonEq(k){return !!S?.eq&&['wpn','arm','acc'].some(s=>{const a=eqA(s);return a&&a.dragon===k})}
 function dragonN(){return S?.eq?['wpn','arm','acc'].filter(s=>eqA(s)?.dragon).length:0}
 function dragonMul(){return bk()==='long'?1.5:1}
@@ -17218,7 +17269,7 @@ Object.assign(OH,{
 /* 九幽古寶與鎮幽古劍 */
 const JYANC=[{b:'jia',gr:5,sub:1,el:'寒',mods:['守','土'],n:'幽冥骨甲'},{b:'jie',gr:5,sub:1,el:'',mods:['聚','心'],n:'黑月古戒'},{b:'ding',gr:5,sub:1,el:'火',mods:['聚','土'],n:'魔火丹鼎'}];
 function giveJyAnc(){const L=JYANC.filter(t=>!(S.arts||[]).some(a=>a.jyA===t.n));if(!L.length){give('mojing',10);return '你又找到一件九幽古寶的殘骸，只剩下碎片可用：得到魔晶×10。'}const t=L[rnd(0,L.length-1)];const a=mkArt(t.b,t.gr,t.sub,t.el,t.mods,{n:t.n,anc:1,jyA:t.n});S.arts.push(a);log(`得到九幽古寶「${t.n}」。`,'gold');return `得到九幽古寶「${t.n}」（${artTag(a)}・${effText(a)}）。`}
-function giveZhenyou(){if((S.arts||[]).some(a=>a.zy))return '';const a=mkArt('jian',5,0,'雷',['攻','遁','土'],{n:'鎮幽古劍',anc:1,zy:1});S.arts.push(a);log('得到鎮幽古劍。','gold');return '得到「鎮幽古劍」（仙階下品・雷・攻遁土三紋・不會損壞，可祭煉為本命法寶）。'}
+function giveZhenyou(){const a=mkArt('jian',5,0,'雷',['攻','遁','土'],{n:'鎮幽古劍',anc:1,zy:1}),m=meltArt(a);if(m)return `得到「鎮幽古劍」。${m.t}`;S.arts.push(a);log('得到鎮幽古劍。','gold');return '得到「鎮幽古劍」（仙階下品・雷・攻遁土三紋・不會損壞，可祭煉為本命法寶）。'}
 {const e0=effText;effText=function(a){let t=e0(a);if(a&&a.zy){t=t.replace(/・耐久\d+\/100/,'');t+='・封過九幽之門的劍・不會損壞'}return t}}
 {const w0=wear;wear=function(slot,amt){const a=eqA(slot);if(a&&a.zy)return;return w0(slot,amt)}}
 {const s0=sellArt;sellArt=function(u){const a=(S.arts||[]).find(x=>x.u===u);if(a&&a.zy)return;return s0(u)}}
@@ -30807,9 +30858,8 @@ function xsHas(k){if(!S)return false;if(k.startsWith('dr_'))return (S.arts||[]).
 function xsName(k){return k.startsWith('dr_')?DRG[k.slice(3)].n:XS[k].n}
 function xsGive(k){
   if(!S||!(XS[k]||(k.startsWith('dr_')&&DRG[k.slice(3)])))return '';
-  if(xsHas(k)){give('fruit',1);return `你已經有${xsName(k)}了，這一件留不住，只換得延壽果×1。`}
   if(k.startsWith('dr_'))return giveDragon(k.slice(3));
-  const d=XS[k],a=mkArt(d.b,5,2,d.el,[...d.mods],{n:d.n,xs:k});S.arts.push(a);log(`得到仙寶「${d.n}」。`,'gold');
+  const d=XS[k],a=mkArt(d.b,5,2,d.el,[...d.mods],{n:d.n,xs:k}),m=meltArt(a);if(m)return `得到「${d.n}」。${m.t}`;S.arts.push(a);log(`得到仙寶「${d.n}」。`,'gold');
   return `得到「${d.n}」（${artTag(a)}・${effText(a)}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
 function xsN(set){if(!S||!S.eq)return 0;return ['wpn','arm','acc'].filter(s=>{const a=eqA(s);return a&&a.xs&&XS[a.xs]?.set===set}).length}
 {const d0=dragonB;dragonB=function(k){let v=d0(k);if(!S||!S.eq)return v;
@@ -30837,19 +30887,21 @@ function xsMigrate(){if(!S||!S.arts)return;for(const a of S.arts){if(a.dragon&&a
 {const r0=render;render=function(){xsMigrate();if(S&&S.flags?.xhJiaAt&&S.m>=S.flags.xhJiaAt&&!S.dead){delete S.flags.xhJiaAt;const t=xsGive('xh_jia');if(t)log(`洞府門口放著一件舊甲，甲上沾著渡口對岸的泥土。${t}`,'gold')}return r0.apply(this,arguments)}}
 setTimeout(()=>{try{if(S&&(S.arts||[]).some(a=>a.dragon&&a.gr===5)){xsMigrate();save();render()}}catch(e){}},0);
 
-/* 黑市與拍賣：只出現還沒有的那幾件；兩套與龍族秘寶分開判定 */
-function xsPool(dr){return dr?Object.keys(DRG).map(k=>'dr_'+k).filter(k=>!xsHas(k)):Object.keys(XS).filter(k=>!xsHas(k))}
+/* 黑市與拍賣：兩套與龍族秘寶分開判定。七成先出還沒有的；已有的也會出現，買下直接熔煉 +1，滿 +10 就不再出 */
+const xsLv=k=>Math.max(-1,...S.arts.filter(a=>k.startsWith('dr_')?a.dragon===k.slice(3):a.xs===k).map(a=>a.lv));
+function xsPool(dr){const L=(dr?Object.keys(DRG).map(k=>'dr_'+k):Object.keys(XS)).filter(k=>xsLv(k)<ENH_MAX),no=L.filter(k=>!xsHas(k));return no.length&&(no.length===L.length||chk(70))?no:L}
+const xsOwn=k=>xsHas(k)?'・<span class="gtxt">已有，買下直接熔煉 +1</span>':'';
 function xsBlack(){
   if(!S)return [];
   if(S.xsBk?.y!==year()){const L=[];
     for(const dr of [0,1]){const P=xsPool(dr);if(P.length&&chk(8)){const k=P[rnd(0,P.length-1)];L.push({k,p:dr?rnd(80,100)*1000:rnd(50,70)*1000})}}
     S.xsBk={y:year(),L}}
-  return S.xsBk.L.filter(x=>!xsHas(x.k))}
+  return S.xsBk.L.filter(x=>xsLv(x.k)<ENH_MAX)}
 function xsTag(k){return k.startsWith('dr_')?'道階下品・龍族秘寶':`仙階上品・${XSN[XS[k].set]}套`}
 // 卡片：階級與品質已在名字那行，第二行只寫來歷
 const xsKind=k=>xsTag(k).split('・').pop();
 const xsCard=k=>k.startsWith('dr_')?tn(6,xsName(k))+tq('下品'):tn(5,xsName(k))+tq('上品');
-function xsBlackRows(){return xsBlack().map(x=>`<li><div><b>${xsCard(x.k)}</b><span class="sub">${fmtStones(x.p)} 靈石</span><small>${xsKind(x.k)}・不知從哪裡流出來的寶物，錯過了，下回不知道還有沒有。</small></div><button data-m="xsbk" data-id="${x.k}" ${S.stones>=x.p?'':'disabled'}>買</button></li>`).join('')}
+function xsBlackRows(){return xsBlack().map(x=>`<li><div><b>${xsCard(x.k)}</b><span class="sub">${fmtStones(x.p)} 靈石</span><small>${xsKind(x.k)}${xsOwn(x.k)||'・不知從哪裡流出來的寶物，錯過了，下回不知道還有沒有。'}</small></div><button data-m="xsbk" data-id="${x.k}" ${S.stones>=x.p?'':'disabled'}>買</button></li>`).join('')}
 function xsLotN(l){return `${xsName(l.id)}（${xsTag(l.id)}）`}
 function xsAucAdd(A){if(!S||!A||A.xsy===year())return;A.xsy=year();
   for(const dr of [0,1]){const P=xsPool(dr);if(P.length&&chk(12)){const id=P[rnd(0,P.length-1)],base=dr?75000:48000;A.L.push({k:'xs',id,n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}}}
@@ -31610,7 +31662,7 @@ function pgTrade(c){
   if(ul)for(const li of ul.children){
     const b=li.querySelector('[data-m=obuy]'),sub=li.querySelector('.sub'),em=li.querySelector('em'),i=+(b?.dataset.i??li.querySelector('.ex-det')?.dataset.id),x=L[i];
     sub.className='pg-price';if(x){sub.textContent=x.c;if(!em&&S.org.c<x.c)sub.classList.add('warn')}li.firstElementChild.after(sub);
-    if(b?.disabled)b.textContent=x&&shopRank(x)?'未達':'不足';
+    if(b?.disabled)b.textContent=x&&shopRank(x)?'未達':x&&shopLeft(x)<1?'換完':'不足';
   }
   pgShell(c,'trade',{title:inAcad()?'院值殿':'貢獻堂',right:pgCtr(),back:'sect',backName:'宗門'});
 }
@@ -31839,7 +31891,7 @@ function pgArt(c){
     un.textContent='卸下';
     const o=ORE(a.gr),left=enhLeft(a),L=[];
     if(forge&&(!a.anc||left)){
-      bs.push(pgEl(`<button type="button" data-m="enh" data-id="${a.u}" ${left&&has(o,enhNeed(a))?'':'disabled'}>${left?'強化':'已定型'}</button>`));if(left)L.push(enhCost(a));
+      bs.push(pgEl(`<button type="button" data-m="enh" data-id="${a.u}" ${enhOk(a)?'':'disabled'}>${left?'強化':'已定型'}</button>`));if(left)L.push(enhCost(a));
       if(!a.anc&&!a.natal&&a.dur<100){bs.push(pgEl(`<button type="button" data-m="rep" data-id="${a.u}" ${has(o)?'':'disabled'}>修復</button>`));L.push(`修復需${matItemHtml(o,1)}`);if((S.qi.scrap||0)>=2)bs.push(pgEl(`<button type="button" data-m="repScrap" data-id="${a.u}">碎屑修復</button>`))}}
     if(!forge&&left)bs.push(pgBtnEl('pgenh','','強化'));
     if(natal?.els.some(e=>e.querySelector?.(`[data-m=natal][data-id="${a.u}"]`)))bs.push(pgBtnEl('pgnatal',a.u,'祭煉'));
@@ -32454,7 +32506,7 @@ function pgBattle(c){
   const row=(k,L)=>{if(!L.length)return null;const d=document.createElement('div');d.className=k;d.append(...L);return d};
   const dock=document.createElement('div');dock.className='pg-bt';dock.append(...[row('esc',out),row('its',it),row('main',main)].filter(Boolean));
   box.replaceWith(his);pgLast2(c.querySelector('.blog'),4).after(mine);grid.replaceWith(dock);
-  pgScene(c,{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':''});pgFought=true;
+  pgScene(c,{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':b.rk?`<span>${BEAST_RK[b.rk]}階妖獸</span>`:''});pgFought=true;
 }
 const PG_TRIB={raw:1,guard:.55,art:.4,pill:1};
 function pgTrib(c){

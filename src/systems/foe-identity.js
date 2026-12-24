@@ -19,3 +19,5 @@ function foeInfo(ev,fe){
   return {n:'對手',k:'p'};
 }
 const fk=()=>FK[BT?.kind]||FK[BT?foeKind(BT.name):'p']||FK.p;
+/* 普通妖獸依實力標一到五階：煉氣一、築基二、金丹三、元嬰化神四、煉虛五。守關者與強敵標自己的名字，不標階 */
+const BEAST_RK=['','一','二','三','四','五'],beastRk=e=>e<6?1:e<10?2:e<14?3:e<22?4:5;
