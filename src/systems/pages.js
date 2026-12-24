@@ -76,6 +76,7 @@ function pgWtPage(c){
   const help=c.querySelector('h3').nextElementSibling;
   const notes=[...c.querySelectorAll(':scope>p')].filter(p=>p!==help);
   c.querySelectorAll('h4').forEach(e=>e.remove());
+  const bty=c.querySelector('.bty-list');bty.remove();
   const make=(li,x,d,mine)=>{
     const op=wtOpenCard===x.k,small=li.querySelector('small'),act=li.querySelector('.wt-act');
     const n=document.createElement('section');n.className='pg-card wt-c'+(!mine&&wtHigh(x)?' gold-b':'');
@@ -88,12 +89,13 @@ function pgWtPage(c){
     tx.innerHTML=`<span>${line}</span>${mine?'':`<em>${op?'收起':'詳情'}</em>`}<small class="${op||mine?'':'cut'}">${op||mine||d.hw?small.innerHTML:esc(wtFx(d))}</small>`;
     const row=document.createElement('div');row.className='wt-row'+(two||mine?' col':'');row.append(tx,act);n.append(row);return n};
   const box=document.createElement('div');box.className='pg-list';
-  if(tab==='acc'){if(accUl)[...accUl.children].forEach((li,i)=>box.append(make(li,w.acc[i],wtDef(w.acc[i].k),true)));else box.innerHTML='<p class="empty">目前沒有接下的委託。</p>'}
+  if(tab==='bty')for(const li of [...bty.children]){const b=li.querySelector('button'),[a,z]=li.querySelector('.sub').textContent.split('・懸賞 '),s=pgEl(`<section class="pg-card"><div class="pg-r"><b>${li.querySelector('b').innerHTML}</b><span class="pg-price">${z}</span></div><div class="wt-row"><div class="wt-tx"><span>${a}</span><small>${li.querySelector('small').innerHTML}</small></div><div class="wt-act"></div></div></section>`);b.className='pg-k';s.querySelector('.wt-act').append(b);box.append(s)}
+  else if(tab==='acc'){if(accUl)[...accUl.children].forEach((li,i)=>box.append(make(li,w.acc[i],wtDef(w.acc[i].k),true)));else box.innerHTML='<p class="empty">目前沒有接下的委託。</p>'}
   else{box.append(...notes);if(newUl)[...newUl.children].forEach((li,i)=>{const q=wtQuote(w.cards[i]);box.append(make(li,q,wtDef(q.k),false))})}
   notes.forEach(p=>{if(p.parentNode===c)p.remove()});uls.forEach(u=>u.remove());
-  c.querySelector('h3').insertAdjacentHTML('afterend',`<div class="tabs">${pgBtn('pgwt','new',`可接 ${w.cards.length}`,tab==='new'?'on':'')}${pgBtn('pgwt','acc',`已接 ${w.acc.length}`,tab==='acc'?'on':'')}</div>`);
+  c.querySelector('h3').insertAdjacentHTML('afterend',`<div class="tabs">${pgBtn('pgwt','new',`可接 ${w.cards.length}`,tab==='new'?'on':'')}${pgBtn('pgwt','acc',`已接 ${w.acc.length}`,tab==='acc'?'on':'')}${pgBtn('pgwt','bty','懸賞榜',tab==='bty'?'on':'')}</div>`);
   c.querySelector('.row').before(box);
-  pgShell(c,'wt',{title:'委託板',right:'<span>下月初換新</span>',help:[help],back:'world',backName:'江湖'});
+  pgShell(c,'wt',{title:'委託板',right:tab==='bty'?'':'<span>下月初換新</span>',help:[help],back:'world',backName:'江湖'});
 }
 /* ===== V17.6.44 第二批：制符、煉器、陣法、任務清單、貢獻堂、洞府閉關 ===== */
 let pgAllT=false,pgQi='make',pgZhen='arr',pgTask='';

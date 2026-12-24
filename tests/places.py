@@ -161,6 +161,62 @@ def run(browser, width, height):
         # 敗北：受傷不死不掉裝；九死一生
         r = ev(f"(()=>{{S.inj=0;S.m+=6;S.bag={{core1:1}};S.gd.cur={{id:'{id}',t:2,m:{{}}}};const a=S.arts.length;gdEnd('{id}',2,false);return [S.dead||false,S.inj,S.arts.length===a,S.bag.core1,S.gd.b['{id}'].cd-S.m]}})()")
         check(not r[0] and 1 <= r[1] <= 14 and r[2] and r[3] == 1 and r[4] == 3, f'{id} 敗了只受傷 {r}')
+    # V17.6.67 遊歷三地：贏了之後的抉擇、懸賞榜、年節、阿禾、里程碑
+    for id in TOURS:
+        n = ev(f"GUARD['{id}'].after.ch.length")
+        for k in range(n):
+            char(gear + "S.fame=0;S.karma=0;S.xj=50")
+            ev(f"gdGo('{id}',0);choose(0);BT.ehp=1;Math.random=()=>.5;battleAct('atk');0")
+            check(ev('S.gd.cur?.won') == 1 and ev('curEv.ch.length') == n and ev('!BT'), f'{id} 打贏後出現處置選項')
+            p.reload()
+            p.wait_for_timeout(300)
+            check(ev('S.gd.cur?.won') == 1 and p.locator('#card [data-m=ch]').count() == n, f'{id} 重新載入仍停在處置選項')
+            s0 = ev('S.stones')
+            ev(f'choose({k});0')
+            r = ev(f"[S.stones-{s0},S.fame,S.karma,S.gd.b['{id}'].w,S.gd.cur,S.inj||0]")
+            check(r[0] >= 0 and r[1] + r[2] > 0 and r[3] == 1 and r[4] is None and r[5] == 0, f'{id} 處置 {k + 1}：靈石、名聲或因果，勝場只算一次 {r}')
+            check('undefined' not in card() and 'NaN' not in card() and ev("!Object.keys(S.bag).some(k=>/^core[45]|dscale|star$/.test(k)&&S.bag[k]>2)"), f'{id} 不給新材料，文字正常')
+    # 年節
+    for m, ok in ((0, 1), (4, 1), (7, 1), (11, 1), (2, 0), (9, 0)):
+        char(gear + f"S.m=240+{m}")
+        go("placeModal('home')")
+        check(p.locator('#card [data-m=gdopen]').is_enabled() == bool(ok), f'{m + 1} 月圍村 {bool(ok)}')
+        if not ok:
+            check('年節才下山，下次' in card() and p.locator('#card [data-m=tourgo]').is_enabled(), '寫明下次年節，照常遊歷')
+    # 阿禾依身世與存亡換說法
+    T = ev("[{id:'free'},{id:'revenge'},{id:'cure',aheDead:1},{id:'cure',done:1},{id:'cure',sleep:1},{id:'cure',sick:30}].map(f=>{S.fate=f;return [gdAhe(0),gdAhe(1)]})")
+    check(all('阿禾' not in x for x in T[0] + T[1]) and all('阿禾' in ''.join(x) for x in T[2:]) and '墳' in T[2][1] and '玉棺' in T[4][0] and len({json.dumps(x, ensure_ascii=False) for x in T}) == 5, '阿禾只在奇藥救親出現，生病、沉睡、醒來、已逝說法不同')
+    # 懸賞榜
+    char(gear + "S.wt=null;wtS()")
+    go("wtModal()")
+    tap('#card [data-m=pgwt][data-id=bty]')
+    check(p.locator('#card [data-m=gdgoto]').count() == 3 and '江匪頭目' in card() and ev("$('card').scrollWidth<=$('card').clientWidth+1"), '委託板有懸賞榜三張')
+    tap('#card [data-m=gdgoto][data-id=east]')
+    check('勢均力敵' in card(), '接榜直接選難度')
+    tap('#card [data-m=close]')
+    check('懸賞榜' in card(), '返回回到委託板')
+    go("closeModal();h2Switch(false)")
+    go("wtModal()")
+    check(p.locator('#card [data-m=gdgoto]').count() == 3, '舊版首頁的委託板也有懸賞榜')
+    go("closeModal();h2Switch(true)")
+    # 里程碑
+    char(gear + "S.gd={b:{valley:{w:1,cd:0},east:{w:2,cd:0}}};S.flags.xt={};for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1;S.bag={}")
+    check(ev("[xtClaimable().map(x=>x.id),GD_STEPS.length>=8,XIANTU_STEPS.length]") == [['gd_valley', 'gd_east'], True, 14], '首勝各一條里程碑，仙途指引仍是 14 階')
+    go("questModal('guide')")
+    check('2 項可領獎' in card(), '里程碑頁可以領首勝獎勵')
+    ev("OH.xtclaim('gd_valley');OH.xtclaim('gd_valley');OH.xtall();OH.xtall();0")
+    check(ev("[S.bag.core3,S.bag.meteor,xtClaimable().length]") == [4, 6, 0], '每條只能領一次')
+    char(gear + "S.flags.xt={};for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1")
+    check(ev("!xtClaimable().length&&h2Mile()===null"), '沒打守關者不會一直提醒')
+    # 商路太平
+    char("S.realm=3;S.m=240")
+    a0 = ev("MSHOP.map(mprice).reduce((a,b)=>a+b)")
+    check(ev("(S.flags.northSafe=S.m+12,MSHOP.map(mprice).reduce((a,b)=>a+b))") < a0 and ev("(S.m+=12,MSHOP.map(mprice).reduce((a,b)=>a+b))") == a0, '打退馬賊後坊市一年內較便宜，期滿恢復')
+    # 主線的歷練次數照算
+    char(gear + "S.fate={id:'revenge',phase:1,advCnt:3,hist:[]}")
+    ev("gdGo('east',0);0")
+    check(ev('S.fate.advCnt') == 4, '挑戰守關者也算一趟')
+    ev('curEv=null;S.gd.cur=null;closeModal();0')
     # 逃走、退走
     char(gear)
     ev("gdGo('mist',0);choose(0);BT.yin=3;battleAct('flee');0")

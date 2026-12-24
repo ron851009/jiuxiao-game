@@ -7,7 +7,7 @@ function xtTakeReward(st,cl){
 Object.assign(OH,{
   mqtab:id=>{questModal(id)},
   xtclaim:id=>{
-    const st=XIANTU_STEPS.find(x=>x.id===id);if(!st)return;
+    const st=[...XIANTU_STEPS,...GD_STEPS].find(x=>x.id===id);if(!st)return;
     const cl=xtClaimed();if(cl[id]||!xtUnlocked(st)||!st.ok())return;
     const got=xtTakeReward(st,cl);
     log(`完成仙途指引「${st.n}」，獲得：${got}。`,'gold');
@@ -15,7 +15,7 @@ Object.assign(OH,{
   },
   xtall:()=>{
     const cl=xtClaimed(),got=[];
-    for(const st of XIANTU_STEPS){if(cl[st.id]||!xtUnlocked(st)||!st.ok())continue;const g=xtTakeReward(st,cl);got.push(`${st.n}（${g}）`);log(`完成仙途指引「${st.n}」，獲得：${g}。`,'gold')}
+    for(const st of [...XIANTU_STEPS,...GD_STEPS]){if(cl[st.id]||!xtUnlocked(st)||!st.ok())continue;const g=xtTakeReward(st,cl);got.push(`${st.n}（${g}）`);log(`完成仙途指引「${st.n}」，獲得：${g}。`,'gold')}
     save();render();questModal('guide');if(got.length)$('card').scrollTop=0;
   },
   xtfold:id=>{if(xtOpen.has(id))xtOpen.delete(id);else xtOpen.add(id);questModal('guide')},

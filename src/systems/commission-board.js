@@ -258,6 +258,7 @@ function wtModal(){const w=wtS(),t=wtTier(),cap=WT_SLOTS[t].reduce((s,x)=>s+x,0)
   modal(`<h3>江湖委託板</h3><p class="small">${ym}・每月初刷新 5 張，五張全做最多 ${cap} 靈石。接單時就鎖定報酬；接單當月與下個月都可以交，逾期失效。做完的委託不會再出現，湊不滿五張就少一張。</p>
   ${w.acc.length?`<h4 class="wt-active">已接的委託</h4><ul class="items wt-list">${accHtml}</ul>`:''}
   <h4>本月可接</h4>${locked?'<p class="small">一次只能接一件，交付、放棄或失敗後可接下一件</p>':''}${wtTeachPending().length?`<p class="small">新手教學依序解鎖：${wtTeachPending().map(k=>`「${WT_HW[k].n}」`).join('→')}，交付上一件後就會出現（這些格子先留著）。</p>`:''}${w.cards.length?`<ul class="items wt-list${locked?' wt-locked':''}">${cardHtml}</ul>`:wtRealmDone()?'<p class="small">這個境界的江湖委託你都做完了。可以看看「仙途指引」，或繼續外出歷練、下山遊歷；突破到下一個境界會有新的委託。</p>':'<p class="small">本月的委託都接下了。下個月初會再刷新。</p>'}
+  <h4>懸賞榜</h4>${gdBtyList()}
   <div class="row"><button class="go" data-m="close">關閉</button></div>`)}
 function wtRealmDone(){const t=wtTier(),w=S.wt;return WT_SK.every((_,i)=>w.done[`${t}-${i}`])&&WT_HW_ORDER[t].every(k=>w.done[k])&&(!WT_EXTRA[t]||w.done[WT_EXTRA[t]])}
 function wtDone(k,amt){const a=wtAccOf(k);if(!a||a.st===2)return;a.st=2;if(amt!=null)a.amt=amt}

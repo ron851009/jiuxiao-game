@@ -14,8 +14,9 @@ function saveEnding(id){
   S.world??={lives:[]};S.world.endings=list;
   try{localStorage.setItem(MQ_END_KEY,JSON.stringify(list))}catch(e){}
 }
+const GD_STEPS=[];// 守關者首勝，內容在 guardians.js
 function xtClaimed(){return S.flags.xt||(S.flags.xt={})}
 const xtUnlocked=st=>S.realm>=(st.req||0);
-function xtClaimable(){const cl=xtClaimed();return XIANTU_STEPS.filter(st=>!cl[st.id]&&xtUnlocked(st)&&st.ok())}
+function xtClaimable(){const cl=xtClaimed();return [...XIANTU_STEPS,...GD_STEPS].filter(st=>!cl[st.id]&&xtUnlocked(st)&&st.ok())}
 function xtCurrent(){const cl=xtClaimed();return XIANTU_STEPS.find(st=>!cl[st.id]&&xtUnlocked(st))||XIANTU_STEPS.find(st=>!cl[st.id])||null}
 function jyFinaleReady(){const jy=getJy();return jy.act>=3&&!jy.ending&&S.realm>=6}

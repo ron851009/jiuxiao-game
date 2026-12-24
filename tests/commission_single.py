@@ -57,6 +57,7 @@ with sync_playwright() as pw:
         assert p.locator('.wt-locked li').count()==4
         assert p.locator('[data-m=wtacc]:disabled').count()==5
         card.evaluate('el=>el.scrollTop=el.scrollHeight')
+        p.locator('[data-m=wtdet][data-id=h14]').scroll_into_view_if_needed()
         scroll=card.evaluate('el=>el.scrollTop')
         press('[data-m=wtdet][data-id=h14]')
         p.wait_for_timeout(200)

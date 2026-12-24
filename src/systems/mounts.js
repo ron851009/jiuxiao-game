@@ -8,7 +8,7 @@ const mWeak=c=>c&&c.live&&!c.pet&&c.m.loy<40;
 function mRed(){const c=curMount();if(!c||mBroken(c)||(c.k==='boat'&&S.realm<2))return 0;let r=c.red*(mWeak(c)?.5:1);if(hasT('zongheng'))r+=.1;return Math.min(.8,r)}
 function mFight(){const c=curMount();if(!c||c.pet||!c.fight)return 0;return Math.round(c.fight*(mWeak(c)?.5:1)*(S.race==='mo'&&c.m.tamed?2:1))}
 const mFlee=()=>{const c=curMount();return c&&!mBroken(c)&&c.flee?c.flee:0};
-const mBuy=()=>{const c=curMount();return c&&c.buy&&!mWeak(c)?c.buy:1};
+const mBuy=()=>{const c=curMount();return (c&&c.buy&&!mWeak(c)?c.buy:1)*(S.flags.northSafe>S.m?.95:1)};
 function mWear(b){const c=curMount();if(!c||c.live||mBroken(c))return;const w=Math.max(1,Math.round(b/5*(S.race==='ren'||!S.race?.5:1)));c.m.dur=Math.max(0,c.m.dur-w);if(c.m.dur<50)log(`${c.n}耐久剩 ${c.m.dur}%，低於五成，必須維修才能再用。`,'red')}
 function mountTick(){for(const m of (S.mounts||[])){const d=MOUNT[m.k];if(!d.live)continue;if(careOn(m))m.fed=S.m;if(S.m-m.fed>6){m.loy=Math.max(0,m.loy-(S.race==='yao'||hasT('tongling')?1:2))}}
   const gone=(S.mounts||[]).filter(m=>MOUNT[m.k].live&&m.loy<=0);for(const m of gone){log(`${MOUNT[m.k].n}太久沒人照顧，掙脫韁繩跑了。`,'red');if(S.mount===m.u)S.mount=null}S.mounts=(S.mounts||[]).filter(m=>!gone.includes(m))}
