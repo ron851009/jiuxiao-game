@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.51"}
+html.jx-test{--jx-test:"-test.52"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"開場、創角與入道畫面貼齊底部；奇藥救親最後煉丹會寫明還差什麼，丹方固定排第一；化神準備清單可直接前往參悟法則。";display:block}
+html.jx-test .foot::before{content:"首頁改成緊湊版：主圖不再被卡片蓋住，提醒與指引各一行，其餘收進「還有」，一頁看完不用捲動。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -169,14 +169,14 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-top{display:flex;align-items:center;gap:8px}
 .h2-who{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;line-height:1.3;text-shadow:0 1px 6px #000}
 .h2-who b{display:block;font-size:19px;font-weight:900;color:#f3ead2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-who b i{margin-left:8px;font-weight:400;color:var(--dim)}
-.h2-who small{font-size:13px;color:#cfc8b8;white-space:nowrap}
+.h2-who small{font-size:13px;color:#e2dccd;white-space:nowrap}.h2-who small,.h2-st{text-shadow:0 0 3px #000,0 0 6px #000,0 1px 9px #000!important}
 .h2-st{font-size:13px;color:#cfc8b8;white-space:nowrap;text-shadow:0 1px 6px #000}.h2-st b{font-size:18px;color:#f3ead2;font-weight:700}
 .h2-sq{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #6b706a;border-radius:10px;background:#1a1f1ccc}
 .h2-sq svg{width:24px;height:24px;fill:#f3ead2}
 .h2-tide{align-self:flex-start;min-height:44px;padding:0;border:0;background:none}
 #h2 .h2-tide{color:#ffb3a6;font-size:13px;padding:6px 12px;min-height:36px;margin-top:6px;border:1px solid #8a3a30;border-radius:8px;background:#3a1512e6}
-.h2-low{position:relative;margin-top:auto;display:grid;gap:9px;padding-top:70px}
-.h2-low::before{content:"";position:absolute;inset:30px -16px -10px;background:linear-gradient(#0d0f0e00,var(--bg) 96px);z-index:-1}
+.h2-low{position:relative;margin-top:auto;display:grid;gap:8px;padding-top:40px}
+.h2-low::before{content:"";position:absolute;inset:0 -16px -10px;background:linear-gradient(#0d0f0e00,var(--bg) 88px);z-index:-1}
 #h2Main{isolation:isolate}
 .h2-realm{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0;border:0;background:none;line-height:1.15}
 .h2-realm b{font-size:36px;font-weight:900;color:#f3ead2;letter-spacing:.04em;text-shadow:0 2px 10px #000}.h2-realm i{margin-left:10px;font-size:17px;color:var(--gold)}
@@ -185,26 +185,25 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-sub{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim)}.h2-sub b{margin-left:8px;color:var(--ink);font-weight:400}
 .h2-box{width:100%;border:1px solid transparent;border-radius:12px;background:var(--box,#171d1a);padding:12px 14px;margin:0}
 .h2-warn{background:#331a17;border-color:#8a3a30}
-#h2 .h2-warn{padding:0}.h2-warn>div:first-child{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px}.h2-warn p{flex:1;margin:0;line-height:1.35}
-.h2-warn p b{display:block;font-size:16px;color:#ff9c8c}.h2-warn p small{font-size:13px;color:#dcbab2}
-.h2-warn>div button{flex:none;min-height:44px;padding:0 14px;border:1px solid #b0564a;border-radius:9px;background:none}
-.h2-all{width:100%;display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center;padding:0 14px;border:0;border-top:1px solid #6d332b;background:none;font-size:14px;color:#e8c8c0}.h2-all span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-all em{flex:none}
-.h2-line{display:flex;align-items:center;gap:10px;min-height:52px;padding:7px 14px;line-height:1.35}
+#h2 .h2-warn,#h2 .h2-line,#h2 .h2-ahe{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border-radius:10px;line-height:1.3;white-space:nowrap}#h2 .h2-warn p{flex:1;min-width:0;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;height:1.35em;font-size:15px;overflow:hidden}
+.h2-warn p b{flex:none;font-size:15px;color:#ff9c8c}.h2-warn p small{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#dcbab2}
+#h2 .h2-warn button{flex:none;min-height:44px;min-width:44px;padding:0 2px;border:0;background:none;color:#ffc9bf;font-size:14.5px;text-align:right}
+.h2-warn .h2-all u{text-decoration:none;padding:2px 8px;border-radius:10px;background:#c8503f;color:#fff;font-size:12.5px;font-weight:700}
+.h2-box.h2-line>span{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px}
 .h2-line>i{flex:none;font-size:13px;padding:2px 8px;border-radius:5px;background:#332712;color:var(--gold)}
-.h2-line>span{flex:1;min-width:0}.h2-line b{font-weight:400;font-size:15.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.h2-line b em{color:var(--gold);white-space:nowrap}
-.h2-line small{font-size:13px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.h2-line b{min-width:0;font-weight:400;font-size:15px;overflow:hidden;text-overflow:ellipsis}.h2-line span em{flex:none;color:var(--gold);font-size:15px}
+.h2-line small{flex:none;font-size:13px;color:var(--dim)}
 .h2-body>p{margin:2px 0;font-size:16px;line-height:1.5}.h2-btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px}.h2-btns button{min-height:48px;border:1px solid #5c635e;border-radius:10px;background:var(--in)}#h2 .h2-btns button{text-align:center}#h2 .h2-btns .go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:700}.h2-skip{min-height:44px;border:0;background:none;font-size:14px}#h2 .h2-skip{color:var(--dim);text-align:center}
 .h2-line>em{flex:none;color:var(--gold);font-size:15px}
 .h2-line.gold{border-color:#a07a3c;background:#241c10}.h2-line.red{border-color:#b0564a;background:#331a17}.h2-line.red>i{background:#4a221d;color:#ffb3a6}
-.h2-ahe{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:6px 14px;font-size:14.5px}.h2-ahe .r{font-size:13.5px}
-.h2-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.h2-hd b{font-size:18px;font-weight:900}.h2-hd span{font-size:14.5px;text-align:right}
-.h2-cond{display:flex;justify-content:space-between;gap:6px;margin:-2px 0 10px;font-size:14px;white-space:nowrap}
+.h2-ahe{justify-content:space-between;font-size:15px}.h2-ahe em{flex:none;color:var(--gold)}
+.h2-act{padding:9px 12px 11px}.h2-hd p{margin:0;font-size:14px;text-align:right;white-space:nowrap}.h2-hd p span{font-size:14px}.h2-act .h2-hd{margin-bottom:8px}.h2-act .h2-hd b{white-space:nowrap}.h2-hd p i{font-style:normal;color:var(--dim)}.h2-act .h2-hd{justify-content:flex-start;gap:0}.h2-act .h2-hd b+p{margin-left:auto;padding-left:8px}.h2-hd.two{flex-wrap:wrap;row-gap:3px}.h2-hd.two p+p{width:100%}.h2-hd.two p+p i:first-child{display:none}.h2-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.h2-hd b{font-size:18px;font-weight:900}.h2-hd span{font-size:14.5px;text-align:right}
 .h2-big{display:block;width:100%;min-height:62px;margin-bottom:10px;padding:8px;border:1px solid var(--gold);border-radius:11px;background:var(--gold)}
 #h2 .h2-big{color:#1a1408;text-align:center}.h2-big b{display:block;font-size:21px;font-weight:900;letter-spacing:.24em;margin-right:-.24em;line-height:1.3}.h2-big small{font-size:13px;opacity:.85}
 #h2 .h2-big.line{background:#1f180d;color:var(--gold)}#h2 .h2-big.line small{color:var(--ink)}
-.h2-big.one{min-height:52px;margin:0}.h2-big.one b{font-size:18px;letter-spacing:.06em;margin:0}.h2-big:disabled{opacity:.4}
+.h2-act .h2-big{min-height:52px;margin-bottom:8px;padding:4px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:14px}.h2-act .h2-big b{margin:0}.h2-act .h2-big small{font-size:14px}.h2-big.one{min-height:52px;margin:0}.h2-big.one b{font-size:18px;letter-spacing:.06em;margin:0}.h2-big:disabled{opacity:.4}
 .h2-three{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.h2-three button{min-height:62px;padding:6px 2px;border:1px solid #5c635e;border-radius:11px;background:var(--in);line-height:1.3}
+.h2-three button{min-height:56px;padding:4px 2px;border:1px solid #5c635e;border-radius:11px;background:var(--in);line-height:1.3}
 #h2 .h2-three button{text-align:center}.h2-three b{display:block;font-size:18px;font-weight:900;letter-spacing:.06em}.h2-three small{font-size:13px;color:var(--dim)}
 .h2-three .go{background:var(--gold);border-color:var(--gold)}#h2 .h2-three .go{color:#1a1408}.h2-three .go small{color:#4a3a18}#h2 .h2-three .go small.r{color:#8c1d10}
 .h2-log{display:flex;align-items:center;gap:12px;min-height:44px;width:100%;padding:0 2px;border:0;background:none;font-size:14px;color:#cfc8b8}.h2-log span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2-log i,.h2-log em{flex:none;color:var(--dim)}
@@ -235,7 +234,8 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-xj b{display:block;font-weight:400;font-size:14.5px}.h2-xj small{font-size:13px;color:var(--dim)}
 .h2-note{margin:2px 0;font-size:15px;color:#cfc8b8}
 /* 警告多時收緊間距，避免首頁捲動 */
-#h2.tight .h2-low{padding-top:14px;gap:6px}.tight .h2-low::before{inset:-20px -16px -10px}.tight .h2-tide{margin-top:2px}.tight #h2Main{padding-bottom:5px}.tight .h2-act{padding:9px 14px}.tight .h2-hd{margin-bottom:6px}.tight .h2-cond{margin-bottom:7px}.tight .h2-big{margin-bottom:7px;min-height:56px;padding:4px}.tight .h2-three button{min-height:56px}
+#h2.tight .h2-low{padding-top:12px;gap:6px}.tight .h2-tide{margin-top:2px}.tight #h2Main{padding-bottom:5px}.tight .h2-act{padding:7px 12px 8px}.tight .h2-act .h2-hd,.tight .h2-act .h2-big{margin-bottom:6px}.tight .h2-three button{min-height:52px}
+@media(max-height:700px){.h2-low{gap:6px;padding-top:12px}#h2Main{padding-bottom:5px}#h2 .h2-warn,#h2 .h2-line,#h2 .h2-ahe{min-height:44px}.h2-act{padding:7px 12px 8px}.h2-act .h2-hd,.h2-act .h2-big{margin-bottom:6px}.h2-act .h2-big{min-height:46px}.h2-act .h2-big b{font-size:19px}.h2-three button{min-height:50px;padding:2px}}
 .h2-guide .xt-prep{font-size:16px}.h2-guide>button,.h2-guide .xt-prep button{min-height:44px;padding:0 12px;border:1px solid #5c635e;border-radius:9px;background:var(--in)}.h2-guide>button,.h2-guide .xt-line{width:100%}.h2-guide .xt-line{flex-direction:column;align-items:stretch;gap:10px}.h2-guide .xt-line button,.h2-guide>button{background:var(--gold);border-color:var(--gold);font-weight:700}#h2 .h2-guide .xt-line button,#h2 .h2-guide>button{color:#1a1408;text-align:center}.h2-guide .xt-actions{margin-top:10px;flex-wrap:wrap}.h2-guide small{display:block;color:var(--gold)}.h2-guide .xt-path>small{display:none}
 .h2-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;margin:10px 0;text-align:center}.h2-kv dt{font-size:13px;color:var(--dim)}.h2-kv dd{margin:2px 0 0;font-weight:700}
 .card .chron .h2-chron{max-height:none;border-top:0}.h2-hist.mail-hist{max-height:none;font-size:14px;border:0}
@@ -690,7 +690,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.56</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.57</span>：首頁全新改版，換上水墨插畫與彩繪圖示，功能收進下方五格。第一世新角色改為分階段開放：凡人專心閉關，踏入煉氣開放歷練與江湖，初次歷練回來開放百藝與洞府；舊存檔與第二世全開。大境界快突破時，首頁會出現靈氣漩渦。改版後的新角色，執念未了結前只看主線。歷練、遊歷、百藝四房、坊市、委託板、任務、人際、行囊、法寶、功法、洞府經營、宗門各頁、事件與結果、戰鬥、渡劫、衝關、手動控火與描符也換成新樣式；戰鬥的防禦、法術、攻擊固定在最底一排，渡劫會寫出每種扛法大約受多少傷；得失直接列在結果下方，出關時要處理的事可以直接點過去；法寶頁可直接強化、修復，名聲、因果、稱號與血脈移到個人頁的「身世」，狀態與天賦直接列在個人頁；拜入宗門前可先看介紹，上繳材料可選數量；宗門的功能都在底部「宗門」一次點到。關閉視窗會回到上一頁，點視窗外的空白也能關閉。右上選單可切回舊版首頁。</p>
 </section>
 </div>
 
@@ -7209,7 +7209,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
-<li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。受傷、被追捕、被記過、心中有愧時會出現紅框，只顯示最急的一件，其餘點「全部狀態」。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
+<li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。中間最多兩條：上面一條是最急的提醒（受傷、被追捕、被記過、心中有愧；阿禾只剩 3 年或玉棺只剩 10 年內會排到最前面），其餘點「還有」看全部狀態；下面一條是主線或指引，只寫重點，點開看全文。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
 <li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）；歷練與遊歷的結果頁，點上方山水等於「回洞府」。歷練與遊歷的面板可以選「傳送陣」：付靈石換一日來回，出發時才扣；靈石不足時選不上，會用紅字寫明費用與目前靈石。結果頁的綠字是得到的，紅字是失去的；出關時「要處理的事」可以直接點過去，辦完按返回會回到出關頁。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
 <li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
@@ -30948,11 +30948,12 @@ const H2_KEYHOLE='<svg class="h2-lk" viewBox="0 0 24 24" aria-label="未開放">
 const h2Old=a=>document.querySelector(`.acts [data-a="${a}"]`)?.click();
 const h2Num=v=>Math.round(v*10)/10;
 const h2Alert=()=>{
-  const A=[];
-  if(saveFail)A.push(['尚未儲存進度','瀏覽器拒絕寫入，請先複製存檔碼備份','save','存檔']);
-  if(hurt())A.push([`傷勢未癒・還要 ${S.inj} 個月`,'修煉只剩七成、突破 −10%','heal','療傷']);
+  const A=[],ahe=h2Ahe();
+  if(saveFail)A.push(['尚未儲存進度','先備份存檔碼','save','存檔']);
+  if(ahe!==null&&h2AheBad(ahe))A.push([h2AheTxt(ahe).replace('還能撐','只剩'),S.fate.sleep?'記得續棺':'閉關前先續命','fate',S.fate.sleep?'續棺':'續命']);
+  if(hurt())A.push([`傷勢未癒・${S.inj} 個月`,'修煉只剩七成','heal','療傷']);
   if(S.flags.traitor===1&&S.m<(S.flags.huntEnd||0))A.push([`${trN()}叛徒・執法堂追捕中`,`還要躲 ${secMoFmt(S.flags.huntEnd-S.m)}`]);
-  if(S.org?.strike)A.push(['已被記過一次','今年貢獻再不足就降級','task','做任務']);
+  if(S.org?.strike)A.push(['已被記過一次','今年再不足就降級','task','做任務']);
   if(S.guilt>0)A.push([`心中有愧・${S.guilt} 個月`,'修煉 −15%']);
   return A;
 };
@@ -30960,6 +30961,7 @@ const h2Mentor=()=>{if(!S.org||!hasMaster())return '';const id=masterId(),n=S.np
 const h2Urgent=()=>questList().some(q=>q.left!==null&&q.left<=2);
 // 阿禾（或玉棺）剩幾個月
 const h2Ahe=()=>{const f=S.fate;return !f||f.id!=='cure'||f.done||f.aheDead||f.phase<1?null:Math.max(0,f.sleep?f.coffinUntil-S.m:f.sick|0)};
+const h2AheBad=m=>m<=(S.fate.sleep?120:36);
 const h2AheTxt=m=>`阿禾${S.fate.sleep?'的玉棺':''}還能撐 ${secMoFmt(m)}`;
 function h2Adv(){const g=h2Fate()&&!S.fate.mail?fateCurrentGuide():null,p=g&&fateProg(g.txt);return !!(p&&p.a<p.b&&g.txt.includes('外出歷練'))}
 
@@ -31052,11 +31054,30 @@ function h2Line(){
   if(S.wt?.acc?.length&&n&&!n.go)return {tag:'委託',t:n.big,s:n.sub.replace(/^下一步・/,''),go:'next',act:'前往'};
   return h2Goal()||{tag:'仙途',t:'查看里程碑與獎勵',go:'mq',act:'查看'};
 }
+/* 首頁指引只有一行：去掉贅字，太長就只留第一句；全文在點進去的頁面 */
+const H2_CUT=[[/^.*(小任務.*(完成|圓滿)|整備已足)！請?/,''],[/^.*一戰負傷，/,''],[/，備好(百年紫參).*/,'，備$1'],[/，備好火靈芝與千年雪蓮.*/,'，備兩味主藥'],[/^煉築基丹需(.+?)或對應丹方.*/,'煉築基丹需$1或丹方'],[/^築基丹可助衝關，清河坊市丹鋪售/,'坊市築基丹'],[/累計/g,''],[/^持有.{2}，(?=可參悟)/,''],[/^衝關未成，/,''],[/^材料已齊，可試煉/,'材料齊，可煉'],[/^材料齊(.*)輔助.*/,'材料齊$1'],[/有機會遇見/,'找'],[/^三道線索已齊・/,''],[/^已至金丹中期、修為受阻！/,''],[/^點擊(主線|前往)?/,''],[/^蠱母已到手！(?=.)/,''],[/^(靈氣已盈|傷勢已癒)，/,''],[/^請?在洞府(按)?/,''],[/請(先)?/g,'$1'],[/「?外出歷練」?(或|／)「?下山遊歷」?/g,'歷練或遊歷'],[/「?宗門・書院」?/g,()=>S?.org?inAcad()?'書院':'宗門':'宗門或書院'],[/宗門／書院任務/g,'任務'],[/任選丹、符、器、陣，(累計)?/,''],[/(進行|前往)(?=歷練|「)/g,''],[/[「」]/g,''],[/。$/,'']];
+function h2Short(t,n=15){
+  for(const [a,b] of H2_CUT)t=t.replace(a,b);
+  if(t.length>n)t=t.replace(/（[^（）]*）/g,'');
+  if(t.length>n){const c=t.split(/[，；。！]/)[0];if(c.length>3)t=c}
+  return t.replace(/[・，]$/,'');
+}
+function h2LineHtml(L){
+  const max=Math.floor((Math.min(innerWidth,440)-176)/15),n=max-(L.p?3:0),d=L.go==='mile'&&L.s?h2Short(L.s,99):'',t=d&&d.length<=n?d:h2Short(L.t,n);
+  const s=L.go!=='mile'&&L.s&&!L.p&&t.length+L.s.length<max?` <small>${esc(L.s)}</small>`:'';
+  return `<button type="button" class="h2-box h2-line ${L.c||''}" data-h="line"><i>${L.tag}</i><span><b>${esc(t)}</b>${L.p?`<em>${L.p.a}/${L.p.b}</em>`:''}${s}</span><em>${L.act} ›</em></button>`;
+}
+/* 最多兩條：最急的提醒一條、指引一條；沒有提醒時才把阿禾的倒數放上來 */
+function h2Strip(A,ahe){
+  const rest=A.length-1+(ahe!==null&&!h2AheBad(ahe)?1:0)+(S.demon>0?1:0);
+  if(A.length){const [t,s,h,b]=A[0];return `<section class="h2-box h2-warn"><p><b>${t}</b><small>${s}</small></p>${rest?`<button type="button" class="h2-all" data-h="all"><u>還有 ${rest}</u></button>`:''}${h||!rest?`<button type="button" data-h="${h||'all'}">${b||'狀態'} ›</button>`:''}</section>`}
+  return ahe!==null?`<button type="button" class="h2-box h2-ahe" data-h="fate"><span>${h2AheTxt(ahe)}</span><em>主線 ›</em></button>`:'';
+}
 function h2Panel(){
   const rt=rate(true),left=Math.max(0,Math.ceil(need()-S.xw)),last=lastStage(),ready=canBreak(),stall=fateBlocked();
   const mo=rt>0?Math.ceil(left/rt):0,adv=h2Adv(),cap=capDone();
   const title=last?BRK[rk()][S.realm]:rn()+R().st[S.stage+1];
-  let info=`<span>修為還差 ${left}</span>`,row='',big='';
+  let info=`<span>修為還差 ${left}</span>`,big='',one='';
   if(stall)info='<span class="r">先了結執念</span>';
   else if(cap)info='<span class="g">根基已圓滿</span>';
   else if(atRealmCap())info=`<span>根基 ${h2Num(S.base||0)}/10</span>`;
@@ -31065,11 +31086,11 @@ function h2Panel(){
   else if(last&&mo)info=`<span>約 ${secMoFmt(mo)}後可${S.realm===4?'渡劫':'突破'}</span>`;
   if(last&&S.realm&&S.realm<REALMS.length-1&&!stall){
     const c=[];
-    if(!atNeck())c.push(`<span class="r">修為還差 ${left}</span>`);
     if(S.realm===5&&!lawAny())c.push('<span class="r">法則未小成</span>');
     if(S.demon>0)c.push(`<span class="r">心魔 ×${S.demon}</span>`);
     if(S.ins>0)c.push(`<span class="g">衝關 +${Math.min(S.ins,40)}%</span>`);
-    if(c.length)row=`<div class="h2-cond">${c.join('')}</div>`;
+    // 條件和標題同一行；放不下由 h2Render 量過再另起一行
+    one=c.map(x=>`<i>・</i>${x}`).join('');
   }
   if(cap)big='<button type="button" class="h2-big line" data-h="cap"><b>圓滿坐化</b><small>結束此世，多帶一項前世印記</small></button>';
   else if(ready)big=`<button type="button" class="h2-big" data-h="break"><b>${S.realm===4?'渡劫':'突破'}</b><small>${esc($('bBreakSub').textContent)}</small></button>`;
@@ -31079,7 +31100,7 @@ function h2Panel(){
   else if(atNeck())sec=['打磨根基',''];else if(S.realm>=5)sec=['最長百年',''];
   const ex=hurt()?['帶傷易重傷','r']:adv?['主線 +1','au']:['一月',''],to=adv?['主線 +1','au']:['十日起',''];
   const b=(k,n,[s,c],go)=>{const lk=h2Lock(k);return `<button type="button" class="${lk?'lock':go?'go':''}" data-h="${k}"><b>${n}</b><small class="${lk?'':c}">${lk?'煉氣開放':s}</small></button>`};
-  return `<section class="h2-box h2-act"><div class="h2-hd"><b>${title}</b>${info}</div>${row}${big}<div class="h2-three">${b('sec','閉關',sec,!big&&!stall)}${b('explore','歷練',ex)}${b('tour','遊歷',to)}</div></section>`;
+  return `<section class="h2-box h2-act"><div class="h2-hd"><b>${title}</b><p>${info}</p>${one?`<p>${one}</p>`:''}</div>${big}<div class="h2-three">${b('sec','閉關',sec,!big&&!stall)}${b('explore','歷練',ex)}${b('tour','遊歷',to)}</div></section>`;
 }
 function h2Render(){
   document.documentElement.classList.toggle('jx-h2',h2On);
@@ -31094,7 +31115,6 @@ function h2Render(){
     for(const e of bg.querySelectorAll('img[data-src]')){if(e.id==='h2Bolt'&&S.realm!==4)continue;e.src=e.dataset.src;e.removeAttribute('data-src')}
     $('h2Fig').style.backgroundImage=`url("${art}")`;
   }
-  const more=A.slice(1).map(a=>a[0].split('・')[0]);if(A.length&&S.demon>0)more.push(`心魔 ×${S.demon}`);
   $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small>${h2TestTag()?`<small class="h2-testver">測試版 ${h2VerNo()}</small>`:''}</button>
     <span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span>
     <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
@@ -31103,15 +31123,15 @@ function h2Render(){
     <div class="h2-low"><button type="button" class="h2-realm" data-h="realm"><span><b>${rn()}</b><i>${esc($('stage').textContent)}</i></span><span class="h2-xw"><small class="${hurt()?'r':''}">每月 +${h2Num(rt)}</small>${Math.floor(S.xw)} / ${n}</span></button>
     <div class="h2-bar"><i style="width:${clamp(S.xw/n*100,0,100)}%"></i></div>
     <div class="h2-sub"><span>年歲／壽元 <b class="${lifeLeft()<=120?'r':''}">${$('age').textContent}</b></span><span>心境 <b class="${S.xj>=80?'g':S.xj<50?'r':''}">${Math.round(S.xj)}</b></span></div>
-    ${A.length?`<section class="h2-box h2-warn"><div><p><b>${A[0][0]}</b><small>${A[0][1]}</small></p>${A[0][2]?`<button type="button" data-h="${A[0][2]}">${A[0][3]}</button>`:''}</div>${more.length?`<button type="button" class="h2-all" data-h="all"><span>${more.join('、')}</span><em>全部狀態 ›</em></button>`:''}</section>`:''}
-    <button type="button" class="h2-box h2-line ${L.c||''}" data-h="line"><i>${L.tag}</i><span><b>${esc(L.t)}${L.p?` <em>${L.p.a} / ${L.p.b}</em>`:''}</b>${L.s?`<small>${esc(L.s)}</small>`:''}</span><em>${L.act} ›</em></button>
-    ${ahe!==null?`<button type="button" class="h2-box h2-ahe" data-h="fate"><span>${h2AheTxt(ahe)}</span>${ahe<=(S.fate.sleep?120:36)?`<span class="r">${S.fate.sleep?'記得續棺':'閉關前先續命'}</span>`:''}</button>`:''}
+    ${h2Strip(A,ahe)}
+    ${h2LineHtml(L)}
     ${h2Panel()}
     <button type="button" class="h2-log" id="h2Log" data-h="log"><i>紀事</i><span>${esc(x?x.s:'')}</span><em>全部 ›</em></button></div>`;
   const fate=h2Slim(),dot={world:!fate&&(h2Urgent()||visitPending().length>0||!!h2WtDue()),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
   $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Lock(k)?'lock':h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${h2Lock(k)?H2_KEYHOLE:dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
-  // 紀事放得下才出現
-  root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&root.scrollHeight>innerHeight+1)lg.hidden=true;
+  const hd=root.querySelector('.h2-act .h2-hd');if(hd.scrollWidth>hd.clientWidth)hd.classList.add('two');
+  // 紀事放得下、主圖也還露得夠才出現
+  root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&(root.scrollHeight>innerHeight+1||root.querySelector('.h2-realm').getBoundingClientRect().top+scrollY<innerHeight*.39))lg.hidden=true;
   if(root.scrollHeight>innerHeight+1)root.classList.add('tight');
   if(h2Open)h2Draw();
   if(fate)S.flags.h2fate=1;
@@ -31207,7 +31227,10 @@ function h2All(){
   const G={r:[],g:[],'':[]};
   for(const e of $('status').querySelectorAll(':scope>span')){const c=e.cloneNode(true),heal=!!c.querySelector('[data-heal]');c.querySelectorAll('button').forEach(b=>b.remove());
     G[e.classList.contains('r')?'r':e.classList.contains('g')||e.classList.contains('ylnote')?'g':''].push([c.textContent,heal])}
-  const sec=(k,t)=>G[k].length?`<h4>${t}</h4><ul class="items">${G[k].map(([x,h])=>`<li><div class="${k==='r'?'warn':''}">${esc(x)}</div>${h?'<button data-m="h2go" data-id="heal">療傷</button>':''}</li>`).join('')}</ul>`:'';
+  // 首頁收進「還有」的，這裡都要找得到
+  const ahe=h2Ahe();if(ahe!==null)G[h2AheBad(ahe)?'r':''].unshift([h2AheTxt(ahe),'fate']);
+  for(const [t] of h2Alert())if(/^(已被記過|尚未儲存)/.test(t)&&!G.r.some(x=>x[0].includes('記過')&&/^已被/.test(t)))G.r.push([t,/^尚未/.test(t)?'save':'task']);
+  const sec=(k,t)=>G[k].length?`<h4>${t}</h4><ul class="items">${G[k].map(([x,h])=>`<li><div class="${k==='r'?'warn':''}">${esc(x)}</div>${h?`<button data-m="h2go" data-id="${h===true?'heal':h}">${{fate:'主線',save:'存檔',task:'做任務'}[h]||'療傷'}</button>`:''}</li>`).join('')}</ul>`:'';
   modal(`<h3>全部狀態</h3>${sec('r','要處理')}${sec('g','有幫助')}${sec('','其他')}${G.r.length+G.g.length+G[''].length?'':'<p class="empty">目前沒有特別的狀態。</p>'}${h2Foot()}`);
 }
 function h2Me(){

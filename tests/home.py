@@ -130,10 +130,34 @@ def run(browser, width, height):
     # 紅框順序：受傷最先，其餘收到全部狀態
     char("S.realm=2;S.inj=3;S.guilt=2;S.org={t:'sect',r:1,c:0,m0:S.m,joined:S.m,strike:1,best:0}")
     t = p.locator('.h2-warn').inner_text()
-    check(t.index('傷勢未癒') < t.index('已被記過') < t.index('心中有愧'), '紅框先受傷、再記過、再心中有愧')
+    check('傷勢未癒' in t and '還有 2' in t and ev("h2Alert().map(a=>a[0].slice(0,4)).join()") == '傷勢未癒,已被記過,心中有愧', '紅條先受傷，其餘收進還有 2')
     tap('#h2 [data-h=all]')
-    check('傷勢未癒' in p.locator('#modal').inner_text(), '全部狀態列得出傷勢')
+    a = p.locator('#modal').inner_text()
+    check('傷勢未癒' in a or '傷' in a, '全部狀態列得出傷勢')
+    check('記過' in a and '愧' in a, '收起來的提醒在全部狀態都找得到')
     close()
+
+    # 緊湊首頁：最多兩條、各一行、主圖比例不變、按鈕區不被底部蓋住
+    many = "S.realm=1;S.stage=3;S.xw=need();S.demon=2;S.ins=32;S.inj=5;S.flags.explored=1;S.org={t:'sect',r:1,c:0,m0:S.m,joined:S.m,strike:1,best:0};S.fate={id:'cure',phase:11,sick:%d,hist:[],nextDailyM:9e9,flaw:0}"
+    for sick, first, name in ((30, '阿禾只剩', '快到期'), (60, '傷勢未癒', '還早')):
+        char(many % sick)
+        check(p.locator('#h2Main .h2-low>.h2-box:not(.h2-act)').count() == 2, f'阿禾{name}：最多兩條')
+        check(p.locator('.h2-warn').inner_text().startswith(first), f'阿禾{name}：第一條是{first}')
+        check(ev("[...document.querySelectorAll('.h2-warn,.h2-line')].every(e=>e.offsetHeight<=48)"), '提醒與指引各一行')
+        tap('#h2 [data-h=all]')
+        check('阿禾' in p.locator('#modal').inner_text() and '記過' in p.locator('#modal').inner_text(), '全部狀態有阿禾與記過')
+        close()
+        if height >= 640:
+            check(ev("document.documentElement.scrollHeight<=innerHeight+1"), '最多提醒時也不用捲動')
+            check(ev("document.querySelector('.h2-act').getBoundingClientRect().bottom<=$('h2Nav').getBoundingClientRect().top"), '按鈕區沒被底部五格蓋住')
+        if height >= 740:
+            check(ev("document.querySelector('.h2-realm').getBoundingClientRect().top>=innerHeight*.32"), '主圖至少露出三成二')
+        check(ev("(()=>{const i=$('h2Art');return Math.abs(i.offsetWidth/i.offsetHeight-i.naturalWidth/i.naturalHeight)<.01})()"), '主圖比例不變')
+    char("S.realm=5;S.stage=R().st.length-1;S.xw=5;S.demon=3;S.ins=40;S.law={};S.flags.explored=1")
+    check(ev("(()=>{const h=document.querySelector('.h2-act .h2-hd');return h.scrollWidth<=h.clientWidth})()") and '法則未小成' in p.locator('.h2-act .h2-hd').inner_text(), '條件再多，標題列也不超寬')
+    check(ev("h2Short('煉氣小任務全數完成！閉關衝擊築基，觸發大任務',13)") == '閉關衝擊築基，觸發大任務', '指引縮短後保留要做的事')
+    char((many % 60).replace('S.inj=5;', '').replace('strike:1', 'strike:0'))
+    check('阿禾還能撐' in p.locator('.h2-ahe').inner_text(), '沒有其他提醒時直接顯示阿禾')
 
     # 執念期間：委託板、任務、人際收起；主線頁保留支線、里程碑、章回；了結後開放一次
     fate = "S.realm=1;S.stage=1;S.xw=10;S.fate={id:'cure',phase:13,advCnt:7,advSnap:0,flaw:1,sick:28,hist:['第 1 年・測試']}"

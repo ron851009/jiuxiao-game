@@ -16,11 +16,12 @@ const H2_KEYHOLE='<svg class="h2-lk" viewBox="0 0 24 24" aria-label="未開放">
 const h2Old=a=>document.querySelector(`.acts [data-a="${a}"]`)?.click();
 const h2Num=v=>Math.round(v*10)/10;
 const h2Alert=()=>{
-  const A=[];
-  if(saveFail)A.push(['尚未儲存進度','瀏覽器拒絕寫入，請先複製存檔碼備份','save','存檔']);
-  if(hurt())A.push([`傷勢未癒・還要 ${S.inj} 個月`,'修煉只剩七成、突破 −10%','heal','療傷']);
+  const A=[],ahe=h2Ahe();
+  if(saveFail)A.push(['尚未儲存進度','先備份存檔碼','save','存檔']);
+  if(ahe!==null&&h2AheBad(ahe))A.push([h2AheTxt(ahe).replace('還能撐','只剩'),S.fate.sleep?'記得續棺':'閉關前先續命','fate',S.fate.sleep?'續棺':'續命']);
+  if(hurt())A.push([`傷勢未癒・${S.inj} 個月`,'修煉只剩七成','heal','療傷']);
   if(S.flags.traitor===1&&S.m<(S.flags.huntEnd||0))A.push([`${trN()}叛徒・執法堂追捕中`,`還要躲 ${secMoFmt(S.flags.huntEnd-S.m)}`]);
-  if(S.org?.strike)A.push(['已被記過一次','今年貢獻再不足就降級','task','做任務']);
+  if(S.org?.strike)A.push(['已被記過一次','今年再不足就降級','task','做任務']);
   if(S.guilt>0)A.push([`心中有愧・${S.guilt} 個月`,'修煉 −15%']);
   return A;
 };
@@ -28,6 +29,7 @@ const h2Mentor=()=>{if(!S.org||!hasMaster())return '';const id=masterId(),n=S.np
 const h2Urgent=()=>questList().some(q=>q.left!==null&&q.left<=2);
 // 阿禾（或玉棺）剩幾個月
 const h2Ahe=()=>{const f=S.fate;return !f||f.id!=='cure'||f.done||f.aheDead||f.phase<1?null:Math.max(0,f.sleep?f.coffinUntil-S.m:f.sick|0)};
+const h2AheBad=m=>m<=(S.fate.sleep?120:36);
 const h2AheTxt=m=>`阿禾${S.fate.sleep?'的玉棺':''}還能撐 ${secMoFmt(m)}`;
 function h2Adv(){const g=h2Fate()&&!S.fate.mail?fateCurrentGuide():null,p=g&&fateProg(g.txt);return !!(p&&p.a<p.b&&g.txt.includes('外出歷練'))}
 
@@ -120,11 +122,30 @@ function h2Line(){
   if(S.wt?.acc?.length&&n&&!n.go)return {tag:'委託',t:n.big,s:n.sub.replace(/^下一步・/,''),go:'next',act:'前往'};
   return h2Goal()||{tag:'仙途',t:'查看里程碑與獎勵',go:'mq',act:'查看'};
 }
+/* 首頁指引只有一行：去掉贅字，太長就只留第一句；全文在點進去的頁面 */
+const H2_CUT=[[/^.*(小任務.*(完成|圓滿)|整備已足)！請?/,''],[/^.*一戰負傷，/,''],[/，備好(百年紫參).*/,'，備$1'],[/，備好火靈芝與千年雪蓮.*/,'，備兩味主藥'],[/^煉築基丹需(.+?)或對應丹方.*/,'煉築基丹需$1或丹方'],[/^築基丹可助衝關，清河坊市丹鋪售/,'坊市築基丹'],[/累計/g,''],[/^持有.{2}，(?=可參悟)/,''],[/^衝關未成，/,''],[/^材料已齊，可試煉/,'材料齊，可煉'],[/^材料齊(.*)輔助.*/,'材料齊$1'],[/有機會遇見/,'找'],[/^三道線索已齊・/,''],[/^已至金丹中期、修為受阻！/,''],[/^點擊(主線|前往)?/,''],[/^蠱母已到手！(?=.)/,''],[/^(靈氣已盈|傷勢已癒)，/,''],[/^請?在洞府(按)?/,''],[/請(先)?/g,'$1'],[/「?外出歷練」?(或|／)「?下山遊歷」?/g,'歷練或遊歷'],[/「?宗門・書院」?/g,()=>S?.org?inAcad()?'書院':'宗門':'宗門或書院'],[/宗門／書院任務/g,'任務'],[/任選丹、符、器、陣，(累計)?/,''],[/(進行|前往)(?=歷練|「)/g,''],[/[「」]/g,''],[/。$/,'']];
+function h2Short(t,n=15){
+  for(const [a,b] of H2_CUT)t=t.replace(a,b);
+  if(t.length>n)t=t.replace(/（[^（）]*）/g,'');
+  if(t.length>n){const c=t.split(/[，；。！]/)[0];if(c.length>3)t=c}
+  return t.replace(/[・，]$/,'');
+}
+function h2LineHtml(L){
+  const max=Math.floor((Math.min(innerWidth,440)-176)/15),n=max-(L.p?3:0),d=L.go==='mile'&&L.s?h2Short(L.s,99):'',t=d&&d.length<=n?d:h2Short(L.t,n);
+  const s=L.go!=='mile'&&L.s&&!L.p&&t.length+L.s.length<max?` <small>${esc(L.s)}</small>`:'';
+  return `<button type="button" class="h2-box h2-line ${L.c||''}" data-h="line"><i>${L.tag}</i><span><b>${esc(t)}</b>${L.p?`<em>${L.p.a}/${L.p.b}</em>`:''}${s}</span><em>${L.act} ›</em></button>`;
+}
+/* 最多兩條：最急的提醒一條、指引一條；沒有提醒時才把阿禾的倒數放上來 */
+function h2Strip(A,ahe){
+  const rest=A.length-1+(ahe!==null&&!h2AheBad(ahe)?1:0)+(S.demon>0?1:0);
+  if(A.length){const [t,s,h,b]=A[0];return `<section class="h2-box h2-warn"><p><b>${t}</b><small>${s}</small></p>${rest?`<button type="button" class="h2-all" data-h="all"><u>還有 ${rest}</u></button>`:''}${h||!rest?`<button type="button" data-h="${h||'all'}">${b||'狀態'} ›</button>`:''}</section>`}
+  return ahe!==null?`<button type="button" class="h2-box h2-ahe" data-h="fate"><span>${h2AheTxt(ahe)}</span><em>主線 ›</em></button>`:'';
+}
 function h2Panel(){
   const rt=rate(true),left=Math.max(0,Math.ceil(need()-S.xw)),last=lastStage(),ready=canBreak(),stall=fateBlocked();
   const mo=rt>0?Math.ceil(left/rt):0,adv=h2Adv(),cap=capDone();
   const title=last?BRK[rk()][S.realm]:rn()+R().st[S.stage+1];
-  let info=`<span>修為還差 ${left}</span>`,row='',big='';
+  let info=`<span>修為還差 ${left}</span>`,big='',one='';
   if(stall)info='<span class="r">先了結執念</span>';
   else if(cap)info='<span class="g">根基已圓滿</span>';
   else if(atRealmCap())info=`<span>根基 ${h2Num(S.base||0)}/10</span>`;
@@ -133,11 +154,11 @@ function h2Panel(){
   else if(last&&mo)info=`<span>約 ${secMoFmt(mo)}後可${S.realm===4?'渡劫':'突破'}</span>`;
   if(last&&S.realm&&S.realm<REALMS.length-1&&!stall){
     const c=[];
-    if(!atNeck())c.push(`<span class="r">修為還差 ${left}</span>`);
     if(S.realm===5&&!lawAny())c.push('<span class="r">法則未小成</span>');
     if(S.demon>0)c.push(`<span class="r">心魔 ×${S.demon}</span>`);
     if(S.ins>0)c.push(`<span class="g">衝關 +${Math.min(S.ins,40)}%</span>`);
-    if(c.length)row=`<div class="h2-cond">${c.join('')}</div>`;
+    // 條件和標題同一行；放不下由 h2Render 量過再另起一行
+    one=c.map(x=>`<i>・</i>${x}`).join('');
   }
   if(cap)big='<button type="button" class="h2-big line" data-h="cap"><b>圓滿坐化</b><small>結束此世，多帶一項前世印記</small></button>';
   else if(ready)big=`<button type="button" class="h2-big" data-h="break"><b>${S.realm===4?'渡劫':'突破'}</b><small>${esc($('bBreakSub').textContent)}</small></button>`;
@@ -147,7 +168,7 @@ function h2Panel(){
   else if(atNeck())sec=['打磨根基',''];else if(S.realm>=5)sec=['最長百年',''];
   const ex=hurt()?['帶傷易重傷','r']:adv?['主線 +1','au']:['一月',''],to=adv?['主線 +1','au']:['十日起',''];
   const b=(k,n,[s,c],go)=>{const lk=h2Lock(k);return `<button type="button" class="${lk?'lock':go?'go':''}" data-h="${k}"><b>${n}</b><small class="${lk?'':c}">${lk?'煉氣開放':s}</small></button>`};
-  return `<section class="h2-box h2-act"><div class="h2-hd"><b>${title}</b>${info}</div>${row}${big}<div class="h2-three">${b('sec','閉關',sec,!big&&!stall)}${b('explore','歷練',ex)}${b('tour','遊歷',to)}</div></section>`;
+  return `<section class="h2-box h2-act"><div class="h2-hd"><b>${title}</b><p>${info}</p>${one?`<p>${one}</p>`:''}</div>${big}<div class="h2-three">${b('sec','閉關',sec,!big&&!stall)}${b('explore','歷練',ex)}${b('tour','遊歷',to)}</div></section>`;
 }
 function h2Render(){
   document.documentElement.classList.toggle('jx-h2',h2On);
@@ -162,7 +183,6 @@ function h2Render(){
     for(const e of bg.querySelectorAll('img[data-src]')){if(e.id==='h2Bolt'&&S.realm!==4)continue;e.src=e.dataset.src;e.removeAttribute('data-src')}
     $('h2Fig').style.backgroundImage=`url("${art}")`;
   }
-  const more=A.slice(1).map(a=>a[0].split('・')[0]);if(A.length&&S.demon>0)more.push(`心魔 ×${S.demon}`);
   $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small>${h2TestTag()?`<small class="h2-testver">測試版 ${h2VerNo()}</small>`:''}</button>
     <span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span>
     <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
@@ -171,15 +191,15 @@ function h2Render(){
     <div class="h2-low"><button type="button" class="h2-realm" data-h="realm"><span><b>${rn()}</b><i>${esc($('stage').textContent)}</i></span><span class="h2-xw"><small class="${hurt()?'r':''}">每月 +${h2Num(rt)}</small>${Math.floor(S.xw)} / ${n}</span></button>
     <div class="h2-bar"><i style="width:${clamp(S.xw/n*100,0,100)}%"></i></div>
     <div class="h2-sub"><span>年歲／壽元 <b class="${lifeLeft()<=120?'r':''}">${$('age').textContent}</b></span><span>心境 <b class="${S.xj>=80?'g':S.xj<50?'r':''}">${Math.round(S.xj)}</b></span></div>
-    ${A.length?`<section class="h2-box h2-warn"><div><p><b>${A[0][0]}</b><small>${A[0][1]}</small></p>${A[0][2]?`<button type="button" data-h="${A[0][2]}">${A[0][3]}</button>`:''}</div>${more.length?`<button type="button" class="h2-all" data-h="all"><span>${more.join('、')}</span><em>全部狀態 ›</em></button>`:''}</section>`:''}
-    <button type="button" class="h2-box h2-line ${L.c||''}" data-h="line"><i>${L.tag}</i><span><b>${esc(L.t)}${L.p?` <em>${L.p.a} / ${L.p.b}</em>`:''}</b>${L.s?`<small>${esc(L.s)}</small>`:''}</span><em>${L.act} ›</em></button>
-    ${ahe!==null?`<button type="button" class="h2-box h2-ahe" data-h="fate"><span>${h2AheTxt(ahe)}</span>${ahe<=(S.fate.sleep?120:36)?`<span class="r">${S.fate.sleep?'記得續棺':'閉關前先續命'}</span>`:''}</button>`:''}
+    ${h2Strip(A,ahe)}
+    ${h2LineHtml(L)}
     ${h2Panel()}
     <button type="button" class="h2-log" id="h2Log" data-h="log"><i>紀事</i><span>${esc(x?x.s:'')}</span><em>全部 ›</em></button></div>`;
   const fate=h2Slim(),dot={world:!fate&&(h2Urgent()||visitPending().length>0||!!h2WtDue()),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
   $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Lock(k)?'lock':h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${h2Lock(k)?H2_KEYHOLE:dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
-  // 紀事放得下才出現
-  root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&root.scrollHeight>innerHeight+1)lg.hidden=true;
+  const hd=root.querySelector('.h2-act .h2-hd');if(hd.scrollWidth>hd.clientWidth)hd.classList.add('two');
+  // 紀事放得下、主圖也還露得夠才出現
+  root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&(root.scrollHeight>innerHeight+1||root.querySelector('.h2-realm').getBoundingClientRect().top+scrollY<innerHeight*.39))lg.hidden=true;
   if(root.scrollHeight>innerHeight+1)root.classList.add('tight');
   if(h2Open)h2Draw();
   if(fate)S.flags.h2fate=1;
@@ -275,7 +295,10 @@ function h2All(){
   const G={r:[],g:[],'':[]};
   for(const e of $('status').querySelectorAll(':scope>span')){const c=e.cloneNode(true),heal=!!c.querySelector('[data-heal]');c.querySelectorAll('button').forEach(b=>b.remove());
     G[e.classList.contains('r')?'r':e.classList.contains('g')||e.classList.contains('ylnote')?'g':''].push([c.textContent,heal])}
-  const sec=(k,t)=>G[k].length?`<h4>${t}</h4><ul class="items">${G[k].map(([x,h])=>`<li><div class="${k==='r'?'warn':''}">${esc(x)}</div>${h?'<button data-m="h2go" data-id="heal">療傷</button>':''}</li>`).join('')}</ul>`:'';
+  // 首頁收進「還有」的，這裡都要找得到
+  const ahe=h2Ahe();if(ahe!==null)G[h2AheBad(ahe)?'r':''].unshift([h2AheTxt(ahe),'fate']);
+  for(const [t] of h2Alert())if(/^(已被記過|尚未儲存)/.test(t)&&!G.r.some(x=>x[0].includes('記過')&&/^已被/.test(t)))G.r.push([t,/^尚未/.test(t)?'save':'task']);
+  const sec=(k,t)=>G[k].length?`<h4>${t}</h4><ul class="items">${G[k].map(([x,h])=>`<li><div class="${k==='r'?'warn':''}">${esc(x)}</div>${h?`<button data-m="h2go" data-id="${h===true?'heal':h}">${{fate:'主線',save:'存檔',task:'做任務'}[h]||'療傷'}</button>`:''}</li>`).join('')}</ul>`:'';
   modal(`<h3>全部狀態</h3>${sec('r','要處理')}${sec('g','有幫助')}${sec('','其他')}${G.r.length+G.g.length+G[''].length?'':'<p class="empty">目前沒有特別的狀態。</p>'}${h2Foot()}`);
 }
 function h2Me(){
