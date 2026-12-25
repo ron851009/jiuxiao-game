@@ -95,9 +95,11 @@ def main(b):
         check(c.is_visible(), '返回鍵不會略過封面')
         c.locator('[data-cv=free]').click()
         check(c.count() == 0 and p.locator('[data-m=introok]').is_visible(), '自由問道：沒有存檔直接開始')
+        check(ev("getComputedStyle(document.body,'::before').backgroundImage.includes('cover.webp')"), '介紹頁後面接著封面圖，不是全黑')
+        p.wait_for_function("!document.getElementById('coverOut')")
         p.locator('[data-m=introok]').click()
         p.clock.run_for(600)
-        check(p.locator('#nmIn').is_visible(), '進到選角')
+        check(p.locator('#nmIn').is_visible() and not ev("document.body.classList.contains('cv-bg')"), '進到選角')
         p.context.close()
     p, ev = opened(b, IOS, enter=False)
     p.locator('[data-cv=ok].go').click()
@@ -119,6 +121,27 @@ def main(b):
         p, ev = opened(b, ua, app=app, enter=False)
         check(p.locator('#cover [data-cv=free]').is_visible() and p.locator('.cv-st').count() == 0 and p.locator('[data-cv=tip]').count() == 0, f'{n} 只有封面，沒有教學')
         p.context.close()
+
+    # 介紹頁還開著就直接讀進存檔（試玩情境）：背景圖不能留下來蓋住首頁
+    p, ev = opened(b, IOS)
+    ev("(()=>{const c=newChar('青禾');c.sex='m';c.race='ren';c.fate={id:'free',done:true};closeModal();start({S:c})})();0")
+    p.clock.run_for(500)
+    p.wait_for_function("!document.getElementById('coverOut')")
+    check(not ev("document.body.classList.contains('cv-bg')") and p.evaluate("!!document.elementFromPoint(195,300).closest('#h2')"), '讀進存檔後介紹頁背景移除')
+    p.context.close()
+
+    # 淡出：封面的字先全部消失，後面的畫面才露出來
+    p, ev = opened(b, IOS, clock=False, enter=False)
+    p.locator('[data-cv=ok].go').click()
+    ev("(()=>{const f=Element.prototype.animate;window.__a=[];Element.prototype.animate=function(){const x=f.apply(this,arguments);x.pause();window.__a.push(x);return x}})();0")
+    p.locator('[data-cv=free]').click()
+    for t in range(0, 600, 30):
+        r = ev(f"(()=>{{for(const a of window.__a)a.currentTime=Math.min({t},a.effect.getTiming().duration-.01);const g=$('coverOut');return [+getComputedStyle(g).opacity,Math.max(...[...g.children].map(c=>+getComputedStyle(c).opacity))]}})()")
+        check(r[0] == 1 or r[1] < .01, f'{t} 毫秒 新舊文字不疊在一起 {r}')
+    ev("window.__a.forEach(a=>a.finish());0")
+    p.wait_for_function("!document.getElementById('coverOut')")
+    check(p.locator('[data-m=introok]').is_visible(), '淡出後影像移除')
+    p.context.close()
 
     # 一之二、選存檔
     K = "(()=>{const o={};for(let i=1;i<=5;i++){const d=readSlotData(i);if(d)o[i]=d.name}return o})()"

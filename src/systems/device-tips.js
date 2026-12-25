@@ -55,12 +55,18 @@ function coverShow(os=tipApp()?'':tipOS(),app=tipInApp(),tip=os&&!TIPV.get('home
   e.id='cover';e.setAttribute('aria-label','九霄修仙錄');
   e.innerHTML=`<div class="cv-art"><img src="./img/art/cover.webp" alt=""></div>
     <div class="cv-in"><h1>九霄修仙錄</h1><p class="cv-sub">一世修仙<span></span>選擇道途</p>
-    <button type="button" class="cv-c${go?'':' go'}" data-cv="free"><span><b>自由問道</b><small>無主線約束，自由修仙・三種族全開</small></span><i>›</i></button>
+    <button type="button" class="cv-c${go?'':' go'}" data-cv="free"><span><b>自由問道</b><small>無主線約束，自由修仙・三種族全開</small></span></button>
     <div class="cv-c off" aria-disabled="true"><span><b>執念入道</b><small>待開放・敬請期待</small></span></div>
     <div class="cv-b">${go?`<button type="button" class="go" data-cv="go"><b>${on?'繼續遊戲':'繼續創角'}</b><small>${on?`${esc(S.name)}・${rn()}${R().st[S.stage]||''}${S.dead?'・已坐化':''}`:'還沒入山修行'}</small></button>`:''}<button type="button" data-cv="imp">匯入存檔</button></div>
     <p class="cv-v"><span>${esc(h2VerNo())}</span>${os?'<button type="button" data-cv="tip">加到主畫面玩更好 ›</button>':''}</p></div>`;
   const sheet=(h,t='')=>{e.querySelector('.cv-sh')?.remove();if(h)e.append(pgEl(`<div class="cv-sh" data-cv="ok"><section class="cv-st" role="group" data-t="${t}">${h}</section></div>`))};
-  const shut=()=>{e.close();e.remove();tipAt=Date.now()-TIP_GAP+3e3};
+  // 封面本身馬上關掉，只留一張影像（變黑之前擋住連點）：先整頁淡到全黑，再露出後面，新舊文字不會疊在一起（不支援 popover 的舊系統就直接切換）
+  const shut=()=>{
+    const g=e.showPopover&&e.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.createElement('div'):null;
+    if(g){sheet();g.id='coverOut';g.popover='manual';g.setAttribute('aria-hidden','true');g.append(...e.childNodes)}
+    e.close();e.remove();tipAt=Date.now()-TIP_GAP+3e3;
+    if(g){document.body.append(g);try{g.showPopover();for(const c of g.children)c.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}).finished.then(()=>{g.style.pointerEvents='none'});g.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:600,fill:'forwards'}).finished.finally(()=>g.remove())}catch{g.remove()}}
+  };
   const act={
     ok(){if(e.querySelector('.cv-st')?.dataset.t==='tip')TIPV.set('home',1);sheet()},
     tip(){sheet(coverTip(os||'ios',app),'tip')},
