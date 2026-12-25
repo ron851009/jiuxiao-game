@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jiuxiao-pwa-v17.6.80' + (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname) ? '-test.75' : '');
+const CACHE_NAME = 'jiuxiao-pwa-v17.6.81' + (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname) ? '-test.76' : '');
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
 ];
 // 首頁插畫與圖示：逐張下載，缺圖或下載失敗都不影響遊戲安裝與離線遊玩
 const ART_ASSETS = [
+  './img/art/cover.webp',
   './img/art/figure_mask.webp',
   './img/art/fx_thunder.webp',
   './img/art/fx_vortex.webp',

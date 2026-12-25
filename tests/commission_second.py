@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     def ev(s): return p.evaluate("s=>window.inspectGame(s)",s)
     tap('[data-m=introok]')
     p.fill('#nmIn','初行')
-    for k in ['begin','mode_select][data-id=free','mode_confirm']: tap('[data-m='+k+']')
+    for k in ['begin']: tap('[data-m='+k+']')
     p.wait_for_timeout(500)
     ev("window.fixture=JSON.stringify(S)")
     assert ev("""(()=>{

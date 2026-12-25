@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.add_init_script(INIT)
     pg.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html; charset=utf-8') if r.request.url == URL else r.abort())
     pg.goto(URL); pg.locator('[data-m=introok]').click(); pg.fill('#nmIn','模擬')
-    pg.locator('[data-m=begin]').click(); pg.locator('[data-m=mode_select][data-id=free]').click(); pg.locator('[data-m=mode_confirm]').click()
+    pg.locator('[data-m=begin]').click(); pg.wait_for_timeout(500);
     pg.evaluate("s=>window.__ev('window.__run='+s)",RUN)
     res=[];t0=time.time()
     for race in ['ren','yao','mo']:

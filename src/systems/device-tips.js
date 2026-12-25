@@ -1,5 +1,5 @@
-/* ===== V17.6.79：封面（加到主畫面教學）與備份提醒 =====
-   打開遊戲先看到封面，按「進入遊戲」才進去；備份提醒只在首頁閒著的時候出現，不打斷事件、戰鬥與其他視窗。
+/* ===== V17.6.81：封面（選道途、選存檔、加到主畫面教學）與備份提醒 =====
+   打開遊戲先看到封面：自由問道（有存檔先選存檔）、繼續遊戲、匯入存檔；備份提醒只在首頁閒著的時候出現，不打斷事件、戰鬥與其他視窗。
    裝置層級的紀錄放 jx_tip_*，跟存檔分開 */
 var COVER_ON=true;
 const TIPV={get:k=>{try{return localStorage.getItem('jx_tip_'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('jx_tip_'+k,String(v))}catch{}}};
@@ -26,21 +26,65 @@ const tipIc=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${TIP_IC[k]}</svg>`;
 function coverTip(os,app){
   const ios=os==='ios',apart=(ios||app)&&!!S&&!creating;
   const L=[...(app?[['web',`先用 ${ios?'Safari':'Chrome'} 開啟這一頁`]]:[]),...(ios?[['share','點「分享」，在畫面下方或「⋯」裡'],['add','往下滑，選「加入主畫面」']]:[['dots','點右上角的選單'],['add','選「加到主畫面」或「安裝應用程式」']]),['app','之後從主畫面的圖示進來玩']];
-  return `<section class="cv-tip"><b>${apart?'加到主畫面更好玩':'先加到主畫面，再開始玩'}</b><p>全螢幕遊玩，存檔也較不易被清除。</p>
+  return `<b>${apart?'加到主畫面更好玩':'先加到主畫面，再開始玩'}</b><p>全螢幕遊玩，存檔也較不易被清除。</p>
     <ol>${L.map(([i,t])=>`<li>${i==='app'?'<img src="./icon-192.png" alt="">':tipIc(i)}<span>${t}</span></li>`).join('')}</ol>
-    ${apart?`<p class="r">${ios?'主畫面版':'那一邊'}和這裡的存檔是分開的：先匯出存檔碼，再到${ios?'主畫面版':'那一邊'}按「已有存檔？匯入」貼上。</p>`:ios||app?'<p class="r">主畫面版和瀏覽器的存檔是分開的，先加好再開始，就不用搬存檔。</p>':''}
-    <div>${apart?'<button type="button" data-cv="code">先匯出存檔碼</button>':''}<button type="button" data-cv="no">不再提示</button></div></section>`;
+    ${apart?`<p class="r">${ios?'主畫面版':'那一邊'}和這裡的存檔是分開的：先匯出存檔碼，再到${ios?'主畫面版':'那一邊'}按「匯入存檔」貼上。</p>`:ios||app?'<p class="r">主畫面版和瀏覽器的存檔是分開的，先加好再開始，就不用搬存檔。</p>':''}
+    <div class="cv-b">${apart?'<button type="button" data-cv="code">先匯出存檔碼</button>':''}<button type="button" class="go" data-cv="ok">知道了</button></div>`;
 }
-function coverShow(os=tipApp()||TIPV.get('home')?'':tipOS(),app=tipInApp()){
+const cvSlots=()=>{initSlots();return Array.from({length:SLOT_MAX},(_,i)=>i+1).filter(k=>readSlotData(k)).map(k=>[k,readSlotMeta(k)])};
+const cvRealm=o=>rnOf(o)+((REALMS[o.realm]||REALMS[0]).st?.[o.stage]||'');
+const cvRow=([k,o],b)=>`<li><div><b>${esc(o.name)}</b><em>${cvRealm(o)}</em><small>第${cnNum(o.gen||1)}世・${o.age} 歲・${RACE[o.race]?.[0]||'人族'}${o.dead?'・<i class="r">已坐化</i>':`・${fmtSlotTime(o.ts).slice(5,10)}`}</small></div>${b}</li>`;
+// 選存檔：列出每個角色，下面一格創新角色；槽位全滿才需要選一格取代
+function coverSlots(rep){
+  const L=cvSlots(),full=L.length>=SLOT_MAX;
+  return `<b>${rep?'選一格取代':'選擇存檔'}</b>${rep?'<p>舊角色會留到新角色建立完成，才被取代。</p>':''}
+    <ul>${L.map(x=>cvRow(x,rep?`<button type="button" class="r" data-cv="rep" data-k="${x[0]}">取代</button>`:`<button type="button" class="go" data-cv="load" data-k="${x[0]}">繼續</button>`)).join('')}
+    ${rep?'':`<li class="n"><div><b>＋ 創新角色</b><small${full?' class="r"':''}>${full?`${cnNum(SLOT_MAX)}格都滿了，要選一格取代`:`還有 ${SLOT_MAX-L.length} 格空位`}</small></div><button type="button" data-cv="${full?'full':'new'}">${full?'選一格':'開始'}</button></li>`}</ul>
+    <div class="cv-b"><button type="button" data-cv="${rep?'free':'ok'}">返回</button></div>`;
+}
+function coverRep(k){
+  const o=readSlotData(k),m=readSlotMeta(k);if(!o)return coverSlots();
+  return `<b>取代「${esc(m.name)}」？</b><p>${cvRealm(m)}・第${cnNum(m.gen||1)}世・${m.age} 歲</p><p class="r">新角色按下「入山修行」後，這個角色就會被取代，無法復原。想留著，請先複製存檔碼備份。</p>
+    <textarea rows="2" readonly aria-label="存檔碼">${enc(JSON.stringify(o))}</textarea>
+    <div class="cv-b"><button type="button" data-cv="copy">複製存檔碼</button></div>
+    <div class="cv-b"><button type="button" data-cv="full">返回</button><button type="button" class="r" data-cv="new" data-k="${k}">確定取代</button></div>`;
+}
+function coverShow(os=tipApp()?'':tipOS(),app=tipInApp(),tip=os&&!TIPV.get('home')){
   $('cover')?.remove();
-  const e=document.createElement('dialog');e.id='cover';e.setAttribute('aria-label','九霄修仙錄');
-  e.innerHTML=`<div class="cv-in"><header><h1>九霄修仙錄</h1><p>${S&&!creating?`${esc(S.name)}・${rn()}${R().st[S.stage]}${S.dead?'・已坐化':''}`:'一介凡人，問道九霄'}</p></header>${os?coverTip(os,app):''}
-    <footer><button type="button" class="go" data-cv="go">進入遊戲</button><small>${esc(h2VerNo())}</small></footer></div>`;
-  e.addEventListener('cancel',x=>x.preventDefault());
-  e.onclick=x=>{const k=x.target.closest('[data-cv]')?.dataset.cv;if(!k)return;
-    if(k==='no'){TIPV.set('home',1);e.querySelector('.cv-tip').remove();return}
-    e.close();e.remove();tipAt=Date.now()-TIP_GAP+3e3;if(k==='code')tipExport()};
-  document.body.append(e);e.showModal();e.querySelector('.go').focus({preventScroll:true});
+  const has=cvSlots().length>0,on=!!S&&!creating,cr=creating&&has,go=on||cr,e=document.createElement('dialog');
+  e.id='cover';e.setAttribute('aria-label','九霄修仙錄');
+  e.innerHTML=`<div class="cv-art"><img src="./img/art/cover.webp" alt=""></div>
+    <div class="cv-in"><h1>九霄修仙錄</h1><p class="cv-sub">一世修仙<span></span>選擇道途</p>
+    <button type="button" class="cv-c${go?'':' go'}" data-cv="free"><span><b>自由問道</b><small>無主線約束，自由修仙・三種族全開</small></span><i>›</i></button>
+    <div class="cv-c off" aria-disabled="true"><span><b>執念入道</b><small>待開放・敬請期待</small></span></div>
+    <div class="cv-b">${go?`<button type="button" class="go" data-cv="go"><b>${on?'繼續遊戲':'繼續創角'}</b><small>${on?`${esc(S.name)}・${rn()}${R().st[S.stage]||''}${S.dead?'・已坐化':''}`:'還沒入山修行'}</small></button>`:''}<button type="button" data-cv="imp">匯入存檔</button></div>
+    <p class="cv-v"><span>${esc(h2VerNo())}</span>${os?'<button type="button" data-cv="tip">加到主畫面玩更好 ›</button>':''}</p></div>`;
+  const sheet=(h,t='')=>{e.querySelector('.cv-sh')?.remove();if(h)e.append(pgEl(`<div class="cv-sh" data-cv="ok"><section class="cv-st" role="group" data-t="${t}">${h}</section></div>`))};
+  const shut=()=>{e.close();e.remove();tipAt=Date.now()-TIP_GAP+3e3};
+  const act={
+    ok(){if(e.querySelector('.cv-st')?.dataset.t==='tip')TIPV.set('home',1);sheet()},
+    tip(){sheet(coverTip(os||'ios',app),'tip')},
+    code(){TIPV.set('home',1);shut();tipExport()},
+    go:shut,
+    free(){cvSlots().length?sheet(coverSlots()):shut()},
+    full(){sheet(coverSlots(1))},
+    rep(k){sheet(coverRep(k))},
+    copy(b){const t=e.querySelector('textarea'),ok=()=>{b.textContent='已複製'},no=()=>{t.focus();t.select();b.textContent='請長按上面的文字拷貝'};
+      navigator.clipboard?.writeText?navigator.clipboard.writeText(t.value).then(ok,no):no()},
+    load(k){
+      if(k===curSlot&&on)return shut();
+      const o=readSlotData(k);if(!o)return sheet(coverSlots());
+      shut();setCurSlot(k);loadSave(o)},
+    new(k){
+      const t=k||(readSlotData(curSlot)?Array.from({length:SLOT_MAX},(_,i)=>i+1).find(n=>!readSlotData(n)):curSlot);if(!t)return sheet(coverSlots(1));
+      shut();setCurSlot(t);clearDraft();closeModal();creating=false;inherit=null;pendW=null;S=null;creation()},
+    imp(){
+      shut();if(!S){introNext=null;creation()}OH.svopen();
+      const t=$('imTx'),c=t?.closest('.pg-card')||t;if(c){c.classList.add('gold-b');c.scrollIntoView({block:'center'})}}
+  };
+  e.addEventListener('cancel',x=>{x.preventDefault();if(e.querySelector('.cv-sh'))act.ok()});
+  e.onclick=x=>{const b=x.target.closest('[data-cv]');if(!b||b.classList.contains('cv-sh')&&x.target!==b)return;const k=b.dataset.cv;act[k]?.(k==='copy'?b:+b.dataset.k||0)};
+  document.body.append(e);e.showModal();e.querySelector('.go').focus({preventScroll:true});if(tip)act.tip();
 }
 // 讀檔後才跳出來的視窗會疊到封面上面，重新把封面放回最上層
 {const f=setDialogOpen;setDialogOpen=function(id,open){const r=f.apply(this,arguments),c=$('cover');if(open&&c?.open){c.close();c.showModal()}return r}}

@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html; charset=utf-8') if r.request.url == URL else r.abort())
     pg.add_init_script("try{localStorage.setItem('jx_home','old')}catch{} let seed=7;Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);")
     pg.goto(URL); pg.locator('[data-m=introok]').click(); pg.fill('#nmIn', '檢查')
-    pg.locator('[data-m=begin]').click(); pg.locator('[data-m=mode_select][data-id=free]').click(); pg.locator('[data-m=mode_confirm]').click()
+    pg.locator('[data-m=begin]').click(); pg.wait_for_timeout(500);
     ev = lambda s: json.loads(pg.evaluate('s=>JSON.stringify(window.__ev(s))', s))
     # 靈泉之氣：忠誠已滿不扣，未滿才扣
     r = ev("""(()=>{const sp=Object.keys(PETS)[0];S.pets=[{u:1,sp,lv:1,exp:0,st:0,loy:98,fed:0}];S.yl={pet:1};give('herb',2);dfMsg='';

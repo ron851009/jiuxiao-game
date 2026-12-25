@@ -121,7 +121,7 @@ const h2WtDue=()=>(S.wt?.acc||[]).find(a=>a.st===2||a.m0+2-S.m<=1);
 /* 指引固定一行：主線 → 可領獎 → 仙途指引（當下建議、未完成的里程碑）→ 已接的委託 → 下一個大境界 */
 function h2Line(){
   const f=S.fate;
-  if(!f)return {tag:'主線',t:FATE_OPEN?'選擇「執念入道」或「自由問道」':'選擇入道方式',go:'fate',act:'選擇',c:'gold'};
+  if(!f)return {tag:'主線',t:FATE_OPEN?'選擇「執念入道」或「自由問道」':'自由問道：沒有主線約束',go:'fate',act:FATE_OPEN?'選擇':'確定',c:'gold'};
   if(f.id!=='free'&&f.mail)return {tag:'來信',t:f.mail.title,s:f.mail.from,go:'fate',act:'查看',c:f.mail.urgent?'red':'gold'};
   if(h2Fate()){
     const g=fateCurrentGuide(),p=g&&fateProg(g.txt),sub=g?String(g.sub).replace(/^[^・]*小任務\s*\d+\/\d+・/,''):'';
