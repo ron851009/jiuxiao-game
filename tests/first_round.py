@@ -280,11 +280,11 @@ with sync_playwright() as pw:
             assert ev("S.storyFollow=null;S.pendJ=1;!echoFor(curArea,null)")
             assert ev("S.pendJ=0;echoFor(curArea,null)===sid")
             if story=='v2_sib':
-                assert ev("S.tn.v2_seed={s:1,x:0};!echoFor(curArea,null)")
-                ev("delete S.tn.v2_seed;Math.random=()=>.99;explore(AREAS.indexOf(curArea));Math.random=rng3b")
+                assert ev("S.stRun=0;S.tn.xm_zhang={s:1,x:0,m:-99,f:'',h:[],v:0};echoFor(curArea,null)===sid&&(S.tn.xm_zhang.v=1,!echoFor(curArea,null))")
+                ev("Math.random=()=>.99;explore(AREAS.indexOf(curArea));Math.random=rng3b")
                 assert ev("curEv.tnId==='xm_zhang'&&echoReady(sid)")
                 tap('[data-m=ch][data-i="2"]')
-                assert ev("S.tn.xm_zhang.s===1&&echoReady(sid)")
+                assert ev("S.tn.xm_zhang.s>1&&echoReady(sid)")
                 # Same pending entry once the valley's main stories have ended.
                 ev("closeModal();S.storyFollow=null;for(const [k,t] of Object.entries(TNP))if(t.main&&t.a==='valley')S.tn[k]={s:t.segs,x:1};Math.random=()=>.99;explore(0);Math.random=rng3b")
             else:
@@ -647,8 +647,8 @@ with sync_playwright() as pw:
         assert not ev('visitDeliver()')
     assert ev("S.day+=6;!lampReady(AREAS[1])")
     assert ev("S.day++;lampReady(AREAS[1])&&!lampReady(AREAS[0])")
-    assert ev("S.tn={v2_bell:{s:1,x:0}};!lampReady(AREAS[1])")
-    ev("S.tn={};save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal();Math.random=()=>.99")
+    assert ev("S.stRun=0;S.tn={v2_bell:{s:1,x:0,d:-99,v:1}};!lampReady(AREAS[1])")
+    ev("S.tn={xm_deng:{s:1,x:0,m:-99,f:'',h:[],v:1}};save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal();Math.random=()=>.99")
     tap('[data-a=explore]')
     tap('[data-m=place][data-id=mist]')
     tap('[data-m=area][data-i="1"]')
@@ -893,7 +893,7 @@ with sync_playwright() as pw:
     tap('[data-m=echoBack]')
     assert ev("S.day+=6;!echoFor(curArea,null)")
     assert ev("S.day++;!echoFor(curArea,{pri:1})&&!echoFor(curArea,{tnSeg:2})")
-    assert ev("S.tn.v2_locust={s:1};!echoFor(curArea,null)")
+    assert ev("S.stRun=0;S.tn.v2_locust={s:1,x:0,d:-99,v:1};!echoFor(curArea,null)")
     assert ev("delete S.tn.v2_locust;echoFor(curArea,null)===sid")
     snap='JSON.stringify([S.bag,S.xw,S.stones,S.karma,S.fame])'
     before=ev(snap)

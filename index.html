@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.81</span>：封面調成和遊戲一樣的水墨色調，進遊戲時慢慢淡出，不再突然切換；自由問道會先列出所有存檔，可挑一個繼續，或開新角色。</p>
+  <p class="foot"><span class="jx-release">V17.6.82</span>：歷練與遊歷看過的事件和奇遇，這一世不再重複；開了頭的故事等得到下一段；新增三則有後續的奇遇；九幽打輸再挑戰，勝算會慢慢提高。</p>
 </section>
 </div>
 
@@ -2560,7 +2560,7 @@ function explore(i){
   const started=practiceClock();if(!passDays(td))return;xtDeparture(!xtExplored());delete S.flags.xtTripPending;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
   const lamp=lampReady(area),pendingEcho=echoFor(area,null);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
-  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!lamp&&!pendingEcho&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
+  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!lamp&&!pendingEcho&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);if(ev){qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}}
   const event=pickEvent(area);
   if(event?.echoId)return echoShow(area,event.echoId);
   if(lamp&&!event?.pri&&!(event?.tnSeg>1)&&event!==CHILDEV)return echoShow(area,'linLamp');
@@ -2602,7 +2602,7 @@ function choose(j,force){
   const xj0=S.xj,e0=S.org?.earned||0,inj0=S.inj||0;
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
   const c3=S.bag.core3||0;
-  let r=c.r();if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;
+  const won=forcedFight;let r=c.r();evSettle(ev,label,won);if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;
   if(!S.dead&&!ev.sv32)r+=craftFixAfter(label,r,cfx0);
   const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0){S.org.completed=(S.org.completed||0)+1;(S.cnt??={}).fateTk=(S.cnt.fateTk||0)+1}
   if(!S.dead&&curTask)r=tkJoin(r,taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0));
@@ -4155,7 +4155,9 @@ function btReal(fe){
   const el=fe.el||curEl,sk=skill(),mul=sk[1]*(sk[2]&&KE[sk[2]]===el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1),z=btStart0(),e=curEv?.dabiBoss?125:100;
   const k=[p,mul,armorRed(),z.h,z.m,z.mmp,e,fe.ally?1:0,S.gf].join();
   if(!btMemo.has(k)){if(btMemo.size>400)btMemo.clear();btMemo.set(k,Math.round(clamp(btSim({p,mul,h:z.h,m:z.m,e,ally:fe.ally}),1,99)))}
-  return {p,win:btMemo.get(k),lo};
+  const o={p,win:btMemo.get(k),lo},n=jyFails();if(!n||o.win>=JY_CAP)return o;
+  const kj=k+'|jy'+n;if(!btMemo.has(kj))btMemo.set(kj,jyLift(o,(q,a)=>btSim({p:q,mul,h:z.h,m:z.m,e,ally:fe.ally,atk:a})));
+  return {...btMemo.get(kj),lo};
 }
 function startBattle(j,fe){quickF=0;
   const ev=curEv,gd=ev?.gd?gdOdds(ev.gd.id,ev.gd.t,S.gd?.cur?.m):null,rl=gd?null:btReal(fe),p=gd?gd.p:rl.p;if(rl)lastOdds=rl.lo;
@@ -7645,9 +7647,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>三、外出歷練</summary><div class="hb">
 <p>點地點先進<b>地點頁</b>：上方是場景與建議境界（境界不到用紅字），下方兩顆大按鈕，「深入歷練」照舊出發，「挑戰守關者」是該地的強敵（見下方）；按返回就回到地點清單。下山遊歷的三個地方也一樣，出發的按鈕叫「四處走走」。傳送陣在地點清單那頁開關。</p>
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
-<p>抽事件時，沒遇過的事件比較容易出現；同一種做法的事件（例如換個地點的採集、守護獸、遺骸）有別的可抽就不會連著出，最近幾次出現過的也會少見。採材料這類事件大約占兩成。奇遇不會連著遇到同一則（只剩一則可遇時例外）。下山遊歷也照這套抽法。</p>
-<p>外出歷練的江湖奇遇共 20 則，每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。奇遇觸發的機會沒有變，百年靈潮也一樣稀有。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
-<p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有好幾則四段故事（陸續加入，有些要到一定境界才會遇到）。最早加入的八則是（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。到了那個地點、而且那裡沒有進行中的新故事時，每趟約有 6.5% 的機會遇到開頭；境界高了以後，還沒開頭的故事會比較少遇到，但已經開頭的一定走得完。一段結束後，至少過 7 天（墜星湖 1 天）再回到同一個地點：第一次約一半機會接下一段，第二次一定接上；那一趟若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。拒絕或離開只是暫停，之後還能再遇到開頭。轉世後故事重新開始。</p>
+<p><b>不重複</b>：有故事性的事件，做完選擇後這一世不再出現（選「改日再來」不算做完，過一陣子還會遇到）。採集、打妖獸、沿途小景可以再遇，但同一則至少隔 20 趟，同一種做法盡量隔 5 趟；還有新事件時，這類小事最多約占三成。靈物、靈寵、尋仇這類事件照條件出現。墜星湖每十年才開，全部看過以後會再輪一遍。下山遊歷也照這套抽法。</p>
+<p>外出歷練的江湖奇遇共 23 則，每則一世只遇一次，都遇過了就改遇一般事件；每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。有些奇遇還有後續，做過的選擇隔一段日子會找上門。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
+<p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有好幾則四段故事（陸續加入，有些要到一定境界才會遇到）。最早加入的八則是（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。同一個地點最多同時進行三個故事，走完一個才會開新的；要等好幾年的故事不占名額。一段結束後，四段故事至少過 7 天（墜星湖 1 天），其他故事多半隔半年（故事裡寫明過了很多年的照寫的等），再回到同一個地點：第一次約一半機會接下一段，沒遇到的話下一趟一定接上。連著遇到兩趟故事，第三趟會換別的事。那一趟若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。拒絕或離開只是暫停，之後還能再遇到開頭。轉世後故事重新開始。</p>
 <ul>
 <li>百草谷：低危險，隨時可去。</li>
 <li>黑霧山脈：中危險，需煉氣。</li>
@@ -7659,9 +7661,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <p><b>守關者</b>：歷練五地各有一位，百草谷守泉熊妖、黑霧山脈霧影豹王、古修遺跡守殿傀儡、萬妖嶺巡山大妖、墜星湖守星湖獸（湖開的那年才打得到）。隨時可以直接挑戰，也可以完全不理，不影響歷練與主線。<ul><li><b>三檔難度</b>：勢均力敵（與你同境）、險勝（高一小階）、九死一生（高一大境界）。歷練與遊歷共用同一套勝算：勢均力敵約 50～60%、險勝約 35～45%、九死一生約 15～25%。守關者會跟著你的境界與裝備變強，你變強時牠吸收七成，勝算最高到 75%、60%、40%；帶傷再扣 8%。選單上的數字就是照規矩打的勝率（重擊時防禦、有靈力就放招、用一次專屬招），速戰速決再 +5%；服丹、用符、靈寵出擊能再拉高。</li><li><b>抉擇</b>：開打前可以先用一個辦法佔便宜（成敗都有代價），戰鬥中另有一次專屬招。</li><li><b>青石村</b>：年節前後山賊會圍村。回去後先決定怎麼進村、怎麼回頭目的話，最後才選難度；打贏後的選擇，村裡人下一次還記得。</li><li><b>輸贏</b>：輸了受傷，不會死、不掉裝備，三個月後再來；中途脫身等一個月；贏了牠休養半年。</li><li><b>獎勵</b>：妖丹或礦石跟著對方的境界走，難度越高越多；遊歷三地給懸賞靈石與名聲（+2、+3、+5），一份約抵三件同境界的委託；萬妖嶺另有機會得龍鱗碎片。每位的首勝有專屬獎勵，每世一次：靈泉之氣（不佔引靈次數）、隱匿陣盤、古寶與陣譜、妖市信用、星辰砂與延壽果。</li><li><b>里程碑</b>：八個地點的首勝各算一條，在「任務 → 里程碑」最下面，可以各領一次獎勵（每世一次）。每個地點給的東西不同，數量看該地境界與你現在的境界取高的。</li></ul></p>
 <p><b>歷練主線</b>：五地各有 2～3 條連續的冒險故事（百草谷的古藥圃與谷中瘴、黑霧山脈的霧中燈、獵妖隊與廢礦、古修遺跡的守陵人與殘碑、萬妖嶺的妖王之爭、狼孩與雪蓮崖、墜星湖的星階、沉舟與湖心島的同伴）。隔一段時間再去才會往下走；墜星湖的故事常要等到下一次秘境開啟。進度可在「人際 → 人間故人」查看。</p>
 <p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見三階妖王率獸巡山。</p>
-<p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），每趟外出歷練約四成機會遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
+<p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），會比舊事件優先遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
 <p><b>煉虛期的法則感應</b>：煉虛以後，學過某道法則（小成以上；少數要大成），就會在各地遇到對應的事件：替人擋天劫、冰封的上古修士、守城的千年亡魂、將熄的地火、缺角的星圖等，獎勵以天地靈物、法則參悟進度、古寶等為主。另外三族各有一條成聖短線：人族「煉虛之路」（接著你金丹時守護凡間或斬斷塵緣的選擇）、半妖「妖聖」、古魔遺族「魔聖」，每段相隔約五十年，結局各有專屬稱號。</p>
-<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。平時勝算通常只有 1%，要等魔潮期間才有機會。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年；重傷時還有三成機率（已經帶傷是四成半）散失兩成當前修為。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
+<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>再戰</b>：同一關打輸了，下次再遇到時勝算加 5%，每輸一次再加，最多加到 35%；打贏就歸零。沒處理界心就打退九幽之主，可以回去重新選一次。</li><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。平時勝算通常只有 1%，要等魔潮期間才有機會。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年；重傷時還有三成機率（已經帶傷是四成半）散失兩成當前修為。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
 <p><b>鎮心砂</b>：第一次從九幽帶著魔晶回來後，丹房多一道配方（魔晶 3＋凝露草 2）。出發去九幽前選「帶一份鎮心砂」：本趟地層扣心境時才用掉，少扣一半、最多少扣 4 點（外圍 −4→−2、中層 −8→−4、深處 −12→−8、九幽魔殿 −16→−12，未計其他減免），原本有扣時至少保留 1 點。不防心魔、不擋事件、不減天劫；一趟最多一份，沒扣到心境就不消耗。</p>
 <p><b>寒淵冰蛟蛋</b>：萬妖嶺冰崖的連續故事裡，從黑衣人手中奪回冰蛟的蛋，冰蛟會託付一顆給你帶回洞府孵化（見「洞府經營」）。沒奪回，蛋就沒了。</p>
 <p><b>大比的對手會再遇到</b>：宗門大比交手過的同門勁敵，之後可能在墜星湖秘境與你重逢，邀你聯手退敵、平分寶物。</p>
@@ -12991,8 +12993,8 @@ function TN(a,id,name,role,src,o={}){
     for(const kv of head.split(/\s+/).slice(1)){const [x,y]=kv.split('=');meta[x]=y??1}
     const n=idx+1,last=idx===segs.length-1;const txt=[],ch=[];
     for(const l of L){if(/^[CSF](\[[^\]]*\])? /.test(l))ch.push(tnChoice(l,id,n,last));else txt.push(l)}
-    const raw=txt.join('\n'),gap=+(meta.gap??(o.main?12:8)),rmin=+(meta.r||0),race=meta.race||o.race;
-    const ev={a,w:+(meta.w||(o.main?3:n>1?4:2.5)),ch:ch.filter(Boolean),tv:1,tnId:id,tnSeg:n,tnGap:gap,pri:o.main?1:0,
+    const raw=txt.join('\n'),gap0=+(meta.gap??(o.main?12:8)),gap=a==='lake'||a==='jiuyou'||gap0>=24?gap0:Math.min(gap0,6),rmin=+(meta.r||0),race=meta.race||o.race;
+    const ev={a,w:+(meta.w||(o.main?3:n>1?4:2.5)),ch:ch.filter(Boolean),tv:1,tnId:id,tnSeg:n,tnGap:gap,tnR:rmin,tnRace:race,pri:o.main?1:0,
       c:()=>{const st=tns(id);return !st.x&&st.s===n-1&&(S.storyFollow?.id===id||(S.m-st.m)>=gap)&&S.realm>=rmin&&(!race||S.race===race)}};
     Object.defineProperty(ev,'t',{get:()=>TNB(raw,id),enumerable:true});
     ev.id='tn_'+id+'_'+n;EVENTS.push(ev);TNP[id].segs=n;
@@ -13039,7 +13041,7 @@ const ECHOES={
 // 林口的燈只認本世相處當下的選擇，獨立於遊歷的四段故事。
 const LAMP_ECHO={n:'林口的長明燈',text:'黑霧裡，一點燈火穩穩地亮著。一名年輕散修循光走出山林，回身朝老槐樹行了一禮。「也不知是哪位前輩留下的燈。若非這點光，今夜怕是走不出來了。」他從你身旁走過。燈座下那枚聚靈陣石，正映著一彎月牙。'};
 function lampReady(area){
-  return area.id==='mist'&&!area.tour&&!S.storyFollow&&!S.pendJ&&!svActive(area)&&echoReady('linLamp');
+  return area.id==='mist'&&!area.tour&&!S.storyFollow&&!S.pendJ&&!svDue(area)&&echoReady('linLamp');
 }
 function echoReady(id){
   const rec=S.echoBook?.[id],st=svSt(id);
@@ -13047,7 +13049,7 @@ function echoReady(id){
   return !!rec&&rec.seen==null&&st.x&&svClock()-st.d>=ECHO_DAYS;
 }
 function echoFor(area,event){
-  if(event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svActive(area))return;
+  if(event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svDue(area))return;
   return Object.keys(ECHOES).find(id=>SV2[id].a===area.id&&!!ECHOES[id].field!==!!area.tour&&echoReady(id));
 }
 function echoLink(id){
@@ -15419,44 +15421,23 @@ function fadeInit(){if(fadeDone||!S)return;fadeDone=1;
     if(e.mat){if(/仔細一看|遺骸|便宜賣/.test(t))k=(e.d||1)<=1?'out':'low';else if(/就在對面/.test(t))k='low'}
     else if(FADE_OUT.some(p=>t.startsWith(p)))k='out';else if(FADE_LOW.some(p=>t.startsWith(p)))k='low';
     if(!k)continue;e._fd=k;
-    if(k==='out'){const c0=e.c;e.c=()=>S.realm<5&&(!c0||c0())}
+    if(k==='out'){const c0=e.c;e._nc=!c0;e.c=()=>S.realm<5&&(!c0||c0())}
     else{const d=Object.getOwnPropertyDescriptor(e,'w');if(d&&d.configurable&&'value' in d){const w0=d.value;Object.defineProperty(e,'w',{get:()=>S&&S.realm>=5?w0*.3:w0,configurable:true,enumerable:true})}}}
   for(const id of ['hn_ershen','hn_tiedan','hn_kong','hn_xinger','hn_nainai','hn_zushu','hn_wangmazi']){const e=EVENTS.find(x=>x.tnId===id&&x.tnSeg===1);if(e){const c0=e.c;e.c=()=>S.realm<5&&c0()}}}
 EVENTS.push({id:'jx_1uooinq',a:'east',w:2,c:()=>S.realm>=5,t:'渡口人多。你看見一個瘦小的身影撞了一個商人一下，商人腰間的錢袋就不見了。\n那身影正往巷子裡鑽。',ch:[
   {t:'追上去',r:()=>{S.karma=(S.karma||0)+1;return '你三步就追上了他。是個十來歲的孩子，瘦得皮包骨，死死抱著錢袋不放，渾身都在抖。\n你把錢袋還給了商人，又從自己身上摸出兩塊靈石塞給那孩子：「去買點吃的。」'}},
   {t:'算了',r:()=>'你沒有動。那孩子大概比商人更需要它。'}]});
 {const pe=pickEvent;pickEvent=function(area){fadeInit();if(S.realm>=5&&Math.random()<.4){const H=EVENTS.filter(e=>e.hs&&inArea(e,area)&&e.w>0&&okEv(e));if(H.length){return evDraw(H,()=>1,1)}}return pe(area)}}
-const SV2={},SV2_OPEN=.065;
-/* 新故事線（v2 定稿）：四段故事，同一地點同時只走一條。
-   開頭：沒有進行中的新故事時，每趟約 6.5% 遇到開頭；境界到「淡出」那階後，還沒開頭的機會降到五分之一。
-   接續：上一段結束後至少隔 7 遊戲日（墜星湖 1 日）才算一次有效回訪；第一次約一半接上，第二次一定接上。
-   當趟真的抽中主線優先事件就讓主線先，這趟不算回訪；主線候選在池裡但沒抽中時，故事照常先於過客與普通事件。拒絕是暫停（pause），不記完成，之後可再遇。轉世角色重建，進度全清。 */
+const SV2={};
+/* 新故事線（v2 定稿）：四段故事。開頭、接續、名額都由 event-flow.js 的 svPick 統一安排；境界到「淡出」那階後，還沒開頭的機會降到五分之一。
+   上一段結束後至少隔 7 遊戲日（墜星湖 1 日）才算有效回訪。拒絕是暫停（pause），不記完成，之後可再遇。轉世角色重建，進度全清。 */
 const svGap=a=>a==='lake'?1:7,svClock=()=>S.m*30+(S.day||0);
 const svSt=id=>S.tn?.[id]||{s:0,x:0,f:''};
 function svDef(a,id,name,role,src,o){
   const _r=TN(a,id,name,role,src,{});TNP[id].v2=1;SV2[id]={a,r:o.r,st:o.st||0,fade:o.fade};
   for(const e of EVENTS)if(e.tnId===id){e.w=0;e.sv2=1;const n=e.tnSeg;e.c=()=>{const st=svSt(id);return !st.x&&st.s===n-1}}
 }
-function svActive(area){return Object.keys(SV2).find(id=>SV2[id].a===area.id&&svSt(id).s>0&&!svSt(id).x)}
-/* 這一趟一定會接上的續章（已錯過一次、間隔也夠）：排在一般奇遇前面，不被奇遇吃掉 */
-function svDue(area){const cur=svActive(area);if(!cur)return false;const st=svSt(cur);return (st.v||0)>=1&&svClock()-(st.d??-1e9)>=svGap(area.id)}
 const svSeg=(id,n)=>EVENTS.find(e=>e.tnId===id&&e.tnSeg===n);
-function svPick(area){
-  const cur=svActive(area);
-  if(cur){const st=tns(cur);if(svClock()-(st.d??-1e9)<svGap(area.id))return null;
-    if((st.v||0)>=1||Math.random()<.5){st.v=0;return svSeg(cur,st.s+1)||null}st.v=1;return null}
-  const L=Object.keys(SV2).filter(id=>SV2[id].a===area.id&&!svSt(id).x&&svSt(id).s===0&&(S.realm>SV2[id].r||S.realm===SV2[id].r&&(S.stage||0)>=SV2[id].st));if(!L.length)return null;
-  const W=L.map(id=>SV2[id].fade!=null&&S.realm>=SV2[id].fade?.2:1),tw=W.reduce((s,x)=>s+x,0);
-  if(Math.random()>=SV2_OPEN*tw/L.length)return null;
-  let t=Math.random()*tw;for(let i=0;i<L.length;i++)if((t-=W[i])<0)return svSeg(L[i],1);return svSeg(L[0],1);
-}
-/* 先照原本順序抽一次：這趟真的抽中主線／找孩子／九幽魔將就照出、不算回訪；沒抽中才看故事（不重抽主線、不改它的機率） */
-{const pe=pickEvent;pickEvent=function(area){
-  const e=pe(area);if(e&&(e.pri||e===CHILDEV))return e;
-  const echoId=echoFor(area,e);
-  return echoId?{echoId}:svPick(area)||e;
-}}
-
 svDef('valley','v2_seed','藥圃借種人','谷中的老人',`
 # 1
 谷口的老松下，一個穿灰布衣的老人攔住你，往你手裡塞了一包種子，紙包還是溫的：「借你種，秋天還我。」
@@ -16510,6 +16491,207 @@ for(const e of EVENTS)if(e.sv2&&!SV2_DEMO.has(e.tnId))e.sv32=1;
 /* test.4 舊檔：第 3 段已當場給過禮、只記 g；此時第 4 段走不再發禮的道別 */
 const svFeastHi=()=>{const t=S?.tn?.v2_feast;return !!(t&&t.x&&/[ghc]/.test(t.f||'')&&!/q/.test(t.f||''))};
 {const re=renderEvent;renderEvent=function(){const ev=curEv;if(ev&&ev.a==='beast'&&typeof ev.t==='string'&&ev.t.startsWith('山坳裡藏著一座妖市')&&svFeastHi()){const t0=ev.t;ev.t=t0+'\n攤位後面的老狐狸認出了你，點點頭：「守規矩的客人，又來了。」';try{return re.apply(this,arguments)}finally{ev.t=t0}}return re.apply(this,arguments)}}
+/* ===== V17.6.82：事件抽取（故事、單次、日常、過客分開抽） =====
+   故事：到時間的續章先出（約一半，錯過一次下趟必出），連演兩趟後讓一趟；同一地點最多三條同時進行，等長間隔（兩年以上）或境界未到的不占名額。
+   單次與一般奇遇：做完選擇就記進 S.evDone，本世不再出。日常（採集、戰鬥、材料、小景）：照各地點的趟數冷卻。墜星湖另計，看過的只是排到後面。
+   evCls：o 單次、k 有條件可再遇、r 日常、s 小景、q 湖中奇遇、'' 不歸這裡管（故事、優先、支線、宗門等） */
+const ST_MAX=3,ST_OPEN=.24,ST_LONG=24,EV_ID_CD=20,EV_TP_CD=5,EV_DAY=.3,WN_CD=3;
+const EVX=new Set(['valley','mist','ruin','beast','lake','east','north','home']);
+const EV_SMALL=['渡口的船夫哼','下起了春雨','渡口賣餛飩','江上有人放河燈','茶館裡兩個老人在下象棋','江風很大','渡口的石階被人','一隻花貓','你在渡口的舊書攤','夕陽把整條江','北風捲著黃沙','路邊的茶攤只賣','邊關的城牆上，有人用刀','荒原上一棵孤零零','月亮很大','一陣沙暴過去','烽火台上的老兵在吹','一群野馬從遠處','夜裡的營火','北地的星空','村口的大黃狗','鄰家阿婆在院子','村裡新來的貨郎','你在河邊洗了把臉','王家的祠堂','傍晚，家家戶戶','你在舊屋裡翻出','路過私塾','你在墳山上遇見','雪後的青石村'];
+const EV_GATHER=['谷中晨霧未散','谷底有一眼溫熱','濃霧突至','一位行腳藥商','一片向陽的山坡','溪邊的石縫裡','老樹上掛著一個靈蜂巢','一處塌陷的山洞','谷中有一片霧氣終年','山壁上露出一道黑沉沉','崖壁上的一窩霧鴉蛋','霧裡傳來叮叮','一棵黑木上長著','一間坍塌的石室裡','一口古井，井底','一處廢棄陣眼裡','火山口邊緣，赤銅','萬妖嶺山腳下，妖獸蛻','萬妖嶺外圍的赤銅','山坳裡藏著一座妖市'];
+const EV_FIGHT=['一株百年紫參長在崖縫','三名劫修攔住去路','一具石傀儡守在','一具巡邏的木傀儡'];
+const EV_KEEP=/^(lw_|pet_|xs_|mtame|mxuanhe|x56[4-7]$)/;
+/* 帶條件但看過一次就該收掉的：男女、種族、因果 */
+const EV_ONCE=/^(y9(6[89]|7[0-9])$|hv)/,EV_ONCE_C=/lastBless|lastBad\b/;
+const evTx=e=>{let t='';try{t=String(e.t||'')}catch(x){}return t};
+function evCls(e){
+  if(e._cl!=null)return e._cl;
+  let c='';const t=evTx(e),pre=L=>L.some(p=>t.startsWith(p));
+  if(e.a==='qiyu')c='o';else if(e.a==='qiyu_lake')c='q';
+  else if((EVX.has(e.a)||e.a==='any'||e.a==='tour')&&!e.tnId&&!e.pri&&!e.qo&&!e.fu&&(e.w>0||e._fd)){
+    if(e.mat)c='r';
+    else if(e.evSmall||pre(EV_SMALL))c='s';
+    else if(e.beast&&!e.tv||pre(EV_FIGHT)){c='r';e._tp='fight'}
+    else if(pre(EV_GATHER)){c='r';e._tp='gather'}
+    else if(EV_KEEP.test(e.id))c='k';
+    else if(!e.tv&&e.c&&!e._nc&&!EV_ONCE.test(e.id)&&e.id!=='jx_1o3ah58'&&!EV_ONCE_C.test(String(e.c)))c='k';
+    else c='o';
+    if(e.mat)e._tp=e.tp==='mat_guard'?'fight':e.tp==='mat_gather'?'gather':e.tp;
+  }
+  return e._cl=c;
+}
+const evDone=e=>!!S.evDone?.[e.id];
+/* 舊存檔：以前看過的單次事件都算經歷過；新的一世從空白開始 */
+function evInit(){
+  if(S.evDone&&typeof S.evDone==='object'&&!Array.isArray(S.evDone))return;
+  S.evDone={};const m=S.evSeen;if(!m||typeof m!=='object')return;
+  for(const e of EVENTS)if(m[e.id]&&'oq'.includes(evCls(e)||'-'))S.evDone[e.id]=1
+}
+/* 選完才算經歷過；「改日再來」不算 */
+function evSettle(ev,label,won){
+  if(!ev||S.dead)return;const c=evCls(ev);
+  if(c==='o'||c==='q'){if(/改日再來/.test(label))(S.evK??={})[ev.id]=S.evN||0;else{evInit();S.evDone[ev.id]=1}}
+  if(ev.fu)(S.evDone??={})[ev.id]=1;
+  if(curArea?.id==='jiuyou'&&won!=null){const F=S.jyFail??={};if(won)delete F[ev.id];else F[ev.id]=(F[ev.id]||0)+1}
+}
+/* 每一趟記一次：各地點的趟數、日常的冷卻、過客間隔 */
+function evTripMark(area,ev){
+  if(!EVX.has(area?.id))return;
+  const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};T.n++;S.evN=(S.evN||0)+1;
+  S.stRun=ev.tnId||ev.fu?(S.stRun||0)+1:0;
+  const c=evCls(ev);
+  if(c==='r'||c==='s'){T.i[ev.id]=T.n;T.c[c==='s'?'s':ev._tp||'misc']=T.n;for(const k in T.i)if(T.n-T.i[k]>EV_ID_CD*2)delete T.i[k]}
+  if(c==='k')(S.evK??={})[ev.id]=S.evN;
+  if(ev.wn)T.w=T.n;
+}
+{const s0=showEvent;showEvent=function(area,ev){evTripMark(area,ev);return s0.apply(this,arguments)}}
+
+/* ---- 故事 ---- */
+let ST_IX=null;
+function stIx(){if(ST_IX)return ST_IX;ST_IX={};for(const e of EVENTS)if(e.tnId&&EVX.has(e.a)){const A=ST_IX[e.a]??={};(A[e.tnId]??=[])[e.tnSeg]=e}return ST_IX}
+const stCan=e=>okEv(e)&&e.ch.some(c=>!c.c||c.c());
+/* 進行中的一條：ready 可以接、hold 占名額、due 到期日（用來排先後） */
+function stInfo(id,segs){
+  const st=S.tn?.[id];if(!st||!(st.s>0)||st.x)return null;const e=segs[st.s+1];if(!e)return null;
+  if(e.sv2){const due=(st.d??-1e9)+svGap(e.a);return {id,e,st,due,ready:svClock()>=due&&stCan(e),hold:true}}
+  const due=((st.m??-999)+e.tnGap)*30,wait=S.m-(st.m??-999)<e.tnGap,able=S.realm>=(e.tnR||0)&&(!e.tnRace||S.race===e.tnRace);
+  const ready=stCan(e);return {id,e,st,due,ready,hold:ready||wait&&able&&e.tnGap<ST_LONG};
+}
+function stList(area){return Object.entries(stIx()[area.id]||{}).map(([id,g])=>stInfo(id,g)).filter(Boolean)}
+/* 奇遇的後續也排進來，跟故事續章同一套 */
+function stReady(area){
+  const L=stList(area).filter(x=>x.ready);
+  for(const e of EVENTS)if(e.fu&&e.fu.includes(area.id)&&!evDone(e)&&okEv(e))L.push({id:e.id,e,st:(S.stFu??={})[e.id]??={},due:0,ready:true});
+  return L.sort((a,b)=>a.due-b.due);
+}
+/* 這一趟一定會接上的續章：排在一般奇遇前面，不被奇遇吃掉 */
+function svDue(area){return (S.stRun||0)<2&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
+function stOpen(area){
+  const L=[];for(const [id,g] of Object.entries(stIx()[area.id]||{})){const e=g[1],st=S.tn?.[id];if(!e||st&&(st.x||st.s>0))continue;
+    if(e.sv2){const d=SV2[id];if(S.realm<d.r||S.realm===d.r&&(S.stage||0)<d.st)continue;L.push([e,d.fade!=null&&S.realm>=d.fade?.2:1])}
+    else if(stCan(e))L.push([e,e.hs&&S.realm>=5?4:e.pri?2:1])}
+  const sum=L.reduce((s,x)=>s+x[1],0);if(!L.length||Math.random()>=ST_OPEN*Math.min(1,sum))return null;
+  let t=Math.random()*sum;for(const [e,w] of L)if((t-=w)<0)return e;return L[0][0];
+}
+function svPick(area){
+  const R=stReady(area);
+  if((S.stRun||0)>=2){R.forEach(x=>x.st.v=1);return null}
+  if(R.length){
+    const must=R.find(x=>(x.st.v||0)>=1);
+    if(must||Math.random()<.5){const x=must||R[0];x.st.v=0;return x.e}
+    R.forEach(x=>x.st.v=1);return null;
+  }
+  return stList(area).filter(x=>x.hold).length<ST_MAX?stOpen(area):null;
+}
+
+/* ---- 其他事件 ---- */
+EVENTS.push({id:'ev_quiet',a:'_quiet',w:0,t:'這一趟風平浪靜。沿路走走停停，沒遇上什麼大事，倒把一路的山色看了個仔細。',ch:[{t:'找塊石頭坐下，調息片刻',r:()=>'你閉目調息，等心靜了才動身。'+XJ(2)},{t:'慢慢走回去',r:()=>'你不急著趕路，走到天黑才回來。'+XJ(1)}]});
+const evLakeBan=(area,e)=>area.id==='lake'&&(e.a==='any'||e.a==='*')&&e.foe!=='九幽魔將'&&LAKEBAN.test(evTx(e));
+/* 日常：同一則隔 20 趟、同一套路隔 5 趟、小景不連出；都在冷卻時挑最久沒見的 */
+function evDaily(area,L){
+  if(!L.length)return null;const T=S.evT?.[area.id]||{n:0,i:{},c:{}},n=T.n+1;
+  const tp=e=>evCls(e)==='s'?'s':e._tp||'misc',ago=e=>n-(T.i[e.id]??-999),tago=e=>n-(T.c[tp(e)]??-999);
+  const a=L.filter(e=>ago(e)>=EV_ID_CD&&tago(e)>=(tp(e)==='s'?2:EV_TP_CD));
+  if(a.length)return a;
+  const b=L.filter(e=>ago(e)>=EV_ID_CD&&tago(e)>1);return b.length?b:null;
+}
+function evTripPick(area){
+  fadeInit();evInit();settleDog();S.recent??=[];
+  if(area.id==='valley'&&qOn('child')&&okEv(CHILDEV))return CHILDEV;
+  const boss=EVENTS.find(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e));if(boss&&S.recent[0]!==boss.id&&Math.random()<.75)return boss;
+  const at=e=>inArea(e,area)||e.a==='any',ban=e=>evLakeBan(area,e);
+  const pri=EVENTS.filter(e=>e.pri&&!e.tnId&&(e.a==='*'||at(e))&&okEv(e)&&!ban(e)&&!(e.foe==='九幽魔將'&&S.recent[0]===e.id));
+  if(pri.length&&Math.random()<.55)return pri[rnd(0,pri.length-1)];
+  const echoId=echoFor(area,null);if(echoId)return {echoId};
+  const story=svPick(area);if(story)return story;
+  const offers=area.tour?EVENTS.filter(e=>e.qo&&inArea(e,area)&&okEv(e)):[];
+  if(offers.length&&Math.random()<((S.fame||0)>=3?.4:.25))return offers[rnd(0,offers.length-1)];
+  const T=S.evT?.[area.id];
+  if(WN[area.id]&&(!T||T.n+1-(T.w??-99)>WN_CD)&&Math.random()<.32){const e=wnEvent(area);if(e)return e}
+  const all=EVENTS.filter(e=>at(e)&&e.w>0&&!e.tnId&&!e.pri&&!e.fu&&okEv(e)&&!ban(e));
+  const daily=all.filter(e=>'rs'.includes(evCls(e)||'-')),lake=area.id==='lake';
+  // 可再遇的（靈物、靈寵、尋仇等）照原本的比重抽，不因單次事件看完就變多
+  const sw=L=>L.reduce((t,e)=>t+e.w,0),keep=all.filter(e=>evCls(e)==='k');
+  if(keep.length&&Math.random()<sw(keep)/sw(all)){const k=keep.filter(e=>(S.evN||0)+1-(S.evK?.[e.id]??-999)>=EV_ID_CD);if(k.length)return evDraw(k,()=>1,1)}
+  let fresh=all.filter(e=>evCls(e)==='o'&&!evDone(e)&&(S.evN||0)+1-(S.evK?.[e.id]??-999)>=EV_ID_CD),share=EV_DAY;
+  if(lake&&!fresh.length){fresh=all.filter(e=>evCls(e)==='o');share=.5}
+  const day=evDaily(area,daily);
+  if(fresh.length&&!(day&&Math.random()<share)){
+    const H=S.realm>=5&&Math.random()<.5?fresh.filter(e=>e.hs):[];
+    return evDraw(H.length?H:fresh,e=>e.d>=3?kDanger():1,1);
+  }
+  return day?evDraw(day,e=>e.d>=3?kDanger():1,1):EVENTS.find(e=>e.id==='ev_quiet');
+}
+{const pe=pickEvent;pickEvent=function(area){return EVX.has(area.id)?evTripPick(area):pe(area)}}
+/* 奇遇：看過的本世不再出，都看完就改抽一般事件；墜星湖看完才回頭 */
+{const q0=qyPool;qyPool=function(area){const L=q0(area);evInit();const f=L.filter(e=>!evDone(e));return area.id==='lake'&&!f.length?L:f}}
+
+/* ---- 九幽：同一關輸了再來，勝算每次加 5%，最多加到 35% ---- */
+const JY_UP=5,JY_CAP=35;
+const jyFails=()=>curArea?.id==='jiuyou'&&curEv?S.jyFail?.[curEv.id]||0:0;
+function jyLift(o,run){const n=jyFails();if(!n||o.win>=JY_CAP)return o;
+  const want=Math.min(JY_CAP,o.win+n*JY_UP);let lo=o.p,hi=.97,p=hi,w=run(hi);
+  if(w>want)for(let i=0;i<9;i++){p=(lo+hi)/2;w=run(p);if(Math.abs(w-want)<.6)break;if(w<want)lo=p;else hi=p}
+  // 只調難度還不夠（裝備、招式太弱）：再減對方的攻勢
+  let atk=1;if(w<want-.6){p=.97;let a=.2,b=1;for(let i=0;i<9;i++){atk=(a+b)/2;w=run(p,atk);if(Math.abs(w-want)<.6)break;if(w<want)b=atk;else a=atk}}
+  return {...o,p,win:Math.round(clamp(w,1,99)),up:n,...(atk<1?{atk}:{})};
+}
+/* 沒動界心就打退九幽之主：讓「界心」最後一段再開，可以回去重選 */
+function jyReopen(){const st=S.tn?.jy_jiexin;if(S.flags?.jyHeart2==='n'&&S.flags.jyRepel&&st?.x){st.x=0;st.s=2;return true}return false}
+{const p0=jyPick;jyPick=function(){jyReopen();return p0.apply(this,arguments)}}
+const QX_AREAS=['valley','mist','ruin','beast'];
+/* ===== V17.6.82：有後續的奇遇（猴子的賭局、三十年後的酒、只收心事的店） =====
+   每則本世一次；選擇記在 S.qx，後續用 fu 標地點，由 event-flow.js 跟故事續章一起排。 */
+const qxSt=()=>S.qx??={},qxAt=(k,m)=>S.qx?.[k]&&S.m-S.qx[k].m>=m;
+const qxSet=(k,v)=>{qxSt()[k]={v,m:S.m}};
+const qxStake=()=>[5,15,40,90,180,350,600][S.realm]||600;
+const qxFruit=(n=1)=>gv(['herb','herb','ginseng','ginseng','lingzhi','lingzhi','lotus'][S.realm]||'lotus',n);
+const qxP=(b,k)=>Math.round(clamp(b+k*5,5,95));
+EVENTS.push(
+  {id:'qx_monkey',a:'qiyu',w:2,qa:QX_AREAS,t:'山路邊擺著一張石桌，一隻缺了半邊耳朵的老猴子坐在桌後，爪子裡搖著兩顆石骰子，搖得嘩啦嘩啦響。\n牠指指你的錢袋，又指指自己身後那堆靈果，把骰子往桌上一拍，揚起了下巴。',ch:[
+    {t:()=>`坐下來跟牠賭（押 ${qxStake()} 靈石，約一半機會）`,c:()=>S.stones>=qxStake(),r:()=>{
+      if(chk(50)){qxSet('monkey','win');return `骰子停下來，你比牠大一點。老猴子把骰子翻過來看了三遍，才不情不願地推來一顆靈果。得${qxFruit()}。\n`+qy(.15)}
+      S.stones-=qxStake();qxSet('monkey','lose');return `你輸了 ${qxStake()} 靈石。老猴子把靈石一塊一塊疊好，還拍了拍你的手背，像是在安慰你。`+XJ(3)}},
+    {t:()=>`指出牠袖子裡還有第三顆骰子（悟性，把握${qxP(35,S.wx)}%）`,r:()=>{
+      if(chk(qxP(35,S.wx))){qxSet('monkey','caught');return `老猴子低頭看了看掉出來的骰子，又看了看你，忽然捂住臉。半晌，牠從指縫裡偷看你走了沒有，見你還在，只好賠上兩顆靈果。得${qxFruit(2)}。`}
+      qxSet('monkey','wrong');return '你掀開牠的胳膊，底下只有一撮毛。老猴子大怒，抓起果核丟了你一頭。'+XJ(-1)}},
+    {t:()=>`不說破，用牠的法子騙回來（悟性，把握${qxP(20,S.wx)}%）`,r:()=>{
+      if(chk(qxP(20,S.wx))){S.karma--;qxSet('monkey','cheat');return `你趁牠搖得得意，用指尖一縷靈氣替骰子翻了個面。老猴子愣愣地看著自己輸掉整堆靈果。得${qxFruit(3)}。因果−1。\n你走出很遠，還覺得背後有很多雙眼睛。`}
+      qxSet('monkey','wrong');return '骰子翻到一半，被一隻毛茸茸的爪子按住了。老猴子朝你搖了搖手指。論出老千，牠是前輩。'+XJ(1)}},
+    {t:'不賭了，分牠半壺酒',r:()=>{qxSet('monkey','friend');return '老猴子聞了聞，一口悶掉，辣得在石桌上打了個滾。後來你們並肩坐著看了一下午的雲，誰也沒聽懂誰說的話。'+XJ(5)}}]},
+  {id:'qx_monkey_b',a:'_fu',w:0,fu:QX_AREAS,c:()=>qxAt('monkey',18)&&['friend','cheat'].includes(S.qx.monkey.v),
+    ch:[
+      {t:'跟牠們一起坐下來吃',c:()=>S.qx?.monkey?.v==='friend',r:()=>`幾十隻猴子圍著你，你一口我一口，果皮扔得滿地都是。老猴子把最大的一顆塞進你懷裡。得${qxFruit(2)}。\n`+qy(.25)},
+      {t:'把帶來的酒都倒給牠們',c:()=>S.qx?.monkey?.v==='friend',r:()=>`那天夜裡，整座山頭的猴子都醉了，抱著樹幹唱歌。天亮時牠們還在睡，石桌上替你留了一堆果子。得${qxFruit(3)}。`+XJ(4)},
+      {t:'追上去把錢袋搶回來',c:()=>S.qx?.monkey?.v==='cheat',r:()=>{const v=Math.min(S.stones,qxStake());S.stones-=v;return `你追過三座山頭，搶回來的錢袋裡只剩石子。數一數，少了 ${v} 靈石。遠處傳來一片很開心的吱吱聲。`+XJ(2)}},
+      {t:'朝老猴子拱手認輸，把果子還回去',c:()=>S.qx?.monkey?.v==='cheat',r:()=>{S.karma+=1;return '你把一包果子放在石桌上。老猴子走過來，翻開袖子給你看——裡面藏了四顆骰子。牠拍拍你的肩，像在說：再練練。因果+1。'+XJ(5)+'\n'+qy(.2)}}]},
+
+  {id:'qx_wine',a:'qiyu',w:2,qa:QX_AREAS,t:'樹根底下露出半截酒甕。你把它挖出來，甕是空的，甕底刻著一行字：「三十年後來取。」\n你盯著那行字看了很久。那是你自己的筆跡，連收筆時多勾的那一下都一樣。可是你從來沒有來過這裡。',ch:[
+    {t:'埋一壺酒進去，照原樣埋好（10 靈石）',c:()=>S.stones>=10,r:()=>{S.stones-=10;qxSet('wine','bury');return '既然說了三十年後來取，總得有東西可取。你把酒倒進甕裡，封好，埋回樹根底下，又在樹上劃了一道記號。'+XJ(3)}},
+    {t:'在底下補刻一句：「你是誰？」',r:()=>{qxSet('wine','ask');return '你刻完最後一筆，把空甕埋了回去。風吹過樹梢，像有人在笑。'+XJ(3)}},
+    {t:'把甕帶走，拿來裝丹藥',r:()=>{qxSet('wine','take');return '甕裡還殘著一絲酒香，聞久了讓人想睡。你抱著它走了一路，心裡總覺得自己拿了別人的東西——可是那個別人，好像就是你自己。\n'+qy(.2)}}]},
+  {id:'qx_wine_b',a:'_fu',w:0,fu:QX_AREAS,c:()=>qxAt('wine',360)&&S.qx.wine.v!=='take',
+    ch:[
+      {t:'坐在樹下，把酒喝完',c:()=>S.qx?.wine?.v==='bury',r:()=>'三十年的酒，入口很輕，落到丹田才燒起來。喝到最後一口，你忽然想起自己當年埋酒時的樣子，那時候你還怕自己活不到今天。'+XJ(6)+'\n'+qy(.35)},
+      {t:'喝一半，剩下的再埋三十年',c:()=>S.qx?.wine?.v==='bury',r:()=>{S.ins=(S.ins||0)+5;return '你留了半甕，刻上同一行字。刻到收筆，手自己多勾了一下。你怔了怔，忽然明白最早那行字是怎麼來的了——總有一個你，會先走到這裡。下次衝關+5%。'+XJ(8)}},
+      {t:'把甕底的回答記在心裡',c:()=>S.qx?.wine?.v==='ask',r:()=>{S.ins=(S.ins||0)+5;return '你摸著那行新刻的字，摸了很久。字是你的，可是比你現在寫得好。下次衝關+5%。'+XJ(6)}},
+      {t:'再刻一句問回去',c:()=>S.qx?.wine?.v==='ask',r:()=>'你刻的是：「後來呢？」把甕埋好，你頭也不回地走了。有些答案，要自己走到了才算數。'+XJ(4)+'\n'+qy(.3)}]},
+
+  {id:'qx_shop',a:'qiyu',w:2,qa:QX_AREAS,t:'霧裡亮著一盞燈籠，燈籠底下是一間小鋪子。掌櫃戴著帽子，帽沿底下沒有臉，只有一團暖黃的光。\n「小店不收靈石。」它把一張空白的紙推到你面前，「只收你做過的一件事。賣了，那件事就不是你的了。」',ch:[
+    {t:'賣一件最得意的事（名聲−2）',c:()=>(S.fame||0)>=2,r:()=>{S.fame-=2;qxSet('shop','pride');return '你在紙上寫下那件事，墨跡一乾，你就想不起自己當時有多得意了。掌櫃吹了吹紙，從櫃子裡取出一樣東西給你。\n'+fieldReward().replace('機緣：','')+`另得${qxFruit()}。`}},
+    {t:'賣一件最後悔的事',r:()=>{const d=(S.demon||0)>0;if(d)S.demon--;qxSet('shop','regret');return `紙上的字一個一個淡下去，你胸口那塊壓了很久的東西，也跟著輕了。${d?'心魔−1。':''}掌櫃把紙摺好，收進最上層的抽屜。「這種的，」它說，「最多人買。」`+XJ(d?3:7)}},
+    {t:'什麼都不賣，討一杯茶喝',r:()=>{qxSet('shop','tea');return '掌櫃的光晃了晃，像是笑了。茶沒有味道，喝完卻記起了小時候的一個下午。你放下杯子，抬頭，霧裡什麼都沒有。'+XJ(5)+'\n'+qy(.2)}}]},
+  {id:'qx_shop_b',a:'_fu',w:0,fu:QX_AREAS,c:()=>qxAt('shop',60)&&S.qx.shop.v!=='tea',
+    ch:[
+      {t:'笑一笑，坐下來聽他講完',c:()=>S.qx?.shop?.v==='pride',r:()=>'他講得比你做得還精彩。散場時，旁邊的孩子眼睛發亮，說以後也要當那樣的人。你忽然覺得，這件事放在他那裡也很好。因果+1。'+(S.karma++,XJ(6))},
+      {t:'問他：「那天下雨，你的左手為什麼在抖？」',c:()=>S.qx?.shop?.v==='pride',r:()=>{S.fame=(S.fame||0)+2;return '那人的笑僵在臉上。他想了很久，說：「我不知道。買來的時候，沒有附這一段。」他把那件事還給了你。名聲+2。'+XJ(2)}},
+      {t:'請他替你向那個人道聲謝',c:()=>S.qx?.shop?.v==='regret',r:()=>{S.karma+=2;return '陌生人點點頭，走進霧裡。你站了一會兒，發現自己終於能好好地想起那件事了。因果+2。'+XJ(6)}},
+      {t:'向他把那件事買回來',c:()=>S.qx?.shop?.v==='regret',r:()=>{S.ins=(S.ins||0)+5;return '他把一張摺好的紙放進你手裡。紙很輕，你卻覺得手一沉。是你的，終究要自己帶著走。下次衝關+5%。\n'+qy(.25)}}]}
+);
+{const T=(id,f)=>Object.defineProperty(EVENTS.find(e=>e.id===id),'t',{get:f,enumerable:true,configurable:true});
+T('qx_monkey_b',()=>S?.qx?.monkey?.v==='cheat'?'你在樹下歇腳，一睜眼，錢袋不見了。樹上蹲著一排猴子，最前面那隻缺了半邊耳朵，正把你的錢袋舉得高高的，搖得嘩啦嘩啦響。':'遠遠傳來一陣嘩啦嘩啦的骰子聲。缺了半邊耳朵的老猴子從林子裡走出來，身後跟著一大家子猴子，每一隻懷裡都抱著果子。\n牠指指你，又做了個喝酒的樣子。');
+T('qx_wine_b',()=>S?.qx?.wine?.v==='ask'?'路過一棵老樹，你忽然停下腳步。三十年了，你差點忘了這件事。\n空甕還在。你當年刻的「你是誰？」底下，多了一行字，還是你的筆跡：「是後來的你。別急，走得到。」':'路過一棵老樹，樹幹上有一道舊記號。你算了算，剛好三十年。\n你把酒甕挖出來，封泥一開，香氣驚起了滿林子的鳥。');
+T('qx_shop_b',()=>S?.qx?.shop?.v==='pride'?'路邊的茶棚裡，一個書生正拍著桌子講自己的英雄事蹟，聽的人圍了三層。你聽了幾句，覺得這件事很耳熟。\n想了半天才想起來：那是你賣掉的那一件。':'霧裡走來一個陌生人，朝你拱了拱手：「是你賣的那件後悔事吧？我買了。」\n「我本來也要做一樣的事。看完你的，就沒有做。」他停了停，「我想，應該告訴你一聲。」');}
 /* 化神以後改字、執念入道的父母設定 */
 const isR5=()=>S.realm>=5,isRev=()=>S.fate?.id==='revenge',isCur=()=>S.fate?.id==='cure',curA=()=>isCur()&&!S.fate.aheDead,curD=()=>isCur()&&!!S.fate.aheDead;
 const cP=()=>cureCast().p,cCall=()=>cureCast().call;
@@ -16658,7 +16840,7 @@ C 在信末寫下回信|你在石壁上刻了一行字，告訴他：千年後�
 
 TVH('beast',`
 @r=5 w=2
-一隻白鶴落在你肩上，嘴裡叼著一張燙金的帖子：萬妖嶺老妖皇千歲壽宴，破例邀請化神人修赴宴。«|帖子上寫的是「同族晚輩」。|帖子是邀請了，但送帖的白鶴一直離你遠遠的。»
+一隻白鶴落在你肩上，嘴裡叼著一張燙金的帖子：萬妖嶺老妖皇千歲壽宴，破例邀請化神修士赴宴。«|帖子上寫的是「同族晚輩」。|帖子是邀請了，但送帖的白鶴一直離你遠遠的。»
 C 赴宴並送禮|老妖皇親自敬了你一杯酒。宴後回禮。|pay500 fame+2 karma+1 i:core3*3 tn:yaohuang
 C 赴宴不送禮|你坐在角落，聽群妖吹了一夜的牛。|fame+1 tn:yaohuang
 C 婉拒|你把帖子還給了白鶴。|
@@ -17997,7 +18179,7 @@ function jyZhan(k){if(jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.fl
 {const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
   for(const t of fx.trim().split(/\s+/)){let m;
     if((m=t.match(/^jyzhan:(\w+)$/)))o+=jyZhan(m[1]);
-    else if(t==='jywin'){if(S.flags?.jyHeart2!=='d'&&S.flags?.jyHeart2!=='t'){tnRetry=1;if(!S.flags.jyRepel){S.flags.jyRepel=1;rest.push('seal100','fame+5')}}}
+    else if(t==='jywin'){if(S.flags?.jyHeart2!=='d'&&S.flags?.jyHeart2!=='t'){tnRetry=1;if(!S.flags.jyRepel){S.flags.jyRepel=1;rest.push('seal100','fame+5')}if(jyReopen())o+='你想起那顆還在跳的界心。得先回去做個了斷，否則打贏牠多少次都一樣。'}}
     else if((m=t.match(/^jyheart:(\w)$/))){S.flags.jyHeart2=m[1];if(m[1]!=='n')S.flags.jyHeartGone=1}
     else if(t==='jyunlord'){S.flags.jyLord=0;S.flags.jyEnd='seal';S.demon=Math.max(0,(S.demon||0)-2);o+='你不再是九幽之主。九幽之門在你身後關上了。心魔−2。'}
     else if((m=t.match(/^favbest:(-?\d+)$/))){const id=S.dao?.id&&S.npc?.[S.dao.id]?.alive?S.dao.id:bestNpc();if(id){favAdd(id,+m[1]);o+=`${NPC[id].n}好感${+m[1]>0?'+':''}${+m[1]}。`}}

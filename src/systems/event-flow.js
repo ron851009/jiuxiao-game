@@ -1,0 +1,148 @@
+/* ===== V17.6.82：事件抽取（故事、單次、日常、過客分開抽） =====
+   故事：到時間的續章先出（約一半，錯過一次下趟必出），連演兩趟後讓一趟；同一地點最多三條同時進行，等長間隔（兩年以上）或境界未到的不占名額。
+   單次與一般奇遇：做完選擇就記進 S.evDone，本世不再出。日常（採集、戰鬥、材料、小景）：照各地點的趟數冷卻。墜星湖另計，看過的只是排到後面。
+   evCls：o 單次、k 有條件可再遇、r 日常、s 小景、q 湖中奇遇、'' 不歸這裡管（故事、優先、支線、宗門等） */
+const ST_MAX=3,ST_OPEN=.24,ST_LONG=24,EV_ID_CD=20,EV_TP_CD=5,EV_DAY=.3,WN_CD=3;
+const EVX=new Set(['valley','mist','ruin','beast','lake','east','north','home']);
+const EV_SMALL=['渡口的船夫哼','下起了春雨','渡口賣餛飩','江上有人放河燈','茶館裡兩個老人在下象棋','江風很大','渡口的石階被人','一隻花貓','你在渡口的舊書攤','夕陽把整條江','北風捲著黃沙','路邊的茶攤只賣','邊關的城牆上，有人用刀','荒原上一棵孤零零','月亮很大','一陣沙暴過去','烽火台上的老兵在吹','一群野馬從遠處','夜裡的營火','北地的星空','村口的大黃狗','鄰家阿婆在院子','村裡新來的貨郎','你在河邊洗了把臉','王家的祠堂','傍晚，家家戶戶','你在舊屋裡翻出','路過私塾','你在墳山上遇見','雪後的青石村'];
+const EV_GATHER=['谷中晨霧未散','谷底有一眼溫熱','濃霧突至','一位行腳藥商','一片向陽的山坡','溪邊的石縫裡','老樹上掛著一個靈蜂巢','一處塌陷的山洞','谷中有一片霧氣終年','山壁上露出一道黑沉沉','崖壁上的一窩霧鴉蛋','霧裡傳來叮叮','一棵黑木上長著','一間坍塌的石室裡','一口古井，井底','一處廢棄陣眼裡','火山口邊緣，赤銅','萬妖嶺山腳下，妖獸蛻','萬妖嶺外圍的赤銅','山坳裡藏著一座妖市'];
+const EV_FIGHT=['一株百年紫參長在崖縫','三名劫修攔住去路','一具石傀儡守在','一具巡邏的木傀儡'];
+const EV_KEEP=/^(lw_|pet_|xs_|mtame|mxuanhe|x56[4-7]$)/;
+/* 帶條件但看過一次就該收掉的：男女、種族、因果 */
+const EV_ONCE=/^(y9(6[89]|7[0-9])$|hv)/,EV_ONCE_C=/lastBless|lastBad\b/;
+const evTx=e=>{let t='';try{t=String(e.t||'')}catch(x){}return t};
+function evCls(e){
+  if(e._cl!=null)return e._cl;
+  let c='';const t=evTx(e),pre=L=>L.some(p=>t.startsWith(p));
+  if(e.a==='qiyu')c='o';else if(e.a==='qiyu_lake')c='q';
+  else if((EVX.has(e.a)||e.a==='any'||e.a==='tour')&&!e.tnId&&!e.pri&&!e.qo&&!e.fu&&(e.w>0||e._fd)){
+    if(e.mat)c='r';
+    else if(e.evSmall||pre(EV_SMALL))c='s';
+    else if(e.beast&&!e.tv||pre(EV_FIGHT)){c='r';e._tp='fight'}
+    else if(pre(EV_GATHER)){c='r';e._tp='gather'}
+    else if(EV_KEEP.test(e.id))c='k';
+    else if(!e.tv&&e.c&&!e._nc&&!EV_ONCE.test(e.id)&&e.id!=='jx_1o3ah58'&&!EV_ONCE_C.test(String(e.c)))c='k';
+    else c='o';
+    if(e.mat)e._tp=e.tp==='mat_guard'?'fight':e.tp==='mat_gather'?'gather':e.tp;
+  }
+  return e._cl=c;
+}
+const evDone=e=>!!S.evDone?.[e.id];
+/* 舊存檔：以前看過的單次事件都算經歷過；新的一世從空白開始 */
+function evInit(){
+  if(S.evDone&&typeof S.evDone==='object'&&!Array.isArray(S.evDone))return;
+  S.evDone={};const m=S.evSeen;if(!m||typeof m!=='object')return;
+  for(const e of EVENTS)if(m[e.id]&&'oq'.includes(evCls(e)||'-'))S.evDone[e.id]=1
+}
+/* 選完才算經歷過；「改日再來」不算 */
+function evSettle(ev,label,won){
+  if(!ev||S.dead)return;const c=evCls(ev);
+  if(c==='o'||c==='q'){if(/改日再來/.test(label))(S.evK??={})[ev.id]=S.evN||0;else{evInit();S.evDone[ev.id]=1}}
+  if(ev.fu)(S.evDone??={})[ev.id]=1;
+  if(curArea?.id==='jiuyou'&&won!=null){const F=S.jyFail??={};if(won)delete F[ev.id];else F[ev.id]=(F[ev.id]||0)+1}
+}
+/* 每一趟記一次：各地點的趟數、日常的冷卻、過客間隔 */
+function evTripMark(area,ev){
+  if(!EVX.has(area?.id))return;
+  const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};T.n++;S.evN=(S.evN||0)+1;
+  S.stRun=ev.tnId||ev.fu?(S.stRun||0)+1:0;
+  const c=evCls(ev);
+  if(c==='r'||c==='s'){T.i[ev.id]=T.n;T.c[c==='s'?'s':ev._tp||'misc']=T.n;for(const k in T.i)if(T.n-T.i[k]>EV_ID_CD*2)delete T.i[k]}
+  if(c==='k')(S.evK??={})[ev.id]=S.evN;
+  if(ev.wn)T.w=T.n;
+}
+{const s0=showEvent;showEvent=function(area,ev){evTripMark(area,ev);return s0.apply(this,arguments)}}
+
+/* ---- 故事 ---- */
+let ST_IX=null;
+function stIx(){if(ST_IX)return ST_IX;ST_IX={};for(const e of EVENTS)if(e.tnId&&EVX.has(e.a)){const A=ST_IX[e.a]??={};(A[e.tnId]??=[])[e.tnSeg]=e}return ST_IX}
+const stCan=e=>okEv(e)&&e.ch.some(c=>!c.c||c.c());
+/* 進行中的一條：ready 可以接、hold 占名額、due 到期日（用來排先後） */
+function stInfo(id,segs){
+  const st=S.tn?.[id];if(!st||!(st.s>0)||st.x)return null;const e=segs[st.s+1];if(!e)return null;
+  if(e.sv2){const due=(st.d??-1e9)+svGap(e.a);return {id,e,st,due,ready:svClock()>=due&&stCan(e),hold:true}}
+  const due=((st.m??-999)+e.tnGap)*30,wait=S.m-(st.m??-999)<e.tnGap,able=S.realm>=(e.tnR||0)&&(!e.tnRace||S.race===e.tnRace);
+  const ready=stCan(e);return {id,e,st,due,ready,hold:ready||wait&&able&&e.tnGap<ST_LONG};
+}
+function stList(area){return Object.entries(stIx()[area.id]||{}).map(([id,g])=>stInfo(id,g)).filter(Boolean)}
+/* 奇遇的後續也排進來，跟故事續章同一套 */
+function stReady(area){
+  const L=stList(area).filter(x=>x.ready);
+  for(const e of EVENTS)if(e.fu&&e.fu.includes(area.id)&&!evDone(e)&&okEv(e))L.push({id:e.id,e,st:(S.stFu??={})[e.id]??={},due:0,ready:true});
+  return L.sort((a,b)=>a.due-b.due);
+}
+/* 這一趟一定會接上的續章：排在一般奇遇前面，不被奇遇吃掉 */
+function svDue(area){return (S.stRun||0)<2&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
+function stOpen(area){
+  const L=[];for(const [id,g] of Object.entries(stIx()[area.id]||{})){const e=g[1],st=S.tn?.[id];if(!e||st&&(st.x||st.s>0))continue;
+    if(e.sv2){const d=SV2[id];if(S.realm<d.r||S.realm===d.r&&(S.stage||0)<d.st)continue;L.push([e,d.fade!=null&&S.realm>=d.fade?.2:1])}
+    else if(stCan(e))L.push([e,e.hs&&S.realm>=5?4:e.pri?2:1])}
+  const sum=L.reduce((s,x)=>s+x[1],0);if(!L.length||Math.random()>=ST_OPEN*Math.min(1,sum))return null;
+  let t=Math.random()*sum;for(const [e,w] of L)if((t-=w)<0)return e;return L[0][0];
+}
+function svPick(area){
+  const R=stReady(area);
+  if((S.stRun||0)>=2){R.forEach(x=>x.st.v=1);return null}
+  if(R.length){
+    const must=R.find(x=>(x.st.v||0)>=1);
+    if(must||Math.random()<.5){const x=must||R[0];x.st.v=0;return x.e}
+    R.forEach(x=>x.st.v=1);return null;
+  }
+  return stList(area).filter(x=>x.hold).length<ST_MAX?stOpen(area):null;
+}
+
+/* ---- 其他事件 ---- */
+EVENTS.push({id:'ev_quiet',a:'_quiet',w:0,t:'這一趟風平浪靜。沿路走走停停，沒遇上什麼大事，倒把一路的山色看了個仔細。',ch:[{t:'找塊石頭坐下，調息片刻',r:()=>'你閉目調息，等心靜了才動身。'+XJ(2)},{t:'慢慢走回去',r:()=>'你不急著趕路，走到天黑才回來。'+XJ(1)}]});
+const evLakeBan=(area,e)=>area.id==='lake'&&(e.a==='any'||e.a==='*')&&e.foe!=='九幽魔將'&&LAKEBAN.test(evTx(e));
+/* 日常：同一則隔 20 趟、同一套路隔 5 趟、小景不連出；都在冷卻時挑最久沒見的 */
+function evDaily(area,L){
+  if(!L.length)return null;const T=S.evT?.[area.id]||{n:0,i:{},c:{}},n=T.n+1;
+  const tp=e=>evCls(e)==='s'?'s':e._tp||'misc',ago=e=>n-(T.i[e.id]??-999),tago=e=>n-(T.c[tp(e)]??-999);
+  const a=L.filter(e=>ago(e)>=EV_ID_CD&&tago(e)>=(tp(e)==='s'?2:EV_TP_CD));
+  if(a.length)return a;
+  const b=L.filter(e=>ago(e)>=EV_ID_CD&&tago(e)>1);return b.length?b:null;
+}
+function evTripPick(area){
+  fadeInit();evInit();settleDog();S.recent??=[];
+  if(area.id==='valley'&&qOn('child')&&okEv(CHILDEV))return CHILDEV;
+  const boss=EVENTS.find(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e));if(boss&&S.recent[0]!==boss.id&&Math.random()<.75)return boss;
+  const at=e=>inArea(e,area)||e.a==='any',ban=e=>evLakeBan(area,e);
+  const pri=EVENTS.filter(e=>e.pri&&!e.tnId&&(e.a==='*'||at(e))&&okEv(e)&&!ban(e)&&!(e.foe==='九幽魔將'&&S.recent[0]===e.id));
+  if(pri.length&&Math.random()<.55)return pri[rnd(0,pri.length-1)];
+  const echoId=echoFor(area,null);if(echoId)return {echoId};
+  const story=svPick(area);if(story)return story;
+  const offers=area.tour?EVENTS.filter(e=>e.qo&&inArea(e,area)&&okEv(e)):[];
+  if(offers.length&&Math.random()<((S.fame||0)>=3?.4:.25))return offers[rnd(0,offers.length-1)];
+  const T=S.evT?.[area.id];
+  if(WN[area.id]&&(!T||T.n+1-(T.w??-99)>WN_CD)&&Math.random()<.32){const e=wnEvent(area);if(e)return e}
+  const all=EVENTS.filter(e=>at(e)&&e.w>0&&!e.tnId&&!e.pri&&!e.fu&&okEv(e)&&!ban(e));
+  const daily=all.filter(e=>'rs'.includes(evCls(e)||'-')),lake=area.id==='lake';
+  // 可再遇的（靈物、靈寵、尋仇等）照原本的比重抽，不因單次事件看完就變多
+  const sw=L=>L.reduce((t,e)=>t+e.w,0),keep=all.filter(e=>evCls(e)==='k');
+  if(keep.length&&Math.random()<sw(keep)/sw(all)){const k=keep.filter(e=>(S.evN||0)+1-(S.evK?.[e.id]??-999)>=EV_ID_CD);if(k.length)return evDraw(k,()=>1,1)}
+  let fresh=all.filter(e=>evCls(e)==='o'&&!evDone(e)&&(S.evN||0)+1-(S.evK?.[e.id]??-999)>=EV_ID_CD),share=EV_DAY;
+  if(lake&&!fresh.length){fresh=all.filter(e=>evCls(e)==='o');share=.5}
+  const day=evDaily(area,daily);
+  if(fresh.length&&!(day&&Math.random()<share)){
+    const H=S.realm>=5&&Math.random()<.5?fresh.filter(e=>e.hs):[];
+    return evDraw(H.length?H:fresh,e=>e.d>=3?kDanger():1,1);
+  }
+  return day?evDraw(day,e=>e.d>=3?kDanger():1,1):EVENTS.find(e=>e.id==='ev_quiet');
+}
+{const pe=pickEvent;pickEvent=function(area){return EVX.has(area.id)?evTripPick(area):pe(area)}}
+/* 奇遇：看過的本世不再出，都看完就改抽一般事件；墜星湖看完才回頭 */
+{const q0=qyPool;qyPool=function(area){const L=q0(area);evInit();const f=L.filter(e=>!evDone(e));return area.id==='lake'&&!f.length?L:f}}
+
+/* ---- 九幽：同一關輸了再來，勝算每次加 5%，最多加到 35% ---- */
+const JY_UP=5,JY_CAP=35;
+const jyFails=()=>curArea?.id==='jiuyou'&&curEv?S.jyFail?.[curEv.id]||0:0;
+function jyLift(o,run){const n=jyFails();if(!n||o.win>=JY_CAP)return o;
+  const want=Math.min(JY_CAP,o.win+n*JY_UP);let lo=o.p,hi=.97,p=hi,w=run(hi);
+  if(w>want)for(let i=0;i<9;i++){p=(lo+hi)/2;w=run(p);if(Math.abs(w-want)<.6)break;if(w<want)lo=p;else hi=p}
+  // 只調難度還不夠（裝備、招式太弱）：再減對方的攻勢
+  let atk=1;if(w<want-.6){p=.97;let a=.2,b=1;for(let i=0;i<9;i++){atk=(a+b)/2;w=run(p,atk);if(Math.abs(w-want)<.6)break;if(w<want)b=atk;else a=atk}}
+  return {...o,p,win:Math.round(clamp(w,1,99)),up:n,...(atk<1?{atk}:{})};
+}
+/* 沒動界心就打退九幽之主：讓「界心」最後一段再開，可以回去重選 */
+function jyReopen(){const st=S.tn?.jy_jiexin;if(S.flags?.jyHeart2==='n'&&S.flags.jyRepel&&st?.x){st.x=0;st.s=2;return true}return false}
+{const p0=jyPick;jyPick=function(){jyReopen();return p0.apply(this,arguments)}}

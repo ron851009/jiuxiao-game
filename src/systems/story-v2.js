@@ -1,34 +1,13 @@
-const SV2={},SV2_OPEN=.065;
-/* 新故事線（v2 定稿）：四段故事，同一地點同時只走一條。
-   開頭：沒有進行中的新故事時，每趟約 6.5% 遇到開頭；境界到「淡出」那階後，還沒開頭的機會降到五分之一。
-   接續：上一段結束後至少隔 7 遊戲日（墜星湖 1 日）才算一次有效回訪；第一次約一半接上，第二次一定接上。
-   當趟真的抽中主線優先事件就讓主線先，這趟不算回訪；主線候選在池裡但沒抽中時，故事照常先於過客與普通事件。拒絕是暫停（pause），不記完成，之後可再遇。轉世角色重建，進度全清。 */
+const SV2={};
+/* 新故事線（v2 定稿）：四段故事。開頭、接續、名額都由 event-flow.js 的 svPick 統一安排；境界到「淡出」那階後，還沒開頭的機會降到五分之一。
+   上一段結束後至少隔 7 遊戲日（墜星湖 1 日）才算有效回訪。拒絕是暫停（pause），不記完成，之後可再遇。轉世角色重建，進度全清。 */
 const svGap=a=>a==='lake'?1:7,svClock=()=>S.m*30+(S.day||0);
 const svSt=id=>S.tn?.[id]||{s:0,x:0,f:''};
 function svDef(a,id,name,role,src,o){
   const _r=TN(a,id,name,role,src,{});TNP[id].v2=1;SV2[id]={a,r:o.r,st:o.st||0,fade:o.fade};
   for(const e of EVENTS)if(e.tnId===id){e.w=0;e.sv2=1;const n=e.tnSeg;e.c=()=>{const st=svSt(id);return !st.x&&st.s===n-1}}
 }
-function svActive(area){return Object.keys(SV2).find(id=>SV2[id].a===area.id&&svSt(id).s>0&&!svSt(id).x)}
-/* 這一趟一定會接上的續章（已錯過一次、間隔也夠）：排在一般奇遇前面，不被奇遇吃掉 */
-function svDue(area){const cur=svActive(area);if(!cur)return false;const st=svSt(cur);return (st.v||0)>=1&&svClock()-(st.d??-1e9)>=svGap(area.id)}
 const svSeg=(id,n)=>EVENTS.find(e=>e.tnId===id&&e.tnSeg===n);
-function svPick(area){
-  const cur=svActive(area);
-  if(cur){const st=tns(cur);if(svClock()-(st.d??-1e9)<svGap(area.id))return null;
-    if((st.v||0)>=1||Math.random()<.5){st.v=0;return svSeg(cur,st.s+1)||null}st.v=1;return null}
-  const L=Object.keys(SV2).filter(id=>SV2[id].a===area.id&&!svSt(id).x&&svSt(id).s===0&&(S.realm>SV2[id].r||S.realm===SV2[id].r&&(S.stage||0)>=SV2[id].st));if(!L.length)return null;
-  const W=L.map(id=>SV2[id].fade!=null&&S.realm>=SV2[id].fade?.2:1),tw=W.reduce((s,x)=>s+x,0);
-  if(Math.random()>=SV2_OPEN*tw/L.length)return null;
-  let t=Math.random()*tw;for(let i=0;i<L.length;i++)if((t-=W[i])<0)return svSeg(L[i],1);return svSeg(L[0],1);
-}
-/* 先照原本順序抽一次：這趟真的抽中主線／找孩子／九幽魔將就照出、不算回訪；沒抽中才看故事（不重抽主線、不改它的機率） */
-{const pe=pickEvent;pickEvent=function(area){
-  const e=pe(area);if(e&&(e.pri||e===CHILDEV))return e;
-  const echoId=echoFor(area,e);
-  return echoId?{echoId}:svPick(area)||e;
-}}
-
 svDef('valley','v2_seed','藥圃借種人','谷中的老人',`
 # 1
 谷口的老松下，一個穿灰布衣的老人攔住你，往你手裡塞了一包種子，紙包還是溫的：「借你種，秋天還我。」

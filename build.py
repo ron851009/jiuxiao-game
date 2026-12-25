@@ -82,7 +82,7 @@ EVENT_NAMES = (
 EVENT_MARKERS = [f'/* @jx:events/{name} */\n'.encode() for name in EVENT_NAMES]
 EVENT_TOKEN = re.compile(rb'^/\* @jx:events/[^\n]+ \*/\n', re.M)
 EVENT_CALL = re.compile(r"^(T(?:V(?:J1|[HLJX])?|N[HJ]?))\(([^\n\x60]*)\x60\n([^\x60]+)^\x60([^\n]*)\);\n", re.M)
-EVENT_DIGEST = '33592dfac233bcdc834229f2bba704cdba369929449b9e68a4525120138da17a'
+EVENT_DIGEST = '2f706264281c64f2f66f48c3b737c5885d000e48586c58f09c48775d55e84bcf'
 
 
 def event_scripts(template, directory):
@@ -420,8 +420,10 @@ SYSTEM_ANCHORS = {
     'pet-molin': b'PETS.molin=',
     'pet-adoption': b'function adoptOrAsk(',
     'law-insight': b'function lawCapped(',
-    'story-v2': b'const SV2={},SV2_OPEN=',
+    'story-v2': b'const SV2={};',
     'story-v2-tales': b'const SV2_TALES=',
+    'event-flow': b'const ST_MAX=',
+    'qiyu-tales': b'const QX_AREAS=',
     'abyss-combat': b"if(k==='fight'&&S){if(curArea?.id==='jiuyou')",
     'abyss-artifacts': b'const JYANC=',
     'quest-abyss-intro': b'{const qm=questModal;questModal=function(tab){qm(tab)',

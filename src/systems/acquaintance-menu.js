@@ -38,7 +38,7 @@ const ECHOES={
 // 林口的燈只認本世相處當下的選擇，獨立於遊歷的四段故事。
 const LAMP_ECHO={n:'林口的長明燈',text:'黑霧裡，一點燈火穩穩地亮著。一名年輕散修循光走出山林，回身朝老槐樹行了一禮。「也不知是哪位前輩留下的燈。若非這點光，今夜怕是走不出來了。」他從你身旁走過。燈座下那枚聚靈陣石，正映著一彎月牙。'};
 function lampReady(area){
-  return area.id==='mist'&&!area.tour&&!S.storyFollow&&!S.pendJ&&!svActive(area)&&echoReady('linLamp');
+  return area.id==='mist'&&!area.tour&&!S.storyFollow&&!S.pendJ&&!svDue(area)&&echoReady('linLamp');
 }
 function echoReady(id){
   const rec=S.echoBook?.[id],st=svSt(id);
@@ -46,7 +46,7 @@ function echoReady(id){
   return !!rec&&rec.seen==null&&st.x&&svClock()-st.d>=ECHO_DAYS;
 }
 function echoFor(area,event){
-  if(event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svActive(area))return;
+  if(event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svDue(area))return;
   return Object.keys(ECHOES).find(id=>SV2[id].a===area.id&&!!ECHOES[id].field!==!!area.tour&&echoReady(id));
 }
 function echoLink(id){
