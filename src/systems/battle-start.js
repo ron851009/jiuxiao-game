@@ -28,7 +28,8 @@ function btStart0(){const mmp=100+Math.round((S.base||0)*5)+(dragonEq('zhu')?30:
 /* 一般戰鬥的真實勝算：難度照 odds() 不變，顯示的是照規矩手動打的勝率（含防具、招式、同行的人） */
 const btMemo=new Map();
 function btReal(fe){
-  const sv=[lastOdds,lastScaled],p=odds(fe.e,fe.el)/100,lo=lastOdds;[lastOdds,lastScaled]=sv;
+  // fe.e 已經含宗門任務的難度，odds() 會再加一次，先扣回來
+  const tk=curArea?.org&&!curArea.dabi&&curTask?curTask.lv||0:0,sv=[lastOdds,lastScaled],p=odds(fe.e-tk,fe.el)/100,lo=lastOdds;[lastOdds,lastScaled]=sv;
   if(p>=1)return {p,win:100,lo};
   const el=fe.el||curEl,sk=skill(),mul=sk[1]*(sk[2]&&KE[sk[2]]===el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1),z=btStart0(),e=curEv?.dabiBoss?125:100;
   const k=[p,mul,armorRed(),z.h,z.m,z.mmp,e,fe.ally?1:0,S.gf].join();

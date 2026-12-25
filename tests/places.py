@@ -417,6 +417,14 @@ def run(browser, width, height):
             ev('BT=null;curEv=null;closeModal();0')
             w.append(n)
         check(all(a < b for a, b in zip(w, w[1:])), f'武器、防具、強化都會提高顯示的勝算 {w}')
+    # V17.6.74 宗門任務難度只算一次：選項的難度與開打的難度相同
+    if width == 390:
+        char(gear + "S.arts=[];S.eq={}")
+        r = ev("(()=>{const out=[],ot=curTask;curEv={n:'試',t:'任務。',foe:'試妖',ch:[]};curEl='';for(const lv of [-1,0,1,2,4]){curArea={n:'任務',org:1};curTask={lv,tb:0};const a=odds(lvl()),f={...lastOdds};startBattle(0,f);out.push([lv,a,Math.round(BT.p*100),Math.round(BT.sp*100),lastOdds.e-lvl()]);BT=null}"
+               "curArea=AREAS[1];curTask={lv:4,tb:0};const a=odds(lvl()),f={...lastOdds};startBattle(0,f);out.push([9,a,Math.round(BT.p*100),0,9]);BT=null;curTask=ot;curEv=null;closeModal();return out})()")
+        check(all(x[1] == x[2] for x in r) and [x[4] for x in r[:5]] == [-1, 0, 1, 2, 4], f'宗門任務難度只算一次 {r}')
+        w = [x[3] for x in r[:5]]
+        check(w == sorted(w, reverse=True) and w[0] > w[4], f'任務越難勝算越低 {w}')
     # 結算後進地點頁：返回先回清單，再回首頁
     for id in AREAS[:1] + TOURS:
         char(gear + "S.m=240")

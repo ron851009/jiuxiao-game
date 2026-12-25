@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.68"}
+html.jx-test{--jx-test:"-test.69"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"35 張人物圖依種族、性別、境界切換；一般戰鬥勝算改為實際勝率；地點頁返回先回清單。";display:block}
+html.jx-test .foot::before{content:"宗門任務戰鬥難度只算一次，請試極難、絕境任務。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -699,7 +699,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.73</span>：人物圖上線：人族女性、半妖與古魔的男女各有七張，首頁、突破與渡劫的畫面照種族、性別、境界自動換圖。途中一般戰鬥的勝算改成實際勝率，武器、防具與強化都會反映在數字上，難度不變。結算後從地點頁按返回，會先回到歷練或遊歷的清單。</p>
+  <p class="foot"><span class="jx-release">V17.6.74</span>：修正宗門任務的戰鬥難度重複計算：以前開打時會把任務難度多算一次，現在只算一次。難、極難與絕境任務會比之前好打，易的任務稍微變難，回到原本的設計。</p>
 </section>
 </div>
 
@@ -3967,7 +3967,8 @@ function btStart0(){const mmp=100+Math.round((S.base||0)*5)+(dragonEq('zhu')?30:
 /* 一般戰鬥的真實勝算：難度照 odds() 不變，顯示的是照規矩手動打的勝率（含防具、招式、同行的人） */
 const btMemo=new Map();
 function btReal(fe){
-  const sv=[lastOdds,lastScaled],p=odds(fe.e,fe.el)/100,lo=lastOdds;[lastOdds,lastScaled]=sv;
+  // fe.e 已經含宗門任務的難度，odds() 會再加一次，先扣回來
+  const tk=curArea?.org&&!curArea.dabi&&curTask?curTask.lv||0:0,sv=[lastOdds,lastScaled],p=odds(fe.e-tk,fe.el)/100,lo=lastOdds;[lastOdds,lastScaled]=sv;
   if(p>=1)return {p,win:100,lo};
   const el=fe.el||curEl,sk=skill(),mul=sk[1]*(sk[2]&&KE[sk[2]]===el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1),z=btStart0(),e=curEv?.dabiBoss?125:100;
   const k=[p,mul,armorRed(),z.h,z.m,z.mmp,e,fe.ally?1:0,S.gf].join();
