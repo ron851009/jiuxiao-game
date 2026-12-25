@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 url='https://jiuxiao-test.pages.dev/'
-html=Path('index.html').read_text()
+html=Path('index.html').read_text().replace('var COVER_ON=true', 'var COVER_ON=false')
 slot='jiuxiao_map_rebased_v1_slot_1'
 with sync_playwright() as pw:
     b=(pw.webkit.launch(executable_path=pw.webkit.executable_path) if os.getenv('WEBKIT')

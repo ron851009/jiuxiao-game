@@ -16,7 +16,7 @@ def check(ok, label):
 
 def run(browser, width, height):
     print(f'--- {width}x{height} ---', flush=True)
-    html = (ROOT / 'index.html').read_text(encoding='utf8')
+    html = (ROOT / 'index.html').read_text(encoding='utf8').replace('var COVER_ON=true', 'var COVER_ON=false')
     assert html.count(ANCHOR) == 1
     html = html.replace(ANCHOR, 'window.__ev=s=>eval(s);' + ANCHOR)
     ctx = browser.new_context(viewport={'width': width, 'height': height}, has_touch=True, is_mobile=True, service_workers='block')

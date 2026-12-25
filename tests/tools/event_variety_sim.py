@@ -2,7 +2,7 @@
 import json,sys
 from playwright.sync_api import sync_playwright
 src=sys.argv[1];out=sys.argv[2]
-html=open(src,encoding='utf-8').read().replace('function startBattle(j,fe){','window.__ev=s=>eval(s);function startBattle(j,fe){',1)
+html=open(src,encoding='utf-8').read().replace('var COVER_ON=true', 'var COVER_ON=false').replace('function startBattle(j,fe){','window.__ev=s=>eval(s);function startBattle(j,fe){',1)
 URL='https://ron851009.github.io/jiuxiao-game/'
 INIT="""(()=>{let a=1;window.__seed=s=>{a=s>>>0||1};Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})()"""
 SIM=r"""(()=>{closeModal();

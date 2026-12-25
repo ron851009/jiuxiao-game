@@ -240,3 +240,11 @@ V17.6.14-test.5 修正續融多耗壽元。舊版讀取已完成 239 個月的�
 - 測試在 `tests/race_words.py`。
 - 九幽補圖：外圍（L1）、中層（L2）整層共用一張；`JY_LORD_ART` 是「成為九幽之主」四段；`JY_FIN_ART` 是任務「九幽之謎」的三種終局。`05-jiuyou-lord.jpg` 已由 10 取代，檔案保留、沒有使用。
 - 天工玉：`jadeLine(a)` 是清單上每件法寶那一行；`#enhAskJade` 是確認彈窗裡的開關，與清單上方的開關共用 `enhJade`。
+
+## V17.6.79｜封面、備份提醒、執念入道暫停開放
+
+- 封面在 `device-tips.js`：每次開啟先顯示 `#cover`，按「進入遊戲」才進去；手機瀏覽器另附加到主畫面的教學（`coverTip`），從主畫面開啟、電腦或按過「不再提示」就只有封面。iPhone 主畫面版與 Safari 的存檔是分開的，所以要在開始玩之前提示；已有存檔時改成先教匯出。
+- `COVER_ON` 只給測試用：其他測試把它換成 false，直接進遊戲。讀檔後才跳出的視窗由 `setDialogOpen` 的包裝把封面放回最上層。
+- 備份提醒 `tipBak`：`S.flags.bakR` 記已提醒過的最高境界（每一世），`jx_tip_bak` 記這台裝置上次提醒的時間；只在首頁閒著時出現。
+- 執念入道：`mode-menu.js` 的 `FATE_OPEN` 改成 true 就重新開放。說明頁原文在 `tests/fate-guide.txt`。資料、劇情、舊存檔流程都沒動；`tests/mobile.py` 會打開開關走一遍序章。
+- 測試在 `tests/tips.py`。

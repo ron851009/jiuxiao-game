@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 URL = 'https://ron851009.github.io/jiuxiao-game/'
 ROOT = Path(__file__).resolve().parents[1]
-html = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'index.html').read_bytes()
+html = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'index.html').read_bytes().replace(b'var COVER_ON=true', b'var COVER_ON=false')
 a = b'function startBattle(j,fe){'
 html = html.replace(a, b'window.__ev=s=>eval(s);' + a)
 fails = []

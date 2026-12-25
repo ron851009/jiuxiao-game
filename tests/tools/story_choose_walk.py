@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 src = sys.argv[1]
 only = sys.argv[2].split(',') if len(sys.argv) > 2 and sys.argv[2] and not sys.argv[2].startswith('--') else None
 demo = '--demo' in sys.argv
-html = open(src, encoding='utf-8').read().replace('function startBattle(j,fe){', 'window.__ev=s=>eval(s);function startBattle(j,fe){', 1)
+html = open(src, encoding='utf-8').read().replace('var COVER_ON=true', 'var COVER_ON=false').replace('function startBattle(j,fe){', 'window.__ev=s=>eval(s);function startBattle(j,fe){', 1)
 URL = 'https://ron851009.github.io/jiuxiao-game/'
 
 JS = r"""(A)=>{const [ONLY,DEMO]=A;closeModal();const R0=Math.random;const out={};

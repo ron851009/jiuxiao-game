@@ -483,6 +483,7 @@ SYSTEM_ANCHORS = {
     'guardians': b'const GUARD={',
     'scene-art': b'const LW_ART={',
     'realm-words': b'const rxField=',
+    'device-tips': b'const TIPV={',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]
 SYSTEM_TOKEN = re.compile(rb'^/\* @jx:systems/[^\n]+ \*/\n', re.M)

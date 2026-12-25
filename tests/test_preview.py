@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
-html=Path('index.html').read_text()
+html=Path('index.html').read_text().replace('var COVER_ON=true', 'var COVER_ON=false')
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     errors=[]

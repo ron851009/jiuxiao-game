@@ -23,7 +23,8 @@ NAME = '回歸甲'
 def home_close(html):
     """這套檢查寫在「關閉就回主畫面」的時期；逐層返回與點空白由 tests/nav.py 驗證。"""
     return (html.replace(b'function navBack(){', b"function navBack(){navStack=[];navRoot='';", 1)
-            .replace(b'function navTidy(){', b'function navTidy(){return;', 1))
+            .replace(b'function navTidy(){', b'function navTidy(){return;', 1)
+            .replace(b'var COVER_ON=true', b'var COVER_ON=false', 1))
 
 
 def seclude_tap(p, a):
@@ -49,7 +50,7 @@ def run(browser, baseline, width):
     errors = []
     print(f'--- {width}px ---', flush=True)
 
-    def open_game(root, test, data=None, fixture=False):
+    def open_game(root, test, data=None, fixture=False, fate=False):
         page = browser.new_page(viewport={'width': width, 'height': 812},
                                 has_touch=True, is_mobile=True, service_workers='block')
         page.set_default_timeout(5000)
@@ -59,6 +60,8 @@ def run(browser, baseline, width):
                'https://ron851009.github.io/jiuxiao-game/')
         html = (root / 'index.html').read_bytes()
         html = home_close(html)
+        if fate:  # 執念入道的入口目前關著，流程照樣要能走
+            html = html.replace(b'var FATE_OPEN=false', b'var FATE_OPEN=true')
         if fixture:
             anchor = b'function startBattle(j,fe){'
             assert html.count(anchor) == 1
@@ -135,7 +138,7 @@ def run(browser, baseline, width):
     old.close()
     # 在隔離的正式版副本走完前兩段，再把合成存檔帶到測試版。
     for route, prefix in [('revenge', 'rev'), ('cure', 'cur')]:
-        story = open_game(baseline, False)
+        story = open_game(baseline, False, fate=True)
         story.locator('[data-m=introok]').tap()
         story.fill('#nmIn', NAME)
         story.locator('[data-m=begin]').tap()

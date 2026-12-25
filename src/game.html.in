@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.73"}
+html.jx-test{--jx-test:"-test.74"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"九幽補圖、天工玉顯示、種族境界用詞、對手名稱。";display:block}
+html.jx-test .foot::before{content:"封面與加到主畫面教學、備份提醒、執念入道暫停開放。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -183,6 +183,13 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-sq{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #6b706a;border-radius:10px;background:#1a1f1ccc}
 .h2-sq svg{width:24px;height:24px;fill:#f3ead2}
 .h2-tide{align-self:flex-start;min-height:44px;padding:0;border:0;background:none}
+#h2 .h2-fnote{align-self:flex-start;margin:6px 0 0;padding:3px 10px;border-radius:7px;background:#0d0f0ecc;font-size:12.5px;line-height:1.5;color:#e4d3ab}
+.tip-card{position:fixed;z-index:30;left:50%;top:calc(var(--safe-top) + 104px);width:min(408px,calc(100% - 28px));transform:translateX(-50%);padding:14px 16px;border:1px solid #a07a3c;border-radius:14px;background:#1a1b17f5;box-shadow:0 10px 30px #000a;animation:fade .3s ease}.tip-card p{margin:0 0 12px;font-size:15.5px;line-height:1.6;color:var(--ink)}.tip-card div{display:flex;gap:10px}.tip-card button{flex:1;min-height:46px;border:1px solid #5c635e;border-radius:10px;background:none;color:var(--ink);font-size:15.5px}.tip-card button.go{border-color:var(--gold);background:var(--gold);color:#1a1408;font-weight:700}
+#cover{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ink);background:linear-gradient(#0d0f0e66,#0d0f0e00 26%,#0d0f0e00 42%,#0d0f0ee6 74%,#0d0f0e),url(./img/art/wild.webp) 38% 40%/cover #0d0f0e}#cover::backdrop{background:#0d0f0e}
+.cv-in{height:100%;max-width:440px;margin:0 auto;padding:calc(var(--safe-top) + 7vh) 18px calc(14px + var(--safe-bot));display:flex;flex-direction:column;gap:12px;overflow-y:auto}.cv-in header{text-align:center;margin-bottom:auto}.cv-in h1{margin:0;font-size:46px;letter-spacing:.08em;line-height:1.3;color:#f6eedb;text-shadow:0 2px 14px #000,0 0 3px #000}.cv-in header p{margin:2px 0 0;font-size:16px;color:#efe4c8;text-shadow:0 1px 6px #000,0 0 2px #000}
+.cv-tip{padding:14px 16px;border:1px solid #6d5a34;border-radius:16px;background:#141816f2}.cv-tip>b{font-size:19px;color:var(--gold)}.cv-tip p{margin:3px 0 0;font-size:14.5px;line-height:1.55;color:#cfc8b8}.cv-tip p.r{color:#f0a08f}.cv-tip ol{list-style:none;margin:10px 0;padding:0;display:grid;gap:7px}.cv-tip li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.4}.cv-tip svg,.cv-tip img{flex:none;width:34px;height:34px;border-radius:9px}.cv-tip svg{padding:6px;background:#2c352f;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.cv-tip>div{display:flex;gap:10px;margin-top:10px}.cv-tip button{flex:1;min-height:44px;border:1px solid #5c635e;border-radius:10px;background:none;color:var(--ink);font-size:15px}.cv-tip [data-cv=code]{border-color:var(--gold);color:var(--gold);font-weight:700}
+.cv-in footer{text-align:center}.cv-in footer .go{width:100%;min-height:56px;border:1px solid var(--gold);border-radius:13px;background:var(--gold);color:#1a1408;font-size:20px;font-weight:900}.cv-in footer .go:focus{outline:0}.cv-in footer small{display:block;margin-top:8px;font-size:12.5px;color:#a19c8f}
+@media(max-height:620px){.cv-in{padding-top:calc(var(--safe-top) + 14px);gap:8px}.cv-in h1{font-size:34px}.cv-tip{padding:10px 14px}.cv-tip ol{margin:7px 0;gap:5px}.cv-tip li{font-size:15px}.cv-tip svg,.cv-tip img{width:29px;height:29px}.cv-tip p{font-size:13.5px}.cv-in footer .go{min-height:50px}.cv-in footer small{margin-top:4px}}
 #h2 .h2-tide{color:#ffb3a6;font-size:13px;padding:6px 12px;min-height:36px;margin-top:6px;border:1px solid #8a3a30;border-radius:8px;background:#3a1512e6}
 .h2-low{position:relative;margin-top:auto;display:grid;gap:8px;padding-top:40px}
 .h2-low::before{content:"";position:absolute;inset:0 -16px -10px;background:linear-gradient(#0d0f0e00,var(--bg) 88px);z-index:-1}
@@ -641,6 +648,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .fate-opt.sel,.fate-mode-btn.sel{border-color:#e5c372;background:linear-gradient(180deg,#2d2413,#1b1710);box-shadow:0 0 0 1px rgba(229,195,114,.48),0 0 15px rgba(212,180,106,.2)}
 .fate-opt b,.fate-mode-btn b{display:block;font-size:15px;color:var(--gold);margin-bottom:3px;line-height:1.35}
 .fate-opt.sel b,.fate-mode-btn.sel b{color:#fae09e}
+.card .fate-mode-btn:disabled{opacity:1;border-style:dashed;background:#121513;cursor:default}.fate-mode-btn:disabled b{color:#8d8a80}.fate-mode-btn:disabled small{color:#8d8a80}
 .fate-opt small,.fate-mode-btn small{display:block;font-size:12.5px;color:#c4bdb0;line-height:1.48}
 .fate-mode-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
 .mail-box{border:1px solid #4a3d24;border-radius:8px;background:linear-gradient(180deg,#1a1711,#131513);padding:12px 13px;margin:8px 0 12px}
@@ -699,7 +707,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.78</span>：九幽外圍、中層、決戰後的抉擇、成為九幽之主四段與「九幽之謎」三種終局都補上場景圖。場景圖改成鋪滿畫面上半部；轉場先遮住首頁再淡入；仙道階靈物從遇到到收服都用自己的圖。煉器清單每件法寶直接寫天工玉持有數，確認強化時可以當場開關。半妖、古魔的說明、存檔與指引改用自己的境界名；所有戰鬥都標出對手是誰。重新開始與匯入會說明哪個舊角色會被蓋掉。</p>
+  <p class="foot"><span class="jx-release">V17.6.79</span>：打開遊戲先看到封面，按「進入遊戲」才開始；手機瀏覽器會教你先加到主畫面再玩。每升一個大境界、或滿 7 天，提醒一次匯出存檔碼。執念入道重新製作中，暫不開放新角色選擇，以前的執念存檔照樣可以繼續玩。</p>
 </section>
 </div>
 
@@ -2252,18 +2260,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>古魔遺族：減傷 +10%、勝算 +5%，築基覺醒古魔血脈後修煉 +5%，境界越高魔紋越多越強（沒覺醒「控魔」時，每道魔紋衝關 −1%）；但心魔關 −5%、天劫雷傷 +10%，正道宗門有戒心。可以靠行善、名聲洗白。</li>
 <li>半妖與古魔遺族的境界名稱、突破用語都和人族不同，大圓圈下方會標註「相當於人族…」。</li>
 </ul></li>
-<li><b>入道方式</b>：創角完成後選擇這一世的模式。<b>自由問道</b>：照原本沒有主線約束的方式修仙。<b>執念入道</b>：背負一段開局恩怨踏入仙途，目前開放「悔婚雪恥」與「奇藥救親」（「商會重債」之後推出）。
-<ul>
-<li>以五段序章開場，男角、女角各有不同的對象、信物與稱呼。</li>
-<li>主畫面會出現「主線」橫條：平時低調，達成條件或有新劇情時亮起金框，點進去接著走。</li>
-<li><b>執念未了結前</b>（新版首頁，只限改版後才開始的角色；改版前的存檔照樣有「江湖」）：畫面只留主線要用的功能。底部第二格是「坊市」；委託板、仙途指引、任務、人際先不出現，訪客與口信也先不來，歷練中遇到的人好感照記。了結後全部開放，第二格變回「江湖」。支線、里程碑獎勵、續命與章回紀錄都在「主線」頁（奇藥救親要踏入煉氣、坊市開放後，才能送藥回鄉）；已有道侶時，點名字可以找到道侶。</li>
-<li>煉氣、築基、金丹各有主線小任務，突破築基、金丹會觸發大境界事件；沿途另有 10 則江湖奇遇，輪完前不重複。</li>
-<li>修到金丹中期還沒了結恩怨，會遇到「心結瓶頸」：橫條亮紅框，修為卡在九成（這段期間閉關，修為不再增加的月份不扣輔修靈石），要依提示完成主線（悔婚雪恥是赴青雲台了斷；奇藥救親依進度是赴血丹窟、回丹房煉九陽續髓丹，或替阿禾討回公道）才能繼續突破。</li>
-<li><b>略過小任務</b>：小任務沒做完也可以直接突破（煉氣→築基、築基→金丹），金丹中期也會直接進入終章。突破前的「衝關之前」視窗、金丹初期的主線橫條與終章來信，會列出將被略過的任務與少拿的獎勵（任務完成獎勵、該階段最後一項的丹藥，以及可能拿到的破綻）。</li>
-<li><b>任務獎勵與進度</b>：小任務與大任務完成時，除了選項本身的收穫，還會另外發放黃字的【任務完成獎勵】（修為依該境界一小層的 5%～15%、靈石；每個境界最後一項小任務與大任務另有丹藥或材料）。任務要求的「外出歷練或下山遊歷 N 次」兩者都算；「宗門任務 N 則」包含任務清單與找上門的事。主線橫條上的紅字是目前進度，做滿會變成金色。</li>
-<li><b>破綻</b>：最後一戰「正面決戰」每條破綻 +10% 勝算；破綻 5 條以上或心境 85 以上時，第三個選項的勝算是 88%。</li>
-<li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石，最多預先續到 30 年後；續滿時按鈕會變灰，不會白扣）。閉關按鈕上方會顯示阿禾還能撐多久、閉關一年／十年後剩多少（紅字表示有危險）；閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前也會提醒。九陽續髓丹只能自己煉，不能找人代煉。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品；丹道或藥材不足時主線會寫明還差什麼，炸爐蠱母不會消失，補齊藥材可再煉）；丹藥品級決定阿禾醒來後的樣子，極品時阿禾會覺醒靈根、成為修士。</li>
-</ul></li>
+<li><b>入道方式</b>：創角完成後選擇這一世的模式，目前開放<b>自由問道</b>，照自己的步調修仙，沒有主線約束。<b>執念入道重新製作中，暫未開放</b>；以前開始的執念存檔照樣可以讀取、繼續遊玩，跟著首頁的「主線」提示走就行。</li>
 <li><b>創角擲骰</b>：天資可無限次重擲，滿意了再入山修行。前世印記固定，不受重擲或半妖的對應天資修正影響。</li>
 <li><b>靈根</b>：決定修煉速度。天靈根最快，再來是雙、三、四靈根，偽靈根最慢（不到天靈根的三分之一）。四靈根、偽靈根閉關較易頓悟，服用增加修為的丹藥藥效也較好（四靈根 +20%、偽靈根 +35%），而且大器晚成、壽元較長（四靈根 +5%、偽靈根 +10%）。</li>
 <li><b>根骨</b>：影響壽元、戰鬥勝算、逃跑把握、突破。</li>
@@ -2273,7 +2270,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
-<li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。中間最多兩條：上面一條是最急的提醒（受傷、被追捕、被記過、心中有愧；阿禾只剩 3 年或玉棺只剩 10 年內會排到最前面），其餘點「還有」看全部狀態；下面一條是主線或指引，只寫重點，點開看全文。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
+<li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。中間最多兩條：上面一條是最急的提醒（受傷、被追捕、被記過、心中有愧），其餘點「還有」看全部狀態；下面一條是主線或指引，只寫重點，點開看全文。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
 <li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）；歷練與遊歷的結果頁，點上方山水等於「回洞府」。歷練與遊歷的面板可以選「傳送陣」：付靈石換一日來回，出發時才扣；靈石不足時選不上，會用紅字寫明費用與目前靈石。結果頁的綠字是得到的，紅字是失去的；出關時「要處理的事」可以直接點過去，辦完按返回會回到出關頁。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
 <li><b>人物圖</b>：首頁與突破、渡劫的畫面會照種族、性別換成自己的樣子，每升一個大境界換一張。</li>
@@ -2501,7 +2498,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>五個獨立角色存檔槽</b>：按右上角「存檔」可查看 1～5 號槽（顯示道號、境界、宗門、年歲與存檔時間），支援一鍵切換角色（切換前會自動保存當前進度）、在空槽開新局體驗不同宗門與流派，或二次確認刪除舊檔；舊版單一存檔會自動承接至 1 號槽。</li>
 <li><b>存檔碼備份與跨裝置</b>：各槽位皆可獨立匯出／匯入 JXXL1: 存檔碼（匯入只會覆蓋目前選中的槽位，不影響其他槽位）。存檔碼內容不完整會直接拒絕匯入；萬一載入時出錯，原本的存檔會自動還原。</li>
 <li><b>未儲存提醒</b>：如果瀏覽器拒絕寫入（空間不足、隱私模式等），狀態列會出現紅字「尚未儲存」，存檔視窗也會提醒，請先複製存檔碼備份。</li>
-<li>本機槽位僅存在這台裝置的瀏覽器裡，換手機、換瀏覽器或清除瀏覽資料都會讓本機存檔消失，重要進度請記得匯出存檔碼備份。</li>
+<li>本機槽位僅存在這台裝置的瀏覽器裡，換手機、換瀏覽器或清除瀏覽資料都會讓本機存檔消失，重要進度請記得匯出存檔碼備份。每升一個大境界、或距離上次提醒滿 7 天，首頁會提醒一次；按「立即匯出」直接到存檔頁的備份區。</li>
+<li><b>加到主畫面</b>（手機）：iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 按右上角選單 →「加到主畫面」。之後從圖示進來就是全螢幕，存檔也較不易被清除。打開遊戲的封面會教一次，不想看可以按「不再提示」。<b>iPhone 主畫面版的存檔和 Safari 是分開的</b>：最好先加好再開始玩；已經玩了的，先在 Safari 匯出存檔碼，再到主畫面版按「已有存檔？匯入」貼上。</li>
 </ul>
 </div></details>
 
@@ -5052,7 +5050,7 @@ function renderFateBar() {
   tag.textContent = '主線';
   if (!S.fate) {
     bar.classList.add('ready');
-    txt.textContent = '選擇「執念入道」或「自由問道」';
+    txt.textContent = FATE_OPEN ? '選擇「執念入道」或「自由問道」' : '選擇入道方式';
     sub.textContent = '點擊開啟開局模式選擇視窗';
     act.textContent = '選擇 ›';
     return;
@@ -5233,6 +5231,7 @@ Object.assign(OH,{
 /* @jx:systems/guardians */
 /* @jx:systems/scene-art */
 /* @jx:systems/realm-words */
+/* @jx:systems/device-tips */
 
 }
 </script>

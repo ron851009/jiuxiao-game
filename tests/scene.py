@@ -17,7 +17,7 @@ def check(ok, label):
 
 def run(browser, width, height):
     print(f'--- {width}x{height} ---', flush=True)
-    html = (ROOT / 'index.html').read_text(encoding='utf8')
+    html = (ROOT / 'index.html').read_text(encoding='utf8').replace('var COVER_ON=true', 'var COVER_ON=false')
     assert html.count(ANCHOR) == 1
     html = html.replace(ANCHOR, 'window.__ev=s=>eval(s);' + ANCHOR)
     ctx = browser.new_context(viewport={'width': width, 'height': height}, has_touch=True, is_mobile=True, service_workers='block')
@@ -522,7 +522,7 @@ def run(browser, width, height):
     check(ev("$('modal').open"), '入道方式點空白不會關閉')
     p.reload(); p.wait_for_timeout(500)
     ev("if(!$('modal').open)$('h2').querySelector('[data-h=line]').click();0"); low('重新載入後入道方式')
-    tap('#card [data-m=mode_select][data-id=fate]'); tap('#card [data-m=mode_confirm]'); low('擇定執念')
+    ev('FATE_OPEN=true;openModePick();0'); tap('#card [data-m=mode_select][data-id=fate]'); tap('#card [data-m=mode_confirm]'); low('擇定執念'); ev('FATE_OPEN=false;0')
     ev("S.fate={id:'free',done:true};closeModal();0")
     char()
 

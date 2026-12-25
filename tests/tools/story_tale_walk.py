@@ -1,7 +1,7 @@
 import json,sys
 from playwright.sync_api import sync_playwright
 src=sys.argv[1];only=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2] else None
-html=open(src,encoding='utf-8').read().replace('function startBattle(j,fe){','window.__ev=s=>eval(s);function startBattle(j,fe){',1)
+html=open(src,encoding='utf-8').read().replace('var COVER_ON=true', 'var COVER_ON=false').replace('function startBattle(j,fe){','window.__ev=s=>eval(s);function startBattle(j,fe){',1)
 URL='https://ron851009.github.io/jiuxiao-game/'
 JS=r"""(ONLY)=>{closeModal();const out={};const R=rate;const BAD=/undefined|NaN|⟦|⟧|\bnull\b/;
 for(const id of Object.keys(SV2)){if(ONLY&&!ONLY.includes(id))continue;const res={runs:0,maxM:0,maxItems:0,bad:[],ends:{},pauses:0,pauseGain:0,stuck:0,realms:{}};
