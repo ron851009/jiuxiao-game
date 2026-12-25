@@ -1,7 +1,7 @@
 /* ===== V17.6.49 第五批：事件、結果、出關、主線信件與確認視窗 =====
    全部在 modal 之後統一重排：前幾批已經換過樣式的不動；戰鬥、渡劫、衝關、控火、描符、坐化見 pages-act.js */
 let pgInj=null,pgInjS=null,pgSay=0;
-const PG_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'],pgRealmArt=()=>PG_ART[S.realm]||'zhuji';
+const PG_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'],pgRealmArt=()=>{const a=realmArt();return a.mask?a:PG_ART[S.realm]||'zhuji'};
 // 會讓進度、存檔或靈寵回不來的按鈕：用紅字，旁邊的「再想想」改成主要按鈕
 const PG_RISK='[data-m=new],[data-m=sldelok],[data-m=imok],[data-m=oquit],[data-m=otraitor],[data-m=lifego2],[data-m=pfreeok]';
 
@@ -52,8 +52,8 @@ function pgGains(G,hurtMo){
 
 // 上方插圖：預設是沒有人物的山水；art 是境界插圖，fx 是疊在上面的漩渦或天雷
 function pgSky(o){
-  const g='linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e)',u=n=>`url(./img/art/${n}.webp)`;
-  return pgEl(`<div class="pg-art${o.fx?' fx':''}"${o.fx?` style="background-image:${g},${u(o.fx)},linear-gradient(#0f0f1866,#0f0f1866),${u(o.art)}"`:o.art?` style="background-image:${g},${u(o.art)}"`:''}></div>`);
+  const g='linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e)',u=n=>n.src?`url(${n.src})`:`url(./img/art/${n}.webp)`,y=o.art?.src?`--ay:${o.art.y}%;`:'';
+  return pgEl(`<div class="pg-art${o.fx?' fx':''}"${o.fx?` style="${y}background-image:${g},${u(o.fx)},linear-gradient(#0f0f1866,#0f0f1866),${u(o.art)}"`:o.art?` style="${y}background-image:${g},${u(o.art)}"`:''}>${o.fx==='fx_vortex'&&o.art?.mask?`<i class="pg-fg" style="background-image:${g},linear-gradient(#0f0f1826,#0f0f1826),${u(o.art)};--mk:url(${o.art.mask})"></i>`:''}</div>`);
 }
 /* 整頁場景：上方山水、中間文字、底部固定選項。文字太長時只捲動中間 */
 function pgScene(c,o){

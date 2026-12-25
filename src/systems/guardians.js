@@ -128,33 +128,15 @@ function gdBonus(id){
   [curEv,curArea,lastOdds,lastScaled,curEl]=sv;
   return B+(id==='beast'&&S.race==='yao'?5:0);
 }
-const gdMul=()=>skill()[1]*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1);
+const gdMul=el=>skill()[1]*(skill()[2]&&KE[skill()[2]]===el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1);
 // 戰力：法寶、靈寵、天賦等勝算加成，加上護甲與功法招式
 const gdPower=id=>gdBonus(id)+(hurt()?10:0)+armorRed()/2+(gdMul()-1.6)*25;
 const gdTalk=()=>clamp(40+(S.fame||0)*2,40,85);
-/* 推演：跟戰鬥同一套回合公式。打法是重擊時防禦、有靈力就放招、專屬招挑最好的時機用一次；不服丹、不用符、不算靈寵 */
-function gdSim(id,atk,hk,N,seed){
-  const mul=gdMul(),arm=armorRed(),mmp=100+Math.round((S.base||0)*5)+(dragonEq('zhu')?30:0),heal=S.gf==='qingmu'||S.gf==='xuesha'?10:0,weak=S.gf==='xuanming'?.7:1,A=GUARD[id].act.k,tk=gdTalk()/100,ed=40*(1-arm/200)*atk;
-  let s=seed,w=0;const R=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const bv=()=>{const r=R();return r<.12?0:r<.24?1.8:.5+R()},nx=c=>{if(c)return 'smash';const t=R()*100;return t<50?'atk':t<70?'charge':t<85?'guard':'rage'};
-  for(let i=0;i<N;i++){let h=100,m=mmp,e=110*hk,c=0,used=0,yin=0,it=nx(0);
-    for(let n=0;n<90;n++){let d=0,df=1,wk=1,stun=0;const hot=it==='charge'||it==='smash';
-      if(!used&&(A==='break'||A==='yin'?hot:m<30&&it!=='guard')){used=1;
-        if(A==='yin')yin=2;
-        else if(A==='break'){if(R()<.9){d=17*2.2*hk;c=0;stun=1}}
-        else if(A==='talk'){if(R()<tk)d=17*1.9*hk}
-        else if(R()<.75)d=17*2*hk}
-      else if(it==='smash'){df=.4;m=Math.min(mmp,m+20)}
-      else if(m>=30&&it!=='guard'){m-=30;d=17*bv()*mul;h=Math.min(100,h+heal);wk=weak}else d=17*bv();
-      if(it==='guard'&&d)d*=.5;e-=d;if(e<=0){w++;break}
-      if(!stun){let x=it==='atk'?ed*bv():it==='rage'?ed*bv()*1.5:it==='smash'?ed*bv()*2.3:0;if(yin>0&&R()<.5)x=0;c=it==='charge'?1:it==='smash'?0:c;h-=x*df*wk;if(h<=0)break}
-      if(yin>0)yin--;m=Math.min(mmp,m+8);it=nx(c)}}
-  return w/N*100;
-}
+const gdSim=(id,atk,hk,N,seed)=>btSim({mul:gdMul(GUARD[id].el),e:110*hk,atk,A:GUARD[id].act.k,hk},N,seed);
 const gdMemo={};
 function gdOdds(id,t,m={}){
-  const W=Math.max(5,Math.round(Math.min(GD_CAP[t],clamp(GD_W[t]+.3*(gdPower(id)-GD_X0[S.realm]),GD_LO[t],GD_CAP[t])-(hurt()?8:0)+(m.w||0)))),hk=gdMul()/1.6;
-  const key=[W,GUARD[id].act.k,gdMul(),armorRed(),S.base||0,dragonEq('zhu')?1:0,S.gf,gdTalk()].join();
+  const W=Math.max(5,Math.round(Math.min(GD_CAP[t],clamp(GD_W[t]+.3*(gdPower(id)-GD_X0[S.realm]),GD_LO[t],GD_CAP[t])-(hurt()?8:0)+(m.w||0)))),mu=gdMul(GUARD[id].el),hk=mu/1.6;
+  const key=[W,GUARD[id].act.k,mu,armorRed(),S.base||0,dragonEq('zhu')?1:0,S.gf,gdTalk()].join();
   if(gdMemo[key]==null){let a=Math.log(.05),b=Math.log(12);for(let i=0;i<11;i++){const c=(a+b)/2;gdSim(id,Math.exp(c),hk,2500,20261225)>W?a=c:b=c}gdMemo[key]=Math.exp((a+b)/2)}
   return {p:.5,hp:Math.round(110*hk),atk:gdMemo[key],k:hk,win:W};
 }

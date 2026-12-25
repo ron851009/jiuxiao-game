@@ -1,5 +1,6 @@
 """V17.6.65 地點頁：八地版型、導覽、守關者。從儲存庫根目錄執行 python tests/places.py"""
 import json
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -396,6 +397,37 @@ def run(browser, width, height):
     r = ev("(()=>{const o=()=>[0,1,2].map(t=>gdOdds('mist',t).win),a=o(),b0=gdBonus,x=gdPower('mist');S.inj=3;const h=o();S.inj=0;const m=gdOdds('mist',0,{w:10}).win;S.arts=['jian','jia','jie'].map((k,i)=>mkArt(k,6,2,'',['攻'],{lv:10,u:'x'+i}));S.eq={wpn:'x0',arm:'x1',acc:'x2'};const y=gdPower('mist'),c=o();return [a,h,m,c,x,y]})()")
     check(all(abs(a - b - 8) <= 1 for a, b in zip(r[0], r[1])) and r[2] == r[0][0] + 10, f'帶傷扣 8，抉擇加減直接反映 {r}')
     check(r[5] > r[4] + 60 and all(a <= b for a, b in zip(r[0], r[3])) and r[3][0] <= 75 and r[3][1] <= 60 and r[3][2] <= 40, f'裝備疊滿也不超過 75／60／40 {r[3]}')
+    # V17.6.73 途中的一般戰鬥：顯示＝手動實際勝率，速戰速決再 +5%
+    if width == 390:
+        for nm, st, el in (('無裝備', 'S.arts=[];S.eq={}', ''), ('劍甲 +5', '', ''), ('有同伴', "AL={n:'甲',v:'打向'}", ''), ('屬性相剋', "S.gf='chiyang'", '寒')):
+            char(gear)
+            r = ev("(()=>{let AL=null;" + st + ";const rb=renderBattle,sv=save,eb=endBattle,sy=syncJudBT;let R=0;renderBattle=()=>{};save=()=>{};syncJudBT=()=>{};endBattle=o=>{BT=null;R=o===true?1:0};"
+                   "const out=[];curArea=AREAS[1];curEv={ch:[]};curEl='';for(const d of [0,1,2]){const fe={e:lvl()+d,el:'%s',ally:AL};let n=0,q=0,w;for(let i=0;i<2000;i++){S.talent=[];R=0;startBattle(0,fe);w=Math.round(BT.sp*100);let k=0;"
+                   "while(BT&&k++<200){const b=BT;battleAct(b.intent.k==='smash'?'def':b.mp>=30&&b.intent.k!=='guard'?'skill':'atk')}n+=R;S.talent=[];R=0;startBattle(0,fe);battleAct('quick');q+=R}out.push([w,Math.round(n/20),Math.round(q/20)])}"
+                   "renderBattle=rb;save=sv;endBattle=eb;syncJudBT=sy;return out})()" % el)
+            check(all(abs(a - b) <= 4 and abs(min(95, a + 5) - q) <= 4 for a, b, q in r), f'一般戰鬥 {nm} 顯示＝實際，速戰 +5% {r}')
+        w = []
+        for arts in ('', "mkArt('jian',3,1,'',['攻'],{lv:0,u:'w'})", "mkArt('jian',3,1,'',['攻'],{lv:7,u:'w'})", "mkArt('jian',3,1,'',['攻'],{lv:7,u:'w'}),mkArt('jia',3,1,'',['守'],{lv:0,u:'a'})", "mkArt('jian',3,1,'',['攻'],{lv:7,u:'w'}),mkArt('jia',3,1,'',['守'],{lv:7,u:'a'})"):
+            char(gear + f"S.gg=2;S.arts=[{arts}];S.eq={{wpn:S.arts[0]?'w':null,arm:S.arts[1]?'a':null,acc:null}}")
+            ev("curArea=AREAS[1];curEv={n:'試',t:'一頭妖獸攔在路上。',foe:'試妖',ch:[{t:()=>`迎戰（勝算${odds(lvl()+1)}%）`,r:()=>{fight(lvl()+1);return '完。'}},{t:'走開',r:()=>'走了。'}]};renderEvent();0")
+            t = card()
+            n = int(re.search(r'勝算\s*(\d+)%', t).group(1))
+            ev('choose(0);0')
+            check(ev('Math.round(BT.sp*100)') == n and f'這一戰的勝算約{n}%' in card(), f'選項與開打後是同一個數字 {n}')
+            ev('BT=null;curEv=null;closeModal();0')
+            w.append(n)
+        check(all(a < b for a, b in zip(w, w[1:])), f'武器、防具、強化都會提高顯示的勝算 {w}')
+    # 結算後進地點頁：返回先回清單，再回首頁
+    for id in AREAS[:1] + TOURS:
+        char(gear + "S.m=240")
+        ev(f"gdGo('{id}',0);choose(curEv.ch.length-1);0")
+        p.wait_for_timeout(500)
+        tap('#card [data-m=place]')
+        check(ev("$('card').classList.contains('pg-place')"), f'{id} 結算回地點頁')
+        tap('#card [data-m=close]')
+        check(title().startswith('下山遊歷' if id in TOURS else '外出歷練'), f'{id} 再按返回，回到{"遊歷" if id in TOURS else "歷練"}清單')
+        go("navExit()?.click()")
+        check(ev("!$('modal').open"), f'{id} 清單關閉後回首頁')
     # 妖市信用
     char("S.stones=999999;S.flags.yaoCr=1;S.xsBk={y:year(),L:[{k:'dr_jia',p:90000}]}")
     go("shopTab='black';shopModal()")

@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.67"}
+html.jx-test{--jx-test:"-test.68"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"首頁快突破光效加強：九成就看得出漩渦，金丹、元嬰、法相浮在漩渦前面。";display:block}
+html.jx-test .foot::before{content:"35 張人物圖依種族、性別、境界切換；一般戰鬥勝算改為實際勝率；地點頁返回先回清單。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -143,7 +143,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 #h2 button{font:inherit;color:inherit;text-align:inherit;touch-action:manipulation}
 #h2 .r,.h2-box .r{color:var(--r,#f08a7b)}#h2 .g{color:var(--g)}#h2 .au{color:var(--gold)}#h2 q{quotes:none}#h2 i,#h2 em{font-style:normal}
 .h2-bg{position:absolute;inset:0 0 auto;aspect-ratio:1170/1340;pointer-events:none}
-.h2-bg{overflow:hidden;isolation:isolate}#h2Art{width:100%;height:100%;object-fit:cover;display:block}
+.h2-bg{overflow:hidden;isolation:isolate}#h2Art{width:100%;height:100%;object-fit:cover;display:block}.h2-bg.own #h2Art{object-position:50% var(--ay)}
 /* 快突破光效：黑底圖用濾色疊加，人物與懸崖蓋在光的前面 */
 .h2-bg>i,.h2-bg>.fx-vortex,.h2-bg>.fx-bolt{position:absolute;display:none}
 .fx>.fx-dark,.fx>.fx-beam,.fx>.fx-fig,.fx>.fx-vortex{display:block!important}
@@ -157,6 +157,11 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .fx.r4 .fx-vortex{top:-8.500%}.fx.r5 .fx-vortex{left:-9%;top:-13%;width:118%}
 .fx.r3 .fx-dark,.fx.r4 .fx-dark,.fx.r5 .fx-dark{background:radial-gradient(ellipse at 50% 38%,#0a0c0b59 0,#070908b8 74%)}.fx.r6 .fx-vortex{opacity:.42}.fx.full.r6 .fx-vortex{opacity:.6}
 .fx.r3 .fx-beam,.fx.r4 .fx-beam,.fx.r5 .fx-beam{display:none!important}
+/* 種族圖底色較亮，上緣多壓一點，日期與靈石才看得清楚 */
+.h2-bg.own::after{background:linear-gradient(#0d0f0ee6,#0d0f0ea6 16%,#0d0f0e4d 27%,#0d0f0e00 38%,#0d0f0e00 70%,var(--bg) 99%)}
+/* 種族圖：每張有自己的人物遮罩（已含元嬰、法相、天門），裁切跟主圖一致 */
+.h2-bg.fx.own .fx-fig{background-size:cover;background-position:50% var(--ay);-webkit-mask-size:cover;mask-size:cover;-webkit-mask-position:50% var(--ay);mask-position:50% var(--ay);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:none}
+.h2-bg.fx.own .fx-vortex{top:var(--vt);left:var(--vl);width:102%}.h2-bg.fx.own .fx-beam{display:none!important}.h2-bg.fx.own .fx-dark{background:radial-gradient(ellipse at 50% 42%,#0a0c0b59 0,#070908b8 74%)}
 .fx.full.r4 .fx-bolt{display:block;left:0;top:-3%;width:100%;mix-blend-mode:screen;animation:h2bolt 7s linear infinite}
 @keyframes h2spin{to{transform:rotate(-360deg)}}
 @keyframes h2glow{50%{filter:brightness(.62)}}
@@ -694,7 +699,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.72</span>：首頁快突破的畫面更清楚：每個大境界最後一階，修為到九成就看得出頭頂的漩渦，修滿時全亮；金丹、元嬰、法相浮在漩渦前面，不會被蓋住。元嬰修滿仍有天雷。</p>
+  <p class="foot"><span class="jx-release">V17.6.73</span>：人物圖上線：人族女性、半妖與古魔的男女各有七張，首頁、突破與渡劫的畫面照種族、性別、境界自動換圖。途中一般戰鬥的勝算改成實際勝率，武器、防具與強化都會反映在數字上，難度不變。結算後從地點頁按返回，會先回到歷練或遊歷的清單。</p>
 </section>
 </div>
 
@@ -940,7 +945,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .h2-pk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#h2 .h2-pk2 .h2-big{min-width:0;padding-left:6px;padding-right:6px}#h2 .h2-pk2 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* V17.6.49 事件、結果與確認 */
 .card.pg.pg-scene{padding-top:0;gap:0;background:#0d0f0e;overflow:hidden}
-.pg-art{flex:1 1 0!important;min-height:calc(var(--safe-top) + 64px);margin:0 -16px -26px!important;background:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/wild.webp);background-position:0 0,36% 40%;background-size:100% 100%,cover;background-repeat:no-repeat}.pg-scene.art .pg-art{background-position:0 0,50% 62%}
+.pg-art{flex:1 1 0!important;min-height:calc(var(--safe-top) + 64px);margin:0 -16px -26px!important;background:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/wild.webp);background-position:0 0,36% 40%;background-size:100% 100%,cover;background-repeat:no-repeat}.pg-scene.art .pg-art{background-position:0 0,50% var(--ay,62%)}
 .pg-scene>.pg-hd{position:relative;min-height:40px}.card .pg-hd .dif{padding:2px 10px;border:1px solid;border-radius:12px;font-size:13.5px;font-weight:700}
 .card.pg>.pg-say{flex:0 1 auto;min-height:72px;overflow-y:auto;padding:10px 0 14px}.pg-say>*{margin:0 0 10px!important}.pg-say>:last-child{margin-bottom:0!important}.pg-say>p,.pg-say .mail-body{font-size:16.5px;line-height:1.72;color:#e4dcc8}.pg-say>p.small{font-size:14px;color:var(--dim)}.pg-say>p.warn{color:#e0735f}.pg-say>p.gold{color:var(--gold)}.pg-say .mail-from{font-size:13.5px}
 .card.pg>.pg-dock{flex:none;max-height:60%;overflow-y:auto;margin:0 -16px;padding:12px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632;display:grid;gap:9px}
@@ -956,7 +961,9 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.pg .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;padding:10px 14px;border:0;border-radius:10px;background:#1b211e;color:var(--ink);font-size:15px;line-height:1.5;text-align:left}.card.pg button.pg-li{min-height:46px}.pg-li span:last-child:not(:first-child){flex:none}
 .card.pg.rise>.pg-say{padding-bottom:26px}.card.pg.rise>*{text-align:center}.card.pg.rise>.pg-hd{justify-content:center}.card.pg.rise>.pg-hd h2{font-size:42px}.card.pg.rise>.pg-hd>div{display:none}
 /* V17.6.51 戰鬥、渡劫、衝關、控火、描符、坐化 */
-.pg-art.fx{background-position:0 0,50% 0,0 0,50% 62%!important;background-size:100% 100%,112% auto,100% 100%,cover!important;background-blend-mode:normal,screen,normal,normal}.pg-art.fx.vx{background-position:0 0,50% -24px,0 0,50% 62%!important;background-size:100% 100%,100% auto,100% 100%,cover!important}
+/* 種族圖：突破頁的人物站在漩渦前面 */
+.pg-art:has(>.pg-fg){position:relative}.pg-fg{position:absolute;inset:0;background-size:100% 100%,100% 100%,cover;background-position:0 0,0 0,50% var(--ay);background-repeat:no-repeat;-webkit-mask:var(--mk) 50% var(--ay)/cover no-repeat;mask:var(--mk) 50% var(--ay)/cover no-repeat}
+.pg-art.fx{background-position:0 0,50% 0,0 0,50% var(--ay,62%)!important;background-size:100% 100%,112% auto,100% 100%,cover!important;background-blend-mode:normal,screen,normal,normal}.pg-art.fx.vx{background-position:0 0,50% -24px,0 0,50% var(--ay,62%)!important;background-size:100% 100%,100% auto,100% 100%,cover!important}
 .pg-st{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.pg-st>div{min-width:0}.pg-st .w{grid-column:1/-1}.pg-st>div>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;font-size:14px;color:var(--dim)}.pg-st b{font-size:17px;color:#f3ead2}.pg-st .tr{height:9px;border-radius:5px;overflow:hidden}
 .card .pg-say>.intent{padding:11px 14px;border:1px solid transparent;border-radius:10px;background:#1b211e;font-size:16px;line-height:1.5}.card .pg-say>.intent.warn{border-color:#7a3b31;background:#2a1714;color:#ffb3a5;font-weight:700}.card .pg-say>.blog{min-height:0;margin:0 0 10px!important}.pg-say .blog p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc8b8}
 .pg-pips{display:flex;gap:8px}.pg-pips i{flex:1;height:9px;border-radius:5px;background:#2a312d}.pg-pips .on{background:#8fcfa6}.pg-pips .now{background:#c9b6ff;box-shadow:0 0 12px #a995ff}.pg-pips.ink .on{background:#8a6d3c}.pg-pips.ink .now{background:var(--gold);box-shadow:none}
@@ -1521,7 +1528,7 @@ const ATKS=['huo','lei','tl','fy'];
 function renderEvent(){
   const ev=curEv,area=curArea;
   curFe={};
-  const chs=ev.ch.map((c,j)=>{lastOdds=null;const t=typeof c.t==='function'?c.t():c.t;const fe=/勝算/.test(t)&&lastOdds?{...lastOdds,t,ally:c.ally||null}:null;if(fe)curFe[j]=fe;return {c,j,t}}).filter(x=>!x.c.c||x.c.c());
+  const chs=ev.ch.map((c,j)=>{lastOdds=null;let t=typeof c.t==='function'?c.t():c.t;const fe=/勝算/.test(t)&&lastOdds?{...lastOdds,t,ally:c.ally||null}:null;if(fe){if(!ev.gd)fe.t=t=t.replace(/勝算-?\d+%/,`勝算${btReal(fe).win}%`);curFe[j]=fe}return {c,j,t}}).filter(x=>!x.c.c||x.c.c());
   const isFight=chs.some(x=>/勝算/.test(x.t));
   let bar='';
   if(isFight){
@@ -2259,6 +2266,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。中間最多兩條：上面一條是最急的提醒（受傷、被追捕、被記過、心中有愧；阿禾只剩 3 年或玉棺只剩 10 年內會排到最前面），其餘點「還有」看全部狀態；下面一條是主線或指引，只寫重點，點開看全文。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
 <li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）；歷練與遊歷的結果頁，點上方山水等於「回洞府」。歷練與遊歷的面板可以選「傳送陣」：付靈石換一日來回，出發時才扣；靈石不足時選不上，會用紅字寫明費用與目前靈石。結果頁的綠字是得到的，紅字是失去的；出關時「要處理的事」可以直接點過去，辦完按返回會回到出關頁。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
+<li><b>人物圖</b>：首頁與突破、渡劫的畫面會照種族、性別換成自己的樣子，每升一個大境界換一張。</li>
 <li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現靈氣漩渦；修滿時天色轉暗、漩渦全亮，金丹、元嬰與法相浮在漩渦前面，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
 <li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成（從指引進任何頁面，按返回都直接回首頁），達成後變成領獎，領完換下一項；不想做可按「略過這一項」。仙途指引排在最前面；都做完了才顯示已接江湖委託的<b>下一步</b>（可以交付或快到期時，底部「江湖」會有紅點），沒接委託就顯示<b>下一個大境界</b>的準備與成功率。委託的下一步會直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
 <li><b>江湖委託板</b>：散修也能接的委託，每月初刷新 5 張（舊的未接委託消失），五張全做的靈石上限：煉氣 132、築基 390、金丹 1,140、元嬰 3,000、化神 7,200、煉虛 15,000；每月一張是高價委託。接單時就鎖定報酬，接單當月與下個月都可以交，逾期失效。出發前會先算來回與辦事要幾天，來不及在期限內辦完就不讓出發（不扣時間、不扣東西），入口會寫「來不及在期限內辦完」。做法固定三步：接單 → 到卡上寫的地點（外出歷練或下山遊歷的視窗最上方會出現這張單的入口，一趟約十天）做事 → 回委託板交付領賞。護送、護法、守衛遇到敵人可以繞路或撤退；輸了或撤退只是這張單失效，不扣修為、不掉錢。做完的委託不會再出現，湊不滿五張就少一張。修復類可以選「全領靈石」或「部分靈石＋材料」。</li>
@@ -2310,18 +2318,18 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 </div></details>
 
 <details><summary>四、戰鬥</summary><div class="hb">
-<p>選項寫著「勝算 X%」的就是戰鬥，可以選手動回合制或速戰速決。</p>
+<p>選項寫著「勝算 X%」的就是戰鬥，可以選手動回合制或速戰速決。這個數字是照你現在的功法招式、武器、防具與強化推演出來的實際勝率，換裝或強化後會跟著變。法寶、符籙上寫的「勝算 +N%」是基礎加成，折算後畫面上增減的幅度會不太一樣。</p>
 <ul>
 <li><b>速戰速決</b>：開戰第一回合可直接擲勝負，勝算 +5%；輸了傷勢減半。</li>
 <li><b>手動</b>：每回合看對手的「意圖」再決定行動。
 <ul>
 <li>攻擊；鬥技（耗 30 靈力，傷害較高，依功法不同有回血、減傷等效果）。</li>
 <li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦；那一回合「防禦」會變成金色提醒你，其餘時候金色是「攻擊」。這兩顆和法術固定在最底一排，逃跑、遁地符與速戰速決在最上排。重擊即使防禦，仍可能受到 50 點以上的傷害；生命低時先服回春丹或撤退。</li>
-<li>同行：和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老一起打的戰鬥，同伴每回合約三成機會出手，傷害約是你普通攻擊的一半，戰報用金色字寫出。速戰速決時同伴不出手。</li>
+<li>同行：和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老一起打的戰鬥，同伴每回合約三成機會出手，傷害約是你普通攻擊的一半，戰報用金色字寫出。標示的勝算已經把同伴算進去，速戰速決也照這個數字。</li>
 <li>對手「防守」時，你的傷害減半。</li>
 <li>丹藥、符籙、戰鬥陣盤、靈寵助攻、遁地符、逃跑。</li>
 </ul></li>
-<li>攻擊有機會落空或暴擊。手動打的勝率大約等於標示的勝算，用好防禦與道具可以更高。</li>
+<li>攻擊有機會落空或暴擊。標示的勝算是照規矩打的勝率（重擊時防禦、有靈力就放招），服丹、祭符、佈陣或讓靈寵出擊可以更高。</li>
 <li>標著「強敵」的對手（妖王、魔將等）封妖符封不住。</li>
 <li><b>對手強度</b>：外出歷練、下山遊歷遇到的一般對手，強度最低和你同級；凡人與煉氣期有新手保護，一般對手最多只比你高一個小層級。妖王、魔將等強敵不受這兩條影響。</li>
 <li>戰敗會受傷，嚴重時會死。</li>

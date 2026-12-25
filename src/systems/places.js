@@ -23,5 +23,8 @@ function placeModal(id){
   $('modal').classList.add('pg');$('card').classList.add('pg','pg-place');$('card').querySelector('h3').classList.add('pg-old');
 }
 placeModal=navPage('place',placeModal,{id:1});
+// 從結算、直接開啟等沒有上一頁的地方進來：返回一律先回遊歷或歷練的清單
+{const p0=placeModal;placeModal=function(id){const r=p0(id),t=!!PLACE[id]?.tour;
+  if(navStack.length===1&&navStack[0].k==='place:'+id)navStack.unshift({k:t?'tourModal':'areaModal',go:()=>t?tourModal():areaModal()});return r}}
 OH.place=id=>placeModal(id);
 {const m0=modal;modal=function(...A){$('card').classList.remove('pg-place');return m0.apply(this,A)}}

@@ -368,6 +368,38 @@ def run(browser, width, height):
     check(p.evaluate("document.querySelector('#h2Bg').getAnimations({subtree:true}).length") == 0, '減少動態效果時靜止')
     p.emulate_media(reduced_motion='no-preference')
 
+    # V17.6.73 主圖依種族、性別、境界切換
+    sets = {('ren', 'f'): 'human-female', ('yao', 'm'): 'half-fox-male', ('yao', 'f'): 'half-cat-female', ('mo', 'm'): 'ancient-male', ('mo', 'f'): 'ancient-female'}
+    names = ['mortal', 'lianqi', 'zhuji', 'jindan', 'yuanying', 'huashen', 'lianxu']
+    src = "$('h2Art').getAttribute('src')"
+    loaded = "(()=>{const i=document.querySelector('#h2Art');return i.complete&&i.naturalWidth>0})()"
+    for (rc, sx), pre in sets.items():
+        for r, nm in enumerate(names):
+            char(f"S.race='{rc}';S.sex='{sx}';S.realm={r};S.stage=R().st.length-1;S.xw=need()")
+            p.wait_for_function(loaded)
+            check(ev(src) == f'./img/art/{pre}-{nm}.jpg' and ev("$('h2Bg').classList.contains('own')"), f'{pre} {nm} 用自己的圖')
+            check((ROOT / f'img/art/{pre}-{nm}-mask.webp').is_file() and f'{pre}-{nm}-mask' in ev("(()=>{const c=getComputedStyle($('h2Fig'));return c.maskImage||c.webkitMaskImage})()"), f'{pre} {nm} 人物站在漩渦前面')
+            check(ev("document.documentElement.scrollWidth<=innerWidth") and (height < 740 or ev("document.documentElement.scrollHeight<=innerHeight+1")), f'{pre} {nm} 版面不變、不捲動')
+        char(f"S.race='{rc}';S.sex='{sx}';S.realm=0;S.stage=0;S.xw=need()")
+        a0 = ev(src)
+        ev("(()=>{const R=Math.random;Math.random=()=>0;breakThrough();Math.random=R;closeModal();render()})();0")
+        check(ev('S.realm') == 1 and a0.endswith('-mortal.jpg') and ev(src).endswith(f'{pre}-lianqi.jpg'), f'{pre} 凡人升煉氣自動換圖')
+    for why, x in (('人族男性', "S.race='ren';S.sex='m'"), ('舊存檔缺種族', "S.sex='f';delete S.race"), ('舊存檔缺性別', "S.race='yao';delete S.sex")):
+        for r in (0, 4):
+            char(x + f";S.realm={r};S.stage=0;S.xw=1")
+            p.wait_for_function(loaded)
+            check(ev(src) == f'./img/art/{names[r]}.webp' and not ev("$('h2Bg').classList.contains('own')"), f'{why}用現有預設圖')
+    char("S.race='mo';S.sex='f';S.realm=5;S.stage=0;S.xw=1")
+    ev("$('h2Art').onerror();0")
+    p.wait_for_function(loaded)
+    check(ev(src) == './img/art/huashen.webp', '圖載不到時退回預設圖，不破圖')
+    ev('artBad.clear();0')
+    for go2, fg in (("S.realm=2;S.stage=3;S.xw=need();S.flags.explored=1;render();preBreak()", 1), ("S.realm=4;S.stage=3;S.xw=need();S.flags.explored=1;startTrib()", 0)):
+        char("S.race='yao';S.sex='f'")
+        ev(go2 + ';0')
+        check('half-cat-female-' in ev("$('card').querySelector('.pg-art').style.backgroundImage") and ev("$('card').querySelectorAll('.pg-fg').length") == fg, '突破、渡劫頁也用自己的圖')
+        ev('TB=null;closeModal();0')
+
     # 切回舊版，再切回來，重開仍記得
     char(base)
     tap('#h2 [data-h=menu]')

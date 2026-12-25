@@ -3,6 +3,26 @@ const H2_KEY='jx_home';
 let h2On=(()=>{try{return window.localStorage.getItem(H2_KEY)!=='old'}catch{return true}})();
 let h2Open='',h2Mo=12;
 const H2_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'];
+/* 主圖依種族、性別、境界選圖；人族男性與缺種族性別的舊存檔用原本那組。
+   這批圖是 720×1280 直式：每張三個數字是 [往下裁幾 %, 漩渦中心的水平 %, 垂直 %]，後兩個以原圖計 */
+const RACE_ART={
+  ren_f:['human-female',[36,50,30],[40,50,30],[40,50,30],[40,50,30],[6,50,24],[20,51,34],[34,66,32]],
+  yao_m:['half-fox-male',[45,50,30],[34,50,28],[42,50,30],[42,50,30],[18,50,29],[4,50,26],[30,64,36]],
+  yao_f:['half-cat-female',[52,46,36],[40,50,31],[40,52,32],[24,50,30],[30,49,36],[4,46,27],[15,50,24]],
+  mo_m:['ancient-male',[40,50,31],[40,50,31],[40,52,32],[34,50,28],[2,50,24],[0,50,22],[10,50,24]],
+  mo_f:['ancient-female',[42,50,31],[42,50,31],[42,52,32],[22,55,30],[4,50,30],[4,49,25],[16,50,26]]
+};
+const artBad=new Set();
+function realmArt(r=S?.realm){
+  const k=H2_ART[r]||'mortal',L=RACE_ART[`${S?.race}_${S?.sex}`],p=L?.[H2_ART.indexOf(k)+1],n=p&&`${L[0]}-${k}`;
+  return n&&!artBad.has(n)?{n,src:`./img/art/${n}.jpg`,mask:`./img/art/${n}-mask.webp`,y:p[0],cx:p[1],cy:p[2]}:{n:k,src:`./img/art/${k}.webp`};
+}
+// 下一個境界的圖先在背景載好，升境界時不會閃，之後離線也看得到
+let artPre='';
+function artNext(){
+  const k=`${S.race}_${S.sex}_${S.realm}`;if(artPre===k||!RACE_ART[`${S.race}_${S.sex}`])return;artPre=k;
+  setTimeout(()=>{if(!S||S.dead)return;for(const a of [realmArt(),realmArt(Math.min(6,S.realm+1))])for(const u of [a.src,a.mask])if(u)new Image().src=u},2500);
+}
 const H2_TABS=[['craft','百藝'],['world','江湖'],['cave','洞府'],['sect','宗門'],['bag','行囊']];
 const h2Ic=k=>`<img class="h2-ic" src="./img/icons/${k}.webp" alt="" width="48" height="48" draggable="false">`;
 // 執念未了結：委託板、仙途指引、任務、人際先不出現，了結後開放
@@ -178,13 +198,18 @@ function h2Render(){
   const root=$('h2');root.hidden=!h2On;
   if(!h2On||!S)return;
   const n=need(),rt=rate(true),A=h2Alert(),L=h2Line(),ahe=h2Ahe(),x=S.log[0];
-  const art=`./img/art/${H2_ART[S.realm]||'mortal'}.webp`,im=$('h2Art');if(im.getAttribute('src')!==art)im.src=art;
+  const A0=realmArt(),art=A0.src,own=!!A0.mask,im=$('h2Art');
+  // 圖沒載到就退回原本那組，不留破圖
+  im.onerror=()=>{const a=realmArt();if(a.mask&&im.getAttribute('src')===a.src){artBad.add(a.n);h2Render()}};
+  if(im.getAttribute('src')!==art)im.src=art;artNext();
   // 快突破：大境界前修為九成起淡淡漩渦，修滿全亮；元嬰衝化神另加天雷
   const full=atNeck(),near=lastStage()&&(full||S.xw>=n*.9)&&!S.dead,bg=$('h2Bg');
-  bg.className='h2-bg'+(near?` fx r${S.realm}${full?' full':''}`:'');
+  bg.className='h2-bg'+(near?` fx r${S.realm}${full?' full':''}`:'')+(own?' own':'');
+  // 直式圖：裁切位置與漩渦中心換算成主圖區的比例（主圖區高 1340/1170 倍寬）
+  if(own){const H=1340/1170,V=1280/720;bg.style.setProperty('--ay',A0.y+'%');bg.style.setProperty('--vt',`${((A0.cy/100*V-(V-H)*A0.y/100)/H*100-44.5).toFixed(1)}%`);bg.style.setProperty('--vl',(A0.cx-51)+'%')}
   if(near){
     for(const e of bg.querySelectorAll('img[data-src]')){if(e.id==='h2Bolt'&&S.realm!==4)continue;e.src=e.dataset.src;e.removeAttribute('data-src')}
-    $('h2Fig').style.backgroundImage=`url("${art}")`;
+    const fg=$('h2Fig').style,mk=own?`url("${A0.mask}")`:'';fg.backgroundImage=`url("${art}")`;fg.webkitMaskImage=fg.maskImage=mk;
   }
   $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small>${h2TestTag()?`<small class="h2-testver">測試版 ${h2VerNo()}</small>`:''}</button>
     <span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span>
