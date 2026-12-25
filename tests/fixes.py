@@ -789,6 +789,12 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     check(L == sorted(L) and L[0] < 20 and abs(L[1]-min(35, L[0]+5)) <= 1 and abs(L[2]-min(35, L[0]+10)) <= 1 and 33 <= L[-1] <= 36 and abs(r['sim']-r['shown']) <= 3 and r['bt'] == [r['shown'], True], f'九幽輸一次加 5%、最多加到 35%，顯示與手動戰鬥推演、速戰速決一致 {r}')
     check(r['easy'][0] == r['easy'][1] and r['other'] and r['cnt'] == [2, 0], f'本來就高的不動、九幽以外不受影響、打贏歸零 {r}')
     check(r['re'] == [True, 2, 0, False] and not r['re2'], f'界心沒動就打退九幽之主：最後一段再開；已了斷的不重開 {r}')
+    # V17.6.82-test.79：sw.js、頁尾版本、測試版號三處要一致（test.78 漏改畫面上的測試版號）
+    import re as _re, pathlib as _pl
+    _root = _pl.Path(__file__).resolve().parents[1]; _sw = (_root/'sw.js').read_text(encoding='utf8'); _ht = (_root/'index.html').read_text(encoding='utf8')
+    _v = [_re.search(r"jiuxiao-pwa-v([\d.]+)'", _sw)[1], _re.search(r"'(-test\.\d+)'", _sw)[1]]
+    _w = [_re.search(r'jx-release">V([\d.]+)<', _ht)[1], _re.search(r'--jx-test:"(-test\.\d+)"', _ht)[1]]
+    check(_v == _w, f'快取名稱與畫面上的版本號、測試版號一致 {_v} {_w}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)
