@@ -1,5 +1,5 @@
 const DRG={jian:{b:'jian',n:'龍角戰戟',fx:'對妖獸勝算+5%'},jia:{b:'jia',n:'龍鱗寶甲',fx:'天劫雷傷−10%'},zhu:{b:'jie',n:'龍珠',fx:'戰鬥靈力上限+30、靈寵忠誠不降'}};
-function giveDragon(k){const d=DRG[k];if(!d)return '';if((S.arts||[]).some(a=>a.dragon===k))return '';const a=mkArt(d.b,6,0,'',[],{n:d.n,dragon:k});S.arts.push(a);log(`得到龍族秘寶「${d.n}」。`,'gold');return `得到龍族秘寶「${d.n}」（${d.fx}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
+function giveDragon(k){const d=DRG[k];if(!d)return '';const a=mkArt(d.b,6,0,'',[],{n:d.n,dragon:k}),m=meltArt(a);if(m)return `得到龍族秘寶「${d.n}」。${m.t}`;S.arts.push(a);log(`得到龍族秘寶「${d.n}」。`,'gold');return `得到龍族秘寶「${d.n}」（${d.fx}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
 function dragonEq(k){return !!S?.eq&&['wpn','arm','acc'].some(s=>{const a=eqA(s);return a&&a.dragon===k})}
 function dragonN(){return S?.eq?['wpn','arm','acc'].filter(s=>eqA(s)?.dragon).length:0}
 function dragonMul(){return bk()==='long'?1.5:1}

@@ -78,7 +78,7 @@ Object.assign(OH,{
 alchModal=navPage('alch',alchModal,{g:'craft'});talModal=navPage('tal',talModal,{g:'craft'});qiModal=navPage('qi',qiModal,{g:'craft'});zhenModal=navPage('zhen',zhenModal,{g:'craft'});
 {const g=()=>h2On?'people':'';relModal=navPage('relModal',relModal,{g});tnList=navPage('tnList',tnList,{g});wnList=navPage('wnList',wnList,{g})}
 relDetail=navPage('rel',relDetail,{id:1});tnDetail=navPage('tn',tnDetail,{id:1});wnDetail=navPage('wn',wnDetail,{id:1});questDetail=navPage('quest',questDetail,{id:1});
-pgPeek=navPage('peek',pgPeek,{id:1});
+pgPeek=navPage('peek',pgPeek,{id:1});matSrc=navPage('matsrc',matSrc);
 saveModal=navPage('save',saveModal,{skip:()=>creating});
 openFateModal=navPage('fate',openFateModal,{skip:()=>!S?.fate||S.fate.mail});
 for(const k of ['me','log','all','talent','ver','hist','life'])H2_GO[k]=navPage('h2'+k,H2_GO[k]);
@@ -95,8 +95,8 @@ for(const m of ['ojoin','oexam']){const f=OH[m];OH[m]=(...A)=>{
   return r}}
 // 視窗真的關掉、沒有接著開下一個，就清掉這一路的紀錄
 {const c0=closeModal;closeModal=function(...A){const r=c0.apply(this,A);setTimeout(()=>{if(!navOpen()&&!$('hmodal').open)navReset()});return r}}
-document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();// 指引彈層進「全部里程碑」：看完直接回首頁，不再跳出彈層
-  if(e.target.closest?.('#h2')){navRoot=e.target.closest('[data-h=mq]')?'':h2Open;navHomed=!navRoot}},true);
+document.addEventListener('click',e=>{if(!e.isTrusted||navOpen()||$('hmodal').open)return;navReset();// 從指引彈層進任何頁面：看完直接回首頁，不再跳出彈層
+  if(e.target.closest?.('#h2')){navRoot=e.target.closest('[data-h=mq]')||/^(guide|mile|goal)$/.test(h2Open)?'':h2Open;navHomed=!navRoot}},true);
 $('hmodal').addEventListener('close',()=>{if(!navOpen()&&navRoot&&!h2Open)navHome()});
 
 /* 點空白：找出這個視窗的關閉或返回鈕，代按一次 */
@@ -105,7 +105,7 @@ function navExit(){
   if(!S&&!creating||S?.dead)return null;
   if(creating)return q('[data-m=svback]')||(q('[data-m=imok],[data-m=sldelok]')?q('[data-m=svopen]'):null);
   if(q('#dkx.dkplay,#fux.fuplay,[data-m=ch],[data-m=ba],[data-m=tb],[data-m=fr],[data-m=jd]'))return null;
-  return q('[data-m=close]')||q('[data-m=h2back]')||q('[data-m=svback]')
+  return q('[data-m=close]')||q('[data-m=mileok]')||q('[data-m=h2back]')||q('[data-m=svback]')||q('.pg-dock .row [data-m=place],.pg-dock .row [data-m=gdout]')
     ||q(['org','rlist','qlist','tnlist','wnlist','otask','rd','alch','tal','wtback','bagback','svopen','obaob','pcareb','ylback','echoBack','padback','pfreeno','area0'].map(m=>`.row [data-m=${m}],.pick [data-m=${m}]`).join());
 }
 let navDown=false;

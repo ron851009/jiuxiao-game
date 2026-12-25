@@ -102,6 +102,7 @@ def verify_story(p, state, tap):
         event = f'tn_em_salt_{seg}'
         p.evaluate('id=>storyDraw(id)', event)
         tap('[data-a=tour]')
+        tap('[data-m=place][data-id=east]')
         tap('[data-m=tourgo][data-i="0"]')
         saved = state()
         p.reload()
@@ -120,6 +121,7 @@ def verify_story(p, state, tap):
 def verify_purse(p, state, tap):
     p.evaluate('purse()')
     tap('[data-a=tour]')
+    tap('[data-m=place][data-id=east]')
     tap('[data-m=tourgo][data-i="0"]')
     saved = state()
     pending = saved['pendingTour']
@@ -153,7 +155,7 @@ def verify_events(browser, mode='test'):
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.set_default_timeout(6000)
     p.set_default_navigation_timeout(30000)
-    html = (HERE.parent / 'index.html').read_text(encoding='utf8').replace(
+    html = (HERE.parent / 'index.html').read_text(encoding='utf8').replace('var COVER_ON=true', 'var COVER_ON=false').replace(
         'function navBack(){', "function navBack(){navStack=[];navRoot='';", 1).replace('function navTidy(){', 'function navTidy(){return;', 1)
     anchor = 'function startBattle(j,fe){'
     if html.count(anchor) != 1:
@@ -218,6 +220,7 @@ def verify_events(browser, mode='test'):
     for finish, label in [(False,'答應幫他找紫參'),(True,'交出百年紫參')]:
         event = p.evaluate('v=>draw(v)', finish)
         tap('[data-a=tour]')
+        tap('[data-m=place][data-id=east]')
         tap('[data-m=tourgo][data-i="0"]')
         before = state()
         pending = before['pendingTour']

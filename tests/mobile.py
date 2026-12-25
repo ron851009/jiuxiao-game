@@ -23,7 +23,8 @@ NAME = '回歸甲'
 def home_close(html):
     """這套檢查寫在「關閉就回主畫面」的時期；逐層返回與點空白由 tests/nav.py 驗證。"""
     return (html.replace(b'function navBack(){', b"function navBack(){navStack=[];navRoot='';", 1)
-            .replace(b'function navTidy(){', b'function navTidy(){return;', 1))
+            .replace(b'function navTidy(){', b'function navTidy(){return;', 1)
+            .replace(b'var COVER_ON=true', b'var COVER_ON=false', 1))
 
 
 def seclude_tap(p, a):
@@ -49,7 +50,7 @@ def run(browser, baseline, width):
     errors = []
     print(f'--- {width}px ---', flush=True)
 
-    def open_game(root, test, data=None, fixture=False):
+    def open_game(root, test, data=None, fixture=False, fate=False):
         page = browser.new_page(viewport={'width': width, 'height': 812},
                                 has_touch=True, is_mobile=True, service_workers='block')
         page.set_default_timeout(5000)
@@ -59,6 +60,8 @@ def run(browser, baseline, width):
                'https://ron851009.github.io/jiuxiao-game/')
         html = (root / 'index.html').read_bytes()
         html = home_close(html)
+        if fate:  # 執念入道的入口目前關著，流程照樣要能走
+            html = html.replace(b'var FATE_OPEN=false', b'var FATE_OPEN=true')
         if fixture:
             anchor = b'function startBattle(j,fe){'
             assert html.count(anchor) == 1
@@ -135,7 +138,7 @@ def run(browser, baseline, width):
     old.close()
     # 在隔離的正式版副本走完前兩段，再把合成存檔帶到測試版。
     for route, prefix in [('revenge', 'rev'), ('cure', 'cur')]:
-        story = open_game(baseline, False)
+        story = open_game(baseline, False, fate=True)
         story.locator('[data-m=introok]').tap()
         story.fill('#nmIn', NAME)
         story.locator('[data-m=begin]').tap()
@@ -1075,6 +1078,9 @@ def run(browser, baseline, width):
     def improve(action, uid, message, roll=0.5):
         p.evaluate('r => { Math.random = () => r }', roll)
         gear_button(action, uid).tap()
+        if action == 'enh':  # V17.6.76：強化先確認才執行
+            p.wait_for_timeout(380)
+            p.locator('#enhAskOk').tap()
         expect(p.locator('#buyPopMsg')).to_contain_text(message)
         p.locator('#buyPopOk').tap()
         return state(p)
@@ -1481,8 +1487,8 @@ def run(browser, baseline, width):
             org_button('oexam').tap()
             enrolled = state(p)
             check(enrolled['org']['t'] == 'acad' and enrolled['org']['c'] == 0 and
-                  enrolled['m'] == out['m'] + 1 and enrolled['stones'] == 0,
-                  '退學後無靈石仍可考入書院，舊院值不回復')
+                  enrolled['m'] == out['m'] + 1 and enrolled['stones'] == out['stones'],
+                  '退學後付不起學費仍可免費考入書院，舊院值不回復')
         else:
             expect(org_button('ojoin', 'qingyun')).to_have_count(0)
             expect(org_button('ojoin', 'tianjian')).to_be_enabled()
@@ -1505,7 +1511,8 @@ def run(browser, baseline, width):
     p = open_game(ROOT, True, transfer)
     check(started['pendingTour']['event'] == 'tk_acad_1' and len(choices) == 3
           and state(p)['pendingTour'] == started['pendingTour']
-          and p.locator('[data-m=ch]').all_text_contents() == choices,
+          # V17.6.75 起選項另外寫明貢獻與靈石，只比對選項名稱
+          and [t.split('（')[0] for t in p.locator('[data-m=ch]').all_text_contents()] == [t.split('（')[0] for t in choices],
           '跨版讀回批改功課委託，保留三個選項和任務進度')
     p.evaluate('Math.random = () => 0.8')
     p.locator('[data-m=ch][data-i="1"]').tap()

@@ -176,6 +176,9 @@ def site(rebuilt):
     # 舊版只替換測試用快取名稱，切換後直接提供原版 sw.js。
     files = {'/' + name: (build.ROOT / name).read_bytes()
              for name in ('manifest.json', 'icon-192.png', 'icon-512.png', 'index.html', 'sw.js')}
+    # 封面由 tests/tips.py 驗證，這裡直接進遊戲
+    skip = lambda b: b.replace(b'var COVER_ON=true', b'var COVER_ON=false')
+    files['/index.html'] = skip(files['/index.html'])
     worker = files['/sw.js']
     files['/sw.js'] = re.sub(rb"const CACHE_NAME = [^;]+;",
                              b"const CACHE_NAME = 'jiuxiao-pwa-v0-phase0-old';", worker, count=1)
@@ -206,7 +209,7 @@ def site(rebuilt):
             self.wfile.write(data)
 
     def update():
-        files['/index.html'] = rebuilt
+        files['/index.html'] = skip(rebuilt)
         files['/sw.js'] = worker
 
     with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:

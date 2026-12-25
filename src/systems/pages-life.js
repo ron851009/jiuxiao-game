@@ -152,21 +152,23 @@ function pgArt(c){
   const sec=pgSecs(c),help=sec[0].els,eqs=['wpn','arm','acc'].map(s=>[s,eqA(s)]),find=k=>sec.find(x=>x.t.startsWith(k)),tot=find('裝備中').els[0],[t1,t2]=tot.innerHTML.split('<br>'),lis=[...find('裝備中').els[1].children],natal=find('本命法寶'),forge=!h2Lock('qi');
   const box=document.createElement('div');box.className='pg-list';
   box.append(pgEl(`<div class="pg-slots">${eqs.map(([s,a])=>`<div class="${a?'on':''}"><small>${SLOTN[s]}</small>${a?tnm(a.gr,esc(a.n))+artPlus(a):'空'}</div>`).join('')}</div>`),pgEl(`<p class="small">${t1.replace(/^裝備合計：/,'')}</p>`));
+  if(forge&&jadeRow()&&S.arts.some(enhLeft))box.append(pgEl(jadeRow()));
   eqs.forEach(([s,a],i)=>{if(!a)return;const li=lis[i],un=li.querySelector('button'),bs=[un];
     un.textContent='卸下';
     const o=ORE(a.gr),left=enhLeft(a),L=[];
     if(forge&&(!a.anc||left)){
-      bs.push(pgEl(`<button type="button" data-m="enh" data-id="${a.u}" ${left&&has(o,enhNeed(a))?'':'disabled'}>${left?'強化':'已定型'}</button>`));if(left)L.push(enhCost(a));
+      bs.push(pgEl(`<button type="button" data-m="enh" data-id="${a.u}" ${enhOk(a)?'':'disabled'}>${left?'強化':'已定型'}</button>`));if(left)L.push(enhCost(a));
       if(!a.anc&&!a.natal&&a.dur<100){bs.push(pgEl(`<button type="button" data-m="rep" data-id="${a.u}" ${has(o)?'':'disabled'}>修復</button>`));L.push(`修復需${matItemHtml(o,1)}`);if((S.qi.scrap||0)>=2)bs.push(pgEl(`<button type="button" data-m="repScrap" data-id="${a.u}">碎屑修復</button>`))}}
     if(!forge&&left)bs.push(pgBtnEl('pgenh','','強化'));
     if(natal?.els.some(e=>e.querySelector?.(`[data-m=natal][data-id="${a.u}"]`)))bs.push(pgBtnEl('pgnatal',a.u,'祭煉'));
     const eff=effText(a),dur=eff.match(/・耐久(\d+)\/100/);
-    const card=pgEl(`<section class="pg-card"><b class="pg-big">${artCard(a)}</b><small class="gtxt">${artSub(a)}${eff.replace(/・耐久\d+\/100/,'')}・${enhTxt(a)}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}${left?`<small>${forge?ENH_NOTE:ENH_WAIT}</small>`:''}</section>`);
+    const card=pgEl(`<section class="pg-card"><b class="pg-big">${artCard(a)}</b><small class="gtxt">${artSub(a)}${eff.replace(/・耐久\d+\/100/,'')}・${enhTxt(a)}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}${left?`<small>${forge?ENH_NOTE:ENH_WAIT}</small>${forge?jadeLine(a):''}`:''}</section>`);
     bs.forEach(b=>b.className=b.dataset.m==='pgenh'?'off':'');card.append(pgBtns(bs,bs.length>4?3:Math.max(2,bs.length)));box.append(card)});
   if(natal)help.push(pgEl(`<p>${natal.els[0].innerHTML}</p>`));
   help.push(pgEl(`<p>${t2||''}</p>`));
   const inv=find('儲物'),iu=inv.els[0];box.append(pgEl(`<h4>儲物${iu.matches('ul')?` ${iu.children.length}`:''}</h4>`));
   if(iu.matches('ul')){box.append(pgEl(`<p class="small">${forge?'裝備後可在這裡強化，或到百藝的煉器頁強化。':ENH_WAIT+'。'}</p>`));for(const li of [...iu.children])box.append(pgLi(li))}else box.append(iu);
+  box.append(pgEl(MELT_NOTE),pgEl('<button type="button" class="pg-card pg-go" data-m="matsrc"><b>強化材料哪裡來</b><small>各階用什麼、去哪裡拿</small></button>'));
   for(const x of sec.slice(1))if(!/^(裝備中|本命法寶|儲物)/.test(x.t)){const f=pgFold('pg-set-'+x.t.replace(/\d.*$/,''),x.t.replace(/・?套裝.*$/,''),x.t.match(/\d\/3/)?.[0]||'');f.lastElementChild.append(...x.els);box.append(f)}
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
   c.querySelector('h3').after(box);
@@ -176,13 +178,14 @@ const pgBtnEl=(m,id,t)=>pgEl(pgBtn(m,id,t));
 $('card').addEventListener('click',e=>{
   const b=e.target.closest('button'),m=b?.dataset.m,f={enh:[enhArt,'強化法寶'],rep:[repairArt,'修復法寶'],repScrap:[repairArtScrap,'碎屑修復法寶']}[m];
   if(!f||b.disabled||!h2On||$('card').querySelector('h3')?.textContent!=='法寶')return;
-  e.stopImmediatePropagation();f[0](b.dataset.id);save();render();const t=qMsg;qMsg='';artModal();if(t)showCraftPop(f[1],t);
+  e.stopImmediatePropagation();const u=b.dataset.id,run=()=>{f[0](u);save();render();const t=qMsg;qMsg='';artModal();if(t)showCraftPop(f[1],t)};
+  m==='enh'?enhAsk(u,run):run();
 },true);
 
 function pgGf(c){
   const sec=pgSecs(c),P=sec[0].els,g=GF[S.gf],ch=gfCh(),can=c.querySelector('[data-m=canwu]'),stats=[...c.querySelector('.items').children],sk=SKILL[S.gf]||SKILL.tuna,over=P.find(e=>e.classList.contains('warn')),tail=P.slice(P.indexOf(c.querySelector('.items'))+1).filter(e=>e.matches('p'));
   const find=k=>sec.find(x=>x.t===k),box=document.createElement('div');box.className='pg-list';
-  box.append(pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/gf.webp" alt=""><div><b class="pg-big">${tn(g.gr,g.n)}</b> <span class="pg-sub">主修${g.el?`・${g.el}屬性`:''}</span><small class="${over?'warn':'gtxt'}">${over?over.textContent:S.gf==='tuna'?`可修至${REALMS[gfMaxR(S.gf)].n}期`:ch>=3?'全篇大成':`已參悟：${CHN[ch]}`}</small></div></div>${S.gf==='tuna'?'':pgBar([0,50,75,100][ch]||0)+pgStat('上篇 五成','中篇 七成半','下篇 十成')}</section>`));
+  box.append(pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/gf.webp" alt=""><div><b class="pg-big">${tn(g.gr,g.n)}</b> <span class="pg-sub">主修${g.el?`・${g.el}屬性`:''}</span><small class="${over?'warn':'gtxt'}">${over?over.textContent:S.gf==='tuna'?`可修至${rn(gfMaxR(S.gf))}期`:ch>=3?'全篇大成':`已參悟：${CHN[ch]}`}</small></div></div>${S.gf==='tuna'?'':pgBar([0,50,75,100][ch]||0)+pgStat('上篇 五成','中篇 七成半','下篇 十成')}</section>`));
   box.append(pgEl(`<div class="pg-g2">${stats.map((li,i)=>{const [,n,d]=GFK[i],v=li.querySelector('b').textContent.replace(n,'').trim();return `<section class="pg-card"><small>${n}・${d}</small><b>${v}</b></section>`}).join('')}</div>`));
   box.append(pgEl(`<section class="pg-card"><b>鬥技　${sk[0]}</b><small>威力 ${sk[1]} 倍${SKD[S.gf]?'・'+SKD[S.gf]:''}</small></section>`),...tail);
   const f=pgFold('pg-gf','功法詳情','上限、進化');f.lastElementChild.innerHTML=gfInfo(S.gf).split('<br>').map(x=>`<p>${x}</p>`).join('');box.append(f);

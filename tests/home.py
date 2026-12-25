@@ -16,7 +16,7 @@ def check(ok, label):
 
 def run(browser, width, height):
     print(f'--- {width}x{height} ---', flush=True)
-    html = (ROOT / 'index.html').read_text(encoding='utf8')
+    html = (ROOT / 'index.html').read_text(encoding='utf8').replace('var COVER_ON=true', 'var COVER_ON=false')
     assert html.count(ANCHOR) == 1
     html = html.replace(ANCHOR, 'window.__ev=s=>eval(s);' + ANCHOR)
     ctx = browser.new_context(viewport={'width': width, 'height': height}, has_touch=True, is_mobile=True, service_workers='block')
@@ -155,6 +155,8 @@ def run(browser, width, height):
         check(ev("(()=>{const i=$('h2Art');return Math.abs(i.offsetWidth/i.offsetHeight-i.naturalWidth/i.naturalHeight)<.01})()"), '主圖比例不變')
     char("S.realm=5;S.stage=R().st.length-1;S.xw=5;S.demon=3;S.ins=40;S.law={};S.flags.explored=1")
     check(ev("(()=>{const h=document.querySelector('.h2-act .h2-hd');return h.scrollWidth<=h.clientWidth})()") and '法則未小成' in p.locator('.h2-act .h2-hd').inner_text(), '條件再多，標題列也不超寬')
+    check(ev("[h2Short('煉築基丹還缺百年紫參×1、二階妖丹×1。',14),h2Short('煉築基丹還缺百年紫參×1、二階妖丹×1。',12),h2Short('煉築基丹還缺百年紫參×1、二階妖丹×1、凝露草×2。',14),h2Short('煉築基丹還缺二階妖丹×1。',14)]")
+          == ['缺百年紫參×1、二階妖丹×1', '築基丹還缺 2 種材料', '築基丹還缺 3 種材料', '築基丹缺二階妖丹×1'], '缺材料的指引不截字尾')
     check(ev("h2Short('煉氣小任務全數完成！閉關衝擊築基，觸發大任務',13)") == '閉關衝擊築基，觸發大任務', '指引縮短後保留要做的事')
     char((many % 60).replace('S.inj=5;', '').replace('strike:1', 'strike:0'))
     check('阿禾還能撐' in p.locator('.h2-ahe').inner_text(), '沒有其他提醒時直接顯示阿禾')
@@ -348,6 +350,14 @@ def run(browser, width, height):
         check('fx' not in p.evaluate(cls), f'境界 {r} 修為一半無光效')
         ev('S.xw=need()*.92;render();0')
         check('fx' in p.evaluate(cls) and 'full' not in p.evaluate(cls), f'境界 {r} 九成淡漩渦')
+        o = "parseFloat(getComputedStyle(document.querySelector('.h2-bg>.fx-vortex')).opacity)"
+        lo = ev(o)
+        ev("S.xw=need();render();0")
+        hi = ev(o)
+        ev("S.xw=Math.ceil(need()*.92);render();0")
+        check(lo >= .4 and hi > lo, f'境界 {r} 九成就看得出漩渦，修滿更亮 {lo}→{hi}')
+        mk = ev("(()=>{const c=getComputedStyle($('h2Fig'));return c.maskImage||c.webkitMaskImage})()")
+        check(('radial-gradient' in mk) == (r in (3, 4, 5)) and 'figure_mask' in mk, f'境界 {r} 頭頂的金丹、元嬰、法相在漩渦前面')
         ev('S.xw=need();render();0')
         check('full' in p.evaluate(cls), f'境界 {r} 修滿全亮')
         check(p.evaluate("getComputedStyle(document.querySelector('#h2Bolt')).display") == ('block' if r == 4 else 'none'), f'境界 {r} 天雷{"有" if r == 4 else "無"}')
@@ -357,6 +367,38 @@ def run(browser, width, height):
     char("S.realm=4;S.stage=R().st.length-1;S.xw=need()")
     check(p.evaluate("document.querySelector('#h2Bg').getAnimations({subtree:true}).length") == 0, '減少動態效果時靜止')
     p.emulate_media(reduced_motion='no-preference')
+
+    # V17.6.73 主圖依種族、性別、境界切換
+    sets = {('ren', 'f'): 'human-female', ('yao', 'm'): 'half-fox-male', ('yao', 'f'): 'half-cat-female', ('mo', 'm'): 'ancient-male', ('mo', 'f'): 'ancient-female'}
+    names = ['mortal', 'lianqi', 'zhuji', 'jindan', 'yuanying', 'huashen', 'lianxu']
+    src = "$('h2Art').getAttribute('src')"
+    loaded = "(()=>{const i=document.querySelector('#h2Art');return i.complete&&i.naturalWidth>0})()"
+    for (rc, sx), pre in sets.items():
+        for r, nm in enumerate(names):
+            char(f"S.race='{rc}';S.sex='{sx}';S.realm={r};S.stage=R().st.length-1;S.xw=need()")
+            p.wait_for_function(loaded)
+            check(ev(src) == f'./img/art/{pre}-{nm}.jpg' and ev("$('h2Bg').classList.contains('own')"), f'{pre} {nm} 用自己的圖')
+            check((ROOT / f'img/art/{pre}-{nm}-mask.webp').is_file() and f'{pre}-{nm}-mask' in ev("(()=>{const c=getComputedStyle($('h2Fig'));return c.maskImage||c.webkitMaskImage})()"), f'{pre} {nm} 人物站在漩渦前面')
+            check(ev("document.documentElement.scrollWidth<=innerWidth") and (height < 740 or ev("document.documentElement.scrollHeight<=innerHeight+1")), f'{pre} {nm} 版面不變、不捲動')
+        char(f"S.race='{rc}';S.sex='{sx}';S.realm=0;S.stage=0;S.xw=need()")
+        a0 = ev(src)
+        ev("(()=>{const R=Math.random;Math.random=()=>0;breakThrough();Math.random=R;closeModal();render()})();0")
+        check(ev('S.realm') == 1 and a0.endswith('-mortal.jpg') and ev(src).endswith(f'{pre}-lianqi.jpg'), f'{pre} 凡人升煉氣自動換圖')
+    for why, x in (('人族男性', "S.race='ren';S.sex='m'"), ('舊存檔缺種族', "S.sex='f';delete S.race"), ('舊存檔缺性別', "S.race='yao';delete S.sex")):
+        for r in (0, 4):
+            char(x + f";S.realm={r};S.stage=0;S.xw=1")
+            p.wait_for_function(loaded)
+            check(ev(src) == f'./img/art/{names[r]}.webp' and not ev("$('h2Bg').classList.contains('own')"), f'{why}用現有預設圖')
+    char("S.race='mo';S.sex='f';S.realm=5;S.stage=0;S.xw=1")
+    ev("$('h2Art').onerror();0")
+    p.wait_for_function(loaded)
+    check(ev(src) == './img/art/huashen.webp', '圖載不到時退回預設圖，不破圖')
+    ev('artBad.clear();0')
+    for go2, fg in (("S.realm=2;S.stage=3;S.xw=need();S.flags.explored=1;render();preBreak()", 1), ("S.realm=4;S.stage=3;S.xw=need();S.flags.explored=1;startTrib()", 0)):
+        char("S.race='yao';S.sex='f'")
+        ev(go2 + ';0')
+        check('half-cat-female-' in ev("$('card').querySelector('.pg-art').style.backgroundImage") and ev("$('card').querySelectorAll('.pg-fg').length") == fg, '突破、渡劫頁也用自己的圖')
+        ev('TB=null;closeModal();0')
 
     # 切回舊版，再切回來，重開仍記得
     char(base)

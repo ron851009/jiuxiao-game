@@ -10,7 +10,7 @@ if var in('f30','f50','f50gf'):
     html=patch(html,"if(S.xj>20)S.xj=Math.max(20,",f"if(S.xj>{f})S.xj=Math.max({f},")
 if var in('gf','f50gf'):
     html=patch(html,"const gfTierMod=()=>{","const gfTierMod=()=>1;const _gfTM0=()=>{",1)
-html=html.replace('function startBattle(j,fe){','window.__ev=s=>eval(s);function startBattle(j,fe){',1)
+html=html.replace('var COVER_ON=true', 'var COVER_ON=false').replace('function startBattle(j,fe){','window.__ev=s=>eval(s);function startBattle(j,fe){',1)
 URL='https://ron851009.github.io/jiuxiao-game/'
 INIT="""(()=>{let a=1;window.__seed=s=>{a=s>>>0||1};Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})()"""
 RUN=r"""(race,sd)=>{__seed(sd);closeModal();creating=false;S=newChar('模擬');S.sex='m';S.race=race;if(race==='yao'){S.gg=Math.min(12,S.gg+2);S.wx=Math.max(1,S.wx-1);S.fame=-1}S.needMode=0;S.mode='free';

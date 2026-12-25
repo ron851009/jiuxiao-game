@@ -17,7 +17,7 @@ def check(ok, label):
 
 def run(browser, width, height):
     print(f'--- {width}x{height} ---', flush=True)
-    html = (ROOT / 'index.html').read_text(encoding='utf8')
+    html = (ROOT / 'index.html').read_text(encoding='utf8').replace('var COVER_ON=true', 'var COVER_ON=false')
     assert html.count(ANCHOR) == 1
     html = html.replace(ANCHOR, 'window.__ev=s=>eval(s);' + ANCHOR)
     ctx = browser.new_context(viewport={'width': width, 'height': height}, has_touch=True, is_mobile=True, service_workers='block')
@@ -186,6 +186,7 @@ def run(browser, width, height):
     tap('#h2 [data-h=explore]')
     tap('#card [data-m=tpn]')
     a = ev('[S.m,S.stones-TP_COST()]')
+    tap('#card [data-m=place][data-id=valley]')
     tap('#card [data-m=area][data-i="0"]')
     check(ev('S.m') == a[0] and ev('S.day') == 1 and ev('!S.tpNext'), '選好傳送陣出發：一日來回')
     ev('curEv=null;S.armed=null;closeModal();0')
@@ -297,6 +298,9 @@ def run(browser, width, height):
         for k in range(n):
             if n > 1:
                 tap(f'#card .tabs button:nth-child({k + 1})')
+            if name == '上繳' and ev("$('card').scrollHeight>$('card').clientHeight+1"):  # 收購目錄較長，矮螢幕可捲動
+                check(height < 760, '上繳只在矮螢幕捲動')
+                continue
             check('fit' in cls() and ev(gap) < 40, f'{name} 第 {k + 1} 頁下方空白 {ev(gap):.0f}')
             b = p.locator('#card .pg-ft button').first.bounding_box()
             check(b['y'] + b['height'] <= height, f'{name} 返回鍵在畫面內')
@@ -416,7 +420,7 @@ def run(browser, width, height):
         if not ev("$('modal').open"):
             continue
         fits(f'衝關 {r}')
-        check('%' in txt('#card .pg-odds') and p.locator('#card .pg-dock button').count() == 2, f'衝關 {r}：{txt("#card .pg-odds")}'.replace(chr(10), ' '))
+        check('%' in txt('#card .pg-odds') and p.locator('#card .pg-dock button').count() == (2 if r == 1 else 3), f'衝關 {r}：{txt("#card .pg-odds")}'.replace(chr(10), ' '))
         tap('#card .items button:enabled')
         check('pg-scene' in cls() and ev('!!S.qx||true'), '服用後留在衝關頁')
         ev('closeModal();0')
@@ -518,7 +522,7 @@ def run(browser, width, height):
     check(ev("$('modal').open"), '入道方式點空白不會關閉')
     p.reload(); p.wait_for_timeout(500)
     ev("if(!$('modal').open)$('h2').querySelector('[data-h=line]').click();0"); low('重新載入後入道方式')
-    tap('#card [data-m=mode_select][data-id=fate]'); tap('#card [data-m=mode_confirm]'); low('擇定執念')
+    ev('FATE_OPEN=true;openModePick();0'); tap('#card [data-m=mode_select][data-id=fate]'); tap('#card [data-m=mode_confirm]'); low('擇定執念'); ev('FATE_OPEN=false;0')
     ev("S.fate={id:'free',done:true};closeModal();0")
     char()
 

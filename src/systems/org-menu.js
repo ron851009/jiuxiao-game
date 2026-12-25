@@ -3,7 +3,7 @@ orgModal=function(){
     const tried=S.flags.acadTry===year(),fee=acadFee();
     modal(`<h3>宗門・書院</h3><p>你現在是<b class="gold">散修</b>${S.flags.traitor===1?`，也是<span class="warn">${trN()}的叛徒</span>`:''}${S.flags.evil?'，身染邪氣':''}${S.flags.alumni?'，天衍書院結業':''}。</p>
     <p class="small">一次只能加入一個宗門或書院。每個宗門擅長的不同，年貢也不同；邪教修煉快，但傷天害理，正道從此不收。</p>
-    <h4>天衍書院・書院</h4><ul class="items"><li><div><b>天衍書院</b><small>${ACADINFO.intro}<br>擅長：${ACADINFO.good}<br>優勢：${ACADINFO.pros}<br>劣勢：${ACADINFO.cons}<br>學費：${S.realm<1?'需煉氣期・'+ACAD_FEE[1]:fmtStones(fee)}靈石，或考入學院試（把握${acadExamP()}%・每年一次）</small></div></li></ul>
+    <h4>天衍書院・書院</h4><ul class="items"><li><div><b>天衍書院</b><small>${ACADINFO.intro}<br>擅長：${ACADINFO.good}<br>優勢：${ACADINFO.pros}<br>劣勢：${ACADINFO.cons}<br>學費：${S.realm<1?`需${rn(1)}期・`+ACAD_FEE[1]:fmtStones(fee)}靈石，或考入學院試（把握${acadExamP()}%・每年一次）</small></div></li></ul>
     <div class="seg"><button data-m="ojoin" data-id="acad" ${S.realm>=1&&S.stones>=fee?'':'disabled'}>繳學費入學</button><button data-m="oexam" ${S.realm>=1&&!tried?'':'disabled'}>${tried?'今年已考過':'參加院試'}</button></div>
     ${S.flags.sectInvite&&!S.flags.traitor&&!S.flags.evil?'<div class="pick"><button data-m="ojoin" data-id="guest"><b>以客卿長老身分入青雲宗</b><small>不必繳貢獻，洞府修煉+30%；不能晉升</small></button></div>':''}
     <h4>正道宗門</h4><ul class="items">${Object.keys(SECTS).filter(k=>!SECTS[k].evil).map(k=>sectCard(k,1)).join('')}</ul>

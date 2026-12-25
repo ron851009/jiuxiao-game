@@ -15,7 +15,7 @@ talModal=function(){
   }else{
     const t=TAL.find(z=>z.id===FUS.sel),kn=S.tal.known.includes(t.id),lowR=S.realm<GREALM[t.g],pp=GPAPER[t.g],okM=has(pp)&&has('ink'),can=kn&&!lowR&&okM;
     const strip=`<div class="fustrip">${TAL.map(z=>`<button data-m="fusel" data-id="${z.id}" class="${z.id===FUS.sel?'on':''}${S.tal.known.includes(z.id)&&S.realm>=GREALM[z.g]&&has(GPAPER[z.g])&&has('ink')?'':' dim'}">${tnm(itGr(z.id),ITEMS[z.id].n)}</button>`).join('')}</div>`;
-    const why=!kn?'尚未學會這張符方（往東遊歷結識符師，或在符房摸索新符）':lowR?`靈力不足，需${REALMS[GREALM[t.g]].n}期`:!okM?'材料不足':'';
+    const why=!kn?'尚未學會這張符方（往東遊歷結識符師，或在符房摸索新符）':lowR?`靈力不足，需${rn(GREALM[t.g])}期`:!okM?'材料不足':'';
     const own=[3,2,1].map(g=>pqKey(t.id,g)).filter(k=>S.bag[k]>0).map(k=>`${FUG3[pqGrade(k)]}×${S.bag[k]}`).join('、');
     body=`${strip}<div class="fusel"><div class="fuinfo"><b>${itCard(t.id,1)}</b><small>${GN[t.g]}符・靈紋 ${t.r.join('・')}</small><small>${matItemHtml(pp,1)}・${matItemHtml('ink',1)}・一次成符 ${GYIELD[t.g]} 張・耗時一個月</small>${kn&&!lowR?`<small>繪製成功率 ${talRate(t)}%（中品）</small>`:''}${own?`<small>身上：${own}</small>`:''}${why?`<small class="warn">${why}</small>`:''}</div></div>
     <div class="row"><button data-m="draw" data-id="${t.id}" class="${can?'craft-ready':''}" ${can?'':'disabled'}>繪製</button><button class="go" data-m="fum" data-id="${t.id}" ${can?'':'disabled'}>手動描符</button></div>`;

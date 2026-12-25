@@ -1,7 +1,7 @@
 /* ===== V17.6.49 第五批：事件、結果、出關、主線信件與確認視窗 =====
    全部在 modal 之後統一重排：前幾批已經換過樣式的不動；戰鬥、渡劫、衝關、控火、描符、坐化見 pages-act.js */
 let pgInj=null,pgInjS=null,pgSay=0;
-const PG_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'],pgRealmArt=()=>PG_ART[S.realm]||'zhuji';
+const PG_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'],pgRealmArt=()=>{const a=realmArt();return a.mask?a:PG_ART[S.realm]||'zhuji'};
 // 會讓進度、存檔或靈寵回不來的按鈕：用紅字，旁邊的「再想想」改成主要按鈕
 const PG_RISK='[data-m=new],[data-m=sldelok],[data-m=imok],[data-m=oquit],[data-m=otraitor],[data-m=lifego2],[data-m=pfreeok]';
 
@@ -20,8 +20,8 @@ function pgChoice(b){
 /* 結果文字：句尾的「心境+3」「得凝露草×2」移到下方小格，其餘照原文；認不得的一律留在文字裡 */
 let pgNames=null;
 function pgGain(s){
-  let m=s.match(/^(?:得到|獲得|得)?([\u4e00-\u9fff]{2,10}?)\s*([+＋−-])\s*(\d+(?:\.\d+)?)(%| ?年| ?個月)?$/);
-  if(m)return {n:m[1],v:(m[2]==='+'||m[2]==='＋'?1:-1)*m[3],u:(m[4]||'').trim()};
+  let m=s.match(/^(?:得到|獲得|得)?([\u4e00-\u9fff]{2,10}?)\s*([+＋−-])\s*(\d+(?:\.\d+)?)(%| ?年| ?個月)?(（基礎\d+＋苦勞\d+）)?$/);
+  if(m)return {n:m[1],v:(m[2]==='+'||m[2]==='＋'?1:-1)*m[3],u:(m[4]||'').trim(),...(m[5]?{note:m[5]}:{})};
   if(m=s.match(/^(?:重傷之下)?修為散失\s*(\d+)$/))return {n:'修為',v:-m[1],u:''};
   if(m=s.match(/^(?:得到|獲得|又得|另得|得)\s*(\d+)\s*塊?靈石$/))return {n:'靈石',v:+m[1],u:''};
   if(m=s.match(/^(?:你收穫了|你取到了|你取得|你採得|布包裡有|裡面有|還有|只抓到|任務完成得|得到|獲得|取得|又得|另得|得)?([^×]+?)(?:×(\d+))?$/)){
@@ -47,13 +47,14 @@ const pgBad=g=>/心魔|業障|傷/.test(g.n)?g.v>0:g.v<0;
 function pgGains(G,hurtMo){
   const L=[];for(const g of G){const o=L.find(x=>x.n===g.n&&x.u===g.u&&(x.v>0)===(g.v>0));o?o.v=Math.round((o.v+g.v)*10)/10:L.push({...g})}
   if(!L.length&&!hurtMo)return null;
-  return pgEl(`<div class="pg-gain">${hurtMo?`<div class="wide bad"><span>${S.inj>24?'重傷':'負傷'}</span><b>要養 ${hurtMo} 個月</b></div>`:''}${L.map(g=>`<div class="${(g.n+g.u).length+(itFind(g.n)&&!/妖丹$/.test(g.n)?2:0)>6?'wide':''}"><span>${itMark(esc(g.n))}</span><b class="${pgBad(g)?'warn':'gtxt'}">${g.v>0?'+':'−'}${Math.abs(g.v)}${g.u}</b></div>`).join('')}</div>`);
+  return pgEl(`<div class="pg-gain">${hurtMo?`<div class="wide bad"><span>${S.inj>24?'重傷':'負傷'}</span><b>要養 ${hurtMo} 個月</b></div>`:''}${L.map(g=>`<div class="${g.note||(g.n+g.u).length+(itFind(g.n)&&!/[一二三]階妖丹$/.test(g.n)?2:0)>6?'wide':''}"><span>${itMark(esc(g.n))}</span><b class="${pgBad(g)?'warn':'gtxt'}">${g.v>0?'+':'−'}${Math.abs(g.v)}${g.u}${g.note?`<small>${g.note}</small>`:''}</b></div>`).join('')}</div>`);
 }
 
 // 上方插圖：預設是沒有人物的山水；art 是境界插圖，fx 是疊在上面的漩渦或天雷
 function pgSky(o){
-  const g='linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e)',u=n=>`url(./img/art/${n}.webp)`;
-  return pgEl(`<div class="pg-art${o.fx?' fx':''}"${o.fx?` style="background-image:${g},${u(o.fx)},linear-gradient(#0f0f1866,#0f0f1866),${u(o.art)}"`:o.art?` style="background-image:${g},${u(o.art)}"`:''}></div>`);
+  if(o.ls)return lsSky(o.art.src);
+  const g='linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e)',u=n=>n.src?`url(${n.src})`:`url(./img/art/${n}.webp)`,y=o.art?.src?`--ay:${o.art.y}%;`:'';
+  return pgEl(`<div class="pg-art${o.fx?' fx':''}"${o.fx?` style="${y}background-image:${g},${u(o.fx)},linear-gradient(#0f0f1866,#0f0f1866),${u(o.art)}"`:o.art?` style="${y}background-image:${g},${u(o.art)}"`:''}>${o.fx==='fx_vortex'&&o.art?.mask?`<i class="pg-fg" style="background-image:${g},linear-gradient(#0f0f1826,#0f0f1826),${u(o.art)};--mk:url(${o.art.mask})"></i>`:''}</div>`);
 }
 /* 整頁場景：上方山水、中間文字、底部固定選項。文字太長時只捲動中間 */
 function pgScene(c,o){
@@ -61,7 +62,7 @@ function pgScene(c,o){
   const say=document.createElement('div'),ft=document.createElement('div');say.className='pg-say';ft.className='pg-dock';
   for(const e of [...c.children])if(e!==h&&!dock.includes(e))say.append(e);
   ft.append(...dock);h.classList.add('pg-old');
-  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');
+  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');c.classList.toggle('boss',!!o.boss);c.classList.toggle('plc',!!o.plc);c.classList.toggle('lsc',!!o.ls);
   const t=[...h.childNodes].filter(n=>n!==dif).map(n=>n.textContent).join('');
   c.append(pgSky(o),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
   say.scrollTop=top;return {say,ft};
@@ -70,10 +71,14 @@ const pgLast=c=>[...c.children].reverse().find(e=>e.classList.contains('row')&&!
 // 主要按鈕放右邊、用金色
 const pgMain=(row,b)=>{for(const x of row.children)x.classList.toggle('go',x===b);row.append(b)};
 
+// 守關者：上方換成牠的畫像，右上角標「守關者・地點」
+// 八地的事件、結果與戰鬥用該地的場景圖
+const pgPl=()=>gdOn&&curArea&&PLACE[curArea.id]?{art:'../place/'+curArea.id,plc:1}:{};
+const pgGd=k=>!curArea?.gd?lsArt(k)||pgPl():{art:'../boss/'+gdImg(curArea.gd),boss:1,title:GUARD[curArea.gd].n,right:`<span class="gold">${gdTag(curArea.gd)}・${gdP(curArea.gd).n}</span>`};
 function pgEvent(c){
   const pick=c.querySelector(':scope>.pick'),bar=c.querySelector(':scope>.talbar'),row=pgLast(c);if(!pick)return;
   pick.querySelectorAll('button').forEach(pgChoice);
-  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':''});
+  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':'',...pgGd('ev')});
   if(curEv&&(pgInj===null||pgInjS!==curEv)){pgInj=S.inj||0;pgInjS=curEv}
 }
 function pgResult(c,row){
@@ -89,7 +94,7 @@ function pgResult(c,row){
   const g=pgGains(G,add),ps=[...c.querySelectorAll(':scope>p')].pop();
   if(g)(ps||c.querySelector('h3')).after(g);
   const go=more&&!hurt()?more:row.querySelector('.go')||home;if(go)pgMain(row,go);
-  pgScene(c,{dock:[row],right:span?'耗時 '+span:''});
+  pgScene(c,{dock:[row],right:span?'耗時 '+span:'',...pgGd('res')});
 }
 function pgMail(c){
   const box=c.querySelector('.mail-box'),opts=c.querySelector('.fate-opts'),row=pgLast(c);
@@ -154,20 +159,27 @@ function pgDress(html){
   c.querySelectorAll(PG_RISK).forEach(b=>b.classList.add('risk'));
   if(c.classList.contains('pg')||c.classList.contains('sht'))return;
   const h=q('h3');
+  if(q('[data-ls]'))return pgLs(c);
   const row=pgLast(c),t=h?.textContent;
   if(pgAct(c,q,row))return;
   if(!h)return;
   if(q('[data-m=ch],[data-m=fr],[data-m=jd]'))return pgEvent(c);
   if(q('.mail-box')&&q('.fate-opts')&&row)return pgMail(c);
-  if(row?.querySelector('[data-m=area2],[data-m=tourmore],[data-m=judge],[data-m=flee],[data-m=cgshow],[data-m=dbnext]')||row&&t===curArea?.n&&!q(':scope>.items'))return pgResult(c,row);
+  if(row?.querySelector('[data-m=area2],[data-m=tourmore],[data-m=place],[data-m=judge],[data-m=flee],[data-m=cgshow],[data-m=dbnext]')||row&&t===curArea?.n&&!q(':scope>.items'))return pgResult(c,row);
   if(t==='出關'&&row&&q('h4,ul'))return pgOut(c,html);
   if(c.classList.contains('win')&&/^晉入/.test(t)&&row)return pgBig(c);
   pgAsk(c);
 }
+let mdLast=['',''];
+const lsNow=c=>c.querySelector('.pg-art.ls')?.style.getPropertyValue('--ls')||'';
 {const m0=modal;modal=function(...A){
+  // 剛打開、或換了一張場景圖，內容才從全黑淡入；同一頁更新不重播
+  const dlg=$('modal'),fresh=!dlg.open,art0=lsNow($('card'));
+  dlg.classList.remove('pg-in');
+  mdLast=[A[0],A[1]||''];
   const s=$('card').querySelector('.pg-say'),same=s&&navOpen()?navTitle():null,y=s?.scrollTop||0,r=m0.apply(this,A),n=navN;
   pgSay=same&&same===navTitle()?y:0;
-  queueMicrotask(()=>{if(n===navN)pgDress(A[0])});
+  queueMicrotask(()=>{if(n!==navN)return;pgDress(A[0]);const a=lsNow($('card'));if(fresh||a&&a!==art0)dlg.classList.add('pg-in')});
   return r;
 }}
 // 結果頁沒有視窗外的空白：點上方山水等於按「回洞府」，事件進行中不會有反應

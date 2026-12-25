@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.57"}
+html.jx-test{--jx-test:"-test.75"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"第三版修正：法寶頁補上強化失敗的說明；百藝開放前也看得到強化，並註明何時開放。";display:block}
+html.jx-test .foot::before{content:"轉場不透字；試玩選單多人物圖、仙階標籤與巔峰守關驗收。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -143,16 +143,25 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 #h2 button{font:inherit;color:inherit;text-align:inherit;touch-action:manipulation}
 #h2 .r,.h2-box .r{color:var(--r,#f08a7b)}#h2 .g{color:var(--g)}#h2 .au{color:var(--gold)}#h2 q{quotes:none}#h2 i,#h2 em{font-style:normal}
 .h2-bg{position:absolute;inset:0 0 auto;aspect-ratio:1170/1340;pointer-events:none}
-.h2-bg{overflow:hidden;isolation:isolate}#h2Art{width:100%;height:100%;object-fit:cover;display:block}
+.h2-bg{overflow:hidden;isolation:isolate}#h2Art{width:100%;height:100%;object-fit:cover;display:block}.h2-bg.own #h2Art{object-position:50% var(--ay)}
 /* 快突破光效：黑底圖用濾色疊加，人物與懸崖蓋在光的前面 */
 .h2-bg>i,.h2-bg>.fx-vortex,.h2-bg>.fx-bolt{position:absolute;display:none}
 .fx>.fx-dark,.fx>.fx-beam,.fx>.fx-fig,.fx>.fx-vortex{display:block!important}
-.fx-dark,.fx-fig{inset:0}.fx-dark{background:radial-gradient(circle at 50% 36%,#0a0c0b00 16%,#070908b8 74%);opacity:.35}.fx.full .fx-dark{opacity:1}
-.fx-vortex{left:-1%;top:-11.500%;width:102%;aspect-ratio:1;mix-blend-mode:screen;opacity:.5;animation:h2spin 70s linear infinite}.fx.full .fx-vortex{opacity:.95}
+.fx-dark,.fx-fig{inset:0}.fx-dark{background:radial-gradient(circle at 50% 36%,#0a0c0b00 16%,#070908b8 74%);opacity:.62}.fx.full .fx-dark{opacity:1}
+.fx-vortex{left:-1%;top:-11.500%;width:102%;aspect-ratio:1;mix-blend-mode:screen;opacity:.72;animation:h2spin 70s linear infinite}.fx.full .fx-vortex{opacity:.95}
 .fx-beam{left:28%;top:30%;width:44%;height:52%;mix-blend-mode:screen;opacity:.25;background:radial-gradient(ellipse 48% 50% at 50% 50%,#cdb98a88,#cdb98a33 50%,#0000 100%);animation:h2glow 5s ease-in-out infinite}.fx.full .fx-beam{opacity:.9}
 .fx-fig{background-size:100% 100%;-webkit-mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat;mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat}.fx.full .fx-fig{filter:brightness(.92)}
-.fx.r3 .fx-vortex,.fx.r5 .fx-vortex{top:-24%;opacity:.16}.fx.full.r3 .fx-vortex,.fx.full.r5 .fx-vortex{opacity:.38}.fx.full.r4 .fx-vortex{opacity:.36}.fx.full.r6 .fx-vortex{opacity:.6}.fx.r4 .fx-dark,.fx.r5 .fx-dark,.fx.r3 .fx-dark{background:radial-gradient(ellipse at 50% 40%,#0000 30%,#070908b8 80%)}
+/* 金丹、元嬰、法相浮在漩渦前面：前景層多開一塊柔邊橢圓（--ob 是那件東西的大小與位置），漩渦圍著它轉 */
+.fx.r3{--ob:15% 13% at 50% 33.5%}.fx.r4{--ob:15% 14% at 50% 36%}.fx.r5{--ob:25% 25% at 50% 38%}
+.fx.r3 .fx-fig,.fx.r4 .fx-fig,.fx.r5 .fx-fig{-webkit-mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat,radial-gradient(ellipse var(--ob),#000 55%,#0000);mask:url(./img/art/figure_mask.webp) 0 0/100% 100% no-repeat,radial-gradient(ellipse var(--ob),#000 55%,#0000);filter:none}
+.fx.r4 .fx-vortex{top:-8.500%}.fx.r5 .fx-vortex{left:-9%;top:-13%;width:118%}
+.fx.r3 .fx-dark,.fx.r4 .fx-dark,.fx.r5 .fx-dark{background:radial-gradient(ellipse at 50% 38%,#0a0c0b59 0,#070908b8 74%)}.fx.r6 .fx-vortex{opacity:.42}.fx.full.r6 .fx-vortex{opacity:.6}
 .fx.r3 .fx-beam,.fx.r4 .fx-beam,.fx.r5 .fx-beam{display:none!important}
+/* 種族圖底色較亮，上緣多壓一點，日期與靈石才看得清楚 */
+.h2-bg.own::after{background:linear-gradient(#0d0f0ee6,#0d0f0ea6 16%,#0d0f0e4d 27%,#0d0f0e00 38%,#0d0f0e00 70%,var(--bg) 99%)}
+/* 種族圖：每張有自己的人物遮罩（已含元嬰、法相、天門），裁切跟主圖一致 */
+.h2-bg.fx.own .fx-fig{background-size:cover;background-position:50% var(--ay);-webkit-mask-size:cover;mask-size:cover;-webkit-mask-position:50% var(--ay);mask-position:50% var(--ay);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:none}
+.h2-bg.fx.own .fx-vortex{top:var(--vt);left:var(--vl);width:102%}.h2-bg.fx.own .fx-beam{display:none!important}.h2-bg.fx.own .fx-dark{background:radial-gradient(ellipse at 50% 42%,#0a0c0b59 0,#070908b8 74%)}
 .fx.full.r4 .fx-bolt{display:block;left:0;top:-3%;width:100%;mix-blend-mode:screen;animation:h2bolt 7s linear infinite}
 @keyframes h2spin{to{transform:rotate(-360deg)}}
 @keyframes h2glow{50%{filter:brightness(.62)}}
@@ -174,6 +183,14 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-sq{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #6b706a;border-radius:10px;background:#1a1f1ccc}
 .h2-sq svg{width:24px;height:24px;fill:#f3ead2}
 .h2-tide{align-self:flex-start;min-height:44px;padding:0;border:0;background:none}
+#h2 .h2-fnote{align-self:flex-start;margin:6px 0 0;padding:3px 10px;border-radius:7px;background:#0d0f0ecc;font-size:12.5px;line-height:1.5;color:#e4d3ab}
+.face-bar{position:fixed;z-index:30;left:50%;top:calc(var(--safe-top) + 92px);width:min(412px,calc(100% - 24px));transform:translateX(-50%);display:flex;align-items:center;gap:6px;border:1px solid #6d5a34;border-radius:12px;background:#141816e6}.face-bar button{flex:none;width:46px;height:50px;border:0;background:none;color:var(--gold);font-size:28px}.face-bar p{flex:1;margin:0;text-align:center;font-size:15px;line-height:1.4}.face-bar small{display:block;font-size:12px}.face-bar .g{color:#8fcfa6}.face-bar .r{color:#f08a7b}
+.tip-card{position:fixed;z-index:30;left:50%;top:calc(var(--safe-top) + 104px);width:min(408px,calc(100% - 28px));transform:translateX(-50%);padding:14px 16px;border:1px solid #a07a3c;border-radius:14px;background:#1a1b17f5;box-shadow:0 10px 30px #000a;animation:fade .3s ease}.tip-card p{margin:0 0 12px;font-size:15.5px;line-height:1.6;color:var(--ink)}.tip-card div{display:flex;gap:10px}.tip-card button{flex:1;min-height:46px;border:1px solid #5c635e;border-radius:10px;background:none;color:var(--ink);font-size:15.5px}.tip-card button.go{border-color:var(--gold);background:var(--gold);color:#1a1408;font-weight:700}
+#cover{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ink);background:linear-gradient(#0d0f0e66,#0d0f0e00 26%,#0d0f0e00 42%,#0d0f0ee6 74%,#0d0f0e),url(./img/art/wild.webp) 38% 40%/cover #0d0f0e}#cover::backdrop{background:#0d0f0e}
+.cv-in{height:100%;max-width:440px;margin:0 auto;padding:calc(var(--safe-top) + 7vh) 18px calc(14px + var(--safe-bot));display:flex;flex-direction:column;gap:12px;overflow-y:auto}.cv-in header{text-align:center;margin-bottom:auto}.cv-in h1{margin:0;font-size:46px;letter-spacing:.08em;line-height:1.3;color:#f6eedb;text-shadow:0 2px 14px #000,0 0 3px #000}.cv-in header p{margin:2px 0 0;font-size:16px;color:#efe4c8;text-shadow:0 1px 6px #000,0 0 2px #000}
+.cv-tip{padding:14px 16px;border:1px solid #6d5a34;border-radius:16px;background:#141816f2}.cv-tip>b{font-size:19px;color:var(--gold)}.cv-tip p{margin:3px 0 0;font-size:14.5px;line-height:1.55;color:#cfc8b8}.cv-tip p.r{color:#f0a08f}.cv-tip ol{list-style:none;margin:10px 0;padding:0;display:grid;gap:7px}.cv-tip li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.4}.cv-tip svg,.cv-tip img{flex:none;width:34px;height:34px;border-radius:9px}.cv-tip svg{padding:6px;background:#2c352f;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.cv-tip>div{display:flex;gap:10px;margin-top:10px}.cv-tip button{flex:1;min-height:44px;border:1px solid #5c635e;border-radius:10px;background:none;color:var(--ink);font-size:15px}.cv-tip [data-cv=code]{border-color:var(--gold);color:var(--gold);font-weight:700}
+.cv-in footer{text-align:center}.cv-in footer .go{width:100%;min-height:56px;border:1px solid var(--gold);border-radius:13px;background:var(--gold);color:#1a1408;font-size:20px;font-weight:900}.cv-in footer .go:focus{outline:0}.cv-in footer small{display:block;margin-top:8px;font-size:12.5px;color:#a19c8f}
+@media(max-height:620px){.cv-in{padding-top:calc(var(--safe-top) + 14px);gap:8px}.cv-in h1{font-size:34px}.cv-tip{padding:10px 14px}.cv-tip ol{margin:7px 0;gap:5px}.cv-tip li{font-size:15px}.cv-tip svg,.cv-tip img{width:29px;height:29px}.cv-tip p{font-size:13.5px}.cv-in footer .go{min-height:50px}.cv-in footer small{margin-top:4px}}
 #h2 .h2-tide{color:#ffb3a6;font-size:13px;padding:6px 12px;min-height:36px;margin-top:6px;border:1px solid #8a3a30;border-radius:8px;background:#3a1512e6}
 .h2-low{position:relative;margin-top:auto;display:grid;gap:8px;padding-top:40px}
 .h2-low::before{content:"";position:absolute;inset:0 -16px -10px;background:linear-gradient(#0d0f0e00,var(--bg) 88px);z-index:-1}
@@ -632,6 +649,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .fate-opt.sel,.fate-mode-btn.sel{border-color:#e5c372;background:linear-gradient(180deg,#2d2413,#1b1710);box-shadow:0 0 0 1px rgba(229,195,114,.48),0 0 15px rgba(212,180,106,.2)}
 .fate-opt b,.fate-mode-btn b{display:block;font-size:15px;color:var(--gold);margin-bottom:3px;line-height:1.35}
 .fate-opt.sel b,.fate-mode-btn.sel b{color:#fae09e}
+.card .fate-mode-btn:disabled{opacity:1;border-style:dashed;background:#121513;cursor:default}.fate-mode-btn:disabled b{color:#8d8a80}.fate-mode-btn:disabled small{color:#8d8a80}
 .fate-opt small,.fate-mode-btn small{display:block;font-size:12.5px;color:#c4bdb0;line-height:1.48}
 .fate-mode-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
 .mail-box{border:1px solid #4a3d24;border-radius:8px;background:linear-gradient(180deg,#1a1711,#131513);padding:12px 13px;margin:8px 0 12px}
@@ -690,7 +708,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.62</span>：強化新制：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率由 +1 的 100% 逐級降到 +10 的 25%。原有法寶的強化等級全部保留，已強化幾級就算用過幾次；本命 +10 以上保留威力，不能再強化。法寶頁與煉器頁都寫明規則；百藝還沒開放時，法寶頁也看得到強化，並註明何時開放。修正坊市代煉鎮心砂時酬勞算錯，會弄壞靈石數量的問題；鎮心砂只能在丹房自己煉。<br>物品名字改用階級的顏色：凡灰、黃赭、玄青、地藍、天紫、仙粉、道金，名字前面另有階級標籤，品質寫在後面。妖丹以一、二、三階區分，不放標籤，只看顏色。法寶強化數字跟名字同色，越高越亮，本命法寶另有標記。丹藥最高品質「九轉」改稱「極品」。丹藥與符籙的小圖示拿掉，畫面更清爽。坊市的賣物、拍賣與黑市也用同一套顏色與標籤；從指引看完全部里程碑，返回時直接回到首頁。</p>
+  <p class="foot"><span class="jx-release">V17.6.80</span>：場景圖轉場改成先全黑再淡入，不會透出後面的文字。修正萬壽玄元丹在境界不足時，說明誤寫成「已服滿三枚」。</p>
 </section>
 </div>
 
@@ -699,7 +717,7 @@ html{scrollbar-gutter:stable}
 html.modal-open{overflow:hidden;overscroll-behavior:none}
 .modal{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;display:grid;place-items:center;padding:16px;background:rgba(6,7,6,.86);color:inherit;animation:fade .35s ease}
 .modal:not([open]){display:none}
-.modal::backdrop{background:transparent}
+.modal::backdrop{background:transparent}/* 整頁場景：視窗本身第一格就是不透明的底色，只淡入裡面的內容，後面的文字不會透出來 */.modal.pg:not(.fit):not(.sht){animation:none;background:#0d0f0e}.modal.pg:not(.fit):not(.sht)::backdrop{background:#0d0f0e}.modal.pg.pg-in:not(.fit):not(.sht)>.card{animation:fade .32s ease}
 @keyframes fade{from{opacity:0}}
 .card{width:min(440px,100%);max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--gold2);border-radius:8px;padding:24px 20px}
 .card.create{padding:14px 16px}
@@ -738,7 +756,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .info-btn{display:inline-grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;border:1px solid var(--gold2);background:rgba(216,176,103,.12);color:var(--gold);font-size:13px;font-weight:700;line-height:1;cursor:pointer;flex:none}
 .info-btn:hover{background:rgba(216,176,103,.24);border-color:var(--gold)}
 .roll-tip-ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(8,10,9,.45)}
-.roll-tip-ov[hidden]{display:none}
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.up-grid>span{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:36px;border-bottom:1px solid var(--line);font-size:15px;white-space:nowrap}.up-grid>span>b:last-child{color:var(--gold);font-size:14px}@media(max-width:350px){.up-grid{gap:0 10px}.up-grid>span{font-size:13.5px}}.card .pick[hidden],.card .small[hidden]{display:none}.roll-tip-ov[hidden]{display:none}
 .roll-tip-box{width:min(340px,100%);padding:14px 16px;border-radius:10px;border:1px solid rgba(216,176,103,.55);background:rgba(22,27,23,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#ebe4d3;font-size:14px;line-height:1.65;box-shadow:0 12px 32px rgba(0,0,0,.55)}
 .roll-tip-box b{display:block;color:var(--gold);font-size:15px;margin-bottom:6px}
 .card .row{display:flex;gap:10px;margin-top:16px}
@@ -819,7 +837,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 /* 階級標籤、強化、本命、品質 */
 .tg,.tq,.nt{display:inline-block;font-style:normal;white-space:nowrap}
 /* 階級只用字的顏色表示，不用底色；金色留給道階 */
-.g0{--g:#a9aaa4}.g1{--g:#c48a5c}.g2{--g:#6fc7ae}.g3{--g:#7fb2ee}.g4{--g:#b998ee}.g5{--g:#f0a3bd}.g6{--g:#ffd95e}
+.g0{--g:#a9aaa4}.g1{--g:#c48a5c}.g2{--g:#6fc7ae}.g3{--g:#7fb2ee}.g4{--g:#b998ee}.g5{--g:#f4bfa6}.g6{--g:#ffd95e}
 .tg{margin-right:7px;padding:0 5px;border:1px solid color-mix(in srgb,var(--g) 55%,transparent);border-radius:3px;font-size:12px;font-weight:400;line-height:17px;vertical-align:2px;color:var(--g)}
 .tn{color:var(--g)}.tn.q4{text-shadow:0 0 10px color-mix(in srgb,var(--g) 75%,transparent)}
 .tn.g6{background:linear-gradient(180deg,#fff8da 15%,#ffd24a 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px #ffd24a66)}
@@ -842,6 +860,11 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .buy-pop-box{width:min(320px,90vw);background:#151916;border:1px solid var(--gold);border-radius:10px;padding:18px 16px 14px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.6)}
 .buy-pop-title{font-size:16px;font-weight:700;color:var(--gold);margin:0 0 8px}
 .buy-pop-title.err{color:#e0735f}
+.enh-ask{text-align:left}.enh-ask .buy-pop-title{text-align:center}.enh-ask p{margin:0 0 10px;font-size:18px;text-align:center}.enh-ask dl{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px;line-height:1.5}.enh-ask dt{color:var(--dim);white-space:nowrap}.enh-ask dd{margin:0;text-align:right}.enh-ask dd small{display:block;color:var(--dim);font-size:13px}
+.enh-ask dd span{display:block}.enh-ask dd small span{display:inline}.enh-ask dd i{margin-left:8px;font-style:normal;font-size:13px;color:var(--dim)}.enh-ask .gold{color:var(--gold)}.enh-ask .warn{color:#f08a7b}
+.jade-ln{display:block;margin-top:6px;padding:5px 9px;border-left:3px solid #f4bfa6;border-radius:0 7px 7px 0;background:#2a1f1a;color:#f0d3c4!important;font-size:13.5px!important;line-height:1.55}.jade-ln span.nw{display:inline-block}.card .jade-ln b{display:inline;color:#ffd7c4;font-size:15px}
+.enh-ask button.jade{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:62px;margin:0 0 12px;padding:8px 14px;border:1.5px solid #8d6a5a;border-radius:12px;background:#241b17;color:var(--ink);text-align:left;font-size:17px}.enh-ask button.jade small{color:#e3c5b6;font-size:13.5px}.enh-ask button.jade.on{border-color:#f4bfa6;background:#3a281f}.enh-ask button.jade:disabled{border-color:#343a36;background:#191d1b;opacity:1;filter:grayscale(1)}.enh-ask button.jade:disabled small{color:#9a978c}.enh-ask .pg-sw{position:relative;flex:none;display:block;width:48px;height:44px}
+.enh-ask-row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}.buy-pop-box .enh-ask-row button{min-width:0;min-height:46px;padding:8px}.buy-pop-box .enh-ask-row .no{background:none;color:var(--ink);border-color:#4a524d}
 .buy-pop-msg{font-size:15px;line-height:1.7;color:var(--ink);margin:0 0 14px}
 .buy-pop-box button{min-width:96px;padding:8px 18px;border-radius:6px;border:1px solid var(--gold);background:var(--gold);color:#1a1408;font-weight:700;font-size:15px}
 </style>
@@ -880,7 +903,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card .pg-chips.runes{gap:8px;margin:0}.card .pg-chips.runes button{min-height:44px;font-size:15px;font-weight:400}.card .pg-chips button:disabled{opacity:1}.pg-chips .locked .fuic{filter:grayscale(.8) brightness(.6)}
 .pg-fu{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;align-items:center}.pg-fu .fupaper.sm{width:104px}.pg-fu>.warn{grid-column:1/-1}
 .card.pg details.pg-fold{margin:0;border:0;background:#1b211e}.card.pg details.pg-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0 38px 0 14px;font-size:16px;color:var(--ink)}.card.pg details.pg-fold>summary small{font-size:13px;font-weight:400;color:var(--dim)}.pg-fold>div{padding:0 14px 12px}
-.card .pg-sw{position:relative;flex:none;display:block;width:48px;height:44px;min-height:0;padding:0;border:0;background:none}.pg-sw::before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:#3a413c}.pg-sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;border-radius:50%;background:#a8a496;transition:transform .15s}.pg-sw.on::before{background:#8a682e}.pg-sw.on::after{transform:translateX(20px);background:#f3d596}
+.pg-price.tk-c{text-align:right;white-space:nowrap}.pg-price.tk-c small{display:block;color:var(--dim);font-size:12.5px;font-weight:400}.card button.jade{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 14px;border:1px solid #3a413c;border-radius:12px;background:#1c2320;color:var(--ink);text-align:left;font-size:16px}.card button.jade.on{border-color:#a07a3c;background:#241c10}.jade small{display:block;margin-top:2px;color:var(--dim);font-size:13px}.card .pg-sw{position:relative;flex:none;display:block;width:48px;height:44px;min-height:0;padding:0;border:0;background:none}.pg-sw::before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:#3a413c}.pg-sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;border-radius:50%;background:#a8a496;transition:transform .15s}.pg-sw.on::before{background:#8a682e}.pg-sw.on::after{transform:translateX(20px);background:#f3d596}
 .card button.pg-swr{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:15.5px}.card.pg .pg-due{font-size:15px}
 .pg-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #262d2a}.pg-row>div{flex:1;min-width:0}.pg-row b{font-size:16px}.pg-row small{display:block;font-size:13px;line-height:1.45;color:var(--dim)}.pg-row.dim>div{opacity:.66}
 .pg-sub{font-size:13px;color:var(--dim)}.pg-act{display:flex;gap:8px;margin-top:10px}.card .pg-act button{flex:1;min-height:46px;border:1px solid #3a413c;border-radius:9px;background:none;color:#74776f;font-size:16px}.card .pg-act button.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:900}
@@ -919,9 +942,24 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.sht .pick button{min-height:62px;padding:9px 13px;border:1px solid transparent;border-radius:12px;background:#232b27;text-align:left}.card.sht .pick button:disabled{background:#1a1f1d;opacity:1;color:#74776f}.card.sht .pick button:disabled small{color:#74776f}.card.sht .pick b{font-size:17px}.card.sht .pick [data-m=wtgo]{border-color:#a07a3c;background:#2c2413}
 .card.sht .seg button{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #454d48;border-radius:11px;background:none;color:var(--ink)}.card.sht .seg small{flex:1;text-align:left;font-size:13px;color:var(--dim)}.card.sht .seg em{font-style:normal;font-size:14.5px;color:#cfc8b8}.card.sht .seg b{font-weight:400}
 .card.sht>.row:last-child{margin:0 -16px;padding:4px 16px calc(8px + var(--safe-bot));background:#161b19;border:0}.card.sht>.row button{border:0;background:none;color:var(--ink)}
+.card.pg.pg-place{padding:0 16px;gap:0;background:#0d0f0e;overflow:hidden}
+.pl-art{flex:1 1 0!important;min-height:140px;margin:0 -16px!important;padding:calc(var(--safe-top) + 14px) 16px 12px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#0d0f0e8c,#0d0f0e00 28%,#0d0f0e00 58%,#0d0f0e),var(--pl) 50% 42%/cover no-repeat}
+.pl-art span{align-self:flex-end;padding:4px 11px;border-radius:14px;background:#0d0f0eb8;font-size:13.5px;color:#cfc8b8}.pl-art span b{margin-left:6px;color:var(--gold)}.pl-art span.warn,.pl-art span.warn b{color:#f08a7b}
+.pl-art h2{margin:0;font-size:36px;font-weight:900;letter-spacing:.06em;color:#f3ead2;text-shadow:0 2px 10px #000,0 0 3px #000}
+.card .pl-say{margin:12px 0 14px;font-size:16.5px;line-height:1.6;color:#e4dcc8}.card .pl-hurt{margin:-6px 0 12px;font-size:14.5px}
+.card.pg .pl-pick{display:grid;gap:10px;margin:0 0 14px}.card.pg .pl-pick>button{min-height:72px;padding:10px 16px;border:1px solid #4a524c;border-radius:14px;background:#1c2320;text-align:left}.card.pg .pl-pick>button:focus-visible{outline:0}.card.pg .pl-pick b{font-size:19px}.card.pg .pl-pick small{font-size:14px}
+.card.pg .pl-pick>button.go{border-color:var(--gold);background:#2c2413}.card.pg .pl-pick>button.go b{color:var(--gold)}.card.pg .pl-pick>button:disabled{background:#151a18;border-color:#2c322f;opacity:1;color:#85877e}.card.pg .pl-pick>button:disabled small{color:#85877e}
+.card.pg.pg-place>.row{flex:none;margin:0 -16px;padding:11px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632}.card.pg.pg-place>.row button{flex:1;min-height:50px;border:1px solid #5c635e;border-radius:11px;background:#1a1f1c;font-size:16px}
+.pg-scene.plc .pg-art{background-position:0 0,50% 40%}.pg-scene.boss .pg-art{background-position:0 0,50% 0}
+.pl-art.bs{background-position:0 0,50% 6%}.card.pg .pl-pick>.pl-boss{padding-right:84px;background:linear-gradient(90deg,#1c2320 55%,#1c232000),var(--bs) 100% 14%/92px auto no-repeat #1c2320}.card.pg .pl-pick>.pl-boss:disabled{filter:saturate(.35)}
+.card .gd-first{margin:-4px 0 12px;font-size:15px;color:#e4dcc8}.gd-first b{margin-right:8px;padding:2px 9px;border-radius:5px;background:#332712;color:var(--gold);font-size:13px}
+.card.pg .gd3>button{min-height:66px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:8px 14px}.card.pg .gd3 b{font-size:17.5px}.card.pg .gd3 small{grid-column:1;font-size:13.5px}.card.pg .gd3 em{grid-column:2;grid-row:1/4;align-self:center;font-style:normal;font-size:20px;font-weight:700;color:var(--gold);text-align:right}.card.pg .gd3 em.warn{color:#f08a7b}.gd3 em i{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--dim)}
+.card .gd-note{margin:-4px 0 12px;font-size:13px;color:var(--dim)}@media(max-height:700px){.pg-guard .pl-art{min-height:96px}.pg-guard .pl-art h2{font-size:27px}.card.pg .gd3>button{min-height:58px;padding:5px 12px}.card .pg-guard .pl-say,.card.pg-guard .pl-say{margin:8px 0;font-size:15px}.card.pg .pl-pick.gd3{gap:7px;margin-bottom:9px}}
+.card.pg-scene .gdpk{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:0}.card .pg-dock .gdpk button{display:block;min-height:64px;padding:8px 6px;text-align:center}.card .pg-dock .gdpk b{display:block;font-size:17px}.card .pg-dock .gdpk small{display:block;font-size:13px;font-weight:400}.card .pg-dock .gdpk button:not(.go){border-color:#a07a3c;color:var(--gold)}.card .pg-dock .gdpk button:disabled{border-color:#3a413c;color:#74776f}
+.h2-pk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#h2 .h2-pk2 .h2-big{min-width:0;padding-left:6px;padding-right:6px}#h2 .h2-pk2 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* V17.6.49 事件、結果與確認 */
 .card.pg.pg-scene{padding-top:0;gap:0;background:#0d0f0e;overflow:hidden}
-.pg-art{flex:1 1 0!important;min-height:calc(var(--safe-top) + 64px);margin:0 -16px -26px!important;background:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/wild.webp);background-position:0 0,36% 40%;background-size:100% 100%,cover;background-repeat:no-repeat}.pg-scene.art .pg-art{background-position:0 0,50% 62%}
+.pg-art{flex:1 1 0!important;min-height:calc(var(--safe-top) + 64px);margin:0 -16px -26px!important;background:linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e),url(./img/art/wild.webp);background-position:0 0,36% 40%;background-size:100% 100%,cover;background-repeat:no-repeat}.pg-scene.art .pg-art{background-position:0 0,50% var(--ay,62%)}
 .pg-scene>.pg-hd{position:relative;min-height:40px}.card .pg-hd .dif{padding:2px 10px;border:1px solid;border-radius:12px;font-size:13.5px;font-weight:700}
 .card.pg>.pg-say{flex:0 1 auto;min-height:72px;overflow-y:auto;padding:10px 0 14px}.pg-say>*{margin:0 0 10px!important}.pg-say>:last-child{margin-bottom:0!important}.pg-say>p,.pg-say .mail-body{font-size:16.5px;line-height:1.72;color:#e4dcc8}.pg-say>p.small{font-size:14px;color:var(--dim)}.pg-say>p.warn{color:#e0735f}.pg-say>p.gold{color:var(--gold)}.pg-say .mail-from{font-size:13.5px}
 .card.pg>.pg-dock{flex:none;max-height:60%;overflow-y:auto;margin:0 -16px;padding:12px 16px calc(12px + var(--safe-bot));background:#121614;border-top:1px solid #2f3632;display:grid;gap:9px}
@@ -933,11 +971,18 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.pg-ask .row button.risk{border-color:#c4604f;background:#3a1a15;color:#ffb3a5;font-weight:700}.card.sht .pick button.risk{border-color:#8a4335;background:#2a1714}.card.sht .pick button.risk b{color:#ffb3a5}
 .card.pg-ask>.row:last-child{margin:0 -16px;padding:8px 16px calc(12px + var(--safe-bot))}.card.pg-ask .pg-wrap{margin:0}.card.pg-ask .pg-wrap>.row{margin:14px 0 calc(12px + var(--safe-bot))}.card.pg-ask>p{font-size:15.5px;line-height:1.65}.card.pg-ask>p.small{font-size:14px}
 .card.sht.big{text-align:left}.card.sht.big.win,.card.sht.big:not(.fail):not(.win){text-align:center}.card.sht.big h3{font-size:30px;margin:6px 0 10px}.card.sht.big.win h3,.card.sht.big:not(.fail):not(.win) h3{justify-content:center;font-size:36px}
-.pg-gain{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg-gain>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border-radius:10px;background:#1b211e;font-size:15px}.pg-gain b{flex:none;font-size:17px}.pg-gain .wide{grid-column:1/-1}.pg-gain .bad{border:1px solid #7a3b31;background:#2a1714}.pg-gain .bad b,.pg-gain b.warn{color:#f08a7b}.pg-gain b.gtxt{color:#8fcfa6}
+.pg-gain{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg-gain>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border-radius:10px;background:#1b211e;font-size:15px}.pg-gain b{flex:none;font-size:17px}.pg-gain b small{margin-left:4px;font-size:13.5px;font-weight:400;color:var(--dim)}.pg-gain .wide{grid-column:1/-1}.pg-gain .bad{border:1px solid #7a3b31;background:#2a1714}.pg-gain .bad b,.pg-gain b.warn{color:#f08a7b}.pg-gain b.gtxt{color:#8fcfa6}
 .card.pg .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;padding:10px 14px;border:0;border-radius:10px;background:#1b211e;color:var(--ink);font-size:15px;line-height:1.5;text-align:left}.card.pg button.pg-li{min-height:46px}.pg-li span:last-child:not(:first-child){flex:none}
 .card.pg.rise>.pg-say{padding-bottom:26px}.card.pg.rise>*{text-align:center}.card.pg.rise>.pg-hd{justify-content:center}.card.pg.rise>.pg-hd h2{font-size:42px}.card.pg.rise>.pg-hd>div{display:none}
+.pg-scene.lsc .pg-art{flex:0 999 58%!important;min-height:calc(var(--safe-top) + 58px)}.pg-scene.lsc>.pg-say{flex:1 1 auto!important}
+@media(max-height:600px){.card.pg.lsc>.pg-say{padding:6px 0 10px}.lsc>.pg-say>*{margin-bottom:7px!important}.lsc>.pg-say>p{line-height:1.6}}
+.pg-art.ls{position:relative;overflow:hidden;background:#0d0f0e}.pg-art.ls>i{position:absolute;inset:0;background:var(--ls) var(--lx,50%) 50%/cover;transition:opacity .35s ease}.pg-art.ls.wait>i{opacity:0}
+.pg-art.ls::after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0f0e40,#0d0f0e00 22%,#0d0f0e00 calc(100% - 96px),#0d0f0ea6 calc(100% - 48px),#0d0f0e calc(100% - 16px))}
+.card.pg.rise.lsc>.pg-hd h2{font-size:32px}@media(max-height:700px){.lsc .pg-say>.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lsc .pg-say>.seg button{min-height:0;padding:6px 8px;font-size:13px;line-height:1.4}.lsc .pg-say>.seg~p.small,.lsc .pg-say>p.small:first-child{font-size:12.5px;line-height:1.5}.card.pg.lsc:has(.pg-dock>.pick+.row)>.pg-say{padding:4px 0 8px}.card.pg.lsc .pg-dock .pick:has(+.row) button{min-height:48px;padding-top:5px;padding-bottom:5px}}
 /* V17.6.51 戰鬥、渡劫、衝關、控火、描符、坐化 */
-.pg-art.fx{background-position:0 0,50% 0,0 0,50% 62%!important;background-size:100% 100%,112% auto,100% 100%,cover!important;background-blend-mode:normal,screen,normal,normal}.pg-art.fx.vx{background-position:0 0,50% -24px,0 0,50% 62%!important;background-size:100% 100%,100% auto,100% 100%,cover!important}
+/* 種族圖：突破頁的人物站在漩渦前面 */
+.pg-art:has(>.pg-fg){position:relative}.pg-fg{position:absolute;inset:0;background-size:100% 100%,100% 100%,cover;background-position:0 0,0 0,50% var(--ay);background-repeat:no-repeat;-webkit-mask:var(--mk) 50% var(--ay)/cover no-repeat;mask:var(--mk) 50% var(--ay)/cover no-repeat}
+.pg-art.fx{background-position:0 0,50% 0,0 0,50% var(--ay,62%)!important;background-size:100% 100%,112% auto,100% 100%,cover!important;background-blend-mode:normal,screen,normal,normal}.pg-art.fx.vx{background-position:0 0,50% -24px,0 0,50% var(--ay,62%)!important;background-size:100% 100%,100% auto,100% 100%,cover!important}
 .pg-st{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.pg-st>div{min-width:0}.pg-st .w{grid-column:1/-1}.pg-st>div>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;font-size:14px;color:var(--dim)}.pg-st b{font-size:17px;color:#f3ead2}.pg-st .tr{height:9px;border-radius:5px;overflow:hidden}
 .card .pg-say>.intent{padding:11px 14px;border:1px solid transparent;border-radius:10px;background:#1b211e;font-size:16px;line-height:1.5}.card .pg-say>.intent.warn{border-color:#7a3b31;background:#2a1714;color:#ffb3a5;font-weight:700}.card .pg-say>.blog{min-height:0;margin:0 0 10px!important}.pg-say .blog p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc8b8}
 .pg-pips{display:flex;gap:8px}.pg-pips i{flex:1;height:9px;border-radius:5px;background:#2a312d}.pg-pips .on{background:#8fcfa6}.pg-pips .now{background:#c9b6ff;box-shadow:0 0 12px #a995ff}.pg-pips.ink .on{background:#8a6d3c}.pg-pips.ink .now{background:var(--gold);box-shadow:none}
@@ -959,7 +1004,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card .pg-due small{display:block;margin:2px 0 0}.card.sht .tp-warn{margin:8px 0;font-size:15px}.card.sht .seg button.on{border-color:var(--gold);background:#2c2413}.card.sht .seg em.gold{color:var(--gold)}.card.big.pg-scene{text-align:left}.card.pg-ask>.pick:last-child{margin-bottom:calc(16px + var(--safe-bot))}.card.pg-ask button:focus-visible,.pg-dock button:focus-visible{outline:0}
 .card .pg-lis{display:grid;gap:7px;margin:0 0 10px;padding:0;list-style:none}.card .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 14px;border-radius:10px;background:#1b211e;font-size:15px}.pg-li small{display:block;font-size:13px;color:var(--dim)}
 </style>
-<dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="提示"><div class="buy-pop-title" id="buyPopTitle" hidden></div><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
+<dialog class="modal" id="modal" aria-labelledby="modalTitle"><div class="card" id="card"></div><div class="roll-tip-ov" id="rollTipOv" hidden><div class="roll-tip-box" role="dialog" aria-label="天資挑選建議"><b>天資挑選建議</b>優先度是 靈根 ＞ 悟性 ＞ 根骨。靈根決定基礎修煉倍率；悟性同時影響修煉速度、神識、突破率與丹符器陣成功率，是最萬用的屬性。如果沒刷到天靈根也別急，靠後天功法、陣法與輪迴印記一樣能登頂。</div></div><div class="buy-pop-ov" id="enhAskOv" hidden><div class="buy-pop-box enh-ask" role="dialog" aria-label="確認強化"></div></div><div class="buy-pop-ov" id="buyPopOv" hidden><div class="buy-pop-box" role="dialog" aria-label="提示"><div class="buy-pop-title" id="buyPopTitle" hidden></div><div class="buy-pop-msg" id="buyPopMsg"></div><button type="button" id="buyPopOk">確定</button></div></div></dialog>
 
 <style>
 .hcard{padding:20px 16px 0}
@@ -1152,7 +1197,7 @@ function modal(html,cls=''){
   if(same){requestAnimationFrame(()=>{c.scrollTop=scroll;dlg.scrollTop=dScroll;})}
   else{c.querySelector('button.go')?.focus({preventScroll:true});}
 }
-function closeModal(){sellKeep=null;bkKeep=null;bagScroll=null;bagOpenCats.clear();zhenOpenCats.clear();for(const k in shopQty)delete shopQty[k];for(const k in daiQty)delete daiQty[k];const ov=$('rollTipOv');if(ov)ov.hidden=true;const bp=$('buyPopOv');if(bp)bp.hidden=true;setDialogOpen('modal',false)}
+function closeModal(){sellKeep=null;bkKeep=null;bagScroll=null;bagOpenCats.clear();zhenOpenCats.clear();for(const k in shopQty)delete shopQty[k];for(const k in daiQty)delete daiQty[k];const ov=$('rollTipOv');if(ov)ov.hidden=true;for(const k of ['buyPopOv','enhAskOv']){const bp=$(k);if(bp)bp.hidden=true}setDialogOpen('modal',false)}
 function itemUnit(id){
   if(/^(qi|calm|heal|pei|zjd|jcd|nyd|dhd|yyd|core\d|petegg|iceegg)$/.test(id))return '枚';
   if(/^(herb|ginseng|lingzhi|lotus)$/.test(id))return '株';
@@ -1183,7 +1228,7 @@ function big(kind,title,text){
 
 $('card').addEventListener('click',e=>{
   const m=e.target.closest('button')?.dataset.m;
-  const xt=e.target.closest('button')?.dataset.xtgo;if(xt)return xtGo(xt);if(!m)return;
+  const xt=e.target.closest('button')?.dataset.xtgo;if(xt){navReset();navHomed=true;return xtGo(xt)}if(!m)return;
   if(m==='close'){
     if($('card').querySelector('[data-m=area2],[data-m=tourmore]')&&visitRead(true))return;
     navClose();render();return
@@ -1227,7 +1272,7 @@ document.querySelector('.acts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!S||S.dead)return;
   const a=b.dataset.a;
   if(blocked())return;
-  if(b.dataset.xtgo)return xtGo(b.dataset.xtgo);
+  if(b.dataset.xtgo){navReset();navHomed=true;return xtGo(b.dataset.xtgo)}
   if(b.id==='mqBar'){questModal(b.dataset.tab||'guide');return}
   if(b.id==='bStone'){S.useStone=!S.useStone;save();render();return}
   if(b.id==='bSecx'||a==='secx'){secxOpen();return}
@@ -1332,11 +1377,11 @@ function showEvent(area,ev){
 }
 function areaTripInfo(){const tp=tpOwn()||S.tpNext;const base=tp?`本趟走${tpOwn()?'洞府':''}傳送陣出行，一日來回（一般步行耗時一個月），可能有收穫，也可能負傷。`:`每次歷練耗時一個月，可能有收穫，也可能負傷。${rideTxt()?'<br><span class="gold">'+rideTxt()+'</span>':''}`;return `<p>${base}${hurt()?'<br><span class="warn">你帶傷在身，更容易重傷。</span>':''}</p>`}
 function areaModal(){
-  modal(`<h3>外出歷練</h3>${areaTripInfo()}${tpBtn()}<div class="pick">${AREAS.map((a,i)=>`<button data-m="area" data-i="${i}" ${a.ok()?'':'disabled'}><b>${a.n}</b><small>${a.ok()?a.d:(typeof a.why==='function'?a.why():a.why)}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
+  modal(`<h3>外出歷練</h3>${areaTripInfo()}${tpBtn()}<div class="pick">${AREAS.map((a,i)=>`<button ${a.id==='jiuyou'?`data-m="area" data-i="${i}"`:`data-m="place" data-id="${a.id}"`} ${a.ok()?'':'disabled'}><b>${a.n}</b><small>${a.ok()?a.d:(typeof a.why==='function'?a.why():a.why)}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
 }
 function tourTripInfo(){const tp=tpOwn()||S.tpNext;const base=tp?`本趟走${tpOwn()?'洞府':''}傳送陣出行，一日來回（一般遊歷十日）；`:`每趟遊歷十日（坐騎、飛行法寶可縮短，傳送陣一日來回）；`;return `<p>${base}遇到的事若選擇多留，會再多花時間。行善幫人越多，心境成長越多；袖手旁觀，可能種下心魔、心境下滑。${S.shxFree?'<br><span class="gold">上品神行符的餘力未散，此行不耗時間。</span>':has('shx')?`<br><span class="gold">身上有神行符，此行不耗時間${pqGrade(pqBestKey('shx'))===1?'（下品，七成機會）':pqGrade(pqBestKey('shx'))===3?'（上品，連下一趟也免）':''}。</span>`:''}${!tp&&rideTxt()?'<br><span class="gold">'+rideTxt()+'</span>':''}</p>`}
 function tourModal(){
-  modal(`<h3>下山遊歷</h3>${tourTripInfo()}${tpBtn()}<div class="pick">${TOURS.map((a,i)=>`<button data-m="tourgo" data-i="${i}"><b>${a.n}</b><small>${a.d}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
+  modal(`<h3>下山遊歷</h3>${tourTripInfo()}${tpBtn()}<div class="pick">${TOURS.map((a,i)=>`<button data-m="place" data-id="${a.id}"><b>${a.n}</b><small>${a.d}</small></button>`).join('')}</div><div class="row"><button data-m="close">關閉</button></div>`);
 }
 function explore(i){
   const area=AREAS[i];if(!area.ok())return;
@@ -1364,18 +1409,33 @@ function tourGo(i){
   if(event.echoId)return echoShow(area,event.echoId);
   showEvent(area,event);
 }
+/* 高境界地點的新材料：不改事件原文，只在結果後面補一句 */
+function fieldLift(c3,inj0,r,label,ev){
+  const id=curArea?.id;if(!AREAS.some(a=>a.id===id)||ev.sv32)return '';
+  let o='';
+  // 元嬰以上，萬妖嶺、墜星湖、古修遺跡：這次拿到的三階妖丹有兩成機會其中一枚是四階
+  if(S.realm>=4&&['beast','lake','ruin'].includes(id)&&(S.bag.core3||0)>c3&&chk(20)){take('core3');give('core4');o+='\n回頭細看，其中一枚妖丹的妖氣格外凝實，原來是四階妖丹。'}
+  if(ev.tnId||(S.inj||0)>inj0||/失敗|負傷|反噬|徒勞/.test(r)||/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label))return o;
+  if(id==='beast'&&S.realm>=4&&chk(S.realm>=5?3:1)){give('dscale');o+='\n下山時，你在崖縫裡拾到一片泛著金光的鱗。得龍鱗碎片×1。'}
+  if(id==='beast'&&S.realm>=4&&chk(S.realm>=5?2:1)){give('core5');o+='\n嶺上兩頭大妖剛拚得同歸於盡，你撿了個便宜。得五階妖丹×1。'}
+  if(id==='lake'&&S.realm>=5&&chk(30)){const n=rnd(1,2);give('star',n);o+=`\n湖灘上的星屑比往年厚了許多，你順手收了一把。得星辰砂×${n}。`}
+  if(id==='jiuyou'&&(S.jyTrip?.L||1)>=3){if(chk(8)){give('core5');o+='\n魔物的殘骸裡，藏著一枚被魔氣裹住的妖丹。得五階妖丹×1。'}else if(chk(3)){give('dscale');o+='\n魔殿的磚縫裡，嵌著一片古龍的碎鱗。得龍鱗碎片×1。'}}
+  return o;
+}
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
+  if(c.pre){if(c.c&&!c.c())return;c.pre();const u=S.gd.cur;curEv=gdEvent(u.id,u.t);renderEvent();if(u.auto){delete u.auto;return choose(0)}return}
   if(!force&&curFe[j]){allyHit=false;startBattle(j,curFe[j]);return}
   notes=[];
   const ev=curEv,label=typeof c.t==='function'?c.t():c.t;
   const rewardBefore=curArea?.tour||curArea?.explore||AREAS.some(a=>a.id===curArea?.id)?travelOutcome():null;
   const xj0=S.xj,e0=S.org?.earned||0,inj0=S.inj||0;
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
-  let r=c.r();curEv=null;S.armed=null;lastFoeK=null;
+  const c3=S.bag.core3||0;
+  let r=c.r();if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;
   if(!S.dead&&!ev.sv32)r+=craftFixAfter(label,r,cfx0);
   const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0){S.org.completed=(S.org.completed||0)+1;(S.cnt??={}).fateTk=(S.cnt.fateTk||0)+1}
-  if(!S.dead&&curTask)r+=taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0);
+  if(!S.dead&&curTask)r=tkJoin(r,taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0));
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
   if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
@@ -1419,6 +1479,7 @@ function travelOutcome(){
 }
 function resBtns(){
   if(S.pendJ)return `<button class="go" data-m="judge">押回${trN()}</button>`;
+  if(curArea.gd){const id=curArea.gd;return PEAK[id]?canBreak()?`<button data-m="close">回洞府</button><button class="go" data-m="gdout" data-id="${id}">回衝關</button>`:'<button class="go" data-m="close">回洞府</button>':`<button data-m="${PLACE[id].tour?'gdtours':'gdareas'}">回地點清單</button><button class="go" data-m="place" data-id="${id}">回${PLACE[id].n}</button>`}
   if(curArea.flee)return '<button class="go" data-m="flee">繼續逃</button>';
   if(curArea.trial)return '<button class="go" data-m="cgshow">出關</button>';
   if(curArea.jud)return '<button class="go" data-m="close">離開</button>';
@@ -1461,7 +1522,7 @@ function mortal(p,why='戰死'){
   if(Math.random()>=p)return false;
   if(has('hus')){const g=fuUse('hus');if(!(g===1&&Math.random()<.3)){notes.push('致命一擊落下時，護身符化作一團金光，替你擋了下來。'+(g===3?'心境+5。':''));if(g===3)S.xj=clamp(S.xj+5,0,100);return false}notes.push('下品護身符剛亮起就碎了，沒擋住。')}
   if(bk()==='feng'&&!S.fengUsed){S.fengUsed=1;S.inj=(S.inj||0)+24;notes.push('致命一擊落下時，你體內的鳳血燃了起來。你在火中重生。');return false}
-  if(S.realm>=4&&!S.ysUsed){S.ysUsed=1;S.inj=(S.inj||0)+36;S.xw=Math.floor(S.xw*.5);notes.push('肉身被毀！元嬰帶著元神出竅遁走，耗三年重塑肉身，修為折損一半。');return false}
+  if(S.realm>=4&&!S.ysUsed){S.ysUsed=1;S.inj=(S.inj||0)+36;S.xw=Math.floor(S.xw*.5);notes.push('肉身被毀！'+rkw('元嬰帶著元神','元神','元神')+'出竅遁走，耗三年重塑肉身，修為折損一半。');return false}
   die(why);return true;
 }
 const year=()=>Math.floor(S.m/12)+1;
@@ -1486,14 +1547,14 @@ const ATKS=['huo','lei','tl','fy'];
 function renderEvent(){
   const ev=curEv,area=curArea;
   curFe={};
-  const chs=ev.ch.map((c,j)=>{lastOdds=null;const t=typeof c.t==='function'?c.t():c.t;const fe=/勝算/.test(t)&&lastOdds?{...lastOdds,t,ally:c.ally||null}:null;if(fe)curFe[j]=fe;return {c,j,t}}).filter(x=>!x.c.c||x.c.c());
+  const chs=ev.ch.map((c,j)=>{lastOdds=null;let t=typeof c.t==='function'?c.t():c.t;const fe=/勝算/.test(t)&&lastOdds?{...lastOdds,t,ally:c.ally||null}:null;if(fe){if(!ev.gd)fe.t=t=t.replace(/勝算-?\d+%/,`勝算${btReal(fe).win}%`);curFe[j]=fe}return {c,j,t}}).filter(x=>!x.c.c||x.c.c());
   const isFight=chs.some(x=>/勝算/.test(x.t));
   let bar='';
   if(isFight){
     const own=atkKeys().filter(id=>!(curArea?.dabi&&pqBase(id)==='fy'));
     if(own.length)bar=`<div class="talbar"><small>祭符：</small>${own.map(id=>`<button data-m="arm" data-id="${id}" class="${S.armed===id?'on':''}">${ITEMS[id].n}×${S.bag[id]}</button>`).join('')}</div>`;
   }
-  const dunBtn=(ev.noDun||area?.org)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
+  const dunBtn=(ev.noDun||area?.org||area?.gd)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
   const lead=ev._lead?`<div class="storyPrev">${esc(gx(ev._lead)).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
   modal(`<h3>${area.n}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${gx(ev.t).split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
 }
@@ -1809,7 +1870,7 @@ function fieldReward(k0){
   let t=Math.random()*100,k='pill';if(k0)k=k0;else for(const [n,w] of opts){if((t-=w)<0){k=n;break}}
   if(k==='gf'){const L=FIELD_GF.filter(id=>!S.gfs.includes(id)&&GF[id].gr<=Math.max(1,S.realm));if(L.length){const id=L[rnd(0,L.length-1)];learnGf(id);return `機緣：你得到一卷${GRADE[GF[id].gr]}階功法《${GF[id].n}》。可在功法頁改修。`}k='pill'}
   if(k==='fang'){const L=RECIPES.filter(r=>rLock(r)&&!S.alch.fang?.includes(r.id));if(L.length){const r=L.sort((a,b)=>a.lv-b.lv)[0];(S.alch.fang??=[]).push(r.id);return `機緣：你得到一張丹方《${ITEMS[r.id].n}》。從此不必等丹道升品，也能煉製${ITEMS[r.id].n}（成功率仍看丹道品級）。`}S.alch.xp+=3;return '機緣：你得到一張丹方，可惜是早就會的，倒也溫故知新。丹道經驗+3。'}
-  if(k==='fu'){const L=TAL.filter(x=>!S.tal.known.includes(x.id));if(L.length){const x=L.sort((a,b)=>a.g-b.g)[0];learnTal(x.id);x.r.forEach(learnRune);return `機緣：你得到一張符譜，記載${GN[x.g]}「${ITEMS[x.id].n}」的畫法（靈紋${x.r.join('、')}）。${S.realm<GREALM[x.g]?`以你現在的靈力還畫不成，需${REALMS[GREALM[x.g]].n}期。`:'可在符房繪製。'}`}S.tal.xp+=3;return '機緣：你得到一張符譜，上面的符你都會了。符道經驗+3。'}
+  if(k==='fu'){const L=TAL.filter(x=>!S.tal.known.includes(x.id));if(L.length){const x=L.sort((a,b)=>a.g-b.g)[0];learnTal(x.id);x.r.forEach(learnRune);return `機緣：你得到一張符譜，記載${GN[x.g]}「${ITEMS[x.id].n}」的畫法（靈紋${x.r.join('、')}）。${S.realm<GREALM[x.g]?`以你現在的靈力還畫不成，需${rn(GREALM[x.g])}期。`:'可在符房繪製。'}`}S.tal.xp+=3;return '機緣：你得到一張符譜，上面的符你都會了。符道經驗+3。'}
   if(k==='zhen'){const L=ENGR.filter(r=>!S.tal.runes.includes(r));if(L.length){const r=L[rnd(0,L.length-1)];learnRune(r);return `機緣：你得到一卷陣譜，記載「${r}」字符陣：可篆刻在法寶上（${MODD[r]}），也能用來畫符。`}S.qi.xp+=3;return '機緣：你得到一卷陣譜，上面的符陣你都會了。器道經驗+3。'}
   const P=FPILL[S.realm]||FPILL[0],id=P[rnd(0,P.length-1)];give(id);return `機緣：你得到一枚${ITEMS[id].n}。`;
 }
@@ -2123,8 +2184,8 @@ Object.assign(TALENTS,{
   kongmo:{n:'控魔',d:'壓得住體內的魔血。心魔關不再因古魔出身而更難，魔紋也不會在衝關時失控。'}
 });
 RACE.ren[1]='沒有天生的長處，但傳承最強：一生中可能覺醒「薪火」，金丹以上轉世時多帶一項前世印記。正道宗門一視同仁，宗門貢獻+15%。';
-RACE.yao[1]='根骨+2、悟性−1，壽元+10%；妖血與人族功法不合，修煉−10%（化形為人後−5%），前期較慢，化神之後渡劫較穩；妖獸偶爾會放你一馬，在萬妖嶺勝算+5%。初始名聲−1：御獸宗、百花谷待你如常，其他正道宗門要名聲不為負才收。金丹前後，要面對化形的抉擇。';
-RACE.mo[1]='肉身強橫：減傷+10%、勝算+5%；築基時覺醒古魔血脈（之後修煉+5%），每個大境界多一道魔紋，越來越強（未控魔時每道魔紋衝關 −1%）。但心魔關−5%、天劫雷傷+10%；正道宗門有戒心（入門要名聲3或因果5以上，晉升貢獻+20%），正道中人也較冷淡。行善積德、名聲夠高，就能洗白。';
+RACE.yao[1]='根骨+2、悟性−1，壽元+10%；妖血與人族功法不合，修煉−10%（化形為人後−5%），前期較慢，渡天劫時肉身較厚（根骨高）；妖獸偶爾會放你一馬，在萬妖嶺勝算+5%。初始名聲−1：御獸宗、百花谷待你如常，其他正道宗門要名聲不為負才收。凝珠前後，要面對化形的抉擇（化形為人後，境界改用人族的叫法）。';
+RACE.mo[1]='肉身強橫：減傷+10%、勝算+5%；鑄骨時覺醒古魔血脈（之後修煉+5%），每個大境界多一道魔紋，越來越強（未控魔時每道魔紋衝關 −1%）。但心魔關−5%、天劫雷傷+10%；正道宗門有戒心（入門要名聲3或因果5以上，晉升貢獻+20%），正道中人也較冷淡。行善積德、名聲夠高，就能洗白。';
 const moTrust=()=>!!S.flags?.moClear||(S.karma||0)>=10||(S.fame||0)>=8;
 const yaoOut=()=>S.race==='yao'&&S.hx!=='ren';
 const YFR=['yushou','baihua'];
@@ -2196,22 +2257,11 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>出身</b>：
 <ul>
 <li>人族：沒有天生長處，宗門貢獻 +15%，可能覺醒「薪火」，金丹以上轉世時多帶一項印記。</li>
-<li>半妖：根骨 +2、悟性 −1、壽元 +10%；妖獸常放你一馬，在萬妖嶺勝算 +5%。但妖血與人族功法不合，修煉 −10%（化形為人後減為 −5%），前期較慢，化神之後渡劫較穩；正道對你較冷淡；金丹時要選擇化形為人或返本歸妖。</li>
+<li>半妖：根骨 +2、悟性 −1、壽元 +10%；妖獸常放你一馬，在萬妖嶺勝算 +5%。但妖血與人族功法不合，修煉 −10%（化形為人後減為 −5%），前期較慢，渡天劫時肉身較厚（根骨高）；正道對你較冷淡；凝珠（金丹）時要選擇化形為人或返本歸妖，化形為人後境界改用人族的叫法。</li>
 <li>古魔遺族：減傷 +10%、勝算 +5%，築基覺醒古魔血脈後修煉 +5%，境界越高魔紋越多越強（沒覺醒「控魔」時，每道魔紋衝關 −1%）；但心魔關 −5%、天劫雷傷 +10%，正道宗門有戒心。可以靠行善、名聲洗白。</li>
 <li>半妖與古魔遺族的境界名稱、突破用語都和人族不同，大圓圈下方會標註「相當於人族…」。</li>
 </ul></li>
-<li><b>入道方式</b>：創角完成後選擇這一世的模式。<b>自由問道</b>：照原本沒有主線約束的方式修仙。<b>執念入道</b>：背負一段開局恩怨踏入仙途，目前開放「悔婚雪恥」與「奇藥救親」（「商會重債」之後推出）。
-<ul>
-<li>以五段序章開場，男角、女角各有不同的對象、信物與稱呼。</li>
-<li>主畫面會出現「主線」橫條：平時低調，達成條件或有新劇情時亮起金框，點進去接著走。</li>
-<li><b>執念未了結前</b>（新版首頁，只限改版後才開始的角色；改版前的存檔照樣有「江湖」）：畫面只留主線要用的功能。底部第二格是「坊市」；委託板、仙途指引、任務、人際先不出現，訪客與口信也先不來，歷練中遇到的人好感照記。了結後全部開放，第二格變回「江湖」。支線、里程碑獎勵、續命與章回紀錄都在「主線」頁（奇藥救親要踏入煉氣、坊市開放後，才能送藥回鄉）；已有道侶時，點名字可以找到道侶。</li>
-<li>煉氣、築基、金丹各有主線小任務，突破築基、金丹會觸發大境界事件；沿途另有 10 則江湖奇遇，輪完前不重複。</li>
-<li>修到金丹中期還沒了結恩怨，會遇到「心結瓶頸」：橫條亮紅框，修為卡在九成（這段期間閉關，修為不再增加的月份不扣輔修靈石），要依提示完成主線（悔婚雪恥是赴青雲台了斷；奇藥救親依進度是赴血丹窟、回丹房煉九陽續髓丹，或替阿禾討回公道）才能繼續突破。</li>
-<li><b>略過小任務</b>：小任務沒做完也可以直接突破（煉氣→築基、築基→金丹），金丹中期也會直接進入終章。突破前的「衝關之前」視窗、金丹初期的主線橫條與終章來信，會列出將被略過的任務與少拿的獎勵（任務完成獎勵、該階段最後一項的丹藥，以及可能拿到的破綻）。</li>
-<li><b>任務獎勵與進度</b>：小任務與大任務完成時，除了選項本身的收穫，還會另外發放黃字的【任務完成獎勵】（修為依該境界一小層的 5%～15%、靈石；每個境界最後一項小任務與大任務另有丹藥或材料）。任務要求的「外出歷練或下山遊歷 N 次」兩者都算；「宗門任務 N 則」包含任務清單與找上門的事。主線橫條上的紅字是目前進度，做滿會變成金色。</li>
-<li><b>破綻</b>：最後一戰「正面決戰」每條破綻 +10% 勝算；破綻 5 條以上或心境 85 以上時，第三個選項的勝算是 88%。</li>
-<li><b>奇藥救親</b>：你一手帶大的弟妹（男角是妹妹、女角是弟弟）阿禾得了寒髓蝕骨症。主線橫條會顯示病勢倒數（開局 6 年），到「主線」送百年紫參（+2 年）、兩顆回春丹（+1 年）或火靈芝（+4 年）回鄉可延長，最多壓到 10 年；歸零阿禾就會病逝，主線改為替阿禾報仇。築基後可打造冰魄玉棺讓阿禾沉睡、停止病勢，但每 10 年要續棺一次（星辰砂或 300 靈石，最多預先續到 30 年後；續滿時按鈕會變灰，不會白扣）。閉關按鈕上方會顯示阿禾還能撐多久、閉關一年／十年後剩多少（紅字表示有危險）；閉關一年以上若會讓阿禾病逝或玉棺失效，閉關前也會提醒。九陽續髓丹只能自己煉，不能找人代煉。金丹中期要赴血丹窟奪回蠱母，再到丹房親手控火煉出九陽續髓丹（只能手動控火，丹道須三品；丹道或藥材不足時主線會寫明還差什麼，炸爐蠱母不會消失，補齊藥材可再煉）；丹藥品級決定阿禾醒來後的樣子，極品時阿禾會覺醒靈根、成為修士。</li>
-</ul></li>
+<li><b>入道方式</b>：創角完成後選擇這一世的模式，目前開放<b>自由問道</b>，照自己的步調修仙，沒有主線約束。<b>執念入道重新製作中，暫未開放</b>；以前開始的執念存檔照樣可以讀取、繼續遊玩，跟著首頁的「主線」提示走就行。</li>
 <li><b>創角擲骰</b>：天資可無限次重擲，滿意了再入山修行。前世印記固定，不受重擲或半妖的對應天資修正影響。</li>
 <li><b>靈根</b>：決定修煉速度。天靈根最快，再來是雙、三、四靈根，偽靈根最慢（不到天靈根的三分之一）。四靈根、偽靈根閉關較易頓悟，服用增加修為的丹藥藥效也較好（四靈根 +20%、偽靈根 +35%），而且大器晚成、壽元較長（四靈根 +5%、偽靈根 +10%）。</li>
 <li><b>根骨</b>：影響壽元、戰鬥勝算、逃跑把握、突破。</li>
@@ -2221,11 +2271,12 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>二、修煉與突破</summary><div class="hb">
 <ul>
-<li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。中間最多兩條：上面一條是最急的提醒（受傷、被追捕、被記過、心中有愧；阿禾只剩 3 年或玉棺只剩 10 年內會排到最前面），其餘點「還有」看全部狀態；下面一條是主線或指引，只寫重點，點開看全文。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
+<li><b>首頁</b>：上方是名字（點開看資質與全部狀態）、靈石、書本（修仙紀事）與選單（存檔、玩法說明、版本說明、切換舊版首頁、重新開始）。中間是境界與修為，點境界可看境界表。中間最多兩條：上面一條是最急的提醒（受傷、被追捕、被記過、心中有愧），其餘點「還有」看全部狀態；下面一條是主線或指引，只寫重點，點開看全文。下方三顆按鈕是<b>閉關、歷練、遊歷</b>；修為滿了會多一顆「突破」或「渡劫」。</li>
 <li><b>底部五格</b>：<b>百藝</b>（煉丹、制符、煉器、陣法）、<b>江湖</b>（委託板、清河坊市、任務、人際）、<b>洞府</b>（靈田、靈寵、洞府大陣、靈物錄、坐騎）、<b>宗門</b>、<b>行囊</b>（全部物品、法寶、天賦）。功法在「閉關」裡。頁面右上角的「？」是該頁的說明；坊市按「購買」後再選數量。<b>關閉</b>或<b>返回</b>會回到上一頁；點視窗外的空白等於按關閉（歷練、戰鬥、渡劫、手動控火與描符等進行中的畫面除外）；歷練與遊歷的結果頁，點上方山水等於「回洞府」。歷練與遊歷的面板可以選「傳送陣」：付靈石換一日來回，出發時才扣；靈石不足時選不上，會用紅字寫明費用與目前靈石。結果頁的綠字是得到的，紅字是失去的；出關時「要處理的事」可以直接點過去，辦完按返回會回到出關頁。圖示右上有紅點，表示有口信、快到期的支線，或師尊需要救援。</li>
 <li><b>分階段開放</b>（第一世的新角色）：<b>凡人</b>可閉關、看功法與行囊，宗門只能逛清單；<b>踏入煉氣</b>開放歷練、遊歷、江湖（委託板、坊市、任務）、拜入宗門與法寶；<b>第一次歷練回來</b>開放煉丹、制符、煉器與洞府；得到陣圖（坊市器鋪、貢獻堂的陣譜或殘缺陣盤，或任務獎勵）開放陣法；人際、靈物錄、坐騎在第一次遇到時開放。未開放的會變暗加小鎖，點一下會說明條件。開放過就不會再鎖回；第二世與舊存檔全部開放。</li>
-<li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現淡淡的靈氣漩渦；修滿時天色轉暗、漩渦全亮，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
-<li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成（看完「全部里程碑」按返回就回首頁），達成後變成領獎，領完換下一項；不想做可按「略過這一項」。仙途指引排在最前面；都做完了才顯示已接江湖委託的<b>下一步</b>（可以交付或快到期時，底部「江湖」會有紅點），沒接委託就顯示<b>下一個大境界</b>的準備與成功率。委託的下一步會直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
+<li><b>人物圖</b>：首頁與突破、渡劫的畫面會照種族、性別換成自己的樣子，每升一個大境界換一張。</li>
+<li><b>快突破的異象</b>：大境界巔峰修為約九成時，首頁會浮現靈氣漩渦；修滿時天色轉暗、漩渦全亮，金丹、元嬰與法相浮在漩渦前面，元嬰渡劫前另有天雷。手機開啟「減少動態效果」時，畫面保持靜止。</li>
+<li><b>指引那一行</b>：固定一行，不會自己跳開，點了才從下方展開；金框表示有新的指引或獎勵可領。目前境界沒完成的<b>里程碑</b>會一直顯示，點進去看不算完成（從指引進任何頁面，按返回都直接回首頁），達成後變成領獎，領完換下一項；不想做可按「略過這一項」。仙途指引排在最前面；都做完了才顯示已接江湖委託的<b>下一步</b>（可以交付或快到期時，底部「江湖」會有紅點），沒接委託就顯示<b>下一個大境界</b>的準備與成功率。委託的下一步會直接寫你現在該做的事（例：百草谷採藥）；按下去先打開說明視窗，列出目標和步驟（做完的打勾、現在這步寫清楚去哪、按什麼、要幾天），按「去做這一步」才會跳過去。接了好幾張時，優先指向還來得及辦的那張。它只指路、不發獎。</li>
 <li><b>江湖委託板</b>：散修也能接的委託，每月初刷新 5 張（舊的未接委託消失），五張全做的靈石上限：煉氣 132、築基 390、金丹 1,140、元嬰 3,000、化神 7,200、煉虛 15,000；每月一張是高價委託。接單時就鎖定報酬，接單當月與下個月都可以交，逾期失效。出發前會先算來回與辦事要幾天，來不及在期限內辦完就不讓出發（不扣時間、不扣東西），入口會寫「來不及在期限內辦完」。做法固定三步：接單 → 到卡上寫的地點（外出歷練或下山遊歷的視窗最上方會出現這張單的入口，一趟約十天）做事 → 回委託板交付領賞。護送、護法、守衛遇到敵人可以繞路或撤退；輸了或撤退只是這張單失效，不扣修為、不掉錢。做完的委託不會再出現，湊不滿五張就少一張。修復類可以選「全領靈石」或「部分靈石＋材料」。</li>
 <li><b>閉關</b>：最穩定的修為來源。首頁的「閉關」打開修煉面板：先選<b>一月／一年／三年／五年／十年</b>（化神以後是一月／一年／十年／五十年／百年），右上標著預計修為，再按「開始閉關」；也可以選「自訂」（化神以前 1～10 年，化神以後 1～100 年），自訂面板會列出預估修為（到瓶頸就提前出關）、這段期間的宗門年貢、會到期的支線與受影響的靈寵；出關後可照同樣長度「繼續閉關」。閉關不能超過剩餘壽元：自訂閉關最多只能選到壽元前一年；按一月／一年／十年等快捷鍵、參悟法則或閉關療傷時，若會在閉關中壽盡，會先跳壽元提醒，可改成能閉的最長時間，或再確認一次後照樣閉關（壽盡坐化）。但前期壽元有限，別一開局就只點閉關十年，搭配外出歷練、下山遊歷、宗門任務與百藝累積「修行心得」，長遠反而更快。</li>
 <li><b>每月修為</b>受靈根、悟性、境界、功法、洞府、心境、傷勢影響。受傷時修煉 −30%。歷練、完成任務與耗時百藝可累積長期修煉心得（上限分別 +20%、+15%、+15%），並取得依實際耗時計算的修為；閉關本身也會累積「閉關悟道」心得（每閉關兩年 +1%，上限 +15%）。</li>
@@ -2233,6 +2284,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>閉關前的年貢提醒</b>：在宗門裡要閉關一年以上時，會先推算這段期間每次年底結算怎麼扣（預繳 → 貢獻 → 靈石，每點貢獻 3 靈石；開著靈石輔修時先扣掉輔修會用的靈石）。只有算出會繳不齊時才跳出提醒，列出哪一年起不足，可以先用貢獻、或貢獻＋靈石預繳幾年再閉關；直接閉關的話，繳不齊的那一年年底前會叫醒你一次。自訂閉關的面板上直接顯示這段預估。</li>
 <li><b>瓶頸</b>：修為滿了不會再增加，要按「嘗試突破」。按鈕會顯示成功率。</li>
 <li><b>境界表</b>：點首頁的境界名稱，可看各境界與目前所在的小層（初期 > 中期 > 後期 > 巔峰），以及築基、衝元嬰、元嬰、衝化神、化神參悟、衝煉虛等大關的提醒（含目前心魔關成功率）。</li>
+<li><b>境界守關</b>：修到築基、金丹、元嬰、化神的巔峰期，衝關面板會多一顆「挑戰境界守關」（首頁指引也會提示一次），跟八地的守關者是兩回事。打贏後，下一次衝關成功率 +5%，萬一失敗，修為少損一半，只算一次、不累積；不打也能直接衝關。輸了只受傷，三個月後再來。煉虛是最高境界，入口在首頁，沒有衝關加成，贏了拿材料。各境界的獎勵：三階妖丹、星隕鐵與三階妖丹、星辰砂、四階妖丹、五階妖丹與龍鱗碎片，難度越高越多；首勝記進紀事與里程碑。</li>
 <li><b>突破失敗</b>：心境下降，但下次成功率提高（最多累積四次）；大境界失敗有機會進入「半步」，下次再加成。</li>
 <li><b>療傷</b>：受傷時修煉速度只剩七成、突破率 −10%，建議先療傷。首頁紅框裡有「療傷」，自己選閉關多久，系統會算出痊癒時間。專心療傷比平常快一倍（金剛天賦再快一倍，在宗門或書院洞府再快三成），但這段時間不增修為。平常閉關、歷練、遊歷時傷也會逐月自然好轉；回春丹一顆減六個月。</li>
 <li><b>根基</b>（0～10）：卡在瓶頸時繼續閉關別急著跳過，打磨根基能直接提高突破成功率、戰鬥靈力上限，並加快傷勢恢復。</li>
@@ -2247,6 +2299,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 </div></details>
 
 <details><summary>三、外出歷練</summary><div class="hb">
+<p>點地點先進<b>地點頁</b>：上方是場景與建議境界（境界不到用紅字），下方兩顆大按鈕，「深入歷練」照舊出發，「挑戰守關者」是該地的強敵（見下方）；按返回就回到地點清單。下山遊歷的三個地方也一樣，出發的按鈕叫「四處走走」。傳送陣在地點清單那頁開關。</p>
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
 <p>抽事件時，沒遇過的事件比較容易出現；同一種做法的事件（例如換個地點的採集、守護獸、遺骸）有別的可抽就不會連著出，最近幾次出現過的也會少見。採材料這類事件大約占兩成。奇遇不會連著遇到同一則（只剩一則可遇時例外）。下山遊歷也照這套抽法。</p>
 <p>外出歷練的江湖奇遇共 20 則，每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。奇遇觸發的機會沒有變，百年靈潮也一樣稀有。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
@@ -2259,11 +2312,12 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>萬妖嶺：極危險，需金丹。</li>
 <li>九幽界域：需煉虛，並且找到進入九幽的路（見下方說明）。</li>
 </ul>
+<p><b>守關者</b>：歷練五地各有一位，百草谷守泉熊妖、黑霧山脈霧影豹王、古修遺跡守殿傀儡、萬妖嶺巡山大妖、墜星湖守星湖獸（湖開的那年才打得到）。隨時可以直接挑戰，也可以完全不理，不影響歷練與主線。<ul><li><b>三檔難度</b>：勢均力敵（與你同境）、險勝（高一小階）、九死一生（高一大境界）。歷練與遊歷共用同一套勝算：勢均力敵約 50～60%、險勝約 35～45%、九死一生約 15～25%。守關者會跟著你的境界與裝備變強，你變強時牠吸收七成，勝算最高到 75%、60%、40%；帶傷再扣 8%。選單上的數字就是照規矩打的勝率（重擊時防禦、有靈力就放招、用一次專屬招），速戰速決再 +5%；服丹、用符、靈寵出擊能再拉高。</li><li><b>抉擇</b>：開打前可以先用一個辦法佔便宜（成敗都有代價），戰鬥中另有一次專屬招。</li><li><b>青石村</b>：年節前後山賊會圍村。回去後先決定怎麼進村、怎麼回頭目的話，最後才選難度；打贏後的選擇，村裡人下一次還記得。</li><li><b>輸贏</b>：輸了受傷，不會死、不掉裝備，三個月後再來；中途脫身等一個月；贏了牠休養半年。</li><li><b>獎勵</b>：妖丹或礦石跟著對方的境界走，難度越高越多；遊歷三地給懸賞靈石與名聲（+2、+3、+5），一份約抵三件同境界的委託；萬妖嶺另有機會得龍鱗碎片。每位的首勝有專屬獎勵，每世一次：靈泉之氣（不佔引靈次數）、隱匿陣盤、古寶與陣譜、妖市信用、星辰砂與延壽果。</li><li><b>里程碑</b>：八個地點的首勝各算一條，在「任務 → 里程碑」最下面，可以各領一次獎勵（每世一次）。每個地點給的東西不同，數量看該地境界與你現在的境界取高的。</li></ul></p>
 <p><b>歷練主線</b>：五地各有 2～3 條連續的冒險故事（百草谷的古藥圃與谷中瘴、黑霧山脈的霧中燈、獵妖隊與廢礦、古修遺跡的守陵人與殘碑、萬妖嶺的妖王之爭、狼孩與雪蓮崖、墜星湖的星階、沉舟與湖心島的同伴）。隔一段時間再去才會往下走；墜星湖的故事常要等到下一次秘境開啟。進度可在「人際 → 人間故人」查看。</p>
 <p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見三階妖王率獸巡山。</p>
 <p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），每趟外出歷練約四成機會遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
 <p><b>煉虛期的法則感應</b>：煉虛以後，學過某道法則（小成以上；少數要大成），就會在各地遇到對應的事件：替人擋天劫、冰封的上古修士、守城的千年亡魂、將熄的地火、缺角的星圖等，獎勵以天地靈物、法則參悟進度、古寶等為主。另外三族各有一條成聖短線：人族「煉虛之路」（接著你金丹時守護凡間或斬斷塵緣的選擇）、半妖「妖聖」、古魔遺族「魔聖」，每段相隔約五十年，結局各有專屬稱號。</p>
-<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
+<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。平時勝算通常只有 1%，要等魔潮期間才有機會。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年；重傷時還有三成機率（已經帶傷是四成半）散失兩成當前修為。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
 <p><b>鎮心砂</b>：第一次從九幽帶著魔晶回來後，丹房多一道配方（魔晶 3＋凝露草 2）。出發去九幽前選「帶一份鎮心砂」：本趟地層扣心境時才用掉，少扣一半、最多少扣 4 點（外圍 −4→−2、中層 −8→−4、深處 −12→−8、九幽魔殿 −16→−12，未計其他減免），原本有扣時至少保留 1 點。不防心魔、不擋事件、不減天劫；一趟最多一份，沒扣到心境就不消耗。</p>
 <p><b>寒淵冰蛟蛋</b>：萬妖嶺冰崖的連續故事裡，從黑衣人手中奪回冰蛟的蛋，冰蛟會託付一顆給你帶回洞府孵化（見「洞府經營」）。沒奪回，蛋就沒了。</p>
 <p><b>大比的對手會再遇到</b>：宗門大比交手過的同門勁敵，之後可能在墜星湖秘境與你重逢，邀你聯手退敵、平分寶物。</p>
@@ -2272,18 +2326,18 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 </div></details>
 
 <details><summary>四、戰鬥</summary><div class="hb">
-<p>選項寫著「勝算 X%」的就是戰鬥，可以選手動回合制或速戰速決。</p>
+<p>選項寫著「勝算 X%」的就是戰鬥，可以選手動回合制或速戰速決。這個數字是照你現在的功法招式、武器、防具與強化推演出來的實際勝率，換裝或強化後會跟著變。法寶、符籙上寫的「勝算 +N%」是基礎加成，折算後畫面上增減的幅度會不太一樣。</p>
 <ul>
 <li><b>速戰速決</b>：開戰第一回合可直接擲勝負，勝算 +5%；輸了傷勢減半。</li>
 <li><b>手動</b>：每回合看對手的「意圖」再決定行動。
 <ul>
 <li>攻擊；鬥技（耗 30 靈力，傷害較高，依功法不同有回血、減傷等效果）。</li>
 <li>防禦：本回合受傷大減，並回 20 靈力。看到「蓄力」，下一回合就是重擊，最好防禦；那一回合「防禦」會變成金色提醒你，其餘時候金色是「攻擊」。這兩顆和法術固定在最底一排，逃跑、遁地符與速戰速決在最上排。重擊即使防禦，仍可能受到 50 點以上的傷害；生命低時先服回春丹或撤退。</li>
-<li>同行：和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老一起打的戰鬥，同伴每回合約三成機會出手，傷害約是你普通攻擊的一半，戰報用金色字寫出。速戰速決時同伴不出手。</li>
+<li>同行：和秦霜、蘇晚晴、陸行舟、莫問、謝清虛、無名、同門或宗門長老一起打的戰鬥，同伴每回合約三成機會出手，傷害約是你普通攻擊的一半，戰報用金色字寫出。標示的勝算已經把同伴算進去，速戰速決也照這個數字。</li>
 <li>對手「防守」時，你的傷害減半。</li>
 <li>丹藥、符籙、戰鬥陣盤、靈寵助攻、遁地符、逃跑。</li>
 </ul></li>
-<li>攻擊有機會落空或暴擊。手動打的勝率大約等於標示的勝算，用好防禦與道具可以更高。</li>
+<li>攻擊有機會落空或暴擊。標示的勝算是照規矩打的勝率（重擊時防禦、有靈力就放招），服丹、祭符、佈陣或讓靈寵出擊可以更高。</li>
 <li>標著「強敵」的對手（妖王、魔將等）封妖符封不住。</li>
 <li><b>對手強度</b>：外出歷練、下山遊歷遇到的一般對手，強度最低和你同級；凡人與煉氣期有新手保護，一般對手最多只比你高一個小層級。妖王、魔將等強敵不受這兩條影響。</li>
 <li>戰敗會受傷，嚴重時會死。</li>
@@ -2298,6 +2352,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>三地各有上百則人間故事；半妖、古魔遺族另有自己的專屬遭遇，路人和村民對你的態度也會因出身不同。</li>
 <li><b>遊歷主線</b>：每地兩條連續故事（渡口鹽幫、江神娶親；烽火將軍、鬼將；青石村的井、青石村的地），隔一段時間再回去才會往下走，你前面的選擇會改變後面的發展。</li>
 <li><b>化神以後</b>：遊歷也有新的事件與故事（渡口的國師之請、江神交替；邊城的陰兵、孤兒村、五十年的信；回鄉的鐵蛋的信、仙人的後代、三百年祭、青石山等），每趟約四成機會遇到，每則一世只出現一次。小時候的玩伴、先生這些同代故人，化神時早已不在，相關的舊事件不再出現。</li>
+<li><b>懸賞榜</b>：三地各有一夥人，從地點頁或「江湖 → 委託板 → 懸賞榜」都能接，跟江湖委託不衝突。清河渡口的江匪頭目、邊城荒村的馬賊首領隨時可去；青石村的山賊只在年節（十二、一、五、八月）圍村，要回鄉解圍。難度、勝算、輸贏的規則跟歷練的守關者一樣；打贏後還要決定怎麼處置，押送官府賞錢最多，放人或把財物留給村裡則得因果與心境。獎勵是靈石、名聲與首勝謝禮，沒有強化材料。打退馬賊後，坊市一年內買價九五折。</li>
 <li><b>人間故人</b>：三地共 60 位有自己故事的人，每人 3～5 段，跨越多年。下次再遇見時，他們記得你上次做了什麼。進度可在「人際 → 人間故人」查看。</li>
 </ul>
 </div></details>
@@ -2316,12 +2371,12 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>七、百藝：丹、符、器、陣</summary><div class="hb">
 <ul>
 <li><b>丹房</b>：照丹方煉丹，有成功率，失敗會炸爐。每張丹方旁有「<b>手動控火</b>」：按住升火、放開降溫，讓白線停在綠色區間，一爐只要幾秒（聚氣丹、清心丹 3 秒，回春、培元、築基丹 4 秒，結丹、凝嬰、大還丹 5 秒，元嬰丹 6 秒，天品神丹 7 秒）；穩定率 40% 起下品、63% 起中品、80% 起上品、92% 起極品，未達 40% 炸爐。丹道越高（有丹心天賦更好），綠色區間越寬；帶傷會變窄。</li>
-<li><b>物品階級</b>：由低到高是凡（灰）、黃（赭）、玄（青）、地（藍）、天（紫）、仙（粉）、道（金），名字用階級的顏色，前面也有標籤，代表稀有程度。妖丹以一、二、三階區分，階數越高越珍貴，不放標籤。品質（下品、中品、上品、極品）是同一種東西做得好不好，寫在名字後面，極品的名字會微微發光。法寶的「+3」是強化等級，越高越亮，+10 會發光；「本命」是祭煉過的法寶。</li>
+<li><b>物品階級</b>：由低到高是凡（灰）、黃（赭）、玄（青）、地（藍）、天（紫）、仙（粉）、道（金），名字用階級的顏色，前面也有標籤，代表稀有程度。妖丹與妖獸以一到五階區分，階數越高越珍貴，不放標籤。品質（下品、中品、上品、極品）是同一種東西做得好不好，寫在名字後面，極品的名字會微微發光。法寶的「+3」是強化等級，越高越亮，+10 會發光；「本命」是祭煉過的法寶。</li>
 <li><b>丹藥品級</b>：一般煉製、坊市買到的都是中品；下品藥效約七成半，上品一又四分之一倍，極品一倍半（回春丹分別減 4／6／8／12 個月的傷），賣價也跟著高低。任務、事件要「某種丹藥」時各品級都算，先扣中品；衝關前的清心丹會挑最好的一枚。</li>
 <li><b>符房</b>：上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
 <li><b>符籙品級</b>：一般繪製、坊市買到的都是中品。下品較弱（例如遁地符七成脫身、火球符勝算 +10%），上品較強（例如神行符連下一趟也免耗時、護身符擋傷再加心境）。自動使用的符（神行、護身、遁地、破禁）會先用品級最好的。</li>
 <li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。裝備中的法寶也能直接在「行囊 → 法寶」強化、修復。
-<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數。百藝要第一次歷練回來後才開放，開放後才能強化。本命法寶同樣是 10 次。</li>
+<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數；按「強化」會先列出成功率、材料、天工玉與剩餘次數，確認後才執行，取消不會扣任何東西。百藝要第一次歷練回來後才開放，開放後才能強化。<br><b>強化材料</b>（每階不同）：凡、黃階用寒鐵，玄階赤銅，地階星隕鐵，天階星隕鐵＋三階妖丹，仙階星辰砂＋四階妖丹，道階星辰砂＋五階妖丹＋龍鱗碎片。主材用量隨等級由 1 增到 5，地階加倍，天、仙階三倍，道階四倍；妖丹與碎片每次 1 份，+7 以上 2 份。邪教弟子與古魔遺族強化地階時，星隕鐵不夠可用魔晶替代。修復仍用寒鐵、赤銅或星隕鐵 1 塊。<br><b>新材料哪裡來</b>：四階妖丹看守關者、宗門貢獻堂（每月 2 顆）與極難以上任務、黑市（偶爾）、化神委託「查獸群遷徙」，以及元嬰以後的萬妖嶺、墜星湖、古修遺跡；五階妖丹與龍鱗碎片看煉虛的守關者、絕境任務、煉虛委託「鐵匠傳藝」、九幽深處與萬妖嶺，龍鱗碎片偶爾也上拍賣，相當少見。法寶頁最下面有「強化材料哪裡來」可以查。宗門也收四階妖丹與龍鱗碎片換貢獻。<br><b>天工玉</b>（仙階）：強化時打開「天工玉」，每次放一顆，成功率 +15%（最高 100%），用過就沒了，不會增加強化次數；本來就必成時不會用掉。只有宗門極難（兩成）、絕境（五成）任務冒險辦成才有機會得到，坊市、黑市、貢獻堂都不賣。<br><b>熔煉</b>：紫電古劍、玄龜古甲、星紋古戒、霜河古劍、青冥與玄黃兩套、龍族秘寶三件、鎮幽古劍，重複得到時會直接熔進原本那件，強化 +1、必定成功、不佔強化次數，最高 +10；已經 +10 就換成材料。本命法寶同樣是 10 次。</li>
 <li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務，分成四個分頁。</li>
 </ul>
 <p>每一藝都有等級與經驗條，越熟練成功率越高。研讀典籍可以增加心得、覺醒天賦、找到失傳的配方。</p>
@@ -2340,8 +2395,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>功法</b>有四項（功法頁「已學功法」每部只列一行重點，點「詳情」展開，旁邊就是「改修」）：吸收（修煉速度）、質量（勝算）、運轉（突破）、容量（丹符器）。可以參悟進篇、沿進化線升級。築基以上若主修太低階的功法會觸發跨階衰減（差 1 階效率八成、差 2 階以上六成半），貢獻足夠時應優先換高階功法。<b>篇章解鎖</b>：中篇要修到功法「可修至」境界的前一個大境界，下篇要修到可修至境界的<b>後期</b>（例：天階可修至化神，中篇元嬰、下篇化神後期；道階中篇煉虛初期、下篇煉虛後期）。已參悟的篇章不會倒退。</li>
 <li><b>道階功法</b>（適用到煉虛）：《九霄仙籙》可進化成全能的《大道歸一》，或五部偏科的<b>法則真經</b>——《焚天真解》（火）、《太霄雷典》（雷）、《太陰玄冰錄》（冰）、《幽冥鎮魂經》（魂）、《周天星斗經》（星）。法則真經要對應法則「大成」；十二宗門的天階功法也能直接進化成法則真經（材料較多）。大道歸一與法則真經只能選一部，選了就定。</li>
 <li><b>法寶</b>：武器、防具、飾品三格；有品階、屬性相剋、耐久。金丹後可煉本命法寶（古寶、龍族秘寶也可以）。</li>
-<li><b>龍族秘寶</b>（道階下品）：龍角戰戟（化神期「霧蛟化龍」）、龍鱗寶甲（墜星湖湖底龍骨）、龍珠（萬妖嶺「妖皇之位」）；黑市每年約 8%、拍賣每年約 12% 會出現一件你還沒有的（黑市 80,000～100,000 靈石、拍賣起標 75,000）。不會損壞、不能賣。裝備兩件：勝算 +5%；三件「龍威」：妖獸更常放你一馬（+15%）、心魔關 +5%；覺醒龍血者套裝效果 ×1.5。</li>
-<li><b>仙寶兩套</b>（仙階上品，元嬰以上可裝備，器房煉不出來）：<b>青冥</b>（雷屬）劍、甲、戒、爐，兩件勝算 +5%，三件「劍仙」天劫雷傷 −10%、鬥技威力 +15%；<b>玄黃</b>劍、甲、戒、鼎，兩件修煉 +5%，三件「丹仙」丹符器成功率 +8%、心魔關 +5%。戒指和丹爐（鼎）共用飾品格。取得：古修遺跡「青冥劍塚」（劍、甲）、邊城「老劍客的戒指」、墜星湖「雷落湖心」（化神）、清河渡口「丹仙舊居」（鼎、甲）、萬妖嶺「妖王的祭品」、青石村「村口的老槐樹」（化神）；黑市每年約 8%、拍賣每年約 12% 會出現一件你還沒有的（黑市 50,000～70,000 靈石、拍賣起標 48,000）。每件每一世只能拿一次，已有的再遇到改給延壽果。不會損壞、不能賣，可以祭煉為本命法寶。</li>
+<li><b>龍族秘寶</b>（道階下品）：龍角戰戟（化神期「霧蛟化龍」）、龍鱗寶甲（墜星湖湖底龍骨）、龍珠（萬妖嶺「妖皇之位」）；黑市每年約 8%、拍賣每年約 12% 會出現一件（多半是你還沒有的；已有的買下直接熔煉 +1）（黑市 80,000～100,000 靈石、拍賣起標 75,000）。不會損壞、不能賣。裝備兩件：勝算 +5%；三件「龍威」：妖獸更常放你一馬（+15%）、心魔關 +5%；覺醒龍血者套裝效果 ×1.5。</li>
+<li><b>仙寶兩套</b>（仙階上品，元嬰以上可裝備，器房煉不出來）：<b>青冥</b>（雷屬）劍、甲、戒、爐，兩件勝算 +5%，三件「劍仙」天劫雷傷 −10%、鬥技威力 +15%；<b>玄黃</b>劍、甲、戒、鼎，兩件修煉 +5%，三件「丹仙」丹符器成功率 +8%、心魔關 +5%。戒指和丹爐（鼎）共用飾品格。取得：古修遺跡「青冥劍塚」（劍、甲）、邊城「老劍客的戒指」、墜星湖「雷落湖心」（化神）、清河渡口「丹仙舊居」（鼎、甲）、萬妖嶺「妖王的祭品」、青石村「村口的老槐樹」（化神）；黑市每年約 8%、拍賣每年約 12% 會出現一件（多半是你還沒有的；已有的買下直接熔煉 +1）（黑市 50,000～70,000 靈石、拍賣起標 48,000）。每件每一世只能拿一次，已有的再遇到改給延壽果。不會損壞、不能賣，可以祭煉為本命法寶。</li>
 </ul>
 </div></details>
 
@@ -2352,7 +2407,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處（年貢的「還差」是扣掉帳上貢獻與靈石可抵後的淨差），離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
-<li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>
+<li><b>任務難度</b>：技能判定（把握）與動手（勝算）用同一套標準，畫面上的數字就是實際機率。一般修士最拿手的那個選項：易 65～75%、中 50～60%、難 35～45%、極難 20～30%、絕境 5～15%；百藝、素質或裝備練得好，最高可到 90、75、60、40、25%。動手時服丹、祭符、靈寵與隊友能再拉高，極難、絕境最好先準備。</li>
+<li><b>任務報酬</b>：清單與每個選項寫的貢獻、靈石就是實際入帳的數字（組隊時是自己分到的那一份）。難任務辦成另得星隕鐵×2，極難星辰砂×2，絕境星辰砂×4；極難的貢獻與津貼 1.4 倍、三成機會有四階妖丹，絕境 2.5 倍、六成機會有四階、五階妖丹或龍鱗碎片。難以上的任務，不冒險的選項只領貢獻與津貼，沒有完成獎勵；極難、絕境走穩妥的路，報酬跟「難」差不多。</li>
+<li><b>任務失敗</b>：判定沒過或動手輸了都算失敗，拿不到完成獎勵，動手輸了還會負傷。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償，結算方框寫的是總額（基礎＋苦勞）；「易」的任務只記一點苦勞。</li>
 <li>每十年一次宗門大比；可以叛逃，但會被追捕。</li>
 <li><b>邪教</b>修煉快、貢獻多，但入過邪教正道就不收。</li>
 <li><b>書院</b>：學制三十年，講堂、院試，結業後自由。凡人不能入學，要先到煉氣期；學費依入學時的境界而定（煉氣期 200 靈石）。</li>
@@ -2367,8 +2424,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
-<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷（九霄靈物榜第 17） +5%、紫電天雷（九霄靈物榜第 13） +7%、九霄神雷（九霄靈物榜第 8） +10%、寂滅黑雷（九霄靈物榜第 3） +13%）。其中<b>星源</b>類（如螢火星砂（九霄靈物榜第 24）、北斗星源（九霄靈物榜第 12）、天樞星核（九霄靈物榜第 6）、太初星髓（九霄靈物榜第 1））煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
-<li><b>參悟法則</b>（化神以後，洞府經營 → 靈物錄 → 參悟法則 → 按「閉關參悟」）：身上持有一縷對應的靈物（不必煉化完）就能參悟——靈火對火、神雷對雷、玄冰對冰、靈魄對魂、星源對星。開始時一次繳清靈石，閉關期間累積進度，同一時間只能參悟一種。已有法則之後，歷練中還會遇到與法則相關的故事，可增加參悟進度或得到靈物。對應法則的效果：火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
+<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。榜前六名煉化完成時會跳出一頁告訴你，其餘記在紀事。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷（九霄靈物榜第 17） +5%、紫電天雷（九霄靈物榜第 13） +7%、九霄神雷（九霄靈物榜第 8） +10%、寂滅黑雷（九霄靈物榜第 3） +13%）。其中<b>星源</b>類（如螢火星砂（九霄靈物榜第 24）、北斗星源（九霄靈物榜第 12）、天樞星核（九霄靈物榜第 6）、太初星髓（九霄靈物榜第 1））煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
+<li><b>參悟法則</b>（化神以後，洞府經營 → 靈物錄 → 參悟法則 → 按「閉關參悟」）：身上持有一縷對應的靈物（不必煉化完）就能參悟——靈火對火、神雷對雷、玄冰對冰、靈魄對魂、星源對星。開始時一次繳清靈石，閉關期間累積進度，同一時間只能參悟一種。已有法則之後，歷練中還會遇到與法則相關的故事，可增加參悟進度或得到靈物。對應法則的效果：火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。領悟時會先跳出一頁說明效果，看完才是出關或原本的結果。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
 <li><b>法則融合</b>（煉虛以後，靈物錄頁「法則融合」）：兩道都已大成的法則可以融合，閉關二十年（可分次累積）、靈石 30000，<b>每一世只能選一組</b>。原本兩道法則的效果照留，另外加上融合效果：火＋雷「天罰真火」勝算、煉器 +5%；火＋冰「冰火同源」煉丹 +5%、手動控火穩定區加寬；火＋魂「煉魂真火」神識 +20%、丹符器 +3%；火＋星「星火燎原」佈陣、煉器 +5%；雷＋冰「冰雷交徹」勝算 +5%、心境下降再減半；雷＋魂「雷魂」勝算 +8%；雷＋星「星落天雷」天劫雷傷再 −15%、對九幽魔物 +5%；冰＋魂「冰魄凝魂」閉關心境不降、心魔每百年消一層；冰＋星「寒星照影」修煉 +5%；魂＋星「星魂引路」各地奇遇 +20%。</li>
 <li><b>坐騎</b>：縮短出行時間，有的附加勝算或逃跑。活的要餵，法寶類有耐久，低於 50% 要先修。取得方式：坊市、萬妖嶺馴服、靈寵進化後騎乘、宗門貢獻堂、器房煉製、遊歷奇遇。</li>
 </ul>
@@ -2442,7 +2499,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>五個獨立角色存檔槽</b>：按右上角「存檔」可查看 1～5 號槽（顯示道號、境界、宗門、年歲與存檔時間），支援一鍵切換角色（切換前會自動保存當前進度）、在空槽開新局體驗不同宗門與流派，或二次確認刪除舊檔；舊版單一存檔會自動承接至 1 號槽。</li>
 <li><b>存檔碼備份與跨裝置</b>：各槽位皆可獨立匯出／匯入 JXXL1: 存檔碼（匯入只會覆蓋目前選中的槽位，不影響其他槽位）。存檔碼內容不完整會直接拒絕匯入；萬一載入時出錯，原本的存檔會自動還原。</li>
 <li><b>未儲存提醒</b>：如果瀏覽器拒絕寫入（空間不足、隱私模式等），狀態列會出現紅字「尚未儲存」，存檔視窗也會提醒，請先複製存檔碼備份。</li>
-<li>本機槽位僅存在這台裝置的瀏覽器裡，換手機、換瀏覽器或清除瀏覽資料都會讓本機存檔消失，重要進度請記得匯出存檔碼備份。</li>
+<li>本機槽位僅存在這台裝置的瀏覽器裡，換手機、換瀏覽器或清除瀏覽資料都會讓本機存檔消失，重要進度請記得匯出存檔碼備份。每升一個大境界、或距離上次提醒滿 7 天，首頁會提醒一次；按「立即匯出」直接到存檔頁的備份區。</li>
+<li><b>加到主畫面</b>（手機）：iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 按右上角選單 →「加到主畫面」。之後從圖示進來就是全螢幕，存檔也較不易被清除。打開遊戲的封面會教一次，不想看可以按「不再提示」。<b>iPhone 主畫面版的存檔和 Safari 是分開的</b>：最好先加好再開始玩；已經玩了的，先在 Safari 匯出存檔碼，再到主畫面版按「已有存檔？匯入」貼上。</li>
 </ul>
 </div></details>
 
@@ -2616,7 +2674,8 @@ ITEMS.wanshou&&[1,2,3,4].forEach(g=>{const it=ITEMS[pqKey('wanshou',g)];Object.d
 /* @jx:systems/save-validation */
 function optLackSt(o){const m=String(o&&o.sub||'').match(/需\s*(\d+)\s*靈石/);return !!(m&&(S.stones||0)<+m[1])}
 /* 心結瓶頸提示 */
-function fateBlockMsg(){const f=S.fate;
+function fateBlockMsg(){return rx(fateBlock0())}
+function fateBlock0(){const f=S.fate;
   if(f&&f.id==='cure')return f.aheDead?'【心結瓶頸】你已至金丹中期，阿禾的死化作道心枷鎖，修為再難寸進！請點擊「主線」赴血丹窟，替阿禾討回公道。':f.gumuGot?'【心結瓶頸】你已至金丹中期。蠱母已經到手，阿禾還在玉棺裡等你。請到「百藝・丹房」親手控火煉製九陽續髓丹。':'【心結瓶頸】你已至金丹中期，寒髓蠱的寒意纏上道心，修為再難寸進！請點擊「主線」赴血丹窟奪回蠱母。';
   return '【心結瓶頸】你已至金丹中期，昔日青石村滿院紅綢的屈辱化作道心枷鎖，修為再難寸進！請點擊「主線」赴青雲台了結恩怨。'}
 /* 閉關按鈕上方：阿禾剩餘時間 */
@@ -2823,7 +2882,7 @@ function jyEntryModal(i){
   if(!has('calm'))jyOpt.calm=0;if(!has('hus'))jyOpt.hus=0;
   const tg=(k,lb)=>has(k)?`<button data-m="jyt" data-id="${k}" class="${jyOpt[k]?'on':''}">${jyOpt[k]?'已選：':''}${lb}</button>`:'';
   const opts=[tg('calm','出發前服一枚清心丹（這趟不生心魔）'),tg('hus','帶一張護身符護住心脈（這趟心境下降減半）')].filter(Boolean).join('');
-  modal(`<h3>九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。冰之法則、魂之法則可以減輕。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
+  modal(`<h3 data-ls="jiuyou/01-jiuyou-gate">九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。冰之法則、魂之法則可以減輕。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
   ${opts?`<div class="seg">${opts}</div>`:''}
   <div class="pick"><button data-m="jygo" data-id="rift" data-i="${i}"><b>走裂口</b><small>能到：外圍${jyL2()?'、中層':''}・不影響封印</small></button>
   <button data-m="jygo" data-id="gate" data-i="${i}" ${gate?'':'disabled'}><b>走九幽之門</b><small>${!gate?'還不知道九幽之門怎麼開（需界心鑰、補過殘碑的封印，或魔將帶路）':tide?'魔潮中門已大開：不扣封印，但裡面的魔物更強':'能到深處與九幽魔殿（走完對應主線後）・每走一次，下一次魔潮提早 5 年'}</small></button></div>
@@ -3636,7 +3695,8 @@ function initFate(id) {
   if (f.mail) openFateModal();
 }
 
-function fateCurrentGuide() {
+function fateCurrentGuide() {const g=fateGuide0();return g&&{...g,txt:rx(g.txt),sub:rx(g.sub)}}
+function fateGuide0() {
   const f = S?.fate;
   if (!f || f.done || f.id === 'free') return null;
   const c = fateCast();
@@ -4948,9 +5008,9 @@ function openFateModal() {
     mailSelFn = '';
     const m = f.mail;
     const btns = m.opts.map(o =>
-      `<button type="button" class="fate-opt" data-m="mail_select" data-id="${o.fn}" aria-pressed="false" ${optLackSt(o) ? 'disabled' : ''}><b>${esc(o.t)}</b><small>${esc(o.sub)}${optLackSt(o) ? `（目前 ${S.stones || 0} 靈石）` : ''}</small></button>`
+      `<button type="button" class="fate-opt" data-m="mail_select" data-id="${o.fn}" aria-pressed="false" ${optLackSt(o) ? 'disabled' : ''}><b>${esc(rx(o.t))}</b><small>${esc(rx(o.sub))}${optLackSt(o) ? `（目前 ${S.stones || 0} 靈石）` : ''}</small></button>`
     ).join('');
-    modal(`<h3>${esc(m.title)}</h3>
+    modal(`<h3>${esc(rx(m.title))}</h3>
       <div class="mail-box"><div class="mail-from">${esc(m.from)}</div><div class="mail-body">${esc(m.body)}</div></div>
       <div class="fate-opts">${btns}</div>
       <div class="row">
@@ -4964,10 +5024,10 @@ function openFateModal() {
   const def = defs[f.id];
   const g = fateCurrentGuide();
   let status = f.done
-    ? '本世執念已徹底了結，金丹瓶頸盡碎，往後可自由衝擊元嬰與化神，並持續遭遇江湖奇遇。'
+    ? rx('本世執念已徹底了結，金丹瓶頸盡碎，往後可自由衝擊元嬰與化神，並持續遭遇江湖奇遇。')
     : `<b>當前目標・${g ? g.sub : ''}：</b>${g ? (fateProg(g.txt) ? esc(g.txt).replace(esc(fateProg(g.txt).full), '・' + fateProgHtml(fateProg(g.txt))) : esc(g.txt)) : '持續推進中'}`;
-  if (!f.done && f.id === 'cure' && f.phase >= 1) status += `<br><b class="${!f.aheDead && !f.sleep && f.sick <= 12 ? 'warn' : 'gold'}">${cureSickTxt(f)}</b><br><span style="color:var(--dim);font-size:13px">已掌握骨夫人破綻：${f.flaw || 0} 條・金丹中期須奪回蠱母，否則修為難以寸進</span>`;
-  if (!f.done && f.id === 'revenge') status += `<br><span style="color:var(--dim);font-size:13px">已掌握宿敵破綻：${f.flaw || 0} 條・金丹中期須了結執念，否則修為難以寸進</span>`;
+  if (!f.done && f.id === 'cure' && f.phase >= 1) status += `<br><b class="${!f.aheDead && !f.sleep && f.sick <= 12 ? 'warn' : 'gold'}">${cureSickTxt(f)}</b><br><span style="color:var(--dim);font-size:13px">已掌握骨夫人破綻：${f.flaw || 0} 條・${rn(3)}中期須奪回蠱母，否則修為難以寸進</span>`;
+  if (!f.done && f.id === 'revenge') status += `<br><span style="color:var(--dim);font-size:13px">已掌握宿敵破綻：${f.flaw || 0} 條・${rn(3)}中期須了結執念，否則修為難以寸進</span>`;
   const histHtml = (f.hist || []).length
     ? `<div class="mail-hist">${f.hist.slice().reverse().map(x => { const [a, r] = fateRewSplit(x); return r ? `<div>${esc(a)}<br><span style="color:var(--gold,#d8b06a)">${esc(r)}</span></div>` : `<div>${esc(x)}</div>`; }).join('')}</div>`
     : '<p style="font-size:12.5px;color:var(--dim)">尚無章回紀錄。</p>';
@@ -4991,7 +5051,7 @@ function renderFateBar() {
   tag.textContent = '主線';
   if (!S.fate) {
     bar.classList.add('ready');
-    txt.textContent = '選擇「執念入道」或「自由問道」';
+    txt.textContent = FATE_OPEN ? '選擇「執念入道」或「自由問道」' : '選擇入道方式';
     sub.textContent = '點擊開啟開局模式選擇視窗';
     act.textContent = '選擇 ›';
     return;
@@ -5005,7 +5065,7 @@ function renderFateBar() {
     return;
   }
   if (f.done) {
-    txt.textContent = f.id === 'cure' ? (f.aheDead ? '血仇已報・直指元嬰化神大道' : '奇藥已成・直指元嬰化神大道') : '悔婚執念已了・直指元嬰化神大道';
+    txt.textContent = rx(f.id === 'cure' ? (f.aheDead ? '血仇已報・直指元嬰化神大道' : '奇藥已成・直指元嬰化神大道') : '悔婚執念已了・直指元嬰化神大道');
     sub.textContent = '點此回顧本世主線章回紀錄';
     act.textContent = '紀錄 ›';
     return;
@@ -5168,6 +5228,11 @@ Object.assign(OH,{
 /* @jx:systems/nav */
 /* @jx:systems/pages-event */
 /* @jx:systems/pages-act */
+/* @jx:systems/places */
+/* @jx:systems/guardians */
+/* @jx:systems/scene-art */
+/* @jx:systems/realm-words */
+/* @jx:systems/device-tips */
 
 }
 </script>

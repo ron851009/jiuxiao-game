@@ -19,19 +19,19 @@ function btPrepItems(){
   // 3. 降塵丹（築基衝金丹）
   if(S.realm===2&&has('jcd')){
     const qk=pqBestKey('jcd'),m=PQM[pqGrade(qk)],cnt=pqCount('jcd'),v=Math.round(15*m),rem=Math.max(0,40-(S.ins||0));
-    if(rem<=0&&S.jcd)addRow('jcd',`${ITEMS[qk].n} ×${cnt}`,'心有所悟已達上限 40% 且金丹品質加成已生效','已達上限',false);
-    else addRow('jcd',`${ITEMS[qk].n} ×${cnt}`,`結丹成功率 +${Math.min(v,rem)}%${!S.jcd?'、金丹品質提升':'（品質加成已生效）'}`,'服用',true);
+    if(rem<=0&&S.jcd)addRow('jcd',`${ITEMS[qk].n} ×${cnt}`,rx('心有所悟已達上限 40% 且金丹品質加成已生效'),'已達上限',false);
+    else addRow('jcd',`${ITEMS[qk].n} ×${cnt}`,`${rx('結丹')}成功率 +${Math.min(v,rem)}%${!S.jcd?rx('、金丹品質提升'):'（品質加成已生效）'}`,'服用',true);
   }
   // 4. 定魂丹 & 定魂符（金丹衝元嬰・心魔關）
   if(S.realm===3&&has('dhd')){
     const qk=pqBestKey('dhd'),m=PQM[pqGrade(qk)],cnt=pqCount('dhd'),v=Math.round(15*m),dc=demonChance();
     if(dc>=95)addRow('dhd',`${ITEMS[qk].n} ×${cnt}`,'心魔關成功率已達上限 95%，無需再服','已達上限',false);
-    else addRow('dhd',`${ITEMS[qk].n} ×${cnt}`,`衝擊元嬰心魔關成功率 +${v}%`,'服用',true);
+    else addRow('dhd',`${ITEMS[qk].n} ×${cnt}`,`衝擊${rn(4)}心魔關成功率 +${v}%`,'服用',true);
   }
   if(S.realm===3&&has('dhf')){
     const qk=pqBestKey('dhf'),g=pqGrade(qk),cnt=pqCount('dhf'),v=[10,15,20][g-1]||15,dc=demonChance();
     if(dc>=95)addRow('dhf',`${ITEMS[qk].n} ×${cnt}`,'心魔關成功率已達上限 95%，無需再祭','已達上限',false);
-    else addRow('dhf',`${ITEMS[qk].n} ×${cnt}`,`衝擊元嬰心魔關成功率 +${v}%`,'祭用',true);
+    else addRow('dhf',`${ITEMS[qk].n} ×${cnt}`,`衝擊${rn(4)}心魔關成功率 +${v}%`,'祭用',true);
   }
   // 5. 帶傷時提示回春丹（傷勢會扣突破率 -10%）
   if(hurt()&&has('heal')){

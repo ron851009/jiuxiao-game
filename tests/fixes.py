@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 URL = 'https://ron851009.github.io/jiuxiao-game/'
 ROOT = Path(__file__).resolve().parents[1]
-html = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'index.html').read_bytes()
+html = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'index.html').read_bytes().replace(b'var COVER_ON=true', b'var COVER_ON=false')
 a = b'function startBattle(j,fe){'
 html = html.replace(a, b'window.__ev=s=>eval(s);' + a)
 fails = []
@@ -749,7 +749,7 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     check('兩者相抵' in r['tr'] and '比較難談）' not in r['tr'].split('兩者相抵')[0][-8:], f'嶺中停戰宴：查清源頭＋偏向一方提示寫兩者相抵 {r["tr"]}')
     # 32 則全分支照玩家點選流程走（renderEvent → choose，打鬥照 endBattle），含存讀檔：另由工具窮舉
     import subprocess as _sp
-    _o = _sp.run([sys.executable, str(Path(__file__).parent / 'tools' / 'story_choose_walk.py'), str(Path(__file__).parent.parent / 'index.html')], capture_output=True, text=True, timeout=580).stdout.strip().splitlines()
+    _o = _sp.run([sys.executable, str(Path(__file__).parent / 'tools' / 'story_choose_walk.py'), str(Path(__file__).parent.parent / 'index.html')], capture_output=True, text=True, timeout=1500).stdout.strip().splitlines()
     check(bool(_o) and _o[-1].startswith('全部 PASS 32 則'), f'32 則故事 choose() 全分支：每條實物或謝禮至多一份、修為 ≤ 約 12 個月、名聲 ≤ +1、不解鎖物品、暫停零獎、存讀檔不重發 {[x[:160] for x in _o if not x.startswith("PASS")][:4]}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()

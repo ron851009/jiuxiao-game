@@ -9,6 +9,7 @@ function renderBattle(){
     <button data-m="ba" data-id="atk"><b>攻擊</b><small>不耗靈力</small></button>
     <button data-m="ba" data-id="skill" ${b.mp>=30?'':'disabled'}><b>${sn}</b><small>耗30靈力${sel&&KE[sel]===b.el?'・屬性相剋':''}</small></button>
     ${actPet()&&!b.petUsed?`<button data-m="ba" data-id="pet"><b>${petN(actPet())}出擊</b><small>每戰一次</small></button>`:''}
+    ${b.gd&&!b.gd.used?`<button data-m="ba" data-id="gx"><b>${GUARD[b.gd.id].act.t}</b><small>${GUARD[b.gd.id].act.s}・一次</small></button>`:''}
     <button data-m="ba" data-id="def"><b>防禦</b><small>減傷六成・回20靈力</small></button>
     ${atks.map(id=>`<button data-m="ba" data-id="t:${id}"><b>祭${ITEMS[id].n}</b><small>剩${S.bag[id]}張</small></button>`).join('')}
     ${PANS.filter(id=>has(id)&&(id!=='zp5'||b.name.includes('禁制'))).map(id=>`<button data-m="ba" data-id="z:${id}"><b>佈${{zp1:'困敵陣',zp2:'殺陣',zp3:'守陣',zp4:'隱匿陣',zp5:'破禁陣'}[id]}</b><small>剩${S.bag[id]}面</small></button>`).join('')}

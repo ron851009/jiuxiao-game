@@ -16,6 +16,7 @@ $('card')?.addEventListener('click', e => {
     e.stopImmediatePropagation();
     if (!modeSel) return;
     if (modeSel === 'fate') {
+      if (!FATE_OPEN) return;
       fateSelId = '';
       openFatePick();
     } else {
@@ -40,7 +41,7 @@ $('card')?.addEventListener('click', e => {
     if (ok) ok.disabled = !fateSelId;
   } else if (m === 'fate_confirm') {
     e.stopImmediatePropagation();
-    if (!fateSelId) return;
+    if (!fateSelId || !FATE_OPEN) return;
     const chosen = fateSelId;
     fadeCloseModal(() => {
       initFate(chosen);

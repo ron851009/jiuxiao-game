@@ -21,7 +21,7 @@ function baoModal(){
   const preTxt=S.org.pre?`<br>目前已預繳 ${S.org.pre} 年（${amtTxt(preList())}）${duesCovered()?'，<b>今年已由預繳涵蓋</b>':''}。`:'';
   const noteTxt=free?'<br><span class="gold">核心弟子以上免繳年貢</span>：免繳的年底不會用掉預繳，想拿回來就按「取消報備」。'
     :`<br>${duesHalf(duesNextE())||duesHalf(duesNextE()+24)?'新弟子前三個要繳的年底半價，預繳時逐年照實際金額算。':''}${S.org.r===1?'<span class="warn">注意：今年已繳的年貢，年底前升為核心弟子也不退；預繳的未來年份則可以取消退回。</span>':''}`;
-  modal(`<h3>執事堂・閉關報備</h3><p>築基以上的修士，一閉關往往就是幾十上百年。到執事堂報備，一次預繳多年的年貢，期間年底結算自動抵扣，執事堂也不會傳訊叫醒你。</p><p class="small">今年應繳 ${q}・貢獻帳上 <b class="gold">${c}</b>${preTxt}${noteTxt}<br>貢獻不夠的部分可以用靈石補（每 1 點貢獻 = ${DUES_ST} 靈石），目前靈石 ${S.stones||0}。<br>預繳期間就算晉升、年貢變多，也照原本的數字抵扣。九幽魔潮這類大事，仍然會把你驚醒。</p>
+  modal(`<h3>執事堂・閉關報備</h3><p>${rn(2)}以上的修士，一閉關往往就是幾十上百年。到執事堂報備，一次預繳多年的年貢，期間年底結算自動抵扣，執事堂也不會傳訊叫醒你。</p><p class="small">今年應繳 ${q}・貢獻帳上 <b class="gold">${c}</b>${preTxt}${noteTxt}<br>貢獻不夠的部分可以用靈石補（每 1 點貢獻 = ${DUES_ST} 靈石），目前靈石 ${S.stones||0}。<br>預繳期間就算晉升、年貢變多，也照原本的數字抵扣。九幽魔潮這類大事，仍然會把你驚醒。</p>
   <div class="pick">${free?'':[10,30,50,100].map(y=>{const A=baoAmts(y),sp=baoSplit(y);return `<button data-m="obaoy" data-id="${y}" ${baoCan(y)?'':'disabled'}><b>報備 ${y} 年</b><small>預繳 ${amtTxt(A)} 貢獻${sp.us?`（貢獻 ${sp.uc}＋靈石 ${sp.us}）`:''}</small></button>`}).join('')}${S.org.pre?`<button data-m="obaox"><b>取消報備</b><small>退回剩下 ${S.org.pre} 年的年貢共 ${preTotal()}（用靈石補的部分退回靈石）</small></button>`:''}</div>
   <div class="row"><button class="go" data-m="obaob">返回</button></div>`);
 }

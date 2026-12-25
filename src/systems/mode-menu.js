@@ -1,13 +1,17 @@
+// 執念入道暫時關閉入口：改成 true 就重新開放。資料、劇情與舊存檔的流程都保留（說明頁原文在 tests/fate-guide.txt）。開機讀檔時會先用到，所以用 var
+var FATE_OPEN=false;
 function openModePick() {
   modeSel = '';
   fateSelId = '';
   modal(`<h3>選擇入道方式</h3>
     <p style="font-size:13.5px;color:var(--dim);margin:0 0 6px">踏入仙途之前，先點選你這一世的模式，再按「確定」：</p>
     <div class="fate-mode-grid">
-      <button type="button" class="fate-mode-btn" data-m="mode_select" data-id="fate" aria-pressed="false">
+      ${FATE_OPEN ? `<button type="button" class="fate-mode-btn" data-m="mode_select" data-id="fate" aria-pressed="false">
         <b>執念入道</b>
         <small>背負開局執念，煉氣、築基、金丹穿插紮實主線小任務與大境界大任務，並須於金丹中期了結心結。</small>
-      </button>
+      </button>` : `<button type="button" class="fate-mode-btn" data-m="mode_select" data-id="fate" disabled>
+        <b>執念入道・重新製作中，敬請期待</b>
+      </button>`}
       <button type="button" class="fate-mode-btn" data-m="mode_select" data-id="free" aria-pressed="false">
         <b>自由問道</b>
         <small>不背負開局執念與主線指引，直接進入原本高自由度的沙盒修仙模式。</small>

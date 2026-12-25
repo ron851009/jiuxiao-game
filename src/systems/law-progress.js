@@ -2,12 +2,12 @@
 function lawProgress(mo){
   const st=S.lawStudy;if(!st||mo<=0)return;st.p=(st.p||0)+mo;
   if(String(st.k).startsWith('fuse:')){const fk=st.k.slice(5),F=FUSE[fk];
-    if(st.p>=240){S.lawFuse=fk;S.lawStudy=null;log(`法則融合有成：${F.n}。${F.d}。`,'gold');big('win',F.n,`${fuseName(fk)}在你體內交融成一。${F.d}。`)}
+    if(st.p>=240){S.lawFuse=fk;S.lawStudy=null;log(`法則融合有成：${F.n}。${F.d}。`,'gold');mile(F.n,`${fuseName(fk)}在你體內交融成一。${F.d}。`)}
     else log(`融合${fuseName(fk)}，進度 ${Math.floor(st.p/12)} 年 ${st.p%12} 個月／二十年。`,'dim');
     return}
   if(st.p>=120){S.law??={};S.law[st.k]=Math.min(3,(S.law[st.k]||0)+1);const lv=S.law[st.k];S.lawStudy=null;
     log(`參悟有成：${LAWN[st.k]}・${LAWLV[lv]}。${LAWD[st.k](lv)}。`,'gold');
-    big('win',`${LAWN[st.k]}・${LAWLV[lv]}`,`天地間的${LAWN[st.k].slice(0,1)}意在你心中成形。${LAWD[st.k](lv)}。${S.realm===5&&lv===1&&atNeck()?'\n衝擊'+rn(6)+'的門檻已經跨過。':''}`);
+    lawMile(st.k,lv);
   }else log(`參悟${LAWN[st.k]}，進度 ${Math.floor(st.p/12)} 年 ${st.p%12} 個月／十年。`,'dim');
 }
 {const sc0=secludeCore;secludeCore=function(n){

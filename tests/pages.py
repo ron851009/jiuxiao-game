@@ -16,7 +16,7 @@ def check(ok, label):
 
 def run(browser, width, height):
     print(f'--- {width}x{height} ---', flush=True)
-    html = (ROOT / 'index.html').read_text(encoding='utf8')
+    html = (ROOT / 'index.html').read_text(encoding='utf8').replace('var COVER_ON=true', 'var COVER_ON=false')
     assert html.count(ANCHOR) == 1
     html = html.replace(ANCHOR, 'window.__ev=s=>eval(s);' + ANCHOR)
     ctx = browser.new_context(viewport={'width': width, 'height': height}, has_touch=True, is_mobile=True, service_workers='block')
@@ -135,7 +135,7 @@ def run(browser, width, height):
                 lost, more = drop(lost), drop(more)
                 lost, more = lost - more, more - lost
                 if name == '法寶':
-                    more = {b for b in more if b.split('|')[0] not in ('enh', 'rep', 'repScrap')}
+                    more = {b for b in more if b.split('|')[0] not in ('enh', 'rep', 'repScrap', 'matsrc')}
                 if name in ('靈寵', '靈寵・展開', '大陣', '坐騎', '靈物錄', '靈物錄・融合'):
                     lost = {b for b in lost if not b.startswith('ylopen')}
                 check(not lost and not more and all(ok), f'{name}・{tag}・境界 {realm} 一致 {sorted(lost)[:4]} {sorted(more)[:4]} {ok}')
@@ -224,10 +224,16 @@ def run(browser, width, height):
         for realm in range(1, 7):
             s = f"S.realm={realm};S.fame={fame * 6};S.wt=null;S.m={600 + realm + fame * 7};wtS()"
             lost, more, ok = pages(s, 'wtModal()')
+            # 懸賞榜在新版是另一個分頁
+            bty = {b for b in lost if b.startswith('gdgoto|')}
+            lost -= bty
+            ev("pgWt='bty';wtModal();0")
+            check(len(bty) == 3 and bty <= set(ev(acts)) and all(ev(layout)), f'懸賞榜分頁・境界 {realm} 一致')
+            ev("pgWt='';0")
             check(not lost and not more and all(ok), f'委託板可接・境界 {realm} 一致 {sorted(lost)[:3]} {sorted(more)[:3]}')
             n = ev('S.wt?S.wt.cards.length:0')
             for i in range(n):
-                lost, more, ok = pages(s + f";const c=S.wt.cards[{i}];S.wt.cards.splice({i},1);S.wt.acc.push({{k:c.k,amt:wtQuote(c).amt,m0:S.m,st:0,v:c.v,sec:0}})", "pgWt='acc';wtModal()", ("pgWt='new';wtModal()",))
+                lost, more, ok = pages(s + f";const c=S.wt.cards[{i}];S.wt.cards.splice({i},1);S.wt.acc.push({{k:c.k,amt:wtQuote(c).amt,m0:S.m,st:0,v:c.v,sec:0}})", "pgWt='acc';wtModal()", ("pgWt='new';wtModal()", "pgWt='bty';wtModal()"))
                 check(not lost and not more and all(ok), f'委託板已接・境界 {realm} 第 {i + 1} 張一致 {sorted(lost)[:3]} {sorted(more)[:3]}')
 
     # 實際操作
@@ -383,6 +389,8 @@ def run(browser, width, height):
     tap('#h2Sheet [data-h=art]')
     lv = ev('S.arts[1].lv')
     tap(f"#card [data-m=enh][data-id=\"{ev('S.arts[1].u')}\"]")
+    p.wait_for_timeout(380)
+    tap('#enhAskOk')
     check(p.locator('#card h2').inner_text() == '法寶' and p.locator('#buyPopOv').is_visible(), '法寶頁強化後留在法寶頁')
     tap('#buyPopOk')
     tap('#card [data-m=rep]')
@@ -546,6 +554,7 @@ def run(browser, width, height):
     char(base)
     tap('#h2 [data-h=explore]')
     m = ev('S.m')
+    tap('#card [data-m=place][data-id=valley]')
     tap('#card [data-m=area][data-i="0"]')
     check(ev('S.m') == m + 1 and bool(title()), '從歷練頁出發')
     check(not ev("$('modal').classList.contains('sht')"), '事件頁不受影響')

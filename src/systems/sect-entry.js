@@ -5,7 +5,7 @@ const sectN=()=>inAcad()?'天衍書院':SECTS[sid0()].n;
 const orgN=()=>!S.org?'散修':sectN();
 const trN=()=>SECTS[S.flags.trSect||'qingyun']?.n||'宗門';
 function sectOk2(sid){const s=SECTS[sid];if(S.realm<1||S.flags.ban?.[sid])return false;if(s.evil)return true;return !(S.flags.traitor===1)&&!S.flags.evil}
-function sectWhy2(sid){const s=SECTS[sid];if(S.realm<1)return '需煉氣期';if(S.flags.ban?.[sid])return `${s.n}不再收你`;if(!s.evil&&S.flags.traitor===1)return '你是被追捕的叛徒，正道宗門不收';if(!s.evil&&S.flags.evil)return '你身染邪氣（曾入邪教），正道宗門不收';return ''}
+function sectWhy2(sid){const s=SECTS[sid];if(S.realm<1)return `需${rn(1)}期`;if(S.flags.ban?.[sid])return `${s.n}不再收你`;if(!s.evil&&S.flags.traitor===1)return '你是被追捕的叛徒，正道宗門不收';if(!s.evil&&S.flags.evil)return '你身染邪氣（曾入邪教），正道宗門不收';return ''}
 function sectShop(sid){
   const s=SECTS[sid],G=s.gf;
   const base=[{k:'pei',c:110,r:0},{k:'heal',c:35,r:0},{k:'zjd',c:150,r:0},{k:'jcd',c:500,r:1},{k:'nyd',c:400,r:2},{k:'dhd',c:1350,r:2},{k:'yyd',c:1500,r:3}];

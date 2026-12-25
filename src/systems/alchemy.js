@@ -8,9 +8,9 @@ function dkEffShort(id,g){
   if(id==='qi'||id==='pei'||id==='nyd'||id==='yyd')return `修為 +${Math.round((ITEMS[id].xw||0)*m)}`;
   if(id==='heal')return `傷勢減 ${{1:4,2:6,3:8,4:12}[g]} 個月`;
   if(id==='calm')return `衝關突破 +${Math.round(8*m)}%，壓心魔、防反噬`;
-  if(id==='zjd')return `築基 +${Math.round(20*m)}%（連服遞減）`;
-  if(id==='jcd')return `結丹 +${Math.round(15*m)}%，提升金丹品質`;
-  if(id==='dhd')return `元嬰心魔關 +${Math.round(15*m)}%`;
+  if(id==='zjd')return `${rn(2)} +${Math.round(20*m)}%（連服遞減）`;
+  if(id==='jcd')return `${rn(3)} +${Math.round(15*m)}%，提升${rn(3)}品質`;
+  if(id==='dhd')return `${rn(4)}心魔關 +${Math.round(15*m)}%`;
   return (ITEMS[pqKey(id,g)].d||'').replace(/^[^。]*適用。/,'');
 }
 function dkOpen(i){

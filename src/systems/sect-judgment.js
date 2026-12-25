@@ -18,7 +18,7 @@ function jdModal(msg){
     <button data-m="jd" data-id="accept"><b>認罪伏法，聽候發落</b></button>
     ${S.flags.shen===1&&!J.plea?`<button data-m="jd" data-id="plea"><b>請師父沈清崖求情</b><small>師父好感 ${favGet('shen')}</small></button>`:''}
     ${S.flags.stole&&!J.back?`<button data-m="jd" data-id="back"><b>交還《${GF[S.flags.stoleGf||'qingyun'].n}》，自廢此功</b><small>或許能從輕發落</small></button>`:''}
-    <button data-m="jd" data-id="fight"><b>拼死一搏，殺出執法堂</b><small>勝算${odds(L)}%・敗則當場斃命</small></button>
+    <button data-m="jd" data-id="fight"><b>拼死一搏，殺出執法堂</b><small>勝算${btReal({e:L,el:''}).win}%・敗則當場斃命</small></button>
   </div>`,'big fail');
 }
 function cripple(){

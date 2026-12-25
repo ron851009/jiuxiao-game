@@ -1,13 +1,13 @@
 /* ===== V17.6.58：物品階級與卡片名稱（依物品稀有度清冊 v2）=====
    階級只看這裡。文字句子用全名（聚氣丹（極品））；卡片用「階級標籤＋名字＋品質小字」，標籤與名字用階級的顏色
-   妖丹以一、二、三階區分，不放階級標籤，只用顏色表示稀有度 */
+   一到三階妖丹不放階級標籤，只用顏色；四階（仙）、五階（道）放標籤 */
 const TIER_IDS=['a_jian a_jia a_jie herb honey fz1 ink sd_herb',
   'ginseng qi calm heal core1 huo dun shx qx fbook iron gfqy sd_gin zp1 canpan dj1 fj1 qj1 zj1',
   'pei zjd lingzhi lei hus pj fz2 leimu copper horse sd_lz zp2 zp3 zp4 zpu m_tuo',
   'fruit core2 lotus nyd jcd tl dhf fz3 meteor boat sd_lotus petegg mojing zp5 dj2 fj2 qj2 zj2 m_zhuifeng m_muyuan zxsha',
   'core3 star yyd dhd fy iceegg gumu jysd',
-  'shenxu shenxin shenyu xuyuan poxu wanshou yhm',
-  ''];
+  'shenxu shenxin shenyu xuyuan poxu wanshou yhm core4 tgy',
+  'core5 dscale'];
 const TIER={};TIER_IDS.forEach((s,g)=>{for(const k of s.split(' '))if(k)TIER[k]=g});
 // 陣法、靈寵、坐騎；宗門陣法一律地階，靈物依榜位
 const ZGR={juling:1,yangling:2,hushan:2,mizong:3,chuansong:4};
@@ -21,7 +21,7 @@ const tq=t=>`<i class="tq">${t}</i>`;
 const tnm=(g,n,q)=>g==null?n:`<span class="tn g${g}${q===4?' q4':''}">${n}</span>`;
 const tn=(g,n)=>tg(g)+tnm(g,n);
 // one：同時代表各種品質（丹方、贈禮）時不寫品質
-function itCard(id,one){const b=pqBase(id);const g=TIER[b],q=one||!PQB.has(b)?0:pqGrade(id);return (/^core/.test(b)?'':tg(g))+tnm(g,ITEMS[b].n,q)+(q?tq(PQN[q]):'')}
+function itCard(id,one){const b=pqBase(id);const g=TIER[b],q=one||!PQB.has(b)?0:pqGrade(id);return (/^core[123]/.test(b)?'':tg(g))+tnm(g,ITEMS[b].n,q)+(q?tq(PQN[q]):'')}
 const gfCard=id=>tn(GF[id].gr,`《${GF[id].n}》`);
 const artPlus=a=>a.lv?`<b class="plus g${a.gr} p${a.lv>9?3:a.lv>4?2:1}">+${a.lv}</b>`:'';
 const artCard=a=>`${tn(a.gr,esc(a.n))}${artPlus(a)}${tq(SUB[a.sub]+'品')}${a.natal?'<i class="nt">本命</i>':''}`;

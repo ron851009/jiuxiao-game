@@ -7,7 +7,7 @@ function xtTakeReward(st,cl){
 Object.assign(OH,{
   mqtab:id=>{questModal(id)},
   xtclaim:id=>{
-    const st=XIANTU_STEPS.find(x=>x.id===id);if(!st)return;
+    const st=[...XIANTU_STEPS,...GD_STEPS].find(x=>x.id===id);if(!st)return;
     const cl=xtClaimed();if(cl[id]||!xtUnlocked(st)||!st.ok())return;
     const got=xtTakeReward(st,cl);
     log(`完成仙途指引「${st.n}」，獲得：${got}。`,'gold');
@@ -15,7 +15,7 @@ Object.assign(OH,{
   },
   xtall:()=>{
     const cl=xtClaimed(),got=[];
-    for(const st of XIANTU_STEPS){if(cl[st.id]||!xtUnlocked(st)||!st.ok())continue;const g=xtTakeReward(st,cl);got.push(`${st.n}（${g}）`);log(`完成仙途指引「${st.n}」，獲得：${g}。`,'gold')}
+    for(const st of [...XIANTU_STEPS,...GD_STEPS]){if(cl[st.id]||!xtUnlocked(st)||!st.ok())continue;const g=xtTakeReward(st,cl);got.push(`${st.n}（${g}）`);log(`完成仙途指引「${st.n}」，獲得：${g}。`,'gold')}
     save();render();questModal('guide');if(got.length)$('card').scrollTop=0;
   },
   xtfold:id=>{if(xtOpen.has(id))xtOpen.delete(id);else xtOpen.add(id);questModal('guide')},
@@ -28,6 +28,6 @@ Object.assign(OH,{
     const story=e.desc();
     log(`【九幽終局】達成「${e.n}」！獲得靈石 +500、神識 +30、稱號「${e.title}」，並已收錄進永久結局圖鑑。`,'gold');
     save();render();
-    modal(`<h3>${e.n}</h3><p>${story}</p><p class="small">已獲得：靈石 +500、神識 +30、稱號「${e.title}」，若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanman">圓滿坐化・入輪迴</button></div>`,'big gold');
+    modal(`<h3 data-ls="jiuyou/${JY_FIN_ART[e.id]}">${e.n}</h3><p>${story}</p><p class="small">已獲得：靈石 +500、神識 +30、稱號「${e.title}」，若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanman">圓滿坐化・入輪迴</button></div>`,'big gold');
   }
 });

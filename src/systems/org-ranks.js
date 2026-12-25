@@ -1,5 +1,5 @@
 const SRANK=['外門弟子','內門弟子','核心弟子','真傳弟子','長老'],SPRE=[1,2,3,3,4],SCOST=[0,200,800,2000,5000],SQUOTA=[15,35,90,150,200];
-const rankOk=r=>r===3?(S.realm>3||(S.realm===3&&S.stage>=2)):S.realm>=SPRE[r],rankReq=r=>r===3?'金丹後期':`${REALMS[SPRE[r]].n}期`;
+const rankOk=r=>r===3?(S.realm>3||(S.realm===3&&S.stage>=2)):S.realm>=SPRE[r],rankReq=r=>r===3?rn(3)+'後期':`${rn(SPRE[r])}期`;
 const SCAVE=[10,20,30,40,45],SCAVEN=['外門石室','內門洞府','核心洞府','真傳靈脈洞府','長老峰'];
 const ACAD_YEARS=30,ACAD_FEE=[0,200,800,3000,10000,30000,60000];
 Object.assign(TALENTS,{
@@ -59,5 +59,7 @@ const duesNote=()=>!inSect()||S.org.guest?'':S.org.r>=2?'核心弟子以上免�
 function payDues(){if(!inSect()||S.org.guest||duesCovered())return;const d=Math.min(quota()-(S.org.paid||0),S.org.c);if(d<=0)return;S.org.c-=d;S.org.paid=(S.org.paid||0)+d;log(`到執事堂繳納年貢${d}。今年已繳${S.org.paid}／${quota()}。${S.org.r===1?'（年底前升為核心弟子也不退）':''}`,'dim')}
 const duesLeft=()=>inSect()&&!S.org.guest&&duesCovered()?0:Math.max(0,quota()-(S.org?.paid||0));
 const promoCost=r=>Math.round(SCOST[r]*(hasT('lead')?.8:1)*racePromo());
-function gain(n){if(!S.org)return '';const v=Math.max(1,Math.round(n*tier()*(curTask?.cm||1)*(isEvil()?1.3:1)*(inS('qingyun')?1.1:1)*(hasT('lead')&&inSect()?1.2:1)*(S.race==='ren'&&inSect()?1.15:1)*((S.fame||0)>=15?1.1:1)));S.org.c+=v;S.org.earned=(S.org.earned||0)+v;return `${orgCur()}+${v}。`}
+// 實際入帳的貢獻；組隊時是自己分到的那一份
+function gainAmt(n,cm=curTask?.cm||1){const m=curTask?.team||0;return Math.max(1,Math.round(n*tier()*cm*(m?(1+.5*m)/(m+1):1)*(isEvil()?1.3:1)*(inS('qingyun')?1.1:1)*(hasT('lead')&&inSect()?1.2:1)*(S.race==='ren'&&inSect()?1.15:1)*((S.fame||0)>=15?1.1:1)))}
+function gain(n,cm){if(!S.org)return '';const v=gainAmt(n,cm);S.org.c+=v;S.org.earned=(S.org.earned||0)+v;return `${orgCur()}+${v}。`}
 function lose(n){if(!S.org)return '';const v=Math.min(S.org.c,Math.round(n*tier()));S.org.c-=v;return `${orgCur()}−${v}。`}

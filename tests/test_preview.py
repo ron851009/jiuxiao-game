@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
-html=Path('index.html').read_text()
+html=Path('index.html').read_text().replace('var COVER_ON=true', 'var COVER_ON=false')
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     errors=[]
@@ -104,7 +104,11 @@ with sync_playwright() as pw:
     phase3+=[(name,'c',mode) for name in ('journey','tea','lamp') for mode in ('now','later')]
     for scene,group,action in phase3i+phase3h+phase3g+phase3f+phase3e+phase3d+fresh+batch+phase3+[('migration','d','h14'),('migrationHigh','d','h14'),('apprentice','d','h15'),('herbs','a','pill'),('empty','a','rest'),('injury','a','bag'),('school','b',''),('ferry','b',''),('path','a','sect'),('path','a','tour'),('mason','b',''),('visit','c','now'),('visit','c','later'),('season','c','now'),('season','c','later'),('rain','c','now'),('rain','c','later')]:
         tap('.acts [data-preview] button')
-        if group:tap('[data-group='+group+']')
+        if group:
+            tap('[data-group='+group+']')
+            # 選了分類就換頁：清單在最上面，不必往下捲才看得到
+            box=p.locator('#previewChoices button').first.bounding_box()
+            assert box and box['y']<p.viewport_size['height']-60 and not p.locator('[data-group=a]').is_visible()
         with p.expect_navigation():tap('[data-scene='+scene+']')
         rotate()
         if scene in guides or scene in tales or scene in visits:

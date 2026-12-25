@@ -9,12 +9,12 @@ function tribAct(a){
   t.hp-=d;t.mp=Math.min(100,t.mp+10);
   t.log.push(`${s.n}落下。${x}受到${Math.round(d)}點雷傷。`);
   if(t.hp<=0){TB=null;notes=[];
-    const ys0=S.ysUsed,fg0=S.fengUsed;
+    const ys0=S.ysUsed,fg0=S.fengUsed,xwB=S.xw;
     if(mortal(.2,'天劫之下')){return}
     const savedByLife=(S.ysUsed&&!ys0)||(S.fengUsed&&!fg0);
     if(!savedByLife){S.xw=Math.floor(S.xw*.5);S.inj=(S.inj||0)+36;}
     S.xj=Math.max(0,S.xj-15);S.fails++;S.rf=(S.rf||0)+1;
-    const extra=notes.join('');notes=[];
+    const gh=gdHalve(xwB),extra=notes.join('')+(gh?gh.slice(1)+'。':'');notes=[];
     const msg=savedByLife?`渡劫失敗，天雷劈碎護體靈光！${extra}`:`渡劫失敗，被天雷劈得肉身殘破。修為散去一半，重傷三年。${extra}`;
     log(msg,'red');
     big('fail','渡劫失敗',savedByLife?`天雷劈碎了你的護體靈光，生死一線間保住了性命，但心境大損。${extra}`:`天雷劈碎了你的護體靈光。你撿回一條命，但修為散去一半，重傷三年，心境大損。${extra}`);save();render();return;

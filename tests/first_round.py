@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 url='https://jiuxiao-test.pages.dev/'
-html=Path('index.html').read_text().replace('function startBattle(j,fe){','window.inspectGame=s=>eval(s);function startBattle(j,fe){',1)
+html=Path('index.html').read_text().replace('var COVER_ON=true', 'var COVER_ON=false').replace('function startBattle(j,fe){','window.inspectGame=s=>eval(s);function startBattle(j,fe){',1)
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     p=b.new_page(viewport=dict(width=375,height=812),is_mobile=True,has_touch=True,service_workers='block')
@@ -19,7 +19,8 @@ with sync_playwright() as pw:
     p.fill('#nmIn','初行')
     for k in ['begin','mode_select][data-id=free','mode_confirm']: tap('[data-m='+k+']')
     p.wait_for_timeout(500)
-    ev("closeModal();render()")
+    # 境界守關與強化材料的指引卡各提示一次，另在 places.py、enhance.py 測；這裡先標成看過
+    ev("S.flags.xtPk={zhuji:1,jindan:1,yuanying:1,huashen:1,lianxu:1};S.flags.xtMatSeen=1;closeModal();render()")
     def panel(k,t):
         snap="JSON.stringify([S.m,S.day,S.bag,S.stones,S.inj,S.xw])"
         before=ev(snap)
@@ -649,10 +650,12 @@ with sync_playwright() as pw:
     assert ev("S.tn={v2_bell:{s:1,x:0}};!lampReady(AREAS[1])")
     ev("S.tn={};save();loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal();Math.random=()=>.99")
     tap('[data-a=explore]')
+    tap('[data-m=place][data-id=mist]')
     tap('[data-m=area][data-i="1"]')
     assert ev("curEv.pri&&S.echoBook.linLamp.seen==null")
     ev("closeModal();for(const k of ['xm_deng','xm_lang','xm_kuang'])S.tn[k]={s:4,x:1,h:[]};S.flags.ying=1;render()")
     tap('[data-a=explore]')
+    tap('[data-m=place][data-id=mist]')
     tap('[data-m=area][data-i="1"]')
     assert '已補記回音' in p.inner_text('#card'),p.inner_text('#card')
     tap('[data-m=echo]')
@@ -751,6 +754,7 @@ with sync_playwright() as pw:
     # Keep the event draw repeatable, but tap actual travel, choice and return buttons.
     ev('Math.random=()=>.9')
     tap('[data-a=tour]')
+    tap('[data-m=place][data-id=east]')
     tap('[data-m=tourgo][data-i="0"]')
     tap('[data-m=ch]')
     tap('[data-m=close]')
@@ -768,6 +772,7 @@ with sync_playwright() as pw:
         panel('field','外出歷練')
         tap('[data-m=close]')
         tap('[data-a=explore]')
+        tap('[data-m=place][data-id=valley]')
         tap('[data-m=area][data-i="0"]')
         tap('[data-m=ch]')
         tap('[data-m=close]')
@@ -821,8 +826,7 @@ with sync_playwright() as pw:
         tap('#card [data-xtgo='+k+']')
         assert t in p.inner_text('#card') and before==ev('JSON.stringify([S.stones,S.m,S.day,S.bag,S.qdone])')
         tap('[data-m=close]')
-        assert '任務' in p.inner_text('#card h3')  # 關閉回到來處
-        tap('[data-m=close]')
+        assert not ev("$('modal').open")  # V17.6.71：從指引進的頁面，關閉直接回首頁
     ev('delete S.flags.xtPathSeen;render()')
     p.locator('#xtAdvice .xt-path').scroll_into_view_if_needed()
     p.wait_for_function("window.inspectGame('!!S.flags.xtPathSeen')")

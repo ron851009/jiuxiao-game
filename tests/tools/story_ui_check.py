@@ -3,7 +3,7 @@
 import sys, json
 from playwright.sync_api import sync_playwright
 src = sys.argv[1]; shots = sys.argv[2] if len(sys.argv) > 2 else None
-html = open(src, encoding='utf-8').read().replace('function startBattle(j,fe){', 'window.__ev=s=>eval(s);function startBattle(j,fe){', 1)
+html = open(src, encoding='utf-8').read().replace('var COVER_ON=true', 'var COVER_ON=false').replace('function startBattle(j,fe){', 'window.__ev=s=>eval(s);function startBattle(j,fe){', 1)
 URL = 'https://ron851009.github.io/jiuxiao-game/'
 CASES = [('v2_feast', 4, 'gh', 3), ('v2_feast', 3, 'g', 3), ('v2_relief', 3, 'zm', 4), ('v2_truce', 3, 'cp', 5), ('v2_lamp', 4, 'k', 1), ('v2_flood', 3, 'd', 4), ('v2_escort', 4, 'x', 3)]
 fails = 0

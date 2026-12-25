@@ -12,7 +12,7 @@ function pgSheet(c,right){
 }
 
 /* 拜入宗門（已入宗的主頁併在首頁底部選單，見 home.js h2Sect） */
-const pgSectWhy=k=>h2Lock('join')?'煉氣後可拜入':sectOk2(k)?'':sectWhy2(k);
+const pgSectWhy=k=>h2Lock('join')?rn(1)+'後可拜入':sectOk2(k)?'':sectWhy2(k);
 function pgJoin(c){
   const guest=c.querySelector('[data-m=ojoin][data-id=guest]'),info=c.querySelector('h3~p:not(.warn):not(.small)'),lock=c.querySelector(':scope>p.warn'),help=c.querySelector('p.small'),box=pgBox(),acad=[...c.querySelectorAll('[data-m=oexam],[data-m=ojoin][data-id=acad]')];
   const G=Object.keys(SECTS).filter(k=>!SECTS[k].evil),E=Object.keys(SECTS).filter(k=>SECTS[k].evil);
@@ -21,7 +21,7 @@ function pgJoin(c){
   if(pgSect==='acad'){
     box.append(pgEl(`<section class="pg-card"><b class="pg-big">天衍書院</b><small>${ACADINFO.intro}</small></section>`),pgEl(pgLines([['擅長',ACADINFO.good],['優勢',ACADINFO.pros],['劣勢',ACADINFO.cons,'warn']])));
     const [pay,ex]=['ojoin','oexam'].map(m=>acad.find(b=>b.dataset.m===m)),tried=S.flags.acadTry===year(),fee=acadFee(),row=(t,s,b,l)=>{const e=pgEl(`<section class="pg-card pg-r"><div><b>${t}</b>${s}</div></section>`);if(b){b.className='pg-k';b.textContent=l;e.append(b)}return e};
-    box.append(row('考入學院試',`<small class="${S.realm<1||tried?'warn':''}">${S.realm<1?'需煉氣期':tried?'今年已考過，明年再來':`免學費・一個月・把握 ${acadExamP()}%`}</small>`,ex,'應考'),row('繳學費入學',`<small class="${S.realm<1||S.stones<fee?'warn':''}">${S.realm<1?'需煉氣期':`需 ${fmtStones(fee)} 靈石・持有 ${fmtStones(S.stones)}`}</small>`,pay,'入學'));
+    box.append(row('考入學院試',`<small class="${S.realm<1||tried?'warn':''}">${S.realm<1?`需${rn(1)}期`:tried?'今年已考過，明年再來':`免學費・一個月・把握 ${acadExamP()}%`}</small>`,ex,'應考'),row('繳學費入學',`<small class="${S.realm<1||S.stones<fee?'warn':''}">${S.realm<1?`需${rn(1)}期`:`需 ${fmtStones(fee)} 靈石・持有 ${fmtStones(S.stones)}`}</small>`,pay,'入學'));
   }else for(const k of pgSect==='evil'?E:G){
     const s=SECTS[k],sr=sectRootInfo(k),why=pgSectWhy(k);
     box.append(pgEl(`<button type="button" class="pg-card pg-task pg-r" data-m="pgpeek" data-id="${k}"><div><b>${s.n} <span class="pg-sub">${s.tag}</span></b><small>${why?`<span class="warn">${why}</span>`:s.pros}</small></div><span class="${sr.pct?'gtxt':'pg-sub'}">${sr.pct?`靈脈 +${sr.pct}%`:'無契合'}</span></button>`))}
@@ -53,16 +53,16 @@ function pgIntroPage(c){
 
 function pgTask1(c,i){
   const t=board()[i],ev=EVENTS.find(e=>e.id===t.e),li=k=>[...c.querySelectorAll('.steps li')].find(e=>e.textContent.startsWith(k)),txt=k=>li(k)?.innerHTML.replace(/^[^：]*：/,'')||'',ps=[...c.querySelectorAll(':scope>p')],story=ps.find(p=>!p.classList.contains('small')),seg=c.querySelector('.team-seg'),go=c.querySelector('[data-m=ogo]'),n=teamSel.length,h=c.querySelector('h3').textContent.replace(/^任務牌：/,'');
-  const [sug,...rest]=txt('建議').split('・'),need=Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2))),box=pgBox(story,pgEl(pgKv([[orgCur(),`約 ${Math.round(25*tier()*tCm(t))}`],['耗時','一個月'],t.team?['你分得',`${Math.round((1+.5*n)/(n+1)*100)}%`]:['難度',DIFF[t.d]]])));
+  const [sug,...rest]=txt('建議').split('・'),need=Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2))),box=pgBox(story,pgEl(pgKv([[orgCur(),txt(orgCur()).replace(/（.*/,'')],['靈石',txt('津貼').replace('靈石 ','')],['最高把握',txt('把握').match(/\d+%/)[0]]])));
   story.classList.add('pg-story');
-  box.append(pgEl(`<section class="pg-card"><b>完成獎勵</b><small class="pg-txt">${txt('完成獎勵')}</small></section>`),pgEl(`<section class="pg-card"><b class="${need>S.realm?'warn':''}">建議${sug}</b><small>${rest.join('・')}。失敗會負傷，並記為失敗。</small></section>`));
-  if(seg){const bs=[...seg.children],e=pgEl(`<section class="pg-card"><div class="pg-r"><b>組隊</b><span class="pg-sub">隊友 ${n}／3・勝算 +${teamSel.reduce((a,id)=>a+mateB(id),0)}%</span></div></section>`);e.append(pgBtns(bs,3));box.append(e)}
+  box.append(pgEl(`<section class="pg-card"><b>完成獎勵</b><small class="pg-txt">${txt('完成獎勵')}</small></section>`),pgEl(`<section class="pg-card"><b class="${need>S.realm?'warn':''}">建議${sug}</b><small>耗時一個月。${txt('把握').replace(/^最高 \d+%（(.*)）$/,'$1')}。${rest.length?rest.join('・')+'。':''}</small></section>`));
+  if(seg){const bs=[...seg.children],e=pgEl(`<section class="pg-card"><div class="pg-r"><b>組隊</b><span class="pg-sub">隊友 ${n}／3・勝算 +${tkTeam(teamSel.reduce((a,id)=>a+mateB(id),0))}%・分得 ${Math.round((1+.5*n)/(n+1)*100)}%</span></div></section>`);e.append(pgBtns(bs,3));box.append(e)}
   const help=[pgEl(`<p>發布：${txt('發布')}</p>`),pgEl(`<p>途中可能另得：${txt('途中可能')}。</p>`),pgEl(`<p>失敗：${txt('失敗')}。</p>`)];if(seg)help.push(pgEl(`<p>${ps.find(p=>/^隊友會/.test(p.textContent)).innerHTML}</p>`));
   go.className='go';pgPut(c,box);
   pgShell(c,'task1',{title:/任務$/.test(h)&&h.length<9?tTitle(ev).slice(0,10):h,right:`<span class="${t.d>=4?'warn':''}">${DIFF[t.d]}${t.team?'・組隊':''}</span>`,help,label:'返回',main:go});
 }
 function pgTurnPage(c){
-  const cur=orgCur(),ul=c.querySelector('.items'),help=c.querySelector('p.small'),box=document.createElement('div');
+  const cur=orgCur(),dir=c.querySelector('.up-dir'),ul=c.querySelector('.items:not(.up-dir)'),help=c.querySelector('p.small'),box=document.createElement('div');
   if(ul){for(const li of ul.children){
     const b=li.querySelector('button'),id=b.dataset.id,n=S.bag[id],v=upVal(id),op=pgTurn?.id===id,nm=li.querySelector('b'),sub=li.querySelector('.sub');
     nm.insertAdjacentHTML('beforeend',` <span class="pg-sub">×${n}</span>`);sub.outerHTML=`<small>每個換 ${v} ${cur}</small>`;
@@ -71,6 +71,7 @@ function pgTurnPage(c){
     li.append(pgEl(`<span class="pg-price">共 ${v*k}</span>`),pgEl(`<span class="qty-act">${pgBtn('pgturn','','取消')}<span class="qty-box">${pgBtn('pgturnq','-1','−',k<=1?'off':'')}<b class="qty-n">${k}</b>${pgBtn('pgturnq','1','＋',k>=n?'off':'')}</span>${pgBtn('pgturngo',id,`上繳 ${k} 個`,'go')}</span>`));
   }
   const w=document.createElement('div');w.className='shop-buy';w.append(ul);box.append(w)}else box.append(c.querySelector('.empty'));
+  if(dir)box.append(pgEl('<h4>也收這些</h4>'),pgEl(`<div class="up-grid">${UPJ.filter(id=>!has(id)).map(id=>`<span><span>${itCard(id)}</span><b>${upVal(id)}</b></span>`).join('')}</div>`));
   pgPut(c,box);pgShell(c,'turn',{title:'上繳所得',right:`<span>${cur} <b>${S.org.c}</b></span>`,help:[help],label:'返回'});
 }
 function pgBao(c){

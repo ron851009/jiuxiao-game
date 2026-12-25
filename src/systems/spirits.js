@@ -21,5 +21,5 @@ for(const e of LW){
     {t:()=>`強行收服（把握${lwCatch(e)}%）`,r:()=>{if(chk(lwCatch(e))){(S.lw??=[]).push({id:e.id,r:e.r,c:e.c,p:0,need:Math.ceil(lwPow(e.r)*2*(hasT('naling')?.5:1))});awaken('naling',.15);log(`收服天地靈物${lwRk(e)}。`,'gold');return `${lwRk(e)}被你收進了丹田。還要在閉關中慢慢煉化，才能為你所用。（洞府經營・靈物錄）`}wound(4+Math.round(lwPow(e.r)/2));if(e.r<=6&&mortal(.05))return '';return `${lwRk(e)}反噬，你被震得經脈寸斷，牠也消失得無影無蹤。`}},
     {t:'放棄',r:()=>'你沒有冒險。那股氣息慢慢散去了。'}]});
 }
-function lwTick(){for(const x of S.lw||[])if(x.p<x.need){x.p++;if(x.p>=x.need){const e=lwOf(x.id)||x;log(`閉關中，${lwRk(x)}煉化完成。`,'gold')}}}
+function lwTick(){for(const x of S.lw||[])if(x.p<x.need){x.p++;if(x.p>=x.need){const e=lwOf(x.id)||x;log(`閉關中，${lwRk(x)}煉化完成。`,'gold');lwMile(x)}}}
 function fuse(i,j){const L=S.lw||[],a=L[i],b=L[j];if(!a||!b||i===j||a.p<a.need||b.p<b.need||(a.c||lwOf(a.id).c)!==(b.c||lwOf(b.id).c))return;const c=a.c||lwOf(a.id).c,r=Math.max(1,Math.min(a.r,b.r)-3);S.lw=L.filter((_,k)=>k!==i&&k!==j);if(chk(20)){const keep=a.r<b.r?a:b;S.lw.push(keep);dfMsg=`融合失敗，較弱的那一縷散去了。`;return}const base=LW.filter(x=>x.c===c&&x.r>=r).sort((x,y)=>x.r-y.r)[0];const nn=(lwOf(a.id)?.n||a.n).slice(0,2)+(lwOf(b.id)?.n||b.n).slice(-2);S.lw.push({id:'fx'+Date.now().toString(36),n:nn,r,c,p:0,need:Math.ceil(lwPow(r)*2*(hasT('naling')?.5:1))});dfMsg=`兩縷${LWC[c][0]}交融，化成了新的「${nn}」，相當於榜第 ${r}。需重新煉化。`;log(dfMsg,'gold')}

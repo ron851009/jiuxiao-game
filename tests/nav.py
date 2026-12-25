@@ -16,7 +16,7 @@ def check(ok, label):
 
 def run(browser, width, height):
     print(f'--- {width}x{height} ---', flush=True)
-    html = (ROOT / 'index.html').read_text(encoding='utf8')
+    html = (ROOT / 'index.html').read_text(encoding='utf8').replace('var COVER_ON=true', 'var COVER_ON=false')
     assert html.count(ANCHOR) == 1
     html = html.replace(ANCHOR, 'window.__ev=s=>eval(s);' + ANCHOR)
     ctx = browser.new_context(viewport={'width': width, 'height': height}, has_touch=True, is_mobile=True, service_workers='block')
@@ -88,6 +88,31 @@ def run(browser, width, height):
             check(ev("$('modal').open"), f'{k} 打開全部里程碑')
             how()
             check(ev("!$('modal').open&&$('h2Sheet').hidden&&$('h2Dim').hidden&&!h2Open"), f'{k} 看完里程碑返回，彈層一併關閉')
+
+    # 任務面板裡的指引按鈕：進任何頁面，關閉都直接回首頁
+    for k in ('field', 'equip', 'laws', 'matsrc', 'arrays', 'wardShop', 'ward', 'yingTour', 'manuals', 'forgeArt', 'soul', 'yingPill'):
+        for how in (close, blank):
+            new('S.realm=5')
+            go("questModal('guide');$('card').querySelector('.pg-list').insertAdjacentHTML('afterbegin','<button id=tq style=min-height:44px data-xtgo=%s>x</button>')" % k)
+            tap('#tq')
+            check(ev("$('modal').open") and title() != '任務', f'指引 {k} 開啟 {title()}')
+            p.wait_for_timeout(620 if how is blank else 60)
+            how()
+            check(title() == '首頁', f'指引 {k} 關閉直接回首頁（{title()}）')
+
+    # 指引彈層 → 煉丹、坊市等頁面 → 返回：同樣直接回首頁
+    for js, q in (("S.realm=1;S.stage=3;S.xw=need();S.org=null;S.stones=0;S.bag={ginseng:1,core2:1,herb:2};S.alch={...S.alch,xp:99}", '[data-xtgo=foundationPill]'),
+                  ("S.realm=1;S.stage=3;S.xw=need();S.org=null;S.stones=9999;S.bag={}", '[data-xtgo=foundationShop]'),
+                  ("S.realm=2;S.stage=0;S.gfs=['tuna'];S.gf='tuna'", '[data-xtgo=field]')):
+        for how in (close, blank):
+            new(js)
+            go("S.flags.xtFoundationSkip=0;h2Show('guide')")
+            if not ev(f"!!$('h2Sheet').querySelector('{q}')"):
+                raise AssertionError(q + ' 不在指引彈層 ' + ev("$('h2Sheet').innerText"))
+            tap('#h2Sheet ' + q)
+            check(ev("$('modal').open"), f'指引 {q} 開啟「{title()}」')
+            how()
+            check(ev("!$('modal').open&&$('h2Sheet').hidden&&!h2Open"), f'指引 {q} 返回直接回首頁（{title()}）')
 
     # 底部選單 → 頁面 → 關閉，回到同一個選單
     new()
@@ -199,6 +224,7 @@ def run(browser, width, height):
     new()
     go("areaModal()")
     p.wait_for_timeout(300)
+    tap('#card [data-m=place]:enabled')
     tap('#card [data-m=area]:enabled')
     for _ in range(60):
         if not ev("!!$('card').querySelector('[data-m=ch],[data-m=ba]')"):

@@ -1,8 +1,8 @@
 function renderMqBar(){
   const bar=$('mqBar'),tag=$('mqTag'),txt=$('mqTxt'),act=$('mqAct');
   if(!bar||!S)return;
-  const hint=$('xtAdvice'),html=xtNearYing()||S.realm>=4?xtLateGuide():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath();
-  hint.innerHTML=html;hint.style.display=html?'grid':'none';hint.hidden=!html;
+  const hint=$('xtAdvice'),html=xtMat()||xtPeak()||(xtNearYing()||S.realm>=4?xtLateGuide():S.realm===3?xtGold():S.realm===2?(xtNearDan()?xtJindan():xtZhuji()):xtAdvice()||xtFoundation()||xtPath());
+  hint.innerHTML=rx(html);hint.style.display=html?'grid':'none';hint.hidden=!html;
   xtWatchPath(hint);
   const visible=s=>S.org||s.id!=='xt2b';
   const cl=xtClaimable().filter(visible),cur=XIANTU_STEPS.find(s=>visible(s)&&!xtClaimed()[s.id]&&xtUnlocked(s)),jy=getJy(),jyReady=jyFinaleReady();
@@ -21,7 +21,7 @@ function renderMqBar(){
   }else{
     bar.classList.add('jy');bar.dataset.tab='jiuyou';
     tag.textContent='九幽';
-    txt.textContent=jy.act<3?`九幽之謎・已尋得線索 ${jy.clues.length}/3`:(jy.ending?`已達成結局「${JIUYOU_ENDINGS.find(e=>e.id===jy.ending)?.n||''}」`:'線索已齊・修至煉虛開啟終局');
+    txt.textContent=jy.act<3?`九幽之謎・已尋得線索 ${jy.clues.length}/3`:(jy.ending?`已達成結局「${JIUYOU_ENDINGS.find(e=>e.id===jy.ending)?.n||''}」`:`線索已齊・修至${rn(6)}開啟終局`);
     act.textContent='查看 ›';
   }
 }
@@ -375,6 +375,9 @@ function xtGo(k){
   }
   if(k==='voidSkip'||k==='fuseSkip'){S.flags[k==='voidSkip'?'xtVoidSkip':'xtFuseSkip']=1;save();render();return}
   if(k==='tribSkip'||k==='lawSkip'){S.flags[k==='tribSkip'?'xtTribSkip':'xtLawSkip']=1;save();render();return}
+  if(k==='pkSkip'||k==='peak'){const id=peakNow();if(id)(S.flags.xtPk??={})[id]=1;save();render();return k==='peak'&&id?guardModal(id):undefined}
+  if(k==='matSkip'){S.flags.xtMatSeen=1;save();render();return}
+  if(k==='matsrc'){S.flags.xtMatSeen=1;save();return matSrc()}
   if(k==='ward')return talModal();
   if(k==='wardShop'){shopTab='buy';shopModal();$('card').querySelector('[data-shop=talismans]').open=true;return}
   if(k==='laws'||k==='fusion'){
@@ -425,3 +428,20 @@ function xtGo(k){
   if(k==='break')preBreak();
   if(k==='pill'&&xtRecipe()>=0){alSel=xtRecipe();alchModal()}
 }
+/* 第一次拿到天階以上法寶：提示強化材料哪裡來，看過或略過就不再出現 */
+function xtMat(){
+  if(S.dead||S.flags.xtMatSeen||h2Fate()||!S.arts?.some(a=>a.gr>=4))return '';
+  return xtGateHint(false,'強化材料','matSkip','天階以上法寶要用妖丹強化：守關者、江湖委託、黑市都拿得到。','matsrc','看來源');
+}
+const MAT_SRC=[
+  ['地階以下','寒鐵、赤銅、星隕鐵','凡、黃階用寒鐵，玄階赤銅，地階星隕鐵：坊市器鋪、歷練、古修遺跡守關者。'],
+  ['天階','星隕鐵＋三階妖丹','三階妖丹：守關者、萬妖嶺、黑市、宗門極難任務。星隕鐵：坊市器鋪、貢獻堂、古修遺跡守關者、宗門難任務。'],
+  ['仙階','星辰砂＋四階妖丹','四階妖丹：守關者、貢獻堂（每月 2 顆）、黑市偶爾、「查獸群遷徙」委託、元嬰以後的萬妖嶺。星辰砂：貢獻堂、黑市、墜星湖、宗門極難以上任務。'],
+  ['道階','星辰砂＋五階妖丹＋龍鱗碎片','五階妖丹：煉虛守關者、「鐵匠傳藝」委託、宗門絕境任務、九幽深處。龍鱗碎片：萬妖嶺與巡山大妖、宗門絕境任務、拍賣偶爾、九幽深處。'],
+  ['天工玉','天工玉','強化時放一顆，成功率 +15%。只有宗門極難、絕境任務冒險辦成才有機會得到。']
+];
+function matSrc(){
+  modal(`<h3>強化材料哪裡來</h3><ul class="items">${MAT_SRC.map(([g,m,t],i)=>`<li><div><b>${i===4?itCard('tgy'):i?tn(i+3,m):`地階以下　${m}`}</b><small>${t}</small></div></li>`).join('')}</ul><p class="small">主材用量隨強化等級增加：天、仙階三倍，道階四倍。妖丹與碎片每次 1 份，+7 以上 2 份。</p><div class="row"><button data-m="close">返回</button></div>`);
+}
+OH.matsrc=()=>matSrc();
+OH.enhjade=()=>{enhJade=!enhJade;const y=$('card').scrollTop;/法寶/.test($('card').querySelector('h3')?.textContent||'')?artModal():qiModal();$('card').scrollTop=y};

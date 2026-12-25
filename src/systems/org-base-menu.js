@@ -7,8 +7,8 @@ function orgModal(){
     <div class="pick">
       <button data-m="ojoin" data-id="sect" ${sectOk()?'':'disabled'}><b>拜入青雲宗</b><small>${sectOk()?`入門考核一個月・入門即為${SRANK[rk]}・每年須繳貢獻${SQUOTA[rk]}`:sectWhy()}</small></button>
       ${guestOk?`<button data-m="ojoin" data-id="guest"><b>以客卿長老身分入青雲宗</b><small>不必繳貢獻，洞府修煉+30%；不能晉升，也不必應召</small></button>`:''}
-      <button data-m="ojoin" data-id="acad" ${S.realm>=1&&S.stones>=fee?'':'disabled'}><b>繳學費入天衍書院</b><small>${S.realm<1?'需煉氣期':`學費${fmtStones(fee)}靈石・學制三十年`}</small></button>
-      <button data-m="oexam" ${S.realm>=1&&!tried?'':'disabled'}><b>參加天衍書院入學院試</b><small>${S.realm<1?'需煉氣期':tried?'今年已考過，明年再來':`一個月・把握${acadExamP()}%・每年一次`}</small></button>
+      <button data-m="ojoin" data-id="acad" ${S.realm>=1&&S.stones>=fee?'':'disabled'}><b>繳學費入天衍書院</b><small>${S.realm<1?`需${rn(1)}期`:`學費${fmtStones(fee)}靈石・學制三十年`}</small></button>
+      <button data-m="oexam" ${S.realm>=1&&!tried?'':'disabled'}><b>參加天衍書院入學院試</b><small>${S.realm<1?`需${rn(1)}期`:tried?'今年已考過，明年再來':`一個月・把握${acadExamP()}%・每年一次`}</small></button>
     </div><div class="row"><button class="go" data-m="close">關閉</button></div>`);
     return;
   }
@@ -26,7 +26,7 @@ function orgModal(){
     <div class="pick">
       <button data-m="otask"><b>任務堂</b><small>一個月・巡山、護送、緝捕……</small></button>
       <button data-m="oturn"><b>上繳所得</b><small>材料換貢獻・不耗時間</small></button>
-      ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>執事堂・繳納年貢</b><small>${duesLeft()?`今年${duesTxt()}（${duesWhy()}）${S.org.r===1?'（年底前升核心也不退）':''}`:duesCovered()?'今年已由預繳涵蓋，不用再繳':'今年的年貢已經繳清'}</small></button>`:''}${(q||S.org.pre)&&S.realm>=2?`<button data-m="obao"><b>執事堂・閉關報備</b><small>${S.org.pre?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:'金丹以上・一次預繳多年年貢，安心長閉'}</small></button>`:''}
+      ${q?`<button data-m="opay" ${duesLeft()&&c?'':'disabled'}><b>執事堂・繳納年貢</b><small>${duesLeft()?`今年${duesTxt()}（${duesWhy()}）${S.org.r===1?'（年底前升核心也不退）':''}`:duesCovered()?'今年已由預繳涵蓋，不用再繳':'今年的年貢已經繳清'}</small></button>`:''}${(q||S.org.pre)&&S.realm>=2?`<button data-m="obao"><b>執事堂・閉關報備</b><small>${S.org.pre?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:rn(3)+'以上・一次預繳多年年貢，安心長閉'}</small></button>`:''}
       <button data-m="oshop"><b>貢獻堂</b><small>丹藥、功法、法寶</small></button>
       ${ms}${pr}${db}
       <button data-m="oleave"><b>離開青雲宗</b><small>${S.org.guest?'客卿可以自由離去':r<=1?'可以退宗，也可以叛逃':'核心以上不准退宗，只能叛逃'}</small></button>
