@@ -12,15 +12,21 @@ const enhMo=a=>a.gr===3&&(isEvil()||S.race==='mo')&&has('mojing',enhNeed(a)*2)&&
 function enhMats(a){const [k,x,...aux]=ENH_MAT[a.gr],m={[enhMo(a)?'mojing':k]:enhNeed(a)*x};for(const y of aux)m[y]=a.lv>=7?2:1;return m}
 const enhOk=a=>!!enhLeft(a)&&Object.entries(enhMats(a)).every(([k,n])=>has(k,n));
 const enhNeed=a=>Math.ceil((a.lv+1)/2);
-const enhRate=a=>Math.min(100,(ENH_RATE[a.lv]||0)+(inS('qingyun')&&a.b==='jian'?10:0));
+// 天工玉：打開後每次強化放一顆，成功率 +15%；本來就必成時不會用掉
+let enhJade=false;
+const jadeOn=()=>enhJade&&has('tgy');
+const enhRate0=a=>Math.min(100,(ENH_RATE[a.lv]||0)+(inS('qingyun')&&a.b==='jian'?10:0));
+const enhRate=a=>Math.min(100,enhRate0(a)+(jadeOn()?15:0));
+const jadeRow=()=>has('tgy')?`<button type="button" class="jade${jadeOn()?' on':''}" data-m="enhjade" role="switch" aria-checked="${jadeOn()}"><span>${itCard('tgy')} <span class="pg-sub">×${S.bag.tgy}</span><small>每次強化放一顆，成功率 +15%</small></span><i class="pg-sw${jadeOn()?' on':''}"></i></button>`:'';
 const enhTxt=a=>enhLeft(a)?`可強化 ${enhLeft(a)}/${ENH_MAX}`:'已定型';
-const enhCost=a=>`強化成功率 ${enhRate(a)}%・需${matHtml(enhMats(a))}`;
+const enhCost=a=>`強化成功率 ${enhRate(a)}%${jadeOn()&&enhRate0(a)<100?'（含天工玉）':''}・需${matHtml(enhMats(a))}`;
 function enhArt(u){
   const a=S.arts.find(x=>x.u===u);if(!a||!enhLeft(a))return;
   if(!enhOk(a))return;for(const [k,n] of Object.entries(enhMats(a)))take(k,n);
-  const ok=Math.random()*100<enhRate(a);a.et=(a.et??a.lv)+1;if(ok)a.lv++;
+  const rt=enhRate(a),jd=jadeOn()&&enhRate0(a)<100;if(jd)take('tgy');
+  const ok=Math.random()*100<rt;a.et=(a.et??a.lv)+1;if(ok)a.lv++;
   const l=enhLeft(a),end=l?`還能強化 ${l} 次。`:'強化次數已用完，就此定型。';
-  qMsg=ok?`強化成功，${artName(a)}。${end}`:`強化失敗，${artName(a)}靈光一黯，法寶無損。${end}`;
+  qMsg=(ok?`強化成功，${artName(a)}。${end}`:`強化失敗，${artName(a)}靈光一黯，法寶無損。${end}`)+(jd?'天工玉應聲而碎。':'');
 }
 /* 有名法寶重複取得：直接熔進已有的那件，強化 +1，不佔強化次數；已 +10 換材料
    只認這 16 件：古寶四件、青冥玄黃八件、龍族秘寶三件、鎮幽古劍。舊存檔裡已經重複的不動 */

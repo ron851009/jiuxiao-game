@@ -150,7 +150,7 @@ function pgForge(c){
     main=forge;main.className='go';main.textContent=!forge.disabled?'開爐煉製':lockL?'造詣不足':lockR?'境界不足':'材料不足';
     help.push(pgEl(`<p>屬性輔材：${Object.entries(ELMAT).map(([e,id])=>`${e}用${ITEMS[id].n}`).join('、')}。遇到相剋的對手，勝算再 +15%（火剋寒、寒剋火、雷剋邪祟）。</p>`),pgEl('<p>靈紋：學會符籙的攻、守、聚、心、土、遁紋後，才能篆刻在法寶上。</p>'));
     if(runes)help.push(pgEl(`<p>${S.tal.runes.filter(r=>MODD[r]).map(r=>`${r}：${MODD[r]}`).join('　')}</p>`));
-  }else box.append(...(pgQi==='fix'?fix:ride));
+  }else{if(pgQi==='fix'&&jadeRow())box.append(pgEl(jadeRow()));box.append(...(pgQi==='fix'?fix.filter(e=>!e.matches('.jade')):ride))}
   pgShell(c,'qi',{title:'煉器',right:pgLv(QTITLE[l],S.qi.xp,QLV[l+1]),help,back:'craft',backName:'百藝',main});
 }
 // 陣法清單：學會的做成卡片放前面，沒學的只留一行
@@ -185,13 +185,13 @@ function pgBoard(c){
   const tab=pgTask==='call'&&nC?'call':pgTask==='hall'||!nC?'hall':'call';H.forEach(e=>e.remove());
   const box=document.createElement('div');box.className='pg-list tight';
   if(tab==='call')for(const b of [...call.children]){b.className='pg-card pg-task call';box.append(b)}
-  else [...hall.children].forEach((b,i)=>{const t=L[i],ev=EVENTS.find(e=>e.id===t.e),d=b.querySelector('.dif');b.className='pg-card pg-task pg-r';
-    b.innerHTML=`<div><b>${d.outerHTML}${esc(tTitle(ev).replace(/^任務牌：/,'').replace(/。$/,''))}</b><small>${t.st===1?'已完成':t.st===-1?'<span class="warn">失敗</span>':t.rew.map(x=>itMark(rewLb(x))).join('、')}</small></div>${t.st?'':`<span class="pg-price">${Math.round(25*tier()*tCm(t))}</span>`}`});
+  else [...hall.children].forEach((b,i)=>{const t=L[i],ev=EVENTS.find(e=>e.id===t.e),d=b.querySelector('.dif'),p=t.st?null:tkPreview(t);b.className='pg-card pg-task pg-r';
+    b.innerHTML=`<div><b>${d.outerHTML}${esc(tTitle(ev).replace(/^任務牌：/,'').replace(/。$/,''))}</b><small>${t.st===1?'已完成':t.st===-1?'<span class="warn">失敗</span>':`靈石 ${p.s}<br>${t.rew.map(x=>itMark(rewLb(x))).join('、')}`}</small></div>${t.st?'':`<span class="pg-price tk-c"><small>${orgCur()}</small>${p.c}</span>`}`});
   if(tab==='hall')box.append(...hall.children);
   call?.remove();
   hall.replaceWith(pgEl(`<div class="tabs">${pgBtn('pgtask','call',`找上門 ${nC}`,tab==='call'?'on':'')}${pgBtn('pgtask','hall',`${inAcad()?'書院委託':'任務堂'} ${L.filter(t=>!t.st).length}`,tab==='hall'?'on':'')}</div>`),box);
   if(!nC)c.querySelector('[data-m=pgtask]').disabled=true;
-  pgShell(c,'task',{title:inAcad()?'書院委託':'宗門任務',right:pgCtr(),help:[help,pgEl(`<p>右側金字是完成後約可得的${orgCur()}。點任務可看詳情與組隊。</p>`)],back:'sect',backName:'宗門'});
+  pgShell(c,'task',{title:inAcad()?'書院委託':'宗門任務',right:pgCtr(),help:[help,pgEl(`<p>右側金字是完成後實際入帳的${orgCur()}，看你選哪個做法。點任務可看詳情、把握與組隊。</p>`)],back:'sect',backName:'宗門'});
 }
 function pgTrade(c){
   const seg=c.querySelector('.ex-tabs'),aff=c.querySelector('.ex-aff'),ul=c.querySelector('.items'),p=c.querySelector('h3').nextElementSibling,L=shopList(),left=quota()?duesLeft():0;

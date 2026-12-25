@@ -7,7 +7,7 @@ function bagCat(id){
   if(it.xw||it.dan||['qi','heal','calm','zjd','pei','nyd','dhd','yyd','jcd','shenxu','shenxin','shenyu','fruit'].includes(b))return 'pills';
   if(it.rd||it.book||['fbook','zpu'].includes(id)||id.startsWith('sd_')||id.startsWith('gf'))return 'book';
   if(it.tal||it.pan||id==='canpan'||id.startsWith('zp')||['fz1','fz2','fz3','ink'].includes(id)||['huo','lei','dun','hus','pj','shx','tl','fy','qx','dhf'].includes(b))return 'tal';
-  if(['iron','copper','meteor','leimu','star','dscale'].includes(id)||it.how==='煉器材料')return 'ore';
+  if(['iron','copper','meteor','leimu','star','dscale','tgy'].includes(id)||it.how==='煉器材料')return 'ore';
   return 'mat';
 }
 function bagModal(){

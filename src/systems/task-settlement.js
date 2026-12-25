@@ -13,14 +13,15 @@ function acceptTask(i){
 function taskEnd(delta,hurtNow){
   const T=curTask;curTask=null;if(!T||!S.org?.board)return '';
   const t=T.entry||S.org.board.L[T.i];if(!t)return '';
-  const ok=delta>0&&!hurtNow;
+  // 判定沒過就是失敗；不冒險的選項照舊看有沒有得到貢獻
+  const ok=T.out==='win'||T.out!=='fail'&&delta>0&&!hurtNow,safe=T.out==='safe'&&t.d>=3;
   if(ok)S.org.completed=(S.org.completed||0)+1;
   if(!ok){t.st=-1;if(t.d>=2){const cAmt=Math.max(4,Math.round(8*tier()*t.d*.35));const sAmt=Math.max(8,Math.round(([10,22,65,190,500,1200,2500][S.realm]||2500)*(.18+t.d*.06)));const xAmt=Math.max(10,Math.round(rate()*(.25+t.d*.1)));S.org.c=(S.org.c||0)+cAmt;S.org.earned=(S.org.earned||0)+cAmt;S.stones+=sAmt;addXw(xAmt);return `\n任務失敗，但${inSect()?'執事堂':'書院'}念你迎難而上，仍發放苦勞補償：${orgCur()} +${cAmt}、靈石 +${sAmt}、歷練修為 +${xAmt}。`;}return '\n任務失敗。'}
   t.st=1;S.cnt=S.cnt||{};S.cnt.task=(S.cnt.task||0)+1;
   let x='\n任務完成。';if(T.started!=null)practiceGain('task',T.started,.9);
-  if(T.team){const sh=(1+.5*T.team)/(T.team+1),adj=Math.round(delta*sh)-delta;S.org.c=Math.max(0,S.org.c+adj);S.org.earned=(S.org.earned||0)+adj;x+=`與隊友分成後，你分得${orgCur()} ${delta+adj}。`;T.mates.forEach(id=>{if(NPC[id]&&!NPC[id].dead())favAdd(id,5)})}
-  x+=`獎勵：${t.rew.map(giveRew).join('、')}。`;
-  if(t.d>=4||T.team||Math.random()<.65){const sb=[10,22,65,190,500,1200,2500][S.realm]||2500;const stAmt=Math.max(8,Math.round(sb*(.7+t.d*.22)*(.85+Math.random()*.3)));S.stones+=stAmt;x+=`${inSect()?'執事堂':'書院'}另撥津貼靈石 +${stAmt}。`;}
-  if(t.d>=4)x+=awaken('lead',.05);
+  if(T.team){x+=`${orgCur()}已與隊友分過。`;T.mates.forEach(id=>{if(NPC[id]&&!NPC[id].dead())favAdd(id,5)})}
+  x+=safe?`你走了穩妥的路，只領${orgCur()}與津貼。`:`獎勵：${t.rew.map(giveRew).join('、')}。`;
+  {const st=tkStone(t.d,T.out==='win');S.stones+=st;x+=`${inSect()?'執事堂':'書院'}撥下津貼。靈石+${st}。`}
+  if(t.d>=4&&!safe)x+=awaken('lead',.05);
   return x;
 }

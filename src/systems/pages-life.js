@@ -152,6 +152,7 @@ function pgArt(c){
   const sec=pgSecs(c),help=sec[0].els,eqs=['wpn','arm','acc'].map(s=>[s,eqA(s)]),find=k=>sec.find(x=>x.t.startsWith(k)),tot=find('裝備中').els[0],[t1,t2]=tot.innerHTML.split('<br>'),lis=[...find('裝備中').els[1].children],natal=find('本命法寶'),forge=!h2Lock('qi');
   const box=document.createElement('div');box.className='pg-list';
   box.append(pgEl(`<div class="pg-slots">${eqs.map(([s,a])=>`<div class="${a?'on':''}"><small>${SLOTN[s]}</small>${a?tnm(a.gr,esc(a.n))+artPlus(a):'空'}</div>`).join('')}</div>`),pgEl(`<p class="small">${t1.replace(/^裝備合計：/,'')}</p>`));
+  if(forge&&jadeRow()&&S.arts.some(enhLeft))box.append(pgEl(jadeRow()));
   eqs.forEach(([s,a],i)=>{if(!a)return;const li=lis[i],un=li.querySelector('button'),bs=[un];
     un.textContent='卸下';
     const o=ORE(a.gr),left=enhLeft(a),L=[];

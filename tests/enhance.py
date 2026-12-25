@@ -245,10 +245,7 @@ def run(browser, width, height):
     char(base + "S.org={sid:'qingyun',t:'sect',r:3,c:0,m0:S.m,joined:S.m,strike:0,best:0,earned:99}")
     r = ev("[3,4,5].map(d=>{const c={},n={};for(let i=0;i<24000;i++){const x=rtPick(d,1,2);c[x.id]=(c[x.id]||0)+1;n[x.id]=Math.max(n[x.id]||0,x.n)}return [c,n]})")
     f = lambda i, k: r[i][0].get(k, 0) / 24000
-    check(not any(f(0, k) for k in ('core4', 'core5', 'dscale')), '難度「難」以下沒有新材料')
-    check(abs(f(1, 'core4') - 1 / 6) < .02 and not f(1, 'core5'), f'極難池四階妖丹均等 {f(1, "core4"):.3f}')
-    check(abs(f(2, 'core5') - .125) < .015 and abs(f(2, 'dscale') - 1 / 12) < .015 and abs(f(2, 'core4') - f(2, 'star')) < .015, f'絕境池五階 {f(2, "core5"):.3f}、碎片 {f(2, "dscale"):.3f}')
-    check(all(r[i][1].get(k, 1) == 1 for i in (1, 2) for k in ('core4', 'core5', 'dscale')), '高階材料一次一份')
+    check(not any(f(i, k) for i in (0, 1, 2) for k in ('core4', 'core5', 'dscale')), '一般材料池不混高階材料（V17.6.75 起獨立一格，見 tests/tasks.py）')
     check(ev("[upVal('core3'),upVal('core4'),upVal('dscale'),UPJ.includes('core5'),shopList().some(x=>x.k==='dscale'||x.k==='core5')]") == [150, 450, 750, False, False], '宗門收四階妖丹與碎片，碎片與五階不進貢獻堂')
     char(base + "S.realm=5;S.wt={m:S.m,cards:[],acc:[{k:'h14',m0:S.m,st:2,amt:768}],done:{}};S.bag={}")
     go("OH.wtpay('h14')")

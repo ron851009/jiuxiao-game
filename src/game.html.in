@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.69"}
+html.jx-test{--jx-test:"-test.70"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"宗門任務戰鬥難度只算一次，請試極難、絕境任務。";display:block}
+html.jx-test .foot::before{content:"宗門任務把握、勝算、報酬重新校準，貢獻顯示等於入帳；新增天工玉。請接易、中、難各一張。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -699,7 +699,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.74</span>：修正宗門任務的戰鬥難度重複計算：以前開打時會把任務難度多算一次，現在只算一次。難、極難與絕境任務會比之前好打，易的任務稍微變難，回到原本的設計。</p>
+  <p class="foot"><span class="jx-release">V17.6.75</span>：宗門任務重新校準：越難的任務越難辦成，畫面上的把握與勝算就是實際機率；清單、詳情與選項寫的貢獻、靈石就是實際入帳。難以上的任務辦成必得強化礦石，極難與絕境的報酬提高，並有機會得到新材料「天工玉」（強化時放一顆，成功率 +15%）。判定沒過現在算任務失敗，拿不到完成獎勵；難以上不冒險的選項只給貢獻與津貼。</p>
 </section>
 </div>
 
@@ -889,7 +889,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card .pg-chips.runes{gap:8px;margin:0}.card .pg-chips.runes button{min-height:44px;font-size:15px;font-weight:400}.card .pg-chips button:disabled{opacity:1}.pg-chips .locked .fuic{filter:grayscale(.8) brightness(.6)}
 .pg-fu{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;align-items:center}.pg-fu .fupaper.sm{width:104px}.pg-fu>.warn{grid-column:1/-1}
 .card.pg details.pg-fold{margin:0;border:0;background:#1b211e}.card.pg details.pg-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0 38px 0 14px;font-size:16px;color:var(--ink)}.card.pg details.pg-fold>summary small{font-size:13px;font-weight:400;color:var(--dim)}.pg-fold>div{padding:0 14px 12px}
-.card .pg-sw{position:relative;flex:none;display:block;width:48px;height:44px;min-height:0;padding:0;border:0;background:none}.pg-sw::before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:#3a413c}.pg-sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;border-radius:50%;background:#a8a496;transition:transform .15s}.pg-sw.on::before{background:#8a682e}.pg-sw.on::after{transform:translateX(20px);background:#f3d596}
+.pg-price.tk-c{text-align:right;white-space:nowrap}.pg-price.tk-c small{display:block;color:var(--dim);font-size:12.5px;font-weight:400}.card button.jade{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 14px;border:1px solid #3a413c;border-radius:12px;background:#1c2320;color:var(--ink);text-align:left;font-size:16px}.card button.jade.on{border-color:#a07a3c;background:#241c10}.jade small{display:block;margin-top:2px;color:var(--dim);font-size:13px}.card .pg-sw{position:relative;flex:none;display:block;width:48px;height:44px;min-height:0;padding:0;border:0;background:none}.pg-sw::before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:#3a413c}.pg-sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;border-radius:50%;background:#a8a496;transition:transform .15s}.pg-sw.on::before{background:#8a682e}.pg-sw.on::after{transform:translateX(20px);background:#f3d596}
 .card button.pg-swr{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:15.5px}.card.pg .pg-due{font-size:15px}
 .pg-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #262d2a}.pg-row>div{flex:1;min-width:0}.pg-row b{font-size:16px}.pg-row small{display:block;font-size:13px;line-height:1.45;color:var(--dim)}.pg-row.dim>div{opacity:.66}
 .pg-sub{font-size:13px;color:var(--dim)}.pg-act{display:flex;gap:8px;margin-top:10px}.card .pg-act button{flex:1;min-height:46px;border:1px solid #3a413c;border-radius:9px;background:none;color:#74776f;font-size:16px}.card .pg-act button.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:900}
@@ -2368,7 +2368,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>符房</b>：上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
 <li><b>符籙品級</b>：一般繪製、坊市買到的都是中品。下品較弱（例如遁地符七成脫身、火球符勝算 +10%），上品較強（例如神行符連下一趟也免耗時、護身符擋傷再加心境）。自動使用的符（神行、護身、遁地、破禁）會先用品級最好的。</li>
 <li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。裝備中的法寶也能直接在「行囊 → 法寶」強化、修復。
-<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數。百藝要第一次歷練回來後才開放，開放後才能強化。<br><b>強化材料</b>（每階不同）：凡、黃階用寒鐵，玄階赤銅，地階星隕鐵，天階星隕鐵＋三階妖丹，仙階星辰砂＋四階妖丹，道階星辰砂＋五階妖丹＋龍鱗碎片。主材用量隨等級由 1 增到 5，地階加倍，天、仙階三倍，道階四倍；妖丹與碎片每次 1 份，+7 以上 2 份。邪教弟子與古魔遺族強化地階時，星隕鐵不夠可用魔晶替代。修復仍用寒鐵、赤銅或星隕鐵 1 塊。<br><b>新材料哪裡來</b>：四階妖丹看守關者、宗門貢獻堂（每月 2 顆）與極難以上任務、黑市（偶爾）、化神委託「查獸群遷徙」，以及元嬰以後的萬妖嶺、墜星湖、古修遺跡；五階妖丹與龍鱗碎片看煉虛的守關者、絕境任務、煉虛委託「鐵匠傳藝」、九幽深處與萬妖嶺，龍鱗碎片偶爾也上拍賣，相當少見。法寶頁最下面有「強化材料哪裡來」可以查。宗門也收四階妖丹與龍鱗碎片換貢獻。<br><b>熔煉</b>：紫電古劍、玄龜古甲、星紋古戒、霜河古劍、青冥與玄黃兩套、龍族秘寶三件、鎮幽古劍，重複得到時會直接熔進原本那件，強化 +1、必定成功、不佔強化次數，最高 +10；已經 +10 就換成材料。本命法寶同樣是 10 次。</li>
+<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數。百藝要第一次歷練回來後才開放，開放後才能強化。<br><b>強化材料</b>（每階不同）：凡、黃階用寒鐵，玄階赤銅，地階星隕鐵，天階星隕鐵＋三階妖丹，仙階星辰砂＋四階妖丹，道階星辰砂＋五階妖丹＋龍鱗碎片。主材用量隨等級由 1 增到 5，地階加倍，天、仙階三倍，道階四倍；妖丹與碎片每次 1 份，+7 以上 2 份。邪教弟子與古魔遺族強化地階時，星隕鐵不夠可用魔晶替代。修復仍用寒鐵、赤銅或星隕鐵 1 塊。<br><b>新材料哪裡來</b>：四階妖丹看守關者、宗門貢獻堂（每月 2 顆）與極難以上任務、黑市（偶爾）、化神委託「查獸群遷徙」，以及元嬰以後的萬妖嶺、墜星湖、古修遺跡；五階妖丹與龍鱗碎片看煉虛的守關者、絕境任務、煉虛委託「鐵匠傳藝」、九幽深處與萬妖嶺，龍鱗碎片偶爾也上拍賣，相當少見。法寶頁最下面有「強化材料哪裡來」可以查。宗門也收四階妖丹與龍鱗碎片換貢獻。<br><b>天工玉</b>（仙階）：強化時打開「天工玉」，每次放一顆，成功率 +15%（最高 100%），用過就沒了，不會增加強化次數；本來就必成時不會用掉。只有宗門極難（兩成）、絕境（五成）任務冒險辦成才有機會得到，坊市、黑市、貢獻堂都不賣。<br><b>熔煉</b>：紫電古劍、玄龜古甲、星紋古戒、霜河古劍、青冥與玄黃兩套、龍族秘寶三件、鎮幽古劍，重複得到時會直接熔進原本那件，強化 +1、必定成功、不佔強化次數，最高 +10；已經 +10 就換成材料。本命法寶同樣是 10 次。</li>
 <li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務，分成四個分頁。</li>
 </ul>
 <p>每一藝都有等級與經驗條，越熟練成功率越高。研讀典籍可以增加心得、覺醒天賦、找到失傳的配方。</p>
@@ -2399,7 +2399,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處（年貢的「還差」是扣掉帳上貢獻與靈石可抵後的淨差），離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
-<li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>
+<li><b>任務難度</b>：技能判定（把握）與動手（勝算）用同一套標準，畫面上的數字就是實際機率。一般修士最拿手的那個選項：易 65～75%、中 50～60%、難 35～45%、極難 20～30%、絕境 5～15%；百藝、素質或裝備練得好，最高可到 90、75、60、40、25%。動手時服丹、祭符、靈寵與隊友能再拉高，極難、絕境最好先準備。</li>
+<li><b>任務報酬</b>：清單與每個選項寫的貢獻、靈石就是實際入帳的數字（組隊時是自己分到的那一份）。難任務辦成另得星隕鐵×2，極難星辰砂×2，絕境星辰砂×4；極難的貢獻與津貼 1.4 倍、三成機會有四階妖丹，絕境 2.5 倍、六成機會有四階、五階妖丹或龍鱗碎片。難以上的任務，不冒險的選項只領貢獻與津貼，沒有完成獎勵；極難、絕境走穩妥的路，報酬跟「難」差不多。</li>
+<li><b>任務失敗</b>：判定沒過或動手輸了都算失敗，拿不到完成獎勵，動手輸了還會負傷。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務只記一點苦勞。</li>
 <li>每十年一次宗門大比；可以叛逃，但會被追捕。</li>
 <li><b>邪教</b>修煉快、貢獻多，但入過邪教正道就不收。</li>
 <li><b>書院</b>：學制三十年，講堂、院試，結業後自由。凡人不能入學，要先到煉氣期；學費依入學時的境界而定（煉氣期 200 靈石）。</li>

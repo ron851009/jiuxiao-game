@@ -6,7 +6,7 @@ const TIER_IDS=['a_jian a_jia a_jie herb honey fz1 ink sd_herb',
   'pei zjd lingzhi lei hus pj fz2 leimu copper horse sd_lz zp2 zp3 zp4 zpu m_tuo',
   'fruit core2 lotus nyd jcd tl dhf fz3 meteor boat sd_lotus petegg mojing zp5 dj2 fj2 qj2 zj2 m_zhuifeng m_muyuan zxsha',
   'core3 star yyd dhd fy iceegg gumu jysd',
-  'shenxu shenxin shenyu xuyuan poxu wanshou yhm core4',
+  'shenxu shenxin shenyu xuyuan poxu wanshou yhm core4 tgy',
   'core5 dscale'];
 const TIER={};TIER_IDS.forEach((s,g)=>{for(const k of s.split(' '))if(k)TIER[k]=g});
 // 陣法、靈寵、坐騎；宗門陣法一律地階，靈物依榜位

@@ -31,6 +31,7 @@ function btReal(fe){
   // fe.e 已經含宗門任務的難度，odds() 會再加一次，先扣回來
   const tk=curArea?.org&&!curArea.dabi&&curTask?curTask.lv||0:0,sv=[lastOdds,lastScaled],p=odds(fe.e-tk,fe.el)/100,lo=lastOdds;[lastOdds,lastScaled]=sv;
   if(p>=1)return {p,win:100,lo};
+  if(curArea?.org&&!curArea.dabi&&curTask?.d)return {...tkFight(fe,isBoss(fe.e)),lo};
   const el=fe.el||curEl,sk=skill(),mul=sk[1]*(sk[2]&&KE[sk[2]]===el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1),z=btStart0(),e=curEv?.dabiBoss?125:100;
   const k=[p,mul,armorRed(),z.h,z.m,z.mmp,e,fe.ally?1:0,S.gf].join();
   if(!btMemo.has(k)){if(btMemo.size>400)btMemo.clear();btMemo.set(k,Math.round(clamp(btSim({p,mul,h:z.h,m:z.m,e,ally:fe.ally}),1,99)))}
@@ -40,7 +41,7 @@ function startBattle(j,fe){quickF=0;
   const ev=curEv,gd=ev?.gd?gdOdds(ev.gd.id,ev.gd.t,S.gd?.cur?.m):null,rl=gd?null:btReal(fe),p=gd?gd.p:rl.p;if(rl)lastOdds=rl.lo;
   const fi=foeInfo(ev,fe),name=fi.n;lastFoeK=fi.k;
   const {mmp,h:hp0,m:mp0}=btStart0();
-  const emhp=gd?gd.hp:curEv?.dabiBoss?125:100;
-  BT={j,p,sp:(gd||rl).win/100,...(gd?{atk:gd.atk,k:gd.k,gd:{...ev.gd}}:{}),name,kind:fi.k,boss:!!gd||isBoss(fe.e),rk:!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${(gd||rl).win}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
+  const emhp=gd?gd.hp:rl.hp||(curEv?.dabiBoss?125:100);
+  BT={j,p,sp:(gd||rl).win/100,...(rl?.atk?{atk:rl.atk,k:rl.k}:{}),...(gd?{atk:gd.atk,k:gd.k,gd:{...ev.gd}}:{}),name,kind:fi.k,boss:!!gd||isBoss(fe.e),rk:!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${(gd||rl).win}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
   nextIntent();renderBattle();syncJudBT();save();
 }

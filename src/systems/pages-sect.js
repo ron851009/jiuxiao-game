@@ -53,10 +53,10 @@ function pgIntroPage(c){
 
 function pgTask1(c,i){
   const t=board()[i],ev=EVENTS.find(e=>e.id===t.e),li=k=>[...c.querySelectorAll('.steps li')].find(e=>e.textContent.startsWith(k)),txt=k=>li(k)?.innerHTML.replace(/^[^：]*：/,'')||'',ps=[...c.querySelectorAll(':scope>p')],story=ps.find(p=>!p.classList.contains('small')),seg=c.querySelector('.team-seg'),go=c.querySelector('[data-m=ogo]'),n=teamSel.length,h=c.querySelector('h3').textContent.replace(/^任務牌：/,'');
-  const [sug,...rest]=txt('建議').split('・'),need=Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2))),box=pgBox(story,pgEl(pgKv([[orgCur(),`約 ${Math.round(25*tier()*tCm(t))}`],['耗時','一個月'],t.team?['你分得',`${Math.round((1+.5*n)/(n+1)*100)}%`]:['難度',DIFF[t.d]]])));
+  const [sug,...rest]=txt('建議').split('・'),need=Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2))),box=pgBox(story,pgEl(pgKv([[orgCur(),txt(orgCur()).replace(/（.*/,'')],['靈石',txt('津貼').replace('靈石 ','')],['最高把握',txt('把握').match(/\d+%/)[0]]])));
   story.classList.add('pg-story');
-  box.append(pgEl(`<section class="pg-card"><b>完成獎勵</b><small class="pg-txt">${txt('完成獎勵')}</small></section>`),pgEl(`<section class="pg-card"><b class="${need>S.realm?'warn':''}">建議${sug}</b><small>${rest.join('・')}。失敗會負傷，並記為失敗。</small></section>`));
-  if(seg){const bs=[...seg.children],e=pgEl(`<section class="pg-card"><div class="pg-r"><b>組隊</b><span class="pg-sub">隊友 ${n}／3・勝算 +${teamSel.reduce((a,id)=>a+mateB(id),0)}%</span></div></section>`);e.append(pgBtns(bs,3));box.append(e)}
+  box.append(pgEl(`<section class="pg-card"><b>完成獎勵</b><small class="pg-txt">${txt('完成獎勵')}</small></section>`),pgEl(`<section class="pg-card"><b class="${need>S.realm?'warn':''}">建議${sug}</b><small>耗時一個月。${txt('把握').replace(/^最高 \d+%（(.*)）$/,'$1')}。${rest.length?rest.join('・')+'。':''}</small></section>`));
+  if(seg){const bs=[...seg.children],e=pgEl(`<section class="pg-card"><div class="pg-r"><b>組隊</b><span class="pg-sub">隊友 ${n}／3・勝算 +${tkTeam(teamSel.reduce((a,id)=>a+mateB(id),0))}%・分得 ${Math.round((1+.5*n)/(n+1)*100)}%</span></div></section>`);e.append(pgBtns(bs,3));box.append(e)}
   const help=[pgEl(`<p>發布：${txt('發布')}</p>`),pgEl(`<p>途中可能另得：${txt('途中可能')}。</p>`),pgEl(`<p>失敗：${txt('失敗')}。</p>`)];if(seg)help.push(pgEl(`<p>${ps.find(p=>/^隊友會/.test(p.textContent)).innerHTML}</p>`));
   go.className='go';pgPut(c,box);
   pgShell(c,'task1',{title:/任務$/.test(h)&&h.length<9?tTitle(ev).slice(0,10):h,right:`<span class="${t.d>=4?'warn':''}">${DIFF[t.d]}${t.team?'・組隊':''}</span>`,help,label:'返回',main:go});

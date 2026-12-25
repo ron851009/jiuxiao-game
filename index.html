@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.69"}
+html.jx-test{--jx-test:"-test.70"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"宗門任務戰鬥難度只算一次，請試極難、絕境任務。";display:block}
+html.jx-test .foot::before{content:"宗門任務把握、勝算、報酬重新校準，貢獻顯示等於入帳；新增天工玉。請接易、中、難各一張。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -699,7 +699,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.74</span>：修正宗門任務的戰鬥難度重複計算：以前開打時會把任務難度多算一次，現在只算一次。難、極難與絕境任務會比之前好打，易的任務稍微變難，回到原本的設計。</p>
+  <p class="foot"><span class="jx-release">V17.6.75</span>：宗門任務重新校準：越難的任務越難辦成，畫面上的把握與勝算就是實際機率；清單、詳情與選項寫的貢獻、靈石就是實際入帳。難以上的任務辦成必得強化礦石，極難與絕境的報酬提高，並有機會得到新材料「天工玉」（強化時放一顆，成功率 +15%）。判定沒過現在算任務失敗，拿不到完成獎勵；難以上不冒險的選項只給貢獻與津貼。</p>
 </section>
 </div>
 
@@ -889,7 +889,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card .pg-chips.runes{gap:8px;margin:0}.card .pg-chips.runes button{min-height:44px;font-size:15px;font-weight:400}.card .pg-chips button:disabled{opacity:1}.pg-chips .locked .fuic{filter:grayscale(.8) brightness(.6)}
 .pg-fu{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;align-items:center}.pg-fu .fupaper.sm{width:104px}.pg-fu>.warn{grid-column:1/-1}
 .card.pg details.pg-fold{margin:0;border:0;background:#1b211e}.card.pg details.pg-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0 38px 0 14px;font-size:16px;color:var(--ink)}.card.pg details.pg-fold>summary small{font-size:13px;font-weight:400;color:var(--dim)}.pg-fold>div{padding:0 14px 12px}
-.card .pg-sw{position:relative;flex:none;display:block;width:48px;height:44px;min-height:0;padding:0;border:0;background:none}.pg-sw::before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:#3a413c}.pg-sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;border-radius:50%;background:#a8a496;transition:transform .15s}.pg-sw.on::before{background:#8a682e}.pg-sw.on::after{transform:translateX(20px);background:#f3d596}
+.pg-price.tk-c{text-align:right;white-space:nowrap}.pg-price.tk-c small{display:block;color:var(--dim);font-size:12.5px;font-weight:400}.card button.jade{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 14px;border:1px solid #3a413c;border-radius:12px;background:#1c2320;color:var(--ink);text-align:left;font-size:16px}.card button.jade.on{border-color:#a07a3c;background:#241c10}.jade small{display:block;margin-top:2px;color:var(--dim);font-size:13px}.card .pg-sw{position:relative;flex:none;display:block;width:48px;height:44px;min-height:0;padding:0;border:0;background:none}.pg-sw::before{content:"";position:absolute;inset:8px 0;border-radius:14px;background:#3a413c}.pg-sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;border-radius:50%;background:#a8a496;transition:transform .15s}.pg-sw.on::before{background:#8a682e}.pg-sw.on::after{transform:translateX(20px);background:#f3d596}
 .card button.pg-swr{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:15.5px}.card.pg .pg-due{font-size:15px}
 .pg-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #262d2a}.pg-row>div{flex:1;min-width:0}.pg-row b{font-size:16px}.pg-row small{display:block;font-size:13px;line-height:1.45;color:var(--dim)}.pg-row.dim>div{opacity:.66}
 .pg-sub{font-size:13px;color:var(--dim)}.pg-act{display:flex;gap:8px;margin-top:10px}.card .pg-act button{flex:1;min-height:46px;border:1px solid #3a413c;border-radius:9px;background:none;color:#74776f;font-size:16px}.card .pg-act button.go{background:var(--gold);border-color:var(--gold);color:#1a1408;font-weight:900}
@@ -2568,7 +2568,7 @@ function bagCat(id){
   if(it.xw||it.dan||['qi','heal','calm','zjd','pei','nyd','dhd','yyd','jcd','shenxu','shenxin','shenyu','fruit'].includes(b))return 'pills';
   if(it.rd||it.book||['fbook','zpu'].includes(id)||id.startsWith('sd_')||id.startsWith('gf'))return 'book';
   if(it.tal||it.pan||id==='canpan'||id.startsWith('zp')||['fz1','fz2','fz3','ink'].includes(id)||['huo','lei','dun','hus','pj','shx','tl','fy','qx','dhf'].includes(b))return 'tal';
-  if(['iron','copper','meteor','leimu','star','dscale'].includes(id)||it.how==='煉器材料')return 'ore';
+  if(['iron','copper','meteor','leimu','star','dscale','tgy'].includes(id)||it.how==='煉器材料')return 'ore';
   return 'mat';
 }
 function bagModal(){
@@ -2675,6 +2675,7 @@ Object.assign(ITEMS,{
   core4:{n:'四階妖丹',d:'四階妖獸精華，仙階法寶強化的輔材。',sell:760,how:'強化材料'},
   core5:{n:'五階妖丹',d:'五階妖獸精華，道階法寶強化的輔材。',sell:2000,how:'強化材料'},
   dscale:{n:'龍鱗碎片',d:'真龍褪下的碎鱗，與龍族秘寶同源，道階法寶強化專用。',sell:3000,how:'強化材料'},
+  tgy:{n:'天工玉',d:'上古匠人貼身養出的暖玉。強化法寶時放一顆，那一次成功率 +15%，用過就碎。',sell:1500,how:'強化時放入'},
   lotus:{n:'千年雪蓮',d:'生於萬妖嶺絕壁，高階丹藥的主材。',sell:400},
   star:{n:'星辰砂',d:'墜星湖底的星屑，能安定神魂。',sell:500,how:'強化材料'},
   nyd:{n:'凝元丹',d:'金丹適用。修為+5000。',buy:1200,sell:780,xw:5000,ok:()=>S.realm===3,no:'需金丹期方能承受藥力'},
@@ -3030,7 +3031,7 @@ const TIER_IDS=['a_jian a_jia a_jie herb honey fz1 ink sd_herb',
   'pei zjd lingzhi lei hus pj fz2 leimu copper horse sd_lz zp2 zp3 zp4 zpu m_tuo',
   'fruit core2 lotus nyd jcd tl dhf fz3 meteor boat sd_lotus petegg mojing zp5 dj2 fj2 qj2 zj2 m_zhuifeng m_muyuan zxsha',
   'core3 star yyd dhd fy iceegg gumu jysd',
-  'shenxu shenxin shenyu xuyuan poxu wanshou yhm core4',
+  'shenxu shenxin shenyu xuyuan poxu wanshou yhm core4 tgy',
   'core5 dscale'];
 const TIER={};TIER_IDS.forEach((s,g)=>{for(const k of s.split(' '))if(k)TIER[k]=g});
 // 陣法、靈寵、坐騎；宗門陣法一律地階，靈物依榜位
@@ -3208,15 +3209,21 @@ const enhMo=a=>a.gr===3&&(isEvil()||S.race==='mo')&&has('mojing',enhNeed(a)*2)&&
 function enhMats(a){const [k,x,...aux]=ENH_MAT[a.gr],m={[enhMo(a)?'mojing':k]:enhNeed(a)*x};for(const y of aux)m[y]=a.lv>=7?2:1;return m}
 const enhOk=a=>!!enhLeft(a)&&Object.entries(enhMats(a)).every(([k,n])=>has(k,n));
 const enhNeed=a=>Math.ceil((a.lv+1)/2);
-const enhRate=a=>Math.min(100,(ENH_RATE[a.lv]||0)+(inS('qingyun')&&a.b==='jian'?10:0));
+// 天工玉：打開後每次強化放一顆，成功率 +15%；本來就必成時不會用掉
+let enhJade=false;
+const jadeOn=()=>enhJade&&has('tgy');
+const enhRate0=a=>Math.min(100,(ENH_RATE[a.lv]||0)+(inS('qingyun')&&a.b==='jian'?10:0));
+const enhRate=a=>Math.min(100,enhRate0(a)+(jadeOn()?15:0));
+const jadeRow=()=>has('tgy')?`<button type="button" class="jade${jadeOn()?' on':''}" data-m="enhjade" role="switch" aria-checked="${jadeOn()}"><span>${itCard('tgy')} <span class="pg-sub">×${S.bag.tgy}</span><small>每次強化放一顆，成功率 +15%</small></span><i class="pg-sw${jadeOn()?' on':''}"></i></button>`:'';
 const enhTxt=a=>enhLeft(a)?`可強化 ${enhLeft(a)}/${ENH_MAX}`:'已定型';
-const enhCost=a=>`強化成功率 ${enhRate(a)}%・需${matHtml(enhMats(a))}`;
+const enhCost=a=>`強化成功率 ${enhRate(a)}%${jadeOn()&&enhRate0(a)<100?'（含天工玉）':''}・需${matHtml(enhMats(a))}`;
 function enhArt(u){
   const a=S.arts.find(x=>x.u===u);if(!a||!enhLeft(a))return;
   if(!enhOk(a))return;for(const [k,n] of Object.entries(enhMats(a)))take(k,n);
-  const ok=Math.random()*100<enhRate(a);a.et=(a.et??a.lv)+1;if(ok)a.lv++;
+  const rt=enhRate(a),jd=jadeOn()&&enhRate0(a)<100;if(jd)take('tgy');
+  const ok=Math.random()*100<rt;a.et=(a.et??a.lv)+1;if(ok)a.lv++;
   const l=enhLeft(a),end=l?`還能強化 ${l} 次。`:'強化次數已用完，就此定型。';
-  qMsg=ok?`強化成功，${artName(a)}。${end}`:`強化失敗，${artName(a)}靈光一黯，法寶無損。${end}`;
+  qMsg=(ok?`強化成功，${artName(a)}。${end}`:`強化失敗，${artName(a)}靈光一黯，法寶無損。${end}`)+(jd?'天工玉應聲而碎。':'');
 }
 /* 有名法寶重複取得：直接熔進已有的那件，強化 +1，不佔強化次數；已 +10 換材料
    只認這 16 件：古寶四件、青冥玄黃八件、龍族秘寶三件、鎮幽古劍。舊存檔裡已經重複的不動 */
@@ -3249,7 +3256,7 @@ function qiModal(){
   <p class="small">屬性只對劍有用：遇到相剋的對手，勝算再+15%（火剋寒、寒剋火、雷剋邪祟）。</p>
   <h4>四、篆刻靈紋（下品刻1道、中品2道、上品3道）</h4>${runes.length?`<div class="runes">${runes.map(r=>`<button data-m="qr" data-id="${r}" class="${qSel.runes.includes(r)?'on':''}">${r}</button>`).join('')}</div><p class="small">${runes.map(r=>`${qSel.runes.includes(r)?'✓':''}${r}：${MODD[r]}`).join('　')}</p>`:'<p class="small">還不會可篆刻的靈紋。學會符籙的攻、守、聚、心、土、遁紋後即可篆刻。</p>'}
   <div class="row inline">${(S.tal?.ash||0)>0?`<button data-m="qash" class="${qSel.ash?'on':''}">廢符灰燼助燃${qSel.ash?'（已啟用 +3%）':`（餘${S.tal.ash}）`}</button>`:''}<button data-m="forge" class="${!lockL&&!lockR&&matOk?'craft-ready':''}" ${!lockL&&!lockR&&matOk?'':'disabled'}>開爐煉製 ${GRADE[gr]}階${ABASE[b].n}（成功率${qiRate(gr)}%）</button></div>
-  <h4>修復與強化</h4>${list?`<p class="small">每件可強化 10 次，用完定型；${ENH_NOTE}。</p><ul class="items">${list}</ul>`:'<p class="empty">還沒有法寶。</p>'}
+  <h4>修復與強化</h4>${list&&S.arts.some(enhLeft)?jadeRow():''}${list?`<p class="small">每件可強化 10 次，用完定型；${ENH_NOTE}。</p><ul class="items">${list}</ul>`:'<p class="empty">還沒有法寶。</p>'}
   ${typeof mCraftHTML==='function'?mCraftHTML():''}
   <div class="row craft-exit"><button class="go" data-m="close">出器房</button></div>`);
   qMsg='';
@@ -3970,6 +3977,7 @@ function btReal(fe){
   // fe.e 已經含宗門任務的難度，odds() 會再加一次，先扣回來
   const tk=curArea?.org&&!curArea.dabi&&curTask?curTask.lv||0:0,sv=[lastOdds,lastScaled],p=odds(fe.e-tk,fe.el)/100,lo=lastOdds;[lastOdds,lastScaled]=sv;
   if(p>=1)return {p,win:100,lo};
+  if(curArea?.org&&!curArea.dabi&&curTask?.d)return {...tkFight(fe,isBoss(fe.e)),lo};
   const el=fe.el||curEl,sk=skill(),mul=sk[1]*(sk[2]&&KE[sk[2]]===el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1),z=btStart0(),e=curEv?.dabiBoss?125:100;
   const k=[p,mul,armorRed(),z.h,z.m,z.mmp,e,fe.ally?1:0,S.gf].join();
   if(!btMemo.has(k)){if(btMemo.size>400)btMemo.clear();btMemo.set(k,Math.round(clamp(btSim({p,mul,h:z.h,m:z.m,e,ally:fe.ally}),1,99)))}
@@ -3979,8 +3987,8 @@ function startBattle(j,fe){quickF=0;
   const ev=curEv,gd=ev?.gd?gdOdds(ev.gd.id,ev.gd.t,S.gd?.cur?.m):null,rl=gd?null:btReal(fe),p=gd?gd.p:rl.p;if(rl)lastOdds=rl.lo;
   const fi=foeInfo(ev,fe),name=fi.n;lastFoeK=fi.k;
   const {mmp,h:hp0,m:mp0}=btStart0();
-  const emhp=gd?gd.hp:curEv?.dabiBoss?125:100;
-  BT={j,p,sp:(gd||rl).win/100,...(gd?{atk:gd.atk,k:gd.k,gd:{...ev.gd}}:{}),name,kind:fi.k,boss:!!gd||isBoss(fe.e),rk:!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${(gd||rl).win}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
+  const emhp=gd?gd.hp:rl.hp||(curEv?.dabiBoss?125:100);
+  BT={j,p,sp:(gd||rl).win/100,...(rl?.atk?{atk:rl.atk,k:rl.k}:{}),...(gd?{atk:gd.atk,k:gd.k,gd:{...ev.gd}}:{}),name,kind:fi.k,boss:!!gd||isBoss(fe.e),rk:!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${(gd||rl).win}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
   nextIntent();renderBattle();syncJudBT();save();
 }
 const bv=()=>{const r=Math.random();return r<.12?0:r<.24?1.8:.5+Math.random()},bpr=()=>{const p=Math.min(.97,Math.max(.03,BT.p));return p/(1-p)};
@@ -4697,7 +4705,9 @@ const duesNote=()=>!inSect()||S.org.guest?'':S.org.r>=2?'核心弟子以上免�
 function payDues(){if(!inSect()||S.org.guest||duesCovered())return;const d=Math.min(quota()-(S.org.paid||0),S.org.c);if(d<=0)return;S.org.c-=d;S.org.paid=(S.org.paid||0)+d;log(`到執事堂繳納年貢${d}。今年已繳${S.org.paid}／${quota()}。${S.org.r===1?'（年底前升為核心弟子也不退）':''}`,'dim')}
 const duesLeft=()=>inSect()&&!S.org.guest&&duesCovered()?0:Math.max(0,quota()-(S.org?.paid||0));
 const promoCost=r=>Math.round(SCOST[r]*(hasT('lead')?.8:1)*racePromo());
-function gain(n){if(!S.org)return '';const v=Math.max(1,Math.round(n*tier()*(curTask?.cm||1)*(isEvil()?1.3:1)*(inS('qingyun')?1.1:1)*(hasT('lead')&&inSect()?1.2:1)*(S.race==='ren'&&inSect()?1.15:1)*((S.fame||0)>=15?1.1:1)));S.org.c+=v;S.org.earned=(S.org.earned||0)+v;return `${orgCur()}+${v}。`}
+// 實際入帳的貢獻；組隊時是自己分到的那一份
+function gainAmt(n,cm=curTask?.cm||1){const m=curTask?.team||0;return Math.max(1,Math.round(n*tier()*cm*(m?(1+.5*m)/(m+1):1)*(isEvil()?1.3:1)*(inS('qingyun')?1.1:1)*(hasT('lead')&&inSect()?1.2:1)*(S.race==='ren'&&inSect()?1.15:1)*((S.fame||0)>=15?1.1:1)))}
+function gain(n,cm){if(!S.org)return '';const v=gainAmt(n,cm);S.org.c+=v;S.org.earned=(S.org.earned||0)+v;return `${orgCur()}+${v}。`}
 function lose(n){if(!S.org)return '';const v=Math.min(S.org.c,Math.round(n*tier()));S.org.c-=v;return `${orgCur()}−${v}。`}
 function orgYear(){duesE=S.m;try{return orgYear0()}finally{duesE=null}}
 function orgYear0(){
@@ -5676,10 +5686,41 @@ function promoTable(){
 /* ---- 任務清單 ---- */
 let curTask=null,teamSel=[];
 const DIFF=['','易','中','難','極難','絕境'],DLV=[0,-1,0,1,2,4],DCM=[1,1,1.5,2.2,3.2,4.5];
-const RT={1:['herb','honey','ink','fz1','iron','core1'],2:['ginseng','core1','core2','iron','fz2','copper','honey'],3:['core2','lingzhi','lotus','copper','fz2','leimu'],4:['core3','core4','lotus','meteor','star','fz3'],5:['star','meteor','core3','core4','fruit']};
-// 絕境池另有五階妖丹（八分之一）與龍鱗碎片（十二分之一）；高階妖丹與碎片一次只給一份
-const RARE1=['core4','core5','dscale'];
-function rtPick(d,lo,hi){let id=RT[d][rnd(0,RT[d].length-1)];if(d===5){const x=Math.random()*24;if(x<3)id='core5';else if(x<5)id='dscale'}return {t:'i',id,n:RARE1.includes(id)?1:rnd(lo,hi)}}
+const RT={1:['herb','honey','ink','fz1','iron','core1'],2:['ginseng','core1','core2','iron','fz2','copper','honey'],3:['core2','lingzhi','lotus','copper','fz2','leimu'],4:['core3','lotus','meteor','star','fz3'],5:['star','meteor','core3','fruit']};
+const rtPick=(d,lo,hi)=>({t:'i',id:RT[d][rnd(0,RT[d].length-1)],n:rnd(lo,hi)});
+/* V17.6.75：難以上固定一份強化礦石；極難、絕境另有一格稀有材料與天工玉。TK_RARE 是累計機率 */
+const TK_ORE={3:['meteor',2],4:['star',2],5:['star',4]},TK_RARE={4:[['core4',30]],5:[['core4',20],['core5',45],['dscale',60]]},TK_JADE={4:20,5:50};
+const tkOre=d=>TK_ORE[d]?[{t:'i',id:TK_ORE[d][0],n:TK_ORE[d][1]}]:[];
+function tkRare(d){const x=Math.random()*100,r=TK_RARE[d]?.find(([,p])=>x<p),L=r?[{t:'i',id:r[0],n:1}]:[];if(TK_JADE[d]&&chk(TK_JADE[d]))L.push({t:'i',id:'tgy',n:1});return L}
+/* 辦成的機會：一般在 LO 到 C+5，練得好最高 CAP；技能判定與動手同一套。WIN 是冒險辦成的貢獻、津貼倍數；SAFE 是不冒險的，壓到跟「難」差不多，免得專挑絕境走穩妥的路 */
+const TKC=[0,70,55,40,25,10],TKLO=[0,65,50,35,20,5],TKCAP=[0,90,75,60,40,25],TKWIN=[1,1,1,1,1.4,2.5],TKSAFE=[1,1,1,1,.65,.5];
+// 技能判定：同一件任務裡最拿手的選項落在該難度的區間，其他選項照原本的差距往下
+function tkPct(c){const d=curTask.d,L=curEv.ch.filter(x=>x.raw).map(x=>x.raw()),b=Math.max(...L),top=clamp(TKC[d]+.4*(b-60),TKLO[d],TKCAP[d]);return Math.round(Math.max(3,top-.4*(b-c.raw())))}
+// 動手：先定勝率，再回推對手的攻擊力；法寶、功法、隊友、先祭的符都算
+function tkPower(){const sv=[curEv,curArea,curTask,lastOdds,lastScaled,curEl,S.armed];let B=0;
+  curArea=curTask=S.armed=null;curEl='';curEv={dabiBoss:1,foe:''};
+  for(let k=-10;k<=12;k++){const v=odds(lvl()+k,'');if(v>5&&v<95){B=v-50+k*15;break}}
+  [curEv,curArea,curTask,lastOdds,lastScaled,curEl,S.armed]=sv;
+  return B+(hurt()?10:0)+armorRed()/2+(gdMul()-1.6)*25}
+const tkTeam=tb=>Math.min(10,Math.round((tb||0)*.3)),tkFits=new Map();
+function tkFight(fe,boss){
+  const d=curTask.d,k0=Math.min(...curEv.ch.map(c=>c.kk??99)),kk=fe.e-lvl()-(curTask.lv||0),ar=S.armed?pqBase(S.armed)==='fy'?boss?[0,15,30,40][pqGrade(S.armed)]:0:ITEMS[S.armed].atk||0:0;
+  const W=Math.round(clamp(clamp(TKC[d]+.3*(tkPower()-GD_X0[S.realm]),TKLO[d],TKCAP[d])-(hurt()?8:0)+tkTeam(curTask.tb)+ar*.4-(k0<99?8*Math.max(0,kk-k0):0),2,95));
+  const mu=gdMul(fe.el||curEl),hk=mu/1.6,key=[W,mu,armorRed(),S.base||0,dragonEq('zhu')?1:0,S.gf,fe.ally?1:0].join();
+  if(!tkFits.has(key)){let a=Math.log(.03),b=Math.log(20);for(let i=0;i<11;i++){const c=(a+b)/2;btSim({mul:mu,e:110*hk,atk:Math.exp(c),ally:fe.ally})>W?a=c:b=c}tkFits.set(key,Math.exp((a+b)/2))}
+  return {p:.5,win:W,atk:tkFits.get(key),k:hk,hp:Math.round(110*hk)}}
+// 津貼與貢獻都先算好：清單、選項、入帳用同一個數字
+const tkStone=(d,win)=>Math.max(8,Math.round(([10,22,65,190,500,1200,2500][S.realm]||2500)*(.7+d*.22)*(d>=4?1:.65)*(win?TKWIN:TKSAFE)[d]));
+const tkOptSt=fx=>{const m=(fx||'').match(/(?:^|\s)st\+(\d+)/);return m?Math.round(+m[1]*tier()):0};
+const tkOptPay=c=>{const T=curTask,n=c.pay?.g||0;return n?{c:gainAmt(n,T.cm*(c.pay.win?TKWIN:TKSAFE)[T.d]),s:tkStone(T.d,c.pay.win)+tkOptSt(c.pay.fx)}:null};
+// 接之前先看：各選項的貢獻、靈石範圍；full 時連最高的把握一起算
+function tkPreview(t,full){
+  const ev=EVENTS.find(e=>e.id===t.e),sv=[curEv,curArea,curTask,curEl,lastOdds],tb=t.team?teamSel.reduce((s,id)=>s+mateB(id),0):0;let P=[],best=0;
+  curTask={d:t.d,lv:DLV[t.d],cm:tCm(t),tb,team:t.team?teamSel.length:0};curArea={id:'org',org:1};curEv=ev;curEl='';
+  try{P=(ev?.ch||[]).map(tkOptPay).filter(Boolean);
+    if(full)for(const c of ev.ch)best=Math.max(best,c.raw?tkPct(c):c.kk!=null?tkFight({e:lvl()+c.kk+DLV[t.d],el:''},c.kk+DLV[t.d]>=3).win:0)}finally{[curEv,curArea,curTask,curEl,lastOdds]=sv}
+  const r=k=>{const L=P.map(x=>x[k]),a=Math.min(...L),b=Math.max(...L);return a===b?`${a}`:`${a}～${b}`};
+  return P.length?{c:r('c'),s:r('s'),best}:{c:`約 ${Math.round(25*tier()*tCm(t))}`,s:`${tkStone(t.d)}`,best}}
 const orgA=()=>inAcad()?'acad':isEvil()?'evil':'sect';
 const dMax=()=>inAcad()?Math.min(5,2+S.realm):S.org.guest?5:[3,3,4,5,5][S.org.r];
 function pickGf(d){const L=Object.keys(GF).filter(id=>!S.gfs.includes(id)&&!['tuna','xuesha','xianlu','daoyi'].includes(id)&&GF[id].gr>=(d>=5?3:2)&&GF[id].gr<=(d>=5?4:3));return L.length?L[rnd(0,L.length-1)]:null}
@@ -5693,7 +5734,9 @@ function rollRew(d,team){
   if(d>=4&&chk(d>=5?45:25)){const g=pickGf(d);if(g)R.push({t:'gf',id:g})}
   if(d>=5&&chk(60))R.push({t:'s',k:['gg','wx'][rnd(0,1)]});
   if(team)R.push(rtPick(d,2,2));
-  return R;
+  R.unshift(...tkOre(d));R.push(...tkRare(d));
+  // 同一種材料合成一份
+  return R.filter((x,i)=>{const o=x.t==='i'&&R.findIndex(y=>y.t==='i'&&y.id===x.id);if(o===false||o===i)return true;R[o].n+=x.n;return false});
 }
 const SLB={gg:'根骨+1',wx:'悟性+1',life:'壽元+10年',base:'根基+1',xj:'心境+10'},FLB={fang:'丹方一張',fu:'符譜一張',zhen:'陣譜一卷'};
 const rewLb=x=>x.t==='i'?`${ITEMS[x.id].n}×${x.n}`:x.t==='gf'?`${GRADE[GF[x.id].gr]}階《${GF[x.id].n}》`:x.t==='s'?SLB[x.k]:FLB[x.k];
@@ -5723,6 +5766,8 @@ function genBoard(){
 function board(){
   if(!S.org.board||S.org.board.y!==year()||S.org.board.L.every(t=>t.st)||
     S.org.board.L.some(t=>!t.st&&!EVENTS.some(e=>e.id===t.e&&okEv(e))))genBoard();
+  // 舊清單補上難以上固定的強化礦石
+  for(const t of S.org.board.L)if(!t.v){t.v=1;const o=tkOre(t.d)[0];if(!t.st&&o&&!t.rew.some(r=>r.id===o.id&&r.n===o.n))t.rew.unshift(o)}
   return S.org.board.L;
 }
 const tTitle=ev=>{const t=gx(ev.t).split('\n')[0];return t.length>30?t.slice(0,30)+'…':t};
@@ -5732,7 +5777,7 @@ function boardModal(){
   for(const t of L){const e=EVENTS.find(x=>x.id===t.e);if(e?.sk)t.d=e.d||1}
   modal(`<h3>${inAcad()?'委託清單':'任務清單'}</h3><p class="small">每年年初換一批；全部做完也會補新的。難度越高，獎勵越稀有，還可能提升根骨、悟性等素質。每件任務耗時一個月，途中可能另有額外獎勵。</p>
   ${SL.length?`<h4>找上門的事</h4><div class="pick">${SL.map(e=>`<button class="task-one" data-m="ostory" data-id="${e.id}"><b>${esc(tTitle(e))}</b><small>${e.newCall?'宗門派工・一個月':'人物劇情・一個月'}</small></button>`).join('')}</div>`:''}
-  <h4>${inAcad()?'書院委託':'任務堂'}</h4><div class="pick">${L.map((t,i)=>{const ev=EVENTS.find(e=>e.id===t.e);return `<button class="task-one" data-m="otk" data-i="${i}" ${t.st?'disabled':''}><b><span class="dif d${Math.min(4,t.d)}" style="display:inline-block;margin:0 6px 0 0;padding:0 8px;border:1px solid;border-radius:10px;font-size:13px">${DIFF[t.d]}${t.team?'・組隊':''}</span>${esc(tTitle(ev))}</b><small>${t.st===1?'已完成':t.st===-1?'失敗':`${orgCur()}約 ${Math.round(25*tier()*tCm(t))}・${t.rew.map(rewLb).join('、')}`}</small></button>`}).join('')}</div>
+  <h4>${inAcad()?'書院委託':'任務堂'}</h4><div class="pick">${L.map((t,i)=>{const ev=EVENTS.find(e=>e.id===t.e);return `<button class="task-one" data-m="otk" data-i="${i}" ${t.st?'disabled':''}><b><span class="dif d${Math.min(4,t.d)}" style="display:inline-block;margin:0 6px 0 0;padding:0 8px;border:1px solid;border-radius:10px;font-size:13px">${DIFF[t.d]}${t.team?'・組隊':''}</span>${esc(tTitle(ev))}</b><small>${t.st===1?'已完成':t.st===-1?'失敗':(p=>`${orgCur()} ${p.c}・靈石 ${p.s}・${t.rew.map(rewLb).join('、')}`)(tkPreview(t))}</small></button>`}).join('')}</div>
   <div class="row"><button data-m="org">返回</button><button class="go" data-m="close">關閉</button></div>`);
 }
 function roster(){
@@ -5750,20 +5795,22 @@ function taskDetail(i){
   const ev=EVENTS.find(e=>e.id===t.e),L=lvl()+DLV[t.d]+(ev.d?0:0);
   teamSel=teamSel.filter(id=>roster().some(([available])=>available===id));
   const tb=teamSel.reduce((s,id)=>s+mateB(id),0),n=teamSel.length,sh=t.team?(1+.5*n)/(n+1):1;
-  const est=Math.round(25*tier()*tCm(t));
+  const pv=tkPreview(t,1);
   // 第一行是短標題時改當詳情標題，標題列不再只剩「易任務／中任務」
   const tx=gx(ev.t).split('\n'),tShort=tx.length>1&&tx[0].length<=30;
   modal(`<h3>${tShort?esc(tx[0].replace(/。$/,'')):`${DIFF[t.d]}${t.team?'・組隊':''}任務`}</h3>${tShort?`<p class="small">${DIFF[t.d]}${t.team?'・組隊':''}任務</p>`:''}<p>${esc((tShort?tx.slice(1):tx).join('\n')).replace(/\n/g,'<br>')}</p>
   <h4>任務資訊</h4><ul class="steps">
     <li>發布：${inAcad()?'天衍書院講師':isEvil()?`${sectN()}刑堂`:`${sectN()}任務堂執事`}</li>
     <li>耗時：一個月</li>
-    <li>建議：${REALMS[Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2)))].n}期以上・若要動手，對手強度約比你${DLV[t.d]>0?`高 ${DLV[t.d]} 個小層級`:DLV[t.d]<0?'弱一些':'相當'}</li>
-    <li>${orgCur()}：約 ${est}${t.team?`（全隊共得，你分得約 ${Math.round(est*sh)}）`:''}</li>
+    <li>建議：${REALMS[Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2)))].n}期以上${t.d>=3?'・冒險辦成才有完成獎勵，穩妥的選項只給貢獻與津貼':''}</li>
+    <li>${orgCur()}：${pv.c}${t.team?`（你分到的 ${Math.round(sh*100)}%）`:''}</li>
+    <li>津貼：靈石 ${pv.s}</li>
+    <li>把握：最高 ${pv.best}%（這個難度一般 ${TKLO[t.d]}～${TKC[t.d]+5}%，練得好最高 ${TKCAP[t.d]}%）</li>
     <li>完成獎勵：${t.rew.map(rewLb).join('、')}</li>
     <li>途中可能：額外的丹藥、功法、丹方、符譜、紋譜、器訣、陣譜、殘缺的陣盤、典籍或修為</li>
-    <li>失敗：負傷並記為失敗；中級以上任務仍可得貢獻、靈石與歷練修為補償</li>
+    <li>失敗：拿不到完成獎勵，動手輸了還會負傷；中級以上仍可得少量貢獻、靈石與歷練修為補償</li>
   </ul>
-  ${t.team?`<h4>組隊（最多三人）</h4><p class="small">隊友會讓勝算提高；${orgCur()}依人數分成，但組隊任務的總獎勵比單人多。也可以不組隊，獨吞全部，但要自己扛。</p><div class="seg team-seg">${roster().map(([id,nm])=>`<button data-m="otm" data-id="${id}" class="${teamSel.includes(id)?'on':''}">${nm}</button>`).join('')}</div><p class="small">目前隊友 ${n} 人・勝算+${tb}%・你分得 ${Math.round(sh*100)}%</p>`:''}
+  ${t.team?`<h4>組隊（最多三人）</h4><p class="small">隊友會讓勝算提高；${orgCur()}依人數分成，但組隊任務的總獎勵比單人多。也可以不組隊，獨吞全部，但要自己扛。</p><div class="seg team-seg">${roster().map(([id,nm])=>`<button data-m="otm" data-id="${id}" class="${teamSel.includes(id)?'on':''}">${nm}</button>`).join('')}</div><p class="small">目前隊友 ${n} 人・勝算+${tkTeam(tb)}%・你分得 ${Math.round(sh*100)}%</p>`:''}
   <div class="row"><button data-m="otask">返回清單</button><button class="go" data-m="ogo" data-i="${i}">接下任務</button></div>`);
   S._ti=i;
 }
@@ -5782,15 +5829,16 @@ function acceptTask(i){
 function taskEnd(delta,hurtNow){
   const T=curTask;curTask=null;if(!T||!S.org?.board)return '';
   const t=T.entry||S.org.board.L[T.i];if(!t)return '';
-  const ok=delta>0&&!hurtNow;
+  // 判定沒過就是失敗；不冒險的選項照舊看有沒有得到貢獻
+  const ok=T.out==='win'||T.out!=='fail'&&delta>0&&!hurtNow,safe=T.out==='safe'&&t.d>=3;
   if(ok)S.org.completed=(S.org.completed||0)+1;
   if(!ok){t.st=-1;if(t.d>=2){const cAmt=Math.max(4,Math.round(8*tier()*t.d*.35));const sAmt=Math.max(8,Math.round(([10,22,65,190,500,1200,2500][S.realm]||2500)*(.18+t.d*.06)));const xAmt=Math.max(10,Math.round(rate()*(.25+t.d*.1)));S.org.c=(S.org.c||0)+cAmt;S.org.earned=(S.org.earned||0)+cAmt;S.stones+=sAmt;addXw(xAmt);return `\n任務失敗，但${inSect()?'執事堂':'書院'}念你迎難而上，仍發放苦勞補償：${orgCur()} +${cAmt}、靈石 +${sAmt}、歷練修為 +${xAmt}。`;}return '\n任務失敗。'}
   t.st=1;S.cnt=S.cnt||{};S.cnt.task=(S.cnt.task||0)+1;
   let x='\n任務完成。';if(T.started!=null)practiceGain('task',T.started,.9);
-  if(T.team){const sh=(1+.5*T.team)/(T.team+1),adj=Math.round(delta*sh)-delta;S.org.c=Math.max(0,S.org.c+adj);S.org.earned=(S.org.earned||0)+adj;x+=`與隊友分成後，你分得${orgCur()} ${delta+adj}。`;T.mates.forEach(id=>{if(NPC[id]&&!NPC[id].dead())favAdd(id,5)})}
-  x+=`獎勵：${t.rew.map(giveRew).join('、')}。`;
-  if(t.d>=4||T.team||Math.random()<.65){const sb=[10,22,65,190,500,1200,2500][S.realm]||2500;const stAmt=Math.max(8,Math.round(sb*(.7+t.d*.22)*(.85+Math.random()*.3)));S.stones+=stAmt;x+=`${inSect()?'執事堂':'書院'}另撥津貼靈石 +${stAmt}。`;}
-  if(t.d>=4)x+=awaken('lead',.05);
+  if(T.team){x+=`${orgCur()}已與隊友分過。`;T.mates.forEach(id=>{if(NPC[id]&&!NPC[id].dead())favAdd(id,5)})}
+  x+=safe?`你走了穩妥的路，只領${orgCur()}與津貼。`:`獎勵：${t.rew.map(giveRew).join('、')}。`;
+  {const st=tkStone(t.d,T.out==='win');S.stones+=st;x+=`${inSect()?'執事堂':'書院'}撥下津貼。靈石+${st}。`}
+  if(t.d>=4&&!safe)x+=awaken('lead',.05);
   return x;
 }
 /* ---- 邪教任務 ---- */
@@ -7505,7 +7553,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>符房</b>：上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
 <li><b>符籙品級</b>：一般繪製、坊市買到的都是中品。下品較弱（例如遁地符七成脫身、火球符勝算 +10%），上品較強（例如神行符連下一趟也免耗時、護身符擋傷再加心境）。自動使用的符（神行、護身、遁地、破禁）會先用品級最好的。</li>
 <li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。裝備中的法寶也能直接在「行囊 → 法寶」強化、修復。
-<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數。百藝要第一次歷練回來後才開放，開放後才能強化。<br><b>強化材料</b>（每階不同）：凡、黃階用寒鐵，玄階赤銅，地階星隕鐵，天階星隕鐵＋三階妖丹，仙階星辰砂＋四階妖丹，道階星辰砂＋五階妖丹＋龍鱗碎片。主材用量隨等級由 1 增到 5，地階加倍，天、仙階三倍，道階四倍；妖丹與碎片每次 1 份，+7 以上 2 份。邪教弟子與古魔遺族強化地階時，星隕鐵不夠可用魔晶替代。修復仍用寒鐵、赤銅或星隕鐵 1 塊。<br><b>新材料哪裡來</b>：四階妖丹看守關者、宗門貢獻堂（每月 2 顆）與極難以上任務、黑市（偶爾）、化神委託「查獸群遷徙」，以及元嬰以後的萬妖嶺、墜星湖、古修遺跡；五階妖丹與龍鱗碎片看煉虛的守關者、絕境任務、煉虛委託「鐵匠傳藝」、九幽深處與萬妖嶺，龍鱗碎片偶爾也上拍賣，相當少見。法寶頁最下面有「強化材料哪裡來」可以查。宗門也收四階妖丹與龍鱗碎片換貢獻。<br><b>熔煉</b>：紫電古劍、玄龜古甲、星紋古戒、霜河古劍、青冥與玄黃兩套、龍族秘寶三件、鎮幽古劍，重複得到時會直接熔進原本那件，強化 +1、必定成功、不佔強化次數，最高 +10；已經 +10 就換成材料。本命法寶同樣是 10 次。</li>
+<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數。百藝要第一次歷練回來後才開放，開放後才能強化。<br><b>強化材料</b>（每階不同）：凡、黃階用寒鐵，玄階赤銅，地階星隕鐵，天階星隕鐵＋三階妖丹，仙階星辰砂＋四階妖丹，道階星辰砂＋五階妖丹＋龍鱗碎片。主材用量隨等級由 1 增到 5，地階加倍，天、仙階三倍，道階四倍；妖丹與碎片每次 1 份，+7 以上 2 份。邪教弟子與古魔遺族強化地階時，星隕鐵不夠可用魔晶替代。修復仍用寒鐵、赤銅或星隕鐵 1 塊。<br><b>新材料哪裡來</b>：四階妖丹看守關者、宗門貢獻堂（每月 2 顆）與極難以上任務、黑市（偶爾）、化神委託「查獸群遷徙」，以及元嬰以後的萬妖嶺、墜星湖、古修遺跡；五階妖丹與龍鱗碎片看煉虛的守關者、絕境任務、煉虛委託「鐵匠傳藝」、九幽深處與萬妖嶺，龍鱗碎片偶爾也上拍賣，相當少見。法寶頁最下面有「強化材料哪裡來」可以查。宗門也收四階妖丹與龍鱗碎片換貢獻。<br><b>天工玉</b>（仙階）：強化時打開「天工玉」，每次放一顆，成功率 +15%（最高 100%），用過就沒了，不會增加強化次數；本來就必成時不會用掉。只有宗門極難（兩成）、絕境（五成）任務冒險辦成才有機會得到，坊市、黑市、貢獻堂都不賣。<br><b>熔煉</b>：紫電古劍、玄龜古甲、星紋古戒、霜河古劍、青冥與玄黃兩套、龍族秘寶三件、鎮幽古劍，重複得到時會直接熔進原本那件，強化 +1、必定成功、不佔強化次數，最高 +10；已經 +10 就換成材料。本命法寶同樣是 10 次。</li>
 <li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務，分成四個分頁。</li>
 </ul>
 <p>每一藝都有等級與經驗條，越熟練成功率越高。研讀典籍可以增加心得、覺醒天賦、找到失傳的配方。</p>
@@ -7536,7 +7584,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>宗門</b>：做任務賺貢獻，換功法、丹藥、材料（貢獻堂分丹藥、材料、功法、法寶四頁，預設顯示全部，打開「只看換得起的」可篩選；今年年貢沒繳清時可在這裡繳；「拜入宗門」點宗門先看介紹再決定；入宗後點底部「宗門」，職位、年貢與各項功能都在同一處（年貢的「還差」是扣掉帳上貢獻與靈石可抵後的淨差），離開宗門在「宗門介紹」最下面，「上繳所得」可以選數量；功法只列一行重點，點「詳情」看完整說明）；每個宗門（含書院、邪教）都有三十件自己本業的任務，解法不只打鬥，也有丹、符、器、陣、心境與抉擇；職位從外門到長老，越高洞府越好（閉關加成）；每年要繳年貢，年底先從貢獻帳上代扣，不夠再以靈石補繳（每 1 點貢獻 = 3 靈石）。仍繳不足會記過一次；連續兩年不足，有職位的降一級，外門弟子再記一過；外門弟子連續三年不足才會被逐出。</li>
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
-<li><b>任務失敗</b>：會負傷並記為失敗。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務失敗沒有補償。</li>
+<li><b>任務難度</b>：技能判定（把握）與動手（勝算）用同一套標準，畫面上的數字就是實際機率。一般修士最拿手的那個選項：易 65～75%、中 50～60%、難 35～45%、極難 20～30%、絕境 5～15%；百藝、素質或裝備練得好，最高可到 90、75、60、40、25%。動手時服丹、祭符、靈寵與隊友能再拉高，極難、絕境最好先準備。</li>
+<li><b>任務報酬</b>：清單與每個選項寫的貢獻、靈石就是實際入帳的數字（組隊時是自己分到的那一份）。難任務辦成另得星隕鐵×2，極難星辰砂×2，絕境星辰砂×4；極難的貢獻與津貼 1.4 倍、三成機會有四階妖丹，絕境 2.5 倍、六成機會有四階、五階妖丹或龍鱗碎片。難以上的任務，不冒險的選項只領貢獻與津貼，沒有完成獎勵；極難、絕境走穩妥的路，報酬跟「難」差不多。</li>
+<li><b>任務失敗</b>：判定沒過或動手輸了都算失敗，拿不到完成獎勵，動手輸了還會負傷。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償；「易」的任務只記一點苦勞。</li>
 <li>每十年一次宗門大比；可以叛逃，但會被追捕。</li>
 <li><b>邪教</b>修煉快、貢獻多，但入過邪教正道就不收。</li>
 <li><b>書院</b>：學制三十年，講堂、院試，結業後自由。凡人不能入學，要先到煉氣期；學費依入學時的境界而定（煉氣期 200 靈石）。</li>
@@ -7712,7 +7762,11 @@ function tkFx(fx){
   return o;
 }
 const TKST={gg:['根骨',()=>S.gg*5],wx:['悟性',()=>S.wx*5],xj:['心境',()=>(S.xj-50)/2],alch:['丹道',()=>alchLv()*15],fu:['符道',()=>talLv()*15],qi:['器道',()=>qiLv()*15],zhen:['陣道',()=>zhenLv()*15],realm:['修為',()=>S.realm*8]};
-const tkG=g=>g==null||g===''?gain(10):(+g?gain(+g):'');
+const tkN=g=>g==null||g===''?10:+g||0;
+// out：這次任務辦成（win）、辦砸（fail）或走穩妥的路（safe）
+const tkOut=o=>{if(curTask)curTask.out=o};
+function tkG(g){const n=tkN(g);tkOut('win');return n?gain(n,(curTask?.cm||1)*(curTask?TKWIN[curTask.d]||1:1)):''}
+const tkTag=(c,hd)=>{const p=curTask?.d&&curEv?.sk?tkOptPay(c):null,L=[hd,p&&`${orgCur()} ${p.c}`,p&&`靈石 ${p.s}`,p&&!c.pay.win&&curTask.d>=3&&'無完成獎勵',!p&&curTask?.d&&curEv?.sk&&'不計貢獻'].filter(Boolean);return L.length?`（${L.join('・')}）`:''};
 const isFx=x=>x!=null&&/^\s*((karma|fame|xj)[+-]\d+|st\+\d+|i:\w+(\*\d+)?|hurt\d+|demon\+\d+|xw|gf:[\w?]+|gfp|aw:\w+:\d+)(\s|$)/.test(x);
 const isN=x=>x!=null&&/^\s*-?\d+\s*$/.test(x);
 function tkChoice(line){
@@ -7721,17 +7775,20 @@ function tkChoice(line){
     let kk=p.shift(),lb='';if(!isN(p[1]))lb=p.shift();
     let [wt,g,lt,wm,fx]=p;if(isFx(lt)){fx=lt;lt='';wm=''}else if(isFx(wm)){fx=wm;wm=''}
     const e=()=>lvl()+ +kk;
-    return {t:()=>lb?`${TKB(lb)}（勝算${odds(e())}%）`:win(e()),r:()=>{if(fight(e()))return TKB(wt)+tkFx(fx)+tkG(g);wound(+(wm||4));return TKB(lt||'你負傷而回。')}};
+    const o={kk:+kk,pay:{g:tkN(g),fx,win:1},t:()=>(lb?TKB(lb):'力戰')+tkTag(o,`勝算${odds(e())}%`),r:()=>{if(fight(e()))return TKB(wt)+tkFx(fx)+tkG(g);tkOut('fail');wound(+(wm||4));return TKB(lt||'你負傷而回。')}};
+    return o;
   }
   if(k==='S'){
     let [hd,lb,ok,g,fail,fx]=p;if(isFx(fail)){fx=fail;fail=''}
     const [st,b]=hd.split(' '),D=TKST[st];
-    const pc=()=>Math.round(clamp(+b+D[1](),5,95));
-    return {t:()=>`${TKB(lb)}（${D[0]}・把握${pc()}%）`,r:()=>{const ck=CRAFT_ST[st],cx0=ck?craftXpGet(ck):0;if(chk(pc())){const out=TKB(ok)+tkFx(fx)+tkG(g);return out+craftAfterPass(st,ok,cx0)}return TKB(fail||'你盡力了，事情卻沒能辦成，只記了一點苦勞。')+gain(Math.max(1,Math.round((+g||10)/4)))}};
+    const raw=()=>+b+D[1](),pc=()=>curTask?.d&&curEv?.sk?tkPct(o):Math.round(clamp(raw(),5,95));
+    const o={raw,pay:{g:tkN(g),fx,win:1},t:()=>TKB(lb)+tkTag(o,`把握${pc()}%・${D[0]}`),r:()=>{const ck=CRAFT_ST[st],cx0=ck?craftXpGet(ck):0;if(chk(pc())){const out=TKB(ok)+tkFx(fx)+tkG(g);return out+craftAfterPass(st,ok,cx0)}tkOut('fail');return TKB(fail||'你盡力了，事情卻沒能辦成，只記了一點苦勞。')+gain(Math.max(1,Math.round((+g||10)/4)))}};
+    return o;
   }
   if(k==='C'){
     let [lb,res,g,fx]=p;if(isFx(g)){fx=g;g='0'}
-    return {t:()=>TKB(lb),r:()=>TKB(res)+tkFx(fx)+(+g?gain(+g):'')};
+    const o={pay:{g:+g||0,fx},t:()=>TKB(lb)+tkTag(o),r:()=>{tkOut('safe');return TKB(res)+tkFx(fx)+(+g?gain(+g,(curTask?.cm||1)*(curTask?TKSAFE[curTask.d]||1:1)):'')}};
+    return o;
   }
   return null;
 }
@@ -19221,14 +19278,16 @@ function xtMat(){
 }
 const MAT_SRC=[
   ['地階以下','寒鐵、赤銅、星隕鐵','凡、黃階用寒鐵，玄階赤銅，地階星隕鐵：坊市器鋪、歷練、古修遺跡守關者。'],
-  ['天階','星隕鐵＋三階妖丹','三階妖丹：守關者、萬妖嶺、黑市、宗門極難任務。星隕鐵：坊市器鋪、貢獻堂、古修遺跡守關者。'],
-  ['仙階','星辰砂＋四階妖丹','四階妖丹：守關者、貢獻堂（每月 2 顆）、黑市偶爾、「查獸群遷徙」委託、元嬰以後的萬妖嶺。星辰砂：貢獻堂、黑市、墜星湖。'],
-  ['道階','星辰砂＋五階妖丹＋龍鱗碎片','五階妖丹：煉虛守關者、「鐵匠傳藝」委託、宗門絕境任務、九幽深處。龍鱗碎片：萬妖嶺與巡山大妖、拍賣偶爾、九幽深處。']
+  ['天階','星隕鐵＋三階妖丹','三階妖丹：守關者、萬妖嶺、黑市、宗門極難任務。星隕鐵：坊市器鋪、貢獻堂、古修遺跡守關者、宗門難任務。'],
+  ['仙階','星辰砂＋四階妖丹','四階妖丹：守關者、貢獻堂（每月 2 顆）、黑市偶爾、「查獸群遷徙」委託、元嬰以後的萬妖嶺。星辰砂：貢獻堂、黑市、墜星湖、宗門極難以上任務。'],
+  ['道階','星辰砂＋五階妖丹＋龍鱗碎片','五階妖丹：煉虛守關者、「鐵匠傳藝」委託、宗門絕境任務、九幽深處。龍鱗碎片：萬妖嶺與巡山大妖、宗門絕境任務、拍賣偶爾、九幽深處。'],
+  ['天工玉','天工玉','強化時放一顆，成功率 +15%。只有宗門極難、絕境任務冒險辦成才有機會得到。']
 ];
 function matSrc(){
-  modal(`<h3>強化材料哪裡來</h3><ul class="items">${MAT_SRC.map(([g,m,t],i)=>`<li><div><b>${i?tn(i+3,m):`地階以下　${m}`}</b><small>${t}</small></div></li>`).join('')}</ul><p class="small">主材用量隨強化等級增加：天、仙階三倍，道階四倍。妖丹與碎片每次 1 份，+7 以上 2 份。</p><div class="row"><button data-m="close">返回</button></div>`);
+  modal(`<h3>強化材料哪裡來</h3><ul class="items">${MAT_SRC.map(([g,m,t],i)=>`<li><div><b>${i===4?itCard('tgy'):i?tn(i+3,m):`地階以下　${m}`}</b><small>${t}</small></div></li>`).join('')}</ul><p class="small">主材用量隨強化等級增加：天、仙階三倍，道階四倍。妖丹與碎片每次 1 份，+7 以上 2 份。</p><div class="row"><button data-m="close">返回</button></div>`);
 }
 OH.matsrc=()=>matSrc();
+OH.enhjade=()=>{enhJade=!enhJade;const y=$('card').scrollTop;/法寶/.test($('card').querySelector('h3')?.textContent||'')?artModal():qiModal();$('card').scrollTop=y};
 
 // 新版可先靠遊歷取得 xt2。領獎不應替玩家走完首次外出。
 function xtTakeReward(st,cl){
@@ -31753,7 +31812,7 @@ function pgForge(c){
     main=forge;main.className='go';main.textContent=!forge.disabled?'開爐煉製':lockL?'造詣不足':lockR?'境界不足':'材料不足';
     help.push(pgEl(`<p>屬性輔材：${Object.entries(ELMAT).map(([e,id])=>`${e}用${ITEMS[id].n}`).join('、')}。遇到相剋的對手，勝算再 +15%（火剋寒、寒剋火、雷剋邪祟）。</p>`),pgEl('<p>靈紋：學會符籙的攻、守、聚、心、土、遁紋後，才能篆刻在法寶上。</p>'));
     if(runes)help.push(pgEl(`<p>${S.tal.runes.filter(r=>MODD[r]).map(r=>`${r}：${MODD[r]}`).join('　')}</p>`));
-  }else box.append(...(pgQi==='fix'?fix:ride));
+  }else{if(pgQi==='fix'&&jadeRow())box.append(pgEl(jadeRow()));box.append(...(pgQi==='fix'?fix.filter(e=>!e.matches('.jade')):ride))}
   pgShell(c,'qi',{title:'煉器',right:pgLv(QTITLE[l],S.qi.xp,QLV[l+1]),help,back:'craft',backName:'百藝',main});
 }
 // 陣法清單：學會的做成卡片放前面，沒學的只留一行
@@ -31788,13 +31847,13 @@ function pgBoard(c){
   const tab=pgTask==='call'&&nC?'call':pgTask==='hall'||!nC?'hall':'call';H.forEach(e=>e.remove());
   const box=document.createElement('div');box.className='pg-list tight';
   if(tab==='call')for(const b of [...call.children]){b.className='pg-card pg-task call';box.append(b)}
-  else [...hall.children].forEach((b,i)=>{const t=L[i],ev=EVENTS.find(e=>e.id===t.e),d=b.querySelector('.dif');b.className='pg-card pg-task pg-r';
-    b.innerHTML=`<div><b>${d.outerHTML}${esc(tTitle(ev).replace(/^任務牌：/,'').replace(/。$/,''))}</b><small>${t.st===1?'已完成':t.st===-1?'<span class="warn">失敗</span>':t.rew.map(x=>itMark(rewLb(x))).join('、')}</small></div>${t.st?'':`<span class="pg-price">${Math.round(25*tier()*tCm(t))}</span>`}`});
+  else [...hall.children].forEach((b,i)=>{const t=L[i],ev=EVENTS.find(e=>e.id===t.e),d=b.querySelector('.dif'),p=t.st?null:tkPreview(t);b.className='pg-card pg-task pg-r';
+    b.innerHTML=`<div><b>${d.outerHTML}${esc(tTitle(ev).replace(/^任務牌：/,'').replace(/。$/,''))}</b><small>${t.st===1?'已完成':t.st===-1?'<span class="warn">失敗</span>':`靈石 ${p.s}<br>${t.rew.map(x=>itMark(rewLb(x))).join('、')}`}</small></div>${t.st?'':`<span class="pg-price tk-c"><small>${orgCur()}</small>${p.c}</span>`}`});
   if(tab==='hall')box.append(...hall.children);
   call?.remove();
   hall.replaceWith(pgEl(`<div class="tabs">${pgBtn('pgtask','call',`找上門 ${nC}`,tab==='call'?'on':'')}${pgBtn('pgtask','hall',`${inAcad()?'書院委託':'任務堂'} ${L.filter(t=>!t.st).length}`,tab==='hall'?'on':'')}</div>`),box);
   if(!nC)c.querySelector('[data-m=pgtask]').disabled=true;
-  pgShell(c,'task',{title:inAcad()?'書院委託':'宗門任務',right:pgCtr(),help:[help,pgEl(`<p>右側金字是完成後約可得的${orgCur()}。點任務可看詳情與組隊。</p>`)],back:'sect',backName:'宗門'});
+  pgShell(c,'task',{title:inAcad()?'書院委託':'宗門任務',right:pgCtr(),help:[help,pgEl(`<p>右側金字是完成後實際入帳的${orgCur()}，看你選哪個做法。點任務可看詳情、把握與組隊。</p>`)],back:'sect',backName:'宗門'});
 }
 function pgTrade(c){
   const seg=c.querySelector('.ex-tabs'),aff=c.querySelector('.ex-aff'),ul=c.querySelector('.items'),p=c.querySelector('h3').nextElementSibling,L=shopList(),left=quota()?duesLeft():0;
@@ -32029,6 +32088,7 @@ function pgArt(c){
   const sec=pgSecs(c),help=sec[0].els,eqs=['wpn','arm','acc'].map(s=>[s,eqA(s)]),find=k=>sec.find(x=>x.t.startsWith(k)),tot=find('裝備中').els[0],[t1,t2]=tot.innerHTML.split('<br>'),lis=[...find('裝備中').els[1].children],natal=find('本命法寶'),forge=!h2Lock('qi');
   const box=document.createElement('div');box.className='pg-list';
   box.append(pgEl(`<div class="pg-slots">${eqs.map(([s,a])=>`<div class="${a?'on':''}"><small>${SLOTN[s]}</small>${a?tnm(a.gr,esc(a.n))+artPlus(a):'空'}</div>`).join('')}</div>`),pgEl(`<p class="small">${t1.replace(/^裝備合計：/,'')}</p>`));
+  if(forge&&jadeRow()&&S.arts.some(enhLeft))box.append(pgEl(jadeRow()));
   eqs.forEach(([s,a],i)=>{if(!a)return;const li=lis[i],un=li.querySelector('button'),bs=[un];
     un.textContent='卸下';
     const o=ORE(a.gr),left=enhLeft(a),L=[];
@@ -32212,10 +32272,10 @@ function pgIntroPage(c){
 
 function pgTask1(c,i){
   const t=board()[i],ev=EVENTS.find(e=>e.id===t.e),li=k=>[...c.querySelectorAll('.steps li')].find(e=>e.textContent.startsWith(k)),txt=k=>li(k)?.innerHTML.replace(/^[^：]*：/,'')||'',ps=[...c.querySelectorAll(':scope>p')],story=ps.find(p=>!p.classList.contains('small')),seg=c.querySelector('.team-seg'),go=c.querySelector('[data-m=ogo]'),n=teamSel.length,h=c.querySelector('h3').textContent.replace(/^任務牌：/,'');
-  const [sug,...rest]=txt('建議').split('・'),need=Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2))),box=pgBox(story,pgEl(pgKv([[orgCur(),`約 ${Math.round(25*tier()*tCm(t))}`],['耗時','一個月'],t.team?['你分得',`${Math.round((1+.5*n)/(n+1)*100)}%`]:['難度',DIFF[t.d]]])));
+  const [sug,...rest]=txt('建議').split('・'),need=Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2))),box=pgBox(story,pgEl(pgKv([[orgCur(),txt(orgCur()).replace(/（.*/,'')],['靈石',txt('津貼').replace('靈石 ','')],['最高把握',txt('把握').match(/\d+%/)[0]]])));
   story.classList.add('pg-story');
-  box.append(pgEl(`<section class="pg-card"><b>完成獎勵</b><small class="pg-txt">${txt('完成獎勵')}</small></section>`),pgEl(`<section class="pg-card"><b class="${need>S.realm?'warn':''}">建議${sug}</b><small>${rest.join('・')}。失敗會負傷，並記為失敗。</small></section>`));
-  if(seg){const bs=[...seg.children],e=pgEl(`<section class="pg-card"><div class="pg-r"><b>組隊</b><span class="pg-sub">隊友 ${n}／3・勝算 +${teamSel.reduce((a,id)=>a+mateB(id),0)}%</span></div></section>`);e.append(pgBtns(bs,3));box.append(e)}
+  box.append(pgEl(`<section class="pg-card"><b>完成獎勵</b><small class="pg-txt">${txt('完成獎勵')}</small></section>`),pgEl(`<section class="pg-card"><b class="${need>S.realm?'warn':''}">建議${sug}</b><small>耗時一個月。${txt('把握').replace(/^最高 \d+%（(.*)）$/,'$1')}。${rest.length?rest.join('・')+'。':''}</small></section>`));
+  if(seg){const bs=[...seg.children],e=pgEl(`<section class="pg-card"><div class="pg-r"><b>組隊</b><span class="pg-sub">隊友 ${n}／3・勝算 +${tkTeam(teamSel.reduce((a,id)=>a+mateB(id),0))}%・分得 ${Math.round((1+.5*n)/(n+1)*100)}%</span></div></section>`);e.append(pgBtns(bs,3));box.append(e)}
   const help=[pgEl(`<p>發布：${txt('發布')}</p>`),pgEl(`<p>途中可能另得：${txt('途中可能')}。</p>`),pgEl(`<p>失敗：${txt('失敗')}。</p>`)];if(seg)help.push(pgEl(`<p>${ps.find(p=>/^隊友會/.test(p.textContent)).innerHTML}</p>`));
   go.className='go';pgPut(c,box);
   pgShell(c,'task1',{title:/任務$/.test(h)&&h.length<9?tTitle(ev).slice(0,10):h,right:`<span class="${t.d>=4?'warn':''}">${DIFF[t.d]}${t.team?'・組隊':''}</span>`,help,label:'返回',main:go});
