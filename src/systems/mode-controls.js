@@ -20,10 +20,7 @@ $('card')?.addEventListener('click', e => {
       fateSelId = '';
       openFatePick();
     } else {
-      fadeCloseModal(() => {
-        S.fate = { id: 'free', done: true, mail: null, hist: [], nextDailyM: 9999999 };
-        save(); render();
-      });
+      modeFree();
     }
   } else if (m === 'mode_back') {
     e.stopImmediatePropagation();

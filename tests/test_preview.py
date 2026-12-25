@@ -38,8 +38,8 @@ with sync_playwright() as pw:
     def snapshot():return p.evaluate('JSON.stringify(Object.entries(window.localStorage).sort())')
     tap('[data-m=introok]')
     p.fill('#nmIn','原進度')
-    for k in ['begin','mode_select][data-id=free','mode_confirm']:tap('[data-m='+k+']')
-    p.wait_for_timeout(700)
+    for k in ['begin']:tap('[data-m='+k+']')
+    p.wait_for_timeout(1500)
     p.evaluate("localStorage.setItem('setting','unchanged');localStorage.setItem('jiuxiao_map_rebased_v1_slot_4',localStorage.getItem('jiuxiao_map_rebased_v1_slot_1'))")
     before=snapshot()
     assert '原進度' in before

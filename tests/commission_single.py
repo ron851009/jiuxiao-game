@@ -36,7 +36,7 @@ with sync_playwright() as pw:
             board()
         press('[data-m=introok]')
         p.fill('#nmIn','驗收')
-        for k in ['begin','mode_select][data-id=free','mode_confirm']:press('[data-m='+k+']')
+        for k in ['begin']:press('[data-m='+k+']')
         p.wait_for_timeout(500)
         seed=saved()
         cards=[dict(k=k,slot=i,amt=amt) for i,(k,amt) in enumerate(zip(['5-0','5-1','5-3','h14','5-4'],[720,816,864,960,1440]))]

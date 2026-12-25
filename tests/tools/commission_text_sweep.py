@@ -44,7 +44,7 @@ with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844},service_workers='block');errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html; charset=utf-8') if r.request.url == URL else r.abort())
     pg.goto(URL); pg.locator('[data-m=introok]').click(); pg.fill('#nmIn','掃描')
-    pg.locator('[data-m=begin]').click(); pg.locator('[data-m=mode_select][data-id=free]').click(); pg.locator('[data-m=mode_confirm]').click()
+    pg.locator('[data-m=begin]').click(); pg.wait_for_timeout(500);
     pg.wait_for_timeout(800)
     r=json.loads(pg.evaluate("s=>window.__ev(s)",JS))
     print('委託',r['n'],'畫面',r['screens'],'問題',r['nb'])

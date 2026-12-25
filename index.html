@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.75"}
+html.jx-test{--jx-test:"-test.77"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"轉場不透字；試玩選單多人物圖、仙階標籤與巔峰守關驗收。";display:block}
+html.jx-test .foot::before{content:"封面改水墨色調、無框淡線、淡出轉場；選存檔頁同色。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -186,11 +186,25 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 #h2 .h2-fnote{align-self:flex-start;margin:6px 0 0;padding:3px 10px;border-radius:7px;background:#0d0f0ecc;font-size:12.5px;line-height:1.5;color:#e4d3ab}
 .face-bar{position:fixed;z-index:30;left:50%;top:calc(var(--safe-top) + 92px);width:min(412px,calc(100% - 24px));transform:translateX(-50%);display:flex;align-items:center;gap:6px;border:1px solid #6d5a34;border-radius:12px;background:#141816e6}.face-bar button{flex:none;width:46px;height:50px;border:0;background:none;color:var(--gold);font-size:28px}.face-bar p{flex:1;margin:0;text-align:center;font-size:15px;line-height:1.4}.face-bar small{display:block;font-size:12px}.face-bar .g{color:#8fcfa6}.face-bar .r{color:#f08a7b}
 .tip-card{position:fixed;z-index:30;left:50%;top:calc(var(--safe-top) + 104px);width:min(408px,calc(100% - 28px));transform:translateX(-50%);padding:14px 16px;border:1px solid #a07a3c;border-radius:14px;background:#1a1b17f5;box-shadow:0 10px 30px #000a;animation:fade .3s ease}.tip-card p{margin:0 0 12px;font-size:15.5px;line-height:1.6;color:var(--ink)}.tip-card div{display:flex;gap:10px}.tip-card button{flex:1;min-height:46px;border:1px solid #5c635e;border-radius:10px;background:none;color:var(--ink);font-size:15.5px}.tip-card button.go{border-color:var(--gold);background:var(--gold);color:#1a1408;font-weight:700}
-#cover{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ink);background:linear-gradient(#0d0f0e66,#0d0f0e00 26%,#0d0f0e00 42%,#0d0f0ee6 74%,#0d0f0e),url(./img/art/wild.webp) 38% 40%/cover #0d0f0e}#cover::backdrop{background:#0d0f0e}
-.cv-in{height:100%;max-width:440px;margin:0 auto;padding:calc(var(--safe-top) + 7vh) 18px calc(14px + var(--safe-bot));display:flex;flex-direction:column;gap:12px;overflow-y:auto}.cv-in header{text-align:center;margin-bottom:auto}.cv-in h1{margin:0;font-size:46px;letter-spacing:.08em;line-height:1.3;color:#f6eedb;text-shadow:0 2px 14px #000,0 0 3px #000}.cv-in header p{margin:2px 0 0;font-size:16px;color:#efe4c8;text-shadow:0 1px 6px #000,0 0 2px #000}
-.cv-tip{padding:14px 16px;border:1px solid #6d5a34;border-radius:16px;background:#141816f2}.cv-tip>b{font-size:19px;color:var(--gold)}.cv-tip p{margin:3px 0 0;font-size:14.5px;line-height:1.55;color:#cfc8b8}.cv-tip p.r{color:#f0a08f}.cv-tip ol{list-style:none;margin:10px 0;padding:0;display:grid;gap:7px}.cv-tip li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.4}.cv-tip svg,.cv-tip img{flex:none;width:34px;height:34px;border-radius:9px}.cv-tip svg{padding:6px;background:#2c352f;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.cv-tip>div{display:flex;gap:10px;margin-top:10px}.cv-tip button{flex:1;min-height:44px;border:1px solid #5c635e;border-radius:10px;background:none;color:var(--ink);font-size:15px}.cv-tip [data-cv=code]{border-color:var(--gold);color:var(--gold);font-weight:700}
-.cv-in footer{text-align:center}.cv-in footer .go{width:100%;min-height:56px;border:1px solid var(--gold);border-radius:13px;background:var(--gold);color:#1a1408;font-size:20px;font-weight:900}.cv-in footer .go:focus{outline:0}.cv-in footer small{display:block;margin-top:8px;font-size:12.5px;color:#a19c8f}
-@media(max-height:620px){.cv-in{padding-top:calc(var(--safe-top) + 14px);gap:8px}.cv-in h1{font-size:34px}.cv-tip{padding:10px 14px}.cv-tip ol{margin:7px 0;gap:5px}.cv-tip li{font-size:15px}.cv-tip svg,.cv-tip img{width:29px;height:29px}.cv-tip p{font-size:13.5px}.cv-in footer .go{min-height:50px}.cv-in footer small{margin-top:4px}}
+/* 封面字型：Noto Serif TC Light 只留封面用到的 11 個字（SIL Open Font License 1.1） */
+@font-face{font-family:"JX Cover";font-weight:300;src:url(data:font/woff2;base64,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) format("woff2")}
+:is(#cover,#coverOut){position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ink);background:#0d0f0e;overflow:hidden}:is(#cover,#coverOut){display:flex;flex-direction:column}#cover::backdrop{background:#0d0f0e}:is(#cover,#coverOut) button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+/* 圖是 1:1，人物腳底在 78.1%、塔頂在 12%：讓腳底貼齊遊戲名上緣，塔與人物永遠完整 */
+.cv-art{position:relative;flex:1 1 0;min-height:0;container-type:size}.cv-art img{--w:min(177.8cqw,calc((100cqh - var(--safe-top) - 6px)*1.507));position:absolute;left:50%;bottom:calc(var(--w)*-.215);width:var(--w);height:var(--w);max-width:none;transform:translateX(-50%)}.cv-art::after{content:"";position:absolute;inset:0 0 -200px;background:linear-gradient(90deg,#0d0f0ed9,#0d0f0e00 13%,#0d0f0e00 87%,#0d0f0ed9),linear-gradient(#0d0f0ecc,#0d0f0e00 90px)}
+.cv-in{position:relative;flex:none;padding:0 max(14px,calc(50vw - 206px)) calc(8px + var(--safe-bot));text-align:center}.cv-in::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-30px;bottom:0;background:linear-gradient(#0d0f0e00,#0d0f0e66 60px,#0d0f0ed9 120px,#0d0f0e 200px)}
+.cv-in h1{margin:0;font:300 min(43px,11vw)/1.45 "JX Cover","Noto Serif TC",serif;letter-spacing:.3em;text-indent:.3em;white-space:nowrap;color:#f0e8d6;text-shadow:0 0 18px #0d0f0e,0 2px 10px #0d0f0e}.cv-sub{margin:0 0 10px;font:300 13.5px/1.5 "JX Cover","Noto Serif TC",serif;letter-spacing:.34em;text-indent:.34em;color:#cfc6b2;text-shadow:0 1px 5px #000}.cv-sub span{display:inline-block;width:1.2em}
+/* 道途兩格：沒有外框，上下各一條往兩側淡掉的細線 */
+.cv-c{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;margin:0 0 11px;padding:6px 15px;border:0;border-radius:0;background:linear-gradient(90deg,#1f242100,#1f2421e6 22%,#1f2421e6 78%,#1f242100);text-align:center}.cv-c::before,.cv-c::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,#d8b06700,#d8b067b0 30%,#d8b067b0 70%,#d8b06700)}.cv-c::before{top:0}.cv-c::after{bottom:0}.cv-c b{display:block;font-size:19px;font-weight:700;line-height:1.35;letter-spacing:.08em;text-indent:.08em;color:#f0e8d6}.cv-c small{display:block;font-size:13.5px;line-height:1.45;color:#b9b3a3}.cv-c.off b,.cv-c.off small{color:#9a968b}.cv-c.off::before,.cv-c.off::after{background:linear-gradient(90deg,#8d8a8000,#8d8a80a0 30%,#8d8a80a0 70%,#8d8a8000)}.cv-c:active{filter:brightness(1.25)}.cv-c.off:active{filter:none}
+:is(#cover,#coverOut) .cv-b .go,:is(#cover,#coverOut) .cv-st li .go{background:var(--gold);border-color:var(--gold)}:is(#cover,#coverOut) .go{color:#1a1408}:is(#cover,#coverOut) .go:focus{outline:0}:is(#cover,#coverOut) .go b{color:#1a1408}:is(#cover,#coverOut) .go small{color:#3d2f12}:is(#cover,#coverOut) .cv-c.go{background:linear-gradient(90deg,#d8b06700,#d8b06752 25%,#d8b06752 75%,#d8b06700)}:is(#cover,#coverOut) .cv-c.go b{color:#ffe6b0}:is(#cover,#coverOut) .cv-c.go small{color:#e6dbc2}.cv-c.go::before,.cv-c.go::after{background:linear-gradient(90deg,#d8b06700,#d8b067 25%,#d8b067 75%,#d8b06700)}
+.cv-b{display:flex;gap:8px}.cv-b button{flex:1;min-width:0;min-height:54px;padding:4px 8px;border:1px solid #5c635e;border-radius:14px;background:#151916;font-size:16px;line-height:1.3}.cv-b .go{flex:1.9}.cv-b b{display:block;font-size:17.5px;letter-spacing:.08em}.cv-b small{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-v{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin:2px 0 0;font-size:12.5px;color:#a19c8f}.cv-v button{min-height:34px;padding:0 0 0 14px;border:0;background:none;font-size:13px}:is(#cover,#coverOut) .cv-v button{color:#cfc6b2}
+.cv-sh{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;background:#050706b8}.cv-st{width:100%;max-width:440px;max-height:calc(100% - var(--safe-top) - 10px);overflow-y:auto;padding:16px 16px calc(14px + var(--safe-bot));border-top:1px solid #6d5a34;border-radius:18px 18px 0 0;background:#141816;text-align:left}.cv-st>b{font-size:19px;color:#f0e8d6}.cv-st p{margin:3px 0 0;font-size:14.5px;line-height:1.55;color:#cfc8b8}.cv-st .r{color:#f0a08f}:is(#cover,#coverOut) button.r{border-color:#b9685a;color:#f0a08f}.cv-st>.cv-b{margin-top:10px}.cv-st>.cv-b button{min-height:48px}
+.cv-st ol{list-style:none;margin:10px 0;padding:0;display:grid;gap:7px}.cv-st ol li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.4}.cv-st svg,.cv-st img{flex:none;width:34px;height:34px;border-radius:9px}.cv-st svg{padding:6px;background:#2c352f;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.cv-st ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.cv-st ul li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:6px 10px 6px 13px;border:1px solid #3d453f;border-radius:14px;background:#1b201d}.cv-st ul li>div{min-width:0}.cv-st li b{font-size:17px;color:#f0e8d6}.cv-st li em{margin-left:9px;font-style:normal;font-size:14.5px;color:var(--gold);white-space:nowrap}.cv-st li small{display:block;font-size:13px;line-height:1.45;color:#b9b3a3}.cv-st li i{font-style:normal}.cv-st li button{flex:none;min-width:70px;min-height:44px;border:1px solid #7d6430;border-radius:11px;background:none;font-size:15.5px;font-weight:700}.cv-st ul .n{border-style:dashed;background:none}
+.cv-st textarea{display:block;width:100%;margin-top:10px;padding:8px;border:1px solid #3d453f;border-radius:11px;background:#0d0f0e;color:#cfc8b8;font:13px/1.4 monospace;resize:none;-webkit-user-select:text;user-select:text}
+@media(max-height:620px){.cv-in h1{line-height:1.3}.cv-sub{margin-bottom:7px}.cv-c{min-height:54px;margin-bottom:9px}.cv-b button{min-height:50px}.cv-v{min-height:30px}.cv-st{padding-top:12px}.cv-st ul{gap:6px;margin-top:7px}.cv-st ul li{min-height:54px;padding-top:4px;padding-bottom:4px}.cv-st ol{margin:7px 0;gap:5px}.cv-st ol li{font-size:15px}.cv-st svg,.cv-st img{width:29px;height:29px}.cv-st p{font-size:13.5px}}
+/* 新玩家的介紹頁：後面接著看到壓暗的封面圖 */
+body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;background:url(./img/art/cover.webp) 50% 0/max(178vw,60vh) auto no-repeat #0d0f0e}
 #h2 .h2-tide{color:#ffb3a6;font-size:13px;padding:6px 12px;min-height:36px;margin-top:6px;border:1px solid #8a3a30;border-radius:8px;background:#3a1512e6}
 .h2-low{position:relative;margin-top:auto;display:grid;gap:8px;padding-top:40px}
 .h2-low::before{content:"";position:absolute;inset:0 -16px -10px;background:linear-gradient(#0d0f0e00,var(--bg) 88px);z-index:-1}
@@ -708,7 +722,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.80</span>：場景圖轉場改成先全黑再淡入，不會透出後面的文字。修正萬壽玄元丹在境界不足時，說明誤寫成「已服滿三枚」。</p>
+  <p class="foot"><span class="jx-release">V17.6.81</span>：封面調成和遊戲一樣的水墨色調，進遊戲時慢慢淡出，不再突然切換；自由問道會先列出所有存檔，可挑一個繼續，或開新角色。</p>
 </section>
 </div>
 
@@ -1209,7 +1223,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   }else if(tipScenes.includes(previewScene)){
     if(/^oldFate/.test(previewScene))initFate(previewScene==='oldFateA'?'revenge':'cure');
     else if(previewScene==='tipBak'){S.realm=2;S.flags.bakR=1;tipBak()}
-    else coverShow(previewScene==='tipIos'?'ios':'android',false);
+    else coverShow(previewScene==='tipIos'?'ios':'android',false,true);
   }else if(artScenes.includes(previewScene)){
     const jy=i=>EVENTS.find(e=>e.id==='tn_'+i),at=id=>AREAS.find(a=>a.id===id),[k,x]=previewScene.split('_');
     S.realm=6;S.stage=2;S.gg=9;S.xj=95;S.stones=99999;S.bag={calm:2,hus:2,heal:3};S.talent=['naling'];S.flags.xt={xt7:1};S.law={star:1};
@@ -2057,7 +2071,7 @@ const RTAB=[['ren','人族','宗門貢獻+15%；正道一視同仁；金丹以�
 ['mo','古魔遺族','減傷+10%、勝算+5%，鑄骨後修煉+5%，境界越高魔紋越強','心魔關−5%、天劫雷傷+10%；正道排斥，要靠名聲因果洗白','正道人物提防你（好感−15）；邪教的紅綃、無名視你為同類（+10）；洗白後如常']];
 function introThen(f){
   modal(`<h3>九霄修仙錄</h3><p>你將扮演一個修仙者的一生。<b class="gold">真正的對手是壽元</b>：閉關、歷練、煉丹，每件事都要花時間，年歲到了壽元上限就會坐化。</p><p>目標是在壽元耗盡前一路突破：凡人 → 煉氣 → 築基 → 金丹 → 元嬰 → 化神 → 煉虛。境界越高，壽元越長。</p><p>死後進入輪迴；金丹及以上可隨機繼承一項「前世印記」，未達金丹則不保留天資。無論境界，世界都會接著上一世繼續走。天資可無限次重擲。</p><p class="small">遊戲中隨時可按右上角「玩法說明」查看各項玩法。</p><div class="row"><button class="go" data-m="introok">確定，開始選角色</button></div>`);
-  introNext=f}
+  document.body.classList.add('cv-bg');introNext=f}
 let introNext=null;
 function creation(mark,keep=false){
   inherit=mark||null;creating=true;
@@ -7591,7 +7605,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>古魔遺族：減傷 +10%、勝算 +5%，築基覺醒古魔血脈後修煉 +5%，境界越高魔紋越多越強（沒覺醒「控魔」時，每道魔紋衝關 −1%）；但心魔關 −5%、天劫雷傷 +10%，正道宗門有戒心。可以靠行善、名聲洗白。</li>
 <li>半妖與古魔遺族的境界名稱、突破用語都和人族不同，大圓圈下方會標註「相當於人族…」。</li>
 </ul></li>
-<li><b>入道方式</b>：創角完成後選擇這一世的模式，目前開放<b>自由問道</b>，照自己的步調修仙，沒有主線約束。<b>執念入道重新製作中，暫未開放</b>；以前開始的執念存檔照樣可以讀取、繼續遊玩，跟著首頁的「主線」提示走就行。</li>
+<li><b>入道方式</b>：在封面選，目前開放<b>自由問道</b>，照自己的步調修仙，沒有主線約束。<b>執念入道重新製作中，暫未開放</b>；以前開始的執念存檔照樣可以讀取、繼續遊玩，跟著首頁的「主線」提示走就行。</li>
 <li><b>創角擲骰</b>：天資可無限次重擲，滿意了再入山修行。前世印記固定，不受重擲或半妖的對應天資修正影響。</li>
 <li><b>靈根</b>：決定修煉速度。天靈根最快，再來是雙、三、四靈根，偽靈根最慢（不到天靈根的三分之一）。四靈根、偽靈根閉關較易頓悟，服用增加修為的丹藥藥效也較好（四靈根 +20%、偽靈根 +35%），而且大器晚成、壽元較長（四靈根 +5%、偽靈根 +10%）。</li>
 <li><b>根骨</b>：影響壽元、戰鬥勝算、逃跑把握、突破。</li>
@@ -7830,7 +7844,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>存檔碼備份與跨裝置</b>：各槽位皆可獨立匯出／匯入 JXXL1: 存檔碼（匯入只會覆蓋目前選中的槽位，不影響其他槽位）。存檔碼內容不完整會直接拒絕匯入；萬一載入時出錯，原本的存檔會自動還原。</li>
 <li><b>未儲存提醒</b>：如果瀏覽器拒絕寫入（空間不足、隱私模式等），狀態列會出現紅字「尚未儲存」，存檔視窗也會提醒，請先複製存檔碼備份。</li>
 <li>本機槽位僅存在這台裝置的瀏覽器裡，換手機、換瀏覽器或清除瀏覽資料都會讓本機存檔消失，重要進度請記得匯出存檔碼備份。每升一個大境界、或距離上次提醒滿 7 天，首頁會提醒一次；按「立即匯出」直接到存檔頁的備份區。</li>
-<li><b>加到主畫面</b>（手機）：iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 按右上角選單 →「加到主畫面」。之後從圖示進來就是全螢幕，存檔也較不易被清除。打開遊戲的封面會教一次，不想看可以按「不再提示」。<b>iPhone 主畫面版的存檔和 Safari 是分開的</b>：最好先加好再開始玩；已經玩了的，先在 Safari 匯出存檔碼，再到主畫面版按「已有存檔？匯入」貼上。</li>
+<li><b>封面</b>：「繼續遊戲」直接回到上次玩的角色；「自由問道」會列出所有存檔，可以挑一個繼續，或開新角色（會放到空的槽位）。五格都滿時，要選一格取代；舊角色會留到新角色按下「入山修行」才被取代，確認頁可以先複製存檔碼。</li>
+<li><b>加到主畫面</b>（手機）：iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 按右上角選單 →「加到主畫面」。之後從圖示進來就是全螢幕，存檔也較不易被清除。第一次打開遊戲時，封面會教一次；之後可以按封面右下角的「加到主畫面玩更好」再看。<b>iPhone 主畫面版的存檔和 Safari 是分開的</b>：最好先加好再開始玩；已經玩了的，先在 Safari 匯出存檔碼，再到主畫面版的封面按「匯入存檔」貼上。</li>
 </ul>
 </div></details>
 
@@ -18171,7 +18186,7 @@ jyEl();
 /* 02 心結卡住時：主畫面預估顯示停滯 */
 {const r0=render;render=function(){const out=r0.apply(this,arguments);try{if(S&&!S.dead&&typeof fateBlocked==='function'&&fateBlocked()&&!atNeck()&&S.xw>=Math.floor(need()*.9)){for(const k of ['p1','p12','p120','p600','p1200']){const e=$(k);if(e)e.textContent='心結未解・修為停滯'}}}catch(e){}return out}}
 /* 07 選模式前重新整理：重新打開選擇視窗 */
-{const r0=render;render=function(){if(S&&S.fate&&S.needMode)delete S.needMode;return r0.apply(this,arguments)}}
+{const r0=render;render=function(){if(S)document.body.classList.remove('cv-bg');if(S&&S.fate&&S.needMode)delete S.needMode;return r0.apply(this,arguments)}}
 {const st0=start;start=function(d){const out=st0.apply(this,arguments);setTimeout(()=>{try{if(S&&S.needMode&&!S.fate&&!S.dead&&!creating)openModePick()}catch(e){}},0);return out}}
 /* 託人照料：記下開始時間、顯示已照料與剩餘年數 */
 const careMo=n=>{n=Math.max(0,Math.round(n));const y=Math.floor(n/12),m=n%12;return y?`${y} 年${m?m+' 個月':''}`:`${m} 個月`};
@@ -30900,18 +30915,25 @@ function resolveFateMail(fnName) {
 
 // 執念入道暫時關閉入口：改成 true 就重新開放。資料、劇情與舊存檔的流程都保留（說明頁原文在 tests/fate-guide.txt）。開機讀檔時會先用到，所以用 var
 var FATE_OPEN=false;
+// 封面已經選了自由問道，創角後不再問一次；執念入道重新開放時才回到下面的選擇頁
+function modeFree() {
+  const f = () => {
+    S.fate = { id: 'free', done: true, mail: null, hist: [], nextDailyM: 9999999 };
+    save(); render();
+  };
+  $('modal').open ? fadeCloseModal(f) : f();
+}
 function openModePick() {
+  if (!FATE_OPEN) { modeFree(); return; }
   modeSel = '';
   fateSelId = '';
   modal(`<h3>選擇入道方式</h3>
     <p style="font-size:13.5px;color:var(--dim);margin:0 0 6px">踏入仙途之前，先點選你這一世的模式，再按「確定」：</p>
     <div class="fate-mode-grid">
-      ${FATE_OPEN ? `<button type="button" class="fate-mode-btn" data-m="mode_select" data-id="fate" aria-pressed="false">
+      <button type="button" class="fate-mode-btn" data-m="mode_select" data-id="fate" aria-pressed="false">
         <b>執念入道</b>
         <small>背負開局執念，煉氣、築基、金丹穿插紮實主線小任務與大境界大任務，並須於金丹中期了結心結。</small>
-      </button>` : `<button type="button" class="fate-mode-btn" data-m="mode_select" data-id="fate" disabled>
-        <b>執念入道・重新製作中，敬請期待</b>
-      </button>`}
+      </button>
       <button type="button" class="fate-mode-btn" data-m="mode_select" data-id="free" aria-pressed="false">
         <b>自由問道</b>
         <small>不背負開局執念與主線指引，直接進入原本高自由度的沙盒修仙模式。</small>
@@ -30992,9 +31014,9 @@ function renderFateBar() {
   tag.textContent = '主線';
   if (!S.fate) {
     bar.classList.add('ready');
-    txt.textContent = FATE_OPEN ? '選擇「執念入道」或「自由問道」' : '選擇入道方式';
-    sub.textContent = '點擊開啟開局模式選擇視窗';
-    act.textContent = '選擇 ›';
+    txt.textContent = FATE_OPEN ? '選擇「執念入道」或「自由問道」' : '自由問道';
+    sub.textContent = FATE_OPEN ? '點擊開啟開局模式選擇視窗' : '照自己的步調修仙，沒有主線約束';
+    act.textContent = FATE_OPEN ? '選擇 ›' : '確定 ›';
     return;
   }
   const f = S.fate;
@@ -31043,10 +31065,7 @@ $('card')?.addEventListener('click', e => {
       fateSelId = '';
       openFatePick();
     } else {
-      fadeCloseModal(() => {
-        S.fate = { id: 'free', done: true, mail: null, hist: [], nextDailyM: 9999999 };
-        save(); render();
-      });
+      modeFree();
     }
   } else if (m === 'mode_back') {
     e.stopImmediatePropagation();
@@ -31506,7 +31525,7 @@ const h2WtDue=()=>(S.wt?.acc||[]).find(a=>a.st===2||a.m0+2-S.m<=1);
 /* 指引固定一行：主線 → 可領獎 → 仙途指引（當下建議、未完成的里程碑）→ 已接的委託 → 下一個大境界 */
 function h2Line(){
   const f=S.fate;
-  if(!f)return {tag:'主線',t:FATE_OPEN?'選擇「執念入道」或「自由問道」':'選擇入道方式',go:'fate',act:'選擇',c:'gold'};
+  if(!f)return {tag:'主線',t:FATE_OPEN?'選擇「執念入道」或「自由問道」':'自由問道：沒有主線約束',go:'fate',act:FATE_OPEN?'選擇':'確定',c:'gold'};
   if(f.id!=='free'&&f.mail)return {tag:'來信',t:f.mail.title,s:f.mail.from,go:'fate',act:'查看',c:f.mail.urgent?'red':'gold'};
   if(h2Fate()){
     const g=fateCurrentGuide(),p=g&&fateProg(g.txt),sub=g?String(g.sub).replace(/^[^・]*小任務\s*\d+\/\d+・/,''):'';
@@ -33389,8 +33408,8 @@ for(const p of Object.values(PEAK))rxField(p,'n');
 /* 境界守關的台詞講的是丹田裡的東西，不是境界名 */
 const rxCore=s=>typeof s!=='string'||rk()==='ren'?s:rx(s.replace(/你與元嬰之間/,()=>`你與${rn(4)}之間`).replace(/元嬰/g,'元神').replace(/金丹/g,rkw('金丹','妖珠','煞核')));
 for(const id in PEAK){const g=GUARD[id];rxField(g,'n');for(const k of ['line','say','win','lose'])rxField(g,k,rxCore);for(const k of ['t','ok','no','r'])for(const o of [g.act,g.pre])if(o)rxField(o,k,rxCore)}
-/* ===== V17.6.79：封面（加到主畫面教學）與備份提醒 =====
-   打開遊戲先看到封面，按「進入遊戲」才進去；備份提醒只在首頁閒著的時候出現，不打斷事件、戰鬥與其他視窗。
+/* ===== V17.6.81：封面（選道途、選存檔、加到主畫面教學）與備份提醒 =====
+   打開遊戲先看到封面：自由問道（有存檔先選存檔）、繼續遊戲、匯入存檔；備份提醒只在首頁閒著的時候出現，不打斷事件、戰鬥與其他視窗。
    裝置層級的紀錄放 jx_tip_*，跟存檔分開 */
 var COVER_ON=true;
 const TIPV={get:k=>{try{return localStorage.getItem('jx_tip_'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('jx_tip_'+k,String(v))}catch{}}};
@@ -33417,21 +33436,71 @@ const tipIc=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${TIP_IC[k]}</svg>`;
 function coverTip(os,app){
   const ios=os==='ios',apart=(ios||app)&&!!S&&!creating;
   const L=[...(app?[['web',`先用 ${ios?'Safari':'Chrome'} 開啟這一頁`]]:[]),...(ios?[['share','點「分享」，在畫面下方或「⋯」裡'],['add','往下滑，選「加入主畫面」']]:[['dots','點右上角的選單'],['add','選「加到主畫面」或「安裝應用程式」']]),['app','之後從主畫面的圖示進來玩']];
-  return `<section class="cv-tip"><b>${apart?'加到主畫面更好玩':'先加到主畫面，再開始玩'}</b><p>全螢幕遊玩，存檔也較不易被清除。</p>
+  return `<b>${apart?'加到主畫面更好玩':'先加到主畫面，再開始玩'}</b><p>全螢幕遊玩，存檔也較不易被清除。</p>
     <ol>${L.map(([i,t])=>`<li>${i==='app'?'<img src="./icon-192.png" alt="">':tipIc(i)}<span>${t}</span></li>`).join('')}</ol>
-    ${apart?`<p class="r">${ios?'主畫面版':'那一邊'}和這裡的存檔是分開的：先匯出存檔碼，再到${ios?'主畫面版':'那一邊'}按「已有存檔？匯入」貼上。</p>`:ios||app?'<p class="r">主畫面版和瀏覽器的存檔是分開的，先加好再開始，就不用搬存檔。</p>':''}
-    <div>${apart?'<button type="button" data-cv="code">先匯出存檔碼</button>':''}<button type="button" data-cv="no">不再提示</button></div></section>`;
+    ${apart?`<p class="r">${ios?'主畫面版':'那一邊'}和這裡的存檔是分開的：先匯出存檔碼，再到${ios?'主畫面版':'那一邊'}按「匯入存檔」貼上。</p>`:ios||app?'<p class="r">主畫面版和瀏覽器的存檔是分開的，先加好再開始，就不用搬存檔。</p>':''}
+    <div class="cv-b">${apart?'<button type="button" data-cv="code">先匯出存檔碼</button>':''}<button type="button" class="go" data-cv="ok">知道了</button></div>`;
 }
-function coverShow(os=tipApp()||TIPV.get('home')?'':tipOS(),app=tipInApp()){
+const cvSlots=()=>{initSlots();return Array.from({length:SLOT_MAX},(_,i)=>i+1).filter(k=>readSlotData(k)).map(k=>[k,readSlotMeta(k)])};
+const cvRealm=o=>rnOf(o)+((REALMS[o.realm]||REALMS[0]).st?.[o.stage]||'');
+const cvRow=([k,o],b)=>`<li><div><b>${esc(o.name)}</b><em>${cvRealm(o)}</em><small>第${cnNum(o.gen||1)}世・${o.age} 歲・${RACE[o.race]?.[0]||'人族'}${o.dead?'・<i class="r">已坐化</i>':`・${fmtSlotTime(o.ts).slice(5,10)}`}</small></div>${b}</li>`;
+// 選存檔：列出每個角色，下面一格創新角色；槽位全滿才需要選一格取代
+function coverSlots(rep){
+  const L=cvSlots(),full=L.length>=SLOT_MAX;
+  return `<b>${rep?'選一格取代':'選擇存檔'}</b>${rep?'<p>舊角色會留到新角色建立完成，才被取代。</p>':''}
+    <ul>${L.map(x=>cvRow(x,rep?`<button type="button" class="r" data-cv="rep" data-k="${x[0]}">取代</button>`:`<button type="button" class="go" data-cv="load" data-k="${x[0]}">繼續</button>`)).join('')}
+    ${rep?'':`<li class="n"><div><b>＋ 創新角色</b><small${full?' class="r"':''}>${full?`${cnNum(SLOT_MAX)}格都滿了，要選一格取代`:`還有 ${SLOT_MAX-L.length} 格空位`}</small></div><button type="button" data-cv="${full?'full':'new'}">${full?'選一格':'開始'}</button></li>`}</ul>
+    <div class="cv-b"><button type="button" data-cv="${rep?'free':'ok'}">返回</button></div>`;
+}
+function coverRep(k){
+  const o=readSlotData(k),m=readSlotMeta(k);if(!o)return coverSlots();
+  return `<b>取代「${esc(m.name)}」？</b><p>${cvRealm(m)}・第${cnNum(m.gen||1)}世・${m.age} 歲</p><p class="r">新角色按下「入山修行」後，這個角色就會被取代，無法復原。想留著，請先複製存檔碼備份。</p>
+    <textarea rows="2" readonly aria-label="存檔碼">${enc(JSON.stringify(o))}</textarea>
+    <div class="cv-b"><button type="button" data-cv="copy">複製存檔碼</button></div>
+    <div class="cv-b"><button type="button" data-cv="full">返回</button><button type="button" class="r" data-cv="new" data-k="${k}">確定取代</button></div>`;
+}
+function coverShow(os=tipApp()?'':tipOS(),app=tipInApp(),tip=os&&!TIPV.get('home')){
   $('cover')?.remove();
-  const e=document.createElement('dialog');e.id='cover';e.setAttribute('aria-label','九霄修仙錄');
-  e.innerHTML=`<div class="cv-in"><header><h1>九霄修仙錄</h1><p>${S&&!creating?`${esc(S.name)}・${rn()}${R().st[S.stage]}${S.dead?'・已坐化':''}`:'一介凡人，問道九霄'}</p></header>${os?coverTip(os,app):''}
-    <footer><button type="button" class="go" data-cv="go">進入遊戲</button><small>${esc(h2VerNo())}</small></footer></div>`;
-  e.addEventListener('cancel',x=>x.preventDefault());
-  e.onclick=x=>{const k=x.target.closest('[data-cv]')?.dataset.cv;if(!k)return;
-    if(k==='no'){TIPV.set('home',1);e.querySelector('.cv-tip').remove();return}
-    e.close();e.remove();tipAt=Date.now()-TIP_GAP+3e3;if(k==='code')tipExport()};
-  document.body.append(e);e.showModal();e.querySelector('.go').focus({preventScroll:true});
+  const has=cvSlots().length>0,on=!!S&&!creating,cr=creating&&has,go=on||cr,e=document.createElement('dialog');
+  e.id='cover';e.setAttribute('aria-label','九霄修仙錄');
+  e.innerHTML=`<div class="cv-art"><img src="./img/art/cover.webp" alt=""></div>
+    <div class="cv-in"><h1>九霄修仙錄</h1><p class="cv-sub">一世修仙<span></span>選擇道途</p>
+    <button type="button" class="cv-c${go?'':' go'}" data-cv="free"><span><b>自由問道</b><small>無主線約束，自由修仙・三種族全開</small></span></button>
+    <div class="cv-c off" aria-disabled="true"><span><b>執念入道</b><small>待開放・敬請期待</small></span></div>
+    <div class="cv-b">${go?`<button type="button" class="go" data-cv="go"><b>${on?'繼續遊戲':'繼續創角'}</b><small>${on?`${esc(S.name)}・${rn()}${R().st[S.stage]||''}${S.dead?'・已坐化':''}`:'還沒入山修行'}</small></button>`:''}<button type="button" data-cv="imp">匯入存檔</button></div>
+    <p class="cv-v"><span>${esc(h2VerNo())}</span>${os?'<button type="button" data-cv="tip">加到主畫面玩更好 ›</button>':''}</p></div>`;
+  const sheet=(h,t='')=>{e.querySelector('.cv-sh')?.remove();if(h)e.append(pgEl(`<div class="cv-sh" data-cv="ok"><section class="cv-st" role="group" data-t="${t}">${h}</section></div>`))};
+  // 封面本身馬上關掉，只留一張影像（變黑之前擋住連點）：先整頁淡到全黑，再露出後面，新舊文字不會疊在一起（不支援 popover 的舊系統就直接切換）
+  const shut=()=>{
+    const g=e.showPopover&&e.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.createElement('div'):null;
+    if(g){sheet();g.id='coverOut';g.popover='manual';g.setAttribute('aria-hidden','true');g.append(...e.childNodes)}
+    e.close();e.remove();tipAt=Date.now()-TIP_GAP+3e3;
+    if(g){document.body.append(g);try{g.showPopover();for(const c of g.children)c.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}).finished.then(()=>{g.style.pointerEvents='none'});g.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:600,fill:'forwards'}).finished.finally(()=>g.remove())}catch{g.remove()}}
+  };
+  const act={
+    ok(){if(e.querySelector('.cv-st')?.dataset.t==='tip')TIPV.set('home',1);sheet()},
+    tip(){sheet(coverTip(os||'ios',app),'tip')},
+    code(){TIPV.set('home',1);shut();tipExport()},
+    go:shut,
+    free(){cvSlots().length?sheet(coverSlots()):shut()},
+    full(){sheet(coverSlots(1))},
+    rep(k){sheet(coverRep(k))},
+    copy(b){const t=e.querySelector('textarea'),ok=()=>{b.textContent='已複製'},no=()=>{t.focus();t.select();b.textContent='請長按上面的文字拷貝'};
+      navigator.clipboard?.writeText?navigator.clipboard.writeText(t.value).then(ok,no):no()},
+    load(k){
+      if(k===curSlot&&on)return shut();
+      const o=readSlotData(k);if(!o)return sheet(coverSlots());
+      shut();setCurSlot(k);loadSave(o)},
+    new(k){
+      const t=k||(readSlotData(curSlot)?Array.from({length:SLOT_MAX},(_,i)=>i+1).find(n=>!readSlotData(n)):curSlot);if(!t)return sheet(coverSlots(1));
+      shut();setCurSlot(t);clearDraft();closeModal();creating=false;inherit=null;pendW=null;S=null;creation()},
+    imp(){
+      shut();if(!S){introNext=null;creation()}OH.svopen();
+      const t=$('imTx'),c=t?.closest('.pg-card')||t;if(c){c.classList.add('gold-b');c.scrollIntoView({block:'center'})}}
+  };
+  e.addEventListener('cancel',x=>{x.preventDefault();if(e.querySelector('.cv-sh'))act.ok()});
+  e.onclick=x=>{const b=x.target.closest('[data-cv]');if(!b||b.classList.contains('cv-sh')&&x.target!==b)return;const k=b.dataset.cv;act[k]?.(k==='copy'?b:+b.dataset.k||0)};
+  document.body.append(e);e.showModal();e.querySelector('.go').focus({preventScroll:true});if(tip)act.tip();
 }
 // 讀檔後才跳出來的視窗會疊到封面上面，重新把封面放回最上層
 {const f=setDialogOpen;setDialogOpen=function(id,open){const r=f.apply(this,arguments),c=$('cover');if(open&&c?.open){c.close();c.showModal()}return r}}

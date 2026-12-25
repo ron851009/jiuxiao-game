@@ -251,8 +251,7 @@ def play(ctx, url, update, people):
     def start(name):
         page.fill('#nmIn', name)
         act('begin')
-        page.locator('[data-m=mode_select][data-id=free]').tap()
-        act('mode_confirm')
+        page.wait_for_timeout(500)
         expect(page.locator('#nm')).to_have_text(name)
 
     page = ctx.new_page()

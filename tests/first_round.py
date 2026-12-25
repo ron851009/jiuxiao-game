@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     def ev(s): return p.evaluate("s=>window.inspectGame(s)",s)
     tap('[data-m=introok]')
     p.fill('#nmIn','初行')
-    for k in ['begin','mode_select][data-id=free','mode_confirm']: tap('[data-m='+k+']')
+    for k in ['begin']: tap('[data-m='+k+']')
     p.wait_for_timeout(500)
     # 境界守關與強化材料的指引卡各提示一次，另在 places.py、enhance.py 測；這裡先標成看過
     ev("S.flags.xtPk={zhuji:1,jindan:1,yuanying:1,huashen:1,lianxu:1};S.flags.xtMatSeen=1;closeModal();render()")

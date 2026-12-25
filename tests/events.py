@@ -190,8 +190,7 @@ def verify_events(browser, mode='test'):
     tap('[data-m=introok]')
     p.fill('#nmIn', '支線甲')
     tap('[data-m=begin]')
-    tap('[data-m=mode_select][data-id=free]')
-    tap('[data-m=mode_confirm]')
+    p.wait_for_timeout(500)
     if p.locator('.acts [data-a=c1]').is_visible():
         tap('[data-a=c1]')
     else:  # V17.6.22 起閉關快捷鍵收進「閉關」面板

@@ -19,7 +19,7 @@ with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(service_workers='block');errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route('**/*', lambda r: r.fulfill(body=html, content_type='text/html; charset=utf-8') if r.request.url == URL else r.abort())
     pg.goto(URL); pg.locator('[data-m=introok]').click(); pg.fill('#nmIn','測')
-    pg.locator('[data-m=begin]').click(); pg.locator('[data-m=mode_select][data-id=free]').click(); pg.locator('[data-m=mode_confirm]').click()
+    pg.locator('[data-m=begin]').click(); pg.wait_for_timeout(500);
     pg.wait_for_timeout(500)
     pg.evaluate("s=>window.__ev('window.__walk='+s)",JS)
     r=json.loads(pg.evaluate("o=>window.__walk(o)",only))

@@ -122,8 +122,10 @@ def run(browser, baseline, width):
             page.locator('#rerollBtn').tap()
         expect(page.locator('#rerollBtn')).to_be_enabled()
         page.locator('[data-m=begin]').tap()
-        page.locator('[data-m=mode_select][data-id=free]').tap()
-        page.locator('[data-m=mode_confirm]').tap()
+        page.wait_for_timeout(100)
+        if page.locator('#modeConfirmBtn').count():  # V17.6.80 以前創角後還要選入道方式
+            page.locator('[data-m=mode_select][data-id=free]').tap()
+            page.locator('[data-m=mode_confirm]').tap()
         expect(page.locator('#modal')).not_to_be_visible()
         s = state(page)
         check(s['name'] == NAME and s['m'] == 0 and s['age'] == 192 and s['stones'] == 20,
@@ -206,10 +208,7 @@ def run(browser, baseline, width):
             expect(p.locator('#nmIn')).to_have_value('續緣')
             expect(p.locator('[data-m=race][data-id=yao]')).to_have_attribute('aria-pressed', 'true')
             p.locator('[data-m=begin]').tap()
-            expect(p.locator('#modeConfirmBtn')).to_be_disabled()
             p.reload()
-            p.locator('[data-m=mode_select][data-id=free]').tap()
-            p.locator('#modeConfirmBtn').tap()
             expect(p.locator('#modal')).not_to_be_visible()
             p.reload()
             child = state(p)
@@ -265,8 +264,7 @@ def run(browser, baseline, width):
     modal.locator('[data-m=slnew][data-i="2"]').tap()
     p.fill('#nmIn', '回歸乙')
     p.locator('[data-m=begin]').tap()
-    p.locator('[data-m=mode_select][data-id=free]').tap()
-    p.locator('[data-m=mode_confirm]').tap()
+    expect(p.locator('#modal')).not_to_be_visible()
     seclude_tap(p, 'c1')
     other = second()
     check(other['name'] == '回歸乙' and other['m'] == 1 and

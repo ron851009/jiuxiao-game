@@ -159,7 +159,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   }else if(tipScenes.includes(previewScene)){
     if(/^oldFate/.test(previewScene))initFate(previewScene==='oldFateA'?'revenge':'cure');
     else if(previewScene==='tipBak'){S.realm=2;S.flags.bakR=1;tipBak()}
-    else coverShow(previewScene==='tipIos'?'ios':'android',false);
+    else coverShow(previewScene==='tipIos'?'ios':'android',false,true);
   }else if(artScenes.includes(previewScene)){
     const jy=i=>EVENTS.find(e=>e.id==='tn_'+i),at=id=>AREAS.find(a=>a.id===id),[k,x]=previewScene.split('_');
     S.realm=6;S.stage=2;S.gg=9;S.xj=95;S.stones=99999;S.bag={calm:2,hus:2,heal:3};S.talent=['naling'];S.flags.xt={xt7:1};S.law={star:1};
