@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.74"}
+html.jx-test{--jx-test:"-test.75"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"封面與加到主畫面教學、備份提醒、執念入道暫停開放。";display:block}
+html.jx-test .foot::before{content:"轉場不透字；試玩選單多人物圖、仙階標籤與巔峰守關驗收。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -184,6 +184,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 .h2-sq svg{width:24px;height:24px;fill:#f3ead2}
 .h2-tide{align-self:flex-start;min-height:44px;padding:0;border:0;background:none}
 #h2 .h2-fnote{align-self:flex-start;margin:6px 0 0;padding:3px 10px;border-radius:7px;background:#0d0f0ecc;font-size:12.5px;line-height:1.5;color:#e4d3ab}
+.face-bar{position:fixed;z-index:30;left:50%;top:calc(var(--safe-top) + 92px);width:min(412px,calc(100% - 24px));transform:translateX(-50%);display:flex;align-items:center;gap:6px;border:1px solid #6d5a34;border-radius:12px;background:#141816e6}.face-bar button{flex:none;width:46px;height:50px;border:0;background:none;color:var(--gold);font-size:28px}.face-bar p{flex:1;margin:0;text-align:center;font-size:15px;line-height:1.4}.face-bar small{display:block;font-size:12px}.face-bar .g{color:#8fcfa6}.face-bar .r{color:#f08a7b}
 .tip-card{position:fixed;z-index:30;left:50%;top:calc(var(--safe-top) + 104px);width:min(408px,calc(100% - 28px));transform:translateX(-50%);padding:14px 16px;border:1px solid #a07a3c;border-radius:14px;background:#1a1b17f5;box-shadow:0 10px 30px #000a;animation:fade .3s ease}.tip-card p{margin:0 0 12px;font-size:15.5px;line-height:1.6;color:var(--ink)}.tip-card div{display:flex;gap:10px}.tip-card button{flex:1;min-height:46px;border:1px solid #5c635e;border-radius:10px;background:none;color:var(--ink);font-size:15.5px}.tip-card button.go{border-color:var(--gold);background:var(--gold);color:#1a1408;font-weight:700}
 #cover{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ink);background:linear-gradient(#0d0f0e66,#0d0f0e00 26%,#0d0f0e00 42%,#0d0f0ee6 74%,#0d0f0e),url(./img/art/wild.webp) 38% 40%/cover #0d0f0e}#cover::backdrop{background:#0d0f0e}
 .cv-in{height:100%;max-width:440px;margin:0 auto;padding:calc(var(--safe-top) + 7vh) 18px calc(14px + var(--safe-bot));display:flex;flex-direction:column;gap:12px;overflow-y:auto}.cv-in header{text-align:center;margin-bottom:auto}.cv-in h1{margin:0;font-size:46px;letter-spacing:.08em;line-height:1.3;color:#f6eedb;text-shadow:0 2px 14px #000,0 0 3px #000}.cv-in header p{margin:2px 0 0;font-size:16px;color:#efe4c8;text-shadow:0 1px 6px #000,0 0 2px #000}
@@ -707,7 +708,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.79</span>：打開遊戲先看到封面，按「進入遊戲」才開始；手機瀏覽器會教你先加到主畫面再玩。每升一個大境界、或滿 7 天，提醒一次匯出存檔碼。執念入道重新製作中，暫不開放新角色選擇，以前的執念存檔照樣可以繼續玩。</p>
+  <p class="foot"><span class="jx-release">V17.6.80</span>：場景圖轉場改成先全黑再淡入，不會透出後面的文字。修正萬壽玄元丹在境界不足時，說明誤寫成「已服滿三枚」。</p>
 </section>
 </div>
 
@@ -716,7 +717,7 @@ html{scrollbar-gutter:stable}
 html.modal-open{overflow:hidden;overscroll-behavior:none}
 .modal{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;display:grid;place-items:center;padding:16px;background:rgba(6,7,6,.86);color:inherit;animation:fade .35s ease}
 .modal:not([open]){display:none}
-.modal::backdrop{background:transparent}/* 整頁場景：先整片遮住首頁，內容再淡入 */.modal.pg:not(.fit):not(.sht)::backdrop{background:#0d0f0e}
+.modal::backdrop{background:transparent}/* 整頁場景：視窗本身第一格就是不透明的底色，只淡入裡面的內容，後面的文字不會透出來 */.modal.pg:not(.fit):not(.sht){animation:none;background:#0d0f0e}.modal.pg:not(.fit):not(.sht)::backdrop{background:#0d0f0e}.modal.pg.pg-in:not(.fit):not(.sht)>.card{animation:fade .32s ease}
 @keyframes fade{from{opacity:0}}
 .card{width:min(440px,100%);max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--gold2);border-radius:8px;padding:24px 20px}
 .card.create{padding:14px 16px}

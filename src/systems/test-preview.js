@@ -9,6 +9,9 @@ const yingScenes=['mind','demons','soulPill','infant','failedYing','soul'];
 // 九幽主線、仙道階靈物、法則的場景圖
 const artScenes=['jyDoor','jyArrive','jyCity','jyKey','jyCore','jyLord','jyFight','jyEnds','jyOuter','jyMiddle','jyFin','jyLord1','jyLord2','jyLord3','jyLord4','jadeHave','jadeNone',...['taichu','zhulong','jixie','chixiao','beiming','tianshu'].map(k=>'lwGet_'+k),'lwDoneA','lwDoneB','lawJade',...['fire','thunder','ice','soul','star'].flatMap(k=>['lawUp_'+k,'lawMax_'+k])];
 const tipScenes=['oldFateA','oldFateB','tipBak','tipIos','tipAndroid'];
+// 五種人物 × 七個境界的首頁圖；仙階標籤與巔峰守關
+const faceSets=[['ren','f','人族女'],['yao','m','半妖男'],['yao','f','半妖女'],['mo','m','古魔男'],['mo','f','古魔女']];
+const faceScenes=faceSets.map(([r,s])=>`face_${r}_${s}`),checkScenes=[...faceScenes,'goldTag','peakGate'];
 const newVisits=['freeMorning','openDoor','myShare','twoStools','restDay','twoKnocks','signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
 const previewTales={
   v2_chain:['',['喊話問對岸的情況','去獵人棚找材料']],
@@ -27,7 +30,7 @@ const previewTales={
   v2_locust:['t',['問村民老槐的來歷','不動酒，替樹澆水、培土','在樹下給孩子們講外面的故事']],
   v2_watch:['b',['跟上去，問他在喊誰','陪他走完今晚這一圈','陪他在屋前坐一會兒，聽他講往事']]
 };
-const previewScenes=[...tipScenes,...artScenes,...summitScenes,...voidScenes,...tribScenes,...yingScenes,...newVisits,...Object.keys(previewTales),'natal','spirit','arrays','freeDay','firstHill','swordRack','tassel','lake','ruin','dan','solo','fear','cloudSea','river','manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
+const previewScenes=[...checkScenes,...tipScenes,...artScenes,...summitScenes,...voidScenes,...tribScenes,...yingScenes,...newVisits,...Object.keys(previewTales),'natal','spirit','arrays','freeDay','firstHill','swordRack','tassel','lake','ruin','dan','solo','fear','cloudSea','river','manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
 const previewScene=(()=>{
   if(!previewHost)return '';
   try{
@@ -52,7 +55,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   chooser.className='modal';
   chooser.innerHTML=`<div class="card"><h3>本版功能試玩</h3>
     <p class="small" data-note>獨立試玩角色，不占存檔槽。重新整理就回到原遊戲。</p>
-    <div class="pick" data-groups><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button><button data-group="e">場景圖驗收</button><button data-group="f">提示與舊執念存檔</button></div>
+    <div class="pick" data-groups><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button><button data-group="e">場景圖驗收</button><button data-group="f">提示與舊執念存檔</button><button data-group="g">人物圖驗收</button><button data-group="h">仙階標籤、巔峰守關、天工玉</button></div>
     <div id="previewChoices" class="pick"></div><div class="row"><button data-dismiss>返回</button></div></div>`;
   document.body.append(chooser);
   chooser.onclick=e=>{
@@ -74,6 +77,8 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['v2_sib','谷口的採藥兄妹・跟大夫學辨草'],['v2_salvage','沉貨打撈・當面開箱驗看'],['v2_escort','歸鄉的鏢師・掩護村民撤走'],
          ['v2_flood','大水將至・護送老弱到高處'],['v2_relief','援軍未到・留在交接點'],['v2_annals','青石鎮志・兩種說法都記下'],
          ['v2_turtle','河妖傳聞・叫船戶來幫忙'],['v2_salt','曬鹽灘的鹹泉・試曬一小盤'],['v2_coffin','荒村義莊・安撫亡者'],['v2_lamp','河燈祈願・標出水線'],['v2_locust','村口老槐・聽孩子們說話'],['v2_watch','夜巡更夫・聽他說話'],['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
+      g:faceSets.map(([r,s,n])=>[`face_${r}_${s}`,`${n}・七個境界`]),
+      h:[['goldTag','仙階粉金標籤・行囊'],['peakGate','築基巔峰・挑戰境界守關'],['jadeHave','天工玉・持有兩顆'],['jadeNone','天工玉・沒有']],
       f:[['oldFateA','舊執念存檔・悔婚雪恥'],['oldFateB','舊執念存檔・奇藥救親'],['tipBak','備份提醒'],['tipIos','封面・iPhone'],['tipAndroid','封面・Android']],
       e:[['jyDoor','九幽入口・選路'],['jyArrive','初到幽冥城'],['jyCity','幽冥城內・闖關'],['jyKey','萬妖嶺・奪界心鑰'],['jyCore','界心・三種處置'],['jyLord','九幽之主・決戰前'],['jyFight','九幽之主・決戰'],['jyEnds','九幽之門・封門／毀門／取而代之'],['jyOuter','外圍・血原'],['jyMiddle','中層・骨海'],['jyFin','九幽終局・三種結局'],['jyLord1','成為九幽之主・魔帥叛亂'],['jyLord2','成為九幽之主・十二宗門'],['jyLord3','成為九幽之主・故人來訪'],['jyLord4','成為九幽之主・子民請命'],['jadeHave','天工玉・持有兩顆'],['jadeNone','天工玉・沒有'],
          ['lwGet_taichu','收服太初星髓'],['lwGet_zhulong','收服燭龍殘魄'],['lwGet_jixie','收服寂滅黑雷'],['lwGet_chixiao','收服赤霄真火'],['lwGet_beiming','收服北冥冰髓'],['lwGet_tianshu','收服天樞星核'],
@@ -141,6 +146,16 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     wtOpenCard=order;
     wtModal();
     requestAnimationFrame(()=>card.querySelector(`[data-m="wtacc"][data-id="${order}"]`)?.closest('li')?.scrollIntoView({block:'center'}));
+  }else if(checkScenes.includes(previewScene)){
+    S.m=600;S.xj=90;S.stones=9999;S.law={fire:1};S.unl=null;S.flags.xt={xt4:1,xt4b:1,xt4c:1};
+    if(previewScene==='goldTag'){
+      S.realm=4;S.stage=1;S.bag={heal:3,calm:2,core1:2,core2:2,core3:2,meteor:6};for(const k in ITEMS)if(TIER[k]===5&&!/\d$/.test(k)||k==='core4')S.bag[k]=2;
+      pgBagTab='mat';bagModal();
+    }else if(previewScene==='peakGate'){
+      S.realm=2;S.stage=R().st.length-1;S.xw=need();S.base=3;S.bag={heal:3,hus:2,jcd:1};
+      for(const [t,s] of [['jian','wpn'],['jia','arm']]){const a=mkArt(t,3,1);a.lv=4;S.arts.push(a);S.eq[s]=a.u}
+      preBreak();
+    }else facePreview(faceScenes.indexOf(previewScene)*7);
   }else if(tipScenes.includes(previewScene)){
     if(/^oldFate/.test(previewScene))initFate(previewScene==='oldFateA'?'revenge':'cure');
     else if(previewScene==='tipBak'){S.realm=2;S.flags.bakR=1;tipBak()}
@@ -389,3 +404,18 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   }
   save();render();
 });
+/* 人物圖驗收：35 張依序切換，並直接在手機上量有沒有載入、變形、要不要捲動 */
+function facePreview(i){
+  let bar=document.querySelector('.face-bar');
+  if(!bar){bar=document.createElement('div');bar.className='face-bar';bar.innerHTML='<button type="button" aria-label="上一張">‹</button><p></p><button type="button" aria-label="下一張">›</button>';document.body.append(bar);
+    const [a,b]=bar.querySelectorAll('button');a.onclick=()=>facePreview((+bar.dataset.i+34)%35);b.onclick=()=>facePreview((+bar.dataset.i+1)%35)}
+  bar.dataset.i=i;const [race,sex,n]=faceSets[Math.floor(i/7)];
+  Object.assign(S,{race,sex,realm:i%7,stage:0,xw:0,hx:''});S.flags.bakR=6;closeModal();render();h2Hide();
+  const p=bar.querySelector('p'),im=$('h2Art'),name=`${i+1}／35　${n}・${rn()}`;p.innerHTML=`<b>${name}</b><small>載入中…</small>`;
+  // 放在人物腳下、境界名上方，不擋臉
+  bar.style.top=Math.round($('h2').querySelector('.h2-realm').getBoundingClientRect().top-62)+'px';
+  const show=()=>{if(+bar.dataset.i!==i)return;
+    const own=im.getAttribute('src').includes(`-${PG_ART[S.realm]}.jpg`)&&im.naturalWidth>0,fit=getComputedStyle(im).objectFit==='cover'||Math.abs(im.clientWidth/im.clientHeight-im.naturalWidth/im.naturalHeight)<.02,sc=document.documentElement.scrollHeight<=innerHeight+1;
+    p.innerHTML=`<b>${name}</b><small>${[[own,'圖已載入'],[fit,'沒有變形'],[sc,'不用捲動']].map(([ok,t])=>`<span class="${ok?'g':'r'}">${ok?'✓':'✗'} ${t}</span>`).join('　')}</small>`};
+  im.complete&&im.naturalWidth?requestAnimationFrame(show):(im.addEventListener('load',show,{once:true}),setTimeout(show,6000));
+}

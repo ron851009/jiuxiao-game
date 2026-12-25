@@ -171,11 +171,15 @@ function pgDress(html){
   pgAsk(c);
 }
 let mdLast=['',''];
+const lsNow=c=>c.querySelector('.pg-art.ls')?.style.getPropertyValue('--ls')||'';
 {const m0=modal;modal=function(...A){
+  // 剛打開、或換了一張場景圖，內容才從全黑淡入；同一頁更新不重播
+  const dlg=$('modal'),fresh=!dlg.open,art0=lsNow($('card'));
+  dlg.classList.remove('pg-in');
   mdLast=[A[0],A[1]||''];
   const s=$('card').querySelector('.pg-say'),same=s&&navOpen()?navTitle():null,y=s?.scrollTop||0,r=m0.apply(this,A),n=navN;
   pgSay=same&&same===navTitle()?y:0;
-  queueMicrotask(()=>{if(n===navN)pgDress(A[0])});
+  queueMicrotask(()=>{if(n!==navN)return;pgDress(A[0]);const a=lsNow($('card'));if(fresh||a&&a!==art0)dlg.classList.add('pg-in')});
   return r;
 }}
 // 結果頁沒有視窗外的空白：點上方山水等於按「回洞府」，事件進行中不會有反應

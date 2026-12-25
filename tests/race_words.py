@@ -86,6 +86,12 @@ def run(browser, width, height):
         check(ev("GUARD.yuanying.n") == NAMES[race][4] + '劫影' and '元嬰' not in ev("GUARD.yuanying.line+GUARD.yuanying.say"), '境界守關的名字與台詞')
         ev("S.fate={id:'revenge',phase:31,hist:[],nextDailyM:9999999,rival:'x'};0")
         check(not left(ev("fateBlockMsg()")), '主線瓶頸提示')
+    # 即時計算的說明不能被定死
+    for realm, n, want in ((4, 0, '需化神期方能承受藥力'), (5, 3, '這一世已服滿三枚，再服無效')):
+        char('ren', realm, f'S.wsN={n}')
+        check(ev('ITEMS.wanshou.no') == want, f'萬壽玄元丹：{want}')
+    char('yao', 4)
+    check(ev('ITEMS.wanshou.no') == '需妖神期方能承受藥力', '半妖看到自己的境界名')
     # 人族照舊；化形為人之後改用人族叫法
     char('ren', 3)
     check('金丹品質' in ev('ITEMS.jcd.d') and ev('GUARD.yuanying.n') == '元嬰劫影' and '元嬰' in ev('GUARD.yuanying.line'), '人族的說明沒有變')
