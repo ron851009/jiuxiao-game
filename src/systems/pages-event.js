@@ -52,6 +52,7 @@ function pgGains(G,hurtMo){
 
 // 上方插圖：預設是沒有人物的山水；art 是境界插圖，fx 是疊在上面的漩渦或天雷
 function pgSky(o){
+  if(o.ls)return pgEl(`<div class="pg-art ls" style="--ls:url(${o.art.src})"><i></i></div>`);
   const g='linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e)',u=n=>n.src?`url(${n.src})`:`url(./img/art/${n}.webp)`,y=o.art?.src?`--ay:${o.art.y}%;`:'';
   return pgEl(`<div class="pg-art${o.fx?' fx':''}"${o.fx?` style="${y}background-image:${g},${u(o.fx)},linear-gradient(#0f0f1866,#0f0f1866),${u(o.art)}"`:o.art?` style="${y}background-image:${g},${u(o.art)}"`:''}>${o.fx==='fx_vortex'&&o.art?.mask?`<i class="pg-fg" style="background-image:${g},linear-gradient(#0f0f1826,#0f0f1826),${u(o.art)};--mk:url(${o.art.mask})"></i>`:''}</div>`);
 }
@@ -61,7 +62,7 @@ function pgScene(c,o){
   const say=document.createElement('div'),ft=document.createElement('div');say.className='pg-say';ft.className='pg-dock';
   for(const e of [...c.children])if(e!==h&&!dock.includes(e))say.append(e);
   ft.append(...dock);h.classList.add('pg-old');
-  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');c.classList.toggle('boss',!!o.boss);c.classList.toggle('plc',!!o.plc);
+  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');c.classList.toggle('boss',!!o.boss);c.classList.toggle('plc',!!o.plc);c.classList.toggle('lsc',!!o.ls);
   const t=[...h.childNodes].filter(n=>n!==dif).map(n=>n.textContent).join('');
   c.append(pgSky(o),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
   say.scrollTop=top;return {say,ft};
@@ -73,11 +74,11 @@ const pgMain=(row,b)=>{for(const x of row.children)x.classList.toggle('go',x===b
 // 守關者：上方換成牠的畫像，右上角標「守關者・地點」
 // 八地的事件、結果與戰鬥用該地的場景圖
 const pgPl=()=>gdOn&&curArea&&PLACE[curArea.id]?{art:'../place/'+curArea.id,plc:1}:{};
-const pgGd=()=>!curArea?.gd?pgPl():{art:'../boss/'+gdImg(curArea.gd),boss:1,title:GUARD[curArea.gd].n,right:`<span class="gold">${gdTag(curArea.gd)}・${gdP(curArea.gd).n}</span>`};
+const pgGd=k=>!curArea?.gd?lsArt(k)||pgPl():{art:'../boss/'+gdImg(curArea.gd),boss:1,title:GUARD[curArea.gd].n,right:`<span class="gold">${gdTag(curArea.gd)}・${gdP(curArea.gd).n}</span>`};
 function pgEvent(c){
   const pick=c.querySelector(':scope>.pick'),bar=c.querySelector(':scope>.talbar'),row=pgLast(c);if(!pick)return;
   pick.querySelectorAll('button').forEach(pgChoice);
-  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':'',...pgGd()});
+  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':'',...pgGd('ev')});
   if(curEv&&(pgInj===null||pgInjS!==curEv)){pgInj=S.inj||0;pgInjS=curEv}
 }
 function pgResult(c,row){
@@ -93,7 +94,7 @@ function pgResult(c,row){
   const g=pgGains(G,add),ps=[...c.querySelectorAll(':scope>p')].pop();
   if(g)(ps||c.querySelector('h3')).after(g);
   const go=more&&!hurt()?more:row.querySelector('.go')||home;if(go)pgMain(row,go);
-  pgScene(c,{dock:[row],right:span?'耗時 '+span:'',...pgGd()});
+  pgScene(c,{dock:[row],right:span?'耗時 '+span:'',...pgGd('res')});
 }
 function pgMail(c){
   const box=c.querySelector('.mail-box'),opts=c.querySelector('.fate-opts'),row=pgLast(c);
@@ -158,6 +159,7 @@ function pgDress(html){
   c.querySelectorAll(PG_RISK).forEach(b=>b.classList.add('risk'));
   if(c.classList.contains('pg')||c.classList.contains('sht'))return;
   const h=q('h3');
+  if(q('[data-ls]'))return pgLs(c);
   const row=pgLast(c),t=h?.textContent;
   if(pgAct(c,q,row))return;
   if(!h)return;
@@ -168,7 +170,9 @@ function pgDress(html){
   if(c.classList.contains('win')&&/^晉入/.test(t)&&row)return pgBig(c);
   pgAsk(c);
 }
+let mdLast=['',''];
 {const m0=modal;modal=function(...A){
+  mdLast=[A[0],A[1]||''];
   const s=$('card').querySelector('.pg-say'),same=s&&navOpen()?navTitle():null,y=s?.scrollTop||0,r=m0.apply(this,A),n=navN;
   pgSay=same&&same===navTitle()?y:0;
   queueMicrotask(()=>{if(n===navN)pgDress(A[0])});

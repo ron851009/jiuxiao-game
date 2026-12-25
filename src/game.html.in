@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.71"}
+html.jx-test{--jx-test:"-test.72"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"任務失敗的貢獻顯示等於入帳；法寶強化先出確認彈窗。";display:block}
+html.jx-test .foot::before{content:"九幽、靈物、法則場景圖；試玩選單多「場景圖驗收」。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -699,7 +699,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.76</span>：宗門任務失敗時，結算方框的貢獻改寫總額（基礎＋苦勞），跟實際入帳相同，逃跑也不再漏列。法寶強化改成先確認：列出成功率、消耗材料、天工玉是否套用與剩餘次數，按確認才執行，取消不扣任何東西。</p>
+  <p class="foot"><span class="jx-release">V17.6.77</span>：九幽主線、仙道階靈物與五道法則加上場景圖，橫式完整顯示、下緣漸暗。榜前六的靈物煉化完成、用玉簡領悟法則，都會跳出完成頁。修正閉關領悟法則或融合法則時，說明頁被出關畫面蓋掉而看不到。</p>
 </section>
 </div>
 
@@ -963,6 +963,11 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .pg-gain{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg-gain>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border-radius:10px;background:#1b211e;font-size:15px}.pg-gain b{flex:none;font-size:17px}.pg-gain b small{margin-left:4px;font-size:13.5px;font-weight:400;color:var(--dim)}.pg-gain .wide{grid-column:1/-1}.pg-gain .bad{border:1px solid #7a3b31;background:#2a1714}.pg-gain .bad b,.pg-gain b.warn{color:#f08a7b}.pg-gain b.gtxt{color:#8fcfa6}
 .card.pg .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;padding:10px 14px;border:0;border-radius:10px;background:#1b211e;color:var(--ink);font-size:15px;line-height:1.5;text-align:left}.card.pg button.pg-li{min-height:46px}.pg-li span:last-child:not(:first-child){flex:none}
 .card.pg.rise>.pg-say{padding-bottom:26px}.card.pg.rise>*{text-align:center}.card.pg.rise>.pg-hd{justify-content:center}.card.pg.rise>.pg-hd h2{font-size:42px}.card.pg.rise>.pg-hd>div{display:none}
+.pg-art.ls{position:relative;overflow:hidden;container-type:size;background:#0d0f0e}.pg-art.ls::before,.pg-art.ls::after,.pg-art.ls>i{content:"";position:absolute}
+.pg-art.ls::before{inset:-60px;background:var(--ls) 50% 0/cover;filter:blur(34px) brightness(.3)}
+.pg-art.ls>i{left:0;right:0;bottom:26px;height:min(calc(100% - 26px),56.25vw);height:min(calc(100% - 26px),56.25cqw);background:var(--ls) 50% 50%/cover;-webkit-mask:linear-gradient(#0000,#000 14%,#000 72%,#0000);mask:linear-gradient(#0000,#000 14%,#000 72%,#0000)}
+.pg-art.ls::after{inset:0;background:linear-gradient(#0d0f0e40,#0d0f0e00 30%,#0d0f0e00 72%,#0d0f0e)}
+.card.pg.rise.lsc>.pg-hd h2{font-size:32px}@media(max-height:700px){.lsc .pg-say>.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lsc .pg-say>.seg button{min-height:0;padding:6px 8px;font-size:13px;line-height:1.4}.lsc .pg-say>.seg~p.small,.lsc .pg-say>p.small:first-child{font-size:12.5px;line-height:1.5}.card.pg.lsc:has(.pg-dock>.pick+.row)>.pg-say{padding:4px 0 8px}.card.pg.lsc .pg-dock .pick:has(+.row) button{min-height:48px;padding-top:5px;padding-bottom:5px}}
 /* V17.6.51 戰鬥、渡劫、衝關、控火、描符、坐化 */
 /* 種族圖：突破頁的人物站在漩渦前面 */
 .pg-art:has(>.pg-fg){position:relative}.pg-fg{position:absolute;inset:0;background-size:100% 100%,100% 100%,cover;background-position:0 0,0 0,50% var(--ay);background-repeat:no-repeat;-webkit-mask:var(--mk) 50% var(--ay)/cover no-repeat;mask:var(--mk) 50% var(--ay)/cover no-repeat}
@@ -2419,8 +2424,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
-<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷（九霄靈物榜第 17） +5%、紫電天雷（九霄靈物榜第 13） +7%、九霄神雷（九霄靈物榜第 8） +10%、寂滅黑雷（九霄靈物榜第 3） +13%）。其中<b>星源</b>類（如螢火星砂（九霄靈物榜第 24）、北斗星源（九霄靈物榜第 12）、天樞星核（九霄靈物榜第 6）、太初星髓（九霄靈物榜第 1））煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
-<li><b>參悟法則</b>（化神以後，洞府經營 → 靈物錄 → 參悟法則 → 按「閉關參悟」）：身上持有一縷對應的靈物（不必煉化完）就能參悟——靈火對火、神雷對雷、玄冰對冰、靈魄對魂、星源對星。開始時一次繳清靈石，閉關期間累積進度，同一時間只能參悟一種。已有法則之後，歷練中還會遇到與法則相關的故事，可增加參悟進度或得到靈物。對應法則的效果：火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
+<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。榜前六名煉化完成時會跳出一頁告訴你，其餘記在紀事。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷（九霄靈物榜第 17） +5%、紫電天雷（九霄靈物榜第 13） +7%、九霄神雷（九霄靈物榜第 8） +10%、寂滅黑雷（九霄靈物榜第 3） +13%）。其中<b>星源</b>類（如螢火星砂（九霄靈物榜第 24）、北斗星源（九霄靈物榜第 12）、天樞星核（九霄靈物榜第 6）、太初星髓（九霄靈物榜第 1））煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
+<li><b>參悟法則</b>（化神以後，洞府經營 → 靈物錄 → 參悟法則 → 按「閉關參悟」）：身上持有一縷對應的靈物（不必煉化完）就能參悟——靈火對火、神雷對雷、玄冰對冰、靈魄對魂、星源對星。開始時一次繳清靈石，閉關期間累積進度，同一時間只能參悟一種。已有法則之後，歷練中還會遇到與法則相關的故事，可增加參悟進度或得到靈物。對應法則的效果：火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。領悟時會先跳出一頁說明效果，看完才是出關或原本的結果。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
 <li><b>法則融合</b>（煉虛以後，靈物錄頁「法則融合」）：兩道都已大成的法則可以融合，閉關二十年（可分次累積）、靈石 30000，<b>每一世只能選一組</b>。原本兩道法則的效果照留，另外加上融合效果：火＋雷「天罰真火」勝算、煉器 +5%；火＋冰「冰火同源」煉丹 +5%、手動控火穩定區加寬；火＋魂「煉魂真火」神識 +20%、丹符器 +3%；火＋星「星火燎原」佈陣、煉器 +5%；雷＋冰「冰雷交徹」勝算 +5%、心境下降再減半；雷＋魂「雷魂」勝算 +8%；雷＋星「星落天雷」天劫雷傷再 −15%、對九幽魔物 +5%；冰＋魂「冰魄凝魂」閉關心境不降、心魔每百年消一層；冰＋星「寒星照影」修煉 +5%；魂＋星「星魂引路」各地奇遇 +20%。</li>
 <li><b>坐騎</b>：縮短出行時間，有的附加勝算或逃跑。活的要餵，法寶類有耐久，低於 50% 要先修。取得方式：坊市、萬妖嶺馴服、靈寵進化後騎乘、宗門貢獻堂、器房煉製、遊歷奇遇。</li>
 </ul>
@@ -2875,7 +2880,7 @@ function jyEntryModal(i){
   if(!has('calm'))jyOpt.calm=0;if(!has('hus'))jyOpt.hus=0;
   const tg=(k,lb)=>has(k)?`<button data-m="jyt" data-id="${k}" class="${jyOpt[k]?'on':''}">${jyOpt[k]?'已選：':''}${lb}</button>`:'';
   const opts=[tg('calm','出發前服一枚清心丹（這趟不生心魔）'),tg('hus','帶一張護身符護住心脈（這趟心境下降減半）')].filter(Boolean).join('');
-  modal(`<h3>九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。冰之法則、魂之法則可以減輕。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
+  modal(`<h3 data-ls="jiuyou/01-jiuyou-gate">九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。冰之法則、魂之法則可以減輕。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
   ${opts?`<div class="seg">${opts}</div>`:''}
   <div class="pick"><button data-m="jygo" data-id="rift" data-i="${i}"><b>走裂口</b><small>能到：外圍${jyL2()?'、中層':''}・不影響封印</small></button>
   <button data-m="jygo" data-id="gate" data-i="${i}" ${gate?'':'disabled'}><b>走九幽之門</b><small>${!gate?'還不知道九幽之門怎麼開（需界心鑰、補過殘碑的封印，或魔將帶路）':tide?'魔潮中門已大開：不扣封印，但裡面的魔物更強':'能到深處與九幽魔殿（走完對應主線後）・每走一次，下一次魔潮提早 5 年'}</small></button></div>
@@ -5222,6 +5227,7 @@ Object.assign(OH,{
 /* @jx:systems/pages-act */
 /* @jx:systems/places */
 /* @jx:systems/guardians */
+/* @jx:systems/scene-art */
 
 }
 </script>

@@ -105,7 +105,7 @@ function navExit(){
   if(!S&&!creating||S?.dead)return null;
   if(creating)return q('[data-m=svback]')||(q('[data-m=imok],[data-m=sldelok]')?q('[data-m=svopen]'):null);
   if(q('#dkx.dkplay,#fux.fuplay,[data-m=ch],[data-m=ba],[data-m=tb],[data-m=fr],[data-m=jd]'))return null;
-  return q('[data-m=close]')||q('[data-m=h2back]')||q('[data-m=svback]')||q('.pg-dock .row [data-m=place],.pg-dock .row [data-m=gdout]')
+  return q('[data-m=close]')||q('[data-m=mileok]')||q('[data-m=h2back]')||q('[data-m=svback]')||q('.pg-dock .row [data-m=place],.pg-dock .row [data-m=gdout]')
     ||q(['org','rlist','qlist','tnlist','wnlist','otask','rd','alch','tal','wtback','bagback','svopen','obaob','pcareb','ylback','echoBack','padback','pfreeno','area0'].map(m=>`.row [data-m=${m}],.pick [data-m=${m}]`).join());
 }
 let navDown=false;

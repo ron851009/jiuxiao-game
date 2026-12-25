@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.71"}
+html.jx-test{--jx-test:"-test.72"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"任務失敗的貢獻顯示等於入帳；法寶強化先出確認彈窗。";display:block}
+html.jx-test .foot::before{content:"九幽、靈物、法則場景圖；試玩選單多「場景圖驗收」。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -699,7 +699,7 @@ html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.76</span>：宗門任務失敗時，結算方框的貢獻改寫總額（基礎＋苦勞），跟實際入帳相同，逃跑也不再漏列。法寶強化改成先確認：列出成功率、消耗材料、天工玉是否套用與剩餘次數，按確認才執行，取消不扣任何東西。</p>
+  <p class="foot"><span class="jx-release">V17.6.77</span>：九幽主線、仙道階靈物與五道法則加上場景圖，橫式完整顯示、下緣漸暗。榜前六的靈物煉化完成、用玉簡領悟法則，都會跳出完成頁。修正閉關領悟法則或融合法則時，說明頁被出關畫面蓋掉而看不到。</p>
 </section>
 </div>
 
@@ -963,6 +963,11 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .pg-gain{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg-gain>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border-radius:10px;background:#1b211e;font-size:15px}.pg-gain b{flex:none;font-size:17px}.pg-gain b small{margin-left:4px;font-size:13.5px;font-weight:400;color:var(--dim)}.pg-gain .wide{grid-column:1/-1}.pg-gain .bad{border:1px solid #7a3b31;background:#2a1714}.pg-gain .bad b,.pg-gain b.warn{color:#f08a7b}.pg-gain b.gtxt{color:#8fcfa6}
 .card.pg .pg-li{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;padding:10px 14px;border:0;border-radius:10px;background:#1b211e;color:var(--ink);font-size:15px;line-height:1.5;text-align:left}.card.pg button.pg-li{min-height:46px}.pg-li span:last-child:not(:first-child){flex:none}
 .card.pg.rise>.pg-say{padding-bottom:26px}.card.pg.rise>*{text-align:center}.card.pg.rise>.pg-hd{justify-content:center}.card.pg.rise>.pg-hd h2{font-size:42px}.card.pg.rise>.pg-hd>div{display:none}
+.pg-art.ls{position:relative;overflow:hidden;container-type:size;background:#0d0f0e}.pg-art.ls::before,.pg-art.ls::after,.pg-art.ls>i{content:"";position:absolute}
+.pg-art.ls::before{inset:-60px;background:var(--ls) 50% 0/cover;filter:blur(34px) brightness(.3)}
+.pg-art.ls>i{left:0;right:0;bottom:26px;height:min(calc(100% - 26px),56.25vw);height:min(calc(100% - 26px),56.25cqw);background:var(--ls) 50% 50%/cover;-webkit-mask:linear-gradient(#0000,#000 14%,#000 72%,#0000);mask:linear-gradient(#0000,#000 14%,#000 72%,#0000)}
+.pg-art.ls::after{inset:0;background:linear-gradient(#0d0f0e40,#0d0f0e00 30%,#0d0f0e00 72%,#0d0f0e)}
+.card.pg.rise.lsc>.pg-hd h2{font-size:32px}@media(max-height:700px){.lsc .pg-say>.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lsc .pg-say>.seg button{min-height:0;padding:6px 8px;font-size:13px;line-height:1.4}.lsc .pg-say>.seg~p.small,.lsc .pg-say>p.small:first-child{font-size:12.5px;line-height:1.5}.card.pg.lsc:has(.pg-dock>.pick+.row)>.pg-say{padding:4px 0 8px}.card.pg.lsc .pg-dock .pick:has(+.row) button{min-height:48px;padding-top:5px;padding-bottom:5px}}
 /* V17.6.51 戰鬥、渡劫、衝關、控火、描符、坐化 */
 /* 種族圖：突破頁的人物站在漩渦前面 */
 .pg-art:has(>.pg-fg){position:relative}.pg-fg{position:absolute;inset:0;background-size:100% 100%,100% 100%,cover;background-position:0 0,0 0,50% var(--ay);background-repeat:no-repeat;-webkit-mask:var(--mk) 50% var(--ay)/cover no-repeat;mask:var(--mk) 50% var(--ay)/cover no-repeat}
@@ -1040,6 +1045,8 @@ const summitScenes=['peak','polish','swiftBase','shortLife','summitReward'];
 const voidScenes=['voidGate','voidPill','voidInjury','fusionLearn','fusionShort','fusionReady','fusionResume'];
 const tribScenes=['thunder','wardCraft','wardBuy','wardArt','tribInjury','lawSeek','lawStudy'];
 const yingScenes=['mind','demons','soulPill','infant','failedYing','soul'];
+// 九幽主線、仙道階靈物、法則的場景圖
+const artScenes=['jyDoor','jyArrive','jyCity','jyKey','jyCore','jyLord','jyFight','jyEnds',...['taichu','zhulong','jixie','chixiao','beiming','tianshu'].map(k=>'lwGet_'+k),'lwDoneA','lwDoneB','lawJade',...['fire','thunder','ice','soul','star'].flatMap(k=>['lawUp_'+k,'lawMax_'+k])];
 const newVisits=['freeMorning','openDoor','myShare','twoStools','restDay','twoKnocks','signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
 const previewTales={
   v2_chain:['',['喊話問對岸的情況','去獵人棚找材料']],
@@ -1058,7 +1065,7 @@ const previewTales={
   v2_locust:['t',['問村民老槐的來歷','不動酒，替樹澆水、培土','在樹下給孩子們講外面的故事']],
   v2_watch:['b',['跟上去，問他在喊誰','陪他走完今晚這一圈','陪他在屋前坐一會兒，聽他講往事']]
 };
-const previewScenes=[...summitScenes,...voidScenes,...tribScenes,...yingScenes,...newVisits,...Object.keys(previewTales),'natal','spirit','arrays','freeDay','firstHill','swordRack','tassel','lake','ruin','dan','solo','fear','cloudSea','river','manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
+const previewScenes=[...artScenes,...summitScenes,...voidScenes,...tribScenes,...yingScenes,...newVisits,...Object.keys(previewTales),'natal','spirit','arrays','freeDay','firstHill','swordRack','tassel','lake','ruin','dan','solo','fear','cloudSea','river','manual','equip','study','lantern','kite','mapHome','porridge','spar','foundation','recover','well','journey','tea','lamp','herbs','empty','injury','school','ferry','visit','path','mason','season','rain','migration','migrationHigh','apprentice'];
 const previewScene=(()=>{
   if(!previewHost)return '';
   try{
@@ -1083,7 +1090,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   chooser.className='modal';
   chooser.innerHTML=`<div class="card"><h3>本版功能試玩</h3>
     <p class="small" data-note>獨立試玩角色，不占存檔槽。重新整理就回到原遊戲。</p>
-    <div class="pick" data-groups><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button></div>
+    <div class="pick" data-groups><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button><button data-group="e">場景圖驗收</button></div>
     <div id="previewChoices" class="pick"></div><div class="row"><button data-dismiss>返回</button></div></div>`;
   document.body.append(chooser);
   chooser.onclick=e=>{
@@ -1105,6 +1112,10 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['v2_sib','谷口的採藥兄妹・跟大夫學辨草'],['v2_salvage','沉貨打撈・當面開箱驗看'],['v2_escort','歸鄉的鏢師・掩護村民撤走'],
          ['v2_flood','大水將至・護送老弱到高處'],['v2_relief','援軍未到・留在交接點'],['v2_annals','青石鎮志・兩種說法都記下'],
          ['v2_turtle','河妖傳聞・叫船戶來幫忙'],['v2_salt','曬鹽灘的鹹泉・試曬一小盤'],['v2_coffin','荒村義莊・安撫亡者'],['v2_lamp','河燈祈願・標出水線'],['v2_locust','村口老槐・聽孩子們說話'],['v2_watch','夜巡更夫・聽他說話'],['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
+      e:[['jyDoor','九幽入口・選路'],['jyArrive','初到幽冥城'],['jyCity','幽冥城內・闖關'],['jyKey','萬妖嶺・奪界心鑰'],['jyCore','界心・三種處置'],['jyLord','九幽之主・決戰前'],['jyFight','九幽之主・決戰'],['jyEnds','九幽之門・封門／毀門／取而代之'],
+         ['lwGet_taichu','收服太初星髓'],['lwGet_zhulong','收服燭龍殘魄'],['lwGet_jixie','收服寂滅黑雷'],['lwGet_chixiao','收服赤霄真火'],['lwGet_beiming','收服北冥冰髓'],['lwGet_tianshu','收服天樞星核'],
+         ['lwDoneA','煉化完成・太初、燭龍、寂滅'],['lwDoneB','煉化完成・赤霄、北冥、天樞'],['lawJade','玉簡領悟・五道法則小成'],
+         ...[['fire','火'],['thunder','雷'],['ice','冰'],['soul','魂'],['star','星']].flatMap(([k,n])=>[['lawUp_'+k,n+'之法則・參悟大成'],['lawMax_'+k,n+'之法則・參悟圓滿']])],
       d:[['migration','化神・查獸群遷徙（標準）'],['migrationHigh','化神・查獸群遷徙（高名聲）'],['apprentice','煉虛・鐵匠傳藝']],
       c:[['freeMorning','謝清虛再訪・圈起來的清早'],['openDoor','無名再訪・換我來開門'],
          ['myShare','紅綃再訪・這一塊歸我'],['twoStools','方寸再訪・第二張凳子'],
@@ -1167,6 +1178,24 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     wtOpenCard=order;
     wtModal();
     requestAnimationFrame(()=>card.querySelector(`[data-m="wtacc"][data-id="${order}"]`)?.closest('li')?.scrollIntoView({block:'center'}));
+  }else if(artScenes.includes(previewScene)){
+    const jy=i=>EVENTS.find(e=>e.id==='tn_'+i),at=id=>AREAS.find(a=>a.id===id),[k,x]=previewScene.split('_');
+    S.realm=6;S.stage=2;S.gg=9;S.xj=95;S.stones=99999;S.bag={calm:2,hus:2,heal:3};S.talent=['naling'];S.flags.xt={xt7:1};S.law={star:1};
+    for(const [t,s] of [['jian','wpn'],['jia','arm']]){const a=mkArt(t,6,0);a.lv=9;S.arts.push(a);S.eq[s]=a.u}
+    Object.assign(getJy(),{act:3,clues:['stele','scroll','key']});Object.assign(S.flags,{jyHeart:1,jyHeartGone:1,jyHeart2:'t'});
+    const story=(id,s)=>{(S.tn??={})[id]={s:s-1,x:0,f:'',h:[],m:S.m,d:0,v:0};showEvent(at('jiuyou'),jy(id+'_'+s))};
+    if(k==='jyDoor')jyEntryModal(AREAS.indexOf(at('jiuyou')));
+    else if(k==='jyArrive')story('jy_youming',1);
+    else if(k==='jyCity')story('jy_youming',3);
+    else if(k==='jyKey'){Object.assign(getJy(),{act:2,clues:['stele','scroll']});showEvent(at('beast'),mkJyEv('beast',3))}
+    else if(k==='jyCore')story('jy_jiexin',3);
+    else if(k==='jyLord')story('jy_boss',1);
+    else if(k==='jyFight')story('jy_boss',2);
+    else if(k==='jyEnds')story('jy_boss',3);
+    else if(k==='lwGet')showEvent(at('lake'),EVENTS.find(e=>e.id==='lw_'+x));
+    else if(/^lwDone/.test(k)){S.lw=(k==='lwDoneA'?['taichu','zhulong','jixie']:['chixiao','beiming','tianshu']).map(id=>({...lwOf(id),p:11,need:12}));seclude(1)}
+    else if(k==='lawJade'){S.law={};S.lawPick=5;dfTab='lw';dfModal()}
+    else{S.law={[x]:k==='lawUp'?1:2};S.lawStudy={k:x,p:119};S._lawk=1;seclude(1)}
   }else if(summitScenes.includes(previewScene)){
     S.realm=6;S.stage=R().st.length-1;S.xj=95;S.stones=0;S.useStone=0;
     S.talent=previewScene==='swiftBase'?['dao']:[];
@@ -6378,10 +6407,10 @@ const lwCatch=e=>Math.round(clamp(30+lvl()*4-lwPow(e.r)*3+(hasT('naling')?15:0)+
 for(const e of LW){
   const a=lwArea(e.r),[cn,cd]=LWC[e.c];
   EVENTS.push({a,w:.35,d:e.r<=6?4:e.r<=12?3:2,lw:1,tp:'lw',id:'lw_'+e.id,c:()=>S.realm>=lwReq(e.r)&&!(S.lw||[]).some(x=>x.id===e.id)&&(S.lw||[]).length<3,t:`你感到一股異樣的天地之力。循著氣息找去——是一縷${cn}，九霄靈物榜第 ${e.r}：「${e.n}」。\n${cd}。這種東西，一生也未必能遇上一次。`,ch:[
-    {t:()=>`強行收服（把握${lwCatch(e)}%）`,r:()=>{if(chk(lwCatch(e))){(S.lw??=[]).push({id:e.id,r:e.r,c:e.c,p:0,need:Math.ceil(lwPow(e.r)*2*(hasT('naling')?.5:1))});awaken('naling',.15);log(`收服天地靈物${lwRk(e)}。`,'gold');return `${lwRk(e)}被你收進了丹田。還要在閉關中慢慢煉化，才能為你所用。（洞府經營・靈物錄）`}wound(4+Math.round(lwPow(e.r)/2));if(e.r<=6&&mortal(.05))return '';return `${lwRk(e)}反噬，你被震得經脈寸斷，牠也消失得無影無蹤。`}},
+    {t:()=>`強行收服（把握${lwCatch(e)}%）`,r:()=>{if(chk(lwCatch(e))){(S.lw??=[]).push({id:e.id,r:e.r,c:e.c,p:0,need:Math.ceil(lwPow(e.r)*2*(hasT('naling')?.5:1))});awaken('naling',.15);log(`收服天地靈物${lwRk(e)}。`,'gold');if(LW_ART[e.id])lsR='lingwu/'+LW_ART[e.id];return `${lwRk(e)}被你收進了丹田。還要在閉關中慢慢煉化，才能為你所用。（洞府經營・靈物錄）`}wound(4+Math.round(lwPow(e.r)/2));if(e.r<=6&&mortal(.05))return '';return `${lwRk(e)}反噬，你被震得經脈寸斷，牠也消失得無影無蹤。`}},
     {t:'放棄',r:()=>'你沒有冒險。那股氣息慢慢散去了。'}]});
 }
-function lwTick(){for(const x of S.lw||[])if(x.p<x.need){x.p++;if(x.p>=x.need){const e=lwOf(x.id)||x;log(`閉關中，${lwRk(x)}煉化完成。`,'gold')}}}
+function lwTick(){for(const x of S.lw||[])if(x.p<x.need){x.p++;if(x.p>=x.need){const e=lwOf(x.id)||x;log(`閉關中，${lwRk(x)}煉化完成。`,'gold');lwMile(x)}}}
 function fuse(i,j){const L=S.lw||[],a=L[i],b=L[j];if(!a||!b||i===j||a.p<a.need||b.p<b.need||(a.c||lwOf(a.id).c)!==(b.c||lwOf(b.id).c))return;const c=a.c||lwOf(a.id).c,r=Math.max(1,Math.min(a.r,b.r)-3);S.lw=L.filter((_,k)=>k!==i&&k!==j);if(chk(20)){const keep=a.r<b.r?a:b;S.lw.push(keep);dfMsg=`融合失敗，較弱的那一縷散去了。`;return}const base=LW.filter(x=>x.c===c&&x.r>=r).sort((x,y)=>x.r-y.r)[0];const nn=(lwOf(a.id)?.n||a.n).slice(0,2)+(lwOf(b.id)?.n||b.n).slice(-2);S.lw.push({id:'fx'+Date.now().toString(36),n:nn,r,c,p:0,need:Math.ceil(lwPow(r)*2*(hasT('naling')?.5:1))});dfMsg=`兩縷${LWC[c][0]}交融，化成了新的「${nn}」，相當於榜第 ${r}。需重新煉化。`;log(dfMsg,'gold')}
 /* ---------- 洞府經營介面 ---------- */
 let dfTab='pet',dfMsg='',fuseSel=[];
@@ -7624,8 +7653,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
-<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷（九霄靈物榜第 17） +5%、紫電天雷（九霄靈物榜第 13） +7%、九霄神雷（九霄靈物榜第 8） +10%、寂滅黑雷（九霄靈物榜第 3） +13%）。其中<b>星源</b>類（如螢火星砂（九霄靈物榜第 24）、北斗星源（九霄靈物榜第 12）、天樞星核（九霄靈物榜第 6）、太初星髓（九霄靈物榜第 1））煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
-<li><b>參悟法則</b>（化神以後，洞府經營 → 靈物錄 → 參悟法則 → 按「閉關參悟」）：身上持有一縷對應的靈物（不必煉化完）就能參悟——靈火對火、神雷對雷、玄冰對冰、靈魄對魂、星源對星。開始時一次繳清靈石，閉關期間累積進度，同一時間只能參悟一種。已有法則之後，歷練中還會遇到與法則相關的故事，可增加參悟進度或得到靈物。對應法則的效果：火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
+<li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。榜前六名煉化完成時會跳出一頁告訴你，其餘記在紀事。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷（九霄靈物榜第 17） +5%、紫電天雷（九霄靈物榜第 13） +7%、九霄神雷（九霄靈物榜第 8） +10%、寂滅黑雷（九霄靈物榜第 3） +13%）。其中<b>星源</b>類（如螢火星砂（九霄靈物榜第 24）、北斗星源（九霄靈物榜第 12）、天樞星核（九霄靈物榜第 6）、太初星髓（九霄靈物榜第 1））煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
+<li><b>參悟法則</b>（化神以後，洞府經營 → 靈物錄 → 參悟法則 → 按「閉關參悟」）：身上持有一縷對應的靈物（不必煉化完）就能參悟——靈火對火、神雷對雷、玄冰對冰、靈魄對魂、星源對星。開始時一次繳清靈石，閉關期間累積進度，同一時間只能參悟一種。已有法則之後，歷練中還會遇到與法則相關的故事，可增加參悟進度或得到靈物。對應法則的效果：火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。領悟時會先跳出一頁說明效果，看完才是出關或原本的結果。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
 <li><b>法則融合</b>（煉虛以後，靈物錄頁「法則融合」）：兩道都已大成的法則可以融合，閉關二十年（可分次累積）、靈石 30000，<b>每一世只能選一組</b>。原本兩道法則的效果照留，另外加上融合效果：火＋雷「天罰真火」勝算、煉器 +5%；火＋冰「冰火同源」煉丹 +5%、手動控火穩定區加寬；火＋魂「煉魂真火」神識 +20%、丹符器 +3%；火＋星「星火燎原」佈陣、煉器 +5%；雷＋冰「冰雷交徹」勝算 +5%、心境下降再減半；雷＋魂「雷魂」勝算 +8%；雷＋星「星落天雷」天劫雷傷再 −15%、對九幽魔物 +5%；冰＋魂「冰魄凝魂」閉關心境不降、心魔每百年消一層；冰＋星「寒星照影」修煉 +5%；魂＋星「星魂引路」各地奇遇 +20%。</li>
 <li><b>坐騎</b>：縮短出行時間，有的附加勝算或逃跑。活的要餵，法寶類有耐久，低於 50% 要先修。取得方式：坊市、萬妖嶺馴服、靈寵進化後騎乘、宗門貢獻堂、器房煉製、遊歷奇遇。</li>
 </ul>
@@ -15025,12 +15054,12 @@ function lawGfOwned(L){return (S.gfs||[]).some(id=>(L||LAW_GF).includes(id))}
 function lawProgress(mo){
   const st=S.lawStudy;if(!st||mo<=0)return;st.p=(st.p||0)+mo;
   if(String(st.k).startsWith('fuse:')){const fk=st.k.slice(5),F=FUSE[fk];
-    if(st.p>=240){S.lawFuse=fk;S.lawStudy=null;log(`法則融合有成：${F.n}。${F.d}。`,'gold');big('win',F.n,`${fuseName(fk)}在你體內交融成一。${F.d}。`)}
+    if(st.p>=240){S.lawFuse=fk;S.lawStudy=null;log(`法則融合有成：${F.n}。${F.d}。`,'gold');mile(F.n,`${fuseName(fk)}在你體內交融成一。${F.d}。`)}
     else log(`融合${fuseName(fk)}，進度 ${Math.floor(st.p/12)} 年 ${st.p%12} 個月／二十年。`,'dim');
     return}
   if(st.p>=120){S.law??={};S.law[st.k]=Math.min(3,(S.law[st.k]||0)+1);const lv=S.law[st.k];S.lawStudy=null;
     log(`參悟有成：${LAWN[st.k]}・${LAWLV[lv]}。${LAWD[st.k](lv)}。`,'gold');
-    big('win',`${LAWN[st.k]}・${LAWLV[lv]}`,`天地間的${LAWN[st.k].slice(0,1)}意在你心中成形。${LAWD[st.k](lv)}。${S.realm===5&&lv===1&&atNeck()?'\n衝擊'+rn(6)+'的門檻已經跨過。':''}`);
+    lawMile(st.k,lv);
   }else log(`參悟${LAWN[st.k]}，進度 ${Math.floor(st.p/12)} 年 ${st.p%12} 個月／十年。`,'dim');
 }
 {const sc0=secludeCore;secludeCore=function(n){
@@ -15235,7 +15264,7 @@ function lawAddMo(k,mo){let t=k;if(k==='any'){const st=S.lawStudy;t=st&&!String(
   (S.lawBank??={})[t]=(S.lawBank[t]||0)+mo;return `${LAWN[t]}參悟進度 +${mo} 個月（下次參悟時計入）。`}
 function lawPickGive(){if(LAWK.some(k=>lawLv(k)===0)){S.lawPick=(S.lawPick||0)+1;return '玉簡裡的感悟，可以讓你直接領悟一道法則達到「小成」——到「洞府經營・靈物錄」選擇。'}return lawAddMo('any',60)}
 {const l0=lawSectionHtml;lawSectionHtml=function(){let s=l0();if(S&&S.lawPick>0){const L=LAWK.filter(k=>lawLv(k)===0);if(L.length)s=s.replace('<h4>參悟法則</h4>',`<h4>參悟法則</h4><p class="small"><span class="gold">玉簡感悟：可以直接選一道法則達到小成（不用靈物、不用閉關）。</span></p><div class="pick">${L.map(k=>`<button data-m="lawpk" data-id="${k}"><b>${LAWN[k]}</b><small>直接領悟到小成</small></button>`).join('')}</div>`)}return s}}
-OH.lawpk=k=>{if(!(S.lawPick>0)||!LAWK.includes(k)||lawLv(k)>0)return;S.law??={};S.law[k]=1;S.lawPick--;log(`玉簡感悟：${LAWN[k]}小成。`,'gold');save();render();dfTab='lw';dfModal()};
+OH.lawpk=k=>{if(!(S.lawPick>0)||!LAWK.includes(k)||lawLv(k)>0)return;S.law??={};S.law[k]=1;S.lawPick--;log(`玉簡感悟：${LAWN[k]}小成。`,'gold');save();render();lawMile(k,1,()=>{dfTab='lw';dfModal()})};
 /* 功法進一篇（新內容版）：已圓滿改給修為 24 月 */
 function gfAdvX(){const id=S.gf,ch=S.gfp?.[id]||1;if(id&&id!=='tuna'&&GF[id]&&ch<3&&canwuOk())return gfAdv();const g=Math.max(1,Math.round(rate()*24));addXw(g);return `你的功法已臻圓滿，這份感悟化作了修為。修為+${g}。`}
 /* 養魂木 */
@@ -17373,7 +17402,7 @@ function jyEntryModal(i){
   if(!has('calm'))jyOpt.calm=0;if(!has('hus'))jyOpt.hus=0;
   const tg=(k,lb)=>has(k)?`<button data-m="jyt" data-id="${k}" class="${jyOpt[k]?'on':''}">${jyOpt[k]?'已選：':''}${lb}</button>`:'';
   const opts=[tg('calm','出發前服一枚清心丹（這趟不生心魔）'),tg('hus','帶一張護身符護住心脈（這趟心境下降減半）')].filter(Boolean).join('');
-  modal(`<h3>九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。冰之法則、魂之法則可以減輕。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
+  modal(`<h3 data-ls="jiuyou/01-jiuyou-gate">九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。冰之法則、魂之法則可以減輕。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
   ${opts?`<div class="seg">${opts}</div>`:''}
   <div class="pick"><button data-m="jygo" data-id="rift" data-i="${i}"><b>走裂口</b><small>能到：外圍${jyL2()?'、中層':''}・不影響封印</small></button>
   <button data-m="jygo" data-id="gate" data-i="${i}" ${gate?'':'disabled'}><b>走九幽之門</b><small>${!gate?'還不知道九幽之門怎麼開（需界心鑰、補過殘碑的封印，或魔將帶路）':tide?'魔潮中門已大開：不扣封印，但裡面的魔物更強':'能到深處與九幽魔殿（走完對應主線後）・每走一次，下一次魔潮提早 5 年'}</small></button></div>
@@ -32526,7 +32555,7 @@ function navExit(){
   if(!S&&!creating||S?.dead)return null;
   if(creating)return q('[data-m=svback]')||(q('[data-m=imok],[data-m=sldelok]')?q('[data-m=svopen]'):null);
   if(q('#dkx.dkplay,#fux.fuplay,[data-m=ch],[data-m=ba],[data-m=tb],[data-m=fr],[data-m=jd]'))return null;
-  return q('[data-m=close]')||q('[data-m=h2back]')||q('[data-m=svback]')||q('.pg-dock .row [data-m=place],.pg-dock .row [data-m=gdout]')
+  return q('[data-m=close]')||q('[data-m=mileok]')||q('[data-m=h2back]')||q('[data-m=svback]')||q('.pg-dock .row [data-m=place],.pg-dock .row [data-m=gdout]')
     ||q(['org','rlist','qlist','tnlist','wnlist','otask','rd','alch','tal','wtback','bagback','svopen','obaob','pcareb','ylback','echoBack','padback','pfreeno','area0'].map(m=>`.row [data-m=${m}],.pick [data-m=${m}]`).join());
 }
 let navDown=false;
@@ -32592,6 +32621,7 @@ function pgGains(G,hurtMo){
 
 // 上方插圖：預設是沒有人物的山水；art 是境界插圖，fx 是疊在上面的漩渦或天雷
 function pgSky(o){
+  if(o.ls)return pgEl(`<div class="pg-art ls" style="--ls:url(${o.art.src})"><i></i></div>`);
   const g='linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e)',u=n=>n.src?`url(${n.src})`:`url(./img/art/${n}.webp)`,y=o.art?.src?`--ay:${o.art.y}%;`:'';
   return pgEl(`<div class="pg-art${o.fx?' fx':''}"${o.fx?` style="${y}background-image:${g},${u(o.fx)},linear-gradient(#0f0f1866,#0f0f1866),${u(o.art)}"`:o.art?` style="${y}background-image:${g},${u(o.art)}"`:''}>${o.fx==='fx_vortex'&&o.art?.mask?`<i class="pg-fg" style="background-image:${g},linear-gradient(#0f0f1826,#0f0f1826),${u(o.art)};--mk:url(${o.art.mask})"></i>`:''}</div>`);
 }
@@ -32601,7 +32631,7 @@ function pgScene(c,o){
   const say=document.createElement('div'),ft=document.createElement('div');say.className='pg-say';ft.className='pg-dock';
   for(const e of [...c.children])if(e!==h&&!dock.includes(e))say.append(e);
   ft.append(...dock);h.classList.add('pg-old');
-  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');c.classList.toggle('boss',!!o.boss);c.classList.toggle('plc',!!o.plc);
+  $('modal').classList.add('pg');c.classList.add('pg','pg-scene');if(o.art)c.classList.add('art');c.classList.toggle('boss',!!o.boss);c.classList.toggle('plc',!!o.plc);c.classList.toggle('lsc',!!o.ls);
   const t=[...h.childNodes].filter(n=>n!==dif).map(n=>n.textContent).join('');
   c.append(pgSky(o),pgEl(`<header class="pg-hd"><h2>${esc(o.title||t)}</h2><div>${dif?dif.outerHTML:o.right||''}</div></header>`),say,ft);
   say.scrollTop=top;return {say,ft};
@@ -32613,11 +32643,11 @@ const pgMain=(row,b)=>{for(const x of row.children)x.classList.toggle('go',x===b
 // 守關者：上方換成牠的畫像，右上角標「守關者・地點」
 // 八地的事件、結果與戰鬥用該地的場景圖
 const pgPl=()=>gdOn&&curArea&&PLACE[curArea.id]?{art:'../place/'+curArea.id,plc:1}:{};
-const pgGd=()=>!curArea?.gd?pgPl():{art:'../boss/'+gdImg(curArea.gd),boss:1,title:GUARD[curArea.gd].n,right:`<span class="gold">${gdTag(curArea.gd)}・${gdP(curArea.gd).n}</span>`};
+const pgGd=k=>!curArea?.gd?lsArt(k)||pgPl():{art:'../boss/'+gdImg(curArea.gd),boss:1,title:GUARD[curArea.gd].n,right:`<span class="gold">${gdTag(curArea.gd)}・${gdP(curArea.gd).n}</span>`};
 function pgEvent(c){
   const pick=c.querySelector(':scope>.pick'),bar=c.querySelector(':scope>.talbar'),row=pgLast(c);if(!pick)return;
   pick.querySelectorAll('button').forEach(pgChoice);
-  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':'',...pgGd()});
+  pgScene(c,{dock:[bar,pick,row],y:pgSay,right:curArea?.tour?'遊歷':'',...pgGd('ev')});
   if(curEv&&(pgInj===null||pgInjS!==curEv)){pgInj=S.inj||0;pgInjS=curEv}
 }
 function pgResult(c,row){
@@ -32633,7 +32663,7 @@ function pgResult(c,row){
   const g=pgGains(G,add),ps=[...c.querySelectorAll(':scope>p')].pop();
   if(g)(ps||c.querySelector('h3')).after(g);
   const go=more&&!hurt()?more:row.querySelector('.go')||home;if(go)pgMain(row,go);
-  pgScene(c,{dock:[row],right:span?'耗時 '+span:'',...pgGd()});
+  pgScene(c,{dock:[row],right:span?'耗時 '+span:'',...pgGd('res')});
 }
 function pgMail(c){
   const box=c.querySelector('.mail-box'),opts=c.querySelector('.fate-opts'),row=pgLast(c);
@@ -32698,6 +32728,7 @@ function pgDress(html){
   c.querySelectorAll(PG_RISK).forEach(b=>b.classList.add('risk'));
   if(c.classList.contains('pg')||c.classList.contains('sht'))return;
   const h=q('h3');
+  if(q('[data-ls]'))return pgLs(c);
   const row=pgLast(c),t=h?.textContent;
   if(pgAct(c,q,row))return;
   if(!h)return;
@@ -32708,7 +32739,9 @@ function pgDress(html){
   if(c.classList.contains('win')&&/^晉入/.test(t)&&row)return pgBig(c);
   pgAsk(c);
 }
+let mdLast=['',''];
 {const m0=modal;modal=function(...A){
+  mdLast=[A[0],A[1]||''];
   const s=$('card').querySelector('.pg-say'),same=s&&navOpen()?navTitle():null,y=s?.scrollTop||0,r=m0.apply(this,A),n=navN;
   pgSay=same&&same===navTitle()?y:0;
   queueMicrotask(()=>{if(n===navN)pgDress(A[0])});
@@ -32738,7 +32771,7 @@ function pgBattle(c){
   const row=(k,L)=>{if(!L.length)return null;const d=document.createElement('div');d.className=k;d.append(...L);return d};
   const dock=document.createElement('div');dock.className='pg-bt';dock.append(...[row('esc',out),row('its',it),row('main',main)].filter(Boolean));
   box.replaceWith(his);pgLast2(c.querySelector('.blog'),4).after(mine);grid.replaceWith(dock);
-  pgScene(c,b.gd?{dock:[dock],...pgGd()}:{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':b.rk?`<span>${BEAST_RK[b.rk]}階妖獸</span>`:'',...pgPl()});pgFought=true;
+  pgScene(c,b.gd?{dock:[dock],...pgGd()}:{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':b.rk?`<span>${BEAST_RK[b.rk]}階妖獸</span>`:'',...pgGd('bt')});pgFought=true;
 }
 const PG_TRIB={raw:1,guard:.55,art:.4,pill:1};
 function pgTrib(c){
@@ -33153,6 +33186,64 @@ const gdBtySt=id=>{const cd=gdS(id).cd-S.m;return cd>0?`<span class="warn">再�
 function gdBtyList(){return `<ul class="items bty-list">${GD_BTY.map(id=>`<li><div><b>${GUARD[id].n}</b><span class="sub">${gdP(id).n}・懸賞 ${gdPayN(id,0).match(/\d+/)[0]}～${gdPayN(id,2).match(/\d+/)[0]} 靈石</span><small>${GUARD[id].line}<br>${gdBtySt(id)}</small></div><button data-m="gdgoto" data-id="${id}" ${gdReady(id)?'':'disabled'}>接榜</button></li>`).join('')}</ul>`}
 gdOn=true;
 if(S&&!creating){renderMqBar();h2Render()}
+/* ===== V17.6.77：橫式場景圖（九幽主線、仙道階靈物、法則） =====
+   圖檔是 16:9 橫式，完整顯示在標題上方、下緣漸暗；上方空出來的地方用同一張圖放大模糊填滿 */
+const LW_ART={taichu:'lingwu-taichu-xingsui',zhulong:'lingwu-zhulong-canpo',jixie:'lingwu-jimie-heilei',chixiao:'lingwu-chixiao-zhenhuo',beiming:'lingwu-beiming-bingsui',tianshu:'lingwu-tianshu-xinghe'};
+const JY_END_ART={seal:'07-ending-seal',break:'08-ending-destroy',lord:'09-ending-throne'};
+const lsOf=p=>({art:{src:`./img/${p}.jpg`,ls:1},ls:1});
+// lsE：正在進行的事件；lsR：這次結果專用的圖（收服成功、三種結局）。換事件就清掉
+let lsE=null,lsR='';
+{const f=showEvent;showEvent=function(a,e){lsE={a,e};lsR='';return f.apply(this,arguments)}}
+{const f=jyZhan;jyZhan=function(k){const r=f.apply(this,arguments);if(r)lsR='jiuyou/'+JY_END_ART[k];return r}}
+/* 這一頁該放哪張：k＝ev 事件、bt 戰鬥、res 結果；沒有指定圖就回傳 null，照舊 */
+function lsPick(k){
+  if(!lsE||!curArea||lsE.a!==curArea||curArea.gd)return null;
+  if(k==='res'&&lsR)return lsR;
+  const e=lsE.e,id=e.id||'',n=e.tnSeg;
+  if(id.startsWith('jy_act3_'))return k==='bt'?null:'jiuyou/03-jiexin-key';
+  if(curArea.id!=='jiuyou')return null;
+  if(e.tnId==='jy_youming')return n===1?'jiuyou/01-jiuyou-gate':'jiuyou/02-youming-city';
+  if(e.tnId==='jy_jiexin')return 'jiuyou/04-jiexin-heart';
+  if(e.tnId==='jy_boss')return n===1||n===2&&k==='ev'?'jiuyou/05-jiuyou-lord':n===2?'jiuyou/06-final-battle':null;
+  return !e.tnId&&e.L===3?'jiuyou/02-youming-city':null;
+}
+const lsArt=k=>{const p=lsPick(k);return p?lsOf(p):null};
+/* 視窗標題帶 data-ls 的整頁：九幽選路、法則領悟、靈物煉化完成 */
+function pgLs(c){
+  const p=c.querySelector('[data-ls]').dataset.ls,pick=c.querySelector(':scope>.pick'),big=c.classList.contains('big');
+  pgScene(c,{dock:[pick,pgLast(c)],y:pgSay,...lsOf(p)});if(big)c.classList.add('rise');
+}
+
+/* 里程碑頁：法則領悟、融合、靈物煉化完成。閉關或事件途中達成時先記下，等手上的事跑完再依序顯示，
+   看完回到原本要出現的畫面（出關、結果），不會被後面的視窗蓋掉 */
+let mileQ=[],mileBack=null;
+function mile(title,text,art,back){
+  mileQ.push({s:S,h:`<h3${art?` data-ls="${art}"`:''}>${esc(title)}</h3><p>${esc(gx(text))}</p><div class="row"><button class="go" data-m="mileok">繼續</button></div>`});
+  if(back)mileBack=back;
+  queueMicrotask(mileShow);
+}
+function mileShow(){
+  // 坐化或換了存檔，之前記下的就不再顯示
+  mileQ=S&&!S.dead?mileQ.filter(x=>x.s===S):[];
+  if(!mileQ.length){mileBack=null;return}
+  const c=$('card');
+  if(navOpen()&&c.querySelector('[data-m=mileok]'))return;
+  if(!mileBack&&navOpen()){
+    const [h,k]=/\b(pg|sht)\b/.test(c.className)?mdLast:[c.innerHTML,c.className.replace(/^card ?/,'')];
+    mileBack=()=>modal(h,k);
+  }
+  modal(mileQ[0].h,'big win');
+}
+OH.mileok=()=>{
+  mileQ.shift();if(mileQ.length){closeModal();return mileShow()}
+  const b=mileBack;mileBack=null;b?b():closeModal();
+};
+const lawMile=(k,lv,back)=>mile(`${LAWN[k]}・${LAWLV[lv]}`,`天地間的${LAWN[k].slice(0,1)}意在你心中成形。${LAWD[k](lv)}。${S.realm===5&&lv===1&&atNeck()?'\n衝擊'+rn(6)+'的門檻已經跨過。':''}`,'law/faze-'+k,back);
+// 仙道階六件才有完成頁；其餘照舊只寫紀事
+function lwMile(x){
+  const a=LW_ART[x.id];if(!a)return;
+  const c=x.c||lwOf(x.id).c;mile(`${lwOf(x.id).n}・煉化完成`,`${lwRk(x)}已為你所用，${LWC[c][1].split('；')[0]}。`,'lingwu/'+a);
+}
 
 }
 </script>
