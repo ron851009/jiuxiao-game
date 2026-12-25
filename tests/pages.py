@@ -389,6 +389,8 @@ def run(browser, width, height):
     tap('#h2Sheet [data-h=art]')
     lv = ev('S.arts[1].lv')
     tap(f"#card [data-m=enh][data-id=\"{ev('S.arts[1].u')}\"]")
+    p.wait_for_timeout(380)
+    tap('#enhAskOk')
     check(p.locator('#card h2').inner_text() == '法寶' and p.locator('#buyPopOv').is_visible(), '法寶頁強化後留在法寶頁')
     tap('#buyPopOk')
     tap('#card [data-m=rep]')

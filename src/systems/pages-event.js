@@ -20,8 +20,8 @@ function pgChoice(b){
 /* 結果文字：句尾的「心境+3」「得凝露草×2」移到下方小格，其餘照原文；認不得的一律留在文字裡 */
 let pgNames=null;
 function pgGain(s){
-  let m=s.match(/^(?:得到|獲得|得)?([\u4e00-\u9fff]{2,10}?)\s*([+＋−-])\s*(\d+(?:\.\d+)?)(%| ?年| ?個月)?$/);
-  if(m)return {n:m[1],v:(m[2]==='+'||m[2]==='＋'?1:-1)*m[3],u:(m[4]||'').trim()};
+  let m=s.match(/^(?:得到|獲得|得)?([\u4e00-\u9fff]{2,10}?)\s*([+＋−-])\s*(\d+(?:\.\d+)?)(%| ?年| ?個月)?(（基礎\d+＋苦勞\d+）)?$/);
+  if(m)return {n:m[1],v:(m[2]==='+'||m[2]==='＋'?1:-1)*m[3],u:(m[4]||'').trim(),...(m[5]?{note:m[5]}:{})};
   if(m=s.match(/^(?:重傷之下)?修為散失\s*(\d+)$/))return {n:'修為',v:-m[1],u:''};
   if(m=s.match(/^(?:得到|獲得|又得|另得|得)\s*(\d+)\s*塊?靈石$/))return {n:'靈石',v:+m[1],u:''};
   if(m=s.match(/^(?:你收穫了|你取到了|你取得|你採得|布包裡有|裡面有|還有|只抓到|任務完成得|得到|獲得|取得|又得|另得|得)?([^×]+?)(?:×(\d+))?$/)){
@@ -47,7 +47,7 @@ const pgBad=g=>/心魔|業障|傷/.test(g.n)?g.v>0:g.v<0;
 function pgGains(G,hurtMo){
   const L=[];for(const g of G){const o=L.find(x=>x.n===g.n&&x.u===g.u&&(x.v>0)===(g.v>0));o?o.v=Math.round((o.v+g.v)*10)/10:L.push({...g})}
   if(!L.length&&!hurtMo)return null;
-  return pgEl(`<div class="pg-gain">${hurtMo?`<div class="wide bad"><span>${S.inj>24?'重傷':'負傷'}</span><b>要養 ${hurtMo} 個月</b></div>`:''}${L.map(g=>`<div class="${(g.n+g.u).length+(itFind(g.n)&&!/[一二三]階妖丹$/.test(g.n)?2:0)>6?'wide':''}"><span>${itMark(esc(g.n))}</span><b class="${pgBad(g)?'warn':'gtxt'}">${g.v>0?'+':'−'}${Math.abs(g.v)}${g.u}</b></div>`).join('')}</div>`);
+  return pgEl(`<div class="pg-gain">${hurtMo?`<div class="wide bad"><span>${S.inj>24?'重傷':'負傷'}</span><b>要養 ${hurtMo} 個月</b></div>`:''}${L.map(g=>`<div class="${g.note||(g.n+g.u).length+(itFind(g.n)&&!/[一二三]階妖丹$/.test(g.n)?2:0)>6?'wide':''}"><span>${itMark(esc(g.n))}</span><b class="${pgBad(g)?'warn':'gtxt'}">${g.v>0?'+':'−'}${Math.abs(g.v)}${g.u}${g.note?`<small>${g.note}</small>`:''}</b></div>`).join('')}</div>`);
 }
 
 // 上方插圖：預設是沒有人物的山水；art 是境界插圖，fx 是疊在上面的漩渦或天雷

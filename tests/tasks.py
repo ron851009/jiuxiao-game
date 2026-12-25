@@ -63,6 +63,18 @@ def run(browser, width, height):
     BEST = ("(()=>{const o={};for(const e of EVENTS.filter(e=>e.sk)){const d=e.d||1;curTask={d,lv:DLV[d],tb:%s,cm:DCM[d],team:0};curArea={id:'org',org:1};curEv=e;curEl='';let s=0,f=0;"
             "for(const c of e.ch){if(c.raw)s=Math.max(s,tkPct(c));else if(c.kk!=null)f=Math.max(f,tkFight({e:lvl()+c.kk+DLV[d],el:''},c.kk+DLV[d]>=3).win)}(o[d]??=[]).push([s,f])}curTask=curEv=curArea=null;return o})()")
 
+    def BOX(r, nm, d, how):
+        b = ev("[...$('card').querySelectorAll('.pg-gain>div')].map(e=>[e.querySelector('span').textContent,e.querySelector('b').textContent])")
+        cur = ev('orgCur()')
+        got = {k: v for k, v in b}
+        m = re.match(r'\+(\d+)(?:（基礎(\d+)＋苦勞(\d+)）)?$', got.get(cur, '+0'))
+        check(m and int(m[1]) == r[0], f'{nm}：方框{cur} {got.get(cur)} 等於實際增加 {r[0]}')
+        if d >= 2:
+            check(int(m[2]) + int(m[3]) == int(m[1]) and int(m[3]) > 0 and (int(m[2]) > 0) == (how == '判定失敗') and got.get('靈石') == f'+{r[1]}', f'{nm}：基礎＋苦勞＝總額，靈石 {got.get("靈石")}')
+        t = ev("[...$('card').querySelectorAll('.pg-say>p')].map(e=>e.textContent).join('')")
+        check('任務失敗' in t and sum(k == cur for k, _ in b) == (1 if r[0] else 0) and not re.search(cur + r'\s*[+＋]\s*\d', t), f'{nm}：{cur}只寫一次')
+        check(ev("$('card').scrollWidth<=$('card').clientWidth+1"), f'{nm}：不超寬')
+
     # 一、每個難度的機會落在約定的區間；練得好最高到上限
     for nm, st, strong in (('煉氣新人', "S.realm=1;S.stage=1;S.wx=5;S.gg=5", 0), ('築基', "S.realm=2;S.stage=2;S.wx=6;S.gg=6;" + GEAR % (2, 2, 2, 2), 0),
                            ('金丹', "S.realm=3;S.stage=2;S.wx=6;S.gg=6;" + GEAR % (3, 4, 3, 4), 0),
@@ -117,6 +129,19 @@ def run(browser, width, height):
                     check(r[3] == (kind == 'win' or d < 3), f'{sid} 難度 {d} {"有" if r[3] else "沒有"}完成獎勵')
                     check('undefined' not in r[4] and 'NaN' not in r[4], '結果文字正常')
                 ev('closeModal();0')
+    # 失敗結算：方框的貢獻、靈石等於餘額實際增加；判定失敗、戰敗、逃跑都一樣
+    for sid in ('qingyun', 'xuesha', 'acad'):
+        for d in range(1, 6):
+            for how in ('判定失敗', '戰敗', '逃跑'):
+                char((ORG % sid).replace("t:'sect'", "t:'acad'" if sid == 'acad' else "t:'sect'") + "S.realm=3;S.stage=2;S.gg=6;S.wx=6;S.stones=50000;" + GEAR % (3, 4, 3, 4))
+                i = ev("(()=>{const f=c=>%s,e=EVENTS.find(e=>e.sk==='%s'&&(e.d||1)===%d&&okEv(e)&&e.ch.some(f));if(!e)return -1;S.org.board={y:year(),L:[{e:e.id,d:%d,team:false,rew:[],st:0,v:1},{e:e.id,d:%d,team:false,rew:[],st:0,v:1}]};return e.ch.findIndex(f)})()" % ('c.raw&&c.pay.g>0' if how == '判定失敗' else 'c.kk!=null', sid, d, d, d))
+                if i < 0:
+                    continue
+                go('acceptTask(0)')
+                r = ev("(()=>{const R=Math.random,c0=S.org.c,s0=S.stones,gq=qy,fr=fieldReward;qy=()=>'';fieldReward=()=>'';Math.random=()=>.999;%s;Math.random=R;qy=gq;fieldReward=fr;return [S.org.c-c0,S.stones-s0]})()"
+                       % (f'choose({i})' if how == '判定失敗' else f"choose({i});BT.hp=.01;BT.intent={{k:'smash',d:''}};Math.random=()=>.5;battleAct('atk')" if how == '戰敗' else f"choose({i});BT.yin=3;battleAct('flee')"))
+                BOX(r, f'{sid} 難度 {d} {how}', d, how)
+                ev('closeModal();S.inj=0;0')
     # 組隊：顯示的就是自己分到的
     char(ORG % 'qingyun' + "S.realm=3;S.stage=2;S.gg=6;S.wx=6;" + GEAR % (3, 4, 3, 4))
     r = ev("(()=>{const e=EVENTS.find(e=>e.sk==='qingyun'&&(e.d||1)>=4&&e.ch.some(c=>c.raw&&c.pay.g>0)),d=e.d;S.org.board={y:year(),L:[{e:e.id,d,team:true,rew:[],st:0,v:1}]};teamSel=[];const a=tkPreview(board()[0]).c;teamSel=['g0','g1'];const b=tkPreview(board()[0]).c;acceptTask(0);if(!curTask)return null;const i=curEv.ch.findIndex(c=>c.raw&&c.pay.g>0),p=tkOptPay(curEv.ch[i]),c0=S.org.c,R=Math.random;Math.random=()=>.001;choose(i);Math.random=R;closeModal();return [a,b,p.c,S.org.c-c0]})()")

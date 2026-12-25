@@ -104,7 +104,25 @@ def run(browser, width, height):
     check(N in sec('玄鐵甲') and N not in sec('青鋒劍'), '可強化的卡片寫明失敗規則，定型的不寫')
     check(ev("$('card').textContent.split('失敗不壞').length") >= 3, '法寶頁說明也有失敗規則')
     check(ev("$('card').scrollWidth<=$('card').clientWidth+1"), '法寶頁不超寬')
+    st = "JSON.stringify([S.bag,S.arts])"
+    b0 = ev(st)
+    ask = lambda: p.locator('#enhAskOv').inner_text()
+    for close in ('#enhAskNo', 'blank'):
+        tap('#card [data-m=enh][data-id=u1]')
+        check(p.locator('#enhAskOv').is_visible() and not p.locator('#buyPopOv').is_visible() and ev(st) == b0, '點強化先出確認，還沒扣東西')
+        check(all(x in ask() for x in ('玄鐵甲', '等級', '成功率', '消耗', '持有', '天工玉', '可強化次數')) and '剩 7 次' in ask() and '之後剩 6 次' in ask(), f'確認內容齊全 {ask()[:80]!r}')
+        p.evaluate("document.querySelector('#enhAskOk').click()")
+        check(ev(st) == b0 and p.locator('#enhAskOv').is_visible(), '連點不會直接按到確認')
+        p.wait_for_timeout(380)
+        if close == 'blank':
+            p.mouse.click(6, 6)
+            p.wait_for_timeout(50)
+        else:
+            tap(close)
+        check(ev(st) == b0 and not p.locator('#enhAskOv').is_visible() and ev("$('modal').open"), f'取消（{close}）後材料與次數不變，留在法寶頁')
     tap('#card [data-m=enh][data-id=u1]')
+    p.wait_for_timeout(380)
+    tap('#enhAskOk')
     msg = p.locator('#buyPopOv').inner_text()
     check('強化成功' in msg or '法寶無損' in msg, '強化後有結果')
     check('還能強化 6 次' in msg and ev("S.arts[1].et") == 4, '提示剩餘 6 次並記錄')

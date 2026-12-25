@@ -178,7 +178,8 @@ const pgBtnEl=(m,id,t)=>pgEl(pgBtn(m,id,t));
 $('card').addEventListener('click',e=>{
   const b=e.target.closest('button'),m=b?.dataset.m,f={enh:[enhArt,'強化法寶'],rep:[repairArt,'修復法寶'],repScrap:[repairArtScrap,'碎屑修復法寶']}[m];
   if(!f||b.disabled||!h2On||$('card').querySelector('h3')?.textContent!=='法寶')return;
-  e.stopImmediatePropagation();f[0](b.dataset.id);save();render();const t=qMsg;qMsg='';artModal();if(t)showCraftPop(f[1],t);
+  e.stopImmediatePropagation();const u=b.dataset.id,run=()=>{f[0](u);save();render();const t=qMsg;qMsg='';artModal();if(t)showCraftPop(f[1],t)};
+  m==='enh'?enhAsk(u,run):run();
 },true);
 
 function pgGf(c){

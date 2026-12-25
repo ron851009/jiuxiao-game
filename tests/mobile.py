@@ -1075,6 +1075,9 @@ def run(browser, baseline, width):
     def improve(action, uid, message, roll=0.5):
         p.evaluate('r => { Math.random = () => r }', roll)
         gear_button(action, uid).tap()
+        if action == 'enh':  # V17.6.76：強化先確認才執行
+            p.wait_for_timeout(380)
+            p.locator('#enhAskOk').tap()
         expect(p.locator('#buyPopMsg')).to_contain_text(message)
         p.locator('#buyPopOk').tap()
         return state(p)

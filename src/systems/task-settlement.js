@@ -16,7 +16,9 @@ function taskEnd(delta,hurtNow){
   // 判定沒過就是失敗；不冒險的選項照舊看有沒有得到貢獻
   const ok=T.out==='win'||T.out!=='fail'&&delta>0&&!hurtNow,safe=T.out==='safe'&&t.d>=3;
   if(ok)S.org.completed=(S.org.completed||0)+1;
-  if(!ok){t.st=-1;if(t.d>=2){const cAmt=Math.max(4,Math.round(8*tier()*t.d*.35));const sAmt=Math.max(8,Math.round(([10,22,65,190,500,1200,2500][S.realm]||2500)*(.18+t.d*.06)));const xAmt=Math.max(10,Math.round(rate()*(.25+t.d*.1)));S.org.c=(S.org.c||0)+cAmt;S.org.earned=(S.org.earned||0)+cAmt;S.stones+=sAmt;addXw(xAmt);return `\n任務失敗，但${inSect()?'執事堂':'書院'}念你迎難而上，仍發放苦勞補償：${orgCur()} +${cAmt}、靈石 +${sAmt}、歷練修為 +${xAmt}。`;}return '\n任務失敗。'}
+  if(!ok){t.st=-1;if(t.d>=2){const cAmt=Math.max(4,Math.round(8*tier()*t.d*.35));const sAmt=Math.max(8,Math.round(([10,22,65,190,500,1200,2500][S.realm]||2500)*(.18+t.d*.06)));const xAmt=Math.max(10,Math.round(rate()*(.25+t.d*.1)));S.org.c=(S.org.c||0)+cAmt;S.org.earned=(S.org.earned||0)+cAmt;S.stones+=sAmt;const s0=S.stage,w0=S.xw;addXw(xAmt);const xg=S.stage===s0?Math.round(S.xw-w0):xAmt,A=Math.max(0,delta);
+    // 總額＝辦事得到的基礎＋苦勞，跟餘額增加的數字相同；基礎那筆由 tkJoin 從內文拿掉，免得算兩次
+    return `\n任務失敗，但${inSect()?'執事堂':'書院'}念你迎難而上，仍發放苦勞補償。${orgCur()}+${A+cAmt}（基礎${A}＋苦勞${cAmt}）。靈石+${sAmt}。${xg>0?`歷練修為+${xg}。`:''}`;}return '\n任務失敗。'}
   t.st=1;S.cnt=S.cnt||{};S.cnt.task=(S.cnt.task||0)+1;
   let x='\n任務完成。';if(T.started!=null)practiceGain('task',T.started,.9);
   if(T.team){x+=`${orgCur()}已與隊友分過。`;T.mates.forEach(id=>{if(NPC[id]&&!NPC[id].dead())favAdd(id,5)})}
@@ -25,3 +27,5 @@ function taskEnd(delta,hurtNow){
   if(t.d>=4&&!safe)x+=awaken('lead',.05);
   return x;
 }
+// 失敗結算已經把基礎貢獻併進總額，內文原本那筆就不再寫
+const tkJoin=(r,z)=>/（基礎\d+＋苦勞\d+）/.test(z)?r.split(orgCur()+'+').map((p,i)=>i?p.replace(/^\d+。/,''):p).join('')+z:r+z;
