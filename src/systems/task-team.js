@@ -20,7 +20,7 @@ function taskDetail(i){
   <h4>任務資訊</h4><ul class="steps">
     <li>發布：${inAcad()?'天衍書院講師':isEvil()?`${sectN()}刑堂`:`${sectN()}任務堂執事`}</li>
     <li>耗時：一個月</li>
-    <li>建議：${REALMS[Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2)))].n}期以上${t.d>=3?'・冒險辦成才有完成獎勵，穩妥的選項只給貢獻與津貼':''}</li>
+    <li>建議：${rn(Math.min(5,Math.max(0,S.realm+Math.floor(DLV[t.d]/2))))}期以上${t.d>=3?'・冒險辦成才有完成獎勵，穩妥的選項只給貢獻與津貼':''}</li>
     <li>${orgCur()}：${pv.c}${t.team?`（你分到的 ${Math.round(sh*100)}%）`:''}</li>
     <li>津貼：靈石 ${pv.s}</li>
     <li>把握：最高 ${pv.best}%（這個難度一般 ${TKLO[t.d]}～${TKC[t.d]+5}%，練得好最高 ${TKCAP[t.d]}%）</li>

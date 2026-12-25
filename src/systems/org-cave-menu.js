@@ -19,7 +19,7 @@ function caveModal(){
   if(S.yl&&S.yl.cult)plus.push('<span class="ylnote">✦ 靈泉引靈：下次閉關的第一年修為 +10%（打磨根基、閉關療傷不算）</span>');
   const ranks=inSect()&&!S.org.guest?`<h4>洞府等級</h4><table style="width:100%;font-size:13px;border-collapse:collapse;margin:6px 0"><tr><th align="left">職位</th><th align="left">洞府</th><th>修煉</th></tr>${SRANK.map((n,i)=>`<tr style="${S.org.r===i?'color:var(--gold)':''}"><td>${n}</td><td>${SCAVEN[i]}</td><td align="center">+${SCAVE[i]+(SECTS[sid0()].cave||0)}%</td></tr>`).join('')}</table><p class="small">晉升職位就能搬進更好的洞府；核心弟子以上，閉關時心境下降減半。</p>`:'';
   const q=inSect()?quota():0;
-  const bao=inSect()&&(q||S.org.pre)?`<h4>長閉：執事堂・閉關報備</h4><div class="pick"><button data-m="obao" ${S.realm>=2?'':'disabled'}><b>閉關報備</b><small>${S.realm<2?'築基以上才能報備':S.org.pre?(q?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:`核心以上免繳；預繳的 ${S.org.pre} 年可取消退回`):'一次預繳多年年貢，年底自動抵扣，閉關不會被年貢叫醒'}</small></button></div>`:'';
+  const bao=inSect()&&(q||S.org.pre)?`<h4>長閉：執事堂・閉關報備</h4><div class="pick"><button data-m="obao" ${S.realm>=2?'':'disabled'}><b>閉關報備</b><small>${S.realm<2?rn(2)+'以上才能報備':S.org.pre?(q?`已預繳 ${S.org.pre} 年年貢，閉關不會被年貢叫醒`:`核心以上免繳；預繳的 ${S.org.pre} 年可取消退回`):'一次預繳多年年貢，年底自動抵扣，閉關不會被年貢叫醒'}</small></button></div>`:'';
   modal(`<h3>洞府閉關</h3><p class="small">每月修為約 <b class="gold">${Math.round(rate(true))}</b>（目前的設定下）。</p>
   <div class="seg"><button data-m="ocave" data-id="1">閉關一月</button><button data-m="ocave" data-id="12">閉關一年</button><button data-m="ocave" data-id="120">閉關十年</button></div>
   ${S.realm>=5&&!capDone()?'<div class="seg"><button data-m="ocave" data-id="600">閉關五十年</button><button data-m="ocave" data-id="1200">閉關百年</button></div>':''}

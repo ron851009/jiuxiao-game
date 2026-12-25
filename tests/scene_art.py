@@ -54,8 +54,8 @@ def run(browser, width, height):
 
     def fits(label, scroll=False):
         r = ev("""(()=>{const c=$('card'),q=s=>c.querySelector(s)?.getBoundingClientRect(),a=q('.pg-art i'),h=q('.pg-hd h2'),d=q('.pg-dock'),y=c.querySelector('.pg-say');
-          return {img:a&&a.width>=c.clientWidth-1&&a.height>30,over:a&&h&&a.bottom<=h.top+14,dock:d&&Math.abs(d.bottom-innerHeight)<2,in:h&&h.left>=0&&h.right<=innerWidth+1,x:c.scrollWidth<=c.clientWidth+1,s:c.scrollHeight-c.clientHeight,t:y.scrollHeight-y.clientHeight}})()""")
-        check(r['img'] and r['over'] and r['dock'] and r['in'] and r['x'] and r['s'] <= 1 and (scroll or r['t'] <= 1), f'{label} 圖滿寬、不壓標題、按鈕在底部、不捲動 {r}')
+          return {img:a&&a.width>=innerWidth-1&&a.top<=0&&a.height>=56,hp:Math.round(a.height/innerHeight*100),over:a&&h&&a.bottom<=h.top+30,dock:d&&Math.abs(d.bottom-innerHeight)<2,in:h&&h.left>=0&&h.right<=innerWidth+1,x:c.scrollWidth<=c.clientWidth+1,s:c.scrollHeight-c.clientHeight,t:y.scrollHeight-y.clientHeight}})()""")
+        check(r['hp'] <= 62 and r['img'] and r['over'] and r['dock'] and r['in'] and r['x'] and r['s'] <= 1 and (scroll or r['t'] <= 1), f'{label} 圖滿寬、不壓標題、按鈕在底部、不捲動 {r}')
 
     def art(want, label):
         got = ev(ART)
@@ -64,7 +64,8 @@ def run(browser, width, height):
             check((ROOT / 'img' / (want + '.jpg')).is_file(), f'{label} 圖檔存在')
 
     at = lambda a: f"AREAS.find(x=>x.id==='{a}')"
-    story = lambda t, n: f"(S.tn??={{}}).{t}={{s:{n - 1},x:0,f:'',h:[],m:S.m,d:0,v:0}};S.jyTrip={{L:4,pre:[],lowXj:false}};showEvent({at('jiuyou')},EVENTS.find(e=>e.id==='tn_{t}_{n}'))"
+    FL = {'jy_yinbing': 'a'}
+    story = lambda t, n: f"(S.tn??={{}}).{t}={{s:{n - 1},x:0,f:'{FL.get(t, str())}',h:[],m:S.m,d:0,v:0}};S.jyTrip={{L:4,pre:[],lowXj:false}};showEvent({at('jiuyou')},EVENTS.find(e=>e.id==='tn_{t}_{n}'))"
 
     # 九幽
     char()
@@ -79,7 +80,10 @@ def run(browser, width, height):
     check(ev("$('card').querySelector('.pg-art.ls')===null"), '回去後不留圖')
     W = {('jy_youming', 1): '01-jiuyou-gate', ('jy_youming', 2): '02-youming-city', ('jy_youming', 3): '02-youming-city', ('jy_youming', 4): '02-youming-city',
          ('jy_jiexin', 1): '04-jiexin-heart', ('jy_jiexin', 2): '04-jiexin-heart', ('jy_jiexin', 3): '04-jiexin-heart',
-         ('jy_boss', 1): '05-jiuyou-lord', ('jy_boss', 2): '05-jiuyou-lord', ('jy_boss', 3): '', ('jy_lord', 1): '', ('jy_cunzi', 1): '', ('jy_mojiang', 1): ''}
+         ('jy_boss', 1): '10-lord-hall', ('jy_boss', 2): '10-lord-hall', ('jy_boss', 3): '11-lord-defeated',
+         ('jy_lord', 1): '17-three-generals', ('jy_lord', 2): '18-sect-army', ('jy_lord', 3): '19-guide-lantern', ('jy_lord', 4): '20-city-crowd',
+         **{('jy_cunzi', i): '12-broken-stele' for i in (1, 2, 3, 4)}, **{('jy_canbei', i): '12-broken-stele' for i in (1, 2, 3)},
+         **{('jy_yinbing', i): '13-bone-field' for i in (1, 2, 3)}, **{('jy_mojiang', i): '13-bone-field' for i in (1, 2, 3)}, **{('jy_shoumen', i): '13-bone-field' for i in (1, 2, 3, 4)}}
     for (t, n), w in W.items():
         char()
         go(story(t, n))
@@ -90,7 +94,7 @@ def run(browser, width, height):
         char()
         go(f"showEvent({at('jiuyou')},EVENTS.find(e=>e.id==='{i[0]}'))")
         if ev("!!curEv"):
-            art('jiuyou/02-youming-city' if i[1] == 3 else '', f'九幽事件 {i[0]}（第 {i[1]} 層）')
+            art({1: 'jiuyou/12-broken-stele', 2: 'jiuyou/13-bone-field', 3: 'jiuyou/02-youming-city'}[i[1]], f'九幽事件 {i[0]}（第 {i[1]} 層）')
     char()
     go(story('jy_boss', 2))
     go("choose(0)")
@@ -100,7 +104,7 @@ def run(browser, width, height):
     for k, (key, w) in enumerate([('seal', '07-ending-seal'), ('break', '08-ending-destroy'), ('lord', '09-ending-throne')]):
         char()
         go(story('jy_boss', 3))
-        check(ev(ART) == '', '抉擇頁維持原本的圖')
+        art('jiuyou/11-lord-defeated', '抉擇頁')
         go(f'choose({k})')
         check(ev('S.flags.jyEnd') == key, f'結局 {key}')
         art('jiuyou/' + w, f'結局 {key}')
@@ -109,6 +113,17 @@ def run(browser, width, height):
         go("$('card').querySelector('[data-m=jystay]').click()")
         go(f"showEvent({at('valley')},EVENTS.find(e=>e.a==='valley'&&!e.beast&&!e.tnId&&!e.gd))")
         art('', '下一個事件不沿用結局圖')
+    # 任務「九幽之謎」的三種終局
+    for key, w in (('seal', '14-ascend-gate'), ('devour', '15-demon-form'), ('dao', '16-companion-star')):
+        char("S.karma=0;S.org=null")
+        ev("window.__ok=JIUYOU_ENDINGS.map(e=>[e,e.ok]);for(const e of JIUYOU_ENDINGS)e.ok=()=>true;0")
+        go('jiuyouFinaleModal()')
+        check(ev(f"!!$('card').querySelector('[data-m=jyend][data-id={key}]')"), f'終局 {key} 可以選')
+        go(f"OH.jyend('{key}')")
+        ev("for(const [e,f] of window.__ok)e.ok=f;0")
+        art('jiuyou/' + w, f'終局 {key}')
+        fits(f'終局 {key}')
+        check(ev("!!$('card').querySelector('.pg-dock [data-m=jystay]')&&!!$('card').querySelector('.pg-dock [data-m=yuanman]')"), '兩個結局按鈕都在')
     for a in ['beast', 'ruin']:
         char("Object.assign(getJy(),{act:2,clues:['stele','scroll']})")
         go(f"showEvent({at(a)},mkJyEv('{a}',3))")
@@ -124,7 +139,7 @@ def run(browser, width, height):
     for x, f in LW.items():
         char()
         go(f"showEvent({at('lake')},EVENTS.find(e=>e.id==='lw_{x}'))")
-        art('', f'{x} 收服前維持地點圖')
+        art('lingwu/lingwu-' + f, f'{x} 遇到時')
         ev("window.__r=Math.random;Math.random=()=>.001;0")
         go('choose(0)')
         ev("Math.random=window.__r;0")
@@ -137,7 +152,7 @@ def run(browser, width, height):
         go('choose(0)')
         ev("Math.random=window.__r;0")
         if not ev('!!S.dead'):
-            art('', f'{x} 反噬不放圖')
+            art('lingwu/lingwu-' + f, f'{x} 反噬')
         char(f"S.lw=[{{...lwOf('{x}'),p:0,need:1}}]")
         go('seclude(1);save();render()')
         art('lingwu/lingwu-' + f, f'{x} 煉化完成')
@@ -189,6 +204,20 @@ def run(browser, width, height):
     char("S.law={};S.lawStudy={k:'ice',p:119};lawProgress(1);S.dead=true")
     p.wait_for_timeout(40)
     check(ev('mileQ.length') == 0, '坐化就不再顯示')
+    # 滿版比例、轉場遮罩：文字短的頁面圖佔 55～60%；整頁場景的底是實色，看不到首頁
+    if height >= 844:
+        for js, n in ((story('jy_youming', 1), '初到幽冥城'), ("S.law={ice:1};S.lawStudy={k:'ice',p:119};S._lawk=1;seclude(1)", '冰之法則大成'), (f"showEvent({at('lake')},EVENTS.find(e=>e.id==='lw_beiming'))", '遇到北冥冰髓')):
+            char()
+            go(js)
+            r = ev("(b=>[b.width/innerWidth,b.top,b.height/innerHeight])($('card').querySelector('.pg-art i').getBoundingClientRect())")
+            check(r[0] >= .999 and r[1] <= 0 and .55 <= r[2] <= .6, f'{n} 圖滿寬、從最上面開始、高 {r[2]:.0%}')
+    char()
+    go(story('jy_youming', 1))
+    check(ev("getComputedStyle($('modal'),'::backdrop').backgroundColor") == 'rgb(13, 15, 14)', '整頁場景的底是實色遮罩，首頁文字不透出')
+    p.wait_for_timeout(500)
+    check(ev("getComputedStyle($('card').querySelector('.pg-art i')).opacity") == '1' and not ev("$('card').querySelector('.pg-art').classList.contains('wait')"), '圖載入後淡入')
+    ev('closeModal();confirmReset();0')
+    check(ev("getComputedStyle($('modal'),'::backdrop').backgroundColor") == 'rgba(0, 0, 0, 0)', '底部彈層照舊看得到後面的頁面')
     check(not errors, f'沒有錯誤 {errors[:3]}')
     ctx.close()
 
@@ -216,8 +245,9 @@ def preview(browser):
     p.goto(url)
     law = {k: 'law/faze-' + k for k in ('fire', 'thunder', 'ice', 'soul', 'star')}
     want = {'jyDoor': 'jiuyou/01-jiuyou-gate', 'jyArrive': 'jiuyou/01-jiuyou-gate', 'jyCity': 'jiuyou/02-youming-city', 'jyKey': 'jiuyou/03-jiexin-key', 'jyCore': 'jiuyou/04-jiexin-heart',
-            'jyLord': 'jiuyou/05-jiuyou-lord', 'jyFight': 'jiuyou/05-jiuyou-lord', 'jyEnds': '', 'lwDoneA': 'lingwu/lingwu-taichu-xingsui', 'lwDoneB': 'lingwu/lingwu-chixiao-zhenhuo', 'lawJade': '',
-            **{f'{a}_{k}': v for k, v in law.items() for a in ('lawUp', 'lawMax')}, **{'lwGet_' + k: '' for k in ('taichu', 'zhulong', 'jixie', 'chixiao', 'beiming', 'tianshu')}}
+            'jyLord': 'jiuyou/10-lord-hall', 'jyFight': 'jiuyou/10-lord-hall', 'jyEnds': 'jiuyou/11-lord-defeated', 'jyOuter': 'jiuyou/12-broken-stele', 'jyMiddle': 'jiuyou/13-bone-field', 'jyFin': '',
+            'jyLord1': 'jiuyou/17-three-generals', 'jyLord2': 'jiuyou/18-sect-army', 'jyLord3': 'jiuyou/19-guide-lantern', 'jyLord4': 'jiuyou/20-city-crowd', 'jadeHave': '', 'jadeNone': '', 'lwDoneA': 'lingwu/lingwu-taichu-xingsui', 'lwDoneB': 'lingwu/lingwu-chixiao-zhenhuo', 'lawJade': '',
+            **{f'{a}_{k}': v for k, v in law.items() for a in ('lawUp', 'lawMax')}, **{'lwGet_' + k: 'lingwu/lingwu-' for k in ('taichu', 'zhulong', 'jixie', 'chixiao', 'beiming', 'tianshu')}}
     ids = p.evaluate("window.__ev('artScenes')")
     check(sorted(ids) == sorted(want), '試玩清單齊全')
     for k in ids:

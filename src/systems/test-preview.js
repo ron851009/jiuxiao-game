@@ -7,7 +7,7 @@ const voidScenes=['voidGate','voidPill','voidInjury','fusionLearn','fusionShort'
 const tribScenes=['thunder','wardCraft','wardBuy','wardArt','tribInjury','lawSeek','lawStudy'];
 const yingScenes=['mind','demons','soulPill','infant','failedYing','soul'];
 // 九幽主線、仙道階靈物、法則的場景圖
-const artScenes=['jyDoor','jyArrive','jyCity','jyKey','jyCore','jyLord','jyFight','jyEnds',...['taichu','zhulong','jixie','chixiao','beiming','tianshu'].map(k=>'lwGet_'+k),'lwDoneA','lwDoneB','lawJade',...['fire','thunder','ice','soul','star'].flatMap(k=>['lawUp_'+k,'lawMax_'+k])];
+const artScenes=['jyDoor','jyArrive','jyCity','jyKey','jyCore','jyLord','jyFight','jyEnds','jyOuter','jyMiddle','jyFin','jyLord1','jyLord2','jyLord3','jyLord4','jadeHave','jadeNone',...['taichu','zhulong','jixie','chixiao','beiming','tianshu'].map(k=>'lwGet_'+k),'lwDoneA','lwDoneB','lawJade',...['fire','thunder','ice','soul','star'].flatMap(k=>['lawUp_'+k,'lawMax_'+k])];
 const newVisits=['freeMorning','openDoor','myShare','twoStools','restDay','twoKnocks','signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
 const previewTales={
   v2_chain:['',['喊話問對岸的情況','去獵人棚找材料']],
@@ -73,7 +73,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['v2_sib','谷口的採藥兄妹・跟大夫學辨草'],['v2_salvage','沉貨打撈・當面開箱驗看'],['v2_escort','歸鄉的鏢師・掩護村民撤走'],
          ['v2_flood','大水將至・護送老弱到高處'],['v2_relief','援軍未到・留在交接點'],['v2_annals','青石鎮志・兩種說法都記下'],
          ['v2_turtle','河妖傳聞・叫船戶來幫忙'],['v2_salt','曬鹽灘的鹹泉・試曬一小盤'],['v2_coffin','荒村義莊・安撫亡者'],['v2_lamp','河燈祈願・標出水線'],['v2_locust','村口老槐・聽孩子們說話'],['v2_watch','夜巡更夫・聽他說話'],['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
-      e:[['jyDoor','九幽入口・選路'],['jyArrive','初到幽冥城'],['jyCity','幽冥城內・闖關'],['jyKey','萬妖嶺・奪界心鑰'],['jyCore','界心・三種處置'],['jyLord','九幽之主・決戰前'],['jyFight','九幽之主・決戰'],['jyEnds','九幽之門・封門／毀門／取而代之'],
+      e:[['jyDoor','九幽入口・選路'],['jyArrive','初到幽冥城'],['jyCity','幽冥城內・闖關'],['jyKey','萬妖嶺・奪界心鑰'],['jyCore','界心・三種處置'],['jyLord','九幽之主・決戰前'],['jyFight','九幽之主・決戰'],['jyEnds','九幽之門・封門／毀門／取而代之'],['jyOuter','外圍・血原'],['jyMiddle','中層・骨海'],['jyFin','九幽終局・三種結局'],['jyLord1','成為九幽之主・魔帥叛亂'],['jyLord2','成為九幽之主・十二宗門'],['jyLord3','成為九幽之主・故人來訪'],['jyLord4','成為九幽之主・子民請命'],['jadeHave','天工玉・持有兩顆'],['jadeNone','天工玉・沒有'],
          ['lwGet_taichu','收服太初星髓'],['lwGet_zhulong','收服燭龍殘魄'],['lwGet_jixie','收服寂滅黑雷'],['lwGet_chixiao','收服赤霄真火'],['lwGet_beiming','收服北冥冰髓'],['lwGet_tianshu','收服天樞星核'],
          ['lwDoneA','煉化完成・太初、燭龍、寂滅'],['lwDoneB','煉化完成・赤霄、北冥、天樞'],['lawJade','玉簡領悟・五道法則小成'],
          ...[['fire','火'],['thunder','雷'],['ice','冰'],['soul','魂'],['star','星']].flatMap(([k,n])=>[['lawUp_'+k,n+'之法則・參悟大成'],['lawMax_'+k,n+'之法則・參悟圓滿']])],
@@ -153,6 +153,11 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     else if(k==='jyLord')story('jy_boss',1);
     else if(k==='jyFight')story('jy_boss',2);
     else if(k==='jyEnds')story('jy_boss',3);
+    else if(k==='jyOuter')story('jy_canbei',1);
+    else if(k==='jyMiddle')story('jy_shoumen',1);
+    else if(k==='jyFin'){S.karma=0;S.dao={id:'su',m:S.m};S.flags.su={s:'saved',m:1};jiuyouFinaleModal()}
+    else if(/^jyLord\d/.test(k)){S.flags.jyLord=1;story('jy_lord',+k.slice(-1))}
+    else if(/^jade/.test(k)){S.arts=[mkArt('jian',3,1,'',[],{lv:6,u:'w'}),mkArt('jia',4,1,'',[],{lv:3,u:'a'})];S.eq={wpn:'w',arm:'a',acc:null};S.bag=k==='jadeHave'?{meteor:99,tgy:2}:{meteor:99};pgQi='fix';qiModal()}
     else if(k==='lwGet')showEvent(at('lake'),EVENTS.find(e=>e.id==='lw_'+x));
     else if(/^lwDone/.test(k)){S.lw=(k==='lwDoneA'?['taichu','zhulong','jixie']:['chixiao','beiming','tianshu']).map(id=>({...lwOf(id),p:11,need:12}));seclude(1)}
     else if(k==='lawJade'){S.law={};S.lawPick=5;dfTab='lw';dfModal()}

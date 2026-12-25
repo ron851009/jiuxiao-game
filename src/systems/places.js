@@ -16,7 +16,7 @@ const placeSpan=t=>{const d=placeDays(t);return d>=30?'約一個月':d===10?'十
 function placeBoss(){return '<button disabled><b>挑戰守關者</b><small>尚未現身</small></button>'}
 function placeModal(id){
   const P=PLACE[id],L=P?.tour?TOURS:AREAS,i=L.findIndex(a=>a.id===id);if(!P||!L[i]?.ok())return P?.tour?tourModal():areaModal();
-  modal(`<h3>${P.n}</h3><div class="pl-art" style="--pl:url(./img/place/${id}.webp)"><span class="${S.realm<P.r?'warn':''}">建議境界<b>${P.rec}</b></span><h2>${P.n}</h2></div>
+  modal(`<h3>${P.n}</h3><div class="pl-art" style="--pl:url(./img/place/${id}.webp)"><span class="${S.realm<P.r?'warn':''}">建議境界<b>${rx(P.rec)}</b></span><h2>${P.n}</h2></div>
     <p class="pl-say">${P.say[S.realm<3?0:S.realm<5?1:2]}</p>${hurt()?`<p class="warn pl-hurt">傷勢未癒，還要 ${S.inj} 個月</p>`:''}
     <div class="pick pl-pick"><button class="go" data-m="${P.tour?'tourgo':'area'}" data-i="${i}"><b>${P.tour?'四處走走':'深入歷練'}</b><small>${placeSpan(P.tour)}・${P.tour?'人情故事與請託':'隨機遇事，有機緣也有凶險'}</small></button>${placeBoss(id)}</div>
     <div class="row"><button data-m="close">返回</button></div>`);

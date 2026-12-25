@@ -54,7 +54,7 @@ const h2AheTxt=m=>`阿禾${S.fate.sleep?'的玉棺':''}還能撐 ${secMoFmt(m)}`
 function h2Adv(){const g=h2Fate()&&!S.fate.mail?fateCurrentGuide():null,p=g&&fateProg(g.txt);return !!(p&&p.a<p.b&&g.txt.includes('外出歷練'))}
 
 /* 分階段開放：只有第一世新角色有 S.unl；第二世、舊存檔沒有這個欄位，全部開放。開過就不再鎖回。切到舊版首頁時照舊規則，不上鎖 */
-const H2_LOCK={lq:'踏入煉氣後開放',home:'第一次歷練回來後開放',zhen:'得到陣圖後開放',rel:'遇見第一位故人後開放',lw:'遇見第一縷靈物後開放',mount:'得到第一匹坐騎後開放'};
+const H2_LOCK={get lq(){return rx('踏入煉氣後開放')},home:'第一次歷練回來後開放',zhen:'得到陣圖後開放',rel:'遇見第一位故人後開放',lw:'遇見第一縷靈物後開放',mount:'得到第一匹坐騎後開放'};
 const H2_NEED={explore:'lq',tour:'lq',world:'lq',wt:'lq',shop:'lq',quest:'lq',join:'lq',art:'lq',craft:'home',alch:'home',tal:'home',qi:'home',cave:'home','df-field':'home','df-pet':'home',array:'home',zhen:'zhen',rel:'rel','df-lw':'lw','df-mount':'mount'};
 function h2Lock(k){if(!h2Ready)return '';const n=H2_NEED[k];return h2On&&S?.unl&&n&&!S.unl[n]?H2_LOCK[n]:''}
 const H2_WHEN={
@@ -91,13 +91,13 @@ const h2MileTxt=m=>H2_MILE[m.id]?.()[0]||m.d;
 function h2MileSheet(){
   const m=h2Mile(),own=H2_MILE[m.id]?.();let body;
   if(own)body=`<p>${own[0]}</p><div class="h2-btns">${own[1].map(([k,t],i)=>`<button type="button" class="${i?'':'go'}" data-h="${k}">${t}</button>`).join('')}</div>`;
-  else{const d=document.createElement('div');d.innerHTML=S.realm===2?xtZhuji(m.id):S.realm===3?xtGold(m.id):'';const x=d.querySelector('.xt-line');body=`<p>${m.d}</p>${x?`<div class="h2-guide"><div class="xt-prep">${x.outerHTML}</div></div>`:''}`}
+  else{const d=document.createElement('div');d.innerHTML=rx(S.realm===2?xtZhuji(m.id):S.realm===3?xtGold(m.id):'');const x=d.querySelector('.xt-line');body=`<p>${m.d}</p>${x?`<div class="h2-guide"><div class="xt-prep">${x.outerHTML}</div></div>`:''}`}
   return [h2MileName(m),`${m.stage}里程碑`,`${body}<p class="h2-note">獎勵：<span class="au">${m.rw}</span></p>${h2Row('','mq','全部里程碑','查看進度與獎勵')}<button type="button" class="h2-skip" data-h="mskip">略過這一項</button>`];
 }
 
 /* 下一個大境界：里程碑都做完、也沒接委託時顯示 */
 const H2_PREP={1:['zjd','calm'],2:['jcd','calm'],3:['dhd','calm'],4:['hus','heal'],5:['poxu','hus']};
-const H2_PREPTXT={zjd:'築基成功率 +20%',jcd:'結丹成功率 +15%、金丹品質提升',dhd:'心魔關成功率 +15%',calm:'成功率 +8%、心魔影響減半',hus:'替你擋一次重傷或致命傷',heal:'渡劫時回復肉身',poxu:'心魔關更穩、天雷傷害降低'};
+const H2_PREPTXT={get zjd(){return rn(2)+'成功率 +20%'},get jcd(){return rn(3)+'成功率 +15%、品質提升'},dhd:'心魔關成功率 +15%',calm:'成功率 +8%、心魔影響減半',hus:'替你擋一次重傷或致命傷',heal:'渡劫時回復肉身',poxu:'心魔關更穩、天雷傷害降低'};
 const h2Rate=()=>S.realm===3?['合計成功率',chanceTotal3()]:S.realm===4?['扛過天劫後的成功率',chanceAfterTrib()]:S.realm===5?['過心魔關與天劫後的成功率',chance()]:['成功率',chance()];
 function h2Goal(){
   if(capDone()||S.realm>=REALMS.length-1)return null;
@@ -143,7 +143,7 @@ function h2Line(){
   return h2Goal()||{tag:'仙途',t:'查看里程碑與獎勵',go:'mq',act:'查看'};
 }
 /* 首頁指引只有一行：去掉贅字，太長就只留第一句；全文在點進去的頁面 */
-const H2_CUT=[[/^.*(小任務.*(完成|圓滿)|整備已足)！請?/,''],[/^.*一戰負傷，/,''],[/，備好(百年紫參).*/,'，備$1'],[/，備好火靈芝與千年雪蓮.*/,'，備兩味主藥'],[/^煉築基丹需(.+?)或對應丹方.*/,'煉築基丹需$1或丹方'],[/^(.{2}巔峰)有境界守關.*/,'可挑戰境界守關'],[/^天階以上法寶要用妖丹強化.*/,'天階法寶強化材料'],[/^煉築基丹還缺(.+、.+)。$/,'缺$1'],[/^煉築基丹還缺/,'築基丹缺'],[/^築基丹可助衝關，清河坊市丹鋪售/,'坊市築基丹'],[/累計/g,''],[/^持有.{2}，(?=可參悟)/,''],[/^衝關未成，/,''],[/^材料已齊，可試煉/,'材料齊，可煉'],[/^材料齊(.*)輔助.*/,'材料齊$1'],[/有機會遇見/,'找'],[/^三道線索已齊・/,''],[/^已至金丹中期、修為受阻！/,''],[/^點擊(主線|前往)?/,''],[/^蠱母已到手！(?=.)/,''],[/^(靈氣已盈|傷勢已癒)，/,''],[/^請?在洞府(按)?/,''],[/請(先)?/g,'$1'],[/「?外出歷練」?(或|／)「?下山遊歷」?/g,'歷練或遊歷'],[/「?宗門・書院」?/g,()=>S?.org?inAcad()?'書院':'宗門':'宗門或書院'],[/宗門／書院任務/g,'任務'],[/任選丹、符、器、陣，(累計)?/,''],[/(進行|前往)(?=歷練|「)/g,''],[/[「」]/g,''],[/。$/,'']];
+const H2_CUT=[[/^.*(小任務.*(完成|圓滿)|整備已足)！請?/,''],[/^.*一戰負傷，/,''],[/，備好(百年紫參).*/,'，備$1'],[/，備好火靈芝與千年雪蓮.*/,'，備兩味主藥'],[/^煉築基丹需(.+?)或對應丹方.*/,'煉築基丹需$1或丹方'],[/^(.{2}巔峰)有境界守關.*/,'可挑戰境界守關'],[/^天階以上法寶要用妖丹強化.*/,'天階法寶強化材料'],[/^煉築基丹還缺(.+、.+)。$/,'缺$1'],[/^煉築基丹還缺/,'築基丹缺'],[/^築基丹可助衝關，清河坊市丹鋪售/,'坊市築基丹'],[/累計/g,''],[/^持有.{2}，(?=可參悟)/,''],[/^衝關未成，/,''],[/^材料已齊，可試煉/,'材料齊，可煉'],[/^材料齊(.*)輔助.*/,'材料齊$1'],[/有機會遇見/,'找'],[/^三道線索已齊・/,''],[/^已至.{2}中期、修為受阻！/,''],[/^點擊(主線|前往)?/,''],[/^蠱母已到手！(?=.)/,''],[/^(靈氣已盈|傷勢已癒)，/,''],[/^請?在洞府(按)?/,''],[/請(先)?/g,'$1'],[/「?外出歷練」?(或|／)「?下山遊歷」?/g,'歷練或遊歷'],[/「?宗門・書院」?/g,()=>S?.org?inAcad()?'書院':'宗門':'宗門或書院'],[/宗門／書院任務/g,'任務'],[/任選丹、符、器、陣，(累計)?/,''],[/(進行|前往)(?=歷練|「)/g,''],[/[「」]/g,''],[/。$/,'']];
 function h2Short(t,n=15){
   for(const [a,b] of H2_CUT)t=t.replace(a,b);
   // 兩種材料寫不下就只說缺幾種，點進去看全文；× 與數字只佔半格
@@ -190,7 +190,7 @@ function h2Panel(){
   if(stall)sec=['修為停滯','r'];else if(cap)sec=['已無寸進',''];else if(a!==null&&a<=secxCap()*12)sec=[a>12?`最多 ${Math.floor((a-1)/12)} 年`:a>1?`最多 ${a-1} 個月`:'先續命','r'];
   else if(atNeck())sec=['打磨根基',''];else if(S.realm>=5)sec=['最長百年',''];
   const ex=hurt()?['帶傷易重傷','r']:adv?['主線 +1','au']:['一月',''],to=adv?['主線 +1','au']:['十日起',''];
-  const b=(k,n,[s,c],go)=>{const lk=h2Lock(k);return `<button type="button" class="${lk?'lock':go?'go':''}" data-h="${k}"><b>${n}</b><small class="${lk?'':c}">${lk?'煉氣開放':s}</small></button>`};
+  const b=(k,n,[s,c],go)=>{const lk=h2Lock(k);return `<button type="button" class="${lk?'lock':go?'go':''}" data-h="${k}"><b>${n}</b><small class="${lk?'':c}">${lk?rn(1)+'開放':s}</small></button>`};
   return `<section class="h2-box h2-act"><div class="h2-hd"><b>${title}</b><p>${info}</p>${one?`<p>${one}</p>`:''}</div>${big}<div class="h2-three">${b('sec','閉關',sec,!big&&!stall)}${b('explore','歷練',ex)}${b('tour','遊歷',to)}</div></section>`;
 }
 function h2Render(){
@@ -277,7 +277,7 @@ const H2_SHEET={
     +h2Row('','old','切回舊版首頁','隨時可以再切回來')+h2Row('','reset','<q class="r">重新開始</q>','放棄目前角色')]},
   sec:h2Sec,
   guide:()=>{const L=h2Line();return ['仙途指引',rn(),`<div class="h2-guide">${$('xtAdvice').innerHTML}</div>${h2Row('','mq','里程碑與獎勵','達成就能領取')}`]},
-  newqi:()=>{const f=h2Slim(),a=h2Ahe();return ['踏入煉氣期','新開放',h2New([['mount','歷練、遊歷','出門找機緣、遇見人'],f?['shop','坊市','買賣丹藥、藥材、書籍']:['world','江湖','委託板、坊市、任務'],['sect','拜入宗門','先前只能看，現在可以拜師'],['art','法寶','在行囊裡裝備'],...(a!==null?[['pill','送藥回鄉',h2AheTxt(a)+'，到「主線」送藥']]:[])])+'<p class="h2-note">第一次歷練回來，再開放百藝與洞府</p>']},
+  newqi:()=>{const f=h2Slim(),a=h2Ahe();return [`踏入${rn(1)}期`,'新開放',h2New([['mount','歷練、遊歷','出門找機緣、遇見人'],f?['shop','坊市','買賣丹藥、藥材、書籍']:['world','江湖','委託板、坊市、任務'],['sect','拜入宗門','先前只能看，現在可以拜師'],['art','法寶','在行囊裡裝備'],...(a!==null?[['pill','送藥回鄉',h2AheTxt(a)+'，到「主線」送藥']]:[])])+'<p class="h2-note">第一次歷練回來，再開放百藝與洞府</p>']},
   mile:h2MileSheet,
   goal:h2GoalSheet,
   opened:()=>['執念了結','新開放',h2New([['world','江湖','「坊市」變回「江湖」'],['wt','委託板','接江湖委託，賺靈石'],['rel','人際','遇過的人，好感都還記著'],['quest','任務','仙途指引、九幽之謎']])+'<p class="h2-note">往後和自由問道一樣</p>'],
@@ -347,8 +347,8 @@ function h2Array(){
 }
 function h2Fated(){
   const f=S.fate,g=fateCurrentGuide(),p=g&&fateProg(g.txt),ahe=h2Ahe(),L=questList(),cl=xtClaimable().length;
-  modal(`<h3>主線・${getFateDefs()[f.id]?.n||''}</h3><div class="h2-box in ${fateBlocked()?'h2-warn':''}"><small class="gold">${g?esc(g.sub):''}</small><p>${g?esc(p?g.txt.replace(p.full,''):g.txt):'持續推進中'}</p>${p?`<div class="h2-bar"><i style="width:${clamp(p.a/p.b*100,0,100)}%"></i></div><div class="h2-sub"><span>已完成 ${p.a} ${p.u}</span>${p.a<p.b?`<span class="r">還差 ${p.b-p.a} ${p.u}</span>`:'<span class="g">已達成</span>'}</div>`:''}${cureRecipeOn()?`<div class="h2-btns"><button class="go" data-m="h2go" data-id="cure">${rLock(RECIPES.find(r=>r.cure))?'前往丹房，提升丹道':'前往丹房'}</button></div>`:`<small>已握破綻 ${f.flaw||0} 條・金丹中期須了結執念，否則修為難以寸進</small>`}</div>
-    ${ahe!==null?`<p><b class="${ahe<=36?'warn':'gold'}">${h2AheTxt(ahe)}</b></p>${h2Lock('shop')?'<p class="small">踏入煉氣、坊市與歷練開放後，就能送藥回鄉續命。</p>':cureActions(f)}`:''}
+  modal(`<h3>主線・${getFateDefs()[f.id]?.n||''}</h3><div class="h2-box in ${fateBlocked()?'h2-warn':''}"><small class="gold">${g?esc(g.sub):''}</small><p>${g?esc(p?g.txt.replace(p.full,''):g.txt):'持續推進中'}</p>${p?`<div class="h2-bar"><i style="width:${clamp(p.a/p.b*100,0,100)}%"></i></div><div class="h2-sub"><span>已完成 ${p.a} ${p.u}</span>${p.a<p.b?`<span class="r">還差 ${p.b-p.a} ${p.u}</span>`:'<span class="g">已達成</span>'}</div>`:''}${cureRecipeOn()?`<div class="h2-btns"><button class="go" data-m="h2go" data-id="cure">${rLock(RECIPES.find(r=>r.cure))?'前往丹房，提升丹道':'前往丹房'}</button></div>`:`<small>已握破綻 ${f.flaw||0} 條・${rn(3)}中期須了結執念，否則修為難以寸進</small>`}</div>
+    ${ahe!==null?`<p><b class="${ahe<=36?'warn':'gold'}">${h2AheTxt(ahe)}</b></p>${h2Lock('shop')?`<p class="small">踏入${rn(1)}、坊市與歷練開放後，就能送藥回鄉續命。</p>`:cureActions(f)}`:''}
     <div class="pick"><button data-m="h2go" data-id="side"><b>支線${L.length?`・${L.length} 件`:''}</b><small>${h2Urgent()?'<span class="warn">有支線快到期</span>':'遊歷時接下的請託'}</small></button>
     <button data-m="h2go" data-id="miles"><b>里程碑獎勵${cl?`<span class="gold">・可領 ${cl}</span>`:''}</b><small>修行路上自動達成</small></button>
     <button data-m="h2go" data-id="hist"><b>章回紀錄・${(f.hist||[]).length} 則</b><small>回看走過的劇情</small></button></div>${h2Foot()}`);
@@ -425,8 +425,8 @@ OH.h2go=k=>{if(k!=='heal'&&!H2_FREE.includes(k)&&blocked())return;H2_GO[k]?.()};
   areaModal=G(areaModal,'explore');tourModal=G(tourModal,'tour');shopModal=G(shopModal,'shop');wtModal=G(wtModal,'wt');artModal=G(artModal,'art');
   alchModal=G(alchModal,'alch');talModal=G(talModal,'tal');qiModal=G(qiModal,'qi');zhenModal=G(zhenModal,'zhen')}
 {const o0=orgModal;orgModal=function(...A){const r=o0.apply(this,A);if(!S.org&&h2Lock('join')){const c=$('card');
-  for(const b of c.querySelectorAll('[data-m=ojoin],[data-m=oexam]')){if(b.closest('.seg,.pick'))b.disabled=true;else b.outerHTML='<em class="warn">煉氣後可拜入</em>'}
-  c.querySelector('h3')?.insertAdjacentHTML('afterend','<p class="warn">踏入煉氣後才能拜入，現在可以先看看各宗的長短處。</p>')}return r}}
+  for(const b of c.querySelectorAll('[data-m=ojoin],[data-m=oexam]')){if(b.closest('.seg,.pick'))b.disabled=true;else b.outerHTML=`<em class="warn">${rn(1)}後可拜入</em>`}
+  c.querySelector('h3')?.insertAdjacentHTML('afterend',`<p class="warn">踏入${rn(1)}後才能拜入，現在可以先看看各宗的長短處。</p>`)}return r}}
 for(const k of ['ojoin','oexam']){const f0=OH[k];OH[k]=function(){if(!S.org&&h2Lock('join'))return;return f0.apply(this,arguments)}}
 {const d0=dfModal;dfModal=function(){const r=d0.apply(this,arguments);for(const b of $('card').querySelectorAll('.tabs [data-m=dft]')){if({lw:h2Lock('df-lw'),mount:h2Lock('df-mount')}[b.dataset.id])b.remove()}return r}}
 {const g0=careGate;careGate=function(){const r=g0.apply(this,arguments);if(r&&h2Lock('shop'))$('card').querySelector('[data-m=cureq]')?.remove();return r}}

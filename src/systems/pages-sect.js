@@ -12,7 +12,7 @@ function pgSheet(c,right){
 }
 
 /* 拜入宗門（已入宗的主頁併在首頁底部選單，見 home.js h2Sect） */
-const pgSectWhy=k=>h2Lock('join')?'煉氣後可拜入':sectOk2(k)?'':sectWhy2(k);
+const pgSectWhy=k=>h2Lock('join')?rn(1)+'後可拜入':sectOk2(k)?'':sectWhy2(k);
 function pgJoin(c){
   const guest=c.querySelector('[data-m=ojoin][data-id=guest]'),info=c.querySelector('h3~p:not(.warn):not(.small)'),lock=c.querySelector(':scope>p.warn'),help=c.querySelector('p.small'),box=pgBox(),acad=[...c.querySelectorAll('[data-m=oexam],[data-m=ojoin][data-id=acad]')];
   const G=Object.keys(SECTS).filter(k=>!SECTS[k].evil),E=Object.keys(SECTS).filter(k=>SECTS[k].evil);
@@ -21,7 +21,7 @@ function pgJoin(c){
   if(pgSect==='acad'){
     box.append(pgEl(`<section class="pg-card"><b class="pg-big">天衍書院</b><small>${ACADINFO.intro}</small></section>`),pgEl(pgLines([['擅長',ACADINFO.good],['優勢',ACADINFO.pros],['劣勢',ACADINFO.cons,'warn']])));
     const [pay,ex]=['ojoin','oexam'].map(m=>acad.find(b=>b.dataset.m===m)),tried=S.flags.acadTry===year(),fee=acadFee(),row=(t,s,b,l)=>{const e=pgEl(`<section class="pg-card pg-r"><div><b>${t}</b>${s}</div></section>`);if(b){b.className='pg-k';b.textContent=l;e.append(b)}return e};
-    box.append(row('考入學院試',`<small class="${S.realm<1||tried?'warn':''}">${S.realm<1?'需煉氣期':tried?'今年已考過，明年再來':`免學費・一個月・把握 ${acadExamP()}%`}</small>`,ex,'應考'),row('繳學費入學',`<small class="${S.realm<1||S.stones<fee?'warn':''}">${S.realm<1?'需煉氣期':`需 ${fmtStones(fee)} 靈石・持有 ${fmtStones(S.stones)}`}</small>`,pay,'入學'));
+    box.append(row('考入學院試',`<small class="${S.realm<1||tried?'warn':''}">${S.realm<1?`需${rn(1)}期`:tried?'今年已考過，明年再來':`免學費・一個月・把握 ${acadExamP()}%`}</small>`,ex,'應考'),row('繳學費入學',`<small class="${S.realm<1||S.stones<fee?'warn':''}">${S.realm<1?`需${rn(1)}期`:`需 ${fmtStones(fee)} 靈石・持有 ${fmtStones(S.stones)}`}</small>`,pay,'入學'));
   }else for(const k of pgSect==='evil'?E:G){
     const s=SECTS[k],sr=sectRootInfo(k),why=pgSectWhy(k);
     box.append(pgEl(`<button type="button" class="pg-card pg-task pg-r" data-m="pgpeek" data-id="${k}"><div><b>${s.n} <span class="pg-sub">${s.tag}</span></b><small>${why?`<span class="warn">${why}</span>`:s.pros}</small></div><span class="${sr.pct?'gtxt':'pg-sub'}">${sr.pct?`靈脈 +${sr.pct}%`:'無契合'}</span></button>`))}

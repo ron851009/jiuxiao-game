@@ -52,7 +52,7 @@ function pgGains(G,hurtMo){
 
 // 上方插圖：預設是沒有人物的山水；art 是境界插圖，fx 是疊在上面的漩渦或天雷
 function pgSky(o){
-  if(o.ls)return pgEl(`<div class="pg-art ls" style="--ls:url(${o.art.src})"><i></i></div>`);
+  if(o.ls)return lsSky(o.art.src);
   const g='linear-gradient(#0d0f0e40,#0d0f0e00 40%,#0d0f0e00 60%,#0d0f0e)',u=n=>n.src?`url(${n.src})`:`url(./img/art/${n}.webp)`,y=o.art?.src?`--ay:${o.art.y}%;`:'';
   return pgEl(`<div class="pg-art${o.fx?' fx':''}"${o.fx?` style="${y}background-image:${g},${u(o.fx)},linear-gradient(#0f0f1866,#0f0f1866),${u(o.art)}"`:o.art?` style="${y}background-image:${g},${u(o.art)}"`:''}>${o.fx==='fx_vortex'&&o.art?.mask?`<i class="pg-fg" style="background-image:${g},linear-gradient(#0f0f1826,#0f0f1826),${u(o.art)};--mk:url(${o.art.mask})"></i>`:''}</div>`);
 }

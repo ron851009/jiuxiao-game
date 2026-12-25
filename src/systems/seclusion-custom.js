@@ -103,7 +103,7 @@ function secxModal(){
   const long=n>=120;
   modal(`${head}<div class="seg">${seg}</div>
   <div class="secx-y"><button data-m="secxy" data-id="${y-1}" ${y<=1?'disabled':''} aria-label="少一年">−</button><label class="secx-box"><input id="secxIn" type="number" inputmode="numeric" min="1" max="${mx}" value="${y}" style="width:${String(y).length*.62+.3}em" aria-label="閉關年數"><span>年</span></label><button data-m="secxy" data-id="${y+1}" ${y>=mx?'disabled':''} aria-label="多一年">＋</button></div>
-  <p class="small" style="text-align:center">可選 1～${mx} 年・${S.realm>=5?'化神以後每次最多 100 年':'化神以前每次最多 10 年'}・剩餘壽元 <b class="${left<120?'warn':''}">${secMoFmt(left)}</b></p>
+  <p class="small" style="text-align:center">可選 1～${mx} 年・${rn(5)}${S.realm>=5?'以後每次最多 100 年':'以前每次最多 10 年'}・剩餘壽元 <b class="${left<120?'warn':''}">${secMoFmt(left)}</b></p>
   ${mx<secxCap()?`<p class="warn" style="text-align:center">剩餘壽元只夠選到 ${mx} 年；閉到壽元耗盡會在閉關中坐化，所以不給選。</p>`:''}
   <div class="pick"><button class="go" data-m="secxgo"><b>閉關 ${y} 年</b><small>${E.neck?`預計 ${secMoFmt(E.mo)}後到瓶頸出關`:E.base&&E.mo<n?`預計 ${secMoFmt(E.mo)}後根基圓滿出關`:`閉滿到九霄曆 ${Math.floor((S.m+n)/12)+1} 年`}</small></button></div>
   <h4>修為</h4><ul class="steps">${gain}</ul>

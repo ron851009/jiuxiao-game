@@ -16,7 +16,7 @@ function questModal(tab){
     const doneMap=xtClaimed(),doneN=XIANTU_STEPS.filter(s=>doneMap[s.id]).length;
     // V17.6.17：可領獎的置頂＋全部領取；只列目前境界進行中的，其他各收成一行
     const card=st=>{const claimed=!!doneMap[st.id],unl=xtUnlocked(st),can=!claimed&&unl&&st.ok();
-      const stLbl=claimed?'已領取':!unl?`需達${REALMS[st.req]?.n||st.stage}期`:can?'可領獎':'進行中';
+      const stLbl=claimed?'已領取':!unl?`需達${rn(st.req)||st.stage}期`:can?'可領獎':'進行中';
       return `<div class="mq-item ${claimed||!unl?'done':can?'claim':''}" data-xt="${st.id}">
         <div class="mq-hd"><b>【${st.stage}】${st.n}</b><span class="mq-st">${stLbl}</span></div>
         <div class="mq-d">${st.id==='xt2'?`${xtField()?'✓':'○'} 曾歷練<br>${S.org||Object.values(S.qdone||{}).filter(v=>v===1).length>=3?'✓':'○'} 拜入宗門／書院，或散修完成 3 件支線`:st.d}</div>
@@ -49,5 +49,5 @@ function questModal(tab){
   }else{
     body=`<p class="small">點支線查看怎麼完成、去哪裡完成。</p>${L.length?`<div class="pick">${L.map(q=>`<button data-m="qd" data-id="${q.id}"><b>${q.n}</b><small>${q.left===null?'無期限':q.left<=2?`<span class="warn">剩 ${q.left} 個月</span>`:`剩 ${q.left} 個月`}・${q.prog()}</small></button>`).join('')}</div>`:'<p class="empty">目前沒有進行中的支線。下山遊歷時，可能會有人需要你。</p>'}`;
   }
-  modal(`<h3>任務</h3>${tabs}${body}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
+  modal(`<h3>任務</h3>${tabs}${mqTab==='side'?body:rx(body)}<div class="row"><button class="go" data-m="close">關閉</button></div>`);
 }

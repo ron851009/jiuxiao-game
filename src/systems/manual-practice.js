@@ -14,5 +14,5 @@ function evolve(i){
   const e=EVO[i];if(!e.from.includes(S.gf)||gfCh()<3||S.realm<e.realm||(e.ok&&!e.ok())||!Object.entries(e.need).every(([k,n])=>has(k,n)))return;
   for(const [k,n] of Object.entries(e.need))take(k,n);
   const from=GF[S.gf].n;learnGf(e.to,1);S.gf=e.to;
-  log(`功法進化：${e.d}，《${from}》化為${GRADE[GF[e.to].gr]}階《${GF[e.to].n}》上篇，可修至${REALMS[gfMaxR(e.to)].n}期。`,'gold');
+  log(`功法進化：${e.d}，《${from}》化為${GRADE[GF[e.to].gr]}階《${GF[e.to].n}》上篇，可修至${rn(gfMaxR(e.to))}期。`,'gold');
 }

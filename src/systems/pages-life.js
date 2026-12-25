@@ -162,7 +162,7 @@ function pgArt(c){
     if(!forge&&left)bs.push(pgBtnEl('pgenh','','強化'));
     if(natal?.els.some(e=>e.querySelector?.(`[data-m=natal][data-id="${a.u}"]`)))bs.push(pgBtnEl('pgnatal',a.u,'祭煉'));
     const eff=effText(a),dur=eff.match(/・耐久(\d+)\/100/);
-    const card=pgEl(`<section class="pg-card"><b class="pg-big">${artCard(a)}</b><small class="gtxt">${artSub(a)}${eff.replace(/・耐久\d+\/100/,'')}・${enhTxt(a)}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}${left?`<small>${forge?ENH_NOTE:ENH_WAIT}</small>`:''}</section>`);
+    const card=pgEl(`<section class="pg-card"><b class="pg-big">${artCard(a)}</b><small class="gtxt">${artSub(a)}${eff.replace(/・耐久\d+\/100/,'')}・${enhTxt(a)}</small>${dur?pgBar(+dur[1])+pgStat(`<span class="${+dur[1]<30?'warn':''}">耐久 ${dur[1]}／100</span>`,L.join('・')):L.length?`<small>${L.join('・')}</small>`:''}${left?`<small>${forge?ENH_NOTE:ENH_WAIT}</small>${forge?jadeLine(a):''}`:''}</section>`);
     bs.forEach(b=>b.className=b.dataset.m==='pgenh'?'off':'');card.append(pgBtns(bs,bs.length>4?3:Math.max(2,bs.length)));box.append(card)});
   if(natal)help.push(pgEl(`<p>${natal.els[0].innerHTML}</p>`));
   help.push(pgEl(`<p>${t2||''}</p>`));
@@ -185,7 +185,7 @@ $('card').addEventListener('click',e=>{
 function pgGf(c){
   const sec=pgSecs(c),P=sec[0].els,g=GF[S.gf],ch=gfCh(),can=c.querySelector('[data-m=canwu]'),stats=[...c.querySelector('.items').children],sk=SKILL[S.gf]||SKILL.tuna,over=P.find(e=>e.classList.contains('warn')),tail=P.slice(P.indexOf(c.querySelector('.items'))+1).filter(e=>e.matches('p'));
   const find=k=>sec.find(x=>x.t===k),box=document.createElement('div');box.className='pg-list';
-  box.append(pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/gf.webp" alt=""><div><b class="pg-big">${tn(g.gr,g.n)}</b> <span class="pg-sub">主修${g.el?`・${g.el}屬性`:''}</span><small class="${over?'warn':'gtxt'}">${over?over.textContent:S.gf==='tuna'?`可修至${REALMS[gfMaxR(S.gf)].n}期`:ch>=3?'全篇大成':`已參悟：${CHN[ch]}`}</small></div></div>${S.gf==='tuna'?'':pgBar([0,50,75,100][ch]||0)+pgStat('上篇 五成','中篇 七成半','下篇 十成')}</section>`));
+  box.append(pgEl(`<section class="pg-card gold-b"><div class="pg-r"><img class="pg-ic" src="./img/icons/gf.webp" alt=""><div><b class="pg-big">${tn(g.gr,g.n)}</b> <span class="pg-sub">主修${g.el?`・${g.el}屬性`:''}</span><small class="${over?'warn':'gtxt'}">${over?over.textContent:S.gf==='tuna'?`可修至${rn(gfMaxR(S.gf))}期`:ch>=3?'全篇大成':`已參悟：${CHN[ch]}`}</small></div></div>${S.gf==='tuna'?'':pgBar([0,50,75,100][ch]||0)+pgStat('上篇 五成','中篇 七成半','下篇 十成')}</section>`));
   box.append(pgEl(`<div class="pg-g2">${stats.map((li,i)=>{const [,n,d]=GFK[i],v=li.querySelector('b').textContent.replace(n,'').trim();return `<section class="pg-card"><small>${n}・${d}</small><b>${v}</b></section>`}).join('')}</div>`));
   box.append(pgEl(`<section class="pg-card"><b>鬥技　${sk[0]}</b><small>威力 ${sk[1]} 倍${SKD[S.gf]?'・'+SKD[S.gf]:''}</small></section>`),...tail);
   const f=pgFold('pg-gf','功法詳情','上限、進化');f.lastElementChild.innerHTML=gfInfo(S.gf).split('<br>').map(x=>`<p>${x}</p>`).join('');box.append(f);

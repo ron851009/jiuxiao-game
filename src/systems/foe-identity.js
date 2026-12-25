@@ -11,6 +11,7 @@ const FK={
 };
 const foeKind=n=>/洞府機關|古墓機關|機關$/.test(n)?'t':/石殿/.test(n)?'d':/禁制|劍陣|陣$|封印|困人符|丹爐/.test(n)?'o':/傀儡|屍傀|機關|殘甲|石化的|禁書/.test(n)?'c':/殘魂|殘念|陰魂|鬼|怨靈|邪靈|劍靈|劍魂|獸魂|陰兵|祟|殭屍|屍王|妖靈/.test(n)?'s':/樹人/.test(n)?'b':/群$|們$|潮$|兵$|眾$|夥$|胡騎|饑民|村民|漁夫|獵戶|打手|家丁|鹽幫|馬賊|水匪|強盜|劫匪|地痞|閒漢/.test(n)?'g':/修|師|弟子|匪|賊|犯|漢子|人$|長老|教主|執事|追兵|士$|少年|師妹|師姐|師兄|師弟|同門|同窗|學長|亞軍|第一|門生|林玄風|韓烈|赫連驕|目標|護衛|劫修|獵手|牙子|魔將|使者|宗主|供奉|捕快|天才/.test(n)?'p':/瘴氣$/.test(n)?'e':'b';
 function foeInfo(ev,fe){
+  if(ev?.jyBoss)return {n:'九幽之主',k:'p'};
   if(ev?.foe||ev?.beast?.n){let n=ev.foe||ev.beast.n;if(n==='目標'){const m=String(ev.t||'').match(/除掉(.{2,14}?)。/);if(m)n=m[1]}return {n,k:ev.beast&&!ev.foe?(/群$/.test(n)?'g':'b'):foeKind(n)}}
   const lb=String(fe?.t||'').replace(/（勝算.*$/,'').slice(0,30);let tx='';try{tx=String(ev?.t||'')}catch(e){}
   const h=FOEFIX.find(r=>r[0]===lb&&(!r[1]||tx.includes(r[1])));if(h)return {n:h[2],k:h[3]};

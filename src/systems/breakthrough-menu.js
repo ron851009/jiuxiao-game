@@ -13,7 +13,7 @@ function preBreak(){
   if((S.ins||0)>0)chips.push(`心有所悟 +${Math.min(S.ins,40)}%${S.ins>=40?'（上限）':''}`);
   if(S.gd?.buf===S.realm)chips.push(`<span class="gold">境界守關已過 +5%，失敗少損一半</span>`);
   if(S.qx)chips.push(`清心丹生效`);
-  if(S.realm===2&&S.jcd)chips.push(`降塵丹生效（金丹品質↑）`);
+  if(S.realm===2&&S.jcd)chips.push(`降塵丹生效（${rn(3)}品質↑）`);
   if(S.realm===3&&(S.dh||0)>0)chips.push(`定魂護體 +${S.dh}%`);
   const items=btPrepItems();
   const listHtml=items.length
@@ -23,7 +23,7 @@ function preBreak(){
   const rateHead=S.realm===3?`${rateBig('這次衝關的成功率（合計）',chanceTotal3())}<p class="small">要先過心魔關 ${dc}%，再${rk()==='ren'?'成嬰':RNM[rk()][4]} ${chanceAfterDemon()}%，兩關都過才算突破；合計是兩者相乘，依目前狀態估算。</p>`
     :S.realm===4?`<p class="small" style="margin:6px 0 2px">第一關・天劫：要扛過三道天雷（尚未開始）</p>${rateBig('第二關・扛過天劫後的突破成功率',chanceAfterTrib())}<p class="small">扛過天劫後仍可能突破失敗；這個百分比不是按下衝關起算的總成功率。渡劫成功的 +10% 已算在內，依目前狀態估算。</p>`
     :`<p style="font-size:1.05em;margin:6px 0 4px">當前突破成功率：<b class="gold" style="font-size:1.25em">${ch}%</b>${dc!==null?`　｜　心魔關：<b class="gold" style="font-size:1.25em">${dc}%</b>`:''}</p>`;
-  const rateBox=`${rateHead}${S.realm===4?'<p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>':''}${S.realm===5?`<p class="small">衝擊${rn(6)}須先過心魔關（比元嬰更難 10%），再渡五道天雷（渡劫成功後破境機率再 +10%）。${S.pxd?'<br>破虛渡厄丹生效中：心魔關 +'+S.pxd.d+'%、天劫雷傷 −'+S.pxd.t+'%。':''}</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>`:''}<p class="small">${chips.join(' ・ ')}</p>`;
+  const rateBox=`${rateHead}${S.realm===4?'<p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>':''}${S.realm===5?`<p class="small">衝擊${rn(6)}須先過心魔關（比${rn(4)}更難 10%），再渡五道天雷（渡劫成功後破境機率再 +10%）。${S.pxd?'<br>破虛渡厄丹生效中：心魔關 +'+S.pxd.d+'%、天劫雷傷 −'+S.pxd.t+'%。':''}</p><p class="small" style="color:#e0605a">扛不住天雷（護體被打穿）時，兩成機率身死道消（元神出竅、護身符、鳳血可擋一次），宜先備好護身符。</p>`:''}<p class="small">${chips.join(' ・ ')}</p>`;
   const skipN=fateSkipBreakNote();
   modal(`<h3>衝關之前・衝擊${nextR}</h3>${rateBox}${skipN}${btMsg?`<p class="gold">${esc(btMsg)}</p>`:''}${listHtml}${gdPeakBtn()}<div class="row"><button data-m="close">稍後再衝</button><button class="go" data-m="btgo">${S.realm===5?'闖心魔關・迎天劫':S.realm===4?'迎戰天劫・衝關':'開始衝關'}</button></div>`);
   btMsg='';

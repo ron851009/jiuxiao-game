@@ -171,6 +171,40 @@ def run(browser, width, height):
     r = ev("(()=>{const R=Math.random;S.arts[1].lv=9;S.arts[1].et=9;Math.random=()=>.41;enhArt('a');Math.random=R;return [S.bag.tgy||0,S.arts[1].lv,S.arts[1].et,enhRate({b:'jia',gr:3,lv:9}),qMsg.includes('天工玉應聲而碎')]})()")
     check(r == [0, 9, 10, 25, True], f'失敗也會用掉，用完自動恢復原機率 {r}')
     ev("qMsg='';0")
+    # 清單每件都寫天工玉持有數；彈窗裡有明顯的開關
+    B = "S.realm=5;S.arts=[mkArt('jian',3,1,'',[],{lv:6,u:'w'}),mkArt('jia',4,1,'',[],{lv:3,u:'a'}),mkArt('jie',3,1,'',[],{lv:0,u:'c'}),mkArt('ding',3,1,'',[],{lv:5,u:'d'})];S.arts[3].et=10;S.eq={wpn:'w',arm:'a',acc:null};enhJade=false;pgQi='fix';"
+    lines = "[...document.querySelectorAll('#card .jade-ln')].map(e=>e.innerText.replace(/\\s+/g,''))"
+    for have in (2, 0):
+        char(B + ("S.bag={meteor:99,tgy:2}" if have else "S.bag={meteor:99}"))
+        go("pgQi='fix';qiModal()")
+        t = ev(lines)
+        want = '仙階天工玉：持有2顆・強化成功率+15%' if have else '仙階天工玉：持有0・宗門極難/絕境任務冒險選項辦成有機會取得'
+        check(t == [want] * 3, f'可強化的每件都有天工玉那行，定型的沒有 {t}')
+        check(ev("(e=>e.disabled&&e.closest('li,section').querySelector('.jade-ln')!==null)(document.querySelector('#card [data-m=enh][data-id=a]'))"), '材料不足時按鈕是灰的，天工玉那行照樣顯示')
+        check(ev("getComputedStyle(document.querySelector('#card .jade-ln .tn')).color") == 'rgb(244, 191, 166)' and ev("$('card').scrollWidth<=$('card').clientWidth+1"), '仙階粉金色，不超出畫面')
+        ev("document.querySelector('#card [data-m=enh][data-id=w]').click();0")
+        sw = p.locator('#enhAskJade')
+        box = sw.bounding_box()
+        check(sw.is_visible() and box['height'] >= 44 and box['y'] + box['height'] < p.viewport_size['height'], '確認彈窗裡有天工玉開關')
+        if not have:
+            check(sw.is_disabled() and '沒有天工玉' in sw.inner_text(), '沒有時灰色，寫沒有天工玉')
+            continue
+        p.wait_for_timeout(400)
+        tap('#enhAskJade')
+        ask = p.locator('#enhAskOv').inner_text()
+        check(ev('jadeOn()') and sw.get_attribute('aria-checked') == 'true' and '70%' in ask and '55% → 70%' in ask and '強化成功率 70%（含天工玉）' in card(), '打開後彈窗與清單的成功率一起變')
+        check(ev('S.bag.tgy') == 2, '切換開關不會用掉天工玉')
+        tap('#enhAskJade')
+        check(not ev('jadeOn()') and '原本' not in p.locator('#enhAskOv').inner_text(), '可以再關掉')
+        tap('#enhAskJade')
+        ev("window.__r=Math.random;Math.random=()=>.6;0")
+        tap('#enhAskOk')
+        ev("Math.random=window.__r;0")
+        check(ev("[S.bag.tgy,S.arts[0].lv]") == [1, 7], '確認後用掉一顆，照 70% 判定')
+        ev("$('buyPopOv').hidden=true;0")
+        ev("document.querySelector('#card [data-m=enh][data-id=c]').click();0")
+        check(sw.is_disabled() and '必成' in sw.inner_text(), '本來就必成時不能放')
+        ev("$('enhAskOv').hidden=true;enhJade=false;0")
     go("closeModal();S.bag.tgy=1;pgQi='fix';h2Go('qi')")
     check(p.locator('#card .jade').count() == 1 and ev("$('card').scrollWidth<=$('card').clientWidth+1"), '器房也有同一個開關')
     check(ev("!SHOP.includes('tgy')&&!BLK.some(x=>x.id==='tgy')&&TIER.tgy===5&&bagCat('tgy')==='ore'"), '坊市、黑市不賣，仙階，歸在煉器材料')

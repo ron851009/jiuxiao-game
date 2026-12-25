@@ -86,7 +86,7 @@ def run(browser, width, height):
         m = ev('[S.m,S.day||0]')
         tap(f"#card [data-m={'tourgo' if tour else 'area'}]")
         check(ev('!!curEv||S.dead||[S.m,S.day||0].join()!=="%s"' % ','.join(map(str, m))), f'{id} 照舊出發')
-        if ev("!!curEv&&!BT&&$('card').classList.contains('pg-scene')"):
+        if ev("!!curEv&&!BT&&!LW_ART[curEv.id.slice(3)]&&$('card').classList.contains('pg-scene')"):
             check(f'place/{id}.webp' in ev("$('card').querySelector('.pg-art').style.backgroundImage"), f'{id} 事件用當地場景圖')
         ev('curEv=null;BT=null;closeModal();0')
     # 氛圍句隨境界換；境界不足紅字；未開放不能進

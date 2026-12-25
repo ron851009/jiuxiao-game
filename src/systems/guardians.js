@@ -119,7 +119,7 @@ const GD_W=[55,40,20],GD_LO=[50,35,15],GD_CAP=[75,60,40],GD_X0=[0,8,38,58,86,104
 const gdChk=n=>Math.round(clamp(n+S.wx*4,20,90));
 function gdS(id){S.gd??={};S.gd.b??={};return S.gd.b[id]||{w:0,cd:0}}
 const gdArea=id=>[...AREAS,...TOURS].find(a=>a.id===id);
-const gdFoe=t=>{const L=lvl0=>{const r=S.realm,s=S.stage;return t===0?[r,s]:t===1?(s+1<REALMS[r].st.length?[r,s+1]:[r+1,0]):[r+1,Math.min(s,3)]},[r,s]=L();return REALMS[r]?REALMS[r].n+(REALMS[r].st[s]||''):'煉虛之上'};
+const gdFoe=t=>{const L=lvl0=>{const r=S.realm,s=S.stage;return t===0?[r,s]:t===1?(s+1<REALMS[r].st.length?[r,s+1]:[r+1,0]):[r+1,Math.min(s,3)]},[r,s]=L();return REALMS[r]?rn(r)+(REALMS[r].st[s]||''):rn(6)+'之上'};
 /* 沒有上下限的勝算加成：借 odds() 算出來再還原 */
 function gdBonus(id){
   const G=GUARD[id],sv=[curEv,curArea,lastOdds,lastScaled,curEl];let B=0;
@@ -288,7 +288,7 @@ function gdHalve(before){if(S.gd?.buf!==S.realm)return '';delete S.gd.buf;const 
 // 開機時首頁會先畫一次，這個檔還沒載入完：gdOn 之前一律當作沒有
 var gdOn;
 function xtPeak(){if(!gdOn)return '';const id=peakNow();if(!id||S.dead||h2Fate()||!gdReady(id)||gdS(id).w||S.flags.xtPk?.[id])return '';
-  return xtGateHint(false,'境界守關','pkSkip',id==='lianxu'?'煉虛巔峰有境界守關，可到天門前一試。':`${PEAK[id].n}有境界守關，打贏後這次衝關 +5%。`,'peak','看守關')}
+  return xtGateHint(false,'境界守關','pkSkip',id==='lianxu'?rn(6)+'巔峰有境界守關，可到天門前一試。':`${PEAK[id].n}有境界守關，打贏後這次衝關 +5%。`,'peak','看守關')}
 Object.assign(OH,{gdareas:()=>areaModal(),gdtours:()=>tourModal(),gdout:id=>gdOut(id),gdgoto:id=>gdReady(id)&&id!=='home'?guardModal(id):placeModal(id)});
 
 /* 懸賞榜：跟江湖委託並存，在委託板另開一頁 */

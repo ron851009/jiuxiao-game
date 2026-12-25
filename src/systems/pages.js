@@ -38,7 +38,7 @@ function pgDan(c){
   if(hid||pgAll)strip.insertAdjacentHTML('afterend',pgBtn('pgall','',pgAll?'收起未學會的丹方':`還有 ${hid} 種未學會的丹方`,'pg-more'));
   const brew=c.querySelector('[data-m=brew]'),man=c.querySelector('[data-m=dkman]'),log=c.querySelector('[data-m=dklog]'),ul=c.querySelector('.items');
   const can=!lock&&hasMat(r);
-  ul.insertAdjacentHTML('beforebegin',`<section class="pg-card"><div class="pg-r"><b class="pg-big">${itCard(r.id,1)}</b></div><p class="gtxt">${ITEMS[r.id].d}</p><p class="pg-mat">${matHtml(r.mat)}</p>${lock?`<p class="warn">${r.realm>S.realm?'需化神期':`未學會：需${ATITLE[r.lv]}或對應丹方${r.cure?`（目前${ATITLE[l]}，多煉丹可提升）`:''}`}</p>`:`<p class="pg-rate">成功率 <b class="gold">${alchRate(r)}%</b>・耗時一個月</p>`}<p class="small">${ATITLE[r.t+1].replace('丹師','')}丹方</p>${r.cure?'<p class="gold">此丹只能親手控火</p>':''}</section>`);
+  ul.insertAdjacentHTML('beforebegin',`<section class="pg-card"><div class="pg-r"><b class="pg-big">${itCard(r.id,1)}</b></div><p class="gtxt">${ITEMS[r.id].d}</p><p class="pg-mat">${matHtml(r.mat)}</p>${lock?`<p class="warn">${r.realm>S.realm?`需${rn(5)}期`:`未學會：需${ATITLE[r.lv]}或對應丹方${r.cure?`（目前${ATITLE[l]}，多煉丹可提升）`:''}`}</p>`:`<p class="pg-rate">成功率 <b class="gold">${alchRate(r)}%</b>・耗時一個月</p>`}<p class="small">${ATITLE[r.t+1].replace('丹師','')}丹方</p>${r.cure?'<p class="gold">此丹只能親手控火</p>':''}</section>`);
   let main=brew;
   if(brew){brew.className='go';brew.textContent=lock?'未學會':can?'煉製':'材料不足'}
   if(man){
@@ -145,7 +145,7 @@ function pgForge(c){
     box.append(label('圖譜',QDESC[b].replace(/^[^：]*：/,'').replace(/。$/,'').replace('。','，')),chips(sec['一、'][0],' four'),label('品階','決定主材'),chips(sec['二、'][0],' four'),
       label('屬性','可不選・只對劍有用'),chips(elSeg,''),label('靈紋',runes?'可不選・下品刻 1 道、中品 2、上品 3':'還沒學會可刻的靈紋'));
     if(runes){box.append(chips(runes,' four'));const on=qSel.runes.filter(r=>S.tal.runes.includes(r));if(on.length)box.append(pgEl(`<p class="small">${on.map(r=>`${r}：${MODD[r]}`).join('　')}</p>`))}
-    box.append(pgEl(`<section class="pg-card"><div class="pg-r"><b class="pg-big">${tn(gr,ABASE[b].n)}</b><span class="pg-rate">成功率 <b class="gold">${qiRate(gr)}%</b></span></div><p class="gtxt">${effN}${Math.round(v0)}%（下品）～${Math.round(v0*1.3)}%（上品）</p><p class="pg-mat">${mat}</p><p>耗時一個月${REQR[gr]?`・${REALMS[REQR[gr]].n}期才能驅使`:''}</p>${lockL?`<p class="warn">需${QTITLE[gr-1]}</p>`:''}${lockR?`<p class="warn">需${REALMS[REQR[gr]].n}期的靈力</p>`:''}</section>`));
+    box.append(pgEl(`<section class="pg-card"><div class="pg-r"><b class="pg-big">${tn(gr,ABASE[b].n)}</b><span class="pg-rate">成功率 <b class="gold">${qiRate(gr)}%</b></span></div><p class="gtxt">${effN}${Math.round(v0)}%（下品）～${Math.round(v0*1.3)}%（上品）</p><p class="pg-mat">${mat}</p><p>耗時一個月${REQR[gr]?`・${rn(REQR[gr])}期才能驅使`:''}</p>${lockL?`<p class="warn">需${QTITLE[gr-1]}</p>`:''}${lockR?`<p class="warn">需${rn(REQR[gr])}期的靈力</p>`:''}</section>`));
     if(ash){const s=pgEl(`<section class="pg-card pg-r"><div><b>廢符灰燼助燃</b><small>成功率 +3%・餘 ${S.tal.ash} 份</small></div></section>`);ash.className='pg-sw'+(qSel.ash?' on':'');ash.textContent='';ash.setAttribute('role','switch');ash.setAttribute('aria-checked',!!qSel.ash);ash.setAttribute('aria-label','廢符灰燼助燃');s.append(ash);box.append(s)}
     main=forge;main.className='go';main.textContent=!forge.disabled?'開爐煉製':lockL?'造詣不足':lockR?'境界不足':'材料不足';
     help.push(pgEl(`<p>屬性輔材：${Object.entries(ELMAT).map(([e,id])=>`${e}用${ITEMS[id].n}`).join('、')}。遇到相剋的對手，勝算再 +15%（火剋寒、寒剋火、雷剋邪祟）。</p>`),pgEl('<p>靈紋：學會符籙的攻、守、聚、心、土、遁紋後，才能篆刻在法寶上。</p>'));
@@ -222,7 +222,7 @@ function pgCave(c){
   const lis=[...plus.children],st=lis.find(e=>e.textContent.startsWith('靈石輔修'));
   const s=pgEl(`<section class="pg-card pg-r"><div><b>靈石輔修</b><small>${st.textContent.replace(/^靈石輔修：[開關]，閉關時/,'')}</small></div></section>`);
   stone.removeAttribute('style');stone.className='pg-sw'+(S.useStone?' on':'');stone.textContent='';stone.setAttribute('role','switch');stone.setAttribute('aria-checked',!!S.useStone);stone.setAttribute('aria-label','靈石輔修');s.append(stone);add.push(s);
-  if(bao){const e=pgEl(`<section class="pg-card pg-r"><div><b>閉關報備</b><small>${bao.disabled?'<span class="warn">築基以上才能報備</span>':S.org.pre?`已預繳 ${S.org.pre} 年，不會被年貢叫醒`:'預繳年貢，閉關中不會被叫醒'}</small></div></section>`);bao.removeAttribute('style');bao.className='pg-k';bao.textContent=S.org.pre?'查看':'報備';e.append(bao);add.push(e)}
+  if(bao){const e=pgEl(`<section class="pg-card pg-r"><div><b>閉關報備</b><small>${bao.disabled?'<span class="warn">'+rn(2)+'以上才能報備</span>':S.org.pre?`已預繳 ${S.org.pre} 年，不會被年貢叫醒`:'預繳年貢，閉關中不會被叫醒'}</small></div></section>`);bao.removeAttribute('style');bao.className='pg-k';bao.textContent=S.org.pre?'查看':'報備';e.append(bao);add.push(e)}
   const rows=lis.filter(e=>e!==st).map(e=>{const m=e.innerHTML.match(/^(.*)：(?:閉關時)?修煉 ([+−]\d+%)(.*)$/);return m&&!/warn|ylnote/.test(e.innerHTML)?`<div class="pg-r"><span>${m[1].replace(/^洞府（(.*)）$/,'$1').replace(/^宗門靈脈/,'靈脈')}${m[3]?`<small>${m[3].replace(/^，/,'')}</small>`:''}</span><span class="gtxt">${m[2]}</span></div>`:`<div class="pg-r"><span>${e.innerHTML}</span></div>`});
   add.push(pgEl(`<section class="pg-card pg-plus"><b class="gold">目前的加成</b>${rows.join('')}</section>`));
   const table=fold.querySelector('table');

@@ -1,9 +1,21 @@
 /* ===== V17.6.77：橫式場景圖（九幽主線、仙道階靈物、法則） =====
-   圖檔是 16:9 橫式，完整顯示在標題上方、下緣漸暗；上方空出來的地方用同一張圖放大模糊填滿 */
+   圖檔是 16:9 橫式，鋪滿畫面上半部（約 58%），下緣漸暗接到標題；左右裁掉的部分用 LS_X 決定保留哪一側 */
 const LW_ART={taichu:'lingwu-taichu-xingsui',zhulong:'lingwu-zhulong-canpo',jixie:'lingwu-jimie-heilei',chixiao:'lingwu-chixiao-zhenhuo',beiming:'lingwu-beiming-bingsui',tianshu:'lingwu-tianshu-xinghe'};
+// 「九幽之謎」任務裡的另一套終局
+const JY_FIN_ART={seal:'14-ascend-gate',devour:'15-demon-form',dao:'16-companion-star'};
+const JY_LORD_ART=['17-three-generals','18-sect-army','19-guide-lantern','20-city-crowd'];
 const JY_END_ART={seal:'07-ending-seal',break:'08-ending-destroy',lord:'09-ending-throne'};
+// 主角不在正中央的圖：水平對齊位置（%），其餘置中
+const LS_X={'jiuyou/03-jiexin-key':58,'jiuyou/04-jiexin-heart':57,'jiuyou/06-final-battle':58,'jiuyou/07-ending-seal':62,'jiuyou/08-ending-destroy':26,'jiuyou/09-ending-throne':10,'jiuyou/12-broken-stele':54,'law/faze-fire':20};
+// 第一次看到的圖等下載好才淡入，不會先閃一塊空白或露出一半
+const lsSeen=new Set();
+function lsSky(src){
+  const e=pgEl(`<div class="pg-art ls" style="--ls:url(${src});--lx:${LS_X[src.slice(6,-4)]??50}%"><i></i></div>`);
+  if(!lsSeen.has(src)){e.classList.add('wait');const m=new Image(),ok=()=>{lsSeen.add(src);e.classList.remove('wait')};m.onload=ok;m.onerror=()=>e.classList.remove('wait');m.src=src}
+  return e;
+}
 const lsOf=p=>({art:{src:`./img/${p}.jpg`,ls:1},ls:1});
-// lsE：正在進行的事件；lsR：這次結果專用的圖（收服成功、三種結局）。換事件就清掉
+// lsE：正在進行的事件；lsR：這次結果專用的圖（三種結局）。換事件就清掉
 let lsE=null,lsR='';
 {const f=showEvent;showEvent=function(a,e){lsE={a,e};lsR='';return f.apply(this,arguments)}}
 {const f=jyZhan;jyZhan=function(k){const r=f.apply(this,arguments);if(r)lsR='jiuyou/'+JY_END_ART[k];return r}}
@@ -13,11 +25,15 @@ function lsPick(k){
   if(k==='res'&&lsR)return lsR;
   const e=lsE.e,id=e.id||'',n=e.tnSeg;
   if(id.startsWith('jy_act3_'))return k==='bt'?null:'jiuyou/03-jiexin-key';
+  // 仙道階靈物：遇到、收服、反噬都用牠自己的圖
+  if(e.lw&&LW_ART[id.slice(3)])return 'lingwu/'+LW_ART[id.slice(3)];
   if(curArea.id!=='jiuyou')return null;
   if(e.tnId==='jy_youming')return n===1?'jiuyou/01-jiuyou-gate':'jiuyou/02-youming-city';
   if(e.tnId==='jy_jiexin')return 'jiuyou/04-jiexin-heart';
-  if(e.tnId==='jy_boss')return n===1||n===2&&k==='ev'?'jiuyou/05-jiuyou-lord':n===2?'jiuyou/06-final-battle':null;
-  return !e.tnId&&e.L===3?'jiuyou/02-youming-city':null;
+  if(e.tnId==='jy_boss')return n===3?'jiuyou/11-lord-defeated':n===2&&k!=='ev'?'jiuyou/06-final-battle':'jiuyou/10-lord-hall';
+  if(e.tnId==='jy_lord')return 'jiuyou/'+JY_LORD_ART[n-1];
+  // 其餘照地層：外圍血原、中層骨海、深處幽冥城
+  return [null,'jiuyou/12-broken-stele','jiuyou/13-bone-field','jiuyou/02-youming-city'][e.L]||null;
 }
 const lsArt=k=>{const p=lsPick(k);return p?lsOf(p):null};
 /* 視窗標題帶 data-ls 的整頁：九幽選路、法則領悟、靈物煉化完成 */

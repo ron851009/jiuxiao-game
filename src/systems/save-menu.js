@@ -9,7 +9,7 @@ function saveModal(){
     if(meta){
       const r=REALMS[meta.realm]||REALMS[0],st=r.st?.[meta.stage]?'・'+r.st[meta.stage]:'';
       const act=isCur&&!creating?`<button data-m="sldel" data-i="${n}">刪除</button>`:`<span class="btns"><button data-m="slsw" data-i="${n}">${isCur?'載入':'切換'}</button><button data-m="sldel" data-i="${n}">刪除</button></span>`;
-      return `<li><div><b>${n} 號槽・${esc(meta.name)}</b>${(isCur||meta.dead)?`<span class="sub">${[isCur?'使用中':'',meta.dead?'已坐化':''].filter(Boolean).join('・')}</span>`:''}<small>${r.n}${st}・${esc(meta.org)}・${meta.age}歲・第${meta.gen}世<br>存檔：${fmtSlotTime(meta.ts)}</small></div>${act}</li>`;
+      return `<li><div><b>${n} 號槽・${esc(meta.name)}</b>${(isCur||meta.dead)?`<span class="sub">${[isCur?'使用中':'',meta.dead?'已坐化':''].filter(Boolean).join('・')}</span>`:''}<small>${rnOf(meta)}${st}・${esc(meta.org)}・${meta.age}歲・第${meta.gen}世<br>存檔：${fmtSlotTime(meta.ts)}</small></div>${act}</li>`;
     }
     return `<li><div><b>${n} 號槽・空白槽位</b>${isCur?'<span class="sub">使用中</span>':''}<small>尚未建立角色，可在此開新局體驗其他流派。</small></div><button data-m="slnew" data-i="${n}">開新局</button></li>`;
   }).join('');

@@ -5,5 +5,5 @@ function sectCard(sid,join){
 }
 function promoTable(){
   const s=SECTS[sid0()];
-  return `<table style="width:100%;font-size:13px;border-collapse:collapse;margin:6px 0">${['<tr><th align="left">職位</th><th>境界</th><th>晉升貢獻</th><th>年貢</th><th>洞府</th></tr>',...SRANK.map((n,i)=>`<tr style="${S.org.r===i&&!S.org.guest?'color:var(--gold)':''}"><td>${n}${i===3?'*':''}</td><td align="center">${i===3?'金丹後期':REALMS[SPRE[i]].n}</td><td align="center">${i?promoCost(i):'—'}</td><td align="center">${Math.round(SQUOTA[i]*(s.q||1))}</td><td align="center">+${SCAVE[i]+(s.cave||0)}%</td></tr>`)].join('')}</table><p class="small">晉升管道：境界達標，再花「晉升貢獻」即可升一級（領袖天賦打八折）。*真傳弟子另需宗門大比進前三。貢獻靠任務清單、上繳材料、大比取得。</p>`;
+  return `<table style="width:100%;font-size:13px;border-collapse:collapse;margin:6px 0">${['<tr><th align="left">職位</th><th>境界</th><th>晉升貢獻</th><th>年貢</th><th>洞府</th></tr>',...SRANK.map((n,i)=>`<tr style="${S.org.r===i&&!S.org.guest?'color:var(--gold)':''}"><td>${n}${i===3?'*':''}</td><td align="center">${i===3?rn(3)+'後期':rn(SPRE[i])}</td><td align="center">${i?promoCost(i):'—'}</td><td align="center">${Math.round(SQUOTA[i]*(s.q||1))}</td><td align="center">+${SCAVE[i]+(s.cave||0)}%</td></tr>`)].join('')}</table><p class="small">晉升管道：境界達標，再花「晉升貢獻」即可升一級（領袖天賦打八折）。*真傳弟子另需宗門大比進前三。貢獻靠任務清單、上繳材料、大比取得。</p>`;
 }

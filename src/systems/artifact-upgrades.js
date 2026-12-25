@@ -18,6 +18,8 @@ const jadeOn=()=>enhJade&&has('tgy');
 const enhRate0=a=>Math.min(100,(ENH_RATE[a.lv]||0)+(inS('qingyun')&&a.b==='jian'?10:0));
 const enhRate=a=>Math.min(100,enhRate0(a)+(jadeOn()?15:0));
 const jadeRow=()=>has('tgy')?`<button type="button" class="jade${jadeOn()?' on':''}" data-m="enhjade" role="switch" aria-checked="${jadeOn()}"><span>${itCard('tgy')} <span class="pg-sub">×${S.bag.tgy}</span><small>每次強化放一顆，成功率 +15%</small></span><i class="pg-sw${jadeOn()?' on':''}"></i></button>`:'';
+// 清單上每件法寶都寫：持有幾顆、加多少；沒有就說哪裡拿
+const jadeLine=a=>enhLeft(a)?`<small class="jade-ln">${itCard('tgy')}：${has('tgy')?`持有 <b>${S.bag.tgy}</b> 顆<span class="nw">・強化成功率+15%</span>`:'持有 0・宗門極難/絕境任務冒險選項辦成有機會取得'}</small>`:'';
 const enhTxt=a=>enhLeft(a)?`可強化 ${enhLeft(a)}/${ENH_MAX}`:'已定型';
 const enhCost=a=>`強化成功率 ${enhRate(a)}%${jadeOn()&&enhRate0(a)<100?'（含天工玉）':''}・需${matHtml(enhMats(a))}`;
 function enhArt(u){

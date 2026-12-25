@@ -482,6 +482,7 @@ SYSTEM_ANCHORS = {
     'places': b'const PLACE={',
     'guardians': b'const GUARD={',
     'scene-art': b'const LW_ART={',
+    'realm-words': b'const rxField=',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]
 SYSTEM_TOKEN = re.compile(rb'^/\* @jx:systems/[^\n]+ \*/\n', re.M)
