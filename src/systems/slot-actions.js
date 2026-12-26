@@ -18,7 +18,7 @@
   },
   sldelok:(id,n)=>{
     initSlots();const k=clamp(n||1,1,SLOT_MAX);
-    try{localStorage.removeItem(slotKey(k));localStorage.removeItem(slotMetaKey(k));if(k===1)localStorage.removeItem(KEY)}catch(e){}
+    if(!clearSlot(k))return;
     if(k===curSlot){
       let nextSlot=0;
       for(let s=1;s<=SLOT_MAX;s++){if(readSlotData(s)){nextSlot=s;break}}

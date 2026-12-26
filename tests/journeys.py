@@ -44,7 +44,7 @@ def run(page):
         choose(j,true);assert(!!b.c()===(j!==1),'藥王'+j);
         S.tn.gs_yaowang={s:1,x:0,m:0,h:[],f:''};assert(!a.c(),'枯後');
       }
-      const test=EVENTS.filter(e=>RT_STAGE[e.tnId]||e.openAt&&e.rk&&!e.tnId&&!e.pool&&['valley','east'].includes(e.a));
+      const test=EVENTS.filter(e=>RT_STAGE[e.tnId]||e.openAt&&e.rk&&!e.tnId&&!e.pool&&!e.field&&['valley','east'].includes(e.a));
       const singles=test.filter(e=>!e.tnId);
       assert(singles.length===7&&test.length===27,'新作數量');
       let choices=0;

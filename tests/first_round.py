@@ -15,6 +15,9 @@ with sync_playwright() as pw:
     p.goto(url)
     def tap(q): p.locator(q).first.tap()
     def ev(s): return p.evaluate("s=>window.inspectGame(s)",s)
+    # 回音案例已走過青石優先親情線。新角色的優先順序另由 night_villages 驗證。
+    def past_family():
+        ev("if(curArea?.id==='home'){(S.evDone??={}).jx_j00px2=1;for(const id of ['hn_tiedan','hn_xinger'])(S.tn??={})[id]={s:5,x:1}}")
     tap('[data-m=introok]')
     p.fill('#nmIn','初行')
     for k in ['begin']: tap('[data-m='+k+']')
@@ -254,8 +257,9 @@ with sync_playwright() as pw:
     for story,options in [('v2_sib',(1,0,2)),('v2_salvage',(1,0,2)),('v2_escort',(4,0,1,2))]:
         for variant,j in enumerate(options):
             ev(f"""closeModal();loadSave(JSON.parse(pre3b));S.realm=3;S.flags.explored=1;S.m=100;S.day=0;S.bag={{heal:1}};S.storyFollow=null;
-               window.sid='{story}';S.tn={{}};S.echoBook={{}};curArea=[...AREAS,...TOURS].find(a=>a.id===SV2[sid].a);touring=!!curArea.tour""")
+               window.sid='{story}';S.tn={{}};S.storyCompleted={{}};S.echoBook={{}};curArea=[...AREAS,...TOURS].find(a=>a.id===SV2[sid].a);touring=!!curArea.tour""")
             if story=='v2_escort':
+                past_family()
                 flag='xabc'[variant]
                 ev(f"S.tn[sid]={{s:3,x:0,f:'{flag}',h:[],m:99,d:2970}}")
             else:
@@ -843,7 +847,7 @@ with sync_playwright() as pw:
     for story in ['v2_school','v2_ferry','v2_lamp','v2_locust','v2_watch',*echo3d]:
         for variant in reversed(range(len(echo3d.get(story,(0,1))))):
             yes=variant==0
-            ev(f"window.sid='{story}';S.tn={{}};S.echoBook={{}};S.stones=100;S.storyFollow=null;curArea=TOURS.find(a=>a.id===SV2[sid].a)")
+            ev(f"window.sid='{story}';S.tn={{}};S.storyCompleted={{}};S.echoBook={{}};S.stones=100;S.storyFollow=null;curArea=TOURS.find(a=>a.id===SV2[sid].a)")
             for n in range(1,5):
                 ev(f'curEv=svSeg(sid,{n});renderEvent()')
                 j=1 if yes and ev('ECHOES[sid].segment')==n else 0
@@ -871,6 +875,7 @@ with sync_playwright() as pw:
                 continue
             assert ev('S.day+=6;!echoReady(sid)')
             assert ev('S.day++;echoReady(sid)&&!echoFor(curArea,{pri:1})&&!echoFor(curArea,{tnSeg:2})')
+            past_family()
             ev('S.evT={};Math.random=()=>.99;S.shxFree=1;tourGo(TOURS.indexOf(curArea));Math.random=random0;save()')
             assert ev('Object.keys(S.echoBook).length===1&&S.echoBook[sid].seen!=null')
             assert '已補記回音' in p.inner_text('#card') and '已記入因果簿' not in p.inner_text('#card')
@@ -881,7 +886,7 @@ with sync_playwright() as pw:
     assert not errors,errors
     print('PASS B')
     for flag,j,last in [('a',0,0),('a',1,1),('h',3,0),('h',2,2)]:
-        ev(f"""window.sid='v2_mason';S.tn={{v2_mason:{{s:2,x:0,f:'{flag}',h:[],d:svClock()-10}}}};S.echoBook={{}};S.storyFollow=null;curArea=TOURS.find(a=>a.id==='home');Math.random=()=>.99;curEv=svSeg(sid,3);renderEvent()""")
+        ev(f"""window.sid='v2_mason';S.storyCompleted={{}};S.tn={{v2_mason:{{s:2,x:0,f:'{flag}',h:[],d:svClock()-10}}}};S.echoBook={{}};S.storyFollow=null;curArea=TOURS.find(a=>a.id==='home');Math.random=()=>.99;curEv=svSeg(sid,3);renderEvent()""")
         tap(f'[data-m=ch][data-i="{j}"]')
         assert not ev('S.echoBook[sid]')
         ev("curEv=svSeg(sid,4);renderEvent()")
@@ -894,6 +899,7 @@ with sync_playwright() as pw:
     assert ev("S.day+=6;!echoFor(curArea,null)")
     assert ev("S.day++;!echoFor(curArea,{pri:1})&&!echoFor(curArea,{tnSeg:2})")
     assert ev("S.stRun=0;S.tn.v2_locust={s:1,x:0,d:-99,v:1};!echoFor(curArea,null)")
+    past_family()
     assert ev("delete S.tn.v2_locust;echoFor(curArea,null)===sid")
     snap='JSON.stringify([S.bag,S.xw,S.stones,S.karma,S.fame])'
     before=ev(snap)

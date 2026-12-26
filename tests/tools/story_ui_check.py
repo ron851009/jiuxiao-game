@@ -15,7 +15,7 @@ with sync_playwright() as p:
         pg.goto(URL); pg.locator('[data-m=introok]').click(); pg.fill('#nmIn', '測')
         pg.locator('[data-m=begin]').click(); pg.wait_for_timeout(500); pg.wait_for_timeout(400)
         for sid, seg, f, realm in CASES:
-            pg.evaluate("""a=>window.__ev(`closeModal();S.realm=${a[3]};S.stage=3;S.bag.heal=1;S.tn={${a[0]}:{s:${a[1]-1},x:0,f:'${a[2]}',h:[],m:0,d:0,v:0}};curArea=AREAS.find(x=>x.id===SV2['${a[0]}'].a)||TOURS.find(x=>x.id===SV2['${a[0]}'].a);curEv=svSeg('${a[0]}',${a[1]});renderEvent()`)""", [sid, seg, f, realm])
+            pg.evaluate("""a=>window.__ev(`closeModal();S.realm=${a[3]};S.stage=3;S.bag.heal=1;S.storyCompleted={};S.tn={${a[0]}:{s:${a[1]-1},x:0,f:'${a[2]}',h:[],m:0,d:0,v:0}};curArea=AREAS.find(x=>x.id===SV2['${a[0]}'].a)||TOURS.find(x=>x.id===SV2['${a[0]}'].a);curEv=svSeg('${a[0]}',${a[1]});renderEvent()`)""", [sid, seg, f, realm])
             pg.wait_for_timeout(250)
             n = pg.locator('#modal[open] [data-m=ch]').count()
             ow = pg.evaluate("()=>document.documentElement.scrollWidth-innerWidth")

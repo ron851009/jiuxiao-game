@@ -1,6 +1,7 @@
 import json,sys
 from playwright.sync_api import sync_playwright
-html=open('/home/claude/jiuxiao-game/index.html',encoding='utf-8').read().replace('var COVER_ON=true', 'var COVER_ON=false').replace('function startBattle(j,fe){','window.__ev=s=>eval(s);function startBattle(j,fe){',1)
+from pathlib import Path
+html=open(sys.argv[1] if len(sys.argv)>1 else Path(__file__).resolve().parents[2]/'index.html',encoding='utf-8').read().replace('var COVER_ON=true', 'var COVER_ON=false').replace('function startBattle(j,fe){','window.__ev=s=>eval(s);function startBattle(j,fe){',1)
 URL='https://ron851009.github.io/jiuxiao-game/'
 JS=r"""(()=>{closeModal();const out={};const R=rate;
 for(const id of Object.keys(SV2)){const res={runs:0,maxM:0,maxItems:0,bad:[],ends:{},paused:0,stuck:0};

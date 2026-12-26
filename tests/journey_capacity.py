@@ -1,7 +1,9 @@
 """逐小境界沿用同一角色，實走地點抽選。固定資源與境界，保留已選紀錄。從抽選走到實際選項結算。"""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import json,sys
+import json,sys,os
+race=os.getenv('JX_RACE','ren');sex=os.getenv('JX_SEX','m');rng=int(os.getenv('JX_SEED','1009'))
+assert race in ('ren','mo','yao') and sex in ('m','f')
 src=Path(__file__).resolve().parents[1]/"index.html"
 url="https://jiuxiao-test.pages.dev/"
 html=src.read_text().replace('var COVER_ON=true','var COVER_ON=false').replace('function startBattle(j,fe){','window.probe=s=>eval(s);function startBattle(j,fe){',1)
@@ -11,10 +13,10 @@ with sync_playwright() as pw:
  p.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html; charset=utf-8') if r.request.url==url else r.abort())
  p.goto(url)
  for a in sys.argv[1:] or ['valley','east','north','home','mist','ruin','beast']:
-  data=p.evaluate(r"""a=>probe('('+(function areaRun(a){
+  data=p.evaluate(r"""args=>probe('('+(function areaRun([a,race,sex,rng]){
    const ar=AREAS.concat(TOURS).find(x=>x.id===a);
-   let seed=1009; Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-   S=Object.assign(newChar('曉山'),{realm:1,stage:0,m:300,age:192,sex:'m',race:'ren',flags:{explored:1},stones:9000,tn:{},evDone:{},evT:{},stNo:{},recent:[],xj:60});
+   let seed=rng; Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+   S=Object.assign(newChar('曉山'),{realm:1,stage:0,m:300,age:192,sex,race,flags:{explored:1},stones:9000,tn:{},evDone:{},evT:{},stNo:{},recent:[],xj:60});
    S.fate={id:'free'};creating=false;curEv=curArea=null;fadeInit();evInit();delete S.needMode;
    const L=EVENTS.filter(e=>e.a===a),seen=new Set(),rows=[],miss=[],trips=[],cnt=f=>L.filter(f).length;
    let seq=0;
@@ -47,7 +49,29 @@ with sync_playwright() as pw:
      row.push(run.join(''),daily,n);rows.push(row);trips.push([n,performance.now()-beg,names]);
      if(row[9]!=='開開開單單單')miss.push([i,row[9]]);
    }
-   return {a,raw:L.length,retired:cnt(e=>e.retired),twin:cnt(e=>EV_TWIN[e.id]),follow:cnt(e=>e.tnSeg>1),cross:cnt(e=>e.cross),miss,rows,trips}
-  }).toString()+')('+JSON.stringify(a)+')')""",a)
+   // 模擬本世所有普通單次和故事已走完。特殊入口、回音仍可出現。
+   for(const x of EVENTS){
+     if(x.tnId)S.tn[x.tnId]={s:99,m:0,h:[],x:1,f:''};
+     else if(evCls(x)==='o'||x.fu)S.evDone[x.id]=1;
+   }
+   let empty=0,supply=0;
+   curArea=ar;curEv=null;
+   for(const row of rows){
+     S.realm=row[0];S.stage=row[1];S.inj=0;S.stones=9000;S.dead=false;S.xw=0;
+     let useful=0;
+     for(let j=0;j<16;j++){
+       S.m++;
+       const e=pickEvent(ar);empty++;
+       if(e.echoId){echoShow(ar,e.echoId);closeModal();continue}
+       if(tripKind(e)||e.tnId||e.fu)throw Error(a+' 耗盡仍播 '+e.id);
+       if(evCls(e)==='r')useful++;
+       evTripMark(ar,e);
+     }
+     if(!useful)throw Error(a+' 耗盡後沒有日常 '+S.realm+' '+S.stage);
+     supply+=useful;
+   }
+   return {a,race,sex,rng,empty,supply,raw:L.length,retired:cnt(e=>e.retired),twin:cnt(e=>EV_TWIN[e.id]),follow:cnt(e=>e.tnSeg>1),cross:cnt(e=>e.cross),miss,rows,trips}
+  }).toString()+')('+JSON.stringify(args)+')')""",[a,race,sex,rng])
   print(json.dumps(data,ensure_ascii=False),flush=True)
+  assert not data['miss'],(a,data['miss'])
  b.close()

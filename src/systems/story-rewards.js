@@ -9,9 +9,9 @@ function pctGain(n){
   if(atNeck()){
     if(late)return '這份舊境感悟已無法再推進修為。';
     if(n>=5&&(S.base||0)<10){S.base=(S.base||0)+1;return '修為已到瓶頸，這份收穫沉進了根基。根基+1。'}
-    const inc=Math.max(0,Math.min(n,40-(S.ins||0)));
+    const inc=insReward(n);
     if(!inc)return '修為與衝關把握均已到達上限。';
-    S.ins=(S.ins||0)+inc;return '修為已到瓶頸，下次衝關+'+inc+'%。';
+    return '修為已到瓶頸，下次衝關+'+inc+'%。';
   }
   const before=S.xw,st=S.stage,goal=need(),g=Math.max(1,Math.round(unit*n/100));
   addXw(g);

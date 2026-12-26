@@ -70,7 +70,7 @@ function evTripMark(area,ev){
   if(L&&(!tripPool(area)||S.storyFollow?.id===ev.tnId)&&ev.tnId===L[0]&&ev.tnSeg>1&&area.id===L[1]&&now===L[2])return;
   const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};T.i??={};T.c??={};
   if(tripPool(area)){
-    if(T.step!==tripStep()||!Number.isInteger(T.turn)){T.step=tripStep();T.turn=0}
+    T.turn=tripTurn(T);T.step=tripStep();
     if(tripKind(ev))T.interlude=0;
     else if(ev.tnId||ev.fu)T.interlude=1;
   }
@@ -144,8 +144,11 @@ function tripMigrate(area){
   }
 }
 const tripStep=()=>S.realm*4+(S.stage||0);
+// 小境界只換候選，保留同地半輪。換大境界才開新輪，續章另看本世進度。
+const tripTurn=t=>Math.floor(t?.step/4)===S.realm&&Number.isInteger(t.turn)&&t.turn>=0&&t.turn<6?t.turn:0;
 function tripKind(e){
-  if(e.tnId)return e.tnSeg===1&&!e.pri&&!e.cross&&!e.family?'start':'';
+  if(e.family)return '';
+  if(e.tnId)return e.tnSeg===1&&!e.pri&&!e.cross?'start':'';
   return evCls(e)==='o'&&e.a!=='qiyu'?'single':'';
 }
 function tripCount(area,e,label){
@@ -184,13 +187,14 @@ function tripOpen(area){
 function tripOnce(area,fresh){
   const single=[[],[]];
   for(const e of fresh){
+    if(e.family)continue;
     const t=tripTier(e);
     if(t>=0&&e.ch.some(c=>!c.c||c.c()))single[t].push(e);
   }
   return single;
 }
 function tripDraw(area,fresh){
-  const T=S.evT?.[area.id],turn=T?.step===tripStep()?T.turn||0:0;
+  const T=S.evT?.[area.id],turn=tripTurn(T);
   const R=stReady(area),{start,special}=tripOpen(area),single=tripOnce(area,fresh);
   const first=L=>L[0].length?L[0]:L[1];
   const want=turn<3?first(start):first(single),alt=turn<3?first(single):first(start);

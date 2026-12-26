@@ -1,11 +1,11 @@
 {
   "areas": {
-    "valley": 158,
+    "valley": 450,
     "mist": 452,
     "ruin": 434,
     "*": 19,
     "home": 569,
-    "east": 366,
+    "east": 552,
     "north": 545,
     "tour": 9,
     "beast": 334,
@@ -21,14 +21,14 @@
     "_fu": 13,
     "jiuyou": 76
   },
-  "events": 4037,
-  "choices": 10357,
+  "events": 4515,
+  "choices": 11313,
   "duplicates": {},
   "missing": 0,
-  "stories": 484,
-  "segments": 1611,
+  "stories": 618,
+  "segments": 2005,
   "tasks": 390,
   "guests": 250,
   "trials": 17,
-  "digest": "fba4efa86db4ddb3683445e5e4e9e54731ca0ba61c3979ead2b603876dd61e01"
+  "digest": "34c1eb1213206edced858d33a43b8e18e1424a2ef3c608a157587c81882324dc"
 }

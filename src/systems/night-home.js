@@ -141,6 +141,8 @@ const burialOK=burial.c;
 burial.c=()=>burialOK()||S.race==='ren'&&S.rc===1&&S.realm>=2&&past();
 
 const yao=lookup('hv母親還住在村尾那');
+// 人族和半妖的初次返鄉沿用各自進度，均不消耗一般單次名額。
+lookup(mother.id).family=yao.family=true;
 alternate(yao,()=>!early()||past(),()=>past()?'村尾老屋只剩門檻，門檻底下還壓著一雙虎頭鞋。當年全村都說半妖養不大，娘偏把鞋縫大了兩寸。':'村尾老屋門上掛了個布包，紙條寫著：「怕人說閒話就走後門，娘給你留著燈。」',[
  {t:'把布上的針腳一個個數完',r:()=>'鞋尖左邊總比右邊密。你小時候踢石頭，總愛用左腳。'+XJ(5)},
  {t:'在門邊繫一根青羽',r:()=>'這次你進村，走的是正門。'+XJ(3)}

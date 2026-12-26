@@ -121,6 +121,13 @@ if ev("()=>!!TNP.nt_home_g191"):
  start(120,6,0);check(!okEv(iron)&&!okEv(apricot)&&okEv(mom)&&mom.t.includes('笸籮'),'late');mom.ch[0].r();check(okEv(funeral)&&funeral.t.includes('舊簿'),'miss');funeral.ch[1].r();check(S.rc===2&&!okEv(mom)&&!okEv(funeral),'late end');
  start(0,2,0);check(mom.t.includes('家書')&&!okEv(get('tv_home_106')),'fast');mom.ch[1].r();check(!okEv(funeral),'instant death');
  start(0,1,0,'yao');const yao=get('hv母親還住在村尾那');check(yao.t.includes('摸著')&&okEv(yao),'yao');S.age+=700;check(!yao.t.includes('摸著')&&!okEv(get('hv族裡重修祠堂，同')),'ghost');
+ for(const turn of [0,2,3,5]){
+  start(0,1,0,'yao');const h=TOURS.find(a=>a.id==='home');
+  S.evT={home:{turn,step:tripStep(),n:0}};curArea=h;curEv=pickEvent(h);
+  check(curEv===yao&&!tripKind(curEv)&&!tripKind(mom)&&!tripOnce(h,[yao]).flat().length,'親情獨立');
+  evTripMark(h,curEv);evMark(curEv);curEv.ch[0].r();evSettle(curEv,'說外頭一切都好',true);curEv=null;
+  check(S.evT.home.turn===turn&&evDone(yao)&&pickEvent(h)!==yao,'母親不佔輪次或重播 '+turn);
+ }
  start(0,1,0,'mo');check(!okEv(mom)&&!okEv(yao),'mo');
  start(90,5,0);check(okEv(letter),'great');letter.ch[1].r();check(okEv(get('tn_zuihou_1'))&&!okEv(letter),'saved');
  for(const [id,f,word] of [['hn_tiedan','abdg','散盟'],['hn_tiedan','acehi','入門帖'],['hn_xinger','ad','豆腐坊']]){
