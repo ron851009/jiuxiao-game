@@ -1,5 +1,6 @@
 {
 const night_north_open = [
+  ['tn_nt_north_m911_1',5,2],
   ['tn_nt_north_s17_1',2,0],
   ['tn_nt_north_s18_1',2,1],
   ['tn_nt_north_s19_1',2,2],

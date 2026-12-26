@@ -77,12 +77,12 @@ EVENT_NAMES = (
     'story-east story-wilds story-home story-north '
     'advanced-wilds advanced-wilds-stories advanced-tours advanced-tour-stories '
     'laws ascension jiuyou-outer jiuyou-outer-stories jiuyou-deep jiuyou-deep-stories '
-    'jiuyou-lord relic-stories relic-events realm-tales night-north night-home'
+    'jiuyou-lord relic-stories relic-events realm-tales night-north night-home night-mist night-ruin night-beast'
 ).split()
 EVENT_MARKERS = [f'/* @jx:events/{name} */\n'.encode() for name in EVENT_NAMES]
 EVENT_TOKEN = re.compile(rb'^/\* @jx:events/[^\n]+ \*/\n', re.M)
 EVENT_CALL = re.compile(r"^(T(?:V(?:J1|[HLJX])?|N[HJ]?))\(([^\n\x60]*)\x60\n([^\x60]+)^\x60([^\n]*)\);\n", re.M)
-EVENT_DIGEST = '95a410da17223bb5e20d33b0e4dd3de6bbdfdb628d70f7ea5dd6711b6714ffa6'
+EVENT_DIGEST = '8b32e16a3b1d40a4b593ed6d906ed35ad2c488d8a8409db95c61230a4054a24a'
 
 
 def event_scripts(template, directory):
@@ -480,6 +480,7 @@ SYSTEM_ANCHORS = {
     'story-rewards': b'const RT_STAGE=',
     'night-home': b'const night_home_open = ',
     'night-north': b'const night_north_open = ',
+    'night-hills': b'const hillTales = ',
     'home': b'function h2Render(',
     'pages': b'function pgShell(',
     'pages-life': b'function pgEstate(',

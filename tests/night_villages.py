@@ -53,7 +53,7 @@ for a in ['north','home']:
  if not any('nt_'+a+'_' in x[0] for x in data['table']):continue
  src=Path('src/events/night-'+a+'.js').read_text()
  for l in src.splitlines():
-  if l.startswith('C '):assert re.fullmatch(r'C [^|]+\|[^|]+\|(?:set:[a-h]|pct1|xj\+2)',l),l
+  if l.startswith('C '):assert re.fullmatch(r'C [^|]+\|[^|]+\|(?:set:[a-h]|pct1(?: xj\+2)?|xj\+[23])',l),l
  print(ev("""a=>{
  const E=EVENTS.filter(e=>e.a===a&&e.id.includes('nt_'+a+'_'));
  const check=(x,msg)=>{if(!x)throw Error(msg)};

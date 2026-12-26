@@ -1,5 +1,6 @@
 {
 const night_home_open = [
+  ['tn_nt_home_m964_1',5,1],
   ['tn_nt_home_s17_1',2,0],
   ['tn_nt_home_s19_1',2,1],
   ['tn_nt_home_s20_1',2,2],

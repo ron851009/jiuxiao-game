@@ -163,6 +163,8 @@ function tripSettled(area,e){
 }
 // 只讓當前小境界的開篇進主池。同境界較早解鎖的舊稿仍可接在備援，原本沒有期別的舊稿照原門檻。
 function tripTier(e){
+  // 有明確定階的普通開篇與單次，只能在同一大境界內作備援。主線與跨境故事仍按原條件開放。
+  if(e.rk&&e.rk!==S.realm&&tripKind(e))return -1;
   if(e.pool){const [r,st]=e.pool;return r!==S.realm?-1:st===-1?1:st===S.stage?0:-1}
   const d=SV2[e.tnId],at=e.openAt||e.op||(d?[d.r,d.st]:null);
   if(at&&!rtAt(...at))return -1;

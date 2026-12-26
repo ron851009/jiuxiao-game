@@ -1,4 +1,4 @@
-"""逐小境界沿用同一角色，實走地點抽選。選擇與結算另由 journeys、各地分支測試覆蓋。"""
+"""逐小境界沿用同一角色，實走地點抽選。固定資源與境界，保留已選紀錄。從抽選走到實際選項結算。"""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json,sys
@@ -15,32 +15,30 @@ with sync_playwright() as pw:
    const ar=AREAS.concat(TOURS).find(x=>x.id===a);
    let seed=1009; Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
    S=Object.assign(newChar('曉山'),{realm:1,stage:0,m:300,age:192,sex:'m',race:'ren',flags:{explored:1},stones:9000,tn:{},evDone:{},evT:{},stNo:{},recent:[],xj:60});
-   S.fate={id:'free'};creating=false;curEv=null;fadeInit();evInit();
+   S.fate={id:'free'};creating=false;curEv=curArea=null;fadeInit();evInit();delete S.needMode;
    const L=EVENTS.filter(e=>e.a===a),seen=new Set(),rows=[],miss=[],trips=[],cnt=f=>L.filter(f).length;
    let seq=0;
    for(let i=0;i<24;i++){
      S.realm=(i>>2)+1;S.stage=i%4;
-     if((a==='ruin'&&i<2)||(a==='beast'&&i<8))continue;
+     const locked=(a==='ruin'&&i<2)||(a==='beast'&&i<8);
+     if(ar.ok&&!!ar.ok()===locked)throw Error(a+' 門檻 '+i);
+     if(locked)continue;
      S.age=192+i*60;S.m+=60;S.xw=0;tripMigrate(ar);
      const step=tripOpen(ar),fresh=L.filter(e=>e.w>0&&evCls(e)==='o'&&!evDone(e)&&okEv(e));
      const single=tripOnce(ar,fresh);
      const groups=xs=>new Set(xs.map(e=>[e.id,...EV_TWIN[e.id]||[]].sort()[0])).size;
      const row=[S.realm,S.stage,...step.start.map(x=>x.length),groups(single[0]),groups(single.flat())-groups(single[0]),step.special.length,stReady(ar).length,cnt(e=>e.w>0&&evCls(e)==='r'&&okEv(e))];
      const run=[],names=[],beg=performance.now();let daily=0,n=0;
-     for(;n<54&&run.length<6;n++){
-       S.m++;S.xj=60;S.stones=9000;S.inj=0;S.xw=0;S.dead=false;
+     for(;n<100&&run.length<6;n++){
+       S.realm=(i>>2)+1;S.stage=i%4;S.m++;S.xj=60;S.stones=9000;S.inj=0;S.xw=0;S.dead=false;
        const e=pickEvent(ar);
-       if(e.echoId){(S.echoBook??={})[e.echoId]=1;continue}
+       if(e.echoId){echoShow(ar,e.echoId);closeModal();continue}
        curArea=ar;curEv=e;evTripMark(ar,e);evMark(e);
        const kind=tripKind(e),j=e.ch.findIndex(c=>!c.c||c.c());
        if(j<0)throw Error(e.id);
        if(evCls(e)==='r'||evCls(e)==='s')daily++;
-       if(e.tnId){
-         const s=tns(e.tnId);s.s=e.tnSeg;s.m=S.m;s.d=S.m*30;s.v=0;s.f='';s.x=+(s.s===TNP[e.tnId]?.segs||!svSeg(e.tnId,s.s+1));
-       }
-       if(e.pri&&!e.tnId&&['jx_j00px2','jx_pi4na1'].includes(e.id))e.ch[j].r();
-       evSettle(e,'已選',true);curEv=null;
-       if(kind){
+       choose(j,true);closeModal();
+       if(kind==='start'&&S.tn?.[e.tnId]?.s>0||kind==='single'&&evDone(e)){
          const id=e.tnId||e.id;
          if(seen.has(id))throw Error('重複 '+a+id);
          seen.add(id);run.push(kind==='start'?'開':'單');names.push(id);
