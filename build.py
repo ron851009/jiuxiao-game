@@ -21,7 +21,7 @@ STORY_MARKER = b'/* @jx:stories */\n'
 STORY_DIGEST = '91f9c48467987aa0fa7bc6ada1bb844a19616b3071b760df75f88469341aa609'
 REGISTRATION = re.compile(rb'^[ \t]*CHAR_ARCS\.(\w+)\s*=', re.M)
 # da62f7c 的過客 ID 與姓名對照，變動時先驗證舊檔遷移。
-NPC_DIGEST = '70b4153f28b46ee8af565d5dae5ed1ae5486df6a0e76e0dbbd56b628b4756031'
+NPC_DIGEST = '68329976e21de9f134a85d56984ddd061c6c760e4cbd77b49e79af3d6e04e20d'
 
 
 def npc_calls(text):
@@ -82,7 +82,7 @@ EVENT_NAMES = (
 EVENT_MARKERS = [f'/* @jx:events/{name} */\n'.encode() for name in EVENT_NAMES]
 EVENT_TOKEN = re.compile(rb'^/\* @jx:events/[^\n]+ \*/\n', re.M)
 EVENT_CALL = re.compile(r"^(T(?:V(?:J1|[HLJX])?|N[HJ]?))\(([^\n\x60]*)\x60\n([^\x60]+)^\x60([^\n]*)\);\n", re.M)
-EVENT_DIGEST = '2f706264281c64f2f66f48c3b737c5885d000e48586c58f09c48775d55e84bcf'
+EVENT_DIGEST = '95eeb6d8da54764eb4d7c4cfb8f2084c9b15f9da306d3b2f64639d7dd1b5e4b5'
 
 
 def event_scripts(template, directory):
@@ -140,7 +140,7 @@ TASK_BATCHES = (
     (('zhengyi', 28),),
 )
 TASK_DIGEST = 'c08a2fa03d17fcb573849bdb201d7a1dd0e1d92cff8ccc3ce2fdcabc72ec860e'
-LEGACY_DIGEST = 'bbbda27ab2b41c3dbdf181ad374758709c8519ce54c4cc017c60b14d16d29902'
+LEGACY_DIGEST = '19d7cf8c5614e733c652f63c2d56d1ddcc7350fa43492fca088f5c47260d81c7'
 
 
 def task_calls(directory):
@@ -422,9 +422,11 @@ SYSTEM_ANCHORS = {
     'law-insight': b'function lawCapped(',
     'story-v2': b'const SV2={};',
     'story-v2-tales': b'const SV2_TALES=',
+    'passer-openings': b'const WN_SCENE=',
     'event-flow': b'const ST_MAX=',
     'qiyu-tales': b'const QX_AREAS=',
     'qiyu-realms': b'const QR_EV=',
+    'event-canon': b'const EV_RETIRE=',
     'abyss-combat': b"if(k==='fight'&&S){if(curArea?.id==='jiuyou')",
     'abyss-artifacts': b'const JYANC=',
     'quest-abyss-intro': b'{const qm=questModal;questModal=function(tab){qm(tab)',

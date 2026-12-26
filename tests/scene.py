@@ -200,7 +200,7 @@ def run(browser, width, height):
     n = 0
     for i in ev("EVENTS.map((e,i)=>e.tp==='mat_sell'?i:-1).filter(i=>i>=0)")[:40]:
         for j in (0, 1):
-            r = ev(f"""(()=>{{S.bag={{}};S.stones=99999;S.wx=99;const e=EVENTS[{i}],nm=e.t.match(/手上有(.+?)，/)[1],id=Object.keys(ITEMS).find(k=>ITEMS[k].n===nm),l=e.ch[{j}],pr={j}?null:+l.t.match(/花 (\\d+) 靈石買下 1 份/)[1],x=l.r();return [S.bag[id]||0,99999-S.stones,pr,x,pgSplit(x).G.map(g=>[g.n,g.v]),nm]}})()""")
+            r = ev(f"""(()=>{{S.bag={{}};S.stones=99999;S.wx=99;const e=EVENTS[{i}],id=Object.keys(ITEMS).filter(k=>e.t.includes(ITEMS[k].n)).sort((a,b)=>ITEMS[b].n.length-ITEMS[a].n.length)[0],nm=ITEMS[id].n,l=e.ch[{j}],pr={j}?null:+l.t.match(/花 (\\d+) 靈石買下 1 份/)[1],x=l.r();return [S.bag[id]||0,99999-S.stones,pr,x,pgSplit(x).G.map(g=>[g.n,g.v]),nm]}})()""")
             if not r[0] and r[1] == 0:
                 continue  # 沒談成
             n += 1

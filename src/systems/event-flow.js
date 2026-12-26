@@ -27,7 +27,7 @@ function evCls(e){
   }
   return e._cl=c;
 }
-const evDone=e=>!!S.evDone?.[e.id];
+const evDone=e=>!!S.evDone&&(!!S.evDone[e.id]||!!EV_TWIN[e.id]?.some(x=>S.evDone[x]));
 /* 奇遇的選擇以前誤用清心丹的欄位 qx：改存 qyx。讀檔當下就搬，否則衝關成功率會變成 NaN。
    當時遇過三則、沒記到選擇的，讓它們可以再遇一次 */
 function qyFix(s){

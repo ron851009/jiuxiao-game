@@ -850,6 +850,25 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     check(o['kn'][:2] == [False, t2] and o['kp'][1] == t7 and o['kc'][:2] == [False, t2] and o['re'][1] == t2, f'有學會的符：收起、重開都改選學會的 {o}')
     r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),b=JSON.stringify(S),out=[];S.jyPend=1;endShow('<h3>結局</h3><p>測試</p><div class="row"><button data-m="jystay">留</button><button data-m="yuanask">坐化</button></div>');OH.yuanask();out.push(!S.dead,/無法復原/.test($('card').innerText));OH.yuanno();out.push(!S.dead,!!S.jyPend,!!$('card').querySelector('[data-m=jystay]'));OH.yuanask();OH.yuanman();out.push(S.dead);S=S1;closeModal();save();render();return out})()""")
     check(r == [True]*6, f'結局坐化先確認，再想想不變，確定才坐化 {r}')
+    # V17.6.86：故事前後一致、相似事件一世一則、過客開場、材料文字
+    r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),o={};const seg=(id,n)=>EVENTS.find(e=>e.tnId===id&&e.tnSeg===n),T=(id,n)=>gx(seg(id,n).t);S.sex='m';S.realm=5;S.m=3000;S.flags={};S.qyx={};
+      o.gap=[seg('en_zhou',2).tnGap,seg('en_zhou',4).tnGap,seg('en_xiaoyan',4).tnGap,seg('en_sun',4).tnGap,seg('en_feng',4).tnGap];
+      S.tn={};o.a=[/在查鹽幫/.test(T('en_feng',3)),/小燕/.test(T('en_cheng',3)),/鹽幫的帳本/.test(T('en_afu',2))];S.tn={em_salt:{s:5,x:1,f:'i',h:[]},en_xiaoyan:{s:3,x:0,f:'ac',h:[]}};o.b=[/餘黨/.test(T('en_feng',3)),/小燕/.test(T('en_cheng',3)),/舊帳/.test(T('en_afu',2))];
+      o.off=[1,2,3,4,5].map(n=>T('em_salt',n)+seg('em_salt',n).ch.map(c=>{try{return typeof c.t==='function'?c.t():c.t}catch(e){return ''}}).join('')).join('').includes('縣令');o.raw=EVENTS.filter(e=>e.a==='east'||e.a==='valley').some(e=>/⟪|⟦/.test(gx(evTx(e))));
+      /* 萬年藥王 */
+      const y=EVENTS.find(e=>e.id==='tv_valley_1'),w=seg('gs_yaowang',1);S.tn={};o.y=[okEv(y),okEv(w)];y.ch[1].r();o.y.push(okEv(w));S.flags={};S.tn={gs_yaowang:{s:1,x:0,f:'',h:[],m:0}};o.y.push(okEv(y));
+      /* 相似事件 */
+      S.tn={};S.evDone={};const g=EV_SAME[1],E=id=>EVENTS.find(e=>e.id===id);o.tw=[g.map(id=>evDone(E(id)))];S.evDone[g[0]]=1;o.tw.push(g.map(id=>evDone(E(id))));o.ret=EV_RETIRE.every(id=>E(id)&&!(E(id).w>0))&&EV_SAME.flat().every(id=>E(id));
+      /* 過客：同一次見面重建文字不變；相鄰兩次開頭不同 */
+      S.wn={};let bad=0,n=0;const heads=new Set();for(const a in WN)for(const p of WN[a]){const x=wnEvent({id:a},p.id).t;if(x!==wnEvent({id:a},p.id).t||!x.includes(p.n)||/undefined|NaN/.test(x))bad++;heads.add(x.split('\n')[0]);const s=S.wn[p.id];let pv='';for(let k=1;k<=5;k++){s.k=k;s.m=S.m-k*30;s.q=[0,1,2,1.5,0][k-1];s.f=30;const t=wnEvent({id:a},p.id).t;if(/undefined|NaN/.test(t)||t===pv||t.split('\n')[0]===pv.split('\n')[0])bad++;pv=t;n++}}o.wn=[bad,heads.size,n];
+      const nm=Object.values(WN).flat().map(p=>p.n),st=Object.values(TNP).filter(t=>t.a!=='sect').map(t=>t.n);o.same=nm.filter(x=>st.includes(x));
+      const M=EVENTS.filter(e=>e.mat);o.mat=[M.length,new Set(M.map(e=>e.t)).size];S=S1;closeModal();return o})()""")
+    check(r['gap'] == [36, 240, 120, 120, 120], f"內文寫幾年，就真的隔幾年 {r['gap']}")
+    check(r['a'] == [True, False, True] and r['b'] == [True, True, True] and not r['off'] and not r['raw'], f"鹽幫、馮正、阿福、小燕、程英互相對得上；收錢的不是縣令；沒有露出標記 {r['a']} {r['b']}")
+    check(r['y'] == [True, True, False, False], f"萬年藥王只有一株：採了就沒有後面的故事，枯了也不會再遇到完好的 {r['y']}")
+    check(not any(r['tw'][0]) and all(r['tw'][1]) and r['ret'], f"太像的事件一世只遇一則 {r['tw']}")
+    check(r['wn'][0] == 0 and r['wn'][1] >= 45 and not r['same'], f"過客開場重建不變、相鄰兩次不同、不和故事人物撞名 {r['wn']} {r['same']}")
+    check(r['mat'] == [400, 400], f"材料事件 400 則都不同句 {r['mat']}")
     # V17.6.82-test.79：sw.js、頁尾版本、測試版號三處要一致（test.78 漏改畫面上的測試版號）
     import re as _re, pathlib as _pl
     _root = _pl.Path(__file__).resolve().parents[1]; _sw = (_root/'sw.js').read_text(encoding='utf8'); _ht = (_root/'index.html').read_text(encoding='utf8')
