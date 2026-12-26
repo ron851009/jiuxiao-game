@@ -568,7 +568,7 @@ with sync_playwright() as p:
     check(r['id'] == '黑霧深處，一頭霧影豹' and r['win'][0] == 2 and r['lose'] == [0, True] and r['flee'][0] == 0, f'霧影豹打贏得二階妖丹 2 枚，戰敗受傷不給、退走不給，事件 ID 不變 {r}')
     # 奇遇擴池 17 則：明寫適用地點、湖邊 14 則、百年靈潮稀有度、鐘聲赤銅、星匣跨轉世一次、下一戰 +5%
     r = ev("""(()=>{closeModal();const R0=Math.random;const A=id=>AREAS.find(a=>a.id===id)||{id};
-      const old=EVENTS.filter(e=>e.a==='qiyu'&&!/^(qy2_|qx_)/.test(e.id));const oldLake=old.filter(e=>!/山腹|山澗|鹿精|溪底|落葉|古樹/.test(e.t)).map(e=>e.id).sort();
+      const old=EVENTS.filter(e=>e.a==='qiyu'&&!/^(qy2_|qx_|qz_)/.test(e.id));const oldLake=old.filter(e=>!/山腹|山澗|鹿精|溪底|落葉|古樹/.test(e.t)).map(e=>e.id).sort();
       S.realm=4;const lake=qyPool(A('lake'));S.realm=2;const lake2=qyPool(A('lake')).length;S.realm=4;
       const g={};for(const id of ['valley','mist','ruin','beast'])g[id]=qyPool(A(id)).length;
       const newG=EVENTS.filter(e=>/^qy2_/.test(e.id));const shr=(a,e)=>{const P=qyPool(A(a)),w=qyW(P,A(a));return w[P.indexOf(e)]/w.reduce((s,x)=>s+x,0)};
@@ -585,7 +585,7 @@ with sync_playwright() as p:
       return {lakeN:lake.length,lake2,oldLakeSame:JSON.stringify(oldLake)===JSON.stringify(EVENTS.filter(e=>e.ql).map(e=>e.id).sort()),newLakeIn:lake.filter(e=>/^qiyu_lake_/.test(e.id)).length,
         g,newG:newG.length,allQa:newG.every(e=>Array.isArray(e.qa)&&!e.qa.includes('lake')),share,bellR,ok0,v0n:v0.length,got,v1,kept,blk,edge:e1-e0}})()""")
     check(r['lakeN'] == 14 and r['lake2'] == 13 and r['oldLakeSame'] and r['newLakeIn'] == 10, f'墜星湖可遇 14 則（湖專屬 10＋舊通用 4，星匣元嬰起），舊歸屬不變 {r}')
-    check(r['newG'] == 10 and r['allQa'] and all(10 < n <= 20 for n in r['g'].values()), f'一般奇遇新增 10 則，每則明寫地點、不進湖池 {r}')
+    check(r['newG'] == 10 and r['allQa'] and all(10 < n <= 40 for n in r['g'].values()), f'一般奇遇新增 10 則，每則明寫地點、不進湖池 {r}')
     check(abs(r['share']['tideG'] - .0468) < .004 and abs(r['share']['tideL'] - .062) < .005 and abs(r['share']['box'] - 1/30) < .004, f'百年靈潮長期占比維持擴池前（四地約 4.68%、湖約 6.2%，含不連出）、星匣約 1/30 {r}')
     check(r['bellR'] == [1, 0, 0, 0], f'湖底鐘聲潛入成功赤銅 1，失敗、岸邊、敲石不給 {r}')
     r2 = ev("""(()=>{closeModal();const box=EVENTS.find(e=>e.id==='qiyu_lake_10');S.world={lives:[]};S.lw=[{id:'beidou'}];const t1=box.t;S.lw=[];S.world.xbox={n:'x'};const t2=box.t;delete S.world.xbox;const t0=box.t;
@@ -595,7 +595,7 @@ with sync_playwright() as p:
     check(r['ok0'] and r['got'] and all('引回' not in t and '護送' not in t for t in r['v1']) and r['kept'] and r['blk'] and r['edge'] == 5, f'星匣大獎跨轉世只領一次、已持有星源先說明、下一戰 +5% {r}')
     # 故事引擎（v2）：開頭機率與淡出、拒絕暫停、隔 7 日（湖 1 日）、第一次一半第二次保底、主線優先、轉世清空、不進一般池
     r = ev("""(()=>{closeModal();const R0=Math.random;const seq=a=>{let i=0;Math.random=()=>a[Math.min(i++,a.length-1)]};const V=AREAS.find(a=>a.id==='valley'),L=AREAS.find(a=>a.id==='lake')||{id:'lake'};
-      const only=(a,k)=>{S.tn={};S.stFu={};S.qx={};S.stRun=0;for(const id in stIx()[a])if(id!==k)S.tn[id]={s:9,x:1,f:'',h:[],m:0}};only('valley','v2_seed');S.realm=1;S.m=12*100;S.day=0;
+      const only=(a,k)=>{S.tn={};S.stFu={};S.qyx={};S.stRun=0;S.evT={};S.stNo={};S.stLast=0;for(const id in stIx()[a])if(id!==k)S.tn[id]={s:9,x:1,f:'',h:[],m:0}};only('valley','v2_seed');S.realm=1;S.m=12*100;S.day=0;
       seq([.23,0]);const o1=svPick(V)?.id;seq([.25,0]);const o2=svPick(V);S.realm=3;seq([.047,0]);const f1=svPick(V)?.id;seq([.049,0]);const f2=svPick(V);S.realm=1;
       const e1=svSeg('v2_seed',1);curEv=e1;curArea=V;const pz=e1.ch.find(c=>/婉拒/.test(typeof c.t==='function'?c.t():c.t));pz.r();const afterPause=[svSt('v2_seed').s,svSt('v2_seed').x];
       e1.ch[0].r();const st=tns('v2_seed');const d0=st.d;
@@ -634,7 +634,7 @@ with sync_playwright() as p:
     # 夢夢 00:57：以「這趟實際抽中」的主線為準；有候選沒抽中時保底續章先出；三種情況 × 墜星湖、百草谷玩家入口；新故事首次暫停不被機緣轉換換掉
     r = ev("""(()=>{closeModal();const R0=Math.random;const out={};
       for(const [aid,sid] of [['valley','v2_seed'],['lake','v2_angler']]){const ar=AREAS.find(a=>a.id===aid),ai=AREAS.indexOf(ar);
-        for(const cs of ['hit','miss','none']){S.tn={};S.stRun=0;S.stFu={};S.qx={};S.realm=2;S.stage=0;S.inj=0;S.dead=false;S.m=12*100;S.day=0;while(aid==='lake'&&!lakeOpen())S.m+=12;
+        for(const cs of ['hit','miss','none']){S.tn={};S.stRun=0;S.evT={};S.stNo={};S.stLast=0;S.stFu={};S.qyx={};S.realm=2;S.stage=0;S.inj=0;S.dead=false;S.m=12*100;S.day=0;while(aid==='lake'&&!lakeOpen())S.m+=12;
           const s1=svSeg(sid,1);curEv=s1;curArea=ar;s1.ch[0].r();const st=tns(sid);st.v=1;st.d=svClock()-40;
           const P0=EVENTS.filter(x=>x.pri||x.qo);const sv=P0.map(x=>x.lv);P0.forEach(x=>x.lv=[99,99]);
           const fake={a:aid,pri:1,w:0,id:'__pri_'+aid,t:'測試主線',ch:[{t:'x',r:()=>''}]};if(cs!=='none')EVENTS.push(fake);
@@ -716,7 +716,7 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     tales = {k:v for k,v in r.items() if k not in _demo}
     badt = {k:(v['maxM'],v['maxItems'],v['pauseGain'],v['stuck'],v['bad']) for k,v in tales.items() if v['maxM']>12.5 or v['maxItems']>1 or v['pauseGain'] or v['stuck'] or v['bad']}
     check(len(tales) >= 8 and not badt, f'故事線 {len(tales)} 則：修為 ≤ 約 12 個月、實物 ≤ 1、暫停零獎、不卡死、無亂碼 {badt}')
-    r = ev("(()=>{closeModal();S.tn={};S.realm=1;S.stage=2;const e2=svSeg('v2_scroll',2),e3=svSeg('v2_scroll',3);tns('v2_scroll').s=1;const lab=e=>e.ch.filter(c=>!c.c||c.c()).map(c=>typeof c.t==='function'?c.t():c.t);const q1=lab(e2);tns('v2_scroll').s=2;const f1=lab(e3);S.realm=2;const f2=lab(e3);tns('v2_scroll').s=1;const q2=lab(e2);S.tn={};S.stRun=0;S.stFu={};S.qx={};for(const k in stIx().mist)if(k!=='v2_chain')S.tn[k]={s:9,x:1,f:'',h:[],m:0};S.realm=1;S.stage=1;const R0=Math.random;Math.random=()=>0;const ar=AREAS.find(a=>a.id==='mist');let o1=null;for(let i=0;i<5;i++){const x=svPick(ar);if(x){o1=x.tnId;break}}S.stage=2;let o2=null;for(let i=0;i<8;i++){const x=svPick(ar);if(x&&x.tnId==='v2_chain'){o2=x.tnId;break}}Math.random=R0;S.tn={};return {q1:q1.some(t=>/回頭/.test(t)),q2:q2.some(t=>/回頭/.test(t)),f1:f1.some(t=>/正面打倒/.test(t)),f2:f2.some(t=>/正面打倒/.test(t)),o1,o2}})()")
+    r = ev("(()=>{closeModal();S.tn={};S.realm=1;S.stage=2;const e2=svSeg('v2_scroll',2),e3=svSeg('v2_scroll',3);tns('v2_scroll').s=1;const lab=e=>e.ch.filter(c=>!c.c||c.c()).map(c=>typeof c.t==='function'?c.t():c.t);const q1=lab(e2);tns('v2_scroll').s=2;const f1=lab(e3);S.realm=2;const f2=lab(e3);tns('v2_scroll').s=1;const q2=lab(e2);S.tn={};S.stRun=0;S.evT={};S.stNo={};S.stLast=0;S.stFu={};S.qyx={};for(const k in stIx().mist)if(k!=='v2_chain')S.tn[k]={s:9,x:1,f:'',h:[],m:0};S.realm=1;S.stage=1;const R0=Math.random;Math.random=()=>0;const ar=AREAS.find(a=>a.id==='mist');let o1=null;for(let i=0;i<5;i++){const x=svPick(ar);if(x){o1=x.tnId;break}}S.stage=2;let o2=null;for(let i=0;i<8;i++){const x=svPick(ar);if(x&&x.tnId==='v2_chain'){o2=x.tnId;break}}Math.random=R0;S.tn={};return {q1:q1.some(t=>/回頭/.test(t)),q2:q2.some(t=>/回頭/.test(t)),f1:f1.some(t=>/正面打倒/.test(t)),f2:f2.some(t=>/正面打倒/.test(t)),o1,o2}})()")
     check(not r['q1'] and r['q2'] and not r['f1'] and r['f2'] and r['o1'] != 'v2_chain' and r['o2'] == 'v2_chain', f'故事的築基選項煉氣看不到（含戰鬥選項）；斷崖鐵索煉氣後期才開頭 {r}')
     # V17.6.27-test.5：32 則故事走 choose() 不再被通用補益加獎；妖市第 3 段只記選擇、第 4 段才發一份
     r = ev(r"""(()=>{closeModal();const R0=Math.random;const A=AREAS.find(a=>a.id==='beast');const sr=showResult;let txt='';showResult=x=>{txt=x};
@@ -753,7 +753,7 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     check(bool(_o) and _o[-1].startswith('全部 PASS 32 則'), f'32 則故事 choose() 全分支：每條實物或謝禮至多一份、修為 ≤ 約 12 個月、名聲 ≤ +1、不解鎖物品、暫停零獎、存讀檔不重發 {[x[:160] for x in _o if not x.startswith("PASS")][:4]}')
     # V17.6.82：看過不再出、故事三條與保底、日常冷卻、奇遇後續、九幽輸了加勝算、界心可回頭、舊檔遷移
     r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),R0=Math.random,sr=showResult;showResult=()=>{};let sd=99;const rnd0=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};const A=id=>AREAS.find(a=>a.id===id);
-      const V=A('valley'),lab=c=>typeof c.t==='function'?c.t():c.t,out={};const reset=()=>{for(const k of ['evDone','evSeen','evT','evK','evN','tn','stRun','stFu','qx','jyFail'])delete S[k];S.realm=1;S.stage=1;S.inj=0;S.dead=false;S.m=1200;S.day=0;S.recent=[];S.stones=9999;S.flags={};S.fame=0;S.karma=0;S.demon=0;S.xj=50;S.bag={}};
+      const V=A('valley'),lab=c=>typeof c.t==='function'?c.t():c.t,out={};const reset=()=>{for(const k of ['evDone','evSeen','evT','evK','evN','tn','stRun','stFu','qyx','stNo','stLast','jyFail'])delete S[k];S.realm=1;S.stage=1;S.inj=0;S.dead=false;S.m=1200;S.day=0;S.recent=[];S.stones=9999;S.flags={};S.fame=0;S.karma=0;S.demon=0;S.xj=50;S.bag={}};
       /* 舊檔：看過的單次算經歷過，日常不算 */
       reset();const one=EVENTS.find(e=>e.a==='valley'&&evCls(e)==='o'),day=EVENTS.find(e=>e.a==='valley'&&evCls(e)==='r');S.evSeen={[one.id]:2,[day.id]:3};evInit();out.mig=[!!S.evDone[one.id],!!S.evDone[day.id]];
       const old=JSON.parse(JSON.stringify(S));S=old;out.keep=!!S.evDone[one.id];
@@ -768,11 +768,11 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
         const L=e.ch.map((c,j)=>[c,j]).filter(([c])=>!c.c||c.c());const id=S;choose(L[0][1],true);closeModal();S.realm=2;S.stage=1;S.stones=9999}
       out.loop={rep,near,maxrun,hold,none};
       /* 全部看完：仍有事件、奇遇池空了改抽一般 */
-      reset();EVENTS.forEach(e=>{if('oq'.includes(evCls(e)||'-'))(S.evDone??={})[e.id]=1});out.dry=[qyPick(V)==null,qyPool(A('lake')).length>0,!!pickEvent(V)];
+      reset();S.qyx={};EVENTS.forEach(e=>{if('oq'.includes(evCls(e)||'-'))(S.evDone??={})[e.id]=1});out.dry=[qyPick(V)==null,qyPool(A('lake')).length>0,!!pickEvent(V)];
       /* 三則奇遇的後續：時間到才排進來，做完不再出 */
-      const Q=(id,k,v,m)=>{reset();S.qx={[k]:{v,m:S.m}};const e=EVENTS.find(x=>x.id===id),r0=stReady(V).some(x=>x.id===id);S.m+=m;const r1=stReady(V).some(x=>x.id===id);const L=e.ch.filter(c=>!c.c||c.c());const t=e.t;curEv=e;curArea=V;choose(e.ch.indexOf(L[0]),true);closeModal();return [r0,r1,L.length,stReady(V).some(x=>x.id===id),/undefined|NaN/.test(t)]};
+      const Q=(id,k,v,m)=>{reset();S.qyx={[k]:{v,m:S.m}};const e=EVENTS.find(x=>x.id===id),r0=stReady(V).some(x=>x.id===id);S.m+=m;const r1=stReady(V).some(x=>x.id===id);const L=e.ch.filter(c=>!c.c||c.c());const t=e.t;curEv=e;curArea=V;choose(e.ch.indexOf(L[0]),true);closeModal();return [r0,r1,L.length,stReady(V).some(x=>x.id===id),/undefined|NaN/.test(t)]};
       out.fu=[Q('qx_monkey_b','monkey','friend',18),Q('qx_monkey_b','monkey','cheat',18),Q('qx_wine_b','wine','bury',360),Q('qx_wine_b','wine','ask',360),Q('qx_shop_b','shop','pride',60),Q('qx_shop_b','shop','regret',60)];
-      out.fuNo=(()=>{reset();S.qx={monkey:{v:'lose',m:0},wine:{v:'take',m:0},shop:{v:'tea',m:0}};return stReady(V).filter(x=>/^qx_/.test(x.id)).length})();
+      out.fuNo=(()=>{reset();S.qyx={monkey:{v:'lose',m:0},wine:{v:'take',m:0},shop:{v:'tea',m:0}};return stReady(V).filter(x=>/^qx_/.test(x.id)).length})();
       Math.random=R0;S=S1;showResult=sr;closeModal();return out})()""")
     check(r['mig'] == [True, False] and r['keep'] and not r['open'] and r['done'] and r['later'] == [False, True], f'舊檔看過的單次算經歷過；做完選擇才記；「改日再來」不算完成但會隔開 {r}')
     check(r['loop']['rep'] == 0 and r['loop']['near'] == 0 and r['loop']['maxrun'] <= 2 and r['loop']['hold'] <= 3 and r['loop']['none'] == 0, f"百草谷連走 200 趟：單次、奇遇不重複，同一則日常隔 20 趟，故事最多連兩趟、同時最多三條 {r['loop']}")
@@ -789,6 +789,40 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     check(L == sorted(L) and L[0] < 20 and abs(L[1]-min(35, L[0]+5)) <= 1 and abs(L[2]-min(35, L[0]+10)) <= 1 and 33 <= L[-1] <= 36 and abs(r['sim']-r['shown']) <= 3 and r['bt'] == [r['shown'], True], f'九幽輸一次加 5%、最多加到 35%，顯示與手動戰鬥推演、速戰速決一致 {r}')
     check(r['easy'][0] == r['easy'][1] and r['other'] and r['cnt'] == [2, 0], f'本來就高的不動、九幽以外不受影響、打贏歸零 {r}')
     check(r['re'] == [True, 2, 0, False] and not r['re2'], f'界心沒動就打退九幽之主：最後一段再開；已了斷的不重開 {r}')
+    # V17.6.83：奇遇選擇不再和清心丹共用欄位、27 則境界奇遇、拒絕最多再問一次、同地不連三趟、等待的故事輪流
+    r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),R0=Math.random,sr=showResult;showResult=()=>{};const V=AREAS.find(a=>a.id==='valley'),M=AREAS.find(a=>a.id==='mist'),out={},lab=c=>typeof c.t==='function'?c.t():c.t;
+      const reset=(rl=2)=>{for(const k of ['evDone','evSeen','evT','evK','evN','tn','stRun','stFu','qyx','stNo','stLast'])delete S[k];S.realm=rl;S.stage=1;S.inj=0;S.dead=false;S.age=600;S.lifeB=0;S.m=1200;S.day=0;S.recent=[];S.stones=99999;S.flags={};S.fame=5;S.karma=0;S.demon=0;S.xj=40;S.xw=100;S.echoBook={};S.bag={heal:3,calm:1};S.qx=0;S.ins=0};
+      /* 清心丹欄位互不影響 */
+      reset();const ch0=chance();const mk=EVENTS.find(e=>e.id==='qx_monkey');qyPool(V);curArea=V;curEv=mk;choose(3,true);S.xj=40;S.demon=0;out.sep=[S.qyx.monkey.v,S.qx,chance()===ch0];S.qx=0;S.m+=18;out.sep.push(stReady(V).some(x=>x.id==='qx_monkey_b'));
+      /* 舊檔：遇過但沒記到選擇的可以再遇；誤存成物件的搬走 */
+      reset();S.evDone={qx_monkey:1,qx_shop:1};S.qx=0;evInit();out.mig=[!S.evDone.qx_monkey,!S.evDone.qx_shop];reset();S.evDone={qx_wine:1};S.qx={wine:{v:'bury',m:0}};evInit();out.mig.push(S.evDone.qx_wine===1,S.qx===0,S.qyx.wine.v==='bury');
+      /* 境界開放：每境界新開幾則 */
+      out.open=[1,2,3,4,5,6].map(rl=>{reset(rl);return qyPool(V).filter(e=>/^qz_/.test(e.id)).length});
+      /* 每則每個選項各走成功與失敗：無空白、無錯誤，至少兩個可選 */
+      const bad=[];let n=0;for(const e of EVENTS.filter(e=>/^qz_/.test(e.id)))for(let j=0;j<e.ch.length;j++)for(const v of [.01,.99])for(const key of e.fu?Object.keys({plant:1,talk:1,reply:1,work:1,eat:1,stand:1,pose:1,fox:1,learn:1,jade:1,fair:1,carry:1,tell:1,find:1,look:1,truth:1,lie:1,spring:1,home:1,friend:1,man:1,hair:1}):['']){
+        reset(6);S.qyx={};if(key){for(const k of ['radish','teacher','letter','shrine','exam','song','mount','seed','boat','mend'])S.qyx[k]={v:key,m:0};if(!okEv(e))continue}
+        const L=e.ch.filter(c=>!c.c||c.c());if(L.length<2)bad.push(e.id+key+'選項少於2');const c=e.ch[j];if(c.c&&!c.c())continue;Math.random=()=>v;let t='';try{t=lab(c)+e.t+c.r()}catch(x){t='ERR'+x}Math.random=R0;n++;if(!t||/undefined|NaN|ERR|\[object/.test(t))bad.push(e.id+j+t.slice(-60));if(!Number.isFinite(S.xj+S.stones+S.karma+S.xw+S.fame+(S.demon||0)))bad.push(e.id+j+'數值')}
+      out.bad=bad;out.n=n;
+      /* 每個會留記錄的選擇都等得到後續 */
+      const keys={};for(const e of EVENTS.filter(e=>/^qz_/.test(e.id)&&e.a==='qiyu'))for(let j=0;j<e.ch.length;j++)for(const v of [.01,.99]){reset(6);S.qyx={};Math.random=()=>v;e.ch[j].r();Math.random=R0;for(const k in S.qyx)(keys[k]??=new Set()).add(S.qyx[k].v)}
+      const miss=[];for(const k in keys)for(const v of keys[k]){reset(6);S.qyx={[k]:{v,m:S.m-2000}};if(!EVENTS.some(e=>e.fu&&okEv(e)))miss.push(k+v)}out.noFu=miss.sort();
+      /* 還果子 */
+      const mb=EVENTS.find(e=>e.id==='qx_monkey_b');reset(3);S.qyx={monkey:{v:'cheat',m:0,f:'ginseng'}};S.bag={ginseng:5};const l1=lab(mb.ch[3]);mb.ch[3].r();out.fruit=[/×3/.test(l1),pqCount('ginseng')];S.bag={};out.fruit.push(/已經沒了/.test(lab(mb.ch[3])),/攤開兩手/.test(mb.ch[3].r()));
+      /* 拒絕開頭：隔 20 趟、兩次就收；主線不收 */
+      reset(5);const E=AREAS.concat(TOURS).find(a=>a.id==='east'),x1=EVENTS.find(e=>e.id==='tn_xs_xh_1');for(const id in stIx().east)if(id!=='xs_xh')S.tn={...S.tn,[id]:{s:9,x:1,f:'',h:[],m:0}};Math.random=()=>0;const can=()=>stOpen(E)?.id==='tn_xs_xh_1';const no=()=>{Math.random=R0;curArea=E;curEv=x1;choose(1,true);closeModal();Math.random=()=>0};S.evN=100;
+      out.no=[can()];no();out.no.push(can());S.m+=12;S.evN=118;out.no.push(can());S.evN=120;out.no.push(can());no();S.m+=12;S.evN=900;out.no.push(can());x1.pri=1;out.no.push(can());x1.pri=0;Math.random=R0;
+      /* 三條同時到期：連續三次有機會就各輪到一次 */
+      reset(2);const ids=Object.keys(stIx().valley).filter(id=>stIx().valley[id][2]&&!stIx().valley[id][1].sv2).filter(id=>{S.tn={[id]:{s:1,x:0,f:'abcdefg',h:['a'],m:-999}};return stReady(V).some(x=>x.id===id)}).slice(0,3);S.tn={};ids.forEach((id,i)=>S.tn[id]={s:1,x:0,f:'abcdefg',h:['a'],m:-999+i,v:0});Math.random=()=>.4;const seq=[];for(let i=0;i<3;i++){const e=svPick(V);seq.push(e&&e.tnId);if(e)S.tn[e.tnId].x=1}Math.random=R0;out.rr=[ids.length,new Set(seq).size,seq.includes(null)];
+      /* 兩地輪流走，同一地點不連三趟故事；當場接續算同一趟 */
+      reset(2);S.xj=60;let sd=7;Math.random=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};let mx=0,nst=0;const run={};for(let i=0;i<300;i++){S.m+=1;S.dead=false;S.inj=0;S.age=600;S.realm=2;S.stones=9999;S.storyFollow=null;const a=i%2?V:M,e=pickEvent(a);if(!e)continue;if(e.echoId){run[a.id]=0;evTripMark(a,{id:'echo',a:'_echo',w:0});continue}if(e.tnId)nst++;evTripMark(a,e);curArea=a;curEv=e;run[a.id]=e.tnId||e.fu?(run[a.id]||0)+1:0;mx=Math.max(mx,run[a.id]);const L=e.ch.map((c,j)=>[c,j]).filter(([c])=>!c.c||c.c());choose(L[0][1],true);closeModal()}out.mx=mx;out.nst=nst;
+      reset(2);const s1=EVENTS.find(e=>e.tnId&&e.a==='mist'&&e.tnSeg===1),s2=EVENTS.find(e=>e.tnId===s1.tnId&&e.tnSeg===2);evTripMark(M,s1);evTripMark(M,s2);out.same=[S.evT.mist.n,S.evT.mist.sr];S.m++;evTripMark(M,s2);out.same.push(S.evT.mist.n);
+      Math.random=R0;S=S1;curEv=null;showResult=sr;closeModal();return out})()""")
+    check(r['sep'] == ['friend', 0, True, True] and all(r['mig']), f"奇遇選擇存得住、不影響衝關成功率，清心丹歸零後後續照出；舊檔可補遇 {r['sep']} {r['mig']}")
+    check(r['open'] == [4, 8, 12, 17, 22, 27] and not r['bad'] and r['n'] > 200, f"27 則奇遇隨境界開放、每個選項成功與失敗都正常 {r['open']} {r['n']} {r['bad'][:5]}")
+    check(r['noFu'] == ['letterback', 'letterfind'], f"有後續的選擇都等得到後續（退信、找人本來就沒有） {r['noFu']}")
+    check(r['fruit'] == [True, 2, True, True], f"還果子真的扣，沒了就換說法 {r['fruit']}")
+    check(r['no'] == [True, False, False, True, False, True], f"故事開頭拒絕：隔 20 趟再問一次，兩次就不再出，主線除外 {r['no']}")
+    check(r['rr'] == [3, 3, False] and r['mx'] == 2 and r['nst'] > 40 and r['same'] == [1, 1, 2], f"三條同時到期連三次輪完；同一地點不連三趟故事；當場接續算一趟 {r['rr']} {r['mx']} {r['same']} 故事 {r['nst']} 趟")
     # V17.6.82-test.79：sw.js、頁尾版本、測試版號三處要一致（test.78 漏改畫面上的測試版號）
     import re as _re, pathlib as _pl
     _root = _pl.Path(__file__).resolve().parents[1]; _sw = (_root/'sw.js').read_text(encoding='utf8'); _ht = (_root/'index.html').read_text(encoding='utf8')

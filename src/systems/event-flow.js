@@ -30,6 +30,9 @@ function evCls(e){
 const evDone=e=>!!S.evDone?.[e.id];
 /* 舊存檔：以前看過的單次事件都算經歷過；新的一世從空白開始 */
 function evInit(){
+  // 奇遇的選擇以前誤用清心丹的欄位 S.qx，存不進去：改存 S.qyx。當時遇過三則、沒記到選擇的，讓它們可以再遇一次
+  if(!S.qyx||typeof S.qyx!=='object'){S.qyx={};if(S.qx&&typeof S.qx==='object'){S.qyx=S.qx;S.qx=0}
+    for(const k of ['monkey','wine','shop'])if(!S.qyx[k]&&S.evDone)delete S.evDone['qx_'+k]}
   if(S.evDone&&typeof S.evDone==='object'&&!Array.isArray(S.evDone))return;
   S.evDone={};const m=S.evSeen;if(!m||typeof m!=='object')return;
   for(const e of EVENTS)if(m[e.id]&&'oq'.includes(evCls(e)||'-'))S.evDone[e.id]=1
@@ -39,19 +42,27 @@ function evSettle(ev,label,won){
   if(!ev||S.dead)return;const c=evCls(ev);
   if(c==='o'||c==='q'){if(/改日再來/.test(label))(S.evK??={})[ev.id]=S.evN||0;else{evInit();S.evDone[ev.id]=1}}
   if(ev.fu)(S.evDone??={})[ev.id]=1;
+  // 故事開頭就拒絕：隔 20 趟才再問，問過兩次都拒絕就不再出（主線照舊會再問）；打輸、沒把握成功的不算拒絕
+  if(ev.tnId&&ev.tnSeg===1&&EVX.has(ev.a)&&!/勝算|把握/.test(label)){const st=S.tn?.[ev.tnId];if(!st||!st.s&&!st.x){const o=(S.stNo??={})[ev.tnId]??={c:0,n:0};o.c++;o.n=S.evN||0}else if(S.stNo)delete S.stNo[ev.tnId]}
   if(curArea?.id==='jiuyou'&&won!=null){const F=S.jyFail??={};if(won)delete F[ev.id];else F[ev.id]=(F[ev.id]||0)+1}
 }
 /* 每一趟記一次：各地點的趟數、日常的冷卻、過客間隔 */
 function evTripMark(area,ev){
   if(!EVX.has(area?.id))return;
+  // 同一條故事當場接著演的下一段，算同一趟
+  const now=S.m*30+(S.day||0),L=S.stLast;S.stLast=ev.tnId?[ev.tnId,area.id,now]:0;
+  if(L&&ev.tnId===L[0]&&ev.tnSeg>1&&area.id===L[1]&&now===L[2])return;
   const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};T.n++;S.evN=(S.evN||0)+1;
-  S.stRun=ev.tnId||ev.fu?(S.stRun||0)+1:0;
+  const story=!!(ev.tnId||ev.fu);S.stRun=story?(S.stRun||0)+1:0;T.sr=story?(T.sr||0)+1:0;
   const c=evCls(ev);
   if(c==='r'||c==='s'){T.i[ev.id]=T.n;T.c[c==='s'?'s':ev._tp||'misc']=T.n;for(const k in T.i)if(T.n-T.i[k]>EV_ID_CD*2)delete T.i[k]}
   if(c==='k')(S.evK??={})[ev.id]=S.evN;
   if(ev.wn)T.w=T.n;
 }
 {const s0=showEvent;showEvent=function(area,ev){evTripMark(area,ev);return s0.apply(this,arguments)}}
+{const e0=echoShow;echoShow=function(area){evTripMark(area,{id:'echo',a:'_echo',w:0});return e0.apply(this,arguments)}}
+/* 連兩趟故事就讓一趟：同一個地點一定讓；別處加起來連兩趟時，只有已經錯過一次的續章可以先接 */
+const stFull=area=>(S.evT?.[area.id]?.sr||0)>=2||(S.stRun||0)>=2&&!stReady(area).some(x=>(x.st.v||0)>=1);
 
 /* ---- 故事 ---- */
 let ST_IX=null;
@@ -72,9 +83,10 @@ function stReady(area){
   return L.sort((a,b)=>a.due-b.due);
 }
 /* 這一趟一定會接上的續章：排在一般奇遇前面，不被奇遇吃掉 */
-function svDue(area){return (S.stRun||0)<2&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
+function svDue(area){return !stFull(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
 function stOpen(area){
   const L=[];for(const [id,g] of Object.entries(stIx()[area.id]||{})){const e=g[1],st=S.tn?.[id];if(!e||st&&(st.x||st.s>0))continue;
+    const no=S.stNo?.[id];if(no&&(no.c>=2&&!e.pri||(S.evN||0)+1-no.n<EV_ID_CD))continue;
     if(e.sv2){const d=SV2[id];if(S.realm<d.r||S.realm===d.r&&(S.stage||0)<d.st)continue;L.push([e,d.fade!=null&&S.realm>=d.fade?.2:1])}
     else if(stCan(e))L.push([e,e.hs&&S.realm>=5?4:e.pri?2:1])}
   const sum=L.reduce((s,x)=>s+x[1],0);if(!L.length||Math.random()>=ST_OPEN*Math.min(1,sum))return null;
@@ -82,11 +94,13 @@ function stOpen(area){
 }
 function svPick(area){
   const R=stReady(area);
-  if((S.stRun||0)>=2){R.forEach(x=>x.st.v=1);return null}
+  const miss=()=>R.forEach(x=>x.st.v=(x.st.v||0)+1);
+  if(stFull(area)){miss();return null}
   if(R.length){
-    const must=R.find(x=>(x.st.v||0)>=1);
-    if(must||Math.random()<.5){const x=must||R[0];x.st.v=0;return x.e}
-    R.forEach(x=>x.st.v=1);return null;
+    // 錯過最多趟的先演；其他同時在等的也記一次，下一趟就輪到
+    const must=R.reduce((a,x)=>(x.st.v||0)>(a?.st.v||0)?x:a,null);
+    if(must||Math.random()<.5){const x=must||R[0];miss();x.st.v=0;return x.e}
+    miss();return null;
   }
   return stList(area).filter(x=>x.hold).length<ST_MAX?stOpen(area):null;
 }

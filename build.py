@@ -424,6 +424,7 @@ SYSTEM_ANCHORS = {
     'story-v2-tales': b'const SV2_TALES=',
     'event-flow': b'const ST_MAX=',
     'qiyu-tales': b'const QX_AREAS=',
+    'qiyu-realms': b'const QR_EV=',
     'abyss-combat': b"if(k==='fight'&&S){if(curArea?.id==='jiuyou')",
     'abyss-artifacts': b'const JYANC=',
     'quest-abyss-intro': b'{const qm=questModal;questModal=function(tab){qm(tab)',
