@@ -116,15 +116,16 @@ const bagRaw=bagModal;
 function pgBag(c){
   const cats=[...c.querySelectorAll('.bag-cats>details')],names={pills:'丹藥',tal:'符陣',book:'典籍',ore:'礦材',mat:'藥材'},op=cats.find(d=>d.open),cnt=cats.map(d=>d.querySelectorAll('li').length);
   if(op)pgBagTab=op.dataset.bag;bagOpenCats.clear();
-  const cur=cats.find(d=>d.dataset.bag===pgBagTab)||cats[0],box=document.createElement('div');if(cur)pgBagTab=cur.dataset.bag;
-  if(cur){const ul=cur.querySelector('.items');for(const li of ul.children){
+  // 預設「全部」：照分類一段一段列；只有一類時不必分頁
+  const one=cats.find(d=>d.dataset.bag===pgBagTab),all=!one&&cats.length>1,cur=one||cats[0],box=document.createElement('div');if(all)pgBagTab='all';else if(cur)pgBagTab=cur.dataset.bag;
+  for(const d of all?cats:cur?[cur]:[]){const ul=d.querySelector('.items');if(all)box.append(pgEl(`<h4>${names[d.dataset.bag]}</h4>`));for(const li of ul.children){
       const b=li.querySelector('[data-m=use]'),em=li.querySelector('em'),sub=li.querySelector('.sub'),sm=li.querySelector('small'),n=li.querySelector('b'),id=li.dataset.id;
       sub.className='pg-sub';sub.textContent=' '+sub.textContent.replace('持有 ','');n.append(sub);
       if(em&&em.textContent.length>6){em.remove();sm.insertAdjacentHTML('beforeend',`<br><span class="${/無|弱|需|不/.test(em.textContent)?'warn':''}">${em.textContent}</span>`)}}
     box.append(ul)}
-  else box.append(pgEl('<p class="empty">空空如也。去百草谷走走吧。</p>'));
+  if(!cats.length)box.append(pgEl('<p class="empty">空空如也。去百草谷走走吧。</p>'));
   for(const e of [...c.children])if(!e.matches('h3,.row:not(.inline)'))e.remove();
-  if(cats.length)c.querySelector('h3').after(pgEl(`<div class="tabs">${cats.map((d,i)=>pgBtn('pgbag',d.dataset.bag,`${names[d.dataset.bag]} ${cnt[i]}`,d===cur?'on':'')).join('')}</div>`),box);
+  if(cats.length)c.querySelector('h3').after(pgEl(`<div class="tabs">${cats.length>1?pgBtn('pgbag','all','全部',all?'on':''):''}${cats.map((d,i)=>pgBtn('pgbag',d.dataset.bag,`${names[d.dataset.bag]} ${cnt[i]}`,!all&&d===cur?'on':'')).join('')}</div>`),box);
   else c.querySelector('h3').after(box);
   pgShell(c,'bag',{title:'行囊',right:`<span>靈石 <b>${fmtStones(S.stones)}</b></span>`,back:''});
 }

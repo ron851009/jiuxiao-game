@@ -871,7 +871,7 @@ with sync_playwright() as pw:
                 continue
             assert ev('S.day+=6;!echoReady(sid)')
             assert ev('S.day++;echoReady(sid)&&!echoFor(curArea,{pri:1})&&!echoFor(curArea,{tnSeg:2})')
-            ev('Math.random=()=>.99;S.shxFree=1;tourGo(TOURS.indexOf(curArea));Math.random=random0;save()')
+            ev('S.evT={};Math.random=()=>.99;S.shxFree=1;tourGo(TOURS.indexOf(curArea));Math.random=random0;save()')
             assert ev('Object.keys(S.echoBook).length===1&&S.echoBook[sid].seen!=null')
             assert '已補記回音' in p.inner_text('#card') and '已記入因果簿' not in p.inner_text('#card')
             ev('loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));tnDetail(sid)')

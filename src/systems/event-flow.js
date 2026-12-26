@@ -2,7 +2,7 @@
    故事：到時間的續章先出（約一半，錯過一次下趟必出），連演兩趟後讓一趟；同一地點最多三條同時進行，等長間隔（兩年以上）或境界未到的不占名額。
    單次與一般奇遇：做完選擇就記進 S.evDone，本世不再出。日常（採集、戰鬥、材料、小景）：照各地點的趟數冷卻。墜星湖另計，看過的只是排到後面。
    evCls：o 單次、k 有條件可再遇、r 日常、s 小景、q 湖中奇遇、'' 不歸這裡管（故事、優先、支線、宗門等） */
-const ST_MAX=3,ST_OPEN=.24,ST_LONG=24,EV_ID_CD=20,EV_TP_CD=5,EV_DAY=.3,WN_CD=3;
+const ST_MAX=3,ST_OPEN=.24,ST_LONG=24,EV_ID_CD=20,EV_TP_CD=5,EV_DAY=.15,WN_CD=3;
 const EVX=new Set(['valley','mist','ruin','beast','lake','east','north','home']);
 const EV_SMALL=['渡口的船夫哼','下起了春雨','渡口賣餛飩','江上有人放河燈','茶館裡兩個老人在下象棋','江風很大','渡口的石階被人','一隻花貓','你在渡口的舊書攤','夕陽把整條江','北風捲著黃沙','路邊的茶攤只賣','邊關的城牆上，有人用刀','荒原上一棵孤零零','月亮很大','一陣沙暴過去','烽火台上的老兵在吹','一群野馬從遠處','夜裡的營火','北地的星空','村口的大黃狗','鄰家阿婆在院子','村裡新來的貨郎','你在河邊洗了把臉','王家的祠堂','傍晚，家家戶戶','你在舊屋裡翻出','路過私塾','你在墳山上遇見','雪後的青石村'];
 const EV_GATHER=['谷中晨霧未散','谷底有一眼溫熱','濃霧突至','一位行腳藥商','一片向陽的山坡','溪邊的石縫裡','老樹上掛著一個靈蜂巢','一處塌陷的山洞','谷中有一片霧氣終年','山壁上露出一道黑沉沉','崖壁上的一窩霧鴉蛋','霧裡傳來叮叮','一棵黑木上長著','一間坍塌的石室裡','一口古井，井底','一處廢棄陣眼裡','火山口邊緣，赤銅','萬妖嶺山腳下，妖獸蛻','萬妖嶺外圍的赤銅','山坳裡藏著一座妖市'];
@@ -28,11 +28,18 @@ function evCls(e){
   return e._cl=c;
 }
 const evDone=e=>!!S.evDone?.[e.id];
+/* 奇遇的選擇以前誤用清心丹的欄位 qx：改存 qyx。讀檔當下就搬，否則衝關成功率會變成 NaN。
+   當時遇過三則、沒記到選擇的，讓它們可以再遇一次 */
+function qyFix(s){
+  if(!s||typeof s!=='object')return;const old=s.qx&&typeof s.qx==='object'?s.qx:null;if(old)s.qx=0;
+  if(s.qyx&&typeof s.qyx==='object')return;s.qyx=old||{};
+  for(const k of ['monkey','wine','shop'])if(!s.qyx[k]&&s.evDone)delete s.evDone['qx_'+k];
+}
+/* 讀檔時只動真的存錯的那種，其他存檔原封不動 */
+{const s0=start;start=function(d){if(d?.S?.qx&&typeof d.S.qx==='object')qyFix(d.S);return s0.apply(this,arguments)}}
 /* 舊存檔：以前看過的單次事件都算經歷過；新的一世從空白開始 */
 function evInit(){
-  // 奇遇的選擇以前誤用清心丹的欄位 S.qx，存不進去：改存 S.qyx。當時遇過三則、沒記到選擇的，讓它們可以再遇一次
-  if(!S.qyx||typeof S.qyx!=='object'){S.qyx={};if(S.qx&&typeof S.qx==='object'){S.qyx=S.qx;S.qx=0}
-    for(const k of ['monkey','wine','shop'])if(!S.qyx[k]&&S.evDone)delete S.evDone['qx_'+k]}
+  qyFix(S);
   if(S.evDone&&typeof S.evDone==='object'&&!Array.isArray(S.evDone))return;
   S.evDone={};const m=S.evSeen;if(!m||typeof m!=='object')return;
   for(const e of EVENTS)if(m[e.id]&&'oq'.includes(evCls(e)||'-'))S.evDone[e.id]=1
@@ -46,6 +53,15 @@ function evSettle(ev,label,won){
   if(ev.tnId&&ev.tnSeg===1&&EVX.has(ev.a)&&!/勝算|把握/.test(label)){const st=S.tn?.[ev.tnId];if(!st||!st.s&&!st.x){const o=(S.stNo??={})[ev.tnId]??={c:0,n:0};o.c++;o.n=S.evN||0}else if(S.stNo)delete S.stNo[ev.tnId]}
   if(curArea?.id==='jiuyou'&&won!=null){const F=S.jyFail??={};if(won)delete F[ev.id];else F[ev.id]=(F[ev.id]||0)+1}
 }
+/* 一般探索或戰鬥：採集、材料、小景，以及魔將和有得打的單次事件；多段故事、主線、奇遇就算有戰鬥也算故事類 */
+const PL_STORY=2,PL_ALL=3;
+function evPlain(ev){
+  const c=evCls(ev);if(c==='r'||c==='s'||ev.id==='ev_quiet'||ev.foe==='九幽魔將')return true;
+  if(!'ok'.includes(c||'-')||String(ev.a).startsWith('qiyu'))return false;
+  return ev.ch.some(x=>{try{return (!x.c||x.c())&&/勝算/.test(typeof x.t==='function'?x.t():x.t)}catch(e){return false}});
+}
+/* 同一個地點連兩趟故事類，或連三趟都沒有一般探索與戰鬥：下一趟一定換成一般探索或戰鬥 */
+const evRest=area=>{const T=EVX.has(area.id)&&S.evT?.[area.id];return !!T&&((T.hv||0)>=PL_STORY||(T.nr||0)>=PL_ALL)};
 /* 每一趟記一次：各地點的趟數、日常的冷卻、過客間隔 */
 function evTripMark(area,ev){
   if(!EVX.has(area?.id))return;
@@ -54,6 +70,8 @@ function evTripMark(area,ev){
   if(L&&ev.tnId===L[0]&&ev.tnSeg>1&&area.id===L[1]&&now===L[2])return;
   const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};T.n++;S.evN=(S.evN||0)+1;
   const story=!!(ev.tnId||ev.fu);S.stRun=story?(S.stRun||0)+1:0;T.sr=story?(T.sr||0)+1:0;
+  // 節奏：hv 連著幾趟是故事類（故事、主線、奇遇、後續、回音），nr 連著幾趟沒有一般探索或戰鬥
+  const plain=evPlain(ev);T.hv=!plain&&(story||ev.pri||ev.id==='echo'||ev.a==='qiyu'||ev.a==='qiyu_lake')?(T.hv||0)+1:0;T.nr=plain?0:(T.nr||0)+1;
   const c=evCls(ev);
   if(c==='r'||c==='s'){T.i[ev.id]=T.n;T.c[c==='s'?'s':ev._tp||'misc']=T.n;for(const k in T.i)if(T.n-T.i[k]>EV_ID_CD*2)delete T.i[k]}
   if(c==='k')(S.evK??={})[ev.id]=S.evN;
@@ -83,7 +101,7 @@ function stReady(area){
   return L.sort((a,b)=>a.due-b.due);
 }
 /* 這一趟一定會接上的續章：排在一般奇遇前面，不被奇遇吃掉 */
-function svDue(area){return !stFull(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
+function svDue(area){return !stFull(area)&&!evRest(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
 function stOpen(area){
   const L=[];for(const [id,g] of Object.entries(stIx()[area.id]||{})){const e=g[1],st=S.tn?.[id];if(!e||st&&(st.x||st.s>0))continue;
     const no=S.stNo?.[id];if(no&&(no.c>=2&&!e.pri||(S.evN||0)+1-no.n<EV_ID_CD))continue;
@@ -121,6 +139,12 @@ function evTripPick(area){
   if(area.id==='valley'&&qOn('child')&&okEv(CHILDEV))return CHILDEV;
   const boss=EVENTS.find(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e));if(boss&&S.recent[0]!==boss.id&&Math.random()<.75)return boss;
   const at=e=>inArea(e,area)||e.a==='any',ban=e=>evLakeBan(area,e);
+  if(evRest(area)){
+    stReady(area).forEach(x=>x.st.v=(x.st.v||0)+1);
+    const L=EVENTS.filter(e=>at(e)&&e.w>0&&!e.tnId&&!e.pri&&!e.fu&&'rs'.includes(evCls(e)||'-')&&okEv(e)&&!ban(e)),d=evDaily(area,L);
+    if(d)return evDraw(d,e=>e.d>=3?kDanger():1,1);
+    const i=S.evT[area.id].i,o=L.filter(e=>i[e.id]!==S.evT[area.id].n).sort((x,y)=>(i[x.id]??-1)-(i[y.id]??-1));if(o.length)return o[0];
+  }
   const pri=EVENTS.filter(e=>e.pri&&!e.tnId&&(e.a==='*'||at(e))&&okEv(e)&&!ban(e)&&!(e.foe==='九幽魔將'&&S.recent[0]===e.id));
   if(pri.length&&Math.random()<.55)return pri[rnd(0,pri.length-1)];
   const echoId=echoFor(area,null);if(echoId)return {echoId};

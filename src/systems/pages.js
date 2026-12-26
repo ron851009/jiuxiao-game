@@ -247,8 +247,9 @@ function pgTrip(c,tour){
 Object.assign(OH,{
   h2back:k=>{closeModal();if(k)h2Show(k)},
   pghelp:k=>{const b=$('card').querySelector('.pg-help'),q=$('card').querySelector('.pg-q');if(!b)return;b.hidden=!b.hidden;pgHelp=b.hidden?'':k;q?.setAttribute('aria-expanded',String(!b.hidden));if(!b.hidden)$('card').scrollTop=0},
-  pgall:()=>{pgAll=!pgAll;alchModal()},
-  pgallt:()=>{pgAllT=!pgAllT;talModal()},
+  // 收起時，選著的若是未學會的，改選第一個學會的（材料夠的優先），不讓它留在上面
+  pgall:()=>{pgAll=!pgAll;const r=RECIPES[alSel];if(!pgAll&&rLock(r)&&!r.cure){const ok=RECIPES.map((x,i)=>i).filter(i=>!rLock(RECIPES[i])&&!RECIPES[i].cure);alSel=ok.find(i=>hasMat(RECIPES[i]))??ok[0]??0}alchModal()},
+  pgallt:()=>{pgAllT=!pgAllT;if(!pgAllT&&!S.tal.known.includes(FUS.sel)){const k=TAL.filter(t=>S.tal.known.includes(t.id));if(k.length)FUS.sel=(k.find(t=>S.realm>=GREALM[t.g])||k[0]).id}talModal()},
   pgqi:k=>{pgQi=k;qiModal();$('card').scrollTop=0},
   pgzhen:k=>{pgZhen=k;zhenModal();$('card').scrollTop=0},
   pgtask:k=>{pgTask=k;boardModal();$('card').scrollTop=0},

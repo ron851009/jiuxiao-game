@@ -823,6 +823,22 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     check(r['fruit'] == [True, 2, True, True], f"還果子真的扣，沒了就換說法 {r['fruit']}")
     check(r['no'] == [True, False, False, True, False, True], f"故事開頭拒絕：隔 20 趟再問一次，兩次就不再出，主線除外 {r['no']}")
     check(r['rr'] == [3, 3, False] and r['mx'] == 2 and r['nst'] > 40 and r['same'] == [1, 1, 2], f"三條同時到期連三次輪完；同一地點不連三趟故事；當場接續算一趟 {r['rr']} {r['mx']} {r['same']} 故事 {r['nst']} 趟")
+    # V17.6.84：同一地點連兩趟故事類、或連三趟沒有一般探索與戰鬥就換場；行囊全部頁；收起未學會
+    r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),R0=Math.random,sr=showResult,md=modal;let sd=21;Math.random=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};let cur=null;const se=showEvent;showEvent=function(a,e){evTripMark(a,e);cur=e;curEv=e;curArea=a;evMark(e)};showResult=()=>{};const cs=continueStory;continueStory=()=>{};
+      const out={};for(const id of ['valley','mist','lake','east'])for(const rl of [2,5]){const i=AREAS.findIndex(a=>a.id===id),t=TOURS.findIndex(a=>a.id===id),ok0=AREAS[i]?.ok;if(i>=0)AREAS[i].ok=()=>true;for(const k of ['evDone','evSeen','evT','evK','evN','stRun','stFu','qyx','stNo','stLast'])delete S[k];S.tn={};S.echoBook={};S.recent=[];S.flags={explored:1};S.bag={};S.m=1200;S.mo={next:1e9};let hv=0,nr=0,H=0,N=0,near=0,p=0;const last={};
+        for(let n=1;n<=150;n++){S.realm=rl;S.stage=1;S.dead=false;S.inj=0;S.age=600;S.xj=60;S.demon=0;S.stones=9999;S.storyFollow=null;S.pendJ=null;cur=null;i>=0?explore(i):tourGo(t);const e=cur;if(!e)continue;const pl=evPlain(e),big=e.tnId||e.fu||e.pri||String(e.a).startsWith('qiyu');hv=!pl&&big?hv+1:0;nr=pl?0:nr+1;p+=pl;H=Math.max(H,hv);N=Math.max(N,nr);if('rs'.includes(evCls(e)||'-')){if(last[e.id]&&n-last[e.id]<20)near++;last[e.id]=n}
+          const L=e.ch.map((c,j)=>[c,j]).filter(([c])=>!c.c||c.c());if(L.length)choose(L[0][1],true)}
+        out[id+rl]=[H,N,near,p>30];if(i>=0)AREAS[i].ok=ok0}
+      showEvent=se;showResult=sr;continueStory=cs;Math.random=R0;S=S1;curEv=null;closeModal();return out})()""")
+    check(all(v[0] <= 2 and v[1] <= 3 and v[3] for v in r.values()) and all(v[2] == 0 for k, v in r.items() if not k.startswith('lake')), f'真實歷練入口連走 150 趟：故事類最多連兩趟、沒有一般探索與戰鬥最多三趟、日常仍隔 20 趟 {r}')
+    r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),h0=h2On;h2On=true;delete S.unl;S.bag={heal:2,herb:5,iron:3,fz1:1};bagModal();const c=$('card'),tab=()=>c.querySelector('.tabs .on')?.textContent,n=()=>c.querySelectorAll('.items li').length;const a=[tab(),n()];OH.pgbag('mat');const b=[tab(),n()];OH.pgbag('all');const d=[tab(),n(),c.querySelectorAll('[data-m=use]').length>0];closeModal();S.bag={heal:1};bagModal();const o=[c.querySelectorAll('.tabs button').length,n()];closeModal();bagOpenCats.add('ore');S.bag={heal:2,iron:3};bagModal();const q=tab();closeModal();
+      S.alch.fang=[];S.realm=2;const li=RECIPES.findIndex(r=>rLock(r)&&!r.cure);pgAll=true;alSel=li;OH.pgall();const z=[pgAll,rLock(RECIPES[alSel]),c.querySelector('.pg-chips .on')?.classList.contains('locked')];closeModal();
+      S.tal.known=[TAL[0].id];pgAllT=true;FUS.sel=TAL[TAL.length-1].id;OH.pgallt();const y=FUS.sel===TAL[0].id;S=S1;closeModal();h2On=h0;return {a,b,d,o,q,z,y}})()""")
+    check(r['a'] == ['全部', 4] and r['b'][1] == 1 and r['d'] == ['全部', 4, True] and r['o'] == [1, 1] and r['q'].startswith('礦材'), f'行囊預設全部、分類照舊、指定分類入口照舊 {r}')
+    check(r['z'] == [False, False, False] and r['y'], f'收起未學會的丹方與符，改選學會的 {r}')
+    # V17.6.84：test.78／79 的存檔若把奇遇選擇存成物件，讀檔當下就要搬走，衝關成功率不能是 NaN
+    r = ev(r"""(()=>{closeModal();const S1=JSON.parse(JSON.stringify(S)),o=JSON.parse(JSON.stringify(S));o.realm=2;o.stage=3;o.evDone={qx_monkey:1,qx_shop:1};delete o.qyx;o.qx={monkey:{v:'friend',m:0}};loadSave(o);const c=chance(),out=[Number.isFinite(c),S.qx,S.qyx.monkey.v,S.evDone.qx_monkey,!S.evDone.qx_shop];loadSave(S1);closeModal();return out})()""")
+    check(r == [True, 0, 'friend', 1, True], f'舊檔讀進來還沒歷練就衝關：成功率正常、奇遇選擇保留 {r}')
     # V17.6.82-test.79：sw.js、頁尾版本、測試版號三處要一致（test.78 漏改畫面上的測試版號）
     import re as _re, pathlib as _pl
     _root = _pl.Path(__file__).resolve().parents[1]; _sw = (_root/'sw.js').read_text(encoding='utf8'); _ht = (_root/'index.html').read_text(encoding='utf8')
