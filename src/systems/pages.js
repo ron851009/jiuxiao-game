@@ -112,21 +112,24 @@ function pgTal(c){
     pgShell(c,'talbook',{title:'符譜',right:`<span>已學 ${S.tal.known.length}/${TAL.length}</span>`,help,back:'craft',backName:'百藝'});
     bDraw.className='';bDraw.textContent='返回制符';c.querySelector('.pg-ft').replaceChildren(bDraw);return;
   }
+  // 一張都沒學會、也沒點開哪一張：不替玩家選，顯示空狀態
+  const none=!S.tal.known.length&&!FUS.pick;
   const t=TAL.find(z=>z.id===FUS.sel),kn=S.tal.known.includes(t.id),strip=c.querySelector('.fustrip'),sel=c.querySelector('.fusel'),pw=FUPOW[FUMAP[t.id]];
   const draw=c.querySelector('[data-m=draw]'),fum=c.querySelector('[data-m=fum]'),h4=[...c.querySelectorAll('h4')].pop();
   // 學會的排前面，其餘收合
   const isK=b=>S.tal.known.includes(b.dataset.id);
   strip.className='pg-chips';strip.append(...[...strip.children].sort((a,b)=>isK(b)-isK(a)));
-  let hid=0;[...strip.children].forEach((b,i)=>{if(!isK(b)){b.classList.add('locked');if(!pgAllT&&i>5&&b.dataset.id!==t.id){b.hidden=true;hid++}}});
+  let hid=0;[...strip.children].forEach((b,i)=>{if(none)b.classList.remove('on');if(!isK(b)){b.classList.add('locked');if(!pgAllT&&i>5&&(none||b.dataset.id!==t.id)){b.hidden=true;hid++}}});
   if(hid||pgAllT)strip.insertAdjacentHTML('afterend',pgBtn('pgallt','',pgAllT?'收起未學會的符':`還有 ${hid} 種未學會的符`,'pg-more'));
   const why=sel.querySelector('.warn'),own=[...sel.querySelectorAll('small')].find(e=>e.textContent.startsWith('身上：')),low=S.realm<GREALM[t.g],can=!draw.disabled;
-  sel.replaceWith(pgEl(`<section class="pg-card"><div><div class="pg-r"><b class="pg-big">${itCard(t.id,1)}</b></div><p class="gtxt">中品：${pw[1]}</p><p>${GN[t.g]}符・靈紋 ${t.r.join('・')}</p><p class="pg-mat">${matItemHtml(GPAPER[t.g],1)}・${matItemHtml('ink',1)}</p><p>一次 ${GYIELD[t.g]} 張・耗時一個月</p>${kn&&!low?`<p class="pg-rate">成功率 <b class="gold">${talRate(t)}%</b></p>`:''}${own?`<p>${own.textContent}</p>`:''}</div>${why?`<p class="warn">${why.textContent}</p>`:''}</section>`));
+  if(none)sel.replaceWith(pgEl('<section class="pg-card" data-empty="tal"><b>還沒有學會的符</b><p>往東遊歷結識符師，或用下面的「摸索新符」悟出符方。</p><small>點上面的符，可以先看效果和材料。</small></section>'));
+  else sel.replaceWith(pgEl(`<section class="pg-card"><div><div class="pg-r"><b class="pg-big">${itCard(t.id,1)}</b></div><p class="gtxt">中品：${pw[1]}</p><p>${GN[t.g]}符・靈紋 ${t.r.join('・')}</p><p class="pg-mat">${matItemHtml(GPAPER[t.g],1)}・${matItemHtml('ink',1)}</p><p>一次 ${GYIELD[t.g]} 張・耗時一個月</p>${kn&&!low?`<p class="pg-rate">成功率 <b class="gold">${talRate(t)}%</b></p>`:''}${own?`<p>${own.textContent}</p>`:''}</div>${why?`<p class="warn">${why.textContent}</p>`:''}</section>`));
   const row=fum.closest('.row');
-  const man=pgEl('<section class="pg-card pg-r"><div><b>手動描符</b><small>自己沿筆順描，畫得準就出上品</small></div></section>');fum.textContent='描符';fum.className='pg-k';man.append(fum);row.before(man);row.remove();
+  const man=pgEl('<section class="pg-card pg-r"><div><b>手動描符</b><small>自己沿筆順描，畫得準就出上品</small></div></section>');fum.textContent='描符';fum.className='pg-k';man.append(fum);if(!none)row.before(man);row.remove();
   const fold=pgEl(`<details class="fold pg-fold" data-fold="pg-rune" ${foldO('pg-rune',false)}><summary>摸索新符<small>已學靈紋 ${S.tal.runes.length}/${RUNES.length}</small></summary><div></div></details>`);
   h4.before(fold);for(let e=h4.nextElementSibling;e&&!e.classList.contains('craft-exit');){const n=e.nextElementSibling;fold.lastElementChild.append(e);e=n}h4.remove();
   bBook.className='pg-card pg-go';bBook.innerHTML='<b>符譜</b><small>十種符的效果</small>';fold.after(bBook);
-  draw.className='go';draw.textContent=!kn?'未學會':low?'境界不足':can?'繪製':'材料不足';
+  draw.className='go';draw.textContent=none?'尚無可畫的符':!kn?'未學會':low?'境界不足':can?'繪製':'材料不足';
   pgShell(c,'tal',{title:'制符',right,help,back:'craft',backName:'百藝',main:draw});
 }
 function pgForge(c){
@@ -249,7 +252,8 @@ Object.assign(OH,{
   pghelp:k=>{const b=$('card').querySelector('.pg-help'),q=$('card').querySelector('.pg-q');if(!b)return;b.hidden=!b.hidden;pgHelp=b.hidden?'':k;q?.setAttribute('aria-expanded',String(!b.hidden));if(!b.hidden)$('card').scrollTop=0},
   // 收起時，選著的若是未學會的，改選第一個學會的（材料夠的優先），不讓它留在上面
   pgall:()=>{pgAll=!pgAll;const r=RECIPES[alSel];if(!pgAll&&rLock(r)&&!r.cure){const ok=RECIPES.map((x,i)=>i).filter(i=>!rLock(RECIPES[i])&&!RECIPES[i].cure);alSel=ok.find(i=>hasMat(RECIPES[i]))??ok[0]??0}alchModal()},
-  pgallt:()=>{pgAllT=!pgAllT;if(!pgAllT&&!S.tal.known.includes(FUS.sel)){const k=TAL.filter(t=>S.tal.known.includes(t.id));if(k.length)FUS.sel=(k.find(t=>S.realm>=GREALM[t.g])||k[0]).id}talModal()},
+  // 收起時放掉玩家點開的那張：有學會的改選學會的，沒有就回到空狀態
+  pgallt:()=>{pgAllT=!pgAllT;if(!pgAllT&&!S.tal.known.includes(FUS.sel)){FUS.pick=0;const k=TAL.filter(t=>S.tal.known.includes(t.id));if(k.length)FUS.sel=(k.find(t=>S.realm>=GREALM[t.g])||k[0]).id}talModal()},
   pgqi:k=>{pgQi=k;qiModal();$('card').scrollTop=0},
   pgzhen:k=>{pgZhen=k;zhenModal();$('card').scrollTop=0},
   pgtask:k=>{pgTask=k;boardModal();$('card').scrollTop=0},
@@ -264,7 +268,7 @@ Object.assign(OH,{
   boardModal=P(boardModal,pgBoard,['任務清單','委託清單']);shopModal2=P(shopModal2,pgTrade,['貢獻堂','院值殿']);caveModal=P(caveModal,pgCave,['洞府閉關']);
   alchModal=P(alchModal,pgDan);shopModal=P(shopModal,pgShopPage);wtModal=P(wtModal,pgWtPage);
   areaModal=P(areaModal,c=>pgTrip(c,0));tourModal=P(tourModal,c=>pgTrip(c,1))}
-{const c0=closeModal;closeModal=function(...A){pgHelp='';pgQty='';pgWt='';pgTask='';pgQi='make';pgZhen='arr';if(h2On&&!FUS.active)FUS.tab='draw';return c0.apply(this,A)}}
+{const c0=closeModal;closeModal=function(...A){FUS.pick=0;pgHelp='';pgQty='';pgWt='';pgTask='';pgQi='make';pgZhen='arr';if(h2On&&!FUS.active)FUS.tab='draw';return c0.apply(this,A)}}
 // 從貢獻堂繳年貢、從洞府報備，做完留在原頁
 {const on=k=>h2On&&navStack[navStack.length-1]?.k===k,pay=OH.opay;
  OH.opay=(...A)=>{if(!on('shopModal2'))return pay(...A);payDues();save();render();shopModal2()};

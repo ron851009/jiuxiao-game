@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.81"}
+html.jx-test{--jx-test:"-test.82"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"同地最多連兩趟故事或奇遇；行囊「全部」頁；收起未學會的丹方。";display:block}
+html.jx-test .foot::before{content:"坐化前再確認；制符空狀態；連兩趟故事的說明寫清楚。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.84</span>：同一個地點最多連兩趟故事或奇遇，接著一定換成採集、打妖獸或小景；行囊多了「全部」頁；收起未學會的丹方或符後，會改選已學會的。</p>
+  <p class="foot"><span class="jx-release">V17.6.85</span>：九幽結局選「圓滿坐化」前會再確認一次；制符還沒學會任何符時，不再替你選未學會的符；玩法說明把「最多連兩趟故事」寫得更清楚。</p>
 </section>
 </div>
 
@@ -7647,9 +7647,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>三、外出歷練</summary><div class="hb">
 <p>點地點先進<b>地點頁</b>：上方是場景與建議境界（境界不到用紅字），下方兩顆大按鈕，「深入歷練」照舊出發，「挑戰守關者」是該地的強敵（見下方）；按返回就回到地點清單。下山遊歷的三個地方也一樣，出發的按鈕叫「四處走走」。傳送陣在地點清單那頁開關。</p>
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
-<p><b>不重複</b>：有故事性的事件，做完選擇後這一世不再出現（選「改日再來」不算做完，過一陣子還會遇到）。採集、打妖獸、沿途小景可以再遇，但同一則至少隔 20 趟，同一種做法盡量隔 5 趟；同一個地點連兩趟是故事、主線、奇遇或回音，或連三趟都沒有一般探索與戰鬥，下一趟一定換成採集、打妖獸或小景；整體約占三成。靈物、靈寵、尋仇這類事件照條件出現。墜星湖每十年才開，全部看過以後會再輪一遍。下山遊歷也照這套抽法。</p>
+<p><b>不重複</b>：有故事性的事件，做完選擇後這一世不再出現（選「改日再來」不算做完，過一陣子還會遇到）。採集、打妖獸、沿途小景可以再遇，但同一則至少隔 20 趟，同一種做法盡量隔 5 趟；同一個地點連兩趟是故事、主線、奇遇或回音，或連三趟都沒有一般探索與戰鬥，緊接著的那一趟一定換成採集、打妖獸或小景（從第一趟故事開始算，例如：採集、故事、故事，接著就一定是採集這類）；整體約占三成。靈物、靈寵、尋仇這類事件照條件出現。墜星湖每十年才開，全部看過以後會再輪一遍。下山遊歷也照這套抽法。</p>
 <p>外出歷練的江湖奇遇共 50 則，其中 27 則隨境界開放（煉氣、築基、金丹各 4 則，元嬰、化神、煉虛各 5 則），沒遇完的會留著；每則一世只遇一次，都遇過了就改遇一般事件；每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。有些奇遇還有後續，做過的選擇隔一段日子會找上門，有的在歷練時遇到，有的在下山遊歷時遇到。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
-<p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有好幾則四段故事（陸續加入，有些要到一定境界才會遇到）。最早加入的八則是（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。同一個地點最多同時進行三個故事，走完一個才會開新的；要等好幾年的故事不占名額。一段結束後，四段故事至少過 7 天（墜星湖 1 天），其他故事多半隔半年（故事裡寫明過了很多年的照寫的等），再回到同一個地點：第一次約一半機會接下一段，沒遇到的話，之後會優先接上，通常再一兩趟就會遇到。同時有幾個故事等著接，就照錯過的次數輪流。同一個地點連著兩趟是故事或奇遇，第三趟一定換成一般探索或戰鬥，要接的故事往後延。同一個故事當場接著演的好幾段，算同一趟。那一趟若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。故事開頭就拒絕或離開，至少隔 20 趟才會再遇到一次；第二次還是拒絕，這一世就不再出現（主線不受此限）。轉世後故事重新開始。</p>
+<p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有好幾則四段故事（陸續加入，有些要到一定境界才會遇到）。最早加入的八則是（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。同一個地點最多同時進行三個故事，走完一個才會開新的；要等好幾年的故事不占名額。一段結束後，四段故事至少過 7 天（墜星湖 1 天），其他故事多半隔半年（故事裡寫明過了很多年的照寫的等），再回到同一個地點：第一次約一半機會接下一段，沒遇到的話，之後會優先接上，通常再一兩趟就會遇到。同時有幾個故事等著接，就照錯過的次數輪流。同一個地點連著兩趟是故事或奇遇，緊接著的那一趟一定換成一般探索或戰鬥，要接的故事往後延。同一個故事當場接著演的好幾段，算同一趟。那一趟若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。故事開頭就拒絕或離開，至少隔 20 趟才會再遇到一次；第二次還是拒絕，這一世就不再出現（主線不受此限）。轉世後故事重新開始。</p>
 <ul>
 <li>百草谷：低危險，隨時可去。</li>
 <li>黑霧山脈：中危險，需煉氣。</li>
@@ -18377,7 +18377,7 @@ function jyZhan(k){if(jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.fl
   log(`【斬主平幽】你斬殺了九幽之主，選擇「${JYZ[k][0]}」。獲得靈石 +2000、神識 +50、稱號「${tt}」，並已收錄進永久結局圖鑑。`,'gold');
   S.jyZhanAsk=1;return `\n【斬主平幽・${JYZ[k][0]}】靈石 +2000、神識 +50、稱號「${tt}」。${ex}${k==='lord'?'\n從此九霄再也不會自己迎來魔潮——要不要發動，由你決定。':'\n這一世，九霄不會再有魔潮。'}`}
 {const sr=showResult;showResult=function(r){jyMigrate();const out=sr.apply(this,arguments);if(S&&S.jyZhanAsk){delete S.jyZhanAsk;const body=$('card').innerHTML;
-  modal(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanman">圓滿坐化・入輪迴</button></div>`,'big gold')}return out}}
+  endShow(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanask">圓滿坐化・入輪迴</button></div>`)}return out}}
 /* 新標記 */
 {const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
   for(const t of fx.trim().split(/\s+/)){let m;
@@ -18790,14 +18790,15 @@ function pjTry(){const g=fuUse('pj');FUG=g;if(g===1&&Math.random()<.3){wound(3);
 function pjSfx(){if(FUG===3){S.xj=clamp(S.xj+5,0,100);return '心境+5。'}return ''}
 function atkKeys(){const o=[];for(const b of ATKS)for(const g of [3,2,1]){const k=pqKey(b,g);if((S.bag[k]||0)>0)o.push(k)}return o}
 /* ---------- 符房介面 ---------- */
-const FUS={tab:'draw',sel:null,active:false};
+const FUS={tab:'draw',sel:null,active:false,pick:0};
 const fuIcon=(id,sz)=>{const d=FUD[FUMAP[id]];return `<i class="fuic${sz?' '+sz:''}" style="--t:${d.ink}">${FUICON[FUMAP[id]]}</i>`};
 const fuBonus=t=>clamp(Math.round((talRate(t)-55)/5),-4,8);
 function fuPaperStatic(id){const d=FUD[FUMAP[id]];let h='';for(const st of d.strokes)for(let i=1;i<st.length;i++)h+=fuSeg(st[i-1],st[i],d.ink+'55',false);return h}
 function fuSeg(a,b,color,guide){const len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);return `<span class="${guide?'fuline guide':'fuline'}" style="left:${a[0]/3.2}%;top:${a[1]/3.6}%;width:${len/3.2}%;transform:translateY(-50%) rotate(${ang}rad);${guide?'':`background:${color}`}"></span>`}
 talModal=function(){
   const l=talLv(),x=S.tal.xp,nx=TLV[l+1];
-  if(!FUS.sel||!TAL.some(t=>t.id===FUS.sel))FUS.sel=(TAL.find(t=>S.tal.known.includes(t.id))||TAL[0]).id;
+  // 玩家沒有自己點開未學會的符時，一律選已學會的（材料夠不夠都可以看）
+  if(!FUS.sel||!TAL.some(t=>t.id===FUS.sel)||!FUS.pick&&!S.tal.known.includes(FUS.sel))FUS.sel=(TAL.find(t=>S.tal.known.includes(t.id))||TAL[0]).id;
   const head=`<h3>洞府符房</h3>${craftTabs('t')}<p>${TTITLE[l]}・符道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。照符方繪製，每次耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：符方 ${S.tal.known.length} / ${TAL.length}・靈紋 ${S.tal.runes.length} 種${hasT('tal')?'・符骨天賦 +15%':''}</p>`;
   const sub=`<div class="futabs"><button data-m="futab" data-id="draw" class="${FUS.tab==='draw'?'on':''}">畫符</button><button data-m="futab" data-id="book" class="${FUS.tab==='book'?'on':''}">符譜</button></div>`;
   let body='';
@@ -18894,7 +18895,7 @@ function fuResult(R,pre){
   <p>${pre?pre+'<br>':''}${esc(R.m)}${R.g?`<br><span class="gold">成符效果：${FUPOW[FUMAP[R.id]][R.g-1]}</span>`:''}</p>
   <div class="row"><button data-m="tal">回符房</button>${again?`<button class="go" data-m="fum" data-id="${R.id}">再畫一張</button>`:''}</div></div>`);
 }
-Object.assign(OH,{futab:id=>{FUS.tab=id;talModal()},fusel:id=>{FUS.sel=id;talModal()},fum:id=>fuOpen(id),fugo:id=>fuStart(id),fuquit:()=>fuEnd('quit'),furedo:()=>{if(S.drawing){S.drawing.sc=[];save();$('fumsg').textContent='重新起筆。已扣的分不退。';fuRender()}},tal:()=>talModal()});
+Object.assign(OH,{futab:id=>{FUS.tab=id;talModal()},fusel:id=>{FUS.sel=id;FUS.pick=1;talModal()},fum:id=>fuOpen(id),fugo:id=>fuStart(id),fuquit:()=>fuEnd('quit'),furedo:()=>{if(S.drawing){S.drawing.sc=[];save();$('fumsg').textContent='重新起筆。已扣的分不退。';fuRender()}},tal:()=>talModal()});
 /* 重新整理時，若有一張符沒畫完，依記錄結算 */
 {const rd=render;render=function(){const out=rd.apply(this,arguments);if(S&&!S.dead&&S.drawing&&!FUS.active&&!creating){const R=fuSettle();if(R){rd.apply(this,arguments);setTimeout(()=>fuResult(R,'上次畫符中途中斷了，依已畫的筆數結算：'),0)}}return out}}
 
@@ -18974,6 +18975,10 @@ function healGo(n){
   modal(`<h3>出關</h3>${woke?`<p class="warn">${woke}</p>`:''}<p>${t.replace(/\n/g,'<br>')}</p><div class="row"><button class="go" data-m="close">好</button></div>`);
 }
 heal=function(){healModal()};
+/* 結局後的坐化：先確認一次，按「再想想」回到原本的結局畫面，什麼都不變 */
+let endHtml='';
+function endShow(h){endHtml=h;modal(h,'big gold')}
+Object.assign(OH,{yuanask:()=>{if(!S||S.dead||!S.jyPend)return;modal(`<h3>確定要坐化嗎？</h3><p><span class="warn">按下「確定坐化」，這一世就此結束，無法復原。</span></p><p>你會帶著比平常多一項的前世印記入輪迴，從新的一世開始。</p><p class="small">還想繼續這一世，按「再想想」，回去選「留在此世繼續遊歷」。</p><div class="row"><button data-m="yuanno">再想想</button><button class="go" data-m="yuanman">確定坐化</button></div>`)},yuanno:()=>endHtml?endShow(endHtml):closeModal()});
 Object.assign(OH,{healm:()=>healModal(),healgo:id=>healGo(id),yuanman:()=>{if(!S||S.dead||!(capDone()||S.yuanman||S.jyPend))return;closeModal();delete S.jyPend;S.yuanman=1;die('圓滿坐化')}});
 $('status').addEventListener('click',e=>{if(e.target.closest('[data-heal]')&&S&&!S.dead&&!creating)healModal()});
 {const cm=caveModal;caveModal=function(){cm();if(!hurt())return;const row=$('card').querySelector('.seg');row&&row.insertAdjacentHTML('afterend',`<div class="pick"><button data-m="healm"><b class="warn">閉關療傷</b><small>還要 ${S.inj} 個月・在洞府療傷再快三成（${healNeed()} 個月痊癒）</small></button></div>`)}}
@@ -19874,7 +19879,7 @@ Object.assign(OH,{
     const story=e.desc();
     log(`【九幽終局】達成「${e.n}」！獲得靈石 +500、神識 +30、稱號「${e.title}」，並已收錄進永久結局圖鑑。`,'gold');
     save();render();
-    modal(`<h3 data-ls="jiuyou/${JY_FIN_ART[e.id]}">${e.n}</h3><p>${story}</p><p class="small">已獲得：靈石 +500、神識 +30、稱號「${e.title}」，若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanman">圓滿坐化・入輪迴</button></div>`,'big gold');
+    endShow(`<h3 data-ls="jiuyou/${JY_FIN_ART[e.id]}">${e.n}</h3><p>${story}</p><p class="small">已獲得：靈石 +500、神識 +30、稱號「${e.title}」，若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanask">圓滿坐化・入輪迴</button></div>`);
   }
 });
 
@@ -32172,7 +32177,7 @@ function h2Go(k){
   if(k==='line'){const L=h2Line();if(L.go==='goal')return h2Show('goal');if(L.go!=='guide'&&L.go!=='mile')return h2Go(L.go);S.flags.h2seen=L.key;save();h2Show(L.go);return h2Render()}
   if(k==='mskip'){const m=h2Mile();if(m)(S.flags.h2skip??={})[m.id]=1;save();h2Hide();return h2Render()}
   if(k==='stone'){S.useStone=!S.useStone;save();return render()}
-  if(k.startsWith('gp-')){const id=k.slice(3);h2Hide();if(id==='law'){if(!h2LawOk())return H2_GO.explore();dfTab='lw';pgLw='law';return dfModal()}if(id==='hus'){if(h2Lock('tal'))return h2Tip(h2Lock('tal'));FUS.sel='hus';return talModal()}if(id==='poxu'){alSel=RECIPES.findIndex(r=>r.id==='poxu');return alchModal()}shopTab='buy';pgShop='pills';return shopModal()}
+  if(k.startsWith('gp-')){const id=k.slice(3);h2Hide();if(id==='law'){if(!h2LawOk())return H2_GO.explore();dfTab='lw';pgLw='law';return dfModal()}if(id==='hus'){if(h2Lock('tal'))return h2Tip(h2Lock('tal'));FUS.sel='hus';FUS.pick=1;return talModal()}if(id==='poxu'){alSel=RECIPES.findIndex(r=>r.id==='poxu');return alchModal()}shopTab='buy';pgShop='pills';return shopModal()}
   if(k.startsWith('mo-')){h2Mo=+k.slice(3);return h2Draw()}
   h2Hide();
   if(k.startsWith('pv-'))return document.querySelectorAll('.acts [data-preview] button')[+k.slice(3)]?.click();
@@ -32340,21 +32345,24 @@ function pgTal(c){
     pgShell(c,'talbook',{title:'符譜',right:`<span>已學 ${S.tal.known.length}/${TAL.length}</span>`,help,back:'craft',backName:'百藝'});
     bDraw.className='';bDraw.textContent='返回制符';c.querySelector('.pg-ft').replaceChildren(bDraw);return;
   }
+  // 一張都沒學會、也沒點開哪一張：不替玩家選，顯示空狀態
+  const none=!S.tal.known.length&&!FUS.pick;
   const t=TAL.find(z=>z.id===FUS.sel),kn=S.tal.known.includes(t.id),strip=c.querySelector('.fustrip'),sel=c.querySelector('.fusel'),pw=FUPOW[FUMAP[t.id]];
   const draw=c.querySelector('[data-m=draw]'),fum=c.querySelector('[data-m=fum]'),h4=[...c.querySelectorAll('h4')].pop();
   // 學會的排前面，其餘收合
   const isK=b=>S.tal.known.includes(b.dataset.id);
   strip.className='pg-chips';strip.append(...[...strip.children].sort((a,b)=>isK(b)-isK(a)));
-  let hid=0;[...strip.children].forEach((b,i)=>{if(!isK(b)){b.classList.add('locked');if(!pgAllT&&i>5&&b.dataset.id!==t.id){b.hidden=true;hid++}}});
+  let hid=0;[...strip.children].forEach((b,i)=>{if(none)b.classList.remove('on');if(!isK(b)){b.classList.add('locked');if(!pgAllT&&i>5&&(none||b.dataset.id!==t.id)){b.hidden=true;hid++}}});
   if(hid||pgAllT)strip.insertAdjacentHTML('afterend',pgBtn('pgallt','',pgAllT?'收起未學會的符':`還有 ${hid} 種未學會的符`,'pg-more'));
   const why=sel.querySelector('.warn'),own=[...sel.querySelectorAll('small')].find(e=>e.textContent.startsWith('身上：')),low=S.realm<GREALM[t.g],can=!draw.disabled;
-  sel.replaceWith(pgEl(`<section class="pg-card"><div><div class="pg-r"><b class="pg-big">${itCard(t.id,1)}</b></div><p class="gtxt">中品：${pw[1]}</p><p>${GN[t.g]}符・靈紋 ${t.r.join('・')}</p><p class="pg-mat">${matItemHtml(GPAPER[t.g],1)}・${matItemHtml('ink',1)}</p><p>一次 ${GYIELD[t.g]} 張・耗時一個月</p>${kn&&!low?`<p class="pg-rate">成功率 <b class="gold">${talRate(t)}%</b></p>`:''}${own?`<p>${own.textContent}</p>`:''}</div>${why?`<p class="warn">${why.textContent}</p>`:''}</section>`));
+  if(none)sel.replaceWith(pgEl('<section class="pg-card" data-empty="tal"><b>還沒有學會的符</b><p>往東遊歷結識符師，或用下面的「摸索新符」悟出符方。</p><small>點上面的符，可以先看效果和材料。</small></section>'));
+  else sel.replaceWith(pgEl(`<section class="pg-card"><div><div class="pg-r"><b class="pg-big">${itCard(t.id,1)}</b></div><p class="gtxt">中品：${pw[1]}</p><p>${GN[t.g]}符・靈紋 ${t.r.join('・')}</p><p class="pg-mat">${matItemHtml(GPAPER[t.g],1)}・${matItemHtml('ink',1)}</p><p>一次 ${GYIELD[t.g]} 張・耗時一個月</p>${kn&&!low?`<p class="pg-rate">成功率 <b class="gold">${talRate(t)}%</b></p>`:''}${own?`<p>${own.textContent}</p>`:''}</div>${why?`<p class="warn">${why.textContent}</p>`:''}</section>`));
   const row=fum.closest('.row');
-  const man=pgEl('<section class="pg-card pg-r"><div><b>手動描符</b><small>自己沿筆順描，畫得準就出上品</small></div></section>');fum.textContent='描符';fum.className='pg-k';man.append(fum);row.before(man);row.remove();
+  const man=pgEl('<section class="pg-card pg-r"><div><b>手動描符</b><small>自己沿筆順描，畫得準就出上品</small></div></section>');fum.textContent='描符';fum.className='pg-k';man.append(fum);if(!none)row.before(man);row.remove();
   const fold=pgEl(`<details class="fold pg-fold" data-fold="pg-rune" ${foldO('pg-rune',false)}><summary>摸索新符<small>已學靈紋 ${S.tal.runes.length}/${RUNES.length}</small></summary><div></div></details>`);
   h4.before(fold);for(let e=h4.nextElementSibling;e&&!e.classList.contains('craft-exit');){const n=e.nextElementSibling;fold.lastElementChild.append(e);e=n}h4.remove();
   bBook.className='pg-card pg-go';bBook.innerHTML='<b>符譜</b><small>十種符的效果</small>';fold.after(bBook);
-  draw.className='go';draw.textContent=!kn?'未學會':low?'境界不足':can?'繪製':'材料不足';
+  draw.className='go';draw.textContent=none?'尚無可畫的符':!kn?'未學會':low?'境界不足':can?'繪製':'材料不足';
   pgShell(c,'tal',{title:'制符',right,help,back:'craft',backName:'百藝',main:draw});
 }
 function pgForge(c){
@@ -32477,7 +32485,8 @@ Object.assign(OH,{
   pghelp:k=>{const b=$('card').querySelector('.pg-help'),q=$('card').querySelector('.pg-q');if(!b)return;b.hidden=!b.hidden;pgHelp=b.hidden?'':k;q?.setAttribute('aria-expanded',String(!b.hidden));if(!b.hidden)$('card').scrollTop=0},
   // 收起時，選著的若是未學會的，改選第一個學會的（材料夠的優先），不讓它留在上面
   pgall:()=>{pgAll=!pgAll;const r=RECIPES[alSel];if(!pgAll&&rLock(r)&&!r.cure){const ok=RECIPES.map((x,i)=>i).filter(i=>!rLock(RECIPES[i])&&!RECIPES[i].cure);alSel=ok.find(i=>hasMat(RECIPES[i]))??ok[0]??0}alchModal()},
-  pgallt:()=>{pgAllT=!pgAllT;if(!pgAllT&&!S.tal.known.includes(FUS.sel)){const k=TAL.filter(t=>S.tal.known.includes(t.id));if(k.length)FUS.sel=(k.find(t=>S.realm>=GREALM[t.g])||k[0]).id}talModal()},
+  // 收起時放掉玩家點開的那張：有學會的改選學會的，沒有就回到空狀態
+  pgallt:()=>{pgAllT=!pgAllT;if(!pgAllT&&!S.tal.known.includes(FUS.sel)){FUS.pick=0;const k=TAL.filter(t=>S.tal.known.includes(t.id));if(k.length)FUS.sel=(k.find(t=>S.realm>=GREALM[t.g])||k[0]).id}talModal()},
   pgqi:k=>{pgQi=k;qiModal();$('card').scrollTop=0},
   pgzhen:k=>{pgZhen=k;zhenModal();$('card').scrollTop=0},
   pgtask:k=>{pgTask=k;boardModal();$('card').scrollTop=0},
@@ -32492,7 +32501,7 @@ Object.assign(OH,{
   boardModal=P(boardModal,pgBoard,['任務清單','委託清單']);shopModal2=P(shopModal2,pgTrade,['貢獻堂','院值殿']);caveModal=P(caveModal,pgCave,['洞府閉關']);
   alchModal=P(alchModal,pgDan);shopModal=P(shopModal,pgShopPage);wtModal=P(wtModal,pgWtPage);
   areaModal=P(areaModal,c=>pgTrip(c,0));tourModal=P(tourModal,c=>pgTrip(c,1))}
-{const c0=closeModal;closeModal=function(...A){pgHelp='';pgQty='';pgWt='';pgTask='';pgQi='make';pgZhen='arr';if(h2On&&!FUS.active)FUS.tab='draw';return c0.apply(this,A)}}
+{const c0=closeModal;closeModal=function(...A){FUS.pick=0;pgHelp='';pgQty='';pgWt='';pgTask='';pgQi='make';pgZhen='arr';if(h2On&&!FUS.active)FUS.tab='draw';return c0.apply(this,A)}}
 // 從貢獻堂繳年貢、從洞府報備，做完留在原頁
 {const on=k=>h2On&&navStack[navStack.length-1]?.k===k,pay=OH.opay;
  OH.opay=(...A)=>{if(!on('shopModal2'))return pay(...A);payDues();save();render();shopModal2()};

@@ -839,6 +839,17 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     # V17.6.84：test.78／79 的存檔若把奇遇選擇存成物件，讀檔當下就要搬走，衝關成功率不能是 NaN
     r = ev(r"""(()=>{closeModal();const S1=JSON.parse(JSON.stringify(S)),o=JSON.parse(JSON.stringify(S));o.realm=2;o.stage=3;o.evDone={qx_monkey:1,qx_shop:1};delete o.qyx;o.qx={monkey:{v:'friend',m:0}};loadSave(o);const c=chance(),out=[Number.isFinite(c),S.qx,S.qyx.monkey.v,S.evDone.qx_monkey,!S.evDone.qx_shop];loadSave(S1);closeModal();return out})()""")
     check(r == [True, 0, 'friend', 1, True], f'舊檔讀進來還沒歷練就衝關：成功率正常、奇遇選擇保留 {r}')
+    # V17.6.85：兩地計趟同一套；制符空狀態；坐化先確認
+    r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),out={};const P=EVENTS.find(e=>e.mat&&(e.a==='any'||e.a==='valley'))||EVENTS.find(e=>evCls(e)==='r');for(const id of ['valley','east']){const A=AREAS.find(a=>a.id===id)||{...TOURS.find(a=>a.id===id),tour:1},st=Object.values(stIx()[id]).map(g=>g[1]).slice(0,3);delete S.evT;S.stLast=0;S.stRun=0;const L=[];S.m+=1;evTripMark(A,P);L.push(evRest(A));S.m+=1;evTripMark(A,st[0]);L.push(evRest(A));S.m+=1;evTripMark(A,st[1]);L.push(evRest(A));S.m+=1;evTripMark(A,P);L.push(evRest(A));out[id]=L}S=S1;return out})()""")
+    check(r['valley'] == r['east'] == [False, False, True, False], f'一般→故事→故事之後強制換場，再走一趟一般就歸零；百草谷與清河渡口相同 {r}')
+    r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),h0=h2On;h2On=true;delete S.unl;S.realm=2;S.bag={fz1:5,fz2:5,ink:5};pgAllT=false;const c=$('card'),q=()=>[!!c.querySelector('[data-empty=tal]'),c.querySelector('.pg-chips .on')?.dataset.id||'',!!c.querySelector('[data-m=draw]')?.disabled];const out={};
+      S.tal.known=[];talModal();out.open=q();OH.pgallt();out.exp=q();OH.fusel(TAL[7].id);out.pick=q();OH.pgallt();out.col=q();closeModal();
+      S.tal.known=[TAL[2].id];S.realm=6;talModal();out.kn=q();OH.pgallt();OH.fusel(TAL[7].id);out.kp=q();OH.pgallt();out.kc=q();OH.fusel(TAL[8].id);closeModal();talModal();out.re=q();closeModal();S=S1;h2On=h0;return [out,TAL[7].id,TAL[2].id]})()""")
+    o, t7, t2 = r
+    check(o['open'] == [True, '', True] and o['exp'] == [True, '', True] and o['pick'] == [False, t7, True] and o['col'] == [True, '', True], f'一張符都沒學會：顯示空狀態，點開才看，收起回到空狀態 {o}')
+    check(o['kn'][:2] == [False, t2] and o['kp'][1] == t7 and o['kc'][:2] == [False, t2] and o['re'][1] == t2, f'有學會的符：收起、重開都改選學會的 {o}')
+    r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),b=JSON.stringify(S),out=[];S.jyPend=1;endShow('<h3>結局</h3><p>測試</p><div class="row"><button data-m="jystay">留</button><button data-m="yuanask">坐化</button></div>');OH.yuanask();out.push(!S.dead,/無法復原/.test($('card').innerText));OH.yuanno();out.push(!S.dead,!!S.jyPend,!!$('card').querySelector('[data-m=jystay]'));OH.yuanask();OH.yuanman();out.push(S.dead);S=S1;closeModal();save();render();return out})()""")
+    check(r == [True]*6, f'結局坐化先確認，再想想不變，確定才坐化 {r}')
     # V17.6.82-test.79：sw.js、頁尾版本、測試版號三處要一致（test.78 漏改畫面上的測試版號）
     import re as _re, pathlib as _pl
     _root = _pl.Path(__file__).resolve().parents[1]; _sw = (_root/'sw.js').read_text(encoding='utf8'); _ht = (_root/'index.html').read_text(encoding='utf8')

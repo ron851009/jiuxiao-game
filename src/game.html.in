@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.81"}
+html.jx-test{--jx-test:"-test.82"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"同地最多連兩趟故事或奇遇；行囊「全部」頁；收起未學會的丹方。";display:block}
+html.jx-test .foot::before{content:"坐化前再確認；制符空狀態；連兩趟故事的說明寫清楚。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.84</span>：同一個地點最多連兩趟故事或奇遇，接著一定換成採集、打妖獸或小景；行囊多了「全部」頁；收起未學會的丹方或符後，會改選已學會的。</p>
+  <p class="foot"><span class="jx-release">V17.6.85</span>：九幽結局選「圓滿坐化」前會再確認一次；制符還沒學會任何符時，不再替你選未學會的符；玩法說明把「最多連兩趟故事」寫得更清楚。</p>
 </section>
 </div>
 
@@ -2315,9 +2315,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>三、外出歷練</summary><div class="hb">
 <p>點地點先進<b>地點頁</b>：上方是場景與建議境界（境界不到用紅字），下方兩顆大按鈕，「深入歷練」照舊出發，「挑戰守關者」是該地的強敵（見下方）；按返回就回到地點清單。下山遊歷的三個地方也一樣，出發的按鈕叫「四處走走」。傳送陣在地點清單那頁開關。</p>
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
-<p><b>不重複</b>：有故事性的事件，做完選擇後這一世不再出現（選「改日再來」不算做完，過一陣子還會遇到）。採集、打妖獸、沿途小景可以再遇，但同一則至少隔 20 趟，同一種做法盡量隔 5 趟；同一個地點連兩趟是故事、主線、奇遇或回音，或連三趟都沒有一般探索與戰鬥，下一趟一定換成採集、打妖獸或小景；整體約占三成。靈物、靈寵、尋仇這類事件照條件出現。墜星湖每十年才開，全部看過以後會再輪一遍。下山遊歷也照這套抽法。</p>
+<p><b>不重複</b>：有故事性的事件，做完選擇後這一世不再出現（選「改日再來」不算做完，過一陣子還會遇到）。採集、打妖獸、沿途小景可以再遇，但同一則至少隔 20 趟，同一種做法盡量隔 5 趟；同一個地點連兩趟是故事、主線、奇遇或回音，或連三趟都沒有一般探索與戰鬥，緊接著的那一趟一定換成採集、打妖獸或小景（從第一趟故事開始算，例如：採集、故事、故事，接著就一定是採集這類）；整體約占三成。靈物、靈寵、尋仇這類事件照條件出現。墜星湖每十年才開，全部看過以後會再輪一遍。下山遊歷也照這套抽法。</p>
 <p>外出歷練的江湖奇遇共 50 則，其中 27 則隨境界開放（煉氣、築基、金丹各 4 則，元嬰、化神、煉虛各 5 則），沒遇完的會留著；每則一世只遇一次，都遇過了就改遇一般事件；每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。有些奇遇還有後續，做過的選擇隔一段日子會找上門，有的在歷練時遇到，有的在下山遊歷時遇到。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
-<p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有好幾則四段故事（陸續加入，有些要到一定境界才會遇到）。最早加入的八則是（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。同一個地點最多同時進行三個故事，走完一個才會開新的；要等好幾年的故事不占名額。一段結束後，四段故事至少過 7 天（墜星湖 1 天），其他故事多半隔半年（故事裡寫明過了很多年的照寫的等），再回到同一個地點：第一次約一半機會接下一段，沒遇到的話，之後會優先接上，通常再一兩趟就會遇到。同時有幾個故事等著接，就照錯過的次數輪流。同一個地點連著兩趟是故事或奇遇，第三趟一定換成一般探索或戰鬥，要接的故事往後延。同一個故事當場接著演的好幾段，算同一趟。那一趟若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。故事開頭就拒絕或離開，至少隔 20 趟才會再遇到一次；第二次還是拒絕，這一世就不再出現（主線不受此限）。轉世後故事重新開始。</p>
+<p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有好幾則四段故事（陸續加入，有些要到一定境界才會遇到）。最早加入的八則是（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。同一個地點最多同時進行三個故事，走完一個才會開新的；要等好幾年的故事不占名額。一段結束後，四段故事至少過 7 天（墜星湖 1 天），其他故事多半隔半年（故事裡寫明過了很多年的照寫的等），再回到同一個地點：第一次約一半機會接下一段，沒遇到的話，之後會優先接上，通常再一兩趟就會遇到。同時有幾個故事等著接，就照錯過的次數輪流。同一個地點連著兩趟是故事或奇遇，緊接著的那一趟一定換成一般探索或戰鬥，要接的故事往後延。同一個故事當場接著演的好幾段，算同一趟。那一趟若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。故事開頭就拒絕或離開，至少隔 20 趟才會再遇到一次；第二次還是拒絕，這一世就不再出現（主線不受此限）。轉世後故事重新開始。</p>
 <ul>
 <li>百草谷：低危險，隨時可去。</li>
 <li>黑霧山脈：中危險，需煉氣。</li>
@@ -3096,7 +3096,7 @@ function jyZhan(k){if(jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.fl
   log(`【斬主平幽】你斬殺了九幽之主，選擇「${JYZ[k][0]}」。獲得靈石 +2000、神識 +50、稱號「${tt}」，並已收錄進永久結局圖鑑。`,'gold');
   S.jyZhanAsk=1;return `\n【斬主平幽・${JYZ[k][0]}】靈石 +2000、神識 +50、稱號「${tt}」。${ex}${k==='lord'?'\n從此九霄再也不會自己迎來魔潮——要不要發動，由你決定。':'\n這一世，九霄不會再有魔潮。'}`}
 {const sr=showResult;showResult=function(r){jyMigrate();const out=sr.apply(this,arguments);if(S&&S.jyZhanAsk){delete S.jyZhanAsk;const body=$('card').innerHTML;
-  modal(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanman">圓滿坐化・入輪迴</button></div>`,'big gold')}return out}}
+  endShow(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanask">圓滿坐化・入輪迴</button></div>`)}return out}}
 /* 新標記 */
 {const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
   for(const t of fx.trim().split(/\s+/)){let m;
@@ -3207,6 +3207,10 @@ function healGo(n){
   modal(`<h3>出關</h3>${woke?`<p class="warn">${woke}</p>`:''}<p>${t.replace(/\n/g,'<br>')}</p><div class="row"><button class="go" data-m="close">好</button></div>`);
 }
 heal=function(){healModal()};
+/* 結局後的坐化：先確認一次，按「再想想」回到原本的結局畫面，什麼都不變 */
+let endHtml='';
+function endShow(h){endHtml=h;modal(h,'big gold')}
+Object.assign(OH,{yuanask:()=>{if(!S||S.dead||!S.jyPend)return;modal(`<h3>確定要坐化嗎？</h3><p><span class="warn">按下「確定坐化」，這一世就此結束，無法復原。</span></p><p>你會帶著比平常多一項的前世印記入輪迴，從新的一世開始。</p><p class="small">還想繼續這一世，按「再想想」，回去選「留在此世繼續遊歷」。</p><div class="row"><button data-m="yuanno">再想想</button><button class="go" data-m="yuanman">確定坐化</button></div>`)},yuanno:()=>endHtml?endShow(endHtml):closeModal()});
 Object.assign(OH,{healm:()=>healModal(),healgo:id=>healGo(id),yuanman:()=>{if(!S||S.dead||!(capDone()||S.yuanman||S.jyPend))return;closeModal();delete S.jyPend;S.yuanman=1;die('圓滿坐化')}});
 $('status').addEventListener('click',e=>{if(e.target.closest('[data-heal]')&&S&&!S.dead&&!creating)healModal()});
 {const cm=caveModal;caveModal=function(){cm();if(!hurt())return;const row=$('card').querySelector('.seg');row&&row.insertAdjacentHTML('afterend',`<div class="pick"><button data-m="healm"><b class="warn">閉關療傷</b><small>還要 ${S.inj} 個月・在洞府療傷再快三成（${healNeed()} 個月痊癒）</small></button></div>`)}}

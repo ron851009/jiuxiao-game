@@ -1,12 +1,13 @@
 /* ---------- 符房介面 ---------- */
-const FUS={tab:'draw',sel:null,active:false};
+const FUS={tab:'draw',sel:null,active:false,pick:0};
 const fuIcon=(id,sz)=>{const d=FUD[FUMAP[id]];return `<i class="fuic${sz?' '+sz:''}" style="--t:${d.ink}">${FUICON[FUMAP[id]]}</i>`};
 const fuBonus=t=>clamp(Math.round((talRate(t)-55)/5),-4,8);
 function fuPaperStatic(id){const d=FUD[FUMAP[id]];let h='';for(const st of d.strokes)for(let i=1;i<st.length;i++)h+=fuSeg(st[i-1],st[i],d.ink+'55',false);return h}
 function fuSeg(a,b,color,guide){const len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);return `<span class="${guide?'fuline guide':'fuline'}" style="left:${a[0]/3.2}%;top:${a[1]/3.6}%;width:${len/3.2}%;transform:translateY(-50%) rotate(${ang}rad);${guide?'':`background:${color}`}"></span>`}
 talModal=function(){
   const l=talLv(),x=S.tal.xp,nx=TLV[l+1];
-  if(!FUS.sel||!TAL.some(t=>t.id===FUS.sel))FUS.sel=(TAL.find(t=>S.tal.known.includes(t.id))||TAL[0]).id;
+  // 玩家沒有自己點開未學會的符時，一律選已學會的（材料夠不夠都可以看）
+  if(!FUS.sel||!TAL.some(t=>t.id===FUS.sel)||!FUS.pick&&!S.tal.known.includes(FUS.sel))FUS.sel=(TAL.find(t=>S.tal.known.includes(t.id))||TAL[0]).id;
   const head=`<h3>洞府符房</h3>${craftTabs('t')}<p>${TTITLE[l]}・符道經驗 ${x}${nx?` / ${nx}`:'（已至此版頂點）'}。照符方繪製，每次耗時一個月。</p>${bar(nx?x/nx*100:100,'xpb')}<p class="small">累積：符方 ${S.tal.known.length} / ${TAL.length}・靈紋 ${S.tal.runes.length} 種${hasT('tal')?'・符骨天賦 +15%':''}</p>`;
   const sub=`<div class="futabs"><button data-m="futab" data-id="draw" class="${FUS.tab==='draw'?'on':''}">畫符</button><button data-m="futab" data-id="book" class="${FUS.tab==='book'?'on':''}">符譜</button></div>`;
   let body='';
@@ -103,6 +104,6 @@ function fuResult(R,pre){
   <p>${pre?pre+'<br>':''}${esc(R.m)}${R.g?`<br><span class="gold">成符效果：${FUPOW[FUMAP[R.id]][R.g-1]}</span>`:''}</p>
   <div class="row"><button data-m="tal">回符房</button>${again?`<button class="go" data-m="fum" data-id="${R.id}">再畫一張</button>`:''}</div></div>`);
 }
-Object.assign(OH,{futab:id=>{FUS.tab=id;talModal()},fusel:id=>{FUS.sel=id;talModal()},fum:id=>fuOpen(id),fugo:id=>fuStart(id),fuquit:()=>fuEnd('quit'),furedo:()=>{if(S.drawing){S.drawing.sc=[];save();$('fumsg').textContent='重新起筆。已扣的分不退。';fuRender()}},tal:()=>talModal()});
+Object.assign(OH,{futab:id=>{FUS.tab=id;talModal()},fusel:id=>{FUS.sel=id;FUS.pick=1;talModal()},fum:id=>fuOpen(id),fugo:id=>fuStart(id),fuquit:()=>fuEnd('quit'),furedo:()=>{if(S.drawing){S.drawing.sc=[];save();$('fumsg').textContent='重新起筆。已扣的分不退。';fuRender()}},tal:()=>talModal()});
 /* 重新整理時，若有一張符沒畫完，依記錄結算 */
 {const rd=render;render=function(){const out=rd.apply(this,arguments);if(S&&!S.dead&&S.drawing&&!FUS.active&&!creating){const R=fuSettle();if(R){rd.apply(this,arguments);setTimeout(()=>fuResult(R,'上次畫符中途中斷了，依已畫的筆數結算：'),0)}}return out}}
