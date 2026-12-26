@@ -869,6 +869,19 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     check(not any(r['tw'][0]) and all(r['tw'][1]) and r['ret'], f"太像的事件一世只遇一則 {r['tw']}")
     check(r['wn'][0] == 0 and r['wn'][1] >= 45 and not r['same'], f"過客開場重建不變、相鄰兩次不同、不和故事人物撞名 {r['wn']} {r['same']}")
     check(r['mat'] == [400, 400], f"材料事件 400 則都不同句 {r['mat']}")
+    # V17.6.87：築基、元嬰新內容，獎勵按本階給，分批開放
+    r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),o={},R0=Math.random;const seg=(id,n)=>EVENTS.find(e=>e.tnId===id&&e.tnSeg===n),set=(r,s)=>{S.realm=r;S.stage=s;S.xw=0;S.base=0;S.ins=0;S.inj=0;S.tn={};S.m=3000};
+      evInit();const ids=Object.keys(RT_STAGE);o.gate=ids.map(id=>{const [r,s]=RT_STAGE[id],e=seg(id,1);set(r,s);const a=e.c();if(s)set(r,s-1);else set(r-1,3);return a&&!e.c()});
+      set(2,0);tvFx('pct5');o.pct=[S.xw,need()*.05];set(2,3);S.xw=need();tvFx('pct7');tvFx('pct3');o.neck=[S.base,S.ins,S.xw<=need()];S.base=10;tvFx('pct7');o.neck.push(S.base,S.ins);
+      const E=EVENTS.filter(e=>e.op);set(1,0);o.east=[E.length>60,E.filter(e=>e.c()).length];set(3,3);o.st=E.filter(e=>e.tnSeg).every(e=>e.c());
+      /* 已經開始的舊故事不受開放限制 */
+      set(1,0);const t=E.find(e=>e.tnSeg);S.tn={[t.tnId]:{s:1,x:0,f:'',h:[],m:0}};o.on=seg(t.tnId,2).c();
+      o.end=ids.map(id=>[1,2,3,4].every(n=>seg(id,n).ch.every(c=>{set(RT_STAGE[id][0],1);S.stones=9999;S.wx=S.gg=5;S.xj=50;return !/undefined|NaN|pct|⟦|«/.test(gx(c.r()))&&S.xw>0})));
+      Math.random=R0;S=S1;closeModal();return o})()""")
+    check(all(r['gate']), f"新故事到了指定小境界才開放 {r['gate']}")
+    check(r['pct'][0] == r['pct'][1] and r['neck'] == [1, 3, True, 10, 10], f"獎勵給本階修為的固定比例；瓶頸時改給根基或衝關，不浪費 {r['pct']} {r['neck']}")
+    check(r['east'] == [True, 0] and r['st'] and r['on'], f"渡口舊內容分批開放，金丹全開；已開始的照常接 {r['east']} {r['st']} {r['on']}")
+    check(all(r['end']), f"新故事每一段、每一個選項都有修為進展，沒有壞字 {r['end']}")
     # V17.6.82-test.79：sw.js、頁尾版本、測試版號三處要一致（test.78 漏改畫面上的測試版號）
     import re as _re, pathlib as _pl
     _root = _pl.Path(__file__).resolve().parents[1]; _sw = (_root/'sw.js').read_text(encoding='utf8'); _ht = (_root/'index.html').read_text(encoding='utf8')

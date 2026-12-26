@@ -102,11 +102,13 @@ function stReady(area){
 }
 /* 這一趟一定會接上的續章：排在一般奇遇前面，不被奇遇吃掉 */
 function svDue(area){return !stFull(area)&&!evRest(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
-function stOpen(area){
+function stOpen(area,only){
   const L=[];for(const [id,g] of Object.entries(stIx()[area.id]||{})){const e=g[1],st=S.tn?.[id];if(!e||st&&(st.x||st.s>0))continue;
     const no=S.stNo?.[id];if(no&&(no.c>=2&&!e.pri||(S.evN||0)+1-no.n<EV_ID_CD))continue;
     if(e.sv2){const d=SV2[id];if(S.realm<d.r||S.realm===d.r&&(S.stage||0)<d.st)continue;L.push([e,d.fade!=null&&S.realm>=d.fade?.2:1])}
-    else if(stCan(e))L.push([e,e.hs&&S.realm>=5?4:e.pri?2:1])}
+    else if(stCan(e))L.push([e,e.hs&&S.realm>=5||e.rk===S.realm?4:e.pri?2:1])}
+  // 這個大境界的新故事先開：有的話八成從新的裡面挑；名額滿了（only）就只挑新的
+  const N=L.filter(x=>x[0].rk===S.realm);if(only||N.length&&Math.random()<.8)L.splice(0,L.length,...N);
   const sum=L.reduce((s,x)=>s+x[1],0);if(!L.length||Math.random()>=ST_OPEN*Math.min(1,sum))return null;
   let t=Math.random()*sum;for(const [e,w] of L)if((t-=w)<0)return e;return L[0][0];
 }
@@ -120,7 +122,7 @@ function svPick(area){
     if(must||Math.random()<.5){const x=must||R[0];miss();x.st.v=0;return x.e}
     miss();return null;
   }
-  return stList(area).filter(x=>x.hold).length<ST_MAX?stOpen(area):null;
+  const hold=stList(area).filter(x=>x.hold).length;return hold<ST_MAX?stOpen(area):hold===ST_MAX?stOpen(area,1):null;
 }
 
 /* ---- 其他事件 ---- */
@@ -162,7 +164,7 @@ function evTripPick(area){
   if(lake&&!fresh.length){fresh=all.filter(e=>evCls(e)==='o');share=.5}
   const day=evDaily(area,daily);
   if(fresh.length&&!(day&&Math.random()<share)){
-    const H=S.realm>=5&&Math.random()<.5?fresh.filter(e=>e.hs):[];
+    const H=Math.random()<.5?fresh.filter(e=>e.hs&&S.realm>=5||e.rk===S.realm):[];
     return evDraw(H.length?H:fresh,e=>e.d>=3?kDanger():1,1);
   }
   return day?evDraw(day,e=>e.d>=3?kDanger():1,1):EVENTS.find(e=>e.id==='ev_quiet');

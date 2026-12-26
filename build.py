@@ -77,12 +77,12 @@ EVENT_NAMES = (
     'story-east story-wilds story-home story-north '
     'advanced-wilds advanced-wilds-stories advanced-tours advanced-tour-stories '
     'laws ascension jiuyou-outer jiuyou-outer-stories jiuyou-deep jiuyou-deep-stories '
-    'jiuyou-lord relic-stories relic-events'
+    'jiuyou-lord relic-stories relic-events realm-tales'
 ).split()
 EVENT_MARKERS = [f'/* @jx:events/{name} */\n'.encode() for name in EVENT_NAMES]
 EVENT_TOKEN = re.compile(rb'^/\* @jx:events/[^\n]+ \*/\n', re.M)
 EVENT_CALL = re.compile(r"^(T(?:V(?:J1|[HLJX])?|N[HJ]?))\(([^\n\x60]*)\x60\n([^\x60]+)^\x60([^\n]*)\);\n", re.M)
-EVENT_DIGEST = '95eeb6d8da54764eb4d7c4cfb8f2084c9b15f9da306d3b2f64639d7dd1b5e4b5'
+EVENT_DIGEST = '347908bc8617e00e0ac8254e3c38c2192dfb96b58069392c91fb8f4144808bec'
 
 
 def event_scripts(template, directory):
@@ -477,6 +477,7 @@ SYSTEM_ANCHORS = {
     'dragon-migration': b'function xsMigrate(',
     'set-market': b'function xsPool(',
     'set-events': b"else if(t==='xhjia')",
+    'story-rewards': b'const RT_STAGE=',
     'home': b'function h2Render(',
     'pages': b'function pgShell(',
     'pages-life': b'function pgEstate(',
