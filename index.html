@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.88"}
+html.jx-test{--jx-test:"-test.89"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"百草谷築基、清河渡口元嬰新故事與單次；獎勵按本階修為給；渡口內容分批開放。";display:block}
+html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.91</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.92</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -38073,6 +38073,7 @@ C 請守碑人先說說他的模樣|守碑人說到眉間的痣，伸手摸了�
 TN('beast','nt_beast_g059','萬獸朝空','萬妖嶺・金丹',`
 # 1 r=3 gap=1
 猿王拍了四下胸口。身旁的小猿等了一會兒，伸手替牠揉那塊已拍青的皮毛。隔山，什麼也沒響。
+老猿把一枚空心果擱在鼓邊，低聲說：「若是鼓皮先聽見第五聲，你就替我捎上它。」
 C 用掌心敲出第五拍，回應猿群|猿王衝你深深一揖，族中最老的那頭把一枚空心果交到你手裡。|pct1 set:a
 C 讓鼓皮記下猿群敲出的四聲|入夜再摸上去，鼓底下已經有人隔著山谷敲第五聲。|xj+2 set:b
 
@@ -43053,7 +43054,11 @@ function h2LogPage(){modal(`<h3>修仙紀事</h3><div class="chron"><ol class="h
 // 完整版號：測試站的 -test.N 只寫在 html.jx-test 的樣式變數裡，正式站讀不到，也就不會顯示
 const h2TestTag=()=>document.documentElement.classList.contains('jx-test')?getComputedStyle(document.documentElement).getPropertyValue('--jx-test').replace(/["'\s]/g,''):'';
 const h2VerNo=()=>document.querySelector('.foot .jx-release').textContent+h2TestTag();
-function h2Ver(){const v=document.querySelector('.foot .jx-release').textContent;modal(`<h3>版本說明</h3><p>${esc(document.querySelector('.foot').textContent.trim().replace(v,h2VerNo()))}</p>${h2Foot()}`)}
+function h2Ver(){
+  const foot=document.querySelector('.foot');
+  const text=h2TestTag()&&foot.dataset.testNote?h2VerNo()+'　'+foot.dataset.testNote:foot.textContent.trim();
+  modal(`<h3>版本說明</h3><p>${esc(text)}</p>${h2Foot()}`);
+}
 function h2Array(){
   const z=zInit(),on=Object.keys(ZF).filter(k=>z.arr[k]>0).length+(z.sz?1:0);
   modal(`<h3>洞府大陣</h3><p class="small">生效中 ${on} 座</p><ul class="items">${Object.entries(ZF).sort(([a],[b])=>(z.arr[b]||0)-(z.arr[a]||0)).map(([k,f])=>{const l=z.arr[k]||0;return `<li><div><b>${tn(ZGR[k],f.n)}</b>${l?`<span class="sub">第${l}層・生效中</span>`:''}<small>${f.d(l||1)}</small></div>${l?'':'<em>尚未佈下</em>'}</li>`}).join('')}${z.sz?`<li><div><b>${tn(3,SZ[z.sz][0])}</b><span class="sub">宗門陣法・生效中</span><small>${SZ[z.sz][1]}</small></div></li>`:''}</ul><p class="gold">佈陣、升層請到「百藝 → 陣法」的陣房</p>${h2Foot()}`);

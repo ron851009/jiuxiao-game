@@ -341,7 +341,11 @@ function h2LogPage(){modal(`<h3>修仙紀事</h3><div class="chron"><ol class="h
 // 完整版號：測試站的 -test.N 只寫在 html.jx-test 的樣式變數裡，正式站讀不到，也就不會顯示
 const h2TestTag=()=>document.documentElement.classList.contains('jx-test')?getComputedStyle(document.documentElement).getPropertyValue('--jx-test').replace(/["'\s]/g,''):'';
 const h2VerNo=()=>document.querySelector('.foot .jx-release').textContent+h2TestTag();
-function h2Ver(){const v=document.querySelector('.foot .jx-release').textContent;modal(`<h3>版本說明</h3><p>${esc(document.querySelector('.foot').textContent.trim().replace(v,h2VerNo()))}</p>${h2Foot()}`)}
+function h2Ver(){
+  const foot=document.querySelector('.foot');
+  const text=h2TestTag()&&foot.dataset.testNote?h2VerNo()+'　'+foot.dataset.testNote:foot.textContent.trim();
+  modal(`<h3>版本說明</h3><p>${esc(text)}</p>${h2Foot()}`);
+}
 function h2Array(){
   const z=zInit(),on=Object.keys(ZF).filter(k=>z.arr[k]>0).length+(z.sz?1:0);
   modal(`<h3>洞府大陣</h3><p class="small">生效中 ${on} 座</p><ul class="items">${Object.entries(ZF).sort(([a],[b])=>(z.arr[b]||0)-(z.arr[a]||0)).map(([k,f])=>{const l=z.arr[k]||0;return `<li><div><b>${tn(ZGR[k],f.n)}</b>${l?`<span class="sub">第${l}層・生效中</span>`:''}<small>${f.d(l||1)}</small></div>${l?'':'<em>尚未佈下</em>'}</li>`}).join('')}${z.sz?`<li><div><b>${tn(3,SZ[z.sz][0])}</b><span class="sub">宗門陣法・生效中</span><small>${SZ[z.sz][1]}</small></div></li>`:''}</ul><p class="gold">佈陣、升層請到「百藝 → 陣法」的陣房</p>${h2Foot()}`);
