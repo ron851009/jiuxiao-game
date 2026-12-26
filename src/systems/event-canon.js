@@ -2,7 +2,7 @@ const EV_RETIRE=["渡口人多。擠過人群時", "渡口的漁霸帶著打手�
 /* ===== V17.6.86：前後對得上（第二批） =====
    EV_RETIRE：和多段故事同一件事的單次事件，不再抽出（故事本身會演）。編號保留，舊存檔照認。
    EV_SAME：幾則幾乎同一件事，一世只會遇到其中一則；做完一則，其他就不再出。 */
-const EV_SAME=[["一個從北邊逃難來的書", "tv_east_6"], ["一位老婦人在渡口等了", "tv_east_61", "tv_east_99"], ["清河渡口的茶棚裡，說", "tv_east_3"], ["江心一條渡船翻了，船", "tv_east_7"], ["幾個紈褲子弟在酒樓調", "tv_east_51"], ["tv_east_55", "tv_east_81", "tv_east_91"], ["江上起了薄霧，一位老", "tv_east_70"], ["tv_east_14", "tv_east_73"], ["jx_1qq0zcl", "tv_east_102"], ["tv_east_49", "tv_east_mo12"], ["江心一條渡船翻了，船", "tv_east_mo13"], ["tv_east_yao8", "tv_east_yao15"], ["tv_north_84", "tv_north_mo9"]];
+const EV_SAME=[["一個從北邊逃難來的書", "tv_east_6"], ["一位老婦人在渡口等了", "tv_east_61", "tv_east_99"], ["清河渡口的茶棚裡，說", "tv_east_3"], ["江心一條渡船翻了，船", "tv_east_7", "tv_east_mo13"], ["幾個紈褲子弟在酒樓調", "tv_east_51"], ["tv_east_55", "tv_east_81", "tv_east_91"], ["江上起了薄霧，一位老", "tv_east_70"], ["tv_east_14", "tv_east_73"], ["jx_1qq0zcl", "tv_east_102"], ["tv_east_49", "tv_east_mo12"], ["tv_east_yao8", "tv_east_yao15"], ["tv_north_84", "tv_north_mo9"]];
 const EV_TWIN={};for(const g of EV_SAME)for(const id of g)EV_TWIN[id]=(EV_TWIN[id]||[]).concat(g.filter(x=>x!==id));
 for(const id of EV_RETIRE){const e=EVENTS.find(x=>x.id===id);if(e){e.w=0;e.retired=1}}
 /* 前文字當編號的舊事件：改文字、不動編號 */

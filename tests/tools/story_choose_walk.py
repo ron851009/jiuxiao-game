@@ -23,7 +23,7 @@ const BAD=/undefined|NaN|⟦|⟧|\bnull\b/;
 const D8=['v2_seed','v2_bell','v2_lion','v2_imp','v2_angler','v2_ferry','v2_school','v2_mason'];const ids=Object.keys(SV2).filter(id=>(DEMO?D8.includes(id):!D8.includes(id))&&(!ONLY||ONLY.includes(id)));
 for(const id of ids){const res={paths:0,maxM:0,maxObj:0,both:0,fame:0,unlock:0,pauseGain:0,stuck:0,bad:[],ends:{},sl:null};
   const realm=Math.max(SV2[id].r,1);
-  const init=()=>{S.tn={};S.realm=realm;S.stage=3;S.xw=0;S.stones=10000;S.bag={heal:1};S.inj=0;S.hurt=0;S.xj=50;S.karma=0;S.fame=0;S.dead=false;S.storyFollow=null;S.day=0;S.m=12*200};
+  const init=()=>{S.tn={};S.storyCompleted={};S.realm=realm;S.stage=3;S.xw=0;S.stones=10000;S.bag={heal:1};S.inj=0;S.hurt=0;S.xj=50;S.karma=0;S.fame=0;S.dead=false;S.storyFollow=null;S.day=0;S.m=12*200};
   init();const base={xw:S.xw,st:S.stones,bag:bagN(),fame:0,unl:unl()};const R=rate();
   const step=(snap,depth,trail)=>{
     S=JSON.parse(snap);const st=svSt(id);
@@ -56,7 +56,7 @@ for(const id of ids){const res={paths:0,maxM:0,maxObj:0,both:0,fame:0,unlock:0,p
     Math.random=()=>.01;const sr=showResult;showResult=()=>{};try{if(curFe[j]){forcedFight=true;choose(j,true)}else choose(j)}finally{showResult=sr;Math.random=R0;forcedFight=null}closeModal()};
   go();go();save();const mid=JSON.stringify([svSt(id).s,bagN(),S.stones,S.xw]);loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal();
   const mid2=JSON.stringify([svSt(id).s,bagN(),S.stones,S.xw]);const midNext=svSeg(id,svSt(id).s+1)?.c()||false;
-  curArea=area(SV2[id].a);while(!svSt(id).x)go();save();const end=JSON.stringify([bagN(),S.stones,S.xw,S.fame]);loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal();
+  curArea=area(SV2[id].a);for(let i=0;!svSt(id).x&&i<10;i++)go();if(!svSt(id).x)throw Error(id+' 未完結');save();const end=JSON.stringify([bagN(),S.stones,S.xw,S.fame]);loadSave(JSON.parse(localStorage.getItem(slotKey(curSlot))));closeModal();
   const end2=JSON.stringify([bagN(),S.stones,S.xw,S.fame]);let again=0;S.m+=1;for(let i=0;i<400;i++){S.day+=1;const e=svPick(area(SV2[id].a));if(e&&e.tnId===id)again++}
   res.sl={midSame:mid===mid2,midNext,endSame:end===end2,again};
   res.bad=[...new Set(res.bad)].slice(0,6);out[id]=res}

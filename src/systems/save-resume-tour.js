@@ -1,4 +1,4 @@
-function restoreTour(pending){
+function restoreTour(pending,retry=true){
   if(!pending)return;
   const restoreEvOrBattle=(ev,battle)=>{
     if(battle&&Number.isInteger(battle.j)&&ev.ch[battle.j]&&Array.isArray(battle.log)&&battle.intent){BT=battle;renderBattle()}
@@ -36,7 +36,13 @@ function restoreTour(pending){
   }
   const isTour=pending.kind?pending.kind==='tour':(pending.tour!==undefined?!!pending.tour:true);
   const baseArea=(isTour?TOURS:AREAS).find(a=>a.id===pending.area),ev=baseArea&&typeof pending.event==='string'&&pending.event.startsWith('wn:')?wnEvent(baseArea,pending.event.slice(3)):EVENTS.find(e=>e.id===pending.event);
-  if(!baseArea||!ev||!eventCastAlive(ev))return;
+  // 仙寶和分境事件在讀檔之後才註冊。等本頁腳本完成再找一次，不能重抽，也不能覆蓋換槽後的行程。
+  if(baseArea&&!ev&&retry){
+    const owner=S;
+    queueMicrotask(()=>{if(S===owner&&!curEv&&!S.dead)restoreTour(pending,false)});
+    return;
+  }
+  if(!baseArea||!ev||!eventCastAlive(ev)||tripSettled(baseArea,ev))return;
   if(isTour&&(!Number.isFinite(pending.days)||!Number.isFinite(pending.mind)))return;
   curArea=pending.areaN?{...baseArea,n:pending.areaN}:baseArea;
   curEv=ev;curEl=ev.beast?.el||ev.el||'';
