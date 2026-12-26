@@ -4,9 +4,9 @@
     "mist": 141,
     "ruin": 146,
     "*": 19,
-    "home": 359,
+    "home": 566,
     "east": 366,
-    "north": 346,
+    "north": 542,
     "tour": 9,
     "beast": 143,
     "lake": 137,
@@ -21,14 +21,14 @@
     "_fu": 13,
     "jiuyou": 76
   },
-  "events": 2838,
-  "choices": 7157,
+  "events": 3241,
+  "choices": 7963,
   "duplicates": {},
   "missing": 0,
-  "stories": 159,
-  "segments": 612,
+  "stories": 273,
+  "segments": 965,
   "tasks": 390,
   "guests": 250,
   "trials": 17,
-  "digest": "1573330db773ab790ad93f448b8d972d3238cdc52e3f00a8ba0e2ad86abe8963"
+  "digest": "51a47f18e3e6df8b35a5233928a7cbec019e8971e3a1eeaf3f84c9954fbdc43a"
 }

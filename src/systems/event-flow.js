@@ -46,6 +46,7 @@ function evInit(){
 /* 選完才算經歷過；「改日再來」不算 */
 function evSettle(ev,label,won){
   if(!ev||S.dead)return;const c=evCls(ev);tripCount(curArea,ev,label);
+  if(ev.source&&ev.tnSeg===1&&S.tn?.[ev.tnId]?.s)(S.evDone??={})[ev.source]=1;
   if(c==='o'||c==='q'){if(/改日再來/.test(label))(S.evK??={})[ev.id]=S.evN||0;else{evInit();S.evDone[ev.id]=1}}
   if(ev.fu)(S.evDone??={})[ev.id]=1;
   // 故事開頭就拒絕：隔 20 趟才再問，問過兩次都拒絕就不再出（主線照舊會再問）；打輸、沒把握成功的不算拒絕
@@ -93,7 +94,7 @@ function stIx(){if(ST_IX)return ST_IX;ST_IX={};for(const e of EVENTS)if(e.tnId&&
 const stCan=e=>okEv(e)&&e.ch.some(c=>!c.c||c.c());
 /* 進行中的一條：ready 可以接、hold 占名額、due 到期日（用來排先後） */
 function stInfo(id,segs){
-  const st=S.tn?.[id];if(!st||!(st.s>0)||st.x)return null;const e=segs[st.s+1];if(!e)return null;
+  const st=S.tn?.[id];if(!st||!(st.s>0)||st.x||S.storyCompleted?.[id]!=null&&segs[1]?.a!=='lake')return null;const e=segs[st.s+1];if(!e)return null;
   if(e.sv2){const due=(st.d??-1e9)+svGap(e.a);return {id,e,st,due,ready:svClock()>=due&&stCan(e),hold:true}}
   const due=((st.m??-999)+e.tnGap)*30,wait=S.m-(st.m??-999)<e.tnGap,able=S.realm>=(e.tnR||0)&&(!e.tnRace||S.race===e.tnRace);
   const ready=stCan(e);return {id,e,st,due,ready,hold:ready||wait&&able&&e.tnGap<ST_LONG};
@@ -132,6 +133,16 @@ function svPick(area){
 
 /* 七地各記自己的輪次。只在選項結算後推進，續章、主線、過客、回音及日常都不扣格。 */
 const tripPool=a=>!!a&&a.id!=='lake'&&EVX.has(a.id)&&!a.gd;
+// 單次改成故事後，舊檔有明確紀錄才補建進度。當年的抉擇不明，保留後文的中性入口。
+function tripMigrate(area){
+  for(const [id,g] of Object.entries(stIx()[area.id]||{})){
+    const e=g[1],src=e?.source,st=S.tn?.[id];
+    if(!src||st?.s||st?.x||S.storyCompleted?.[id]!=null||src===curEv?.id||src===S.pendingTour?.event)continue;
+    if(!evDone({id:src})&&!S.flags?.['h1_'+src])continue;
+    (S.evDone??={})[src]=1;
+    (S.tn??={})[id]={s:1,x:0,v:0,f:'z',m:S.m-(g[2]?.tnGap||0),h:['曾在這裡遇上一樁舊事。'],old:1};
+  }
+}
 const tripStep=()=>S.realm*4+(S.stage||0);
 function tripKind(e){
   if(e.tnId)return e.tnSeg===1&&!e.pri&&!e.cross&&!e.family?'start':'';
@@ -211,6 +222,17 @@ function evDaily(area,L){
 function evTripPick(area){
   fadeInit();evInit();settleDog();S.recent??=[];
   if(area.id==='valley'&&qOn('child')&&okEv(CHILDEV))return CHILDEV;
+  if(tripPool(area)){
+    tripMigrate(area);
+    if(area.id==='home'&&!evRest(area)){
+      const mother=EVENTS.find(e=>e.id===(S.race==='yao'?'hv母親還住在村尾那':'jx_j00px2'));
+      if(mother&&okEv(mother)&&!evDone(mother))return mother;
+      if(!S.evT?.home?.interlude){
+        const companion=tripOpen(area).special.find(e=>e.family);
+        if(companion)return companion;
+      }
+    }
+  }
   const boss=EVENTS.find(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e));if(boss&&S.recent[0]!==boss.id&&Math.random()<.75)return boss;
   const at=e=>inArea(e,area)||e.a==='any',ban=e=>evLakeBan(area,e);
   if(evRest(area)){

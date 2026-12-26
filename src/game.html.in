@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.85"}
+html.jx-test{--jx-test:"-test.86"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:"百草谷築基、清河渡口元嬰新故事與單次；獎勵按本階修為給；渡口內容分批開放。";display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.88</span>　各地故事與獨立事件輪流登場，回訪會接續舊選擇。修正清河翻船事件重複及修為溢出。 </p>
+  <p class="foot"><span class="jx-release">V17.6.89</span>　青石村和邊城荒村添了新故事。年少時沒趕上的家人，後來仍能循舊物回望。修正清河翻船事件重複及修為溢出。 </p>
 </section>
 </div>
 
@@ -5197,7 +5197,11 @@ TKST.luck=['機緣',()=>0];
 function TVX(a,key,src){const n0=EVENTS.length;TV(a,src);for(const e of EVENTS.slice(n0)){const c0=e.c;e.c=()=>!xsHas(key)&&c0();e.id='xs_'+key}}
 /* @jx:events/relic-events */
 /* @jx:events/realm-tales */
+/* @jx:events/night-north */
+/* @jx:events/night-home */
 /* @jx:systems/story-rewards */
+/* @jx:systems/night-home */
+/* @jx:systems/night-north */
 
 /* ===== V17.6.13：託人照料逐隻託付 ===== */
 var careOpen=null,careCtx=null;

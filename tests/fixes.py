@@ -873,7 +873,7 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     r = ev(r"""(()=>{closeModal();const S1=structuredClone(S),o={},R0=Math.random;const seg=(id,n)=>EVENTS.find(e=>e.tnId===id&&e.tnSeg===n),set=(r,s)=>{S.realm=r;S.stage=s;S.xw=0;S.base=0;S.ins=0;S.inj=0;S.tn={};S.m=3000};
       evInit();const ids=Object.keys(RT_STAGE);o.gate=ids.map(id=>{const [r,s]=RT_STAGE[id],e=seg(id,1);set(r,s);const a=e.c();if(s)set(r,s-1);else set(r-1,3);return a&&!e.c()});
       set(2,0);tvFx('pct5');o.pct=[S.xw,need()*.05];set(2,3);S.xw=need();tvFx('pct7');tvFx('pct3');o.neck=[S.base,S.ins,S.xw<=need()];S.base=10;tvFx('pct7');o.neck.push(S.base,S.ins);
-      const E=EVENTS.filter(e=>e.op);set(1,0);o.east=[E.length>60,E.filter(e=>e.c()).length];set(3,3);o.st=E.filter(e=>e.tnSeg).every(e=>e.c());
+      const E=EVENTS.filter(e=>e.a==='east'&&e.op);set(1,0);o.east=[E.length>60,E.filter(e=>e.c()).length];set(3,3);o.st=E.filter(e=>e.tnSeg).every(e=>e.c());
       /* 已經開始的舊故事不受開放限制 */
       set(1,0);const t=E.find(e=>e.tnSeg);S.tn={[t.tnId]:{s:1,x:0,f:'',h:[],m:0}};o.on=seg(t.tnId,2).c();
       o.end=ids.map(id=>[1,2,3,4].every(n=>seg(id,n).ch.every(c=>{set(RT_STAGE[id][0],1);S.stones=9999;S.wx=S.gg=5;S.xj=50;return !/undefined|NaN|pct|⟦|«/.test(gx(c.r()))&&S.xw>0})));
