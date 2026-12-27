@@ -1,4 +1,4 @@
-"""python tests/supply_choices.py [test.101 的 index.html]。手機走遊歷原入口，使用瀏覽器隔離的合成存檔。"""
+"""python tests/supply_choices.py [上一版的 index.html]。手機走遊歷原入口，使用瀏覽器隔離的合成存檔。"""
 import json
 import sys
 from pathlib import Path
@@ -58,6 +58,8 @@ with sync_playwright() as pw:
     """
     for area, key, race, pos, expected in [
         ('east', 'tv_east_mo3', 'mo', 2, {}),
+        ('east', 'tv_east_yao3', 'yao', 0, {}),
+        ('east', 'tv_east_yao3', 'yao', 1, {}),
         ('home', 'tv_home_34', 'ren', 2, {}),
         ('home', 'tv_home_yao10', 'yao', 2, {}),
         ('north', '一隊押送糧草的士兵陷', 'ren', 1, {}),
@@ -79,13 +81,19 @@ with sync_playwright() as pw:
             html = latest
             p.reload()
         assert js('return curEv?.id') == key, (key, card())
-        js('Math.random=()=>.99999;window.atChoice=S.xj')
+        js('Math.random=()=>.99999;window.atChoice=S.xj;window.atIns=S.ins||0')
+        if key == 'tv_east_yao3':
+            # 持續擲低值，確保原定心境不會被通用機緣替換成物品。
+            js('Math.random=()=>.001')
         tap('[data-m=ch][data-i="%d"]' % pos)
-        snapshot = 'return [S.bag,!!S.evDone[%s],S.evT.%s.turn,S.xj]' % (json.dumps(key), area)
+        snapshot = 'return [S.bag,!!S.evDone[%s],S.evT.%s.turn,S.xj,S.ins||0]' % (json.dumps(key), area)
         state = js(snapshot)
         assert state[:3] == [expected, True, 4], (key, pos, card(), state, errors)
         if key == 'tv_east_mo3' and pos == 2:
             assert state[3] == js('return atChoice-3'), (state, card())
+        if key == 'tv_east_yao3':
+            assert ('桂花糕' if pos == 0 else '你娘留下的畫像') in card(), card()
+            assert state[3:] == js('return [atChoice+3,atIns+3]' if pos else 'return [atChoice+4,atIns]'), state
         supply = js('return tripSupply[%s][0]' % json.dumps(area))
         assert (supply in card()) == (bool(expected) and 'mojing' not in expected), card()
         for item in expected:
@@ -95,6 +103,54 @@ with sync_playwright() as pw:
         p.reload()
         assert js(snapshot) == state, (key, state, js(snapshot))
         print('PASS 四處走走、讀檔、重按與輪次', key, pos, state)
+
+    # 同境四段走歷練入口，實際抽選、判定、存檔、舊進度接回與末段重按。
+    # 只讓時間與傷勢跨過三個月，不手動寫入選擇旗標或結局。
+    for old, fail, path, final, flag, bag in [
+        (False, True, 0, 4, 'fa', {}),
+        (False, False, 0, 0, 'a', {'core3': 1}),
+        (False, False, 1, 3, 'w', {}),
+        (True, True, 0, 4, 'fa', {}),
+    ]:
+        if old:
+            html = previous
+            p.reload()
+        js(setup % json.dumps(['beast', 'v2_storm', 'ren']) + """
+            delete S.storyCompleted.v2_storm;
+            S.realm=4;S.evT.beast.turn=0;S.evT.beast.step=19;
+            render();save();
+        """)
+        for n, pos in enumerate((0, 0, path, final), 1):
+            if n == 4 and old:
+                html = latest
+                p.reload()
+            js('closeModal();S.m+=3;S.inj=0;Math.random=()=>.99999;render();save()')
+            tap('[data-a=explore]')
+            tap('[data-m=place][data-id=beast]')
+            tap('[data-m=area]')
+            key = 'tn_v2_storm_' + str(n)
+            assert js('return curEv?.id') == key, (key, js('return curEv?.id'), card(), errors)
+            if n == 3 and not old:
+                assert ('從半山接應' if fail else '守完整段撤離路') in card(), card()
+                assert ('守完整段撤離路' in card()) != fail, card()
+            if n == 2 and not fail:
+                js('Math.random=()=>{Math.random=()=>.99999;return .001}')
+            tap('[data-m=ch][data-i="%d"]' % pos)
+            assert js('return S.tn.v2_storm.s') == n, (key, card())
+            if n == 2:
+                assert js('return [S.tn.v2_storm.f,S.inj]') == (['f', 3] if fail else ['', 0]), card()
+            if n == 3 and fail:
+                assert '嶺口' in card() and '⟦' not in card(), card()
+        if fail:
+            assert '上半程' in card() and '沒能把牠送到底' not in card(), card()
+        assert ('三階妖丹' in card()) == bool(bag), card()
+        snap = 'return [S.tn.v2_storm.f,S.tn.v2_storm.x,S.bag,S.evT.beast.turn,S.xw,S.xj]'
+        state = js(snap)
+        assert state[:4] == [flag, 1, bag, 1], (state, card(), errors)
+        js("curArea=AREAS.find(a=>a.id==='beast');curEv=svSeg('v2_storm',4);choose(%d);save()" % final)
+        p.reload()
+        assert js(snap) == state, (state, js(snap))
+        print('PASS 萬妖嶺四段、舊檔接回' if old else 'PASS 萬妖嶺四段', state)
 
     # 核對每個固定 ID、每個原始選項位置。正例也涵蓋動作含「離開」或「繞開」的救人路線。
     print(js("""
@@ -160,6 +216,15 @@ with sync_playwright() as pw:
         for(const [id,j] of [['tv_home_60',1],['tv_valley_8',2],['一處山洞裡劍氣森然，',0],['墓道牆上的壁畫褪了色',0],
                               ['山谷裡有一口溫泉，泉',0],['tv_east_mo3',0],['tv_home_34',1],
                               ['一隊押送糧草的士兵陷',0]])play(id,j,true);
+        for(const id of ['tv_east_yao3','tv_home_yao12','tn_v2_seed_1','tn_v2_seed_2','tn_v2_seed_3','tn_v2_seed_4'])
+          if(!registry.get(id).fixedReward)throw Error('不應額外抽機緣 '+id);
+        play('tv_east_yao3',1,false);
+        play('tv_east_yao3',1,false,.001,null,true);
+        play('tv_home_yao12',1,false,.001);
+        play('tv_north_yao13',2,false,.99999,true);
+        play('tv_north_yao13',0,true,.001);
+        play('tv_home_yao6',0,false);
+        play('tv_home_yao6',1,true);
         play('tv_east_mo3',2,false,.99999,null,true);
         play('tv_east_mo13',1,false);
         play('tv_east_mo13',1,true,.001);

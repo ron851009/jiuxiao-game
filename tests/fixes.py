@@ -897,6 +897,21 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
                    'tv_east_mo12','tv_east_mo13'].map(id=>tripSupplyChoices.get(id))""")
     check(slots == [[0, 1], [0, 1], [], [0], [1], [0, 1, 2]],
           '快步離開、繞過去、母親往事與起身離開不補物，完成救援才離開仍可補物')
+    # V17.6.106-test.103。前段失手後核對實際結果，既有三階妖丹由故事本身發放。
+    slots = ev("""['tv_east_yao3','tv_home_yao12','tn_v2_storm_4','tn_v2_turtle_4','tn_v2_recipe_4',
+                   'tn_v2_seed_4','tn_v2_salvage_4','tv_north_yao13','tn_v2_chain_4','tn_v2_escort_4']
+                   .map(id=>tripSupplyChoices.get(id))""")
+    check(slots == [[], [], [], [0, 1], [0, 1, 3], [0, 1], [0, 1], [0], [0, 1, 2], [0, 1, 2, 3, 4]],
+          '身世回憶、未解網、試配失敗與半途接應不加物，受傷仍修好鐵索或守住村子可補')
+    ends = ev("""(()=>{const old=S.tn;try{
+        return ['a','fa','w','fw','m','fm','t','ft'].map(f=>{
+          S.tn={v2_storm:{s:3,f}};
+          const step=svSeg('v2_storm',3),end=svSeg('v2_storm',4);
+          return [step.ch[0].t().includes('從半山接應'),end.ch.flatMap((c,j)=>c.c()?[j]:[])];
+        })
+    }finally{S.tn=old}})()""")
+    check(ends == [[bool(i % 2), [j]] for i, j in enumerate([0, 4, 3, 3, 1, 1, 2, 2])],
+          '雷雨夜護妖的八種舊旗標各對應唯一結局，先前守路失敗只能從半山接應')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.102"}
+html.jx-test{--jx-test:"-test.103"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="七地結案按實際選擇補給，婉拒、離開和親情回憶保留原有結果。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.105</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="修正萬妖嶺護送前後文，以及離開、未完成與親情回憶的額外補給。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.106</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -16296,30 +16296,30 @@ C[!q,p] 向岩壁行禮|你向岩壁行了一禮，退出了遺跡。|xw3 xj+4
 
 svDef('beast','v2_storm','雷雨夜護妖','受傷的大妖',`
 # 1
-一場雷雨剛過，嶺上的山路被沖斷了。一頭大妖受了傷，倒在撤離路旁的泥水裡，氣息很弱。
+一場雷雨襲來，嶺上的山路被沖斷了。一頭大妖受了傷，倒在撤離路旁的泥水裡，氣息很弱。
 C 先查看牠的傷勢和四周的動靜|傷在腿上，暫時走不動。暗處有妖獸在等著。|xw2
 C 沿著沖斷的山路，找能撤出去的路|你找到一條能繞下嶺的小路。|xw1 xj+2
 C 雨勢還沒停，離開嶺上|你離開了。|pause
 
 # 2
-暗處的妖獸慢慢逼近，想趁大妖受傷，占走牠守著的材料。大妖掙扎著想站起來。
-S gg 30|守住撤離路口，擋住逼近的妖獸|妖獸被你逼退了。|xw3|你受了傷，沒能全程護住牠。|hurt3 set:f
+暗處的妖獸慢慢逼近，盯上了大妖爪下的皮囊。大妖掙扎著想站起來。
+S gg 30|守住撤離路口，擋住逼近的妖獸|妖獸被你逼退了。|xw3|一頭妖獸從側面把你撞下路坎。等你爬起來，大妖已經拖著皮囊，一瘸一拐地往山下去了。|hurt3 set:f
 C 先把大妖扶到避雨的岩石下|你把牠扶到岩下，雨水打不到了。|xw2 xj+2
 
 # 3
-雨小了。大妖勉強站了起來，可是走不快。牠守的材料還在原地，妖獸還在遠處看著。
-C 陪牠慢慢撤下嶺，守完整段撤離路|你走在牠身邊，一路守到嶺口。|xw3 karma+1 set:a
-C 只守到牠醒來，確認牠能自己走就離開|牠醒了，你便走了。|xw2 xj+2 set:w
+⟦f:你再上嶺時，在半山的石洞裡找到了大妖。牠指著那條傷腿說：「那天我獨自走到這裡，再往下就是亂石坡，我過不去。」¦*:大妖還在山路的岔口。牠試著用傷腿踩了踩地，才走兩步就得停下來。⟧牠把皮囊擱在一旁，低頭舔著腿上的傷口。
+C ⟦f:從半山接應，護送牠走完下半程¦*:陪牠慢慢撤下嶺，守完整段撤離路⟧|⟦f:你先踩穩每一塊鬆石，再讓牠扶著你的肩往下走。過了亂石坡，你又陪牠走到嶺口。¦*:你走在牠身邊，一路守到嶺口。⟧|xw3 karma+1 set:a
+C 只陪牠歇一會兒就離開|你離開時，牠還趴在原地休息。|xw2 xj+2 set:w
 C 留下療傷的藥，指給牠撤離的小路就走|你放下藥，指了指小路。|xw2 xj+3 set:m
-C 趁牠受傷，占走牠守的材料|你拿走了材料。牠看著你，沒有出聲。|xw2 karma-2 set:t
+C 趁牠受傷，占走牠守的材料|你奪走了皮囊。牠看著你，沒有出聲。|xw2 karma-2 set:t
 
 # 4
-幾天後，嶺上恢復了平靜。
-C[a,!f] 回到嶺口|牠在嶺口鄭重地向你道謝，送了你一份嶺上的材料。|i:core3 xw4 karma+2 xj+4
+你再到萬妖嶺時，山路上的泥水已經乾了。
+C[a,!f] 回到嶺口|牠在嶺口等你。見你來了，牠從皮囊裡取出一枚三階妖丹，說：「從山上到這裡，多虧你一路護著我。」|i:core3 xw4 karma+2 xj+4
 C[m] 回到嶺口|牠靠著那些藥撐過了那一夜，在嶺口等你，說欠你一個人情。|xw4 karma+2 xj+4
-C[t] 回到嶺口|嶺上的妖獸從此見了你就躲。你也再沒聽過牠的消息。|i:core3 xw3 karma-2
-C[w] 回到嶺口|牠已經拖著傷離開了，之後再沒遇見。|xw3 xj+3
-C[a,f] 回到嶺口|你受了傷，沒能把牠送到底。牠自己拖著傷離開了，之後再沒遇見。|xw3 xj+3
+C[t] 回到嶺口|你解開搶來的皮囊，裡面是一枚三階妖丹。嶺上的妖獸見了你就躲。你也再沒聽過牠的消息。|i:core3 xw3 karma-2
+C[w] 回到嶺口|你在嶺口打聽，誰也沒見過那頭受傷的大妖。你不知道牠後來走了哪條路。|xw3 xj+3
+C[a,f] 回到嶺口|牠正蹲在嶺口，見你來了便伸了伸傷腿。「那天你守路受了傷，我只好自己走完上半程。幸虧你回來接我，陪我走到了這裡。」|xw3 xj+3
 `,{r:4});
 
 svDef('lake','v2_starfall','星墜之夜','湖邊的老人',`
@@ -42058,6 +42058,7 @@ C 倒回河中。|兩岸都忘了茶味，卻同時聞到江風裡的清香。|x
 // 即使按條件隱藏選項，仍使用 choose 收到的索引。空陣列與未登記 ID 都只結原獎。
 // 新增、刪除或調換選項時須連同本表覆核。勿從按鈕或結果文案猜測資格。
 // 選擇有資格仍須實際成功且全程未收實物，見 story-rewards.js。
+// 只追問身世、回想親人或口頭許諾不補。查明冤情、送信、救援或確實完成託付仍可補。
 const tripSupplyChoices=new Map([
   // 百草谷 · 單次
   ["村裡的少年追著一隻靈",[0]],
@@ -42156,11 +42157,11 @@ const tripSupplyChoices=new Map([
   ["tv_valley_77",[0,1]],
   ["tv_valley_78",[0,1]],
   // 百草谷 · 故事結局
-  ["tn_v2_seed_4",[0,1,2,3]],
+  ["tn_v2_seed_4",[0,1]], // 未守住藥苗，僅道歉或歸還
   ["tn_v2_sib_4",[0,1,2,3]],
   ["tn_v2_shouwu_4",[0,1,2,3]],
   ["tn_v2_miasma_4",[0,1]],
-  ["tn_v2_recipe_4",[0,1,2,3]],
+  ["tn_v2_recipe_4",[0,1,3]], // 試配失敗，只記下教訓
   ["tn_rt_honey_4",[0,1,2]],
   ["tn_rt_stone_4",[0,1,2]],
   ["tn_rt_grass_4",[0,1,2]],
@@ -42401,7 +42402,7 @@ const tripSupplyChoices=new Map([
   ["y979",[]],
   ["tv_ruin_1",[0]],
   ["tv_ruin_2",[0,1]],
-  ["tv_ruin_3",[0,1]],
+  ["tv_ruin_3",[0]], // 只開啟後續故事，尚未結案
   ["tv_ruin_4",[0,1]],
   ["tv_ruin_5",[0]],
   ["tv_ruin_6",[0,1,2]],
@@ -42592,7 +42593,7 @@ const tripSupplyChoices=new Map([
   ["tn_v2_imp_4",[0,1,2,3,4]],
   ["tn_v2_feast_4",[0,1,2,3,4,5,6,7]],
   ["tn_v2_wolves_4",[0,1,2,3]],
-  ["tn_v2_storm_4",[0,1,2,3,4]],
+  ["tn_v2_storm_4",[]], // 全程護送與奪囊只結原妖丹，留藥、離開或半途接應不補物
   ["tn_v2_truce_4",[0,1,2,3]],
   ["tn_nt_beast_304_3",[0,1,2,3]],
   ["tn_nt_beast_305_3",[0,1,2,3]],
@@ -42647,7 +42648,7 @@ const tripSupplyChoices=new Map([
   ["渡口邊一陣驚叫。\n一",[0]],
   ["渡口的牌坊下，跪著一",[0,1]],
   ["一個從北邊逃難來的書",[0,1]],
-  ["一位老琴師在柳樹下彈",[0]],
+  ["一位老琴師在柳樹下彈",[]],
   ["江心一條渡船翻了，船",[0,1]],
   ["一位老婦人在渡口等了",[0,1]],
   ["幾個紈褲子弟在酒樓調",[0]],
@@ -42661,11 +42662,11 @@ const tripSupplyChoices=new Map([
   ["tv_east_5",[0,1]],
   ["tv_east_6",[0,2]],
   ["tv_east_7",[0,1,2]],
-  ["tv_east_9",[0,1,2]],
+  ["tv_east_9",[0,2]],
   ["tv_east_10",[0]],
   ["tv_east_11",[0,2]],
   ["tv_east_12",[0,1]],
-  ["tv_east_13",[0,1]],
+  ["tv_east_13",[1]],
   ["tv_east_14",[0,1]],
   ["tv_east_16",[0,1]],
   ["tv_east_17",[0,1]],
@@ -42685,9 +42686,9 @@ const tripSupplyChoices=new Map([
   ["tv_east_32",[0,1]],
   ["tv_east_33",[0,1]],
   ["tv_east_35",[0,1]],
-  ["tv_east_36",[0,1,2]],
+  ["tv_east_36",[]],
   ["tv_east_38",[0,1]],
-  ["tv_east_39",[0,1,2]],
+  ["tv_east_39",[0,1]],
   ["tv_east_41",[0,1,2]],
   ["tv_east_42",[0]],
   ["tv_east_43",[0,1,2]],
@@ -42699,7 +42700,7 @@ const tripSupplyChoices=new Map([
   ["tv_east_49",[0,1]],
   ["tv_east_50",[0,1,2]],
   ["tv_east_51",[0]],
-  ["tv_east_52",[0,1]],
+  ["tv_east_52",[1]],
   ["tv_east_54",[0,1]],
   ["tv_east_55",[0,1]],
   ["tv_east_56",[1]],
@@ -42707,7 +42708,7 @@ const tripSupplyChoices=new Map([
   ["tv_east_58",[0,1]],
   ["tv_east_59",[0,1]],
   ["tv_east_60",[0]],
-  ["tv_east_61",[0,1]],
+  ["tv_east_61",[0]],
   ["tv_east_62",[0,1]],
   ["tv_east_63",[0,1]],
   ["tv_east_64",[0,1]],
@@ -42716,7 +42717,7 @@ const tripSupplyChoices=new Map([
   ["tv_east_67",[1,2]],
   ["tv_east_68",[0,1]],
   ["tv_east_69",[0,1]],
-  ["tv_east_70",[0,1]],
+  ["tv_east_70",[1]],
   ["tv_east_71",[0,1]],
   ["tv_east_72",[0,1]],
   ["tv_east_73",[0,1,2]],
@@ -42729,7 +42730,7 @@ const tripSupplyChoices=new Map([
   ["tv_east_81",[0,1]],
   ["tv_east_82",[0,1]],
   ["tv_east_83",[0,1]],
-  ["tv_east_84",[0,1]],
+  ["tv_east_84",[0]],
   ["tv_east_85",[0,1]],
   ["tv_east_86",[0,1]],
   ["tv_east_87",[0,1]],
@@ -42739,7 +42740,7 @@ const tripSupplyChoices=new Map([
   ["tv_east_91",[0,1]],
   ["tv_east_93",[0,1]],
   ["tv_east_94",[0,1,2]],
-  ["tv_east_95",[0,1]],
+  ["tv_east_95",[0]],
   ["tv_east_96",[0,1]],
   ["tv_east_97",[0,1]],
   ["tv_east_98",[0,1]],
@@ -42751,7 +42752,7 @@ const tripSupplyChoices=new Map([
   ["tv_east_mo4",[1,2]],
   ["tv_east_mo5",[0,2]],
   ["tv_east_mo6",[0,1]],
-  ["tv_east_mo7",[0,1,2]],
+  ["tv_east_mo7",[0,2]],
   ["tv_east_mo8",[1]],
   ["tv_east_mo9",[1]],
   ["tv_east_mo10",[0,1]],
@@ -42761,35 +42762,35 @@ const tripSupplyChoices=new Map([
   ["tv_east_mo14",[0]],
   ["tv_east_mo15",[0,1,2]],
   ["tv_east_mo16",[0,1]],
-  ["tv_east_mo17",[0,1]],
-  ["tv_east_mo18",[0,1,2]],
+  ["tv_east_mo17",[0]],
+  ["tv_east_mo18",[2]],
   ["tv_east_yao1",[0,1,2]],
   ["tv_east_yao2",[1,2]],
-  ["tv_east_yao3",[0,1]],
+  ["tv_east_yao3",[]], // 回答身世或回想母親畫像，原心境與衝關照舊
   ["tv_east_yao4",[1,2]],
   ["tv_east_yao5",[0,1]],
   ["tv_east_yao6",[1]],
   ["tv_east_yao7",[0,2]],
   ["tv_east_yao8",[0,1]],
   ["tv_east_yao9",[0,2]],
-  ["tv_east_yao10",[1,2]],
-  ["tv_east_yao11",[1]],
+  ["tv_east_yao10",[1]], // 未能成行或和談失敗，脫身不另補物
+  ["tv_east_yao11",[]],
   ["tv_east_yao12",[0,1,2]],
-  ["tv_east_yao13",[1]],
+  ["tv_east_yao13",[]],
   ["tv_east_yao14",[0,1]],
   ["tv_east_yao15",[0,1]],
   ["tv_east_yao16",[0,1]],
   ["tv_east_yao17",[0,1]],
   ["tv_east_101",[0,1]],
-  ["tv_east_102",[0,1]],
+  ["tv_east_102",[1]], // 只開啟後續故事，尚未結案
   ["tv_east_103",[0,1]],
   ["tv_east_104",[1,2]],
   ["tv_east_105",[0,1]],
   ["tv_east_106",[0,1]],
-  ["tv_east_107",[0,1]],
+  ["tv_east_107",[0]], // 只開啟後續故事，尚未結案
   ["tv_east_108",[0,1,2]],
   ["tv_east_109",[0,1]],
-  ["tv_east_110",[0,1]],
+  ["tv_east_110",[1]], // 只開啟後續故事，尚未結案
   ["tv_east_111",[0,1,2]],
   ["tv_east_112",[0,1,2]],
   ["tv_east_113",[0,1,2]],
@@ -42833,8 +42834,8 @@ const tripSupplyChoices=new Map([
   ["tn_en_cheng_3",[0,1,2]],
   ["tn_v2_ferry_4",[0,1]],
   ["tn_v2_lamp_4",[0,1,2,3]],
-  ["tn_v2_salvage_4",[0,1,2]],
-  ["tn_v2_turtle_4",[0,1,2]],
+  ["tn_v2_salvage_4",[0,1]], // 只收打撈費，箱子仍在船上
+  ["tn_v2_turtle_4",[0,1]], // 漁網尚未解完
   ["tn_v2_flood_4",[0,1,2,3]],
   ["tn_xs_xh_4",[0,1]],
   ["tn_rt_temple_4",[0,1,2]],
@@ -42910,18 +42911,18 @@ const tripSupplyChoices=new Map([
   ["y975",[0,1]],
   ["tv_north_1",[0,1]],
   ["tv_north_yao1",[0,1]],
-  ["tv_north_mo1",[0,1,2]],
+  ["tv_north_mo1",[0,2]],
   ["tv_north_mo2",[0,1,2]],
   ["tv_north_mo3",[0,1]],
   ["tv_north_mo4",[0,1,2]],
   ["tv_north_mo5",[0,1,2]],
-  ["tv_north_mo6",[0,1]],
+  ["tv_north_mo6",[0]],
   ["tv_north_mo7",[0,1]],
   ["tv_north_mo8",[0,2]],
   ["tv_north_mo9",[0,1,2]],
-  ["tv_north_mo10",[0,1]],
+  ["tv_north_mo10",[]],
   ["tv_north_mo11",[0,1]],
-  ["tv_north_mo12",[1,2]],
+  ["tv_north_mo12",[]],
   ["tv_north_mo13",[0,1]],
   ["tv_north_mo14",[0,1]],
   ["tv_north_mo15",[0,1]],
@@ -42932,10 +42933,10 @@ const tripSupplyChoices=new Map([
   ["tv_north_5",[0,1]],
   ["tv_north_6",[0,1]],
   ["tv_north_7",[0,1]],
-  ["tv_north_8",[0,1,2]],
+  ["tv_north_8",[0,2]],
   ["tv_north_9",[0,1]],
-  ["tv_north_10",[0,1,2]],
-  ["tv_north_11",[0,1,2]],
+  ["tv_north_10",[0,1]],
+  ["tv_north_11",[0,1]],
   ["tv_north_12",[0,2]],
   ["tv_north_13",[0,1]],
   ["tv_north_14",[0,1]],
@@ -42943,7 +42944,7 @@ const tripSupplyChoices=new Map([
   ["tv_north_16",[0,1]],
   ["tv_north_17",[0,1]],
   ["tv_north_18",[0,1]],
-  ["tv_north_19",[0,1,2]],
+  ["tv_north_19",[0,2]],
   ["tv_north_20",[0]],
   ["tv_north_21",[0,1]],
   ["tv_north_22",[0,1]],
@@ -42954,7 +42955,7 @@ const tripSupplyChoices=new Map([
   ["tv_north_27",[0,1]],
   ["tv_north_28",[0,1]],
   ["tv_north_29",[0,1]],
-  ["tv_north_30",[0,1]],
+  ["tv_north_30",[]],
   ["tv_north_31",[0,1]],
   ["tv_north_32",[0,1]],
   ["tv_north_33",[0,1]],
@@ -42980,8 +42981,8 @@ const tripSupplyChoices=new Map([
   ["tv_north_53",[0,1]],
   ["tv_north_54",[0,1,2]],
   ["tv_north_55",[0,1]],
-  ["tv_north_56",[0,1]],
-  ["tv_north_57",[0,1]],
+  ["tv_north_56",[1]],
+  ["tv_north_57",[1]],
   ["tv_north_58",[0,1]],
   ["tv_north_59",[0,1]],
   ["tv_north_60",[0,1]],
@@ -42989,8 +42990,8 @@ const tripSupplyChoices=new Map([
   ["tv_north_62",[0,1]],
   ["tv_north_63",[0,1]],
   ["tv_north_64",[0,1]],
-  ["tv_north_65",[0,1,2]],
-  ["tv_north_66",[0,2]],
+  ["tv_north_65",[1]],
+  ["tv_north_66",[]],
   ["tv_north_67",[0,1]],
   ["tv_north_68",[0,1,2]],
   ["tv_north_69",[0,1]],
@@ -43007,14 +43008,14 @@ const tripSupplyChoices=new Map([
   ["tv_north_80",[0,1]],
   ["tv_north_81",[0,1]],
   ["tv_north_82",[0,1]],
-  ["tv_north_83",[0,1,2]],
+  ["tv_north_83",[1]],
   ["tv_north_84",[0,1,2]],
   ["tv_north_85",[0,1]],
   ["tv_north_86",[0,1]],
   ["tv_north_87",[0,1]],
-  ["tv_north_88",[0,1]],
+  ["tv_north_88",[1]],
   ["tv_north_89",[0,2]],
-  ["tv_north_90",[0,1,2]],
+  ["tv_north_90",[1]],
   ["tv_north_91",[0,1]],
   ["tv_north_92",[0]],
   ["tv_north_93",[0,1]],
@@ -43022,29 +43023,29 @@ const tripSupplyChoices=new Map([
   ["tv_north_95",[0,1]],
   ["tv_north_96",[0,1]],
   ["tv_north_97",[0,1]],
-  ["tv_north_98",[0,1]],
+  ["tv_north_98",[0]],
   ["tv_north_99",[0,2]],
   ["tv_north_100",[0,1,2]],
   ["tv_north_yao2",[0,1]],
   ["tv_north_yao3",[1,2]],
   ["tv_north_yao4",[0,1,2]],
   ["tv_north_yao5",[0,1,2]],
-  ["tv_north_yao6",[0,1]],
-  ["tv_north_yao7",[0,1]],
+  ["tv_north_yao6",[]],
+  ["tv_north_yao7",[1]],
   ["tv_north_yao8",[0,1]],
   ["tv_north_yao9",[0,1]],
   ["tv_north_yao10",[0,1]],
-  ["tv_north_yao11",[0,1]],
-  ["tv_north_yao12",[0,1,2]],
-  ["tv_north_yao13",[0,2]],
+  ["tv_north_yao11",[1]],
+  ["tv_north_yao12",[1]],
+  ["tv_north_yao13",[0]], // 未能成行或和談失敗，脫身不另補物
   ["tv_north_yao14",[0,1,2]],
   ["tv_north_yao15",[0,1]],
   ["tv_north_yao16",[0,1]],
-  ["tv_north_yao17",[0,1]],
-  ["tv_north_101",[0,1,2]],
-  ["tv_north_102",[0,1]],
+  ["tv_north_yao17",[1]],
+  ["tv_north_101",[0,1]], // 只開啟後續故事，尚未結案
+  ["tv_north_102",[1]], // 只開啟後續故事，尚未結案
   ["tv_north_103",[0]],
-  ["tv_north_104",[0,1]],
+  ["tv_north_104",[0]], // 只開啟後續故事，尚未結案
   ["tv_north_105",[0,1]],
   ["tv_north_106",[0,1]],
   ["tv_north_107",[0,1]],
@@ -43169,7 +43170,7 @@ const tripSupplyChoices=new Map([
   ["hv你在井邊打水時，",[0,1]],
   ["hv村口掛滿了燈籠。",[]],
   ["hv你回到青石村，村",[]],
-  ["tv_home_1",[0,1]],
+  ["tv_home_1",[1]],
   ["tv_home_2",[0,1]],
   ["tv_home_3",[]],
   ["tv_home_4",[0,1]],
@@ -43178,24 +43179,24 @@ const tripSupplyChoices=new Map([
   ["tv_home_7",[0,1]],
   ["tv_home_8",[0,1]],
   ["tv_home_9",[2]],
-  ["tv_home_10",[1,2]],
+  ["tv_home_10",[]],
   ["tv_home_11",[0,1]],
   ["tv_home_12",[0,1]],
-  ["tv_home_13",[0,2]],
-  ["tv_home_14",[0,1]],
+  ["tv_home_13",[]],
+  ["tv_home_14",[1]],
   ["tv_home_15",[0,1]],
   ["tv_home_16",[0,1]],
   ["tv_home_17",[0,1]],
   ["tv_home_18",[0,1]],
   ["tv_home_19",[]],
-  ["tv_home_20",[0,1]],
+  ["tv_home_20",[1]],
   ["tv_home_21",[0,1]],
   ["tv_home_22",[]],
   ["tv_home_23",[0,1]],
   ["tv_home_24",[0,1]],
   ["tv_home_25",[0,2]],
   ["tv_home_26",[0,1]],
-  ["tv_home_27",[0,1]],
+  ["tv_home_27",[1]],
   ["tv_home_28",[0,1]],
   ["tv_home_29",[0,1]],
   ["tv_home_30",[]],
@@ -43214,12 +43215,12 @@ const tripSupplyChoices=new Map([
   ["tv_home_43",[0,1]],
   ["tv_home_44",[1]],
   ["tv_home_45",[0,2]],
-  ["tv_home_46",[0,1]],
+  ["tv_home_46",[0]],
   ["tv_home_47",[0,1]],
   ["tv_home_48",[0,1]],
   ["tv_home_49",[0,1]],
   ["tv_home_50",[0,2]],
-  ["tv_home_51",[0,1,2]],
+  ["tv_home_51",[1,2]],
   ["tv_home_52",[]],
   ["tv_home_53",[0,2]],
   ["tv_home_54",[0,1]],
@@ -43229,24 +43230,24 @@ const tripSupplyChoices=new Map([
   ["tv_home_58",[0,1]],
   ["tv_home_59",[0,1]],
   ["tv_home_60",[0,1]],
-  ["tv_home_61",[0,1]],
+  ["tv_home_61",[1]],
   ["tv_home_62",[0,1]],
   ["tv_home_63",[]],
   ["tv_home_64",[0,1,2]],
   ["tv_home_65",[0,1]],
   ["tv_home_66",[0,1,2]],
-  ["tv_home_67",[0,1,2]],
+  ["tv_home_67",[1]],
   ["tv_home_68",[0,1,2]],
   ["tv_home_69",[0]],
   ["tv_home_70",[0,1]],
-  ["tv_home_71",[0,1]],
+  ["tv_home_71",[0]],
   ["tv_home_72",[0,1]],
   ["tv_home_73",[0,1]],
   ["tv_home_74",[0,1]],
-  ["tv_home_75",[0,1]],
+  ["tv_home_75",[1]],
   ["tv_home_76",[0,1]],
   ["tv_home_77",[0,1]],
-  ["tv_home_78",[0,1]],
+  ["tv_home_78",[1]],
   ["tv_home_79",[0,1]],
   ["tv_home_80",[0,1,2]],
   ["tv_home_81",[0,1]],
@@ -43269,7 +43270,7 @@ const tripSupplyChoices=new Map([
   ["tv_home_98",[0,1,2]],
   ["tv_home_99",[0,1]],
   ["tv_home_100",[0,1,2]],
-  ["tv_home_mo1",[0,1]],
+  ["tv_home_mo1",[1]],
   ["tv_home_mo2",[0,1,2]],
   ["tv_home_mo3",[]],
   ["tv_home_mo4",[1,2]],
@@ -43278,7 +43279,7 @@ const tripSupplyChoices=new Map([
   ["tv_home_mo7",[0,1]],
   ["tv_home_mo8",[0,1,2]],
   ["tv_home_mo9",[0,1,2]],
-  ["tv_home_mo10",[0,1,2]],
+  ["tv_home_mo10",[0]],
   ["tv_home_mo11",[0,1,2]],
   ["tv_home_mo12",[0,1]],
   ["tv_home_mo13",[]],
@@ -43290,7 +43291,7 @@ const tripSupplyChoices=new Map([
   ["tv_home_yao3",[]],
   ["tv_home_yao4",[]],
   ["tv_home_yao5",[0,1,2]],
-  ["tv_home_yao6",[0,1]],
+  ["tv_home_yao6",[1]],
   ["tv_home_yao7",[0,1]],
   ["tv_home_yao8",[1]],
   ["tv_home_yao9",[0,1]],
@@ -43303,13 +43304,13 @@ const tripSupplyChoices=new Map([
   ["tv_home_yao16",[]],
   ["tv_home_102",[]],
   ["tv_home_103",[1]],
-  ["tv_home_104",[0,1,2]],
+  ["tv_home_104",[1,2]], // 只開啟後續故事，尚未結案
   ["tv_home_105",[0,1]],
   ["tv_home_106",[]],
   ["tv_home_107",[0,1]],
   ["tv_home_108",[0,1]],
   ["tv_home_109",[]],
-  ["tv_home_110",[0,1]],
+  ["tv_home_110",[1]], // 只開啟後續故事，尚未結案
   ["tv_home_111",[0]],
   ["nt_home_o1",[0,1]],
   ["nt_home_o3",[0,1]],
@@ -43439,7 +43440,10 @@ function rtGate(e,r,st){e.openAt=[r,st];const c0=e.c;e.c=()=>rtAt(r,st)&&(!c0||c
 for(const id in RT_STAGE){const [r,st]=RT_STAGE[id],e=EVENTS.find(x=>x.tnId===id&&x.tnSeg===1);rtGate(e,r,st);e.rk=r}
 {const L=['草叢裡插著三塊木牌','獨木橋兩頭各站著','一個獵人的腿被自己','兩名元嬰修士在江面','夜裡，你的神識掃過','清河忽然往回流了','渡口有個老畫師，四'],AT=[[2,0],[2,1],[2,2],[4,0],[4,1],[4,2],[4,3]];
   L.forEach((p,i)=>{const e=EVENTS.find(x=>/^tv_(valley|east)_/.test(x.id)&&evTx(x).startsWith(p));rtGate(e,...AT[i]);e.rk=AT[i][0]})}
-for(const e of EVENTS)if(RT_STAGE[e.tnId]||e.openAt&&e.rk)e.fixedReward=true;
+// 兩處母親畫像保留原定心境與衝關。借種人全程照守苗結果，避免另抽機緣或多領一份藥。
+for(const e of EVENTS){
+  if(RT_STAGE[e.tnId]||e.openAt&&e.rk||e.tnId==='v2_seed'||e.id==='tv_east_yao3'||e.id==='tv_home_yao12')e.fixedReward=true;
+}
 /* 清河渡口原有的內容很多：煉氣初期先開一批，之後每個小境界再開一些，一路開到金丹 */
 const EAST_FIRST=24,EAST_TALE=8;let eastOpen=false;
 function eastPools(){

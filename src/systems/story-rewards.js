@@ -31,7 +31,10 @@ function rtGate(e,r,st){e.openAt=[r,st];const c0=e.c;e.c=()=>rtAt(r,st)&&(!c0||c
 for(const id in RT_STAGE){const [r,st]=RT_STAGE[id],e=EVENTS.find(x=>x.tnId===id&&x.tnSeg===1);rtGate(e,r,st);e.rk=r}
 {const L=['草叢裡插著三塊木牌','獨木橋兩頭各站著','一個獵人的腿被自己','兩名元嬰修士在江面','夜裡，你的神識掃過','清河忽然往回流了','渡口有個老畫師，四'],AT=[[2,0],[2,1],[2,2],[4,0],[4,1],[4,2],[4,3]];
   L.forEach((p,i)=>{const e=EVENTS.find(x=>/^tv_(valley|east)_/.test(x.id)&&evTx(x).startsWith(p));rtGate(e,...AT[i]);e.rk=AT[i][0]})}
-for(const e of EVENTS)if(RT_STAGE[e.tnId]||e.openAt&&e.rk)e.fixedReward=true;
+// 兩處母親畫像保留原定心境與衝關。借種人全程照守苗結果，避免另抽機緣或多領一份藥。
+for(const e of EVENTS){
+  if(RT_STAGE[e.tnId]||e.openAt&&e.rk||e.tnId==='v2_seed'||e.id==='tv_east_yao3'||e.id==='tv_home_yao12')e.fixedReward=true;
+}
 /* 清河渡口原有的內容很多：煉氣初期先開一批，之後每個小境界再開一些，一路開到金丹 */
 const EAST_FIRST=24,EAST_TALE=8;let eastOpen=false;
 function eastPools(){
