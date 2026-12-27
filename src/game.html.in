@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.108"}
+html.jx-test{--jx-test:"-test.109"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="戰報顯示實際扣血，守關預覽標出材料原色。試玩選單新增近期功能。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.111</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="用完道具後出招鍵維持原位。戰報顯示實際扣血，守關預覽標出材料原色。試玩選單新增近期功能。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.112</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1072,7 +1072,11 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.duel .main button.go,.duel .main .go small{background:none;color:var(--gilt)}
 .duel .main .go i{border-color:#ffdc90;outline-color:#e3b771;background:radial-gradient(#614929,#392916);box-shadow:0 0 14px #eaba6033}
 .duel .main .go i:before{background:#ffe29a}
-.duel .its{min-height:var(--kit);align-items:stretch;gap:4px;padding-top:2px}
+/* 道具耗盡也保留原列高。橫排留 44px 按鍵和 3px 邊距，直排再按圖示及兩行文字計算。 */
+.duel .its{min-height:max(47px,var(--kit));align-items:stretch;gap:4px;padding-top:2px}
+@media(min-height:651px){
+.duel .its{min-height:max(var(--kit),calc(var(--eye) + 10px + 2.5 * var(--tip)))}
+}
 .duel .its button{gap:3px;justify-content:center;font-size:var(--tip)}
 .duel .its button span{min-width:0;max-width:100%}.duel .its small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duel .its i{height:calc(var(--eye) + 5px);width:calc(var(--eye) + 5px);padding:3px;outline:none}
