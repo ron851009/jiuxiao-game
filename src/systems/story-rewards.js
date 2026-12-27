@@ -65,9 +65,24 @@ function tripInventory(a,e){
      tripKeepsakeOnly.has(e.tnId||e.id)||!(tripOrdinary(e)||tripKind(e)==='single'))return null;
   const first=e.tnId&&stIx()[e.a][e.tnId][1],rank=e.rk||e.tnR||first?.rk||first?.tnR||SV2[e.tnId]?.r||S.realm;
   return {a:a.id,r:Math.max(1,Math.min(6,S.realm,rank)),late:S.realm===rank&&S.stage>=2,
+    inj:S.inj||0,ins:S.ins||0,runes:S.tal?.runes?.length||0,
     bag:{...S.bag},arts:S.arts?.length||0,pets:S.pets?.length||0};
 }
-function tripSupplyEnd(b,e,c,label,won,out){
+function tripChoiceCompleted(b,e,c,j,won,result){
+  if(!tripSupplyChoices.get(e.id)?.includes(j)||c.pause||won===false||!result?.trim())return false;
+  if(e.tv)return tvLastOk;
+  // 早期手寫事件沒有 tvLastOk。部分考驗失敗不會受傷，須核對本次實際習得的成果。
+  if((S.inj||0)>b.inj)return false;
+  switch(e.id){
+    case '一面石壁刻滿模糊的劍':
+    case '古松下擺著一局殘棋，':
+    case '大殿中央立著一面照心':
+    case '霧中迷陣。你走了半天':return (S.ins||0)>b.ins;
+    case '石壁上嵌著幾張殘符，':return (S.tal?.runes?.length||0)>b.runes;
+  }
+  return true;
+}
+function tripSupplyEnd(b,e){
   if(!b||S.pendJ)return '';
   const st=e.tnId&&S.tn?.[e.tnId];
   if(e.tnId?st?.s!==e.tnSeg:!S.evDone?.[e.id])return '';
@@ -79,8 +94,7 @@ function tripSupplyEnd(b,e,c,label,won,out){
   if(st&&(!st.x||st.s!==TNP[e.tnId].segs||st.hadItem))return '';
   // 妖市 test.4 的 g 單獨表示第三段已收禮，不能因為舊檔沒有 hadItem 再補。
   if(e.tnId==='v2_feast'&&st?.f?.includes('g')&&!/[hc]/.test(st.f))return '';
-  if(won===false||e.tv&&!tvLastOk||c.pause||!out?.trim()||!label?.trim()||
-     /^(?:什麼也不做|不做什麼|不予理會|當作沒看見|轉身就走|悄悄走開|回頭離去|改日|婉拒|拒絕|離開|撤離|退出|路過|不去|不管|不理|不插手|不參與|不接|不買|不打擾|無視|放棄|略過|繞開|轉身離|袖手|走開|直接走|走了|算了|逃離|告辭)|改日再來|(?:默默|自行|直接)離開/.test(label))return '';
+  if(!b.completed)return '';
   const row=tripSupply[b.a],id=row[b.r].split(' ')[st&&b.late?1:0];
   give(id);
   if(st){st.hadItem=1;st.supply=id}

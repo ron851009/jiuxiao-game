@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.101"}
+html.jx-test{--jx-test:"-test.102"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="七地單次事件補足委託緣由和選擇代價，黑霧山的救援、萬妖嶺的借眼依前情銜接。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.104</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="七地結案按實際選擇補給，婉拒、離開和親情回憶保留原有結果。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.105</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1456,7 +1456,10 @@ function choose(j,force){
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
   const c3=S.bag.core3||0;
   const carried=tripInventory(curArea,ev);
-  const won=forcedFight;let r=c.r();evSettle(ev,label,won);if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;
+  const won=forcedFight;let r=c.r();
+  // 先記本次選擇結果，避免路上拾取、心得等後加文字把空結果變成成功。
+  if(carried)carried.completed=!!label?.trim()&&tripChoiceCompleted(carried,ev,c,j,won,r);
+  evSettle(ev,label,won);if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;
   if(!S.dead&&!ev.sv32&&!ev.fixedReward)r+=craftFixAfter(label,r,cfx0);
   const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0){S.org.completed=(S.org.completed||0)+1;(S.cnt??={}).fateTk=(S.cnt.fateTk||0)+1}
   if(!S.dead&&curTask)r=tkJoin(r,taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0));
@@ -1493,7 +1496,7 @@ function choose(j,force){
       r+=`\n神識一掃，在偏僻石縫裡多發現了一株${ITEMS[drop].n}。`;
     }
   }
-  r+=tripSupplyEnd(carried,ev,c,label,won,r);
+  r+=tripSupplyEnd(carried,ev);
   if(ev.tnId)settleStorySegment(ev);
   showResult(r,{main:ev.pri||TNP[ev.tnId]?.main||ev===CHILDEV});
   if(ev.tnId)echoRecord(ev,label);
@@ -5217,6 +5220,7 @@ function TVX(a,key,src){const n0=EVENTS.length;TV(a,src);for(const e of EVENTS.s
 /* @jx:events/night-ruin */
 /* @jx:events/night-beast */
 /* @jx:events/field-tales */
+/* @jx:systems/supply-choices */
 /* @jx:systems/story-rewards */
 /* @jx:systems/night-home */
 /* @jx:systems/night-north */

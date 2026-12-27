@@ -892,6 +892,11 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     _v = [_re.search(r"jiuxiao-pwa-v([\d.]+)'", _sw)[1], _re.search(r"'(-test\.\d+)'", _sw)[1]]
     _w = [_re.search(r'jx-release">V([\d.]+)<', _ht)[1], _re.search(r'--jx-test:"(-test\.\d+)"', _ht)[1]]
     check(_v == _w, f'快取名稱與畫面上的版本號、測試版號一致 {_v} {_w}')
+    # V17.6.105-test.102。四個離開與親情案例，實際手機抽選和重開另見 supply_choices.py。
+    slots = ev("""['tv_east_mo3','tv_home_34','tv_home_yao10','一隊押送糧草的士兵陷',
+                   'tv_east_mo12','tv_east_mo13'].map(id=>tripSupplyChoices.get(id))""")
+    check(slots == [[0, 1], [0, 1], [], [0], [1], [0, 1, 2]],
+          '快步離開、繞過去、母親往事與起身離開不補物，完成救援才離開仍可補物')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

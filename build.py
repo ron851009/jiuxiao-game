@@ -477,6 +477,7 @@ SYSTEM_ANCHORS = {
     'dragon-migration': b'function xsMigrate(',
     'set-market': b'function xsPool(',
     'set-events': b"else if(t==='xhjia')",
+    'supply-choices': b'const tripSupplyChoices=',
     'story-rewards': b'const RT_STAGE=',
     'night-home': b'const night_home_open = ',
     'night-north': b'const night_north_open = ',
