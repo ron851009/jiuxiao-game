@@ -87,7 +87,7 @@ function pgBattle(c){
   }
   const qty=xs=>xs.reduce((n,x)=>n+S.bag[x.dataset.id.slice(2)],0);
   const kit=(pill?tools('pill','丹藥',pqCount('heal')+' 顆'):'')+(fu.length?tools('talisman','符籙',qty(fu)+' 張'):'')+
-    (!active&&pan.length?tools('pan','陣盤',qty(pan)+' 面'):'')+(gd?tools('gx','守關技',gx?esc(GUARD[gd].act.t):'本戰已用',!gx):'');
+    (!active&&pan.length?tools('pan','陣盤',qty(pan)+' 面'):'')+(gd?tools('gx','守關技',gx?'每戰一次':'本戰已用',!gx):'');
   dock.innerHTML=`<button type="button" class="du-line" data-du="log"><b>${b.turn?"上回戰報":"戰報"}</b><span>${esc(b.log.at(-1)||'查看戰況')}</span><em>展開 〉</em></button>
     <div class="du-aid">${support||`<span>${quick?'首回合可選速戰速決':'防禦可減傷六成，並回復 20 靈力'}</span>`}</div>
     <div class="main"></div><div class="its">${kit||'<span>本回合沒有其他道具</span>'}</div><div class="esc"></div>`;
@@ -104,7 +104,14 @@ function pgBattle(c){
   const last=dock.querySelector('.esc');
   if(out.length>1)last.innerHTML=`<button type="button" data-du="flee">${btIcon('flee')}撤退／脫身 〉</button>`;
   else if(out.length){const x=out[0];x.insertAdjacentHTML('afterbegin',btIcon('flee'));last.append(x)}
-  if(quick){quick.querySelector('b').insertAdjacentHTML('afterbegin',btIcon('quick'));last.append(quick)}
+  if(quick){
+    // 說明留在速戰按鈕外，點說明不會直接結算。
+    const quickNote=quick.querySelector('small');
+    quickNote.id='du-quick-note';quickNote.textContent=quickNote.textContent.replace('・','\n');
+    quick.setAttribute('aria-describedby',quickNote.id);
+    quick.querySelector('b').insertAdjacentHTML('afterbegin',btIcon('quick'));
+    last.append(quick,quickNote);
+  }
   else last.append(pgEl('<span>每回合回復 8 靈力</span>'));
   btSheet(c,dock,views);pgFought=true;
 }

@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.106"}
+html.jx-test{--jx-test:"-test.107"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="戰鬥畫面換上專屬招式圖示。點開戰報或選擇道具不會消耗回合。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.109</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="守關技與速戰速決已分開。點守關技可先看完整招式與效果，返回不消耗回合。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.110</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1054,7 +1054,7 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .duel .du-line{gap:10px;max-width:100%;font-size:var(--tip);min-height:44px}
 .du-line span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .du-line em,.du-line b{font-style:normal;color:var(--gilt);white-space:nowrap}
-.duel .du-aid{height:var(--assist);gap:6px;padding-bottom:5px}
+.duel .du-aid{min-height:var(--assist);gap:6px;padding-bottom:5px}
 .du-aid>span,.duel .its>span,.duel .esc>span{font-size:var(--tip);color:#d7be91}
 .duel .du-aid button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;text-align:left;border:1px solid #577b68;border-radius:10px;background:#182d24;color:#e1f2dd;min-height:44px}
 .duel .du-aid button[data-du=pan]{background:#282435;border-color:#766885;color:#f1defe}
@@ -1072,20 +1072,20 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .card.duel .main button.go,.duel .main .go small{background:none;color:var(--gilt)}
 .duel .main .go i{border-color:#ffdc90;outline-color:#e3b771;background:radial-gradient(#614929,#392916);box-shadow:0 0 14px #eaba6033}
 .duel .main .go i:before{background:#ffe29a}
-.duel .its{height:var(--kit);gap:1px}
-.duel .its button{gap:3px;justify-content:center;height:100%;font-size:var(--tip)}
+.duel .its{min-height:var(--kit);align-items:stretch;gap:4px;padding-top:2px}
+.duel .its button{gap:3px;justify-content:center;font-size:var(--tip)}
+.duel .its button span{min-width:0;max-width:100%}.duel .its small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duel .its i{height:calc(var(--eye) + 5px);width:calc(var(--eye) + 5px);padding:3px;outline:none}
 .duel .its small{display:block;color:#c5c6ae;line-height:1.18}
-.duel .esc{justify-content:space-between;gap:4px;min-height:44px}
+.duel .esc{justify-content:center;gap:clamp(8px,3vw,20px);min-height:44px;margin-top:6px;border-top:1px solid #856e49}
+.duel .esc>span{margin-left:auto}
 .duel .esc button{display:flex;align-items:center;font-size:var(--tip);font-weight:bold;gap:3px;color:#ebd4ad}
-.duel .esc button[data-id=quick]{margin-left:auto;color:var(--gilt)}
+.duel .esc button[data-id=quick]{color:var(--gilt);padding:0 6px;border:1px solid #856e49;border-radius:8px}
 .duel .esc small{font-size:11px;font-weight:400}.duel .esc svg{width:20px;height:20px}
-.duel .esc [data-id=quick]{display:grid;grid-template-columns:auto;gap:0;justify-items:end}
 .duel .esc [data-id=quick] b{display:flex;align-items:center;gap:4px}
-.duel .esc [data-id=quick] small{grid-column:1/-1;color:#dec8a1;font-size:11px}
+.duel .esc #du-quick-note{color:#dec8a1;white-space:pre-line;text-align:left;line-height:1.4}
 .duel .esc [data-id=yield]{gap:4px}
 .duel .esc [data-id=yield] small{display:none}
-.duel .esc>span:only-child{margin-left:auto}
 .duel .du-view p{margin:3px 0}
 .duel .main button[data-id=skill] b{display:flex;align-items:center;justify-content:center}
 .duel .main button[data-id=skill] span{line-height:1.1}
@@ -1096,15 +1096,16 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .duel .du-aid button b{font-size:calc(var(--tip) + 1px)}
 .duel .du-aid button:not(:only-child) small{font-size:11px}
 .duel .du-aid button:not(:only-child) span{white-space:nowrap}
+.duel .du-aid button:not(:only-child) span>*{text-overflow:ellipsis;overflow:hidden}
 .duel .du-aid button:not(:only-child) b{font-size:var(--tip)}
 .duel .du-aid button:not(:only-child) i{width:26px;height:26px}
 .duel .du-view .du-report{display:flex;flex-direction:column}
 .duel .du-report .intent{order:2}
-.card.duel .du-sheet{position:absolute;inset:auto 0 0;z-index:5;max-height:calc(100% - var(--safe-top) - 12px);display:flex;flex-direction:column;gap:10px;background:#111f1b;color:var(--paper);border-top:2px solid #b3935a;padding:10px var(--gap) calc(14px + var(--safe-bot));box-shadow:0 -8px 38px #02040388}
+.card.duel .du-sheet{margin:0;position:absolute;inset:auto 0 0;z-index:5;max-height:calc(100% - var(--safe-top) - 12px);display:flex;flex-direction:column;gap:10px;background:#111f1b;color:var(--paper);border-top:2px solid #b3935a;padding:10px var(--gap) calc(14px + var(--safe-bot));box-shadow:0 -8px 38px #02040388}
 .card.duel [hidden]{display:none!important}
 .du-sheet header{display:flex;align-items:center;justify-content:space-between;font-size:18px;color:var(--gilt);flex:none}
 .duel .du-sheet button{border:1px solid #879b83;border-radius:9px;padding:8px 14px;background:#20372e;font-size:15px}
-.du-view{display:grid;grid-template-columns:1fr;gap:8px;overflow-y:auto;overscroll-behavior:contain}
+.du-view{display:grid;min-height:0;grid-template-columns:minmax(0,1fr);gap:8px;overflow-y:auto;overscroll-behavior:contain}
 .du-view>button{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.du-view small{font-size:14px;color:#cfdece}
 .du-report{line-height:1.5;text-align:left}.card .du-report .blog{max-height:none;min-height:0;height:auto;overflow:visible;padding:0;color:#e7efde;font-size:15px}
 .du-report .blog p{padding:7px 0;border-bottom:1px solid #394b42}.du-report .intent{color:var(--gilt)}
@@ -1130,8 +1131,29 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .duel .main b{font-size:14px}.duel .main small{font-size:10.5px}.duel .main b span{margin-left:2px;font-size:10px}
 .duel .du-aid button{gap:3px}.duel .du-aid button:not(:only-child) small{font-size:10px}.duel .du-aid button:not(:only-child) i{width:21px;height:21px}.duel .its i{width:24px;height:24px;padding:1px}
 }
-@media(max-height:520px) and (orientation:portrait){
-.card.pg.pg-scene.duel{--orb:42px;--kit:44px;--assist:44px}.duel .main{padding-block:3px}
+@media(max-height:520px) and (orientation:landscape) and (max-width:550px){
+.card.pg.pg-scene.duel{grid-template-columns:minmax(0,39fr) minmax(0,61fr);--gap:6px}
+.card.duel .du-sheet{left:39%}
+.duel .its i{width:20px;height:20px}
+}
+@media(max-height:550px) and (orientation:portrait){
+/* 短螢幕將戰報入口與支援列並排，保留完整出招區。 */
+.card.pg.pg-scene.duel{--orb:44px;--kit:44px;--assist:44px}
+.duel .pg-bt{grid-template-columns:52px minmax(0,1fr);column-gap:5px}
+.duel .pg-bt>:is(.main,.its,.esc){grid-column:1/-1}
+.duel .main{padding-block:4px}
+.duel .du-line{display:grid;gap:0;justify-items:center}
+.duel .du-line span,.duel .du-aid button:only-child:after{display:none}
+.duel .du-aid{padding-bottom:2px}
+.duel .du-aid button:not(:only-child) i{width:17px;height:17px}
+.duel .du-aid button:not(:only-child) b{font-size:11px}
+.card.duel .pg-hd .foe{flex-direction:row-reverse;align-items:center;gap:6px}
+.duel .foe>i{flex:1;margin:0}
+.card.pg.duel .du-stage{overflow-y:auto}
+.duel .du-stage .pg-hd{margin-bottom:72px}
+@supports (height:1cqh){
+.card.pg.duel.boss .pg-art{--shift:max(calc(100cqh - var(--ih)),calc(max(103px,50cqh - 21px) + var(--safe-top)*.5 - var(--ih)*var(--du-face,.18)));top:var(--shift);height:calc(100% - var(--shift))}
+}
 }
 @media(min-height:660px) and (min-width:360px){
 .card.pg.pg-scene.duel{--tip:clamp(13px,.82rem,16px);--cap:clamp(18px,1.14rem,21px)}
@@ -46153,7 +46175,7 @@ function pgBattle(c){
   }
   const qty=xs=>xs.reduce((n,x)=>n+S.bag[x.dataset.id.slice(2)],0);
   const kit=(pill?tools('pill','丹藥',pqCount('heal')+' 顆'):'')+(fu.length?tools('talisman','符籙',qty(fu)+' 張'):'')+
-    (!active&&pan.length?tools('pan','陣盤',qty(pan)+' 面'):'')+(gd?tools('gx','守關技',gx?esc(GUARD[gd].act.t):'本戰已用',!gx):'');
+    (!active&&pan.length?tools('pan','陣盤',qty(pan)+' 面'):'')+(gd?tools('gx','守關技',gx?'每戰一次':'本戰已用',!gx):'');
   dock.innerHTML=`<button type="button" class="du-line" data-du="log"><b>${b.turn?"上回戰報":"戰報"}</b><span>${esc(b.log.at(-1)||'查看戰況')}</span><em>展開 〉</em></button>
     <div class="du-aid">${support||`<span>${quick?'首回合可選速戰速決':'防禦可減傷六成，並回復 20 靈力'}</span>`}</div>
     <div class="main"></div><div class="its">${kit||'<span>本回合沒有其他道具</span>'}</div><div class="esc"></div>`;
@@ -46170,7 +46192,14 @@ function pgBattle(c){
   const last=dock.querySelector('.esc');
   if(out.length>1)last.innerHTML=`<button type="button" data-du="flee">${btIcon('flee')}撤退／脫身 〉</button>`;
   else if(out.length){const x=out[0];x.insertAdjacentHTML('afterbegin',btIcon('flee'));last.append(x)}
-  if(quick){quick.querySelector('b').insertAdjacentHTML('afterbegin',btIcon('quick'));last.append(quick)}
+  if(quick){
+    // 說明留在速戰按鈕外，點說明不會直接結算。
+    const quickNote=quick.querySelector('small');
+    quickNote.id='du-quick-note';quickNote.textContent=quickNote.textContent.replace('・','\n');
+    quick.setAttribute('aria-describedby',quickNote.id);
+    quick.querySelector('b').insertAdjacentHTML('afterbegin',btIcon('quick'));
+    last.append(quick,quickNote);
+  }
   else last.append(pgEl('<span>每回合回復 8 靈力</span>'));
   btSheet(c,dock,views);pgFought=true;
 }

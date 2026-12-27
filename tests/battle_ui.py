@@ -203,6 +203,50 @@ def run(browser, screens):
         check(loc in p.locator('.pg-hd').inner_text() and p.locator('[data-id=flee],[data-id=dun],[data-id="t:fy"]').count()==0,loc+' 禁遁禁封妖')
         act('yield')
         check(ev('!BT&&S.org.db.done===1&&S.bag.dun===3'),loc+' 認輸')
+    # 守關技長名原會蓋到速戰。用實際觸控測試，瀏覽器有時會把空白點位吸到旁邊的按鈕。
+    for guard,realm,route in [
+        ('huashen',5,['#h2 [data-h=break]']),
+        ('ruin',3,['#h2 [data-h=explore]','#card [data-m=place][data-id=ruin]'])
+    ]:
+        viewport(360,740)
+        setup(PET+';'+PAN+f";S.realm={realm};S.stage=3;S.xj=80;S.law={{fire:1}};S.xw=need();S.stones=99999")
+        for target in route+['#card [data-m=gdopen]',f'#card [data-m=gdgo][data-id="{guard}:0"]','#card [data-m=ch]']:
+            tap(target)
+        expect(p.locator('.duel .main')).to_be_visible()
+        check(ev(f"BT.gd.id==='{guard}'&&BT.turn===0"),guard+' 進入第一難度')
+        before=ev("JSON.stringify([S.bag,BT,localStorage])")
+        for y in [703,709]:
+            p.touchscreen.tap(306,y)
+            p.wait_for_timeout(150)
+            check(before==ev("JSON.stringify([S.bag,BT,localStorage])") and not p.locator('.du-sheet').is_visible(),guard+f' 舊誤觸點 306,{y}')
+        for w,h in [(360,740),(320,568),(568,320),(320,480),(480,320)]:
+            viewport(w,h)
+            fit(guard+str((w,h)))
+            rect=p.locator('[data-du=gx]').bounding_box()
+            quick=p.locator('[data-id=quick]').bounding_box()
+            assert quick['y']>=rect['y']+rect['height']+6
+            p.touchscreen.tap(rect['x']+rect['width']/2,rect['y']+rect['height']-3)
+            for field in ['t','s']:
+                expect(p.locator('.du-sheet [data-id=gx]')).to_contain_text(ev('GUARD[BT.gd.id].act.'+field))
+            back()
+        select('talisman')
+        for w,h in [(320,480),(480,320),(320,568),(568,320)]:
+            viewport(w,h)
+            check(p.locator('.du-sheet').evaluate("""sheet=>{
+                const view=sheet.querySelector('.du-view:not([hidden])');
+                view.scrollTop=view.scrollHeight;
+                const btn=view.lastElementChild,r=btn.getBoundingClientRect();
+                return Math.abs(sheet.getBoundingClientRect().bottom-innerHeight)<1 &&
+                  document.elementFromPoint(r.x+r.width/2,r.bottom-3)?.closest('button')===btn;
+            }"""),guard+str((w,h))+' 面板貼底、末項可點')
+        back()
+        check(before==ev("JSON.stringify([S.bag,BT,localStorage])"),guard+' 旋轉與返回不費回合')
+        select('gx')
+        act('gx')
+        expect(p.locator('[data-du=gx]')).to_be_disabled()
+        check(ev("BT.turn===1&&BT.gd.used===1&&!document.querySelector('[data-id=quick]')"),guard+' 出招一次、收起速戰')
+        fit(guard+' 守關技已用')
+    viewport(390,844)
     check(not errors,'無腳本錯誤')
     ctx.close()
 
