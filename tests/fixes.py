@@ -929,6 +929,34 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     }finally{[S,curArea,curEv]=old}})()""")
     check(tiers == [[True, True, {item: 1}] for item in ('core3', 'core4', 'core4') for _ in range(3)],
           '雷雨夜護妖的護送與奪囊正文不寫死階級，三境結算行與背包一致')
+    # test.108：使用原始分支文字確認多句前情與正文只會出現一次。
+    recap=ev(r'''(()=>{const old=S;try{
+      S=newChar('雲霓');S.m=48;const out=[];
+      for(const f of ['a','b','ac','bd']){
+        const id='nt_north_g144',e=svSeg(id,f.length+1);
+        S.tn={[id]:{s:f.length,m:12,x:0,f,h:[]}};
+        const body=gx(e.t),first=body.split('\n')[0],rest=body.slice(first.length).trimStart();
+        S.tn[id].h.push(first.slice(0,60));
+        const prev=tripRecap(TOURS.find(x=>x.id==='north'),e);
+        const [shown,next]=storyDisplay(prev,body);
+        out.push(shown==='3 年前，'+first&&next===rest&&!!rest);
+      }
+      return out;
+    }finally{S=old}})()''')
+    check(all(recap),f'風箏上的村名：四個分支保留時間與新段落、相同前情只顯示一次 {recap}')
+    check(ev(r'''[storyDisplay('上回，信還在。','信還在他手上。'),storyDisplay('船已到。','船已到。'),
+                storyDisplay('你回到渡口。\n靈石+10','你回到渡口。河面起霧了。')]''') ==
+          [['上回，信還在。','信還在他手上。'],['','船已到。'],['你回到渡口。\n靈石+10','河面起霧了。']], '相似文字、整段重複、前次報酬各自保留正確內容')
+    check(ev("[0,1].map(stun=>hitShown({intent:{k:'guard'},ehp:80,stun},16)).concat([hpDrop(7.4,16),hpDrop(75.8,5.4)])")==[8,16,7,6],
+          '戰報與血條一致，守勢減半、受困不減、溢傷與小數')
+    check(ev("gdLootTxt({core4:1})==='四階妖丹×1'&&gdLootTxt({core4:1},true)===tnm(5,'四階妖丹')+'×1'&&gdLootTxt({core5:1},true)===tnm(6,'五階妖丹')+'×1'"),
+          '守關預覽沿用四、五階妖丹原色，結算純文字不帶標籤')
+    check(ev(r'''lootRecord('四階妖丹、五階妖丹、龍鱗碎片')===['core4','core5','dscale'].map(k=>tnm(itGr(k),ITEMS[k].n)).join('、')&&lootRecord('<b>')==='&lt;b&gt;' '''),
+          '修仙紀事與行囊的戰利品同色，文字仍跳脫')
+    check(ev(r'''(()=>{const old=S;try{
+        S=Object.assign(newChar('河清'),{race:'ren',sex:'m',realm:4,stage:1,xw:1,fate:{id:'free'}});
+        renderMqBar();const line=h2Line();return [line.tag,line.go];
+    }finally{S=old}})()''')==['任務','mq'],'首頁可領里程碑的標籤對應任務頁，導向沿用 mq')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

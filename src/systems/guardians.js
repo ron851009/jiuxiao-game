@@ -153,7 +153,7 @@ function gdLoot(id,t,m={}){
   return L;
 }
 const gdScale=t=>S.realm<4&&t<2?0:[6,12,20][t];// 萬妖嶺：龍鱗碎片機率
-const gdLootTxt=L=>Object.entries(L).map(([k,n])=>`${ITEMS[k].n}×${n}`).join('、');
+const gdLootTxt=(L,preview=false)=>Object.entries(L).map(([k,n])=>`${preview?tnm(itGr(k),ITEMS[k].n):ITEMS[k].n}×${n}`).join('、');
 /* 首勝專屬：每世一次 */
 const GD_FIRST={
   valley:['靈泉之氣一份，自選用處',()=>{S.gd.yl=1;return '熊妖用爪子捧了一捧泉水給你。這份靈泉之氣不佔每年的引靈次數，回百草谷可以選用在哪裡。'}],
@@ -166,7 +166,7 @@ const GD_FIRST={
   home:['全村謝禮：百年紫參×2、名聲+5、因果+3',()=>{give('ginseng',2);S.fame=(S.fame||0)+5;S.karma=(S.karma||0)+3;return '村裡最老的藥農，從箱底翻出兩株捨不得賣的紫參。得百年紫參×2、名聲+5、因果+3。'}]
 };
 const gdPayN=(id,t)=>id==='home'?`謝禮 ${Math.round(gdPay(t)*.6)} 靈石`:`懸賞 ${gdPay(t)} 靈石`;
-const gdPrizeTxt=(id,t)=>gdP(id).tour?`${gdPayN(id,t)}・名聲+${gdFm(t)}`:gdLootTxt(gdLoot(id,t))+(id==='beast'&&gdScale(t)?`・龍鱗碎片 ${gdScale(t)}%`:'');
+const gdPrizeTxt=(id,t)=>gdP(id).tour?`${gdPayN(id,t)}・名聲+${gdFm(t)}`:gdLootTxt(gdLoot(id,t),true)+(id==='beast'&&gdScale(t)?`・龍鱗碎片 ${gdScale(t)}%`:'');
 
 /* 地點頁的按鈕 */
 const P0=id=>!!gdP(id).tour;
@@ -245,10 +245,10 @@ function gdEnd(id,t,ok,pick){
 function gdAct(b){
   const A=GUARD[b.gd.id].act;b.gd.used=1;const f=Math.pow(bpr(),.2)*(b.k||1);
   if(A.k==='yin'){b.yin=2;b.log.push(A.ok+'。');return 0}
-  if(A.k==='talk'){if(Math.random()*100<gdTalk()){const d=17*f*1.9;b.log.push(`${A.ok}，戰意大減（${Math.round(d)}）。`);return d}b.log.push(A.no+'。');return 0}
-  if(A.k==='burst'){if(Math.random()<.75){const d=17*f*2;b.log.push(`${A.ok}，造成${Math.round(d)}點傷害。`);return d}b.log.push(A.no+'。');return 0}
+  if(A.k==='talk'){if(Math.random()*100<gdTalk()){const d=17*f*1.9;b.log.push(`${A.ok}，戰意大減（${hitShown(b,d)}）。`);return d}b.log.push(A.no+'。');return 0}
+  if(A.k==='burst'){if(Math.random()<.75){const d=17*f*2;b.log.push(`${A.ok}，造成${hitShown(b,d)}點傷害。`);return d}b.log.push(A.no+'。');return 0}
   const hot=b.intent.k==='charge'||b.intent.k==='smash';
-  if(Math.random()<(hot?.9:.5)){const d=17*f*(hot?2.2:1.5);if(hot){b.charge=0;b.stun=Math.max(b.stun||0,1)}b.log.push(`${A.ok}，造成${Math.round(d)}點傷害。`);return d}
+  if(Math.random()<(hot?.9:.5)){const d=17*f*(hot?2.2:1.5);if(hot){b.charge=0;b.stun=Math.max(b.stun||0,1)}b.log.push(`${A.ok}，造成${hitShown(b,d)}點傷害。`);return d}
   b.log.push(A.no+'。');return 0;
 }
 /* 靈泉之氣：同一種已經有一份就不能再選 */

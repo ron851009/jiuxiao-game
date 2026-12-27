@@ -9,15 +9,15 @@ function renderMqBar(){
   bar.classList.remove('ready','jy');
   if(cl.length){
     bar.classList.add('ready');bar.dataset.tab='guide';
-    tag.textContent='仙途';txt.textContent=`【${cl[0].stage}】${cl[0].n} 已達成（${cl[0].rw}）`;act.textContent='領獎 ›';
+    tag.textContent='任務';txt.textContent=`【${cl[0].stage}】${cl[0].n} 已達成（${cl[0].rw}）`;act.textContent='領獎 ›';
   }else if(jyReady){
     bar.classList.add('ready','jy');bar.dataset.tab='jiuyou';
     tag.textContent='九幽';txt.textContent='三道線索已齊・九幽終局已解鎖';act.textContent='開啟 ›';
    }else if(html||cur?.id==='xt3'||!cur&&!S.flags.xtDone){
-    bar.dataset.tab='guide';tag.textContent='仙途';txt.textContent='查看里程碑與獎勵';act.textContent='查看 ›';
+    bar.dataset.tab='guide';tag.textContent='任務';txt.textContent='查看里程碑與獎勵';act.textContent='查看 ›';
   }else if(cur){
     bar.dataset.tab='guide';
-    tag.textContent='仙途';txt.textContent=`【${cur.stage}】${cur.n}：${cur.d}`;act.textContent='查看 ›';
+    tag.textContent='任務';txt.textContent=`【${cur.stage}】${cur.n}：${cur.d}`;act.textContent='查看 ›';
   }else{
     bar.classList.add('jy');bar.dataset.tab='jiuyou';
     tag.textContent='九幽';
