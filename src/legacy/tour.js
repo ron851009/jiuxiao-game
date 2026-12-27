@@ -71,7 +71,7 @@ const TEV=[
     {t:'請前輩出題',r:()=>{addQuest('hermit');return '老頭哈哈一笑：「急什麼，下次遇見再說。」轉眼就不見了。'}},
     {t:'不必了',r:()=>{S.qdone.hermit=-1;return '老頭撇撇嘴，鑽進林子裡。'}}]},
   {a:'tour',w:0,pri:1,c:()=>qOn('hermit'),t:'邋遢老頭又出現了，蹺著腳坐在石頭上：「第幾題來著？算了，聽好——」',ch:[
-    {t:()=>`作答（把握約${Math.round(Math.min(.95,.35+S.wx*.06)*100)}%）`,r:()=>{const q=qOn('hermit');const Q=['「靈氣是你的，還是天地的？」','「閉關百年，與睡覺百年，差別在哪？」','「若此生修不成，你修的是什麼？」'];const ask=Q[q.step];if(Math.random()<Math.min(.95,.35+S.wx*.06)){q.step++;if(q.step>=3){endQuest('hermit',true);learnGf('guiyuan');return `${ask}你答完，老頭沉默很久，丟給你一卷竹簡：黃階功法《歸元吐納訣》。可在功法頁改修、參悟，日後還能進化。`}return `${ask}老頭點點頭：「勉強算過。」還剩${3-q.step}題。`}endQuest('hermit',false);return `${ask}老頭搖搖頭，嘆了口氣，再也沒有出現過。`}}]}
+    {t:()=>`作答（把握約${Math.round(Math.min(.95,.35+S.wx*.06)*100)}%）`,r:()=>{const q=qOn('hermit');const Q=['「靈氣是你的，還是天地的？」','「閉關百年，與睡覺百年，差別在哪？」','「若此生修不成，你修的是什麼？」'];const ask=Q[q.step];if(Math.random()<Math.min(.95,.35+S.wx*.06)){q.step++;if(q.step>=3){endQuest('hermit',true);learnGf('guiyuan');return `${ask}你答完，老頭沉默很久，丟給你一卷竹簡：一階功法《歸元吐納訣》。可在功法頁改修、參悟，日後還能進化。`}return `${ask}老頭點點頭：「勉強算過。」還剩${3-q.step}題。`}endQuest('hermit',false);return `${ask}老頭搖搖頭，嘆了口氣，再也沒有出現過。`}}]}
 ];
 const CHILDEV={a:'valley',w:0,pri:1,c:()=>qOn('child'),t:'你在谷中搜尋走失的孩子，地上有一串小小的腳印。',ch:[
   {t:'循著腳印找',r:()=>{if(Math.random()<.7){endQuest('child',true);S.karma+=2;S.fame++;S.xj=clamp(S.xj+8,0,100);return '你在一個樹洞裡找到了縮成一團的狗娃。婦人抱著孩子哭成淚人。名聲+1，心境+8。'}return '腳印在溪邊斷了。時間不多了。'}}]};

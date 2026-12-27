@@ -55,7 +55,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   chooser.className='modal';
   chooser.innerHTML=`<div class="card"><h3>本版功能試玩</h3>
     <p class="small" data-note>獨立試玩角色，不占存檔槽。重新整理就回到原遊戲。</p>
-    <div class="pick" data-groups><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button><button data-group="e">場景圖驗收</button><button data-group="f">提示與舊執念存檔</button><button data-group="g">人物圖驗收</button><button data-group="h">仙階標籤、巔峰守關、天工玉</button></div>
+    <div class="pick" data-groups><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button><button data-group="e">場景圖驗收</button><button data-group="f">提示與舊執念存檔</button><button data-group="g">人物圖驗收</button><button data-group="h">五階標籤、巔峰守關、天工玉</button></div>
     <div id="previewChoices" class="pick"></div><div class="row"><button data-dismiss>返回</button></div></div>`;
   document.body.append(chooser);
   chooser.onclick=e=>{
@@ -72,13 +72,13 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['wardArt','渡劫準備・本命法寶'],['tribInjury','渡劫失利・恢復傷勢'],['lawSeek','化神・尋找天地靈物'],['lawStudy','化神・參悟法則'],
          ['mind','衝元嬰・心境偏低'],['demons','衝元嬰・化解心魔'],['soulPill','衝元嬰・煉定魂丹'],
          ['infant','衝元嬰・兩道關卡'],['failedYing','衝關失利・養傷恢復'],['soul','元嬰・元神出竅'],
-         ['natal','金丹・祭煉本命法寶'],['spirit','金丹・天地靈物'],['arrays','金丹・陣護洞府'],['lake','初探秘境・墜星湖開啟'],['ruin','初探秘境・湖未開'],['dan','結丹準備・降塵丹'],['manual','築基換功・尋找玄階功法'],['equip','初得法寶・裝備'],['study','功法參悟・中篇'],['foundation','築基準備・有料煉丹'],['recover','首次衝關失敗後・養傷'],['path','入宗與散修・回府準備後'],['herbs','有料回府'],['empty','沒料沒錢'],['injury','帶傷回府']],
+         ['natal','金丹・祭煉本命法寶'],['spirit','金丹・天地靈物'],['arrays','金丹・陣護洞府'],['lake','初探秘境・墜星湖開啟'],['ruin','初探秘境・湖未開'],['dan','結丹準備・降塵丹'],['manual','築基換功・尋找二階功法'],['equip','初得法寶・裝備'],['study','功法參悟・中篇'],['foundation','築基準備・有料煉丹'],['recover','首次衝關失敗後・養傷'],['path','入宗與散修・回府準備後'],['herbs','有料回府'],['empty','沒料沒錢'],['injury','帶傷回府']],
       b:[['v2_chain','斷崖鐵索・用側索慢慢修'],['v2_scroll','殘卷拼圖・放回原處'],['v2_chart','濕透的航海圖・交給漁會'],
          ['v2_sib','谷口的採藥兄妹・跟大夫學辨草'],['v2_salvage','沉貨打撈・當面開箱驗看'],['v2_escort','歸鄉的鏢師・掩護村民撤走'],
          ['v2_flood','大水將至・護送老弱到高處'],['v2_relief','援軍未到・留在交接點'],['v2_annals','青石鎮志・兩種說法都記下'],
          ['v2_turtle','河妖傳聞・叫船戶來幫忙'],['v2_salt','曬鹽灘的鹹泉・試曬一小盤'],['v2_coffin','荒村義莊・安撫亡者'],['v2_lamp','河燈祈願・標出水線'],['v2_locust','村口老槐・聽孩子們說話'],['v2_watch','夜巡更夫・聽他說話'],['lantern','林口的長明燈・相處選擇'],['well','井繩與水脈・井底的選擇'],['mason','石匠的女兒・半身像'],['school','荒村學堂・選擇字帖去留'],['ferry','渡船老伯・重回渡口']],
       g:faceSets.map(([r,s,n])=>[`face_${r}_${s}`,`${n}・七個境界`]),
-      h:[['goldTag','仙階粉金標籤・行囊'],['peakGate','築基巔峰・挑戰境界守關'],['jadeHave','天工玉・持有兩顆'],['jadeNone','天工玉・沒有']],
+      h:[['goldTag','五階粉金標籤・行囊'],['peakGate','築基巔峰・挑戰境界守關'],['jadeHave','天工玉・持有兩顆'],['jadeNone','天工玉・沒有']],
       f:[['oldFateA','舊執念存檔・悔婚雪恥'],['oldFateB','舊執念存檔・奇藥救親'],['tipBak','備份提醒'],['tipIos','封面・iPhone'],['tipAndroid','封面・Android']],
       e:[['jyDoor','九幽入口・選路'],['jyArrive','初到幽冥城'],['jyCity','幽冥城內・闖關'],['jyKey','萬妖嶺・奪界心鑰'],['jyCore','界心・三種處置'],['jyLord','九幽之主・決戰前'],['jyFight','九幽之主・決戰'],['jyEnds','九幽之門・封門／毀門／取而代之'],['jyOuter','外圍・血原'],['jyMiddle','中層・骨海'],['jyFin','九幽終局・三種結局'],['jyLord1','成為九幽之主・魔帥叛亂'],['jyLord2','成為九幽之主・十二宗門'],['jyLord3','成為九幽之主・故人來訪'],['jyLord4','成為九幽之主・子民請命'],['jadeHave','天工玉・持有兩顆'],['jadeNone','天工玉・沒有'],
          ['lwGet_taichu','收服太初星髓'],['lwGet_zhulong','收服燭龍殘魄'],['lwGet_jixie','收服寂滅黑雷'],['lwGet_chixiao','收服赤霄真火'],['lwGet_beiming','收服北冥冰髓'],['lwGet_tianshu','收服天樞星核'],

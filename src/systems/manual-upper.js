@@ -12,6 +12,6 @@ EVO.push(
   {to:'jianzang',from:['wanjian'],need:{meteor:4,core3:2},realm:4,d:'萬劍歸宗之後，再求萬劍朝宗'},
   {to:'leizu',from:['jiuxiao'],need:{leimu:4,star:1},realm:4,d:'以雷擊木與星辰砂重鑄雷意，直溯雷祖'},
   {to:'qiankun',from:['dayan'],need:{star:3,lotus:2},realm:4,d:'大衍推盡，乾坤自成'},
-  {to:'xianlu',from:['tianxu','jianzang','leizu','qiankun'],need:{star:5,fruit:1},realm:5,d:'天階大成，叩問仙門'},
+  {to:'xianlu',from:['tianxu','jianzang','leizu','qiankun'],need:{star:5,fruit:1},realm:5,d:'四階大成，叩問仙門'},
   {to:'daoyi',from:['xianlu'],need:{star:8,fruit:3,lotus:3},realm:5,d:'仙籙之後，萬法歸於一道'}
 );

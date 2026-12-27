@@ -9,7 +9,7 @@ function tnList(){
   modal(`<h3>人間故人</h3>${mh}${ex}${g||(mh||ex?'':'<p class="empty">還沒有故人。下山遊歷時，會遇到一些一再重逢的人。</p>')}<div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
 }
 function tnDetail(k){const p=TNP[k],s=S.tn?.[k];if(!p||!s)return tnList();
-  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.echoBook?.[k]?`<button data-m="echo" data-id="${k}">相關往事</button>`:''}<div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
+  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(tierRecord(x))}</li>`).join('')}</ul>${S.echoBook?.[k]?`<button data-m="echo" data-id="${k}">相關往事</button>`:''}<div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
 Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。

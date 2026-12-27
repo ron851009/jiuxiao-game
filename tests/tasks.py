@@ -178,10 +178,10 @@ def run(browser, width, height):
         char(B + ("S.bag={meteor:99,tgy:2}" if have else "S.bag={meteor:99}"))
         go("pgQi='fix';qiModal()")
         t = ev(lines)
-        want = '仙階天工玉：持有2顆・強化成功率+15%' if have else '仙階天工玉：持有0・宗門極難/絕境任務冒險選項辦成有機會取得'
+        want = '五階天工玉：持有2顆・強化成功率+15%' if have else '五階天工玉：持有0・宗門極難/絕境任務冒險選項辦成有機會取得'
         check(t == [want] * 3, f'可強化的每件都有天工玉那行，定型的沒有 {t}')
         check(ev("(e=>e.disabled&&e.closest('li,section').querySelector('.jade-ln')!==null)(document.querySelector('#card [data-m=enh][data-id=a]'))"), '材料不足時按鈕是灰的，天工玉那行照樣顯示')
-        check(ev("getComputedStyle(document.querySelector('#card .jade-ln .tn')).color") == 'rgb(244, 191, 166)' and ev("$('card').scrollWidth<=$('card').clientWidth+1"), '仙階粉金色，不超出畫面')
+        check(ev("getComputedStyle(document.querySelector('#card .jade-ln .tn')).color") == 'rgb(244, 191, 166)' and ev("$('card').scrollWidth<=$('card').clientWidth+1"), '五階粉金色，不超出畫面')
         ev("document.querySelector('#card [data-m=enh][data-id=w]').click();0")
         sw = p.locator('#enhAskJade')
         box = sw.bounding_box()
@@ -207,7 +207,7 @@ def run(browser, width, height):
         ev("$('enhAskOv').hidden=true;enhJade=false;0")
     go("closeModal();S.bag.tgy=1;pgQi='fix';h2Go('qi')")
     check(p.locator('#card .jade').count() == 1 and ev("$('card').scrollWidth<=$('card').clientWidth+1"), '器房也有同一個開關')
-    check(ev("!SHOP.includes('tgy')&&!BLK.some(x=>x.id==='tgy')&&TIER.tgy===5&&bagCat('tgy')==='ore'"), '坊市、黑市不賣，仙階，歸在煉器材料')
+    check(ev("!SHOP.includes('tgy')&&!BLK.some(x=>x.id==='tgy')&&TIER.tgy===5&&bagCat('tgy')==='ore'"), '坊市、黑市不賣，五階，歸在煉器材料')
     go("closeModal();S.org={t:'sect',sid:'qingyun',r:3,guest:0,c:0,m0:0,joined:0,strike:0,best:0,earned:0,paid:0}")
     check(ev("!shopList().some(x=>x.k==='tgy')&&!UPJ.includes('tgy')"), '貢獻堂不賣')
 

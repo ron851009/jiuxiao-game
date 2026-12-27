@@ -21,6 +21,11 @@ with sync_playwright() as p:
     pg.goto(URL); pg.locator('[data-m=introok]').click(); pg.fill('#nmIn', '檢查')
     pg.locator('[data-m=begin]').click(); pg.wait_for_timeout(500);
     ev = lambda s: json.loads(pg.evaluate('s=>JSON.stringify(window.__ev(s))', s))
+    # 物品改名只動顯示，灰、赭同為一階，妖丹不重複套用物品標籤。
+    check(ev("['herb','ginseng','lingzhi','lotus','star','tgy','dscale'].map(k=>itCard(k).replace(/<[^>]*>/g,'').slice(0,2))") ==
+          ['一階', '一階', '二階', '三階', '四階', '五階', '六階'], '七種原色依序顯示六階')
+    check(ev("[1,2,3,4,5].map(i=>itCard('core'+i).replace(/<[^>]*>/g,''))") ==
+          ['一階妖丹', '二階妖丹', '三階妖丹', '四階妖丹', '五階妖丹'], '妖丹不加第二個階級')
     # 靈泉之氣：忠誠已滿不扣，未滿才扣
     r = ev("""(()=>{const sp=Object.keys(PETS)[0];S.pets=[{u:1,sp,lv:1,exp:0,st:0,loy:98,fed:0}];S.yl={pet:1};give('herb',2);dfMsg='';
       feed(1,'herb');const a={loy:S.pets[0].loy,kept:!!S.yl.pet,msg:dfMsg};
@@ -226,7 +231,7 @@ with sync_playwright() as p:
     order0 = ev("[...$('card').querySelectorAll('ul.items')[0].querySelectorAll('li b')].map(b=>b.textContent)")
     q('#modal [data-m=sell][data-id=herb]').click(); pg.wait_for_timeout(150)
     r = ev("(()=>{const L=[...$('card').querySelectorAll('ul.items')[0].querySelectorAll('li')];return {order:L.map(li=>li.querySelector('b').textContent),sold:L.filter(li=>li.classList.contains('sold')).map(li=>li.querySelector('b').textContent)}})()")
-    check(r['order'] == order0 and r['sold'] == ['凡階' + ev("ITEMS.herb.n")], f'賣完的列留著顯示已賣完，順序不變 {r["sold"]}')
+    check(r['order'] == order0 and r['sold'] == ['一階' + ev("ITEMS.herb.n")], f'賣完的列留著顯示已賣完，順序不變 {r["sold"]}')
     q('#modal [data-m=stab][data-id=buy]').click(); q('#modal [data-m=stab][data-id=sell]').click(); pg.wait_for_timeout(150)
     check(ev("![...$('card').querySelectorAll('li.sold')].length"), '換分頁再回來，賣完的列才消失')
     # 黑市：兩段收合，收購同樣固定排序

@@ -1,11 +1,11 @@
 Object.assign(ITEMS,{
-  iron:{n:'寒鐵',d:'黃階煉器主材，黑霧山脈的礦脈出產。',sell:12,gr:1,how:'煉器材料'},
-  copper:{n:'赤銅',d:'玄階煉器主材，萬妖嶺火山口出產。',sell:60,gr:2,how:'煉器材料'},
-  meteor:{n:'星隕鐵',d:'地階以上煉器主材，墜星湖底的天外之鐵。',sell:250,gr:3,how:'煉器材料'},
-  gfqy:{n:'《青元功》',d:'黃階功法。閱讀後學會，可在功法頁改修。',sell:100,gr:1,use:()=>{learnGf('qingyuan');return '學會黃階功法《青元功》'}},
-  a_jian:{n:'鐵劍',d:'凡階下品的劍。勝算+2%。',gr:0},
-  a_jia:{n:'皮甲',d:'凡階下品的甲。減傷4%。',gr:0},
-  a_jie:{n:'聚靈戒',d:'凡階下品的靈戒。修煉+2%。',gr:0}
+  iron:{n:'寒鐵',d:'一階煉器主材，黑霧山脈的礦脈出產。',sell:12,gr:1,how:'煉器材料'},
+  copper:{n:'赤銅',d:'二階煉器主材，萬妖嶺火山口出產。',sell:60,gr:2,how:'煉器材料'},
+  meteor:{n:'星隕鐵',d:'三階以上煉器主材，墜星湖底的天外之鐵。',sell:250,gr:3,how:'煉器材料'},
+  gfqy:{n:'《青元功》',d:'一階功法。閱讀後學會，可在功法頁改修。',sell:100,gr:1,use:()=>{learnGf('qingyuan');return '學會一階功法《青元功》'}},
+  a_jian:{n:'鐵劍',d:'一階下品的劍。勝算+2%。',gr:0},
+  a_jia:{n:'皮甲',d:'一階下品的甲。減傷4%。',gr:0},
+  a_jie:{n:'聚靈戒',d:'一階下品的靈戒。修煉+2%。',gr:0}
 });
 Object.entries({gfqy:'',a_jian:'',a_jia:'',a_jie:''}).forEach(([k])=>{delete ITEMS[k].how});
 const QSHOP=[{id:'iron',p:30},{id:'copper',p:150},{id:'meteor',p:600,lim:2},{id:'a_jian',p:50,art:['jian',0,0]},{id:'a_jia',p:40,art:['jia',0,0]},{id:'a_jie',p:80,art:['jie',0,0]},{id:'gfqy',p:300}];
