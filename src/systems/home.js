@@ -54,14 +54,14 @@ const h2AheTxt=m=>`阿禾${S.fate.sleep?'的玉棺':''}還能撐 ${secMoFmt(m)}`
 function h2Adv(){const g=h2Fate()&&!S.fate.mail?fateCurrentGuide():null,p=g&&fateProg(g.txt);return !!(p&&p.a<p.b&&g.txt.includes('外出歷練'))}
 
 /* 分階段開放：只有第一世新角色有 S.unl；第二世、舊存檔沒有這個欄位，全部開放。開過就不再鎖回。切到舊版首頁時照舊規則，不上鎖 */
-const H2_LOCK={get lq(){return rx('踏入煉氣後開放')},home:'第一次歷練回來後開放',zhen:'得到陣圖後開放',rel:'遇見第一位故人後開放',lw:'遇見第一縷靈物後開放',mount:'得到第一匹坐騎後開放'};
+const H2_LOCK={get lq(){return rx('踏入煉氣後開放')},home:'第一次歷練回來後開放',zhen:'得到陣圖後開放',rel:'遇見第一位故人後開放',lw:'遇見第一縷靈物後開放',mount:'得到坐騎或可騎乘的二次進化靈寵後開放'};
 const H2_NEED={explore:'lq',tour:'lq',world:'lq',wt:'lq',shop:'lq',quest:'lq',join:'lq',art:'lq',craft:'home',alch:'home',tal:'home',qi:'home',cave:'home','df-field':'home','df-pet':'home',array:'home',zhen:'zhen',rel:'rel','df-lw':'lw','df-mount':'mount'};
 function h2Lock(k){if(!h2Ready)return '';const n=H2_NEED[k];return h2On&&S?.unl&&n&&!S.unl[n]?H2_LOCK[n]:''}
 const H2_WHEN={
   lq:()=>S.realm>=1,home:()=>!!S.flags.explored,
   zhen:()=>zKnownPlans().length>2||(S.zhen?.xp||0)>0||['zpu','canpan','zp1','zp2','zp3','zp4','zp5'].some(k=>has(k)),
   rel:()=>Object.values(NPC).some(n=>n.met?.())||Object.values(S.wn||{}).some(w=>w.k>0)||Object.values(S.tn||{}).some(t=>t?.s>0),
-  lw:()=>!!(S.lw?.length||S.lwSeen?.length),mount:()=>!!(S.mounts?.length||S.ride)
+  lw:()=>!!(S.lw?.length||S.lwSeen?.length),mount:()=>!!(S.mounts?.length||S.ride||(S.pets||[]).some(p=>p.st>=2&&PRIDE[p.sp]))
 };
 const H2_NEWS={home:'初次歷練歸來，百藝與洞府已開放。',zhen:'得到陣圖，百藝的陣法已開放。',lw:'見過天地靈物，洞府的靈物錄已開放。',mount:'有了坐騎，洞府的坐騎已開放。'};
 function h2Unlock(){

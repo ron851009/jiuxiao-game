@@ -103,7 +103,7 @@ function pgMount(c,box){
     bs.forEach(b=>b.className='');if(on&&off){off.className='';bs.push(off)}
     if(bs.length)s.append(pgBtns(bs,bs.some(b=>b.dataset.m==='mrep')?1:bs.length===1?1:3));cards.push([on,s])});
   box.append(...cards.sort((a,b)=>b[0]-a[0]).map(x=>x[1]));
-  if(!cards.length)box.append(pgEl('<p class="empty">還沒有坐騎。</p>'));
+  if(!cards.length&&!pets)box.append(pgEl('<p class="empty">還沒有坐騎。</p>'));
   if(pets){box.append(pgEl('<h4>靈寵騎乘</h4>'));for(const li of [...pets.children]){const on=li.querySelector('.sub'),s=pgLi(li,{gold:!!on});if(on&&off&&!off.closest('.pg-card')){off.className='pg-k';off.textContent='下來';s.firstElementChild.append(off)}box.append(s)}}
   if(off&&!off.closest('.pg-card'))box.append(pgBtns([off],1));
   const [ways,keep]=get.innerHTML.split('<br>'),f=pgFold('pg-mount','取得坐騎','六種方法',!cards.length&&!pets);
