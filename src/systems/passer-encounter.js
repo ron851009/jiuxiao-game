@@ -2,7 +2,7 @@ function wnEvent(area,fixedId){
   const p=fixedId?(WN[area.id]||[]).find(x=>x.id===fixedId):wnChoose(area);if(!p)return null;const s=wnS(p.id),P=WP[p.k];
   const meet=()=>{s.k++;s.m=S.m;S.wnr=[p.id,...(S.wnr||[]).filter(x=>x!==p.id)].slice(0,10)};
   const like=ITEMS[p.like];
-  const giftC={t:`送${p.he}${like?.n||'禮物'}`,c:()=>like&&has(p.like),r:()=>{meet();take(p.like);s.f+=12;return `${p.n}${p.k==='ao'?'嘴上說「勉強收下」，嘴角卻翹了起來':p.k==='gu'?'接過去，什麼也沒說，卻把它小心收進了懷裡':'眼睛一亮：「你怎麼知道我喜歡這個！」'}（好感+12）`}};
+  const giftC={t:`送${p.he}${like?.n||'禮物'}`,c:()=>like&&has(p.like),r:()=>{meet();take(p.like);s.f+=12;if(p.id==='ruin45')return '鄭先生摸了摸墨錠，說要請茶博士替他記下今日新聽的故事。（好感+12）';return `${p.n}${p.k==='ao'?'嘴上說「勉強收下」，嘴角卻翹了起來':p.k==='gu'?'接過去，什麼也沒說，卻把它小心收進了懷裡':'眼睛一亮：「你怎麼知道我喜歡這個！」'}（好感+12）`}};
   const goods=wnGoods(p),price=wnPrice(p);
   const tradeC={t:`向${p.he}買${ITEMS[goods].n}（${price}靈石）`,c:()=>S.stones>=price,r:()=>{meet();S.stones-=price;if(Math.random()<P.cheat){s.f-=5;return `回去一看，${p.n}給的是個空殼子。你被騙了。（好感−5）`}give(goods);s.f+=2;return `${p.n}把${ITEMS[goods].n}交給你。${p.k==='qian'?'收錢時，數了三遍。':p.k==='hao'?'還多送了你一把零碎靈草。':''}`}};
   const chatC={t:'上前攀談',r:()=>{meet();if(P.fame&&(S.fame||0)<P.fame&&s.k<=1){return `${p.n}上下打量你一眼：「無名小輩，也配跟本${p.self}說話？」轉身就走了。（名聲到 ${P.fame} 以上，${p.he}才肯理你）`}s.f+=5;S.xj=clamp(S.xj+2,0,100);return wnChat(p,s)+'（好感+5、心境+2）'}};

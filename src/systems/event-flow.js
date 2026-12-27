@@ -46,6 +46,8 @@ function evInit(){
 /* 選完才算經歷過；「改日再來」不算 */
 function evSettle(ev,label,won){
   if(!ev||S.dead)return;const c=evCls(ev);tripCount(curArea,ev,label);
+  if(ev.id?.startsWith('pet_')&&label==='治好牠，放牠走')petRemember(ev.id.slice(4));
+  if(ev.tnId==='xm_xuelian'&&ev.tnSeg===4&&S.tn?.xm_xuelian?.x)petRemember('icejiao');
   if(ev.source&&ev.tnSeg===1&&S.tn?.[ev.tnId]?.s)(S.evDone??={})[ev.source]=1;
   if(c==='o'||c==='q'){if(/改日再來/.test(label))(S.evK??={})[ev.id]=S.evN||0;else{evInit();S.evDone[ev.id]=1}}
   if(ev.fu)(S.evDone??={})[ev.id]=1;
@@ -65,8 +67,13 @@ const evRest=area=>{const T=EVX.has(area.id)&&S.evT?.[area.id];return !!T&&((T.h
 /* 每一趟記一次：各地點的趟數、日常的冷卻、過客間隔 */
 function evTripMark(area,ev){
   if(!EVX.has(area?.id))return;
+  // 先接管舊存檔最後一次未完的同地敘事，才可用本趟的日常覆蓋 stLast。
+  if(tripPool(area))tripCarry(area);
+  if(ev.petTrail)S.petTrail=ev.id;
   // 秘境裡同一條故事當場接著演的下一段，算同一趟
-  const now=S.m*30+(S.day||0),L=S.stLast;S.stLast=ev.tnId?[ev.tnId,area.id,now]:0;
+  const now=S.m*30+(S.day||0),L=S.stLast;
+  if(L&&L[1]!==area.id&&tripPool({id:L[1]}))tripCarry({id:L[1]});
+  S.stLast=ev.tnId?[ev.tnId,area.id,now]:0;
   if(L&&(!tripPool(area)||S.storyFollow?.id===ev.tnId)&&ev.tnId===L[0]&&ev.tnSeg>1&&area.id===L[1]&&now===L[2])return;
   const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};T.i??={};T.c??={};
   if(tripPool(area)){
@@ -107,7 +114,12 @@ function stReady(area){
   return L.sort((a,b)=>a.due-b.due);
 }
 /* 這一趟一定會接上的續章：排在一般奇遇前面，不被奇遇吃掉 */
-function svDue(area){if(tripPool(area))return !!tripThread(area);return !stFull(area)&&!evRest(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
+// 舊檔可能只記下保底回訪，當時還沒有各地的 thread。
+function tripReturn(area){
+  if(evRest(area))return null;
+  return stReady(area).find(x=>x.e.tnId&&x.st.v>=1)?.e;
+}
+function svDue(area){if(tripPool(area))return !!(tripThread(area)||tripReturn(area));return !stFull(area)&&!evRest(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
 function stOpen(area,only){
   const L=[];for(const [id,g] of Object.entries(stIx()[area.id]||{})){const e=g[1],st=S.tn?.[id];if(!e||st&&(st.x||st.s>0))continue;
     const no=S.stNo?.[id];if(no&&(no.c>=2&&!e.pri||(S.evN||0)+1-no.n<EV_ID_CD))continue;
@@ -134,7 +146,16 @@ function svPick(area){
 /* 七地各記自己的輪次。三條普通故事完結後換三則單次，主線、過客、回音及日常另計。 */
 const tripPool=a=>!!a&&a.id!=='lake'&&EVX.has(a.id)&&!a.gd;
 // 單次改成故事後，舊檔有明確紀錄才補建進度。當年的抉擇不明，保留後文的中性入口。
+function tripCarry(area){
+  const L=S.stLast;
+  if(!L||L[1]!==area.id)return;
+  const g=stIx()[area.id]?.[L[0]],st=S.tn?.[L[0]];
+  if(!g||!st?.s||st.x||!g[st.s+1]||S.storyCompleted?.[L[0]]!=null)return;
+  const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};
+  if(!T.thread)T.thread=L[0];
+}
 function tripMigrate(area){
+  tripCarry(area);
   for(const [id,g] of Object.entries(stIx()[area.id]||{})){
     const e=g[1],src=e?.source,st=S.tn?.[id];
     if(!src||st?.s||st?.x||S.storyCompleted?.[id]!=null||src===curEv?.id||src===S.pendingTour?.event)continue;
@@ -210,6 +231,7 @@ function tripRecap(area,e){
 }
 // 一般冒險不允許重算已領取的一段。存檔中的未決選項與未結束戰鬥仍照常恢復。
 function tripSettled(area,e){
+  if(e.petTrail)return S.petTrail!==e.id;
   if(!tripPool(area))return false;
   if(e.tnId){const st=S.tn?.[e.tnId];return !!(st?.x||st?.s>=e.tnSeg||S.storyCompleted?.[e.tnId]!=null)}
   return (e.fu||evCls(e)==='o')&&evDone(e);
@@ -251,7 +273,8 @@ function tripDraw(area,fresh){
   const pool=turn<3?first(start):first(single);
   // 讀取舊檔若有數條已到期，先接最早的一條。每條一旦選定，由 tripThread 接到終點。
   const regular=R.find(x=>tripOrdinary(x.e));
-  if(regular&&turn<3)return regular.e;
+  // 單次已耗盡也讓已開篇的舊線接完，保留半輪，不再開新故事。
+  if(regular&&(turn<3||!pool.length))return regular.e;
   const other=R.find(x=>!tripOrdinary(x.e));
   if(other&&(!pool.length||!T?.interlude))return other.e;
   if(special.length&&(!pool.length||!T?.interlude&&Math.random()<.24))return special[rnd(0,special.length-1)];
@@ -309,6 +332,7 @@ function evTripPick(area){
   }
   const pri=EVENTS.filter(e=>e.pri&&!e.tnId&&(e.a==='*'||at(e))&&okEv(e)&&!ban(e)&&!(e.foe==='九幽魔將'&&S.recent[0]===e.id));
   if(pri.length&&Math.random()<.55)return pri[rnd(0,pri.length-1)];
+  if(tripPool(area)){const back=tripReturn(area);if(back)return back}
   const echoId=echoFor(area,null);if(echoId)return {echoId};
   if(!tripPool(area)){const story=svPick(area);if(story)return story}
   const offers=area.tour?EVENTS.filter(e=>e.qo&&inArea(e,area)&&okEv(e)):[];
@@ -320,6 +344,10 @@ function evTripPick(area){
   // 可再遇的（靈物、靈寵、尋仇等）照原本的比重抽，不因單次事件看完就變多
   const sw=L=>L.reduce((t,e)=>t+e.w,0),keep=all.filter(e=>evCls(e)==='k');
   if(keep.length&&Math.random()<sw(keep)/sw(all)){const k=keep.filter(e=>(S.evN||0)+1-(S.evK?.[e.id]??-999)>=EV_ID_CD);if(k.length)return evDraw(k,()=>1,1)}
+  // 保留日常休整、原奇遇、優先故事及一般靈寵的原抽法。每趟只擲一次，不按物種疊率。
+  if(!area.tour&&!evRest(area)&&!lampReady(area)){
+    const trail=petTrailDraw(area);if(trail)return trail;
+  }
   let fresh=all.filter(e=>evCls(e)==='o'&&!evDone(e)&&(S.evN||0)+1-(S.evK?.[e.id]??-999)>=EV_ID_CD),share=EV_DAY;
   if(tripPool(area)){
     const draw=tripDraw(area,fresh);

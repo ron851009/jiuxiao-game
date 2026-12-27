@@ -35,7 +35,7 @@ function restoreTour(pending,retry=true){
     restoreEvOrBattle(ev,pending.battle);return;
   }
   const isTour=pending.kind?pending.kind==='tour':(pending.tour!==undefined?!!pending.tour:true);
-  const baseArea=(isTour?TOURS:AREAS).find(a=>a.id===pending.area),ev=baseArea&&typeof pending.event==='string'&&pending.event.startsWith('wn:')?wnEvent(baseArea,pending.event.slice(3)):EVENTS.find(e=>e.id===pending.event);
+  const baseArea=(isTour?TOURS:AREAS).find(a=>a.id===pending.area),ev=petTrailRestore(baseArea,pending.event)||(baseArea&&typeof pending.event==='string'&&pending.event.startsWith('wn:')?wnEvent(baseArea,pending.event.slice(3)):EVENTS.find(e=>e.id===pending.event));
   // 仙寶和分境事件在讀檔之後才註冊。等本頁腳本完成再找一次，不能重抽，也不能覆蓋換槽後的行程。
   if(baseArea&&!ev&&retry){
     const owner=S;

@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.91"}
+html.jx-test{--jx-test:"-test.92"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="同地優先續讀，三條故事完結後輪到三則單次。七地故事補上選擇前因與後果，坐騎頁新增九霄天麟的養成說明。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.94</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="靈寵離開後，可在原棲地尋訪同族幼獸。詳見洞府靈寵頁。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.95</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1443,7 +1443,7 @@ function insReward(n){
 }
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
-  if(tripPool(curArea)&&!slotFresh(curSlot))return;
+  if((tripPool(curArea)||curEv.petTrail)&&!slotFresh(curSlot))return;
   if(tripSettled(curArea,curEv)){curEv=null;BT=null;closeModal();return}
   if(tripPool(curArea)&&curEv.tv&&c.c&&!c.c()){renderEvent();return}
   if(c.pre){if(c.c&&!c.c())return;c.pre();const u=S.gd.cur;curEv=gdEvent(u.id,u.t);renderEvent();if(u.auto){delete u.auto;return choose(0)}return}
@@ -1460,7 +1460,7 @@ function choose(j,force){
   if(!S.dead&&curTask)r=tkJoin(r,taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0));
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/、?心境\+\d+。?/g,'').replace(/（）/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
   if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
@@ -2446,7 +2446,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>靈寵</b>：餵養、出戰助攻、兩次進化；可放生。<b>最多三隻同時出戰，同一類型只能帶一隻</b>：戰鬥型加勝算、守護型（石龜）加減傷、機緣型（雪狐）加奇遇，不同類型的加成都全額生效；點同類型的另一隻出戰，原本那隻會改為休息。勝算、減傷、奇遇各取出戰中最高的一項，不相加；戰鬥中「出擊」由勝算加成最高的那隻出手。靈寵頁最上面會寫目前真正生效的數字、由哪一隻提供，以及哪隻的同項效果「本次未採用」。靈寵提供的奇遇加成最多 +35 個百分點（地圖與其他加成另算）。靈寵頁每隻只顯示「餵養」（自動用最便宜的飼料）、「出戰」，其他飼料、進化、放生、託人照料按「更多」展開；上方「全部餵養」一鍵把靈寵和活坐騎各餵一次，先用藥渣、凝露草等最便宜的飼料，按鈕上寫明會用掉什麼。最多養三隻；養滿時收養或孵蛋，會跳出放生選單，選一隻放生（會再確認一次）就能收下，不放生的話蛋會留在行囊。<b>墨麟</b>：化神期萬妖嶺「被捕的幼崽」放走幼崽才會得到，和寒淵冰蛟一樣稀有。屬於<b>機緣型</b>：奇遇加成比雪狐高一半（但一般勝算只有戰鬥型的三分之一），出戰時對九幽魔物勝算再 +5%，二次進化後可以騎。<b>忠誠</b>：超過一年沒餵，之後每月下降（御獸宗弟子不會）；低於 30 戰力減半，降到 5 以下會離開。</li>
 <li><b>託人照料</b>：在靈寵頁或坐騎頁花靈石請靈獸師代為餵養靈寵和活的坐騎，期間忠誠不會下降（也不會上升）。每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟、墨麟等稀有靈寵加倍），活坐騎 25 靈石；可一次託 1～100 年，取消時按實際付的靈石退回剩下整年的部分（進化後續託，舊的年數仍按當初的價錢算）。每隻各自託付、續託、取消（託人照料頁每隻一列；靈寵頁、坐騎頁每隻也有「託人照料」按鈕），也可以全部一起託付。閉關一年以上（包括閉關療傷）時，如果靈寵或坐騎會因此掉忠誠、跑掉，或靈寵壽元將盡會在閉關期間老死，會先跳出提醒：可以只託付會受影響的那幾隻再閉關、到託人照料頁逐隻挑選，或直接閉關。託付中的靈寵與坐騎會顯示已照料幾年、還剩幾年。</li>
-<li><b>寒淵冰蛟</b>：奇遇限定的頂級靈寵，只能從萬妖嶺冰崖奇遇得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
+<li><b>尋訪幼獸</b>：認得的靈寵離開或尋訪告一段落後，隔九十日可再到棲地歷練。留一格空位，先處理待收養的幼獸或對應靈蛋。每趟合格歷練有三成機會遇上同族的新幼獸，從 1 級養起。續章與日常休整優先。</li>
+<li><b>寒淵冰蛟</b>：在萬妖嶺冰崖奇遇可得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>

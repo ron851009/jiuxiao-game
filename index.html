@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.91"}
+html.jx-test{--jx-test:"-test.92"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="同地優先續讀，三條故事完結後輪到三則單次。七地故事補上選擇前因與後果，坐騎頁新增九霄天麟的養成說明。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.94</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="靈寵離開後，可在原棲地尋訪同族幼獸。詳見洞府靈寵頁。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.95</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -2599,7 +2599,7 @@ function insReward(n){
 }
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
-  if(tripPool(curArea)&&!slotFresh(curSlot))return;
+  if((tripPool(curArea)||curEv.petTrail)&&!slotFresh(curSlot))return;
   if(tripSettled(curArea,curEv)){curEv=null;BT=null;closeModal();return}
   if(tripPool(curArea)&&curEv.tv&&c.c&&!c.c()){renderEvent();return}
   if(c.pre){if(c.c&&!c.c())return;c.pre();const u=S.gd.cur;curEv=gdEvent(u.id,u.t);renderEvent();if(u.auto){delete u.auto;return choose(0)}return}
@@ -2616,7 +2616,7 @@ function choose(j,force){
   if(!S.dead&&curTask)r=tkJoin(r,taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0));
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/、?心境\+\d+。?/g,'').replace(/（）/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
   if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
@@ -6478,7 +6478,7 @@ const petQy=()=>Math.min(PET_QY_CAP,petBest(petQyRaw));
 function petEffRows(){const L=actPets();if(!L.length)return [];const row=(lb,f,fmt)=>{const v=L.map(p=>[p,f(p)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!v.length)return null;
     return {lb,top:v[0][0],val:fmt(v[0][1]),skip:v.slice(1).map(([p,x])=>`${petN(p)} ${fmt(x)}`)}};
   return [row('勝算',petFightRaw,x=>`+${Math.round(x)}%`),row('減傷',petArmRaw,x=>`${Math.round(x)}%`),row('奇遇',petQyRaw,x=>`+${+(Math.min(PET_QY_CAP,x)*100).toFixed(1)} 個百分點`)].filter(Boolean)}
-function adopt(sp,src){S.pets??=[];if(S.pets.length>=3)return '你的洞府已經養了三隻靈寵，養不下了。';const p={u:'p'+Date.now().toString(36),sp,st:0,fm:0,lv:1,exp:0,loy:60,age:0,fed:S.m,act:!S.pets.some(x=>x.act)};S.pets.push(p);log(`收養了一隻${PETS[sp].n}${src?'（'+src+'）':''}。`,'gold');return `你收養了一隻${PETS[sp].n}。（洞府經營・靈寵）`}
+function adopt(sp,src){S.pets??=[];if(PETS[sp]?.rare&&S.pets.some(p=>p.sp===sp))return '洞府已有同族靈寵。';if(S.pets.length>=3)return '你的洞府已經養了三隻靈寵，養不下了。';const p={u:'p'+Date.now().toString(36),sp,st:0,fm:0,lv:1,exp:0,loy:60,age:0,fed:S.m,act:!S.pets.some(x=>x.act)};petRemember(sp);S.pets.push(p);log(`收養了一隻${PETS[sp].n}${src?'（'+src+'）':''}。`,'gold');return `你收養了一隻${PETS[sp].n}。（洞府經營・靈寵）`}
 function feed(u,id){const p=S.pets?.find(x=>x.u===u);const v={core1:10,core2:30,core3:90,herb:3,honey:4,ginseng:15}[id];if(!p||!v||!has(id))return;take(id);let e=Math.round(v*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;p.loy=Math.min(100,p.loy+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}吃得很開心。經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;awaken('yuling',.02,true);ylAfterFeed(p)}
 function feedDregs(u){const p=S.pets?.find(x=>x.u===u);if(!p||(S.alch?.dregs||0)<1)return;S.alch.dregs--;let e=Math.round(2*(hasT('yuling')?1.5:1)*(inS('yushou')?1.5:1));p.exp+=e;const prev=p.loy??70;p.loy=Math.min(100,prev+5);p.fed=S.m;let up=0;while(p.exp>=p.lv*20&&p.lv<20+p.st*10){p.exp-=p.lv*20;p.lv++;up=1}dfMsg=`${petN(p)}舔淨了靈藥渣。忠誠+${p.loy-prev}、經驗+${e}${up?`，升到 ${p.lv} 級！`:''}`;ylAfterFeed(p)}
 /* V17.6.17：靈寵每隻只留餵養、出戰、更多；全部餵養（靈寵＋活坐騎，先用最便宜的飼料） */
@@ -6511,7 +6511,7 @@ function petEvolutionOptions(p){
   return p.st===0?recipes:[recipes[p.fm]||recipes[0]];
 }
 function evolve2(u,fi){const p=S.pets?.find(x=>x.u===u);if(!p||p.st>=2)return;const options=petEvolutionOptions(p),need=options[fi]||options[0];if(p.lv<10*(p.st+1)||S.realm<PREALM[p.st+1]||!Object.entries(need).every(([k,n])=>has(k,n)))return;for(const [k,n] of Object.entries(need))take(k,n);if(p.st===0)p.fm=fi;p.st++;p.loy=Math.min(100,p.loy+10);dfMsg=`光芒散去，牠化為了${petN(p)}！壽元大增。`;log(`靈寵進化為${petN(p)}。`,'gold');dfMsg+=awaken('yuling',.3,true)}
-function petTick(){for(const p of S.pets||[]){p.age++;if(careOn(p))p.fed=S.m;if(S.m-p.fed>12&&!inS('yushou'))p.loy=Math.max(0,p.loy-petLoyD());if(p.age>=PLIFE[p.st]*12){S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-8);log(`${petN(p)}壽元已盡，在你懷裡睡去了。心境−8。`,'red')}else if(p.loy<=5){S.pets=S.pets.filter(x=>x!==p);log(`${petN(p)}被你冷落太久，離開了洞府。`,'red')}}}
+function petTick(){for(const p of S.pets||[]){p.age++;if(careOn(p))p.fed=S.m;if(S.m-p.fed>12&&!inS('yushou'))p.loy=Math.max(0,p.loy-petLoyD());if(p.age>=PLIFE[p.st]*12){petRemember(p.sp);S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-8);log(`${petN(p)}壽元已盡，在你懷裡睡去了。心境−8。`,'red')}else if(p.loy<=5){petRemember(p.sp);S.pets=S.pets.filter(x=>x!==p);log(`${petN(p)}被你冷落太久，離開了洞府。`,'red')}}}
 /* ---------- 靈田 ---------- */
 Object.assign(ITEMS,{
   sd_herb:{n:'凝露草種',d:'種在靈田。三個月成熟，收凝露草。',buy:18,sell:5,gr:0,how:'種在靈田'},
@@ -6576,7 +6576,7 @@ function dfModal(){
   const msg=dfMsg?`<p class="gold">${esc(dfMsg)}</p>`:'';dfMsg='';let b='';
   if(dfTab==='pet'){
     const P=S.pets||[];
-    b=`<p class="small">靈寵有壽元、忠誠與等級。餵妖丹升級，等級與境界夠了可以進化，進化後壽元大增。最多養三隻，可以同時出戰，但同一類型（戰鬥型加勝算、守護型加減傷、機緣型加奇遇）只能帶一隻；不同類型的加成都全額生效。戰鬥中「出擊」由勝算加成最高的那隻出手。${actPets().length?`<br><span class="gold">目前生效：${petEffRows().map(r=>`${r.lb} ${r.val}（${petN(r.top)}）${r.skip.length?`<span class="small">；${r.skip.join('、')} 本次未採用</span>`:''}`).join('・')}${actPet()?`；戰鬥中出擊：${petN(actPet())}`:''}</span>`:''}${(S.pets||[]).some(p=>p.act&&!actPets().includes(p))?`<br><span class="warn">同類型有兩隻在出戰：${(S.pets||[]).filter(p=>p.act&&!actPets().includes(p)).map(p=>`${petN(p)}未生效（同類型的${petN(actPets().find(x=>petType(x)===petType(p)))}在出戰）`).join('、')}。按「休息」或改派即可。</span>`:''}${(S.alch?.dregs||0)>0?`｜靈藥渣 ${S.alch.dregs} 份`:''}${inS('yushou')?'<br>御獸宗弟子：餵養經驗多五成，靈寵不會因冷落而疏遠。':''}</p>
+    b=`<p class="small">靈寵有壽元、忠誠與等級。餵妖丹升級，等級與境界夠了可以進化，進化後壽元大增。最多養三隻，可以同時出戰，但同一類型（戰鬥型加勝算、守護型加減傷、機緣型加奇遇）只能帶一隻；不同類型的加成都全額生效。戰鬥中「出擊」由勝算加成最高的那隻出手。${petTrailHint()}${actPets().length?`<br><span class="gold">目前生效：${petEffRows().map(r=>`${r.lb} ${r.val}（${petN(r.top)}）${r.skip.length?`<span class="small">；${r.skip.join('、')} 本次未採用</span>`:''}`).join('・')}${actPet()?`；戰鬥中出擊：${petN(actPet())}`:''}</span>`:''}${(S.pets||[]).some(p=>p.act&&!actPets().includes(p))?`<br><span class="warn">同類型有兩隻在出戰：${(S.pets||[]).filter(p=>p.act&&!actPets().includes(p)).map(p=>`${petN(p)}未生效（同類型的${petN(actPets().find(x=>petType(x)===petType(p)))}在出戰）`).join('、')}。按「休息」或改派即可。</span>`:''}${(S.alch?.dregs||0)>0?`｜靈藥渣 ${S.alch.dregs} 份`:''}${inS('yushou')?'<br>御獸宗弟子：餵養經驗多五成，靈寵不會因冷落而疏遠。':''}</p>
     <div class="pick"><button data-m="pcare"><b>託人照料</b><small>${(()=>{const L=[...(S.pets||[]),...(S.mounts||[])].filter(careOn);return L.length?`已託付 ${L.length} 隻，最早到九霄曆 ${Math.floor(Math.min(...L.map(o=>o.careUntil))/12)+1} 年`:'閉關前花靈石請人餵養，忠誠不會下降'})()}</small></button></div>
     ${S.flags.petEgg||has('petegg')||has('iceegg')?`<div class="pick">${S.flags.petEgg?'<button data-m="padopt" data-id="wolf"><b>收養阿蠻送的狼崽</b></button>':''}${has('petegg')?'<button data-m="padopt" data-id="egg"><b>孵化靈獸蛋</b></button>':''}${has('iceegg')?'<button data-m="padopt" data-id="iceegg"><b>孵化寒淵冰蛟蛋（奇遇限定靈寵）</b></button>':''}</div>`:''}
     ${P.length?feedAllBtn():''}
@@ -7028,7 +7028,7 @@ let pFreeAsk=null;
 function petFree(u){
   const p=(S.pets||[]).find(x=>x.u===u);if(!p)return;
   const n=petN(p),loss=p.loy>=80?8:p.loy>=50?4:1,yrs=Math.floor(p.age/12);
-  S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-loss);S.karma=(S.karma||0)+1;
+  petRemember(p.sp);S.pets=S.pets.filter(x=>x!==p);S.xj=Math.max(0,S.xj-loss);S.karma=(S.karma||0)+1;
   (S.freed??=[]).push({sp:p.sp,st:p.st,fm:p.fm||0,n,m:S.m,loy:p.loy});
   const t=p.loy>=80?`你帶${n}走到後山最深處，解開了契約。牠不肯走，一直蹭你的手。你轉過身，等了很久，再回頭時，牠已經不見了。`:p.loy>=50?`你帶${n}到山林邊，解開了契約。牠回頭看了你幾眼，才慢慢走進林子裡。`:`你解開了契約。${n}嗅了嗅風，頭也不回地鑽進了山林。`;
   log(`放生了${n}（相伴${yrs}年）。`,'dim');
@@ -7387,7 +7387,7 @@ function wnEvent(area,fixedId){
   const p=fixedId?(WN[area.id]||[]).find(x=>x.id===fixedId):wnChoose(area);if(!p)return null;const s=wnS(p.id),P=WP[p.k];
   const meet=()=>{s.k++;s.m=S.m;S.wnr=[p.id,...(S.wnr||[]).filter(x=>x!==p.id)].slice(0,10)};
   const like=ITEMS[p.like];
-  const giftC={t:`送${p.he}${like?.n||'禮物'}`,c:()=>like&&has(p.like),r:()=>{meet();take(p.like);s.f+=12;return `${p.n}${p.k==='ao'?'嘴上說「勉強收下」，嘴角卻翹了起來':p.k==='gu'?'接過去，什麼也沒說，卻把它小心收進了懷裡':'眼睛一亮：「你怎麼知道我喜歡這個！」'}（好感+12）`}};
+  const giftC={t:`送${p.he}${like?.n||'禮物'}`,c:()=>like&&has(p.like),r:()=>{meet();take(p.like);s.f+=12;if(p.id==='ruin45')return '鄭先生摸了摸墨錠，說要請茶博士替他記下今日新聽的故事。（好感+12）';return `${p.n}${p.k==='ao'?'嘴上說「勉強收下」，嘴角卻翹了起來':p.k==='gu'?'接過去，什麼也沒說，卻把它小心收進了懷裡':'眼睛一亮：「你怎麼知道我喜歡這個！」'}（好感+12）`}};
   const goods=wnGoods(p),price=wnPrice(p);
   const tradeC={t:`向${p.he}買${ITEMS[goods].n}（${price}靈石）`,c:()=>S.stones>=price,r:()=>{meet();S.stones-=price;if(Math.random()<P.cheat){s.f-=5;return `回去一看，${p.n}給的是個空殼子。你被騙了。（好感−5）`}give(goods);s.f+=2;return `${p.n}把${ITEMS[goods].n}交給你。${p.k==='qian'?'收錢時，數了三遍。':p.k==='hao'?'還多送了你一把零碎靈草。':''}`}};
   const chatC={t:'上前攀談',r:()=>{meet();if(P.fame&&(S.fame||0)<P.fame&&s.k<=1){return `${p.n}上下打量你一眼：「無名小輩，也配跟本${p.self}說話？」轉身就走了。（名聲到 ${P.fame} 以上，${p.he}才肯理你）`}s.f+=5;S.xj=clamp(S.xj+2,0,100);return wnChat(p,s)+'（好感+5、心境+2）'}};
@@ -7796,7 +7796,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>靈寵</b>：餵養、出戰助攻、兩次進化；可放生。<b>最多三隻同時出戰，同一類型只能帶一隻</b>：戰鬥型加勝算、守護型（石龜）加減傷、機緣型（雪狐）加奇遇，不同類型的加成都全額生效；點同類型的另一隻出戰，原本那隻會改為休息。勝算、減傷、奇遇各取出戰中最高的一項，不相加；戰鬥中「出擊」由勝算加成最高的那隻出手。靈寵頁最上面會寫目前真正生效的數字、由哪一隻提供，以及哪隻的同項效果「本次未採用」。靈寵提供的奇遇加成最多 +35 個百分點（地圖與其他加成另算）。靈寵頁每隻只顯示「餵養」（自動用最便宜的飼料）、「出戰」，其他飼料、進化、放生、託人照料按「更多」展開；上方「全部餵養」一鍵把靈寵和活坐騎各餵一次，先用藥渣、凝露草等最便宜的飼料，按鈕上寫明會用掉什麼。最多養三隻；養滿時收養或孵蛋，會跳出放生選單，選一隻放生（會再確認一次）就能收下，不放生的話蛋會留在行囊。<b>墨麟</b>：化神期萬妖嶺「被捕的幼崽」放走幼崽才會得到，和寒淵冰蛟一樣稀有。屬於<b>機緣型</b>：奇遇加成比雪狐高一半（但一般勝算只有戰鬥型的三分之一），出戰時對九幽魔物勝算再 +5%，二次進化後可以騎。<b>忠誠</b>：超過一年沒餵，之後每月下降（御獸宗弟子不會）；低於 30 戰力減半，降到 5 以下會離開。</li>
 <li><b>託人照料</b>：在靈寵頁或坐騎頁花靈石請靈獸師代為餵養靈寵和活的坐騎，期間忠誠不會下降（也不會上升）。每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟、墨麟等稀有靈寵加倍），活坐騎 25 靈石；可一次託 1～100 年，取消時按實際付的靈石退回剩下整年的部分（進化後續託，舊的年數仍按當初的價錢算）。每隻各自託付、續託、取消（託人照料頁每隻一列；靈寵頁、坐騎頁每隻也有「託人照料」按鈕），也可以全部一起託付。閉關一年以上（包括閉關療傷）時，如果靈寵或坐騎會因此掉忠誠、跑掉，或靈寵壽元將盡會在閉關期間老死，會先跳出提醒：可以只託付會受影響的那幾隻再閉關、到託人照料頁逐隻挑選，或直接閉關。託付中的靈寵與坐騎會顯示已照料幾年、還剩幾年。</li>
-<li><b>寒淵冰蛟</b>：奇遇限定的頂級靈寵，只能從萬妖嶺冰崖奇遇得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
+<li><b>尋訪幼獸</b>：認得的靈寵離開或尋訪告一段落後，隔九十日可再到棲地歷練。留一格空位，先處理待收養的幼獸或對應靈蛋。每趟合格歷練有三成機會遇上同族的新幼獸，從 1 級養起。續章與日常休整優先。</li>
+<li><b>寒淵冰蛟</b>：在萬妖嶺冰崖奇遇可得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
@@ -12986,7 +12987,7 @@ function restoreTour(pending,retry=true){
     restoreEvOrBattle(ev,pending.battle);return;
   }
   const isTour=pending.kind?pending.kind==='tour':(pending.tour!==undefined?!!pending.tour:true);
-  const baseArea=(isTour?TOURS:AREAS).find(a=>a.id===pending.area),ev=baseArea&&typeof pending.event==='string'&&pending.event.startsWith('wn:')?wnEvent(baseArea,pending.event.slice(3)):EVENTS.find(e=>e.id===pending.event);
+  const baseArea=(isTour?TOURS:AREAS).find(a=>a.id===pending.area),ev=petTrailRestore(baseArea,pending.event)||(baseArea&&typeof pending.event==='string'&&pending.event.startsWith('wn:')?wnEvent(baseArea,pending.event.slice(3)):EVENTS.find(e=>e.id===pending.event));
   // 仙寶和分境事件在讀檔之後才註冊。等本頁腳本完成再找一次，不能重抽，也不能覆蓋換槽後的行程。
   if(baseArea&&!ev&&retry){
     const owner=S;
@@ -15383,9 +15384,97 @@ PETS.molin={n:'墨麟',t:'緣',rare:1,f:[['墨麟幼崽'],['玄雷麟'],['九霄
 PRIDE.molin=.67;
 {const f0=fuseB;fuseB=function(k){return f0(k)+(k==='xie'&&S&&actPets().some(p=>p.sp==='molin')?5:0)}}
 {const p0=petLoyD;petLoyD=function(){return dragonEq('zhu')?0:p0()}}
+
+/* 尋訪的是同族幼獸。日期只記在角色身上，與原奇遇、轉世傳承及單次事件清單分開。 */
+const PET_TRAIL={
+  fox:['valley',0,'藥圃的籬笆下印著兩行細小的爪印。你沿著足跡找到一隻小雪狐，牠不敢跨過滿地的捕獸索。','收起繩索，蹲下等牠走過來','小雪狐嗅了嗅你的衣袖，鑽進你懷裡。','小雪狐繞開籬笆，跟著遠處的狐鳴跑了。'],
+  snake:['mist',1,'霧裡的炭窯剛熄火。你認出窯壁上的青蛇蛻，探頭一看，一條小青蛇正貼著尚有餘溫的磚縫取暖。','將暖過的袖口擱在磚邊','小青蛇試探著把頭擱上去，接著整條盤進袖裡。','磚縫深處連著地洞，小青蛇悄悄溜走了。'],
+  wolf:['mist',1,'溪灘上有一路狼爪印。你沿溪上溯，見一隻離群的狼崽在淺灘來回打轉，對岸還有野犬在吠。','趕散野犬，伸手讓狼崽聞聞','狼崽從水裡爬上來，咬住了你的衣角。','林間傳來一聲長嚎，狼崽聽見了，跑去追趕狼群。'],
+  hawk:['beast',3,'萬妖嶺風口落了幾根帶電的絨羽。你在矮松下找到一隻剛學飛的小雷鷹，每次張翅都被橫風掀回地面。','站到上風處，抬起手臂讓牠停棲','雛鷹撲了幾下翅膀，終於站穩在你臂上。','風勢一緩，小雷鷹便乘著上升的氣流飛回了巢。'],
+  turtle:['lake',0,'退潮露出一片印著龜爪痕的泥灘。你循跡找到一隻剛破殼的石龜，牠爬上半截斷槳，卻下不來了。','把手掌攤在斷槳邊','小石龜慢吞吞地爬上你的掌心，縮進了殼裡。','浪頭把斷槳推到淺水裡，小石龜一轉身就游遠了。'],
+  molin:['beast',5,'萬妖嶺的焦木旁有幾道新鮮蹄印，落腳處都帶著細小雷紋。你認得這是墨麟的足跡。沿著山溝找過去，一頭才長出短角的幼崽正被雷聲嚇得發抖。','收斂靈壓，在岩棚下陪牠避雷','雨停了。你走到山口，幼崽仍緊挨著你。你解下蓑衣，替牠擦乾了額上的水珠。','雷聲漸遠，山腰有成年墨麟呼喚。幼崽豎起耳朵，循聲跑上山去。'],
+  icejiao:['beast',3,'萬妖嶺北麓，沿溪的水草上凝著一排霜花。你認出幼年冰蛟留下的寒氣，循溪找到一處斷流的石窪。一條小冰蛟陷在裡頭，尾巴已曬得發白。','疏通水道，引一股寒泉進石窪','幼蛟在冷水裡緩過氣來，繞上你的手腕，怎麼也不肯下去。','泉水漫過石沿，小冰蛟順流游回了深潭。']
+};
+const petDay=()=>S.m*30+(S.day||0);
+const PET_WAIT=90;
+function petHistory(){
+  if(S.petKnown&&typeof S.petKnown==='object'&&!Array.isArray(S.petKnown))return S.petKnown;
+  const known=S.petKnown={};
+  // 只能以確定的收養、離巢和選擇結果回填。舊紀錄精度至月，無日期時從讀檔日開始等候。
+  function record(sp,day){
+    if(Object.hasOwn(PET_TRAIL,sp))known[sp]=Math.max(known[sp]??-Infinity,Number.isFinite(day)?Math.min(day,petDay()):petDay());
+  }
+  for(const p of S.pets||[])record(p.sp);
+  for(const p of S.freed||[])record(p.sp,p.m*30);
+  if(S.padPend)record(S.padPend.sp);
+  if(S.flags?.petEgg)record('wolf');
+  if(S.bag?.iceegg)record('icejiao');
+  const cliff=S.tn?.xm_xuelian;
+  if(cliff?.x&&cliff.s===4&&/[fg]/.test(cliff.f||''))record('icejiao',cliff.m*30);
+  for(const {s,t} of S.log||[]){
+    if(typeof s!=='string'||!/^收養了一隻|離開了洞府|壽元已盡|放生了/.test(s))continue;
+    for(const sp of Object.keys(PET_TRAIL)){
+      const pet=PETS[sp];
+      if(!s.startsWith('收養了一隻'+pet.n)&&!pet.f.flat().some(n=>s.startsWith(n+'被你冷落太久，離開了洞府')||s.startsWith(n+'壽元已盡，在你懷裡睡去')||s.startsWith('放生了'+n+'（相伴')))continue;
+      const y=Number(/^九霄曆(\d+)年/.exec(t)?.[1]);
+      let m;
+      if(y>0)for(let i=0;i<12;i++){const b=(y-1)*12+i;if(t===date(b))m=b}
+      record(sp,m*30);
+    }
+  }
+  return known;
+}
+function petRemember(sp){if(Object.hasOwn(PET_TRAIL,sp))petHistory()[sp]=petDay()}
+function petAbsent(sp){
+  return !S.padPend&&(S.pets||[]).length<3&&!S.pets?.some(p=>p.sp===sp)
+    &&!(sp==='icejiao'&&has('iceegg')||sp==='wolf'&&S.flags.petEgg||!PETS[sp].rare&&has('petegg'));
+}
+function petTrailOpen(sp,area){
+  const d=PET_TRAIL[sp];
+  return !!d&&d[0]===area?.id&&S.realm>=d[1]&&!!AREAS.find(a=>a.id===area.id)?.ok()
+    &&petAbsent(sp)&&!(sp==='icejiao'&&S.tn?.xm_xuelian?.s&&!S.tn.xm_xuelian.x);
+}
+function petTrailHint(){
+  const known=petHistory(),tips=[];
+  for(const [sp,[id,r]] of Object.entries(PET_TRAIL)){
+    if(!Number.isFinite(known[sp])||!petAbsent(sp))continue;
+    const a=AREAS.find(x=>x.id===id),left=known[sp]+PET_WAIT-petDay();
+    if(!a)continue;
+    const state=S.realm<r||!a.ok()?'待境界與地點開放':!petTrailOpen(sp,a)?'待雪蓮崖故事結束':left>0?'再過 '+left+' 日':'可尋訪';
+    tips.push(PETS[sp].n+'（'+a.n+'，'+state+'）');
+  }
+  return tips.length?'<br><span class="gold">同族幼獸蹤跡　'+tips.join('、')+'。每次符合條件的歷練有三成機會發現一處蹤跡，幼獸從 1 級養起。</span>':'';
+}
+function petTrailEvent(sp,id){
+  const [area,,scene,action,yes,no]=PET_TRAIL[sp];
+  function finish(tryIt){
+    if(S.petTrail!==id)return '';
+    delete S.petTrail;
+    petRemember(sp);
+    if(!tryIt)return '你退到一旁，讓幼獸自己尋路。九十日後再留意附近的足跡。';
+    if(!petTrailOpen(sp,curArea))return '眼下無法再收養。你把幼獸安置在安全的地方，九十日後可再尋訪。';
+    if(Math.random()>=.8)return no+'九十日後可再尋訪。';
+    return yes+'\n'+adopt(sp,'尋訪同族幼獸');
+  }
+  return {id,a:area,w:0,petTrail:sp,fixedReward:1,t:'尋訪幼獸・'+PETS[sp].n+'\n'+scene,
+    ch:[{t:action+'（收養把握 80%）',r:()=>finish(true)},{t:'不打擾牠，繼續趕路',r:()=>finish(false)}]};
+}
+function petTrailRestore(area,id){
+  const sp=/^trail:(\w+):\d+$/.exec(id)?.[1];
+  if(id!==S.petTrail||!Object.hasOwn(PET_TRAIL,sp)||area?.id!==PET_TRAIL[sp][0]||!Number.isFinite(S.petKnown?.[sp]))return null;
+  return petTrailEvent(sp,id);
+}
+function petTrailDraw(area){
+  if(S.petTrail||S.padPend||S.pets?.length>=3)return null;
+  const known=petHistory(),now=petDay();
+  const list=Object.keys(PET_TRAIL).filter(sp=>Number.isFinite(known[sp])&&now-known[sp]>=PET_WAIT&&petTrailOpen(sp,area));
+  if(!list.length||stReady(area).length||Math.random()>=.30)return null;
+  const sp=list.length===1?list[0]:list[rnd(0,list.length-1)];
+  return petTrailEvent(sp,'trail:'+sp+':'+((S.evN||0)+1));
+}
 /* 靈寵已滿：放生選單 */
 const PADN=sp=>sp==='?'?'靈獸蛋':PETS[sp]?.f[0][0]||'';
-function adoptOrAsk(sp,src,ctx){if((S.pets||[]).length<3)return adopt(sp,src);S.padPend={sp,src,ctx};return ''}
+function adoptOrAsk(sp,src,ctx){petRemember(sp);if((S.pets||[]).length<3)return adopt(sp,src);S.padPend={sp,src,ctx};return ''}
 function padListHtml(){return `<ul class="items">${(S.pets||[]).map(p=>`<li><div><b>${petN(p)}</b><span class="sub">${p.lv}級</span><small>${PETS[p.sp].t==='戰'?'戰鬥型':PETS[p.sp].t==='守'?'守護型':'機緣型'}・忠誠 ${p.loy}・壽 ${Math.floor(p.age/12)}/${PLIFE[p.st]} 年</small></div><button data-m="padsel" data-id="${p.u}">放生</button></li>`).join('')}</ul>`}
 function padTitle(P){return P.ctx==='ev'?`${PADN(P.sp)}想跟著你`:P.ctx==='wolf'?'收養阿蠻送的狼崽':P.sp==='icejiao'?'孵化寒淵冰蛟蛋':'孵化靈獸蛋'}
 function padAsk(P){return P.ctx==='ev'?`你的洞府已經養了三隻靈寵。要放生其中一隻，讓${PADN(P.sp)}留下嗎？`:`${P.sp==='icejiao'?'蛋殼上的霜紋亮了起來，裡面的小傢伙等不及了。':P.ctx==='wolf'?'狼崽在洞府外嗚嗚地叫。':'蛋殼裂開了一條縫。'}你的洞府已經養了三隻靈寵，要放生其中一隻嗎？`}
@@ -15406,7 +15495,7 @@ Object.assign(OH,{
     modal(`<h3>放生${petN(p)}</h3><p>${petN(p)}已經陪了你 ${Math.floor(p.age/12)} 年，忠誠 ${p.loy}。放生後契約解除，牠會回到山林，不會再回來當你的靈寵。</p><p class="small">心境−${loss}、因果+1。忠誠 50 以上的靈寵，多年後可能在歷練中回來報恩。</p><p class="small"><span class="gold">放生後，${keep}</span></p><div class="row"><button data-m="padok" data-id="${u}">確定放生</button><button class="go" data-m="padback">再想想</button></div>`)},
   padok:u=>{if(!S.padPend)return;petFree(u);padFinish()},
   padback:()=>padPromptModal(),
-  padno:()=>{const P=S.padPend;S.padPend=null;save();if(P&&P.ctx==='ev'){modal(`<h3>${padTitle(P)}</h3><p>你朝牠揮了揮手。牠站了很久，最後轉身鑽進了林子。</p><div class="row"><button class="go" data-m="close">關閉</button></div>`)}else{dfTab='pet';dfModal()}},
+  padno:()=>{const P=S.padPend;if(P?.ctx==='ev')petRemember(P.sp);S.padPend=null;save();if(P&&P.ctx==='ev'){modal(`<h3>${padTitle(P)}</h3><p>你朝牠揮了揮手。牠站了很久，最後轉身鑽進了林子。</p><div class="row"><button class="go" data-m="close">關閉</button></div>`)}else{dfTab='pet';dfModal()}},
   padpet:()=>{dfTab='pet';dfModal()}
 });
 {const d0=dfModal;dfModal=function(){d0();if(dfTab==='pet'&&S.padPend&&S.padPend.ctx==='ev'){const p=$('card').querySelector('p.small');p&&p.insertAdjacentHTML('afterend',`<div class="pick"><button data-m="padback"><b>${padTitle(S.padPend)}</b><small>洞府已滿，選擇要不要放生一隻</small></button></div>`)}}}
@@ -16546,7 +16635,7 @@ const WN_AIR={
 const wnHash=id=>[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);
 const wnQ=s=>/^（/.test(s)?s:`「${/[。！？…]$/.test(s)?s:/嗎|呢$/.test(s)?s+'？':s+'。'}」`,wnEnd=s=>/[。！？…」]$/.test(s)?s:s+'。';
 function wnFirst(p){
-  if(p.id==='ruin45')return '從古修遺跡出來，你在山門外的茶棚歇腳。棚裡一位盲眼老人敲了敲桌面：「那一年，地宮的門開了。」\n茶博士說，老人姓鄭，年輕時進過地宮，回來便看不見了。每回說到開門，他都會停下來，聽聽有沒有剛從裡頭回來的人。';
+  if(p.id==='ruin45')return '從古修遺跡出來，你在山門外的茶棚歇腳。棚裡一位盲眼老人敲了敲桌面：「那一年，地宮的門開了。」\n茶博士低聲告訴你：「那是鄭先生，熟客都喊他鄭瞎子。他年輕時進過地宮，回來便看不見了。」每回說到開門，他都會停下來，聽聽有沒有剛從裡頭回來的人。';
   const n=Object.keys(S.wn||{}).length,L=WN_SCENE[p.area]||WN_SCENE.valley,sc=L[n%L.length],q=wnQ(p.say),look=wnEnd(p.look),desc=wnEnd(p.desc),mute=/^（/.test(p.say);
   const F=[
     ()=>`${sc}\n${look}這人是${p.n}，${p.role}。\n${desc}\n${q}`,
@@ -16574,8 +16663,15 @@ const wnYears=s=>Math.floor((S.m-s.m)/12);
 /* 再見面：前兩次和隔很久才帶身分，免得忘了是誰 */
 function wnAgain(p,s,old){
   const h=wnHash(p.id),k=s.k,y=wnYears(s),L=WN_AIR[p.area]||WN_AIR.valley,A=WN_AGAIN[p.k]||[WP[p.k].again(p)],who=k<=2||y>=3?`${p.n}（${p.role}）`:p.n;
-  let t=p.id==='ruin45'?'你走到遺跡外的茶棚，鄭瞎子聽出你的腳步，挪開長凳上的茶盤，給你騰了個位子。':((h+k)%2?L[(h+k*3)%L.length]+'\n':'')+who+A[(h+k)%A.length];
-  if(y>=30)t+=`\n上回見面，已經是 ${y} 年前的事了。你們都多看了對方一眼。`;
+  let t=p.id==='ruin45'?[
+    '遺跡外的茶棚換了招牌，鄭瞎子的醒木還是那一聲脆響。你等這一回書說完，才過去坐下。',
+    '你走到遺跡外的茶棚，鄭瞎子聽出你的腳步，挪開長凳上的茶盤，給你騰了個位子。',
+    '你剛下遺跡的石階，便聽見有人把地宮說成了龍宮。茶棚裡的鄭瞎子笑著請你給聽客評評理。',
+    '遺跡外下起雨，茶棚擠滿了歇腳的人。你喊了一聲鄭先生，老說書人便往裡挪了挪。',
+    '從地宮出來，山門外的茶棚已經散場了。鄭瞎子正收拾醒木，你替他拎起靠牆的書箱。'
+  ][k%5]:((h+k)%2?L[(h+k*3)%L.length]+'\n':'')+who+A[(h+k)%A.length];
+  if(y>=30&&p.id==='ruin45')t+='\n「一別有 '+y+' 年了吧？」老人側耳聽了聽，又笑道：「你說話的聲音倒沒怎麼變。」';
+  else if(y>=30)t+=`\n上回見面，已經是 ${y} 年前的事了。你們都多看了對方一眼。`;
   else if(y>=5)t+=`\n一別就是 ${y} 年。`;
   if(old)t+='\n'+['你們已經算是老相識了。','欠來還去的，早就算不清了，也沒有人想算。',`${p.he}說，這條路上，能說話的人不多，你算一個。`,'不用寒暄，你們一起坐了下來。'][(h+k)%4];
   return t;
@@ -16596,7 +16692,14 @@ const WN_CHAT={
   re:[p=>`${p.n}說將來要做一件大事，問是什麼，還沒想好，反正很大。`,p=>`${p.n}拉你坐下，把上一場架從頭到尾打了一遍，打到激動處，差點踢翻火堆。`],
   tan:[p=>`${p.n}說，昨天看了一整天的雲，今天打算再看一天。`,p=>`你說了一件煩心事。${p.n}聽完，指了指水面。風停了，水就清了。`]};
 /* 第一種說法沿用原本的，之後照見面次數輪流 */
-const wnChat=(p,s)=>{const L=[WP[p.k].chat,...(WN_CHAT[p.k]||[])];return L[(wnHash(p.id)+s.k)%L.length](p)};
+const wnChat=(p,s)=>{
+  if(p.id==='ruin45')return [
+    '鄭先生教你分辨地宮裡的回聲。他敲了一下醒木，棚外的石壁先應，山門底下隔了半拍才響。',
+    '你問他為何不往下說。「從那扇門往後的事，我只聽見了，沒看清。說書能編，可有人真要照著我的話下地宮。」',
+    '你把走過的岔路講給他聽。他拿三隻茶碗排成山門的樣子，請你把封死的那條路挪遠些，免得說錯。',
+    '鄭先生把壓在書底的舊醒木遞給你摸。木角上有四道刻痕，是他當年摸黑走過四道門時，一道一道刻下的。'
+  ][s.k%4];
+  const L=[WP[p.k].chat,...(WN_CHAT[p.k]||[])];return L[(wnHash(p.id)+s.k)%L.length](p)};
 /* 七地各記一條當前故事，獨立記錄已完成的故事數。墜星湖沿用秘境抽法。
    單次與一般奇遇：做完選擇就記進 S.evDone，本世不再出。日常（採集、戰鬥、材料、小景）：照各地點的趟數冷卻。墜星湖另計，看過的只是排到後面。
    evCls：o 單次、k 有條件可再遇、r 日常、s 小景、q 湖中奇遇、'' 不歸這裡管（故事、優先、支線、宗門等） */
@@ -16645,6 +16748,8 @@ function evInit(){
 /* 選完才算經歷過；「改日再來」不算 */
 function evSettle(ev,label,won){
   if(!ev||S.dead)return;const c=evCls(ev);tripCount(curArea,ev,label);
+  if(ev.id?.startsWith('pet_')&&label==='治好牠，放牠走')petRemember(ev.id.slice(4));
+  if(ev.tnId==='xm_xuelian'&&ev.tnSeg===4&&S.tn?.xm_xuelian?.x)petRemember('icejiao');
   if(ev.source&&ev.tnSeg===1&&S.tn?.[ev.tnId]?.s)(S.evDone??={})[ev.source]=1;
   if(c==='o'||c==='q'){if(/改日再來/.test(label))(S.evK??={})[ev.id]=S.evN||0;else{evInit();S.evDone[ev.id]=1}}
   if(ev.fu)(S.evDone??={})[ev.id]=1;
@@ -16664,8 +16769,13 @@ const evRest=area=>{const T=EVX.has(area.id)&&S.evT?.[area.id];return !!T&&((T.h
 /* 每一趟記一次：各地點的趟數、日常的冷卻、過客間隔 */
 function evTripMark(area,ev){
   if(!EVX.has(area?.id))return;
+  // 先接管舊存檔最後一次未完的同地敘事，才可用本趟的日常覆蓋 stLast。
+  if(tripPool(area))tripCarry(area);
+  if(ev.petTrail)S.petTrail=ev.id;
   // 秘境裡同一條故事當場接著演的下一段，算同一趟
-  const now=S.m*30+(S.day||0),L=S.stLast;S.stLast=ev.tnId?[ev.tnId,area.id,now]:0;
+  const now=S.m*30+(S.day||0),L=S.stLast;
+  if(L&&L[1]!==area.id&&tripPool({id:L[1]}))tripCarry({id:L[1]});
+  S.stLast=ev.tnId?[ev.tnId,area.id,now]:0;
   if(L&&(!tripPool(area)||S.storyFollow?.id===ev.tnId)&&ev.tnId===L[0]&&ev.tnSeg>1&&area.id===L[1]&&now===L[2])return;
   const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};T.i??={};T.c??={};
   if(tripPool(area)){
@@ -16706,7 +16816,12 @@ function stReady(area){
   return L.sort((a,b)=>a.due-b.due);
 }
 /* 這一趟一定會接上的續章：排在一般奇遇前面，不被奇遇吃掉 */
-function svDue(area){if(tripPool(area))return !!tripThread(area);return !stFull(area)&&!evRest(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
+// 舊檔可能只記下保底回訪，當時還沒有各地的 thread。
+function tripReturn(area){
+  if(evRest(area))return null;
+  return stReady(area).find(x=>x.e.tnId&&x.st.v>=1)?.e;
+}
+function svDue(area){if(tripPool(area))return !!(tripThread(area)||tripReturn(area));return !stFull(area)&&!evRest(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
 function stOpen(area,only){
   const L=[];for(const [id,g] of Object.entries(stIx()[area.id]||{})){const e=g[1],st=S.tn?.[id];if(!e||st&&(st.x||st.s>0))continue;
     const no=S.stNo?.[id];if(no&&(no.c>=2&&!e.pri||(S.evN||0)+1-no.n<EV_ID_CD))continue;
@@ -16733,7 +16848,16 @@ function svPick(area){
 /* 七地各記自己的輪次。三條普通故事完結後換三則單次，主線、過客、回音及日常另計。 */
 const tripPool=a=>!!a&&a.id!=='lake'&&EVX.has(a.id)&&!a.gd;
 // 單次改成故事後，舊檔有明確紀錄才補建進度。當年的抉擇不明，保留後文的中性入口。
+function tripCarry(area){
+  const L=S.stLast;
+  if(!L||L[1]!==area.id)return;
+  const g=stIx()[area.id]?.[L[0]],st=S.tn?.[L[0]];
+  if(!g||!st?.s||st.x||!g[st.s+1]||S.storyCompleted?.[L[0]]!=null)return;
+  const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};
+  if(!T.thread)T.thread=L[0];
+}
 function tripMigrate(area){
+  tripCarry(area);
   for(const [id,g] of Object.entries(stIx()[area.id]||{})){
     const e=g[1],src=e?.source,st=S.tn?.[id];
     if(!src||st?.s||st?.x||S.storyCompleted?.[id]!=null||src===curEv?.id||src===S.pendingTour?.event)continue;
@@ -16809,6 +16933,7 @@ function tripRecap(area,e){
 }
 // 一般冒險不允許重算已領取的一段。存檔中的未決選項與未結束戰鬥仍照常恢復。
 function tripSettled(area,e){
+  if(e.petTrail)return S.petTrail!==e.id;
   if(!tripPool(area))return false;
   if(e.tnId){const st=S.tn?.[e.tnId];return !!(st?.x||st?.s>=e.tnSeg||S.storyCompleted?.[e.tnId]!=null)}
   return (e.fu||evCls(e)==='o')&&evDone(e);
@@ -16850,7 +16975,8 @@ function tripDraw(area,fresh){
   const pool=turn<3?first(start):first(single);
   // 讀取舊檔若有數條已到期，先接最早的一條。每條一旦選定，由 tripThread 接到終點。
   const regular=R.find(x=>tripOrdinary(x.e));
-  if(regular&&turn<3)return regular.e;
+  // 單次已耗盡也讓已開篇的舊線接完，保留半輪，不再開新故事。
+  if(regular&&(turn<3||!pool.length))return regular.e;
   const other=R.find(x=>!tripOrdinary(x.e));
   if(other&&(!pool.length||!T?.interlude))return other.e;
   if(special.length&&(!pool.length||!T?.interlude&&Math.random()<.24))return special[rnd(0,special.length-1)];
@@ -16908,6 +17034,7 @@ function evTripPick(area){
   }
   const pri=EVENTS.filter(e=>e.pri&&!e.tnId&&(e.a==='*'||at(e))&&okEv(e)&&!ban(e)&&!(e.foe==='九幽魔將'&&S.recent[0]===e.id));
   if(pri.length&&Math.random()<.55)return pri[rnd(0,pri.length-1)];
+  if(tripPool(area)){const back=tripReturn(area);if(back)return back}
   const echoId=echoFor(area,null);if(echoId)return {echoId};
   if(!tripPool(area)){const story=svPick(area);if(story)return story}
   const offers=area.tour?EVENTS.filter(e=>e.qo&&inArea(e,area)&&okEv(e)):[];
@@ -16919,6 +17046,10 @@ function evTripPick(area){
   // 可再遇的（靈物、靈寵、尋仇等）照原本的比重抽，不因單次事件看完就變多
   const sw=L=>L.reduce((t,e)=>t+e.w,0),keep=all.filter(e=>evCls(e)==='k');
   if(keep.length&&Math.random()<sw(keep)/sw(all)){const k=keep.filter(e=>(S.evN||0)+1-(S.evK?.[e.id]??-999)>=EV_ID_CD);if(k.length)return evDraw(k,()=>1,1)}
+  // 保留日常休整、原奇遇、優先故事及一般靈寵的原抽法。每趟只擲一次，不按物種疊率。
+  if(!area.tour&&!evRest(area)&&!lampReady(area)){
+    const trail=petTrailDraw(area);if(trail)return trail;
+  }
   let fresh=all.filter(e=>evCls(e)==='o'&&!evDone(e)&&(S.evN||0)+1-(S.evK?.[e.id]??-999)>=EV_ID_CD),share=EV_DAY;
   if(tripPool(area)){
     const draw=tripDraw(area,fresh);
@@ -20353,6 +20484,7 @@ function start(d){
   else{S=readSlotData(curSlot);if(!S){for(let k=1;k<=SLOT_MAX;k++){const o=readSlotData(k);if(o){setCurSlot(k);S=o;break}}}}
   if(!S||S.v!==1){S=null;introThen(()=>creation());return}
   if(S.ins>40)S.ins=40;
+  if(!S.dead){petHistory();if(S.petTrail&&S.petTrail!==S.pendingTour?.event)delete S.petTrail}
   // 在拆出待續行程前保存舊檔第一次確認的遊戲日，避免重開重算。
   if(!S.dead&&S.flags&&visitSync())writeSlot(curSlot,S);
   const pendingTrib=S.pendingTrib;delete S.pendingTrib;
@@ -36308,30 +36440,30 @@ C 用第四行秤在井下度過的日子|工人領了第一回養老錢。有�
 `);
 TN('ruin','nt_ruin_g038','少了一具的巡夜隊','古修遺跡・煉氣',`
 # 1 r=1 gap=1
-木鼠銜來一塊巡牌，蹲著等你點名。你少唸了一號，牠就挪到那雙空靴子裡，替主人站了個直。
+古修遺跡的庫房外，守庫人請你照著舊簿點名，好讓巡夜的石偶出發。簿上有四個號，階下卻只站著三具石偶和一雙小布靴。你念到第四號時停了停，一隻木鼠咬著巡牌，鑽進靴筒挺直了腰。
 C 拿炭筆補上巡夜隊缺少的編號|巡鐘立刻響起，木鼠跳出靴筒，領你抄完了當夜所有出入。|pct1 set:a
 C 暫停一息，先不替空靴報號|空靴自己走了一步，木鼠朝著比你矮一頭的地方行禮。|xj+2 set:b
 
 # 2 r=2 gap=3
-庫門每夜被人從裡頭打開，失竊的只有一雙舊靴。守庫的學徒想找個幫手。
+再到庫房，守庫的學徒認出你是當年點過名的人。她說第四號的靴子不見了，庫門每晚還會從裡頭打開。她想跟你分頭守夜，查清誰在進出。
 C[a] 把看守庫門的差事交給最後進來的學徒|她沒碰鎖，先發現門閂上的爪印全是向外的。|xj+3 set:c
 C[!a] 把看守庫門的差事交給最後進來的學徒|她沒碰鎖，先發現門閂上的爪印全是向外的。|xj+2 set:c
 C[b] 讓三具石偶並肩巡庫|隊尾多響了一聲，門縫裡擠出一個瘦小的影子，手裡抱著的是空盒。|pct1 set:d xj+1
 C[!b] 讓三具石偶並肩巡庫|隊尾多響了一聲，門縫裡擠出一個瘦小的影子，手裡抱著的是空盒。|pct1 set:d
 
 # 3 r=3 gap=2
-空盒的夾底響個不停。盒扣才鬆開半寸，木鼠便死死咬住你的袖子。
-C[c] 拆開機關取出彈簧|鎖眼裡夾著一段寫滿名字的布，失竊的全是買賣弟子的契紙。|pct1 set:e xj+1
-C[!c] 拆開機關取出彈簧|鎖眼裡夾著一段寫滿名字的布，失竊的全是買賣弟子的契紙。|pct1 set:e
-C[d] 借地上的影子重演失竊那晚的事|那一夜有人把契紙塞進火裡，再拿身子擋住巡夜人的燈。|xj+3 set:f
-C[!d] 借地上的影子重演失竊那晚的事|那一夜有人把契紙塞進火裡，再拿身子擋住巡夜人的燈。|xj+2 set:f
+⟦c:學徒領你順著門閂旁的小爪印找到一處牆洞。木鼠正往外拖一雙舊靴，靴筒裡塞著一只扁木盒。¦*:學徒把那個瘦小身影留下的木盒交給你。⟧盒裡空空的，夾底卻響個不停。你剛鬆開盒扣，木鼠便咬住你的袖子，不讓你硬掀。
+C[c] 拆開機關取出彈簧|彈簧底下藏著一條布，上頭寫著被賣掉的弟子的名字。末行有孩子的字跡：「我值第四班，今晚去燒契紙。」|pct1 set:e xj+1
+C[!c] 拆開機關取出彈簧|彈簧底下藏著一條布，上頭寫著被賣掉的弟子的名字。末行有孩子的字跡：「我值第四班，今晚去燒契紙。」|pct1 set:e
+C[d] 借地上的影子重演失竊那晚的事|燈影裡，一個穿著小布靴的孩子把買賣弟子的契紙塞進火裡。他怕引來監工，脫下靴子，叫木鼠替他去點名。|xj+3 set:f
+C[!d] 借地上的影子重演失竊那晚的事|燈影裡，一個穿著小布靴的孩子把買賣弟子的契紙塞進火裡。他怕引來監工，脫下靴子，叫木鼠替他去點名。|xj+2 set:f
 
 # 4 r=4 gap=3
-⟦a:當初補過號的簿子上，多了一行孩子親手簽過的名字。¦*:當年空了一號，死去的孩子終於接上那一聲「到」。⟧如今，庫門前放了兩把鑰匙。
-C[e] 讓能認出腳步聲的木鼠看守庫房|讓仍認得腳步聲的木鼠值夜。牠每夜領人巡完七處，最後回空靴裡睡，庫中不再添亡徒。|pct2 xj+1
-C[!e] 讓能認出腳步聲的木鼠看守庫房|讓仍認得腳步聲的木鼠值夜。牠每夜領人巡完七處，最後回空靴裡睡，庫中不再添亡徒。|pct2
-C[f] 把庫房鑰匙交給輪值弟子|把庫匙交給輪值的弟子。第一條新規寫在點名簿封底，少一個人，整隊都得回頭找。|pct1 xj+3
-C[!f] 把庫房鑰匙交給輪值弟子|把庫匙交給輪值的弟子。第一條新規寫在點名簿封底，少一個人，整隊都得回頭找。|pct1 xj+2
+學徒已經接掌庫房。她翻出一頁舊案，第四號是個看守庫房的孩子，那夜為救同伴死在火裡。⟦a:你補過的那一欄，終於填上了他的名字。¦*:你又念了一回第四號。這次，空靴旁傳來一聲很輕的「到」。⟧她取下庫匙，問你今後該由誰值夜。
+C[e] 讓能認出腳步聲的木鼠看守庫房|木鼠銜著庫匙，挨個嗅過弟子的鞋。夜裡誰落在後面，牠就拉響門前的小鐘，直到把人找齊。|pct2 xj+1
+C[!e] 讓能認出腳步聲的木鼠看守庫房|木鼠銜著庫匙，挨個嗅過弟子的鞋。夜裡誰落在後面，牠就拉響門前的小鐘，直到把人找齊。|pct2
+C[f] 把庫房鑰匙交給輪值弟子|弟子們把第一條新規寫在點名簿封底，少一個人，整隊都得回頭找。|pct1 xj+3
+C[!f] 把庫房鑰匙交給輪值弟子|弟子們把第一條新規寫在點名簿封底，少一個人，整隊都得回頭找。|pct1 xj+2
 `);
 TN('ruin','nt_ruin_c01','十步九磚','古修遺跡・煉氣',`
 # 1 r=1 gap=1
@@ -36381,8 +36513,8 @@ C 攤平寶圖，細看折痕|紙背透出一枚沾墨的小手印。孩子認�
 
 # 2 r=1 gap=3
 你依約來到石坊邊的老槐下。⟦a:孩子帶著自描的圖，說想學會認路，好接爺爺回家。¦b:孩子把手按在圖上，拇指卻朝著手印的小指。原來他把描圖翻反了。¦*:那個等祖父的孩子又來認路了。⟧樹根旁落著一隻大布鞋，鞋印到石板路上就斷了。
-C[a] 查看老槐上有沒有路標|你撥開藤條，看見樹皮上刻著一個指向村口的箭頭。孩子摸了摸箭尾的魚紋，認出是爺爺的記號。|xj+3 set:c
-C[!a] 查看老槐上有沒有路標|你撥開藤條，看見樹皮上刻著一個指向村口的箭頭。孩子摸了摸箭尾的魚紋，認出是爺爺的記號。|xj+2 set:c
+C[a] 查看老槐上有沒有路標|你撥開藤條，看見樹皮上刻著一個指向村口的箭頭。孩子認出箭尾的魚紋是爺爺的記號。箭頭正對著一座拆了橋面的石橋，修橋的工匠請你們等通了路再來。|xj+3 set:c
+C[!a] 查看老槐上有沒有路標|你撥開藤條，看見樹皮上刻著一個指向村口的箭頭。孩子認出箭尾的魚紋是爺爺的記號。箭頭正對著一座拆了橋面的石橋，修橋的工匠請你們等通了路再來。|xj+2 set:c
 C[b] 請孩子背一遍爺爺教的口訣|「出山過石橋，回家望老槐。」孩子背得很熟，卻把橋東指成了橋西。你們約好等修橋的工匠收工，就去實地走一趟。|pct1 set:d xj+1
 C[!b] 請孩子背一遍爺爺教的口訣|「出山過石橋，回家望老槐。」孩子背得很熟，卻把橋東指成了橋西。你們約好等修橋的工匠收工，就去實地走一趟。|pct1 set:d
 
@@ -36507,7 +36639,7 @@ C[b] 繞到屋頂查看透氣井|你在井邊找到一架繩梯。井口夠人�
 C[!b] 繞到屋頂查看透氣井|你在井邊找到一架繩梯。井口夠人通過，卻太窄，沒法讓臥病的老人坐著上來。|pct1 set:d
 
 # 3 r=1 gap=2
-你跟工頭把擔架運到醫舍，⟦c:銅管裡接話的女子說，老人連咳嗽的力氣都快沒了。¦*:井口已經拓寬，繩梯也綁牢了。⟧隔壁石室傳來鑿牆聲，另一隊石匠也來接人了。
+你跟工頭把擔架運到醫舍，⟦c:銅管裡接話的女子說，老人連咳嗽的力氣都快沒了。¦*:工頭已在井沿畫出要鑿掉的石塊，繩梯也備好了。⟧隔壁石室傳來鑿牆聲，另一隊石匠也來接人了。
 C[c] 敲牆替石匠指路，從隔壁接人|你教裡面的人敲三下就退開。石匠循聲鑿開薄牆，擔架平平穩穩地抬了出來。最後一戶人家還帶出了那口煎藥的小爐。|pct2 xj+1
 C[!c] 敲牆替石匠指路，從隔壁接人|你教裡面的人敲三下就退開。石匠循聲鑿開薄牆，擔架平平穩穩地抬了出來。最後一戶人家還帶出了那口煎藥的小爐。|pct2
 C[d] 從井口放下繩梯，合力吊起擔架|工頭鑿寬井口，礦工們順梯爬出，跟你一起拉繩。老人上來時還惦記著井下那雙鞋，孫女把鞋從懷裡掏出來，輕輕套在他腳上。|pct1 xj+3
