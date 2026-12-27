@@ -54,8 +54,8 @@ def run(browser, width, height):
 
     def fits(label, scroll=False):
         r = ev("""(()=>{const c=$('card'),q=s=>c.querySelector(s)?.getBoundingClientRect(),a=q('.pg-art i'),h=q('.pg-hd h2'),d=q('.pg-dock'),y=c.querySelector('.pg-say');
-          return {img:a&&a.width>=innerWidth-1&&a.top<=0&&a.height>=56,hp:Math.round(a.height/innerHeight*100),over:a&&h&&a.bottom<=h.top+30,dock:d&&Math.abs(d.bottom-innerHeight)<2,in:h&&h.left>=0&&h.right<=innerWidth+1,x:c.scrollWidth<=c.clientWidth+1,s:c.scrollHeight-c.clientHeight,t:y.scrollHeight-y.clientHeight}})()""")
-        check(r['hp'] <= 62 and r['img'] and r['over'] and r['dock'] and r['in'] and r['x'] and r['s'] <= 1 and (scroll or r['t'] <= 1), f'{label} 圖滿寬、不壓標題、按鈕在底部、不捲動 {r}')
+          return {img:a&&a.width>=innerWidth-1&&a.top<=0&&a.height>=56,hp:Math.round(a.height/innerHeight*100),over:a&&h&&(c.classList.contains("duel")?h.top>=a.top&&h.bottom<=a.bottom&&h.bottom<y.getBoundingClientRect().top:a.bottom<=h.top+30),dock:d&&Math.abs(d.bottom-innerHeight)<2,in:h&&h.left>=0&&h.right<=innerWidth+1,x:c.scrollWidth<=c.clientWidth+1,s:c.scrollHeight-c.clientHeight,t:y.scrollHeight-y.clientHeight}})()""")
+        check(r['hp'] <= 62 and r['img'] and r['over'] and r['dock'] and r['in'] and r['x'] and r['s'] <= 1 and (scroll or r['t'] <= 1), f'{label} 圖滿寬、標題在正確區域、按鈕在底部、不捲動 {r}')
 
     def art(want, label):
         got = ev(ART)
@@ -109,7 +109,12 @@ def run(browser, width, height):
         check(ev('S.flags.jyEnd') == key, f'結局 {key}')
         art('jiuyou/' + w, f'結局 {key}')
         fits(f'結局 {key}')
-        check(ev("!!$('card').querySelector('.pg-dock [data-m=jystay]')&&!!$('card').querySelector('.pg-dock [data-m=yuanman]')"), '兩個結局按鈕都在')
+        check(ev("!!$('card').querySelector('.pg-dock [data-m=jystay]')&&!!$('card').querySelector('.pg-dock [data-m=yuanask]')"), '兩個結局按鈕都在')
+        go("$('card').querySelector('[data-m=yuanask]').click()")
+        check(ev("!S.dead&&!!$('card').querySelector('[data-m=yuanman]')&&/無法復原/.test($('card').innerText)"), '坐化前先確認')
+        go("$('card').querySelector('[data-m=yuanno]').click()")
+        check(ev("!S.dead&&!!S.jyPend&&!!$('card').querySelector('.pg-dock [data-m=jystay]')&&!!$('card').querySelector('.pg-dock [data-m=yuanask]')"), '再想想回到結局，什麼都沒變')
+        art('jiuyou/' + w, f'返回結局 {key}')
         go("$('card').querySelector('[data-m=jystay]').click()")
         go(f"showEvent({at('valley')},EVENTS.find(e=>e.a==='valley'&&!e.beast&&!e.tnId&&!e.gd))")
         art('', '下一個事件不沿用結局圖')
@@ -123,7 +128,7 @@ def run(browser, width, height):
         ev("for(const [e,f] of window.__ok)e.ok=f;0")
         art('jiuyou/' + w, f'終局 {key}')
         fits(f'終局 {key}')
-        check(ev("!!$('card').querySelector('.pg-dock [data-m=jystay]')&&!!$('card').querySelector('.pg-dock [data-m=yuanman]')"), '兩個結局按鈕都在')
+        check(ev("!!$('card').querySelector('.pg-dock [data-m=jystay]')&&!!$('card').querySelector('.pg-dock [data-m=yuanask]')"), '兩個結局按鈕都在')
     for a in ['beast', 'ruin']:
         char("Object.assign(getJy(),{act:2,clues:['stele','scroll']})")
         go(f"showEvent({at(a)},mkJyEv('{a}',3))")

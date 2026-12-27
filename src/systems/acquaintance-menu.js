@@ -9,7 +9,7 @@ function tnList(){
   modal(`<h3>人間故人</h3>${mh}${ex}${g||(mh||ex?'':'<p class="empty">還沒有故人。下山遊歷時，會遇到一些一再重逢的人。</p>')}<div class="row"><button data-m="rlist">返回人際</button><button class="go" data-m="close">關閉</button></div>`);
 }
 function tnDetail(k){const p=TNP[k],s=S.tn?.[k];if(!p||!s)return tnList();
-  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.echoBook?.[k]?`<button data-m="echo" data-id="${k}">相關往事</button>`:''}<div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
+  modal(`<h3>${esc(p.n)}</h3><p class="small">${esc(p.role)}・${TNAREA[p.a]}・${s.x?'故事已了':`第 ${s.s}/${p.segs} 段，過些時日再去${TNAREA[p.a]}或許會再遇到`}</p><h4>往事</h4><ul class="items">${s.h.map(x=>`<li>${esc(tierRecord(x))}</li>`).join('')}</ul>${S.echoBook?.[k]?`<button data-m="echo" data-id="${k}">相關往事</button>`:''}<div class="row"><button data-m="tnlist">返回</button><button class="go" data-m="close">關閉</button></div>`)}
 Object.assign(OH,{tnlist:()=>tnList(),tnd:id=>tnDetail(id)});
 
 // 同世因果簿只認實際作答。回音由遊歷結算直接呈現，不走 choose 的通用補益。
@@ -38,7 +38,7 @@ const ECHOES={
 // 林口的燈只認本世相處當下的選擇，獨立於遊歷的四段故事。
 const LAMP_ECHO={n:'林口的長明燈',text:'黑霧裡，一點燈火穩穩地亮著。一名年輕散修循光走出山林，回身朝老槐樹行了一禮。「也不知是哪位前輩留下的燈。若非這點光，今夜怕是走不出來了。」他從你身旁走過。燈座下那枚聚靈陣石，正映著一彎月牙。'};
 function lampReady(area){
-  return area.id==='mist'&&!area.tour&&!S.storyFollow&&!S.pendJ&&!svActive(area)&&echoReady('linLamp');
+  return area.id==='mist'&&!area.tour&&!S.storyFollow&&!S.pendJ&&!svDue(area)&&echoReady('linLamp');
 }
 function echoReady(id){
   const rec=S.echoBook?.[id],st=svSt(id);
@@ -46,7 +46,7 @@ function echoReady(id){
   return !!rec&&rec.seen==null&&st.x&&svClock()-st.d>=ECHO_DAYS;
 }
 function echoFor(area,event){
-  if(event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svActive(area))return;
+  if(event?.pri||event===CHILDEV||event?.tnSeg>1||S.storyFollow||S.pendJ||svDue(area))return;
   return Object.keys(ECHOES).find(id=>SV2[id].a===area.id&&!!ECHOES[id].field!==!!area.tour&&echoReady(id));
 }
 function echoLink(id){

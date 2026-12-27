@@ -1,23 +1,119 @@
 /* ===== V17.6.51 第六批：戰鬥、渡劫、衝關、手動控火、手動描符、坐化 =====
-   只重排版面，按鈕與數值仍由原函式產生。戰鬥的防禦、法術、攻擊固定在最底一排，道具用完也不會移位 */
+   只重排版面，按鈕與數值仍由原函式產生。戰鬥的攻擊、鬥技、防禦固定在底部，道具用完也不會移位 */
 let pgLock=0,pgFought=false;
 const pgPair=(sp,b,w='')=>{const m=sp.textContent.trim().match(/^(.*?)[\s・]*(\d[\d ／/%.]*)$/)||[0,sp.textContent,''],d=pgEl(`<div class="${w}"><div><span>${esc(m[1].replace(/（強敵）/,''))}</span><b>${esc(m[2])}</b></div></div>`);if(b)d.append(b);return d};
 const pgStats=(...L)=>{const d=document.createElement('div');d.className='pg-st';d.append(...L);return d};
 const pgLast2=(log,n)=>{const P=[...log.children];P.slice(0,Math.max(0,P.length-n)).forEach(p=>p.remove());return log};
 
+// 只重新排列 renderBattle 產生的實際按鈕。分類、戰報和返回不經過 battleAct。
+const btIcon=k=>`<svg aria-hidden="true" viewBox="0 0 96 96"><use href="#du-${k}"/></svg>`;
+function btSheet(c,dock,views){
+  const panel=pgEl('<section class="du-sheet" role="dialog" aria-labelledby="du-title" hidden><header><b id="du-title"></b><button type="button">返回戰鬥</button></header></section>');
+  const back=panel.querySelector('button'),title=panel.querySelector('b');
+  let opener=null,view=null;
+  for(const [k,[label,nodes]] of Object.entries(views)){
+    if(!nodes.length)continue;
+    const wrap=pgEl('<div class="du-view" hidden></div>');
+    wrap.append(...nodes);panel.append(wrap);
+    const trigger=dock.querySelector('[data-du="'+k+'"]');
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.onclick=()=>{
+      opener=trigger;view=wrap;title.textContent=label;
+      if(k==='log'&&!wrap.querySelector('.blog').childElementCount){
+        const b=BT;
+        wrap.querySelector('.blog').replaceChildren(...b.log.map(x=>{
+          const p=document.createElement('p');p.textContent=x;
+          if(b.ally&&x.startsWith(b.ally.n))p.className='gold';
+          return p;
+        }));
+      }
+      wrap.hidden=false;panel.hidden=false;dock.inert=true;
+      wrap.scrollTop=k==='log'?wrap.scrollHeight:0;
+      back.focus({preventScroll:true});
+    };
+  }
+  back.onclick=()=>{
+    panel.hidden=true;view.hidden=true;dock.inert=false;
+    opener.focus({preventScroll:true});
+  };
+  panel.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();back.click()}};
+  c.append(panel);
+}
 function pgBattle(c){
-  const b=BT,box=c.querySelector('.bstat'),[me,foe]=box.children,[l1,b1,l2,b2]=me.children,grid=c.querySelector('.bgrid'),B=[...grid.children],id=x=>x.dataset.id;
-  l1.textContent=l1.textContent.replace(/^你・/,'你的');foe.children[0].textContent=foe.children[0].textContent.replace(b.name+(b.boss?'（強敵）':'')+'・','對方');
-  const mine=pgStats(pgPair(l1,b1),pgPair(l2,b2)),his=pgStats(pgPair(foe.children[0],foe.children[1],'w'));
-  const main=['def','skill','atk'].map(k=>B.find(x=>id(x)===k)).filter(Boolean),out=B.filter(x=>/^(dun|flee|yield|quick)$/.test(id(x))),it=B.filter(x=>!main.includes(x)&&!out.includes(x));
-  for(const x of it){const t=x.querySelector('b');t.textContent=t.textContent.replace(/^[祭佈]/,'')}
-  const def=main[0].querySelector('small');def.innerHTML=def.textContent.replace('・回20靈力','<br>靈力 +20');
-  // 這回合就要挨重擊時，提醒防禦；其餘時候主要按鈕是攻擊
-  main.find(x=>id(x)===(b.intent.k==='smash'&&!(b.stun>0)?'def':'atk'))?.classList.add('go');
-  const row=(k,L)=>{if(!L.length)return null;const d=document.createElement('div');d.className=k;d.append(...L);return d};
-  const dock=document.createElement('div');dock.className='pg-bt';dock.append(...[row('esc',out),row('its',it),row('main',main)].filter(Boolean));
-  box.replaceWith(his);pgLast2(c.querySelector('.blog'),4).after(mine);grid.replaceWith(dock);
-  pgScene(c,b.gd?{dock:[dock],...pgGd()}:{dock:[dock],right:b.boss?'<span class="warn">強敵</span>':b.rk?`<span>${BEAST_RK[b.rk]}階妖獸</span>`:'',...pgGd('bt')});pgFought=true;
+  const b=BT,grid=c.querySelector('.bgrid'),B=[...grid.children];
+  const takeBtn=k=>B.find(x=>x.dataset.id===k),group=k=>B.filter(x=>x.dataset.id.startsWith(k+':'));
+  const gd=b.gd?.id,art=pgGd('bt'),stun=b.stun>0,k=stun?'stun':b.intent.k;
+  const warn=k==='smash'||k==='charge',rec=k==='smash'?'def':'atk';
+  const hints={charge:'建議攻擊，本回合敵人只蓄力',smash:'建議防禦，減少受到的傷害',guard:'建議攻擊，對方本回合減傷一半',stun:'建議攻擊，對方無法行動',rage:'建議攻擊，留意反擊傷害'};
+  const intent={atk:'即將進攻',charge:'蓄力（下回合重擊）',smash:'本回合重擊將至',guard:'正在防守',rage:'猛烈進攻',stun:'困敵陣鎮住對方'}[k]||'留意對方';
+  const loc=gd?gdP(gd).n+' ／ '+gdTag(gd):curArea?.n||'對戰';
+  const tag=b.boss?'強敵':b.rk?BEAST_RK[b.rk]+'階妖獸':'';
+  const gauge=(t,x,m,color)=>`<div class="du-stat ${color}"><div><span>${t}</span><b>${Math.round(x)} / ${m}</b></div><i><i style="width:${clamp(x/m*100,0,100)}%"></i></i></div>`;
+  const dock=pgEl('<div class="pg-bt"></div>');
+  const {say}=pgScene(c,{dock:[dock],...art});
+  c.classList.add('duel');
+  const stage=pgEl('<div class="du-stage"></div>'),hd=c.querySelector('.pg-hd');
+  if(gd)stage.style.setProperty('--du-face',GD_FACE[gd]||.18);
+  c.insertBefore(stage,say);stage.append(c.querySelector('.pg-art'),hd,say);
+  hd.innerHTML=`<div><span>${esc(loc)}</span><b>第 ${(b.turn||0)+1} 回合</b></div>
+    <div><h2>${esc(b.name)}</h2><strong>${tag}</strong></div>${gauge(fk().hp,b.ehp,b.emhp||100,'foe')}`;
+  const report=pgEl('<div class="du-report"></div>');
+  const note=c.querySelector('.intent');
+  report.append(note);
+  if(b.ally)report.append(c.querySelector('.small.gold'));
+  const log=c.querySelector('.blog');
+  log.replaceChildren();
+  report.append(log);
+  const status=[['困敵陣',b.stun],['殺陣',b.sha],['守陣',b.shou],['隱匿陣',b.yin]].filter(([,n])=>n>0);
+  const active=status.length>0;
+  const desc=hints[k]||(b.mp>=30?'建議攻擊，也可使用鬥技':'建議攻擊，不耗靈力');
+  say.innerHTML=`<div class="du-intent${warn?' danger':''}" role="status"><div><b>${intent}</b><span>敵方意圖</span></div><small>${stun?'建議攻擊，對方被困'+b.stun+'回合':desc}</small></div>
+    <div class="du-self"><div><b>自身</b><span>${b.ally?'同行・'+esc(b.ally.n)+'　':''}${rn()}${R().st[S.stage]}</span></div>
+    <div>${gauge('生命',b.hp,100,'hp')}${gauge('靈力',b.mp,b.mmp||100,'mp')}</div></div>`;
+  const actions=['atk','skill','def'].map(takeBtn),pet=takeBtn('pet'),gx=takeBtn('gx'),pill=takeBtn('pill'),fu=group('t'),pan=group('z');
+  const quick=takeBtn('quick'),out=['flee','dun','yield'].map(takeBtn).filter(Boolean);
+  const views={log:['戰報',[report]],pet:['靈寵出擊',pet?[pet]:[]],gx:['守關技',gx?[gx]:[]],pill:['服用丹藥',pill?[pill]:[]],talisman:['祭出符籙',fu],pan:['布置陣法',pan],flee:['撤退與脫身',out.length>1?out:[]]};
+  const skillName=actions[1].querySelector('b').textContent;
+  const strong=actions[1].querySelector('small').textContent.includes('相剋');
+  const tools=(key,name,sub,off=false)=>`<button type="button" data-du="${key}" ${off?'disabled':''}><i>${btIcon(key)}</i><span><b>${name}</b><small>${sub}</small></span></button>`;
+  const companion=actPet(),petLabel=companion?esc(petN(companion)):'靈寵';
+  let support='';
+  if(pet||b.petUsed)support+=tools('pet',petLabel+'・靈寵',b.petUsed?'本戰已出擊':'每戰一次・可出擊',!!b.petUsed);
+  if(active){
+    const [[name,left]]=status;
+    const remain=status.map(([label,n])=>label+' '+n+' 回合').join('、');
+    support+=tools('pan',status.length===1?name+'運轉中':status.length+' 陣運轉中',status.length===1?'剩 '+left+' 回合':status.map(([label,n])=>label[0]+n).join('・')+' 回合');
+    views.pan[1].unshift(pgEl('<p class="gold">'+remain+'。'+(pan.length?'選擇要布置的陣法。':'已無可用陣盤。')+'</p>'));
+  }
+  const qty=xs=>xs.reduce((n,x)=>n+S.bag[x.dataset.id.slice(2)],0);
+  const kit=(pill?tools('pill','丹藥',pqCount('heal')+' 顆'):'')+(fu.length?tools('talisman','符籙',qty(fu)+' 張'):'')+
+    (!active&&pan.length?tools('pan','陣盤',qty(pan)+' 面'):'')+(gd?tools('gx','守關技',gx?'每戰一次':'本戰已用',!gx):'');
+  dock.innerHTML=`<button type="button" class="du-line" data-du="log"><b>${b.turn?"上回戰報":"戰報"}</b><span>${esc(b.log.at(-1)||'查看戰況')}</span><em>展開 〉</em></button>
+    <div class="du-aid">${support||`<span>${quick?'首回合可選速戰速決':'防禦可減傷六成，並回復 20 靈力'}</span>`}</div>
+    <div class="main"></div><div class="its">${kit||'<span>本回合沒有其他道具</span>'}</div><div class="esc"></div>`;
+  // 按鈕保留原 data-m、data-id 與 disabled。原有重擊提示也用文字標出。
+  actions.forEach((x,i)=>{
+    const id=x.dataset.id;
+    x.classList.toggle('go',id===rec);
+    if(id===rec)x.setAttribute('aria-description','本回合建議');
+    const label=['攻擊','鬥技','防禦'][i],cost=['不耗靈力',strong?'耗30靈力・相剋':'耗 30 靈力','減傷六成・回20靈力'][i];
+    x.innerHTML=`<i>${btIcon(id)}</i><b>${label}</b><small>${cost}</small>`;
+    if(i===1)x.querySelector('b').insertAdjacentHTML('beforeend','<span>'+esc(skillName)+'</span>');
+    dock.querySelector('.main').append(x);
+  });
+  const last=dock.querySelector('.esc');
+  if(out.length>1)last.innerHTML=`<button type="button" data-du="flee">${btIcon('flee')}撤退／脫身 〉</button>`;
+  else if(out.length){const x=out[0];x.insertAdjacentHTML('afterbegin',btIcon('flee'));last.append(x)}
+  if(quick){
+    // 說明留在速戰按鈕外，點說明不會直接結算。
+    const quickNote=quick.querySelector('small');
+    quickNote.id='du-quick-note';quickNote.textContent=quickNote.textContent.replace('・','\n');
+    quick.setAttribute('aria-describedby',quickNote.id);
+    quick.querySelector('b').insertAdjacentHTML('afterbegin',btIcon('quick'));
+    last.append(quick,quickNote);
+  }
+  else last.append(pgEl('<span>每回合回復 8 靈力</span>'));
+  btSheet(c,dock,views);pgFought=true;
 }
 const PG_TRIB={raw:1,guard:.55,art:.4,pill:1};
 function pgTrib(c){

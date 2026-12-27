@@ -21,7 +21,7 @@ STORY_MARKER = b'/* @jx:stories */\n'
 STORY_DIGEST = '91f9c48467987aa0fa7bc6ada1bb844a19616b3071b760df75f88469341aa609'
 REGISTRATION = re.compile(rb'^[ \t]*CHAR_ARCS\.(\w+)\s*=', re.M)
 # da62f7c 的過客 ID 與姓名對照，變動時先驗證舊檔遷移。
-NPC_DIGEST = '70b4153f28b46ee8af565d5dae5ed1ae5486df6a0e76e0dbbd56b628b4756031'
+NPC_DIGEST = '68329976e21de9f134a85d56984ddd061c6c760e4cbd77b49e79af3d6e04e20d'
 
 
 def npc_calls(text):
@@ -77,12 +77,12 @@ EVENT_NAMES = (
     'story-east story-wilds story-home story-north '
     'advanced-wilds advanced-wilds-stories advanced-tours advanced-tour-stories '
     'laws ascension jiuyou-outer jiuyou-outer-stories jiuyou-deep jiuyou-deep-stories '
-    'jiuyou-lord relic-stories relic-events'
+    'jiuyou-lord relic-stories relic-events realm-tales night-north night-home night-mist night-ruin night-beast field-tales'
 ).split()
 EVENT_MARKERS = [f'/* @jx:events/{name} */\n'.encode() for name in EVENT_NAMES]
 EVENT_TOKEN = re.compile(rb'^/\* @jx:events/[^\n]+ \*/\n', re.M)
 EVENT_CALL = re.compile(r"^(T(?:V(?:J1|[HLJX])?|N[HJ]?))\(([^\n\x60]*)\x60\n([^\x60]+)^\x60([^\n]*)\);\n", re.M)
-EVENT_DIGEST = '33592dfac233bcdc834229f2bba704cdba369929449b9e68a4525120138da17a'
+EVENT_DIGEST = 'd797178421f6121057658965af082e489475a37f095408d2c5c9f8b39577fe8a'
 
 
 def event_scripts(template, directory):
@@ -140,7 +140,7 @@ TASK_BATCHES = (
     (('zhengyi', 28),),
 )
 TASK_DIGEST = 'c08a2fa03d17fcb573849bdb201d7a1dd0e1d92cff8ccc3ce2fdcabc72ec860e'
-LEGACY_DIGEST = 'bbbda27ab2b41c3dbdf181ad374758709c8519ce54c4cc017c60b14d16d29902'
+LEGACY_DIGEST = '19d7cf8c5614e733c652f63c2d56d1ddcc7350fa43492fca088f5c47260d81c7'
 
 
 def task_calls(directory):
@@ -420,8 +420,13 @@ SYSTEM_ANCHORS = {
     'pet-molin': b'PETS.molin=',
     'pet-adoption': b'function adoptOrAsk(',
     'law-insight': b'function lawCapped(',
-    'story-v2': b'const SV2={},SV2_OPEN=',
+    'story-v2': b'const SV2={};',
     'story-v2-tales': b'const SV2_TALES=',
+    'passer-openings': b'const WN_SCENE=',
+    'event-flow': b'const ST_MAX=',
+    'qiyu-tales': b'const QX_AREAS=',
+    'qiyu-realms': b'const QR_EV=',
+    'event-canon': b'const EV_RETIRE=',
     'abyss-combat': b"if(k==='fight'&&S){if(curArea?.id==='jiuyou')",
     'abyss-artifacts': b'const JYANC=',
     'quest-abyss-intro': b'{const qm=questModal;questModal=function(tab){qm(tab)',
@@ -472,6 +477,12 @@ SYSTEM_ANCHORS = {
     'dragon-migration': b'function xsMigrate(',
     'set-market': b'function xsPool(',
     'set-events': b"else if(t==='xhjia')",
+    'supply-choices': b'const tripSupplyChoices=',
+    'story-rewards': b'const RT_STAGE=',
+    'night-home': b'const night_home_open = ',
+    'night-north': b'const night_north_open = ',
+    'night-hills': b'const hillTales = ',
+    'field-tales': b'const fieldWindow = ',
     'home': b'function h2Render(',
     'pages': b'function pgShell(',
     'pages-life': b'function pgEstate(',

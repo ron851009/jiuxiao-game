@@ -98,9 +98,9 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.77"}
+html.jx-test{--jx-test:"-test.107"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
-html.jx-test .foot::before{content:"封面改水墨色調、無框淡線、淡出轉場；選存檔頁同色。";display:block}
+html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
 .xt-prep{min-width:0;text-align:left;color:var(--ink);font-size:16px;line-height:1.45}
 .xt-prep small{font-size:14px;color:var(--dim)}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot"><span class="jx-release">V17.6.81</span>：封面調成和遊戲一樣的水墨色調，進遊戲時慢慢淡出，不再突然切換；自由問道會先列出所有存檔，可挑一個繼續，或開新角色。</p>
+  <p class="foot" data-test-note="守關技與速戰速決已分開。點守關技可先看完整招式與效果，返回不消耗回合。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.110</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1000,9 +1000,167 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .pg-st{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.pg-st>div{min-width:0}.pg-st .w{grid-column:1/-1}.pg-st>div>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;font-size:14px;color:var(--dim)}.pg-st b{font-size:17px;color:#f3ead2}.pg-st .tr{height:9px;border-radius:5px;overflow:hidden}
 .card .pg-say>.intent{padding:11px 14px;border:1px solid transparent;border-radius:10px;background:#1b211e;font-size:16px;line-height:1.5}.card .pg-say>.intent.warn{border-color:#7a3b31;background:#2a1714;color:#ffb3a5;font-weight:700}.card .pg-say>.blog{min-height:0;margin:0 0 10px!important}.pg-say .blog p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc8b8}
 .pg-pips{display:flex;gap:8px}.pg-pips i{flex:1;height:9px;border-radius:5px;background:#2a312d}.pg-pips .on{background:#8fcfa6}.pg-pips .now{background:#c9b6ff;box-shadow:0 0 12px #a995ff}.pg-pips.ink .on{background:#8a6d3c}.pg-pips.ink .now{background:var(--gold);box-shadow:none}
-.pg-bt{display:grid;gap:9px}.card .pg-bt>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card .pg-bt>.esc{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-.card .pg-bt button{min-height:48px;padding:4px;border:1px solid #4a524c;border-radius:11px;background:#1b211e;color:var(--ink);line-height:1.3}.pg-bt b{display:block;font-size:15px}.card .pg-bt small{display:block;font-size:12px;color:#a19c8f}.card .pg-bt button:disabled{opacity:.42}.card .pg-bt>.esc button{background:none}
-.card .pg-bt>.main button{min-height:68px}.pg-bt>.main b{font-size:17.5px;overflow-wrap:anywhere}.card .pg-bt>.main button.go{border-color:var(--gold);background:var(--gold);color:#1a1408}.card .pg-bt>.main button.go small{color:#4a3a18}
+/* 戰鬥。直向讓畫作延伸到狀態列，橫向左右分欄；選單獨立捲動。 */
+.card.pg.pg-scene.duel{--paper:#fff3da;--edge:#927648;--gilt:#ffda90;--jade:#a7d7c5;--gap:clamp(10px,4vw,18px);--orb:clamp(51px,9vh,82px);--assist:52px;--kit:74px;--eye:32px;--tip:13px;--cap:18px;--slab:#101a17;
+  position:relative;isolation:isolate;margin:auto;padding:0;background:var(--slab);color:var(--paper);line-height:1.3;font-variant-numeric:tabular-nums}
+.duel svg{display:block;pointer-events:none;width:100%;height:100%}
+.duel button{margin:0;border:0;background:none;box-shadow:none;padding:0;min-height:44px;min-width:0;line-height:1.25;color:inherit;font:inherit;line-height:1.25;touch-action:manipulation;cursor:pointer}
+.duel button:disabled{opacity:.62;cursor:default}
+.duel button:focus-visible{outline:2px solid #fff5b5;outline-offset:-2px}
+.duel button:not(:disabled):active{background:#ffffff0e;filter:brightness(1.18)}
+.card.pg.duel .du-stage{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.card.pg.duel .pg-art{position:absolute;inset:0;margin:0!important;min-height:0;background-position:center,50% 37%;z-index:0}
+.card.pg.duel.boss .pg-art{background-position:center,50% 12%}
+/* 守關畫作為 3:4，用既有臉部定位預留血條、瀏海和意圖提示的空間。 */
+@supports (height:1cqh){
+.duel.boss .du-stage{container-type:size}
+.card.pg.duel.boss .pg-art{--ih:max(100cqh,133.333cqw);height:var(--ih);bottom:auto;background-position:center,50% 0;
+  top:max(calc(100cqh - var(--ih)),calc(max(125px,33cqh) + var(--safe-top)*.5 - var(--ih)*var(--du-face,.18)));
+  -webkit-mask-image:linear-gradient(transparent,black 10%);mask-image:linear-gradient(transparent,black 10%)}
+}
+.du-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#071311bf,#07131110 31%,transparent 53%,#0b1613b3 76%,var(--slab) 100%)}
+.duel .pg-hd,.duel .pg-say{position:relative;z-index:1;flex:none!important;color:var(--paper);text-shadow:0 1px 2px #000,0 0 5px #000}
+.card.duel .pg-hd{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:calc(10px + var(--safe-top)) var(--gap) 0}
+.card.duel .pg-hd>div,.du-self>div,.du-intent>div,.du-stat>div{display:flex;align-items:center;justify-content:space-between;gap:8px;color:inherit;font-size:var(--tip)}
+.card.duel .pg-hd b,.duel .pg-hd span,.duel .pg-hd strong{font-size:inherit;font-weight:750}
+.card.duel .pg-hd strong{color:var(--gilt);flex:none}
+.card.duel .pg-hd h2{font-size:clamp(22px,3.4vh,30px);line-height:1.18;text-align:left;white-space:normal;overflow-wrap:anywhere;color:inherit}
+.du-stat{flex:1;min-width:0}
+.du-stat>div{gap:2px}
+.du-stat>i,.du-intent{--notch:6px;clip-path:polygon(var(--notch) 0,calc(100% - var(--notch)) 0,100% 50%,calc(100% - var(--notch)) 100%,var(--notch) 100%,0 50%)}
+.du-stat>i{display:block;height:10px;padding:1.5px 3px;background:#94b28b;position:relative;margin-top:3px}
+.du-stat>i:before{content:"";position:absolute;inset:1px 1.5px;background:#1b2927;clip-path:inherit}
+.du-stat>i>i{display:block;position:relative;height:100%;background:linear-gradient(#c5f4a7,#649860 60%,#46693e);clip-path:polygon(4px 0,100% 0,100% 100%,4px 100%,0 50%)}
+.du-stat.mp>i{background:#80b6bc}.du-stat.mp>i>i{background:linear-gradient(#b4fffe,#46949f 60%,#295a64)}
+.card.duel .pg-hd .foe{display:flex;flex-direction:column-reverse;align-items:stretch;gap:3px}
+.du-stat.foe>div{justify-content:flex-end;gap:6px}
+.du-stat.foe>i{background:#f6d080;height:12px}
+.du-stat.foe>i>i{background:linear-gradient(#ffb576,#cc5337 60%,#872622)}
+.duel .pg-say{padding:0 var(--gap) 10px}
+.card.duel .du-intent{position:relative;isolation:isolate;--cut:polygon(13px 0,calc(100% - 13px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 10px),0 10px);clip-path:var(--cut);margin:0 -4px 10px!important;padding:7px 12px 7px 35px;background:#c3a169;color:#e4f4df;--ground:#0d211bee}
+.du-intent:before{content:"";position:absolute;inset:1.5px;background:linear-gradient(93deg,var(--ground),#10201df7),#0c1917;clip-path:inherit;z-index:-1}
+.du-intent:after{content:"";position:absolute;left:13px;top:calc(50% - 6px);width:12px;height:12px;transform:rotate(45deg);background:var(--jade);box-shadow:inset 0 0 0 2px #fff3}
+.card.duel .du-intent.danger{--ground:#461c14;--jade:#ffa67b;background:#c9794b;color:#ffc39d}
+.du-intent b{font-size:var(--cap)}.du-intent span{color:#e4cb9f;font-size:var(--tip)}.du-intent small{display:block;margin-top:3px;font-size:var(--tip)}
+.du-self b{color:var(--paper)}.du-self>div:first-child b{font-size:16px}.du-self>div:first-child span{color:#dfdecc}
+.du-self>div+div{margin-top:6px;gap:16px}
+.du-self .hp span{color:#c1e4b9}.du-self .mp span{color:#b6e4e9}
+.card.pg.duel>.pg-dock{display:block;position:relative;overflow:visible;max-height:none;margin:0;padding:0 var(--gap) var(--safe-bot);border:0;background:var(--slab)}
+.duel .pg-bt{display:grid;grid-template-columns:minmax(0,1fr);text-align:center}
+.du-line,.duel .its,.duel .main,.duel .esc,.du-aid{display:flex;align-items:center;justify-content:space-around}
+.duel .du-line,.duel .main,.duel .its{position:relative;border-top:1px solid #856e49;border-radius:0}
+.duel :is(.du-line,.main,.its):before,.duel :is(.du-line,.main,.its):after{content:"";position:absolute;top:-3px;left:2px;width:6px;height:6px;background:#bc9c63;transform:rotate(45deg)}
+.duel :is(.du-line,.main,.its):after{left:auto;right:2px}
+.duel .du-line{gap:10px;max-width:100%;font-size:var(--tip);min-height:44px}
+.du-line span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.du-line em,.du-line b{font-style:normal;color:var(--gilt);white-space:nowrap}
+.duel .du-aid{min-height:var(--assist);gap:6px;padding-bottom:5px}
+.du-aid>span,.duel .its>span,.duel .esc>span{font-size:var(--tip);color:#d7be91}
+.duel .du-aid button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;text-align:left;border:1px solid #577b68;border-radius:10px;background:#182d24;color:#e1f2dd;min-height:44px}
+.duel .du-aid button[data-du=pan]{background:#282435;border-color:#766885;color:#f1defe}
+.du-aid button span{display:grid;gap:2px;min-width:0;font-size:var(--tip)}.du-aid small,.duel .its small{font-size:calc(var(--tip) - 1px);color:inherit}
+.du-aid i{width:var(--eye);height:var(--eye);flex:none}
+.du-aid button:only-child:after{content:"查看 〉";color:var(--gilt);font-size:var(--tip);padding-left:16px}
+.du-aid button:disabled:after{content:none}
+.duel .main{padding:10px 0 9px;align-items:stretch;gap:0}
+.duel .main button,.duel .its button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.duel .main i,.duel .its i{display:block;position:relative;width:var(--orb);height:var(--orb);background:radial-gradient(#214440,#0d201e 76%);border-radius:50%;border:2px solid #957744;outline:1px solid #8d8763;outline-offset:-6px;padding:calc(var(--orb)*.105)}
+.duel .main i:before,.duel .its i:before{content:"";position:absolute;width:8%;height:8%;background:#cba96c;left:46%;top:-5%;transform:rotate(45deg)}
+.duel .main b{font-size:var(--cap);margin:4px 0 2px;white-space:nowrap}
+.duel .main b span{font-size:var(--tip);margin-left:4px;color:#c7f4e7}
+.duel .main small{font-size:calc(var(--tip) - 1px);color:#c0cfc3;white-space:nowrap}
+.card.duel .main button.go,.duel .main .go small{background:none;color:var(--gilt)}
+.duel .main .go i{border-color:#ffdc90;outline-color:#e3b771;background:radial-gradient(#614929,#392916);box-shadow:0 0 14px #eaba6033}
+.duel .main .go i:before{background:#ffe29a}
+.duel .its{min-height:var(--kit);align-items:stretch;gap:4px;padding-top:2px}
+.duel .its button{gap:3px;justify-content:center;font-size:var(--tip)}
+.duel .its button span{min-width:0;max-width:100%}.duel .its small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duel .its i{height:calc(var(--eye) + 5px);width:calc(var(--eye) + 5px);padding:3px;outline:none}
+.duel .its small{display:block;color:#c5c6ae;line-height:1.18}
+.duel .esc{justify-content:center;gap:clamp(8px,3vw,20px);min-height:44px;margin-top:6px;border-top:1px solid #856e49}
+.duel .esc>span{margin-left:auto}
+.duel .esc button{display:flex;align-items:center;font-size:var(--tip);font-weight:bold;gap:3px;color:#ebd4ad}
+.duel .esc button[data-id=quick]{color:var(--gilt);padding:0 6px;border:1px solid #856e49;border-radius:8px}
+.duel .esc small{font-size:11px;font-weight:400}.duel .esc svg{width:20px;height:20px}
+.duel .esc [data-id=quick] b{display:flex;align-items:center;gap:4px}
+.duel .esc #du-quick-note{color:#dec8a1;white-space:pre-line;text-align:left;line-height:1.4}
+.duel .esc [data-id=yield]{gap:4px}
+.duel .esc [data-id=yield] small{display:none}
+.duel .du-view p{margin:3px 0}
+.duel .main button[data-id=skill] b{display:flex;align-items:center;justify-content:center}
+.duel .main button[data-id=skill] span{line-height:1.1}
+.duel .du-view button,.duel .du-report{font-size:max(15px,1rem)}
+.duel .du-view button small{font-size:max(14px,.9rem)}
+.duel .main button[data-id=skill]:disabled small{color:#fff2cb}
+.duel .du-aid button:only-child{gap:12px}
+.duel .du-aid button b{font-size:calc(var(--tip) + 1px)}
+.duel .du-aid button:not(:only-child) small{font-size:11px}
+.duel .du-aid button:not(:only-child) span{white-space:nowrap}
+.duel .du-aid button:not(:only-child) span>*{text-overflow:ellipsis;overflow:hidden}
+.duel .du-aid button:not(:only-child) b{font-size:var(--tip)}
+.duel .du-aid button:not(:only-child) i{width:26px;height:26px}
+.duel .du-view .du-report{display:flex;flex-direction:column}
+.duel .du-report .intent{order:2}
+.card.duel .du-sheet{margin:0;position:absolute;inset:auto 0 0;z-index:5;max-height:calc(100% - var(--safe-top) - 12px);display:flex;flex-direction:column;gap:10px;background:#111f1b;color:var(--paper);border-top:2px solid #b3935a;padding:10px var(--gap) calc(14px + var(--safe-bot));box-shadow:0 -8px 38px #02040388}
+.card.duel [hidden]{display:none!important}
+.du-sheet header{display:flex;align-items:center;justify-content:space-between;font-size:18px;color:var(--gilt);flex:none}
+.duel .du-sheet button{border:1px solid #879b83;border-radius:9px;padding:8px 14px;background:#20372e;font-size:15px}
+.du-view{display:grid;min-height:0;grid-template-columns:minmax(0,1fr);gap:8px;overflow-y:auto;overscroll-behavior:contain}
+.du-view>button{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.du-view small{font-size:14px;color:#cfdece}
+.du-report{line-height:1.5;text-align:left}.card .du-report .blog{max-height:none;min-height:0;height:auto;overflow:visible;padding:0;color:#e7efde;font-size:15px}
+.du-report .blog p{padding:7px 0;border-bottom:1px solid #394b42}.du-report .intent{color:var(--gilt)}
+@media(max-width:360px),(max-height:720px){
+.card.pg.pg-scene.duel{--gap:12px;--tip:12px;--cap:16px;--kit:61px;--eye:25px;--assist:48px}
+.duel .main b span{font-size:11px}.duel .main{padding:6px 0}
+.duel .pg-say{padding-bottom:6px}.card.duel .du-intent{padding-block:4px;margin-bottom:5px!important}.du-self>div+div{margin-top:3px}
+}
+@media(max-height:650px){
+.card.pg.pg-scene.duel{--orb:49px;--kit:50px;--eye:24px;--cap:15px}
+.duel .its button{flex-direction:row;gap:4px}.duel .its small{font-size:10px}
+.card.duel .pg-hd{padding-top:calc(var(--safe-top) + 5px);gap:2px}
+.du-self>div:first-child b{font-size:13px}.du-stat>i{height:7px}.duel .main b{margin:2px 0}
+}
+@media(max-height:520px) and (orientation:landscape){
+.card.pg.pg-scene.duel{width:min(960px,100%);display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);grid-template-rows:minmax(0,1fr);--gap:10px;--orb:clamp(43px,15vh,70px);--kit:clamp(44px,16vh,68px);--assist:46px;--tip:12px;--cap:15px}
+.card.pg.duel>.pg-dock{align-self:end;padding-right:max(var(--safe-r),var(--gap));padding-bottom:var(--safe-bot)}
+.duel .du-stage{padding-left:var(--safe-l);padding-bottom:var(--safe-bot)}
+.card.duel .du-sheet{left:45%;height:100%;padding-right:max(var(--safe-r),var(--gap))}
+.duel .main small{font-size:10.5px}.duel .du-aid{padding-bottom:2px}
+}
+@media(max-width:355px),(max-height:520px) and (max-width:650px){
+.duel .main b{font-size:14px}.duel .main small{font-size:10.5px}.duel .main b span{margin-left:2px;font-size:10px}
+.duel .du-aid button{gap:3px}.duel .du-aid button:not(:only-child) small{font-size:10px}.duel .du-aid button:not(:only-child) i{width:21px;height:21px}.duel .its i{width:24px;height:24px;padding:1px}
+}
+@media(max-height:520px) and (orientation:landscape) and (max-width:550px){
+.card.pg.pg-scene.duel{grid-template-columns:minmax(0,39fr) minmax(0,61fr);--gap:6px}
+.card.duel .du-sheet{left:39%}
+.duel .its i{width:20px;height:20px}
+}
+@media(max-height:550px) and (orientation:portrait){
+/* 短螢幕將戰報入口與支援列並排，保留完整出招區。 */
+.card.pg.pg-scene.duel{--orb:44px;--kit:44px;--assist:44px}
+.duel .pg-bt{grid-template-columns:52px minmax(0,1fr);column-gap:5px}
+.duel .pg-bt>:is(.main,.its,.esc){grid-column:1/-1}
+.duel .main{padding-block:4px}
+.duel .du-line{display:grid;gap:0;justify-items:center}
+.duel .du-line span,.duel .du-aid button:only-child:after{display:none}
+.duel .du-aid{padding-bottom:2px}
+.duel .du-aid button:not(:only-child) i{width:17px;height:17px}
+.duel .du-aid button:not(:only-child) b{font-size:11px}
+.card.duel .pg-hd .foe{flex-direction:row-reverse;align-items:center;gap:6px}
+.duel .foe>i{flex:1;margin:0}
+.card.pg.duel .du-stage{overflow-y:auto}
+.duel .du-stage .pg-hd{margin-bottom:72px}
+@supports (height:1cqh){
+.card.pg.duel.boss .pg-art{--shift:max(calc(100cqh - var(--ih)),calc(max(103px,50cqh - 21px) + var(--safe-top)*.5 - var(--ih)*var(--du-face,.18)));top:var(--shift);height:calc(100% - var(--shift))}
+}
+}
+@media(min-height:660px) and (min-width:360px){
+.card.pg.pg-scene.duel{--tip:clamp(13px,.82rem,16px);--cap:clamp(18px,1.14rem,21px)}
+.duel .main small{font-size:min(3.2vw,calc(var(--tip) - 1px))}
+.duel .main b span{font-size:min(3.28vw,var(--tip))}
+}
+@media(prefers-contrast:more){.card.pg.duel{--paper:#fff;--gilt:#ffdf7a;--slab:#06120d}.duel .main small,.duel .its small,.duel .du-self span{color:white}.duel .pg-hd{text-shadow:1px 1px 2px black,-1px -1px 2px black;background:#0006}}
 .card.pg .pg-dock .pick.two{grid-template-columns:1fr 1fr}.card.pg .pg-dock .pick.two button{align-content:center}.pg-dock .pick.two em{grid-column:1/-1;grid-row:auto}
 .pg-odds{display:flex;gap:24px;align-items:flex-end}.pg-odds small{display:block;font-size:13.5px;color:var(--dim)}.pg-odds b{font-size:52px;font-weight:900;line-height:1.05;color:var(--gold)}.pg-odds.two b{font-size:42px}.card.pg .pg-say .items{margin:0;padding:0}.card.pg .pg-say .items button.craft-ready{border-color:#5c635e;background:none;color:var(--ink);font-weight:400}.card .pg-say h4{margin:0 0 4px!important;font-size:15px}
 .pg-q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 9px;text-align:center}.pg-q4.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.pg-q4.n2{grid-template-columns:1fr 1fr}.pg-q4>div{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 4px;border-radius:10px;background:#1b211e;font-size:14.5px;font-weight:700}.card .pg-q4 small{font-size:12.5px;font-weight:400;line-height:1.45;color:#b5af9f}.pg-q4 .dkpill,.pg-q4 .fuic{margin:0}.card .pg-wrap>p{margin:0 0 9px;font-size:15.5px}.card .pg-wrap>p.small{font-size:14px}.card.pg-ask .pg-wrap .pg-li{margin:0 0 7px}
@@ -1058,6 +1216,81 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .rc .hint{color:#ddd3b8}
 .mini{background:#0d0f0e;padding-top:env(safe-area-inset-top);box-shadow:0 2px 10px rgba(0,0,0,.6)}
 </style>
+<!-- 戰鬥專用刻紋，整場共用同一套向量圖。 -->
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="du-gold" x2=".4" y2="1"><stop stop-color="#fff0ae"/><stop offset=".38" stop-color="#daa45b"/><stop offset=".63" stop-color="#ffe7a3"/><stop offset="1" stop-color="#aa7139"/></linearGradient>
+ <linearGradient id="du-jade" x2=".8" y2="1"><stop stop-color="#e0ffee"/><stop offset=".42" stop-color="#66ddd3"/><stop offset="1" stop-color="#0f5756"/></linearGradient>
+ <linearGradient id="du-bronze" x2="1" y2=".6"><stop stop-color="#8b4b32"/><stop offset=".4" stop-color="#e5743f"/><stop offset="1" stop-color="#581f16"/></linearGradient>
+ <radialGradient id="du-light"><stop stop-color="#fff"/><stop offset=".22" stop-color="#bbfff0"/><stop offset=".62" stop-color="#59cbbb"/><stop offset="1" stop-color="#147572" stop-opacity=".24"/></radialGradient>
+ <path id="du-ray" d="M48 3l3 12-3 8-3-8z" fill="url(#du-gold)"/>
+ <g id="du-tri" fill="none" stroke="url(#du-gold)" stroke-width="2.8"><path d="M40 10h16M40 15h6m4 0h6M40 20h16"/></g>
+ <symbol id="du-atk" viewBox="0 0 96 96">
+  <path fill="url(#du-jade)" d="M5 88Q24 64 27 42l1 15Q51 28 87 30 60 37 48 60l22-14Q52 75 5 88Z"/>
+  <path fill="none" stroke="#9befec" stroke-width="1.8" d="M9 69q4-21 24-37m12 45q12-3 20-13"/>
+  <g transform="rotate(42 48 48)" stroke-linejoin="round">
+   <path fill="url(#du-gold)" stroke="#ffe7a4" d="M44 4h8v24h-8zM42 3h12l-2 7h-8z"/>
+   <path stroke="#733e24" stroke-width="2.5" d="M44 11l8 3-8 3 8 3-8 3"/>
+   <path fill="url(#du-jade)" stroke="#dbfff4" stroke-width="2" d="M40 31h16l-2 47-6 19-6-19z"/>
+   <path fill="#f1ffed" d="M41 32h7v64l-5-18z"/><path stroke="#357577" d="M48 31v56"/>
+   <path fill="url(#du-gold)" stroke="#ffe9ac" stroke-width="1.3" d="M29 24l14 3 5-5 5 5 14-3-3 7-10 2-6 8-6-8-10-2z"/>
+   <path fill="#11585a" stroke="#ffefb4" d="M48 25l5 5-5 6-5-6z"/>
+  </g>
+ </symbol>
+ <symbol id="du-skill" viewBox="0 0 96 96">
+  <g fill="none" stroke="url(#du-gold)" stroke-width="2"><circle cx="48" cy="48" r="34"/><path d="M48 10l33 57H15zM48 86L15 29h66z"/></g>
+  <use href="#du-ray"/><use href="#du-ray" transform="rotate(90 48 48)"/><use href="#du-ray" transform="rotate(180 48 48)"/><use href="#du-ray" transform="rotate(270 48 48)"/>
+  <circle cx="48" cy="48" r="23" fill="url(#du-light)"/>
+  <path fill="url(#du-jade)" stroke="#cbffec" d="M62 9Q11 16 27 55C3 38 21 5 62 9ZM34 87q51-7 35-46c24 17 6 50-35 46Z"/>
+  <path fill="#fffde4" d="M48 26q2 20 17 22-15 2-17 22-2-20-17-22 15-2 17-22Z"/>
+ </symbol>
+ <symbol id="du-def" viewBox="0 0 96 96">
+  <path fill="url(#du-gold)" stroke="#ffebae" stroke-width="2" d="M48 7Q28 20 10 19l5 35q6 20 33 35 27-15 33-35l5-35Q68 20 48 7Z"/>
+  <path fill="#133e42" stroke="#6b4922" stroke-width="2" d="M48 14L17 25l4 26q4 18 27 31 23-13 27-31l4-26Z"/>
+  <path fill="url(#du-jade)" d="M48 19L22 29l4 22q2 13 22 26Z"/><path fill="none" stroke="#7ed7c9" stroke-width="1.8" d="M48 19l26 10-4 22q-2 13-22 26"/>
+  <path fill="url(#du-gold)" stroke="#ffefba" stroke-width="1.4" d="M48 16l4 17 15 10-15 11-4 21-4-21-15-11 15-10Z"/><path fill="#206967" d="M48 31l9 12-9 12-9-12Z"/>
+ </symbol>
+ <symbol id="du-pill" viewBox="0 0 96 96">
+  <g transform="rotate(19 48 48)" stroke="#ffe6a1" stroke-width="2">
+   <path fill="url(#du-bronze)" d="M39 9h18v13q17 7 7 24C95 77 56 89 48 89S1 77 32 46Q22 29 39 22z"/>
+   <path fill="url(#du-gold)" d="M35 8h26v9H35zM29 42q19 6 38 0v7q-19 6-38 0z"/>
+   <path fill="none" stroke-width="3" d="M63 44q21-7 20 3l-8 24m-3-4 5 3"/>
+   <path fill="url(#du-jade)" d="M48 53l11 12-11 14-11-14z"/>
+  </g><circle cx="72" cy="76" r="9" fill="url(#du-gold)"/><circle cx="82" cy="65" r="6" fill="url(#du-jade)"/>
+ </symbol>
+ <symbol id="du-talisman" viewBox="0 0 96 96">
+  <path fill="url(#du-bronze)" stroke="#ffda95" stroke-width="2" d="M23 77C0 58 22 49 19 28q12 13 7 24Q33 40 36 29q13 22-13 48ZM68 70Q94 49 79 24q0 12-9 13z"/>
+  <g transform="rotate(19 48 48)"><path fill="url(#du-gold)" stroke="#ffecaf" stroke-width="3" d="M30 9h36v77l-12-4-12 6-12-4Z"/>
+   <path fill="none" stroke="#993623" stroke-width="4" d="M35 19h26M34 29l14-6 13 6M48 25v41m-14-26 14-5 13 7-26 8 22 7-20 8 22 8"/>
+  </g>
+ </symbol>
+ <symbol id="du-pet" viewBox="0 0 96 96">
+  <path fill="url(#du-jade)" stroke="#fbe4ae" stroke-width="2.6" d="M17 47Q7 32 13 6l25 21 10-4 10 4L83 6q6 26-4 41l10 7-15 8-4 9-22 17-22-17-4-9-15-8Z"/>
+  <path fill="#185657" d="M19 18l15 14-10 9ZM77 18L62 32l10 9ZM12 54l22-12 14 21 14-21 22 12-24 10-12 18-12-18Z"/>
+  <path fill="#fff7dc" d="M24 48l17 9Q28 61 24 48ZM72 48l-17 9q13 4 17-9M42 68h12l-6 7z"/>
+  <path fill="url(#du-gold)" stroke="#fff8dd" stroke-width="2" d="M48 11l8 21-8 15-8-15z"/>
+ </symbol>
+ <symbol id="du-pan" viewBox="0 0 96 96">
+  <circle cx="48" cy="48" r="44" stroke="url(#du-gold)" stroke-width="4" fill="#332815"/>
+  <use href="#du-tri"/><use href="#du-tri" transform="rotate(45 48 48)"/><use href="#du-tri" transform="rotate(90 48 48)"/><use href="#du-tri" transform="rotate(135 48 48)"/>
+  <use href="#du-tri" transform="rotate(180 48 48)"/><use href="#du-tri" transform="rotate(225 48 48)"/><use href="#du-tri" transform="rotate(270 48 48)"/><use href="#du-tri" transform="rotate(315 48 48)"/>
+  <circle cx="48" cy="48" r="23" fill="url(#du-light)" stroke="url(#du-gold)" stroke-width="3"/>
+  <path fill="#e0fffb" d="M48 23l6 18 19 7-19 7-6 18-6-18-19-7 19-7z"/>
+ </symbol>
+ <symbol id="du-gx" viewBox="0 0 96 96">
+  <path fill="url(#du-gold)" stroke="#ffedb0" stroke-width="2" d="M48 3L81 19l-5 50-28 23-28-23-5-50z"/>
+  <path fill="#653923" d="M48 12L73 24l-4 41-21 17-21-17-4-41z"/>
+  <path fill="none" stroke="url(#du-gold)" stroke-width="5" d="M30 39l18-14 18 14M30 46h36M34 52v12m28-12v12"/>
+  <path fill="url(#du-jade)" stroke="#e2fff4" stroke-width="2" d="M48 39l9 14-9 18-9-18z"/>
+ </symbol>
+ <symbol id="du-flee" viewBox="0 0 96 96">
+  <path fill="url(#du-gold)" d="M5 46L51 9 39 36q34-6 51 37Q65 47 39 55l9 25Z"/>
+  <path fill="url(#du-jade)" d="M53 64q20-1 32 18-17-9-32-7z"/>
+ </symbol>
+ <symbol id="du-quick" viewBox="0 0 96 96"><path fill="url(#du-gold)" d="M55 3L10 56h29L25 93l60-62H50Z"/><path fill="#ddfff2" d="M62 8L30 46h17l-9 21 34-31H46Z"/></symbol>
+</defs>
+</svg>
+
 <dialog class="modal" id="hmodal" aria-label="玩法說明"><div class="card hcard" id="hcard"></div></dialog>
 
 <script>
@@ -1402,9 +1635,9 @@ function explore(i){
   touring=false;
   useTp();const td=travelDays(30);S.tpNext=0;
   const started=practiceClock();if(!passDays(td))return;xtDeparture(!xtExplored());delete S.flags.xtTripPending;S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;if(area.id==='lake')S.flags.lakeVisited=1;if(area.id==='ruin')S.flags.ruinVisited=1;practiceGain('field',started,.45);
-  const lamp=lampReady(area),pendingEcho=echoFor(area,null);
+  const rest=evRest(area),lamp=!rest&&lampReady(area),pendingEcho=!rest&&echoFor(area,null);
   const qyP=(kQy()+(S.wx-5)*.005+(hasT('dao')?.03:0)+(inS('yunyou')?.08:0)+petQy())*(area.id==='lake'?lakeQyMul():1)*(1+fuseB('qy'));
-  if(!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!lamp&&!pendingEcho&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}
+  if(!rest&&!(area.id==='valley'&&qOn('child'))&&!EVENTS.some(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e))&&!lamp&&!pendingEcho&&!svDue(area)&&Math.random()<qyP){const ev=qyPick(area);if(ev){qyMark(ev);showEvent({...area,n:`${area.n}・奇遇`},ev);return}}
   const event=pickEvent(area);
   if(event?.echoId)return echoShow(area,event.echoId);
   if(lamp&&!event?.pri&&!(event?.tnSeg>1)&&event!==CHILDEV)return echoShow(area,'linLamp');
@@ -1425,7 +1658,7 @@ function tourGo(i){
 }
 /* 高境界地點的新材料：不改事件原文，只在結果後面補一句 */
 function fieldLift(c3,inj0,r,label,ev){
-  const id=curArea?.id;if(!AREAS.some(a=>a.id===id)||ev.sv32)return '';
+  const id=curArea?.id;if(!AREAS.some(a=>a.id===id)||ev.sv32||ev.fixedReward)return '';
   let o='';
   // 元嬰以上，萬妖嶺、墜星湖、古修遺跡：這次拿到的三階妖丹有兩成機會其中一枚是四階
   if(S.realm>=4&&['beast','lake','ruin'].includes(id)&&(S.bag.core3||0)>c3&&chk(20)){take('core3');give('core4');o+='\n回頭細看，其中一枚妖丹的妖氣格外凝實，原來是四階妖丹。'}
@@ -1436,8 +1669,17 @@ function fieldLift(c3,inj0,r,label,ev){
   if(id==='jiuyou'&&(S.jyTrip?.L||1)>=3){if(chk(8)){give('core5');o+='\n魔物的殘骸裡，藏著一枚被魔氣裹住的妖丹。得五階妖丹×1。'}else if(chk(3)){give('dscale');o+='\n魔殿的磚縫裡，嵌著一片古龍的碎鱗。得龍鱗碎片×1。'}}
   return o;
 }
+function insReward(n){
+  const before=Math.min(S.ins||0,40);
+  S.ins=Math.min(40,before+n);
+  return S.ins-before;
+}
 function choose(j,force){
   const c=curEv&&curEv.ch[j];if(!c)return;
+  if((tripPool(curArea)||curEv.petTrail||curTask)&&!slotFresh(curSlot))return;
+  if(curTask?.entry?.st)return;
+  if(tripSettled(curArea,curEv)){curEv=null;BT=null;closeModal();return}
+  if(tripPool(curArea)&&curEv.tv&&c.c&&!c.c()){renderEvent();return}
   if(c.pre){if(c.c&&!c.c())return;c.pre();const u=S.gd.cur;curEv=gdEvent(u.id,u.t);renderEvent();if(u.auto){delete u.auto;return choose(0)}return}
   if(!force&&curFe[j]){allyHit=false;startBattle(j,curFe[j]);return}
   notes=[];
@@ -1446,21 +1688,25 @@ function choose(j,force){
   const xj0=S.xj,e0=S.org?.earned||0,inj0=S.inj||0;
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
   const c3=S.bag.core3||0;
-  let r=c.r();if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;
-  if(!S.dead&&!ev.sv32)r+=craftFixAfter(label,r,cfx0);
+  const carried=tripInventory(curArea,ev);
+  const won=forcedFight;let r=c.r();
+  // 先記本次選擇結果，避免路上拾取、心得等後加文字把空結果變成成功。
+  if(carried)carried.completed=!!label?.trim()&&tripChoiceCompleted(carried,ev,c,j,won,r);
+  evSettle(ev,label,won);if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;
+  if(!S.dead&&!ev.sv32&&!ev.fixedReward)r+=craftFixAfter(label,r,cfx0);
   const tk=curTask;if(!S.dead&&!tk&&S.org&&curArea?.org&&!curArea.dabi&&!ev.newCall&&(S.org.earned||0)>e0&&(S.inj||0)<=inj0){S.org.completed=(S.org.completed||0)+1;(S.cnt??={}).fateTk=(S.cnt.fateTk||0)+1}
   if(!S.dead&&curTask)r=tkJoin(r,taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0));
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/心境\+\d+。?/g,'')+'\n'+fieldReward()}
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/、?心境\+\d+。?/g,'').replace(/（）/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
-  if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&!ev.sv32&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
+  if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
     const room=100-S.xj;
     if(room>0){const gain=Math.min(2,room),beforeR=Math.round(S.xj);S.xj=Math.min(100,S.xj+gain);const showG=Math.max(1,Math.round(S.xj)-beforeR);r+=`\n此行見聞使你有所感觸。心境+${showG}。`}
     else{const gain=Math.max(1,Math.round(rate()*.1));if(!atNeck()){addXw(gain);r+=`\n你將此行見聞化為修行心得。修為+${gain}。`}}
   }
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!ev.tnId&&(S.inj||0)<=inj0&&S.xj>=xj0&&!/失敗|負傷|反噬|徒勞|奪/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕|袖手/.test(label)){
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!ev.tnId&&!ev.fixedReward&&(S.inj||0)<=inj0&&S.xj>=xj0&&!/失敗|負傷|反噬|徒勞|奪/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕|袖手/.test(label)){
     const isExp=AREAS.some(a=>a.id===curArea.id)&&curArea.id!=='jiuyou';
     if(curArea.id==='jiuyou'&&Math.random()<.20){const n=rnd(1,3);give('mojing',n);r+=`\n路邊的魔物殘骸裡，還有沒散盡的魔晶。得到魔晶×${n}。`}
     else if(isExp&&Math.random()<.20){
@@ -1483,6 +1729,7 @@ function choose(j,force){
       r+=`\n神識一掃，在偏僻石縫裡多發現了一株${ITEMS[drop].n}。`;
     }
   }
+  r+=tripSupplyEnd(carried,ev);
   if(ev.tnId)settleStorySegment(ev);
   showResult(r,{main:ev.pri||TNP[ev.tnId]?.main||ev===CHILDEV});
   if(ev.tnId)echoRecord(ev,label);
@@ -1569,13 +1816,16 @@ function renderEvent(){
     if(own.length)bar=`<div class="talbar"><small>祭符：</small>${own.map(id=>`<button data-m="arm" data-id="${id}" class="${S.armed===id?'on':''}">${ITEMS[id].n}×${S.bag[id]}</button>`).join('')}</div>`;
   }
   const dunBtn=(ev.noDun||area?.org||area?.gd)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
-  const lead=ev._lead?`<div class="storyPrev">${esc(gx(ev._lead)).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
-  modal(`<h3>${area.n}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${gx(ev.t).split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
+  const prev=ev._lead||tripRecap(area,ev);
+  const lead=prev?`<div class="storyPrev">${esc(gx(prev)).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
+  const story=tripPool(area)&&ev.tnId?('・'+esc(TNP[ev.tnId].n)):'';
+  modal(`<h3>${area.n}${story}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${gx(ev.t).split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
 }
 function useDun(){
   const g=fuUse('dun');if(g===1&&Math.random()<.3){notes=[];log('下品遁地符靈力不足，你沒能遁走。','red');renderEvent();$('card').insertAdjacentHTML('afterbegin','<p class="warn">下品遁地符靈力不足，你沒能遁走。</p>');return}
   if(g===3)S.xj=clamp(S.xj+3,0,100);
   if(curArea?.flee){S.armed=null;curEv=null;curEl='';S.flee.step++;fleeModal('你捏碎遁地符，身形沒入地下，甩開了追兵。'+(g===3?'心境+3。':''));return}
+  if(tripPool(curArea)&&curEv&&evCls(curEv)==='o')evSettle(curEv,'遁走',false);
   S.armed=null;curEv=null;curEl='';
   log(`${curArea.n}：你捏碎遁地符，身形沒入地下，轉眼已在百里之外。`,'dim');
   modal(`<h3>${curArea.n}</h3><p>你捏碎遁地符，身形沒入地下，轉眼已在百里之外。</p><div class="row"><button class="go" data-m="close">回洞府</button></div>`);
@@ -1651,7 +1901,8 @@ function awaken(k,p=1,toLog){
 }
 
 /* ===== V0.6：統一品階、靈石三品、功法、法寶、煉器、半步、妖獸判斷 ===== */
-const GRADE=['凡','黃','玄','地','天','仙','道'],SUB=['下','中','上'],CHN=['','上篇','中篇','下篇'];
+// 只改顯示名稱。灰、赭共用一階，gr 仍分別為 0、1。
+const GRADE=['一','一','二','三','四','五','六'],SUB=['下','中','上'],CHN=['','上篇','中篇','下篇'];
 /* @jx:systems/item-tiers */
 function fmtStones(n){return String(Math.max(0,Math.floor(n||0)))}
 const stoneCost=()=>[1,2,6,15,35,70,140][S.realm]??140;
@@ -1884,7 +2135,7 @@ function fieldReward(k0){
   let t=Math.random()*100,k='pill';if(k0)k=k0;else for(const [n,w] of opts){if((t-=w)<0){k=n;break}}
   if(k==='gf'){const L=FIELD_GF.filter(id=>!S.gfs.includes(id)&&GF[id].gr<=Math.max(1,S.realm));if(L.length){const id=L[rnd(0,L.length-1)];learnGf(id);return `機緣：你得到一卷${GRADE[GF[id].gr]}階功法《${GF[id].n}》。可在功法頁改修。`}k='pill'}
   if(k==='fang'){const L=RECIPES.filter(r=>rLock(r)&&!S.alch.fang?.includes(r.id));if(L.length){const r=L.sort((a,b)=>a.lv-b.lv)[0];(S.alch.fang??=[]).push(r.id);return `機緣：你得到一張丹方《${ITEMS[r.id].n}》。從此不必等丹道升品，也能煉製${ITEMS[r.id].n}（成功率仍看丹道品級）。`}S.alch.xp+=3;return '機緣：你得到一張丹方，可惜是早就會的，倒也溫故知新。丹道經驗+3。'}
-  if(k==='fu'){const L=TAL.filter(x=>!S.tal.known.includes(x.id));if(L.length){const x=L.sort((a,b)=>a.g-b.g)[0];learnTal(x.id);x.r.forEach(learnRune);return `機緣：你得到一張符譜，記載${GN[x.g]}「${ITEMS[x.id].n}」的畫法（靈紋${x.r.join('、')}）。${S.realm<GREALM[x.g]?`以你現在的靈力還畫不成，需${rn(GREALM[x.g])}期。`:'可在符房繪製。'}`}S.tal.xp+=3;return '機緣：你得到一張符譜，上面的符你都會了。符道經驗+3。'}
+  if(k==='fu'){const L=TAL.filter(x=>!S.tal.known.includes(x.id));if(L.length){const x=L.sort((a,b)=>a.g-b.g)[0];learnTal(x.id);x.r.forEach(learnRune);return `機緣：你得到一張符譜，記載${GN[x.g]}符方「${ITEMS[x.id].n}」的畫法（靈紋${x.r.join('、')}）。${S.realm<GREALM[x.g]?`以你現在的靈力還畫不成，需${rn(GREALM[x.g])}期。`:'可在符房繪製。'}`}S.tal.xp+=3;return '機緣：你得到一張符譜，上面的符你都會了。符道經驗+3。'}
   if(k==='zhen'){const L=ENGR.filter(r=>!S.tal.runes.includes(r));if(L.length){const r=L[rnd(0,L.length-1)];learnRune(r);return `機緣：你得到一卷陣譜，記載「${r}」字符陣：可篆刻在法寶上（${MODD[r]}），也能用來畫符。`}S.qi.xp+=3;return '機緣：你得到一卷陣譜，上面的符陣你都會了。器道經驗+3。'}
   const P=FPILL[S.realm]||FPILL[0],id=P[rnd(0,P.length-1)];give(id);return `機緣：你得到一枚${ITEMS[id].n}。`;
 }
@@ -2315,9 +2566,10 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <details><summary>三、外出歷練</summary><div class="hb">
 <p>點地點先進<b>地點頁</b>：上方是場景與建議境界（境界不到用紅字），下方兩顆大按鈕，「深入歷練」照舊出發，「挑戰守關者」是該地的強敵（見下方）；按返回就回到地點清單。下山遊歷的三個地方也一樣，出發的按鈕叫「四處走走」。傳送陣在地點清單那頁開關。</p>
 <p>每次約一個月，抽一則事件，由你選擇怎麼做。會遇到材料、奇遇（大量修為）、妖獸、遺寶、江湖人物。</p>
-<p>抽事件時，沒遇過的事件比較容易出現；同一種做法的事件（例如換個地點的採集、守護獸、遺骸）有別的可抽就不會連著出，最近幾次出現過的也會少見。採材料這類事件大約占兩成。奇遇不會連著遇到同一則（只剩一則可遇時例外）。下山遊歷也照這套抽法。</p>
-<p>外出歷練的江湖奇遇共 20 則，每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。奇遇觸發的機會沒有變，百年靈潮也一樣稀有。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
-<p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有好幾則四段故事（陸續加入，有些要到一定境界才會遇到）。最早加入的八則是（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。到了那個地點、而且那裡沒有進行中的新故事時，每趟約有 6.5% 的機會遇到開頭；境界高了以後，還沒開頭的故事會比較少遇到，但已經開頭的一定走得完。一段結束後，至少過 7 天（墜星湖 1 天）再回到同一個地點：第一次約一半機會接下一段，第二次一定接上；那一趟若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。拒絕或離開只是暫停，之後還能再遇到開頭。轉世後故事重新開始。</p>
+<p><b>隨境界開放的新內容</b>：百草谷在築基、清河渡口在元嬰各有新的故事和事件，每個小境界開一些，沒看完的會留著。這些內容會直接給「本階所需修為」的一部分，靈根差也一樣。當境修為已到瓶頸時，改成根基或下次衝關的把握。升到更高境界才回訪，修為以原境巔峰為上限，不折成衝關加成。清河渡口原有的事件和故事，從煉氣初期到金丹也是一批一批開放。</p>
+  <p><b>故人與新事</b>　歷練和遊歷時，幾條新故事之間會穿插故人的後續。每趟只走一段，升境後仍能續接。做完選擇的單次事件當世不再出現，同一件事的不同版本只遇一次。選「改日再來」仍可回訪。採集、普通戰鬥與沿途小景會輪替出現。墜星湖依秘境開放時間另外安排。</p>
+<p>外出歷練的江湖奇遇共 50 則，其中 27 則隨境界開放（煉氣、築基、金丹各 4 則，元嬰、化神、煉虛各 5 則），沒遇完的會留著；每則一世只遇一次，都遇過了就改遇一般事件；每則只在寫明的地點出現（例如蜂巢取蜜只在百草谷、萬妖嶺）；墜星湖可遇 14 則（湖中專屬 10 則，加上異果樹、天降靈雨、雷劈巨石、百年靈潮）。有些奇遇還有後續，做過的選擇隔一段日子會找上門，有的在歷練時遇到，有的在下山遊歷時遇到。元嬰以後，墜星湖偶爾會遇到「回潮的星匣」：可以引回星流（得北斗星源（九霄靈物榜第 12）一縷），或護送星匣上岸（得古寶一件），兩樣只能選一樣，而且<b>整個存檔只能領一次</b>，轉世後也不會再給。湖底的鐘聲潛入成功可得赤銅一份。部分奇遇會讓下一場戰鬥勝算 +5%（只用一次）。</p>
+<p><b>四段故事</b>：外出歷練與下山遊歷的八個地點，各有好幾則四段故事（陸續加入，有些要到一定境界才會遇到）。最早加入的八則是（百草谷「藥圃借種人」、黑霧山脈「霧裡的鈴聲」、古修遺跡「守門石獅」、萬妖嶺「小妖學說話」〔金丹起〕、墜星湖「湖邊漁翁」〔築基起〕、清河渡口「渡船老伯」、邊城荒村「荒村學堂」、青石村「石匠的女兒」）。等待下一段的故事不會擋住新故事。若有幾位故人同時可見，會優先安排等得久的人，也會留出採集和戰鬥的時間。若抽到主線事件，主線先，故事留到下一趟。你在前一段的選擇，會決定後一段的內容和結局。故事開頭就拒絕或離開，至少隔 20 趟才會再遇到一次；第二次還是拒絕，這一世就不再出現（主線不受此限）。轉世後故事重新開始。</p>
 <ul>
 <li>百草谷：低危險，隨時可去。</li>
 <li>黑霧山脈：中危險，需煉氣。</li>
@@ -2329,9 +2581,9 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <p><b>守關者</b>：歷練五地各有一位，百草谷守泉熊妖、黑霧山脈霧影豹王、古修遺跡守殿傀儡、萬妖嶺巡山大妖、墜星湖守星湖獸（湖開的那年才打得到）。隨時可以直接挑戰，也可以完全不理，不影響歷練與主線。<ul><li><b>三檔難度</b>：勢均力敵（與你同境）、險勝（高一小階）、九死一生（高一大境界）。歷練與遊歷共用同一套勝算：勢均力敵約 50～60%、險勝約 35～45%、九死一生約 15～25%。守關者會跟著你的境界與裝備變強，你變強時牠吸收七成，勝算最高到 75%、60%、40%；帶傷再扣 8%。選單上的數字就是照規矩打的勝率（重擊時防禦、有靈力就放招、用一次專屬招），速戰速決再 +5%；服丹、用符、靈寵出擊能再拉高。</li><li><b>抉擇</b>：開打前可以先用一個辦法佔便宜（成敗都有代價），戰鬥中另有一次專屬招。</li><li><b>青石村</b>：年節前後山賊會圍村。回去後先決定怎麼進村、怎麼回頭目的話，最後才選難度；打贏後的選擇，村裡人下一次還記得。</li><li><b>輸贏</b>：輸了受傷，不會死、不掉裝備，三個月後再來；中途脫身等一個月；贏了牠休養半年。</li><li><b>獎勵</b>：妖丹或礦石跟著對方的境界走，難度越高越多；遊歷三地給懸賞靈石與名聲（+2、+3、+5），一份約抵三件同境界的委託；萬妖嶺另有機會得龍鱗碎片。每位的首勝有專屬獎勵，每世一次：靈泉之氣（不佔引靈次數）、隱匿陣盤、古寶與陣譜、妖市信用、星辰砂與延壽果。</li><li><b>里程碑</b>：八個地點的首勝各算一條，在「任務 → 里程碑」最下面，可以各領一次獎勵（每世一次）。每個地點給的東西不同，數量看該地境界與你現在的境界取高的。</li></ul></p>
 <p><b>歷練主線</b>：五地各有 2～3 條連續的冒險故事（百草谷的古藥圃與谷中瘴、黑霧山脈的霧中燈、獵妖隊與廢礦、古修遺跡的守陵人與殘碑、萬妖嶺的妖王之爭、狼孩與雪蓮崖、墜星湖的星階、沉舟與湖心島的同伴）。隔一段時間再去才會往下走；墜星湖的故事常要等到下一次秘境開啟。進度可在「人際 → 人間故人」查看。</p>
 <p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見三階妖王率獸巡山。</p>
-<p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），每趟外出歷練約四成機會遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
+<p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），會比舊事件優先遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
 <p><b>煉虛期的法則感應</b>：煉虛以後，學過某道法則（小成以上；少數要大成），就會在各地遇到對應的事件：替人擋天劫、冰封的上古修士、守城的千年亡魂、將熄的地火、缺角的星圖等，獎勵以天地靈物、法則參悟進度、古寶等為主。另外三族各有一條成聖短線：人族「煉虛之路」（接著你金丹時守護凡間或斬斷塵緣的選擇）、半妖「妖聖」、古魔遺族「魔聖」，每段相隔約五十年，結局各有專屬稱號。</p>
-<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。平時勝算通常只有 1%，要等魔潮期間才有機會。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年；重傷時還有三成機率（已經帶傷是四成半）散失兩成當前修為。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（仙階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，仙階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
+<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>再戰</b>：同一關打輸了，下次再遇到時勝算加 5%，每輸一次再加，最多加到 35%；打贏就歸零。沒處理界心就打退九幽之主，可以回去重新選一次。</li><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。平時勝算通常只有 1%，要等魔潮期間才有機會。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年；重傷時還有三成機率（已經帶傷是四成半）散失兩成當前修為。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（五階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，五階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
 <p><b>鎮心砂</b>：第一次從九幽帶著魔晶回來後，丹房多一道配方（魔晶 3＋凝露草 2）。出發去九幽前選「帶一份鎮心砂」：本趟地層扣心境時才用掉，少扣一半、最多少扣 4 點（外圍 −4→−2、中層 −8→−4、深處 −12→−8、九幽魔殿 −16→−12，未計其他減免），原本有扣時至少保留 1 點。不防心魔、不擋事件、不減天劫；一趟最多一份，沒扣到心境就不消耗。</p>
 <p><b>寒淵冰蛟蛋</b>：萬妖嶺冰崖的連續故事裡，從黑衣人手中奪回冰蛟的蛋，冰蛟會託付一顆給你帶回洞府孵化（見「洞府經營」）。沒奪回，蛋就沒了。</p>
 <p><b>大比的對手會再遇到</b>：宗門大比交手過的同門勁敵，之後可能在墜星湖秘境與你重逢，邀你聯手退敵、平分寶物。</p>
@@ -2384,13 +2636,13 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>七、百藝：丹、符、器、陣</summary><div class="hb">
 <ul>
-<li><b>丹房</b>：照丹方煉丹，有成功率，失敗會炸爐。每張丹方旁有「<b>手動控火</b>」：按住升火、放開降溫，讓白線停在綠色區間，一爐只要幾秒（聚氣丹、清心丹 3 秒，回春、培元、築基丹 4 秒，結丹、凝嬰、大還丹 5 秒，元嬰丹 6 秒，天品神丹 7 秒）；穩定率 40% 起下品、63% 起中品、80% 起上品、92% 起極品，未達 40% 炸爐。丹道越高（有丹心天賦更好），綠色區間越寬；帶傷會變窄。</li>
-<li><b>物品階級</b>：由低到高是凡（灰）、黃（赭）、玄（青）、地（藍）、天（紫）、仙（粉）、道（金），名字用階級的顏色，前面也有標籤，代表稀有程度。妖丹與妖獸以一到五階區分，階數越高越珍貴，不放標籤。品質（下品、中品、上品、極品）是同一種東西做得好不好，寫在名字後面，極品的名字會微微發光。法寶的「+3」是強化等級，越高越亮，+10 會發光；「本命」是祭煉過的法寶。</li>
+<li><b>丹房</b>：照丹方煉丹，有成功率，失敗會炸爐。每張丹方旁有「<b>手動控火</b>」：按住升火、放開降溫，讓白線停在綠色區間，一爐只要幾秒（聚氣丹、清心丹 3 秒，回春、培元、築基丹 4 秒，結丹、凝嬰、大還丹 5 秒，元嬰丹 6 秒，太虛養神丹等五階神丹 7 秒）；穩定率 40% 起下品、63% 起中品、80% 起上品、92% 起極品，未達 40% 炸爐。丹道越高（有丹心天賦更好），綠色區間越寬；帶傷會變窄。</li>
+<li><b>物品階級</b>：由低到高分為一階（灰或赭）、二階（青）、三階（藍）、四階（紫）、五階（粉）、六階（金）。一階物品保留灰、赭兩色，區分原有的稀有程度。妖丹與妖獸以一到五階區分，階數越高越珍貴，不放標籤。品質（下品、中品、上品、極品）是同一種東西做得好不好，寫在名字後面，極品的名字會微微發光。法寶的「+3」是強化等級，越高越亮，+10 會發光；「本命」是祭煉過的法寶。</li>
 <li><b>丹藥品級</b>：一般煉製、坊市買到的都是中品；下品藥效約七成半，上品一又四分之一倍，極品一倍半（回春丹分別減 4／6／8／12 個月的傷），賣價也跟著高低。任務、事件要「某種丹藥」時各品級都算，先扣中品；衝關前的清心丹會挑最好的一枚。</li>
-<li><b>符房</b>：上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
+<li><b>符房</b>：符方分一到三階，決定用紙與繪製門檻。例如四階封妖符用三階符方和玉符胚。上方選符，選好後可以「繪製」快速結算，或「<b>手動描符</b>」：從金色圓點沿虛線描到菱形終點再抬手，一次一筆，畫錯只重畫那一筆（每失手一次扣 4 分）。筆跡 90 分以上上品、75 分以上中品、55 分以上下品，不到 55 分燃成灰燼；符道越高會加分。點「符譜」可查十種符的靈紋與三種品級效果；點「摸索新符」可自行試畫。</li>
 <li><b>符籙品級</b>：一般繪製、坊市買到的都是中品。下品較弱（例如遁地符七成脫身、火球符勝算 +10%），上品較強（例如神行符連下一趟也免耗時、護身符擋傷再加心境）。自動使用的符（神行、護身、遁地、破禁）會先用品級最好的。</li>
 <li><b>器房</b>：煉法寶（主材定品階、輔材定屬性、篆刻靈紋）；「修復強化」「坐騎法寶」在上方分頁。裝備中的法寶也能直接在「行囊 → 法寶」強化、修復。
-<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數；按「強化」會先列出成功率、材料、天工玉與剩餘次數，確認後才執行，取消不會扣任何東西。百藝要第一次歷練回來後才開放，開放後才能強化。<br><b>強化材料</b>（每階不同）：凡、黃階用寒鐵，玄階赤銅，地階星隕鐵，天階星隕鐵＋三階妖丹，仙階星辰砂＋四階妖丹，道階星辰砂＋五階妖丹＋龍鱗碎片。主材用量隨等級由 1 增到 5，地階加倍，天、仙階三倍，道階四倍；妖丹與碎片每次 1 份，+7 以上 2 份。邪教弟子與古魔遺族強化地階時，星隕鐵不夠可用魔晶替代。修復仍用寒鐵、赤銅或星隕鐵 1 塊。<br><b>新材料哪裡來</b>：四階妖丹看守關者、宗門貢獻堂（每月 2 顆）與極難以上任務、黑市（偶爾）、化神委託「查獸群遷徙」，以及元嬰以後的萬妖嶺、墜星湖、古修遺跡；五階妖丹與龍鱗碎片看煉虛的守關者、絕境任務、煉虛委託「鐵匠傳藝」、九幽深處與萬妖嶺，龍鱗碎片偶爾也上拍賣，相當少見。法寶頁最下面有「強化材料哪裡來」可以查。宗門也收四階妖丹與龍鱗碎片換貢獻。<br><b>天工玉</b>（仙階）：強化時打開「天工玉」，每次放一顆，成功率 +15%（最高 100%），用過就沒了，不會增加強化次數；本來就必成時不會用掉。只有宗門極難（兩成）、絕境（五成）任務冒險辦成才有機會得到，坊市、黑市、貢獻堂都不賣。<br><b>熔煉</b>：紫電古劍、玄龜古甲、星紋古戒、霜河古劍、青冥與玄黃兩套、龍族秘寶三件、鎮幽古劍，重複得到時會直接熔進原本那件，強化 +1、必定成功、不佔強化次數，最高 +10；已經 +10 就換成材料。本命法寶同樣是 10 次。</li>
+<br><b>強化</b>：每件法寶一共能強化 10 次，成功 +1，失敗只少一次機會，不掉級也不損壞；次數用完就定型。成功率依序為 100、95、90、85、75、65、55、45、35、25%，畫面上會寫明成功率與剩餘次數；按「強化」會先列出成功率、材料、天工玉與剩餘次數，確認後才執行，取消不會扣任何東西。百藝要第一次歷練回來後才開放，開放後才能強化。<br><b>強化材料</b>（每階不同）：一階用寒鐵，二階赤銅，三階星隕鐵，四階星隕鐵＋三階妖丹，五階星辰砂＋四階妖丹，六階星辰砂＋五階妖丹＋龍鱗碎片。主材用量隨等級由 1 增到 5，三階加倍，四、五階三倍，六階四倍；妖丹與碎片每次 1 份，+7 以上 2 份。邪教弟子與古魔遺族強化三階時，星隕鐵不夠可用魔晶替代。修復仍用寒鐵、赤銅或星隕鐵 1 塊。<br><b>新材料哪裡來</b>：四階妖丹看守關者、宗門貢獻堂（每月 2 顆）與極難以上任務、黑市（偶爾）、化神委託「查獸群遷徙」，以及元嬰以後的萬妖嶺、墜星湖、古修遺跡；五階妖丹與龍鱗碎片看煉虛的守關者、絕境任務、煉虛委託「鐵匠傳藝」、九幽深處與萬妖嶺，龍鱗碎片偶爾也上拍賣，相當少見。法寶頁最下面有「強化材料哪裡來」可以查。宗門也收四階妖丹與龍鱗碎片換貢獻。<br><b>天工玉</b>（五階）：強化時打開「天工玉」，每次放一顆，成功率 +15%（最高 100%），用過就沒了，不會增加強化次數；本來就必成時不會用掉。只有宗門極難（兩成）、絕境（五成）任務冒險辦成才有機會得到，坊市、黑市、貢獻堂都不賣。<br><b>熔煉</b>：紫電古劍、玄龜古甲、星紋古戒、霜河古劍、青冥與玄黃兩套、龍族秘寶三件、鎮幽古劍，重複得到時會直接熔進原本那件，強化 +1、必定成功、不佔強化次數，最高 +10；已經 +10 就換成材料。本命法寶同樣是 10 次。</li>
 <li><b>陣房</b>：佈洞府大陣（聚靈、養靈、護山、迷蹤、傳送）、煉戰鬥陣盤、做宗門陣務，分成四個分頁。</li>
 </ul>
 <p>每一藝都有等級與經驗條，越熟練成功率越高。研讀典籍可以增加心得、覺醒天賦、找到失傳的配方。</p>
@@ -2406,11 +2658,11 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>八、功法與法寶</summary><div class="hb">
 <ul>
-<li><b>功法</b>有四項（功法頁「已學功法」每部只列一行重點，點「詳情」展開，旁邊就是「改修」）：吸收（修煉速度）、質量（勝算）、運轉（突破）、容量（丹符器）。可以參悟進篇、沿進化線升級。築基以上若主修太低階的功法會觸發跨階衰減（差 1 階效率八成、差 2 階以上六成半），貢獻足夠時應優先換高階功法。<b>篇章解鎖</b>：中篇要修到功法「可修至」境界的前一個大境界，下篇要修到可修至境界的<b>後期</b>（例：天階可修至化神，中篇元嬰、下篇化神後期；道階中篇煉虛初期、下篇煉虛後期）。已參悟的篇章不會倒退。</li>
-<li><b>道階功法</b>（適用到煉虛）：《九霄仙籙》可進化成全能的《大道歸一》，或五部偏科的<b>法則真經</b>——《焚天真解》（火）、《太霄雷典》（雷）、《太陰玄冰錄》（冰）、《幽冥鎮魂經》（魂）、《周天星斗經》（星）。法則真經要對應法則「大成」；十二宗門的天階功法也能直接進化成法則真經（材料較多）。大道歸一與法則真經只能選一部，選了就定。</li>
+<li><b>功法</b>有四項（功法頁「已學功法」每部只列一行重點，點「詳情」展開，旁邊就是「改修」）：吸收（修煉速度）、質量（勝算）、運轉（突破）、容量（丹符器）。可以參悟進篇、沿進化線升級。築基以上若主修太低階的功法會觸發跨階衰減（差 1 階效率八成、差 2 階以上六成半），貢獻足夠時應優先換高階功法。<b>篇章解鎖</b>：中篇要修到功法「可修至」境界的前一個大境界，下篇要修到可修至境界的<b>後期</b>（例：四階可修至化神，中篇元嬰、下篇化神後期；六階中篇煉虛初期、下篇煉虛後期）。已參悟的篇章不會倒退。</li>
+<li><b>六階功法</b>（適用到煉虛）：《九霄仙籙》可進化成全能的《大道歸一》，或五部偏科的<b>法則真經</b>——《焚天真解》（火）、《太霄雷典》（雷）、《太陰玄冰錄》（冰）、《幽冥鎮魂經》（魂）、《周天星斗經》（星）。法則真經要對應法則「大成」；十二宗門的四階功法也能直接進化成法則真經（材料較多）。大道歸一與法則真經只能選一部，選了就定。</li>
 <li><b>法寶</b>：武器、防具、飾品三格；有品階、屬性相剋、耐久。金丹後可煉本命法寶（古寶、龍族秘寶也可以）。</li>
-<li><b>龍族秘寶</b>（道階下品）：龍角戰戟（化神期「霧蛟化龍」）、龍鱗寶甲（墜星湖湖底龍骨）、龍珠（萬妖嶺「妖皇之位」）；黑市每年約 8%、拍賣每年約 12% 會出現一件（多半是你還沒有的；已有的買下直接熔煉 +1）（黑市 80,000～100,000 靈石、拍賣起標 75,000）。不會損壞、不能賣。裝備兩件：勝算 +5%；三件「龍威」：妖獸更常放你一馬（+15%）、心魔關 +5%；覺醒龍血者套裝效果 ×1.5。</li>
-<li><b>仙寶兩套</b>（仙階上品，元嬰以上可裝備，器房煉不出來）：<b>青冥</b>（雷屬）劍、甲、戒、爐，兩件勝算 +5%，三件「劍仙」天劫雷傷 −10%、鬥技威力 +15%；<b>玄黃</b>劍、甲、戒、鼎，兩件修煉 +5%，三件「丹仙」丹符器成功率 +8%、心魔關 +5%。戒指和丹爐（鼎）共用飾品格。取得：古修遺跡「青冥劍塚」（劍、甲）、邊城「老劍客的戒指」、墜星湖「雷落湖心」（化神）、清河渡口「丹仙舊居」（鼎、甲）、萬妖嶺「妖王的祭品」、青石村「村口的老槐樹」（化神）；黑市每年約 8%、拍賣每年約 12% 會出現一件（多半是你還沒有的；已有的買下直接熔煉 +1）（黑市 50,000～70,000 靈石、拍賣起標 48,000）。每件每一世只能拿一次，已有的再遇到改給延壽果。不會損壞、不能賣，可以祭煉為本命法寶。</li>
+<li><b>龍族秘寶</b>（六階下品）：龍角戰戟（化神期「霧蛟化龍」）、龍鱗寶甲（墜星湖湖底龍骨）、龍珠（萬妖嶺「妖皇之位」）；黑市每年約 8%、拍賣每年約 12% 會出現一件（多半是你還沒有的；已有的買下直接熔煉 +1）（黑市 80,000～100,000 靈石、拍賣起標 75,000）。不會損壞、不能賣。裝備兩件：勝算 +5%；三件「龍威」：妖獸更常放你一馬（+15%）、心魔關 +5%；覺醒龍血者套裝效果 ×1.5。</li>
+<li><b>仙寶兩套</b>（五階上品，元嬰以上可裝備，器房煉不出來）：<b>青冥</b>（雷屬）劍、甲、戒、爐，兩件勝算 +5%，三件「劍仙」天劫雷傷 −10%、鬥技威力 +15%；<b>玄黃</b>劍、甲、戒、鼎，兩件修煉 +5%，三件「丹仙」丹符器成功率 +8%、心魔關 +5%。戒指和丹爐（鼎）共用飾品格。取得：古修遺跡「青冥劍塚」（劍、甲）、邊城「老劍客的戒指」、墜星湖「雷落湖心」（化神）、清河渡口「丹仙舊居」（鼎、甲）、萬妖嶺「妖王的祭品」、青石村「村口的老槐樹」（化神）；黑市每年約 8%、拍賣每年約 12% 會出現一件（多半是你還沒有的；已有的買下直接熔煉 +1）（黑市 50,000～70,000 靈石、拍賣起標 48,000）。每件每一世只能拿一次，已有的再遇到改給延壽果。不會損壞、不能賣，可以祭煉為本命法寶。</li>
 </ul>
 </div></details>
 
@@ -2434,7 +2686,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>靈寵</b>：餵養、出戰助攻、兩次進化；可放生。<b>最多三隻同時出戰，同一類型只能帶一隻</b>：戰鬥型加勝算、守護型（石龜）加減傷、機緣型（雪狐）加奇遇，不同類型的加成都全額生效；點同類型的另一隻出戰，原本那隻會改為休息。勝算、減傷、奇遇各取出戰中最高的一項，不相加；戰鬥中「出擊」由勝算加成最高的那隻出手。靈寵頁最上面會寫目前真正生效的數字、由哪一隻提供，以及哪隻的同項效果「本次未採用」。靈寵提供的奇遇加成最多 +35 個百分點（地圖與其他加成另算）。靈寵頁每隻只顯示「餵養」（自動用最便宜的飼料）、「出戰」，其他飼料、進化、放生、託人照料按「更多」展開；上方「全部餵養」一鍵把靈寵和活坐騎各餵一次，先用藥渣、凝露草等最便宜的飼料，按鈕上寫明會用掉什麼。最多養三隻；養滿時收養或孵蛋，會跳出放生選單，選一隻放生（會再確認一次）就能收下，不放生的話蛋會留在行囊。<b>墨麟</b>：化神期萬妖嶺「被捕的幼崽」放走幼崽才會得到，和寒淵冰蛟一樣稀有。屬於<b>機緣型</b>：奇遇加成比雪狐高一半（但一般勝算只有戰鬥型的三分之一），出戰時對九幽魔物勝算再 +5%，二次進化後可以騎。<b>忠誠</b>：超過一年沒餵，之後每月下降（御獸宗弟子不會）；低於 30 戰力減半，降到 5 以下會離開。</li>
 <li><b>託人照料</b>：在靈寵頁或坐騎頁花靈石請靈獸師代為餵養靈寵和活的坐騎，期間忠誠不會下降（也不會上升）。每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟、墨麟等稀有靈寵加倍），活坐騎 25 靈石；可一次託 1～100 年，取消時按實際付的靈石退回剩下整年的部分（進化後續託，舊的年數仍按當初的價錢算）。每隻各自託付、續託、取消（託人照料頁每隻一列；靈寵頁、坐騎頁每隻也有「託人照料」按鈕），也可以全部一起託付。閉關一年以上（包括閉關療傷）時，如果靈寵或坐騎會因此掉忠誠、跑掉，或靈寵壽元將盡會在閉關期間老死，會先跳出提醒：可以只託付會受影響的那幾隻再閉關、到託人照料頁逐隻挑選，或直接閉關。託付中的靈寵與坐騎會顯示已照料幾年、還剩幾年。</li>
-<li><b>寒淵冰蛟</b>：奇遇限定的頂級靈寵，只能從萬妖嶺冰崖奇遇得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
+<li><b>尋訪幼獸</b>：認得的靈寵離開或尋訪告一段落後，隔九十日可再到棲地歷練。留一格空位，先處理待收養的幼獸或對應靈蛋。每趟合格歷練有三成機會遇上同族的新幼獸，從 1 級養起。續章與日常休整優先。</li>
+<li><b>寒淵冰蛟</b>：在萬妖嶺冰崖奇遇可得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
@@ -2569,7 +2822,7 @@ function tvFx(fx){
     else if((m=t.match(/^hurt(\d+)$/))){wound(+m[1])}
     else if((m=t.match(/^mend(\d+)$/))){const h=Math.min(S.inj||0,+m[1]);S.inj=Math.max(0,(S.inj||0)-+m[1]);if(h)o+=`傷勢好得快些（−${h} 個月）。`}
     else if((m=t.match(/^xw(\d+)$/))){const g=Math.max(1,Math.round(rate()*+m[1]));addXw(g);o+=`修為+${g}。`}
-    else if((m=t.match(/^ins(\d+)$/))){S.ins=(S.ins||0)+ +m[1];o+=`下次衝關+${+m[1]}%。`}
+    else if((m=t.match(/^ins(\d+)$/))){const inc=insReward(+m[1]);o+=inc?"下次衝關+"+inc+"%。":"下次衝關加成已達上限。"}
     else if((m=t.match(/^days(\d+)$/))){passDays(+m[1])}
     else if((m=t.match(/^demon\+(\d+)$/))){S.demon=(S.demon||0)+ +m[1];o+='心底多了一道陰影。'}
     else if((m=t.match(/^seal(\d+)$/))){const y=+m[1];S.mo??={next:S.m+12*rnd(20,40)};if(S.mo.on)S.mo.pend=(S.mo.pend||0)+y;else{S.mo.next+=y*12;moClamp()}o+=`下一次九幽魔潮約延後 ${y} 年。`}
@@ -2607,6 +2860,8 @@ function TV(a,src,base={}){
     const ev={a,w:+(meta.w||2),ch:ch.filter(Boolean),tv:1,c:()=>S.realm>=rmin&&(!race||(race[0]==='!'?S.race!==race.slice(1):S.race===race))&&(!meta.hx||(meta.hx==='no'?S.hx!=='ren':S.hx===meta.hx))};
     Object.defineProperty(ev,'t',{get:()=>TVB(raw),enumerable:true});
     ev.id='tv_'+a+'_'+(race||'')+(TVN[a+race]=(TVN[a+race]||0)+1);
+    // 保留舊表的編號順序。另有固定 ID 時直接使用，修正文句不再影響事件登記。
+    if(meta.uid)ev.id=meta.uid;
     EVENTS.push(ev);
   }
 }
@@ -2768,13 +3023,17 @@ function fadeInit(){if(fadeDone||!S)return;fadeDone=1;
     if(e.mat){if(/仔細一看|遺骸|便宜賣/.test(t))k=(e.d||1)<=1?'out':'low';else if(/就在對面/.test(t))k='low'}
     else if(FADE_OUT.some(p=>t.startsWith(p)))k='out';else if(FADE_LOW.some(p=>t.startsWith(p)))k='low';
     if(!k)continue;e._fd=k;
-    if(k==='out'){const c0=e.c;e.c=()=>S.realm<5&&(!c0||c0())}
+    if(k==='out'){const c0=e.c;e._nc=!c0;e.c=()=>S.realm<5&&(!c0||c0())}
     else{const d=Object.getOwnPropertyDescriptor(e,'w');if(d&&d.configurable&&'value' in d){const w0=d.value;Object.defineProperty(e,'w',{get:()=>S&&S.realm>=5?w0*.3:w0,configurable:true,enumerable:true})}}}
   for(const id of ['hn_ershen','hn_tiedan','hn_kong','hn_xinger','hn_nainai','hn_zushu','hn_wangmazi']){const e=EVENTS.find(x=>x.tnId===id&&x.tnSeg===1);if(e){const c0=e.c;e.c=()=>S.realm<5&&c0()}}}
 /* @jx:legacy/purse */
 {const pe=pickEvent;pickEvent=function(area){fadeInit();if(S.realm>=5&&Math.random()<.4){const H=EVENTS.filter(e=>e.hs&&inArea(e,area)&&e.w>0&&okEv(e));if(H.length){return evDraw(H,()=>1,1)}}return pe(area)}}
 /* @jx:systems/story-v2 */
 /* @jx:systems/story-v2-tales */
+/* @jx:systems/passer-openings */
+/* @jx:systems/event-flow */
+/* @jx:systems/qiyu-tales */
+/* @jx:systems/qiyu-realms */
 /* 化神以後改字、執念入道的父母設定 */
 const isR5=()=>S.realm>=5,isRev=()=>S.fate?.id==='revenge',isCur=()=>S.fate?.id==='cure',curA=()=>isCur()&&!S.fate.aheDead,curD=()=>isCur()&&!!S.fate.aheDead;
 const cP=()=>cureCast().p,cCall=()=>cureCast().call;
@@ -2857,6 +3116,7 @@ TITLES.push(['人間香火','煉虛人族：受凡間香火',()=>(S.tgot||[]).in
 /* @jx:events/advanced-tours */
 
 /* @jx:events/advanced-tour-stories */
+/* @jx:systems/event-canon */
 
 /* ===== v17.6.3：煉虛法則感應事件 10 則 ===== */
 /* @jx:events/laws */
@@ -3093,12 +3353,12 @@ function jyZhan(k){if(jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.fl
   log(`【斬主平幽】你斬殺了九幽之主，選擇「${JYZ[k][0]}」。獲得靈石 +2000、神識 +50、稱號「${tt}」，並已收錄進永久結局圖鑑。`,'gold');
   S.jyZhanAsk=1;return `\n【斬主平幽・${JYZ[k][0]}】靈石 +2000、神識 +50、稱號「${tt}」。${ex}${k==='lord'?'\n從此九霄再也不會自己迎來魔潮——要不要發動，由你決定。':'\n這一世，九霄不會再有魔潮。'}`}
 {const sr=showResult;showResult=function(r){jyMigrate();const out=sr.apply(this,arguments);if(S&&S.jyZhanAsk){delete S.jyZhanAsk;const body=$('card').innerHTML;
-  modal(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanman">圓滿坐化・入輪迴</button></div>`,'big gold')}return out}}
+  endShow(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanask">圓滿坐化・入輪迴</button></div>`)}return out}}
 /* 新標記 */
 {const f0=tvFx;tvFx=function(fx){if(!fx)return '';let o='';const rest=[];
   for(const t of fx.trim().split(/\s+/)){let m;
     if((m=t.match(/^jyzhan:(\w+)$/)))o+=jyZhan(m[1]);
-    else if(t==='jywin'){if(S.flags?.jyHeart2!=='d'&&S.flags?.jyHeart2!=='t'){tnRetry=1;if(!S.flags.jyRepel){S.flags.jyRepel=1;rest.push('seal100','fame+5')}}}
+    else if(t==='jywin'){if(S.flags?.jyHeart2!=='d'&&S.flags?.jyHeart2!=='t'){tnRetry=1;if(!S.flags.jyRepel){S.flags.jyRepel=1;rest.push('seal100','fame+5')}if(jyReopen())o+='你想起那顆還在跳的界心。得先回去做個了斷，否則打贏牠多少次都一樣。'}}
     else if((m=t.match(/^jyheart:(\w)$/))){S.flags.jyHeart2=m[1];if(m[1]!=='n')S.flags.jyHeartGone=1}
     else if(t==='jyunlord'){S.flags.jyLord=0;S.flags.jyEnd='seal';S.demon=Math.max(0,(S.demon||0)-2);o+='你不再是九幽之主。九幽之門在你身後關上了。心魔−2。'}
     else if((m=t.match(/^favbest:(-?\d+)$/))){const id=S.dao?.id&&S.npc?.[S.dao.id]?.alive?S.dao.id:bestNpc();if(id){favAdd(id,+m[1]);o+=`${NPC[id].n}好感${+m[1]>0?'+':''}${+m[1]}。`}}
@@ -3204,6 +3464,10 @@ function healGo(n){
   modal(`<h3>出關</h3>${woke?`<p class="warn">${woke}</p>`:''}<p>${t.replace(/\n/g,'<br>')}</p><div class="row"><button class="go" data-m="close">好</button></div>`);
 }
 heal=function(){healModal()};
+/* 結局後的坐化：先確認一次，按「再想想」回到原本的結局畫面，什麼都不變 */
+let endHtml='';
+function endShow(h){endHtml=h;modal(h,'big gold')}
+Object.assign(OH,{yuanask:()=>{if(!S||S.dead||!S.jyPend)return;modal(`<h3>確定要坐化嗎？</h3><p><span class="warn">按下「確定坐化」，這一世就此結束，無法復原。</span></p><p>你會帶著比平常多一項的前世印記入輪迴，從新的一世開始。</p><p class="small">還想繼續這一世，按「再想想」，回去選「留在此世繼續遊歷」。</p><div class="row"><button data-m="yuanno">再想想</button><button class="go" data-m="yuanman">確定坐化</button></div>`)},yuanno:()=>endHtml?endShow(endHtml):closeModal()});
 Object.assign(OH,{healm:()=>healModal(),healgo:id=>healGo(id),yuanman:()=>{if(!S||S.dead||!(capDone()||S.yuanman||S.jyPend))return;closeModal();delete S.jyPend;S.yuanman=1;die('圓滿坐化')}});
 $('status').addEventListener('click',e=>{if(e.target.closest('[data-heal]')&&S&&!S.dead&&!creating)healModal()});
 {const cm=caveModal;caveModal=function(){cm();if(!hurt())return;const row=$('card').querySelector('.seg');row&&row.insertAdjacentHTML('afterend',`<div class="pick"><button data-m="healm"><b class="warn">閉關療傷</b><small>還要 ${S.inj} 個月・在洞府療傷再快三成（${healNeed()} 個月痊癒）</small></button></div>`)}}
@@ -3325,7 +3589,7 @@ function render(){
   bb.firstChild.textContent=BRK[rk()][S.realm];
   $('bBreakSub').textContent=atRealmCap()?'已達目前版本的境界上限':ready?(S.realm===3?`成功率約 ${chanceTotal3()}%（心魔關 ${demonChance()}%・${rk()==='ren'?'成嬰':RNM[rk()][4]} ${chanceAfterDemon()}%）`:S.realm===4?`先渡三道天雷・扛過後突破 ${chanceAfterTrib()}%`:S.realm===5?`心魔關 ${demon5()}%・五道天雷・成功率 ${chance()}%`:`成功率 ${chance()}%`):(atNeck()&&S.realm===5&&!lawAny())?'需先參悟一道法則（小成）':`尚需修為 ${Math.max(0,Math.ceil(n-S.xw))}`;
   for(const b of document.querySelectorAll('.acts .grid button'))b.disabled=S.dead&&b.dataset.a!=='reset';
-  $('log').innerHTML=S.log.map(x=>`<li class="${x.k}"><time>${esc(x.t)}</time><span>${esc(x.s)}</span></li>`).join('');
+  $('log').innerHTML=S.log.map(x=>`<li class="${x.k}"><time>${esc(x.t)}</time><span>${esc(tierRecord(x.s))}</span></li>`).join('');
 }
 
 {const mini=$('mini'),topEl=document.querySelector('.top');const getY=()=>Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body.scrollTop||0);const upd=()=>mini.classList.toggle('show',getY()>12||(topEl?topEl.getBoundingClientRect().top<-12:false));window.addEventListener('scroll',upd,{passive:true});document.addEventListener('scroll',upd,{passive:true});document.body?.addEventListener('scroll',upd,{passive:true});if('IntersectionObserver' in window&&topEl){new IntersectionObserver(es=>{if(es[0])mini.classList.toggle('show',!es[0].isIntersecting||getY()>12)},{threshold:0}).observe(topEl)}upd()}
@@ -3337,6 +3601,7 @@ function settleStorySegment(event){
     delete S.storyFollow;
     return;
   }
+  if(tripPool(curArea)){delete S.storyFollow;return}
   const next=EVENTS.find(e=>e.tnId===id&&e.tnSeg===state.s+1);
   if(!next){delete S.storyFollow;return}
   /* V17.6.23：這一段沒有往前推進（打贏但被設成「下次再來」、逃跑、戰敗），就不在同一趟接著出同一段，避免無限重來 */
@@ -5182,6 +5447,19 @@ TKST.luck=['機緣',()=>0];
 {const ids=['xs_qm','xs_xh'];for(const e of EVENTS){if(ids.includes(e.tnId)){e.pri=0;e.w=e.tnSeg===1?.4:3}}}
 function TVX(a,key,src){const n0=EVENTS.length;TV(a,src);for(const e of EVENTS.slice(n0)){const c0=e.c;e.c=()=>!xsHas(key)&&c0();e.id='xs_'+key}}
 /* @jx:events/relic-events */
+/* @jx:events/realm-tales */
+/* @jx:events/night-north */
+/* @jx:events/night-home */
+/* @jx:events/night-mist */
+/* @jx:events/night-ruin */
+/* @jx:events/night-beast */
+/* @jx:events/field-tales */
+/* @jx:systems/supply-choices */
+/* @jx:systems/story-rewards */
+/* @jx:systems/night-home */
+/* @jx:systems/night-north */
+/* @jx:systems/night-hills */
+/* @jx:systems/field-tales */
 
 /* ===== V17.6.13：託人照料逐隻託付 ===== */
 var careOpen=null,careCtx=null;

@@ -26,7 +26,7 @@ const BEV=[
     {t:()=>`${win(lvl()+1)}・有性命之憂`,r:()=>{if(fight(lvl()+1)){give('core3');S.stones+=500;return '玄龜沉入湖底，留下一枚三階妖丹與500塊靈石。'}wound(15);if(mortal(.1))return '';return '玄龜一擊震碎你的護體靈光，你重傷遁走。'}},
     {t:'退開',r:()=>'玄龜沒有追來。'}]},
   {a:'lake',w:1,c:()=>!S.flags.starArt,t:'湖畔立著一塊石碑，刻著一部功法：《星衍訣》。字跡在月光下若隱若現。',ch:[
-    {t:'參悟石碑',r:()=>{if(Math.random()<.3+S.wx*.05){S.flags.starArt=1;learnGf('xingyan');return '你將玄階功法《星衍訣》刻進了心裡。可在功法頁改修。'}S.xj=Math.max(0,S.xj-5);return '字跡太淡，你看得頭昏眼花。心境−5。'}}]},
+    {t:'參悟石碑',r:()=>{if(Math.random()<.3+S.wx*.05){S.flags.starArt=1;learnGf('xingyan');return '你將二階功法《星衍訣》刻進了心裡。可在功法頁改修。'}S.xj=Math.max(0,S.xj-5);return '字跡太淡，你看得頭昏眼花。心境−5。'}}]},
   {a:'lake',w:2,t:'一座寶箱半埋在湖岸，兩名散修已經為它打了起來。',ch:[
     {t:()=>`加入爭奪（勝算${odds(lvl())}%）`,r:()=>{if(fight(lvl())){const n=rnd(300,800);S.stones+=n;let x=`你奪下寶箱，裡面有${n}塊靈石`;if(Math.random()<.3){give('fruit');x+='和一枚延壽果'}return x+'。'}wound(10);return '兩人聯手對付你，你負傷而退。'}},
     {t:'讓給他們',r:()=>{S.karma++;return '你轉身走了。'}}]},

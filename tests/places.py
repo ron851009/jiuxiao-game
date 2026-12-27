@@ -201,8 +201,9 @@ def run(browser, width, height):
         x = ev("(()=>{const o=gdOdds(S.gd.cur.id,S.gd.cur.t,S.gd.cur.m);choose(0);return [o.win,Math.round(BT.sp*100),BT.ehp,o.hp,BT.atk,o.atk,BT.boss]})()")
         check(x[0] == x[1] and x[2] == x[3] and x[4] == x[5] and x[6], f'{id} 戰鬥照選單的勝算與強度 {x}')
         p.wait_for_timeout(60)
-        check(p.locator('#card [data-id=gx]').count() == 1 and '守關者・' in card(), f'{id} 戰鬥有專屬招')
-        ev("battleAct('gx');save();0")
+        check(p.locator('#card [data-id=gx]').count() == 1 and ' ／ 守關者' in card(), f'{id} 戰鬥有專屬招')
+        tap('#card [data-du=gx]')
+        tap('#card [data-m=ba][data-id=gx]')
         check(ev('!BT||BT.gd.used===1'), f'{id} 專屬招每戰一次')
         if ev('!!BT'):
             p.reload()

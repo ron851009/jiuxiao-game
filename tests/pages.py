@@ -93,7 +93,7 @@ def run(browser, width, height):
         for realm in (1, 3, 5):
             pre = org + st + f"S.realm={realm};board();"
             for name, call, extra in (
-                    ('制符', 'talModal()', ()), ('煉器', 'qiModal()', forge), ('陣法', 'zhenModal()', zhen),
+                    ('制符', 'talModal()', ('FUS.pick=1;talModal()',)), ('煉器', 'qiModal()', forge), ('陣法', 'zhenModal()', zhen),
                     ('宗門任務', 'boardModal()', task), ('洞府閉關', 'caveModal()', ()),
                     ('洞府閉關・帶傷', 'S.inj=5;caveModal()', ()), ('散修閉關', 'S.org=null;caveModal()', ())):
                 lost, more, ok = pages(pre, call, extra)

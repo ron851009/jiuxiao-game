@@ -7,6 +7,6 @@ function readSlotMeta(n){
   const d=readSlotData(k);
   if(!d)return null;
   const meta=slotMetaFrom(d);
-  try{localStorage.setItem(slotMetaKey(k),JSON.stringify(meta))}catch(e){}
+
   return meta;
 }

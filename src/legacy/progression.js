@@ -14,7 +14,7 @@ const XIANTU_STEPS=[
   {id:'xt3b',req:1,stage:'煉氣',n:'初涉百藝',d:'累積任一百藝經驗（煉丹、畫符、煉器或佈陣）。',rw:'靈石 +100、清心丹 ×1',
     ok:()=>(S.alch?.xp||0)>0||(S.tal?.xp||0)>0||(S.qi?.xp||0)>0||(S.zhen?.xp||0)>0||(S.practice?.craft||0)>0,
     claim:()=>{S.stones+=100;give('calm',1);return '靈石 +100、清心丹 ×1'}},
-  {id:'xt4',req:2,stage:'築基',n:'築基換功',d:'突破築基期，並修習一部中階（玄階）以上功法。',rw:'靈石 +140、培元丹 ×1',
+  {id:'xt4',req:2,stage:'築基',n:'築基換功',d:'突破築基期，並修習一部中階（二階）以上功法。',rw:'靈石 +140、培元丹 ×1',
     ok:()=>S.realm>=2&&(S.gfs||[]).some(k=>(GF[k]?.gr||0)>=2),
     claim:()=>{S.stones+=140;give('pei',1);return '靈石 +140、培元丹 ×1'}},
   {id:'xt4b',req:2,stage:'築基',n:'初得法寶',d:'擁有並裝備任一件法寶（武器、防具或飾品）。',rw:'靈石 +140、神識 +5',

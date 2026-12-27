@@ -35,7 +35,9 @@ function btReal(fe){
   const el=fe.el||curEl,sk=skill(),mul=sk[1]*(sk[2]&&KE[sk[2]]===el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1),z=btStart0(),e=curEv?.dabiBoss?125:100;
   const k=[p,mul,armorRed(),z.h,z.m,z.mmp,e,fe.ally?1:0,S.gf].join();
   if(!btMemo.has(k)){if(btMemo.size>400)btMemo.clear();btMemo.set(k,Math.round(clamp(btSim({p,mul,h:z.h,m:z.m,e,ally:fe.ally}),1,99)))}
-  return {p,win:btMemo.get(k),lo};
+  const o={p,win:btMemo.get(k),lo},n=jyFails();if(!n||o.win>=JY_CAP)return o;
+  const kj=k+'|jy'+n;if(!btMemo.has(kj))btMemo.set(kj,jyLift(o,(q,a)=>btSim({p:q,mul,h:z.h,m:z.m,e,ally:fe.ally,atk:a})));
+  return {...btMemo.get(kj),lo};
 }
 function startBattle(j,fe){quickF=0;
   const ev=curEv,gd=ev?.gd?gdOdds(ev.gd.id,ev.gd.t,S.gd?.cur?.m):null,rl=gd?null:btReal(fe),p=gd?gd.p:rl.p;if(rl)lastOdds=rl.lo;

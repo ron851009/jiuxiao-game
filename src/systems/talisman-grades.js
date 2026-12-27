@@ -28,7 +28,7 @@ const FUHOW={huo:'戰鬥前祭出，',lei:'戰鬥前祭出，',tl:'戰鬥前祭�
 (function(){const AT={huo:[10,15,20],lei:[18,25,32],tl:[30,40,50],fy:[50,100,100]};
   for(const t of TAL){const o=ITEMS[t.id],pw=FUPOW[FUMAP[t.id]];if(!o||!pw)continue;
     for(const g of [1,3]){const k=t.id+'~'+g,it={...o,n:`${o.n}（${FUG3[g]}）`,sell:Math.max(1,Math.round(o.sell*(g===1?.7:1.4))),pq:g};delete it.buy;
-      it.d=`${GN[t.g]}・${FUHOW[t.id]||''}${pw[g-1]}。`;
+      it.d=`${GRADE[itGr(t.id)]}階・${FUHOW[t.id]||''}${pw[g-1]}。`;
       if(AT[t.id])it.atk=AT[t.id][g-1];
       if(t.id==='qx'){const v=[8,12,16][g-1];it.use=()=>{S.xj=clamp(S.xj+v,0,100);return '心境+'+v}}
       if(t.id==='dhf'){const v=[10,15,20][g-1];it.use=()=>{S.dh=(S.dh||0)+v;return '心魔關+'+v+'%'}}

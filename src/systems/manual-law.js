@@ -12,7 +12,7 @@ Object.assign(GSP,{fentian:'火之法則效果×1.5',taixiao:'天劫雷傷再−
  const SP={fire:{lingzhi:4},thunder:{leimu:6},ice:{lotus:4},soul:{core3:6},star:{meteor:6}};
  const DESC={fentian:'以火之法則重煉功基，萬火歸於一焚',taixiao:'雷之法則入經，九霄雷霆為我所御',taiyin:'冰之法則凝心，太陰照影，萬念不侵',youming:'魂之法則鎮神，幽冥之下自有秩序',zhoutian:'星之法則入脈，周天星斗運轉於身'};
  const mk=(to,from,base)=>{const k=LAW_GF_K[to],need={...base};for(const [a,n] of Object.entries(SP[k]))need[a]=(need[a]||0)+n;
-   EVO.push({to,from,need,realm:5,d:DESC[to],ok:()=>lawLv(k)>=2&&!lawGfOwned(['daoyi',...LAW_GF]),why:()=>`${LAWN[k]}需大成（目前${LAWLV[lawLv(k)]}）${lawGfOwned(['daoyi',...LAW_GF])?'・已選定其他道階功法，不能再修':''}`})};
+   EVO.push({to,from,need,realm:5,d:DESC[to],ok:()=>lawLv(k)>=2&&!lawGfOwned(['daoyi',...LAW_GF]),why:()=>`${LAWN[k]}需大成（目前${LAWLV[lawLv(k)]}）${lawGfOwned(['daoyi',...LAW_GF])?'・已選定其他六階功法，不能再修':''}`})};
  for(const to of LAW_GF){mk(to,['xianlu'],{star:6,fruit:2});mk(to,SECT_HEAVEN,{star:10,fruit:2,lotus:2})}
  const dy=EVO.find(e=>e.to==='daoyi');if(dy){dy.ok=()=>!lawGfOwned();dy.why=()=>lawGfOwned()?'已選定法則真經，不能再修大道歸一':''}
 }

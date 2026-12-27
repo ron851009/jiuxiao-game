@@ -54,14 +54,14 @@ const h2AheTxt=m=>`阿禾${S.fate.sleep?'的玉棺':''}還能撐 ${secMoFmt(m)}`
 function h2Adv(){const g=h2Fate()&&!S.fate.mail?fateCurrentGuide():null,p=g&&fateProg(g.txt);return !!(p&&p.a<p.b&&g.txt.includes('外出歷練'))}
 
 /* 分階段開放：只有第一世新角色有 S.unl；第二世、舊存檔沒有這個欄位，全部開放。開過就不再鎖回。切到舊版首頁時照舊規則，不上鎖 */
-const H2_LOCK={get lq(){return rx('踏入煉氣後開放')},home:'第一次歷練回來後開放',zhen:'得到陣圖後開放',rel:'遇見第一位故人後開放',lw:'遇見第一縷靈物後開放',mount:'得到第一匹坐騎後開放'};
+const H2_LOCK={get lq(){return rx('踏入煉氣後開放')},home:'第一次歷練回來後開放',zhen:'得到陣圖後開放',rel:'遇見第一位故人後開放',lw:'遇見第一縷靈物後開放',mount:'得到坐騎或可騎乘的二次進化靈寵後開放'};
 const H2_NEED={explore:'lq',tour:'lq',world:'lq',wt:'lq',shop:'lq',quest:'lq',join:'lq',art:'lq',craft:'home',alch:'home',tal:'home',qi:'home',cave:'home','df-field':'home','df-pet':'home',array:'home',zhen:'zhen',rel:'rel','df-lw':'lw','df-mount':'mount'};
 function h2Lock(k){if(!h2Ready)return '';const n=H2_NEED[k];return h2On&&S?.unl&&n&&!S.unl[n]?H2_LOCK[n]:''}
 const H2_WHEN={
   lq:()=>S.realm>=1,home:()=>!!S.flags.explored,
   zhen:()=>zKnownPlans().length>2||(S.zhen?.xp||0)>0||['zpu','canpan','zp1','zp2','zp3','zp4','zp5'].some(k=>has(k)),
   rel:()=>Object.values(NPC).some(n=>n.met?.())||Object.values(S.wn||{}).some(w=>w.k>0)||Object.values(S.tn||{}).some(t=>t?.s>0),
-  lw:()=>!!(S.lw?.length||S.lwSeen?.length),mount:()=>!!(S.mounts?.length||S.ride)
+  lw:()=>!!(S.lw?.length||S.lwSeen?.length),mount:()=>!!(S.mounts?.length||S.ride||(S.pets||[]).some(p=>p.st>=2&&PRIDE[p.sp]))
 };
 const H2_NEWS={home:'初次歷練歸來，百藝與洞府已開放。',zhen:'得到陣圖，百藝的陣法已開放。',lw:'見過天地靈物，洞府的靈物錄已開放。',mount:'有了坐騎，洞府的坐騎已開放。'};
 function h2Unlock(){
@@ -143,7 +143,7 @@ function h2Line(){
   return h2Goal()||{tag:'仙途',t:'查看里程碑與獎勵',go:'mq',act:'查看'};
 }
 /* 首頁指引只有一行：去掉贅字，太長就只留第一句；全文在點進去的頁面 */
-const H2_CUT=[[/^.*(小任務.*(完成|圓滿)|整備已足)！請?/,''],[/^.*一戰負傷，/,''],[/，備好(百年紫參).*/,'，備$1'],[/，備好火靈芝與千年雪蓮.*/,'，備兩味主藥'],[/^煉築基丹需(.+?)或對應丹方.*/,'煉築基丹需$1或丹方'],[/^(.{2}巔峰)有境界守關.*/,'可挑戰境界守關'],[/^天階以上法寶要用妖丹強化.*/,'天階法寶強化材料'],[/^煉築基丹還缺(.+、.+)。$/,'缺$1'],[/^煉築基丹還缺/,'築基丹缺'],[/^築基丹可助衝關，清河坊市丹鋪售/,'坊市築基丹'],[/累計/g,''],[/^持有.{2}，(?=可參悟)/,''],[/^衝關未成，/,''],[/^材料已齊，可試煉/,'材料齊，可煉'],[/^材料齊(.*)輔助.*/,'材料齊$1'],[/有機會遇見/,'找'],[/^三道線索已齊・/,''],[/^已至.{2}中期、修為受阻！/,''],[/^點擊(主線|前往)?/,''],[/^蠱母已到手！(?=.)/,''],[/^(靈氣已盈|傷勢已癒)，/,''],[/^請?在洞府(按)?/,''],[/請(先)?/g,'$1'],[/「?外出歷練」?(或|／)「?下山遊歷」?/g,'歷練或遊歷'],[/「?宗門・書院」?/g,()=>S?.org?inAcad()?'書院':'宗門':'宗門或書院'],[/宗門／書院任務/g,'任務'],[/任選丹、符、器、陣，(累計)?/,''],[/(進行|前往)(?=歷練|「)/g,''],[/[「」]/g,''],[/。$/,'']];
+const H2_CUT=[[/^.*(小任務.*(完成|圓滿)|整備已足)！請?/,''],[/^.*一戰負傷，/,''],[/，備好(百年紫參).*/,'，備$1'],[/，備好火靈芝與千年雪蓮.*/,'，備兩味主藥'],[/^煉築基丹需(.+?)或對應丹方.*/,'煉築基丹需$1或丹方'],[/^(.{2}巔峰)有境界守關.*/,'可挑戰境界守關'],[/^四階以上法寶要用妖丹強化.*/,'四階法寶強化材料'],[/^煉築基丹還缺(.+、.+)。$/,'缺$1'],[/^煉築基丹還缺/,'築基丹缺'],[/^築基丹可助衝關，清河坊市丹鋪售/,'坊市築基丹'],[/累計/g,''],[/^持有.{2}，(?=可參悟)/,''],[/^衝關未成，/,''],[/^材料已齊，可試煉/,'材料齊，可煉'],[/^材料齊(.*)輔助.*/,'材料齊$1'],[/有機會遇見/,'找'],[/^三道線索已齊・/,''],[/^已至.{2}中期、修為受阻！/,''],[/^點擊(主線|前往)?/,''],[/^蠱母已到手！(?=.)/,''],[/^(靈氣已盈|傷勢已癒)，/,''],[/^請?在洞府(按)?/,''],[/請(先)?/g,'$1'],[/「?外出歷練」?(或|／)「?下山遊歷」?/g,'歷練或遊歷'],[/「?宗門・書院」?/g,()=>S?.org?inAcad()?'書院':'宗門':'宗門或書院'],[/宗門／書院任務/g,'任務'],[/任選丹、符、器、陣，(累計)?/,''],[/(進行|前往)(?=歷練|「)/g,''],[/[「」]/g,''],[/。$/,'']];
 function h2Short(t,n=15){
   for(const [a,b] of H2_CUT)t=t.replace(a,b);
   // 兩種材料寫不下就只說缺幾種，點進去看全文；× 與數字只佔半格
@@ -223,7 +223,7 @@ function h2Render(){
     ${h2Strip(A,ahe)}
     ${h2LineHtml(L)}
     ${h2Panel()}
-    <button type="button" class="h2-log" id="h2Log" data-h="log"><i>紀事</i><span>${esc(x?x.s:'')}</span><em>全部 ›</em></button></div>`;
+    <button type="button" class="h2-log" id="h2Log" data-h="log"><i>紀事</i><span>${esc(x?tierRecord(x.s):'')}</span><em>全部 ›</em></button></div>`;
   const fate=h2Slim(),dot={world:!fate&&(h2Urgent()||visitPending().length>0||!!h2WtDue()),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
   $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Lock(k)?'lock':h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${h2Lock(k)?H2_KEYHOLE:dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
   const hd=root.querySelector('.h2-act .h2-hd');if(hd.scrollWidth>hd.clientWidth)hd.classList.add('two');
@@ -341,7 +341,11 @@ function h2LogPage(){modal(`<h3>修仙紀事</h3><div class="chron"><ol class="h
 // 完整版號：測試站的 -test.N 只寫在 html.jx-test 的樣式變數裡，正式站讀不到，也就不會顯示
 const h2TestTag=()=>document.documentElement.classList.contains('jx-test')?getComputedStyle(document.documentElement).getPropertyValue('--jx-test').replace(/["'\s]/g,''):'';
 const h2VerNo=()=>document.querySelector('.foot .jx-release').textContent+h2TestTag();
-function h2Ver(){const v=document.querySelector('.foot .jx-release').textContent;modal(`<h3>版本說明</h3><p>${esc(document.querySelector('.foot').textContent.trim().replace(v,h2VerNo()))}</p>${h2Foot()}`)}
+function h2Ver(){
+  const foot=document.querySelector('.foot');
+  const text=h2TestTag()&&foot.dataset.testNote?h2VerNo()+'　'+foot.dataset.testNote:foot.textContent.trim();
+  modal(`<h3>版本說明</h3><p>${esc(text)}</p>${h2Foot()}`);
+}
 function h2Array(){
   const z=zInit(),on=Object.keys(ZF).filter(k=>z.arr[k]>0).length+(z.sz?1:0);
   modal(`<h3>洞府大陣</h3><p class="small">生效中 ${on} 座</p><ul class="items">${Object.entries(ZF).sort(([a],[b])=>(z.arr[b]||0)-(z.arr[a]||0)).map(([k,f])=>{const l=z.arr[k]||0;return `<li><div><b>${tn(ZGR[k],f.n)}</b>${l?`<span class="sub">第${l}層・生效中</span>`:''}<small>${f.d(l||1)}</small></div>${l?'':'<em>尚未佈下</em>'}</li>`}).join('')}${z.sz?`<li><div><b>${tn(3,SZ[z.sz][0])}</b><span class="sub">宗門陣法・生效中</span><small>${SZ[z.sz][1]}</small></div></li>`:''}</ul><p class="gold">佈陣、升層請到「百藝 → 陣法」的陣房</p>${h2Foot()}`);
@@ -383,7 +387,7 @@ function h2Go(k){
   if(k==='line'){const L=h2Line();if(L.go==='goal')return h2Show('goal');if(L.go!=='guide'&&L.go!=='mile')return h2Go(L.go);S.flags.h2seen=L.key;save();h2Show(L.go);return h2Render()}
   if(k==='mskip'){const m=h2Mile();if(m)(S.flags.h2skip??={})[m.id]=1;save();h2Hide();return h2Render()}
   if(k==='stone'){S.useStone=!S.useStone;save();return render()}
-  if(k.startsWith('gp-')){const id=k.slice(3);h2Hide();if(id==='law'){if(!h2LawOk())return H2_GO.explore();dfTab='lw';pgLw='law';return dfModal()}if(id==='hus'){if(h2Lock('tal'))return h2Tip(h2Lock('tal'));FUS.sel='hus';return talModal()}if(id==='poxu'){alSel=RECIPES.findIndex(r=>r.id==='poxu');return alchModal()}shopTab='buy';pgShop='pills';return shopModal()}
+  if(k.startsWith('gp-')){const id=k.slice(3);h2Hide();if(id==='law'){if(!h2LawOk())return H2_GO.explore();dfTab='lw';pgLw='law';return dfModal()}if(id==='hus'){if(h2Lock('tal'))return h2Tip(h2Lock('tal'));FUS.sel='hus';FUS.pick=1;return talModal()}if(id==='poxu'){alSel=RECIPES.findIndex(r=>r.id==='poxu');return alchModal()}shopTab='buy';pgShop='pills';return shopModal()}
   if(k.startsWith('mo-')){h2Mo=+k.slice(3);return h2Draw()}
   h2Hide();
   if(k.startsWith('pv-'))return document.querySelectorAll('.acts [data-preview] button')[+k.slice(3)]?.click();

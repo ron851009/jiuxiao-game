@@ -24,7 +24,7 @@ function tryRunes(){
   let m;
   if(t&&!S.tal.known.includes(t.id)){
     learnTal(t.id);S.tal.xp+=3;const aw=awaken('tal',.2,true);
-    m=`符紋相生，靈光一閃！你悟出了${GN[t.g]}「${ITEMS[t.id].n}」的符方。${S.realm<GREALM[t.g]?`只是以你現在的靈力，還畫不成${GN[t.g]}符。`:''}`;
+    m=`符紋相生，靈光一閃！你悟出了${GN[t.g]}符方「${ITEMS[t.id].n}」。${S.realm<GREALM[t.g]?`只是以你現在的靈力，還畫不成這道符。`:''}`;
     log(`符房：${m}`,'gold');m+=aw;
   }else if(t){m=`這是已經學會的${ITEMS[t.id].n}符方。符紙白白浪費了一張。`}
   else{

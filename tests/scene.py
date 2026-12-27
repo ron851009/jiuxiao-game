@@ -89,7 +89,7 @@ def run(browser, width, height):
     go("pgInj=0;curArea=AREAS[1];notes=['得凝露草×2。','心境+3。','心境+2。'];showResult('你在石縫裡翻找半日。')")
     check(txt('#card .pg-say p') == '你在石縫裡翻找半日。' and p.locator('#card .pg-say>p').count() == 1, '得失從文字移走')
     g = txt('#card .pg-gain').split()
-    check(g == ['凡階凝露草', '+2', '心境', '+5'], f'得失合併列出 {g}')
+    check(g == ['一階凝露草', '+2', '心境', '+5'], f'得失合併列出 {g}')
     check(p.locator('#card .pg-dock .go').inner_text() == '繼續歷練', '沒受傷時金色是繼續歷練')
     check('心境+3' in ev('S.log[0].s'), '紀事保留完整文字')
     fits('結果')
@@ -200,7 +200,7 @@ def run(browser, width, height):
     n = 0
     for i in ev("EVENTS.map((e,i)=>e.tp==='mat_sell'?i:-1).filter(i=>i>=0)")[:40]:
         for j in (0, 1):
-            r = ev(f"""(()=>{{S.bag={{}};S.stones=99999;S.wx=99;const e=EVENTS[{i}],nm=e.t.match(/手上有(.+?)，/)[1],id=Object.keys(ITEMS).find(k=>ITEMS[k].n===nm),l=e.ch[{j}],pr={j}?null:+l.t.match(/花 (\\d+) 靈石買下 1 份/)[1],x=l.r();return [S.bag[id]||0,99999-S.stones,pr,x,pgSplit(x).G.map(g=>[g.n,g.v]),nm]}})()""")
+            r = ev(f"""(()=>{{S.bag={{}};S.stones=99999;S.wx=99;const e=EVENTS[{i}],id=Object.keys(ITEMS).filter(k=>e.t.includes(ITEMS[k].n)).sort((a,b)=>ITEMS[b].n.length-ITEMS[a].n.length)[0],nm=ITEMS[id].n,l=e.ch[{j}],pr={j}?null:+l.t.match(/花 (\\d+) 靈石買下 1 份/)[1],x=l.r();return [S.bag[id]||0,99999-S.stones,pr,x,pgSplit(x).G.map(g=>[g.n,g.v]),nm]}})()""")
             if not r[0] and r[1] == 0:
                 continue  # 沒談成
             n += 1
@@ -371,8 +371,14 @@ def run(browser, width, height):
     check('pg-scene' in cls(), '戰鬥是整頁')
     fits('戰鬥（道具最多）')
     ids = lambda q: ev(f"[...$('card').querySelectorAll('{q} button')].map(b=>b.dataset.id)")
-    check(ids('.pg-bt>.main') == ['def', 'skill', 'atk'], '底排是防禦、法術、攻擊')
-    check(set(ids('.pg-bt>.esc')) == {'flee', 'quick', 'dun'} and len(ids('.pg-bt>.its')) == 9, '逃跑在最上排，道具在中間')
+    check(ids('.pg-bt>.main') == ['atk', 'skill', 'def'], '出招列是攻擊、鬥技、防禦')
+    check(set(ids('.du-view')) == {'flee','dun','pill','z:zp1','z:zp2','z:zp3','z:zp4','t:huo','t:lei','t:tl','t:fy'} and ids('.pg-bt>.esc')[-1]=='quick', '撤退與九個道具選項全保留，首回合有速戰')
+    for cat in ['talisman','pill','pan','flee','log']:
+        before = ev('JSON.stringify([BT,S.bag])')
+        tap('#card [data-du='+cat+']')
+        check(p.locator('.du-sheet').is_visible(), cat+' 展開')
+        tap('#card .du-sheet header button')
+        check(ev('JSON.stringify([BT,S.bag])')==before, cat+' 返回不動戰況或背包')
     check(p.locator('#card .main .go').get_attribute('data-id') == 'atk', '平常攻擊是金色')
     box = p.locator('#card [data-id=atk]').bounding_box()
     ev("for(const k of ['huo','lei','tl','fy','zp1','zp2','zp3','zp4','dun','heal'])delete S.bag[k];0")

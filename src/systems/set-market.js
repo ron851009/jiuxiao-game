@@ -8,7 +8,7 @@ function xsBlack(){
     for(const dr of [0,1]){const P=xsPool(dr);if(P.length&&chk(8)){const k=P[rnd(0,P.length-1)];L.push({k,p:dr?rnd(80,100)*1000:rnd(50,70)*1000})}}
     S.xsBk={y:year(),L}}
   return S.xsBk.L.filter(x=>xsLv(x.k)<ENH_MAX)}
-function xsTag(k){return k.startsWith('dr_')?'道階下品・龍族秘寶':`仙階上品・${XSN[XS[k].set]}套`}
+function xsTag(k){return k.startsWith('dr_')?'六階下品・龍族秘寶':`五階上品・${XSN[XS[k].set]}套`}
 // 卡片：階級與品質已在名字那行，第二行只寫來歷
 const xsKind=k=>xsTag(k).split('・').pop();
 const xsCard=k=>k.startsWith('dr_')?tn(6,xsName(k))+tq('下品'):tn(5,xsName(k))+tq('上品');

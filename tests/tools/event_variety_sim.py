@@ -6,7 +6,7 @@ html=open(src,encoding='utf-8').read().replace('var COVER_ON=true', 'var COVER_O
 URL='https://ron851009.github.io/jiuxiao-game/'
 INIT="""(()=>{let a=1;window.__seed=s=>{a=s>>>0||1};Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})()"""
 SIM=r"""(()=>{closeModal();
-const skel=e=>{if(e.mat){const t=typeof e.t==='string'?e.t:'';return /靈氣比別處濃/.test(t)?'M集':/守著一處靈物/.test(t)?'M守':/遺骸/.test(t)?'M骸':/便宜賣/.test(t)?'M賣':'M險'}if(/^lw_/.test(e.id||''))return 'LW';return e.id};
+const skel=e=>{if(e.mat&&e.tp)return 'M'+e.tp;if(e.mat){const t=typeof e.t==='string'?e.t:'';return /靈氣比別處濃/.test(t)?'M集':/守著一處靈物/.test(t)?'M守':/遺骸/.test(t)?'M骸':/便宜賣/.test(t)?'M賣':'M險'}if(/^lw_/.test(e.id||''))return 'LW';return e.id};
 const mark=ev=>{if(typeof evMark==='function')return evMark(ev);if(!ev.id)ev.id=stableEventId(ev);S.recent=[ev.id,...(S.recent||[]).filter(x=>x!==ev.id)].slice(0,30);S.lastMat=!!ev.mat};
 const qy=area=>{if(typeof qyPick==='function')return qyPick(area);const pool=EVENTS.filter(e=>area.id==='lake'?(e.a==='qiyu_lake'||(e.a==='qiyu'&&!/山腹|山澗|鹿精|溪底|落葉|古樹/.test(e.t))):e.a==='qiyu');let t=Math.random()*pool.reduce((s,e)=>s+e.w,0);return pool.find(e=>(t-=e.w)<0)||pool[0]};
 const qmark=ev=>{if(typeof qyMark==='function')qyMark(ev);mark(ev)};

@@ -19,7 +19,7 @@ function evDraw(pool,extra,noCap){
 function evMark(ev){
   if(!ev.id)ev.id=stableEventId(ev);
   S.recent=[ev.id,...(S.recent||[]).filter(x=>x!==ev.id)].slice(0,30);S.lastMat=!!ev.mat;
-  if(ev.w>0&&!ev.pri){
+  if((ev.w>0||ev.sv2)&&!ev.pri){
     S.rtp=[evTp(ev),...(S.rtp||[])].slice(0,5);
     const m=S.evSeen&&typeof S.evSeen==='object'?S.evSeen:(S.evSeen={});
     if(!(ev.id in m)){const ks=Object.keys(m);for(let i=0;i<=ks.length-EV_SEEN_MAX;i++)delete m[ks[i]]}

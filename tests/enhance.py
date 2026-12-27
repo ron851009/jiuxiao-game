@@ -108,11 +108,16 @@ def run(browser, width, height):
     b0 = ev(st)
     ask = lambda: p.locator('#enhAskOv').inner_text()
     for close in ('#enhAskNo', 'blank'):
-        tap('#card [data-m=enh][data-id=u1]')
+        # 在瀏覽器內連點，避免跨程序讀取彈窗的耗時超出 350 ms 防連點時限。
+        elapsed = p.evaluate('''() => {
+            document.querySelector('#card [data-m=enh][data-id=u1]').click();
+            const gap = window.__ev('Date.now()-enhAskAt');
+            document.querySelector('#enhAskOk').click();
+            return gap;
+        }''')
+        check(0 <= elapsed < 350, '第二次點擊落在防連點時限內')
         check(p.locator('#enhAskOv').is_visible() and not p.locator('#buyPopOv').is_visible() and ev(st) == b0, '點強化先出確認，還沒扣東西')
         check(all(x in ask() for x in ('玄鐵甲', '等級', '成功率', '消耗', '持有', '天工玉', '可強化次數')) and '剩 7 次' in ask() and '之後剩 6 次' in ask(), f'確認內容齊全 {ask()[:80]!r}')
-        p.evaluate("document.querySelector('#enhAskOk').click()")
-        check(ev(st) == b0 and p.locator('#enhAskOv').is_visible(), '連點不會直接按到確認')
         p.wait_for_timeout(380)
         if close == 'blank':
             p.mouse.click(6, 6)
@@ -167,14 +172,14 @@ def run(browser, width, height):
     check(ev("Number.isFinite(S.stones)&&S.stones<5000"), '其他丹代煉照常扣靈石')
     # V17.6.71 煉器每階專屬主材、熔煉說明、來源、收購目錄、標籤
     char(base + "S.arts=[];S.eq={};S.bag={core4:1,dscale:1,star:1}")
-    check(ev("[1,2,3].map(g=>Object.keys(QMATS[g]))") == [['iron', 'core1'], ['copper', 'core2'], ['meteor', 'core3']], '黃、玄、地階煉器只用該階礦石與妖丹')
+    check(ev("[1,2,3].map(g=>Object.keys(QMATS[g]))") == [['iron', 'core1'], ['copper', 'core2'], ['meteor', 'core3']], '一到三階煉器只用該階礦石與妖丹')
     go('artModal()')
     check(all(x in card() for x in ('有名法寶・熔煉', '必定成功', '不扣強化次數', '+10', '材料包', '共 16 件', '強化材料哪裡來')), '沒有任何法寶也看得到熔煉規則與材料來源')
     go('matSrc()')
     check(all(x in card() for x in ('守關者', '委託', '黑市', '貢獻堂')), '材料來源寫明守關者、委託、黑市')
     char(base + "S.arts=[mkArt('jian',4,1)]")
-    check(all(x in ev('xtMat()') for x in ('守關者', '委託', '黑市')) and ev("(S.arts=[mkArt('jian',3,1)],xtMat())") == '', '第一次拿到天階以上法寶才出指引，寫明三個來源')
-    check(ev("['core1','core2','core3'].map(k=>itCard(k).replace(/<[^>]*>/g,'').slice(0,2))") == ['一階', '二階', '三階'] and ev("['core4','core5','dscale'].map(k=>itCard(k).replace(/<[^>]*>/g,'').slice(0,2))") == ['仙階', '道階', '道階'], '四、五階妖丹與龍鱗碎片有階級標籤')
+    check(all(x in ev('xtMat()') for x in ('守關者', '委託', '黑市')) and ev("(S.arts=[mkArt('jian',3,1)],xtMat())") == '', '第一次拿到四階以上法寶才出指引，寫明三個來源')
+    check(ev("['core1','core2','core3'].map(k=>itCard(k).replace(/<[^>]*>/g,'').slice(0,2))") == ['一階', '二階', '三階'] and ev("['core4','core5','dscale'].map(k=>itCard(k).replace(/<[^>]*>/g,'').slice(0,2))") == ['四階', '五階', '六階'], '四、五階妖丹只顯示原名，龍鱗碎片標六階')
     char(base + "S.org={t:'sect',sid:'qingyun',r:2,guest:0,c:900,m0:0,joined:0,strike:0,best:0,earned:500,paid:20};S.bag={herb:2,dscale:1}")
     go('turnModal()')
     t = card()
@@ -190,11 +195,11 @@ def run(browser, width, height):
     char(base + "S.arts=[]")
     M = lambda gr, lv: ev(f"enhMats({{b:'jia',gr:{gr},lv:{lv}}})")
     check([M(g, 9) for g in range(7)] == [{'iron': 5}, {'iron': 5}, {'copper': 5}, {'meteor': 10}, {'meteor': 15, 'core3': 2}, {'star': 15, 'core4': 2}, {'star': 20, 'core5': 2, 'dscale': 2}], '七階 +9 材料符合規格')
-    check([M(6, l) for l in (0, 6, 7)] == [{'star': 4, 'core5': 1, 'dscale': 1}, {'star': 16, 'core5': 1, 'dscale': 1}, {'star': 16, 'core5': 2, 'dscale': 2}], '道階輔材 +7 起加倍')
+    check([M(6, l) for l in (0, 6, 7)] == [{'star': 4, 'core5': 1, 'dscale': 1}, {'star': 16, 'core5': 1, 'dscale': 1}, {'star': 16, 'core5': 2, 'dscale': 2}], '六階輔材 +7 起加倍')
     char(base + "S.arts=[mkArt('jian',4,1)];S.arts[0].u='a';S.bag={meteor:9}")
     check(ev("(()=>{enhArt('a');return [enhOk(S.arts[0]),S.arts[0].lv,S.bag.meteor]})()") == [False, 0, 9], '缺妖丹不能強化，也不扣礦石')
-    check(ev("(()=>{S.bag.core3=1;enhArt('a');return [S.arts[0].lv,S.bag.meteor,S.bag.core3||0]})()") == [1, 6, 0], '天階同時扣星隕鐵與三階妖丹')
-    check(ev("(()=>{const a={b:'jia',gr:3,lv:0},r=[];S.bag={mojing:9};r.push(Object.keys(enhMats(a))[0]);S.race='mo';r.push(Object.keys(enhMats(a))[0]);S.bag.meteor=2;r.push(Object.keys(enhMats(a))[0]);S.race='ren';return r})()") == ['meteor', 'mojing', 'meteor'], '地階只有魔道能用魔晶，且先用星隕鐵')
+    check(ev("(()=>{S.bag.core3=1;enhArt('a');return [S.arts[0].lv,S.bag.meteor,S.bag.core3||0]})()") == [1, 6, 0], '四階同時扣星隕鐵與三階妖丹')
+    check(ev("(()=>{const a={b:'jia',gr:3,lv:0},r=[];S.bag={mojing:9};r.push(Object.keys(enhMats(a))[0]);S.race='mo';r.push(Object.keys(enhMats(a))[0]);S.bag.meteor=2;r.push(Object.keys(enhMats(a))[0]);S.race='ren';return r})()") == ['meteor', 'mojing', 'meteor'], '三階只有魔道能用魔晶，且先用星隕鐵')
     char(base + "S.arts=[mkArt('jian',6,0),mkArt('jia',4,1)];S.arts.forEach((a,i)=>a.u='u'+i);S.eq={wpn:'u0',arm:'u1',acc:null};S.bag={star:3}")
     go('artModal()')
     check(all(x in card() for x in ('星辰砂3/4', '五階妖丹0/1', '龍鱗碎片0/1', '三階妖丹0/1')) and p.locator('#card .need-miss').count() >= 4, '法寶頁列出每樣材料，缺的用紅字')
@@ -280,14 +285,14 @@ def run(browser, width, height):
     check(.16 < n[0] < .24 and not n[1], f'拍賣偶爾有龍鱗碎片 {n[0]:.2f}')
     # 指引卡
     char("S.realm=4;S.stage=1;S.flags.xt={};for(const x of XIANTU_STEPS)S.flags.xt[x.id]=1;S.arts=[mkArt('jia',3,1)]")
-    check('強化材料' not in ev("$('h2').textContent"), '沒有天階法寶不提示')
+    check('強化材料' not in ev("$('h2').textContent"), '沒有四階法寶不提示')
     go("S.arts.push(mkArt('jian',4,0));render()")
-    check('天階法寶強化材料' in ev("$('h2').querySelector('.h2-line').textContent"), '得到天階法寶時首頁提示')
+    check('四階法寶強化材料' in ev("$('h2').querySelector('.h2-line').textContent"), '得到四階法寶時首頁提示')
     tap('#h2 [data-h=line]')
     tap('#h2Sheet [data-xtgo=matsrc]')
-    check('強化材料哪裡來' in card() and all(x in card() for x in ('天階', '仙階', '道階')), '說明三階材料來源')
+    check('強化材料哪裡來' in card() and all(x in card() for x in ('四階', '五階', '六階')), '說明三階材料來源')
     tap('#card [data-m=close]')
-    check(ev("!$('modal').open&&!h2Open") and '天階法寶強化材料' not in ev("$('h2').textContent"), '看過就不再提示，返回直接回首頁')
+    check(ev("!$('modal').open&&!h2Open") and '四階法寶強化材料' not in ev("$('h2').textContent"), '看過就不再提示，返回直接回首頁')
     go('artModal()')
     tap('#card [data-m=matsrc]')
     check('強化材料哪裡來' in card(), '法寶頁也能查')

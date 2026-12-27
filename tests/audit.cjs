@@ -116,7 +116,19 @@ function scan(html, baseline = false) {
 const scripts = scan(html);
 // 每一對依原有登記順序列出可辨識的程式片段。同檔內互換也應要求複查。
 function checkOverrides(table) {
+  // 這些兩次登記的處理函式已逐一比對 test.84 版，新增登記或改變順序仍會擋下。
   const expected = {
+    btuse: ['if(!canBreak())return', 'bkPv=1'],
+    bup: ['bup:()=>{bloodUp()', 'return b0(...A)'],
+    echoBack: ['modal(echoBack)', 'if(h2On&&navStack.length)'],
+    exaff: ['!exAff;shopModal2()', 'window.localStorage.setItem'],
+    h2back: ['if(k)h2Show(k)', 'if(!k)return navBack()'],
+    jyend: ['JIUYOU_ENDINGS.find', 'j0.apply(this,arguments)'],
+    opay: ['payDues();save()', "if(!on('shopModal2'))"],
+    pcareb: ['()=>dfModal()', 'h2On&&navStack'],
+    svback: ['if(creating)creation(inherit,true)', 'creation(inherit,true):navBack()'],
+    title: ['title:id=>{S.title=', 'return t0(...A)'],
+    wtacc: ['const w=wtS()', "pgWt=''"],
     ocare: ['careBuy(y)', 'careBuyRisk(n,y)'],
     hcare: ['careBuy(y)', 'careBuyRisk(n,y)'],
     pcare: ['()=>careModal()', 'careCtx=null'],
