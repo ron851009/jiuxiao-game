@@ -37,30 +37,30 @@ const night_north_open = [
   ['tn_nt_north_s90_1',6,3],
   ['tn_nt_north_s92_1',6,0],
   ['tn_nt_north_s96_1',6,1],
-  ['nt_north_o1',1,0,'流民隊尾的孩子跑掉了一隻鞋。'],
-  ['nt_north_o3',1,1,'老嫗給出最後一碗粥。'],
-  ['nt_north_o4',1,2,'封村繩外沒人送飯。'],
-  ['nt_north_o5',1,3,'粗茶裡有沙。'],
-  ['nt_north_o6',1,0,'城牆上有個士兵刻下了「想家」。'],
-  ['nt_north_o7',1,1,'泥車旁有狼。'],
-  ['nt_north_o8',1,2,'夢遊隊伍走近斷崖。'],
-  ['nt_north_o9',1,3,'逃兵說家裡剛添了孩子。'],
-  ['nt_north_o10',1,0,'獸鏈磨破幼獸前爪。'],
-  ['nt_north_o11',1,1,'沙碑似有井字。'],
-  ['nt_north_o12',1,2,'雪地上只剩一件還暖著的棉襖，一串赤腳印從火堆旁伸向村外。'],
-  ['nt_north_o13',1,3,'野馬揚塵蓋住前路。'],
-  ['nt_north_o14',1,0,'北星貼近地平。'],
-  ['nt_north_o16',1,1,'新兵惦記盲母。'],
-  ['nt_north_o20',2,0,'雪妖只在放牧時下山。'],
-  ['nt_north_o23',2,1,'洞府碑只在日斜時可讀。'],
-  ['nt_north_o26',2,2,'換防信到得比騎兵快。'],
-  ['nt_north_o28',2,3,'巡夜狗認錯新兵。'],
-  ['nt_north_o36',3,0,'村人入夜魔化。'],
-  ['nt_north_o41',3,1,'弓弦震出還沒發射的箭路。'],
-  ['nt_north_o42',3,2,'碎甲長出透明皮肉。'],
-  ['nt_north_o44',3,3,'地底長出整排刀尖。'],
-  ['nt_north_o46',3,0,'飛沙拼成無錯的軍令。'],
-  ['nt_north_o47',3,1,'帳外狼群排成人牆。'],
+  ['nt_north_o1',1,0],
+  ['nt_north_o3',1,1],
+  ['nt_north_o4',1,2],
+  ['nt_north_o5',1,3],
+  ['nt_north_o6',1,0],
+  ['nt_north_o7',1,1],
+  ['nt_north_o8',1,2],
+  ['nt_north_o9',1,3],
+  ['nt_north_o10',1,0],
+  ['nt_north_o11',1,1],
+  ['nt_north_o12',1,2],
+  ['nt_north_o13',1,3],
+  ['nt_north_o14',1,0],
+  ['nt_north_o16',1,1],
+  ['nt_north_o20',2,0],
+  ['nt_north_o23',2,1],
+  ['nt_north_o26',2,2],
+  ['nt_north_o28',2,3],
+  ['nt_north_o36',3,0],
+  ['nt_north_o41',3,1],
+  ['nt_north_o42',3,2],
+  ['nt_north_o44',3,3],
+  ['nt_north_o46',3,0],
+  ['nt_north_o47',3,1],
   ['tn_nt_north_g144_1',1,0],
   ['tn_nt_north_g151_1',2,1],
   ['tn_nt_north_g152_1',2,2],
@@ -82,10 +82,10 @@ const night_north_open = [
   ['tn_nt_north_s65_1',5,2],
   ['tn_nt_north_s77_1',5,3],
 ];
-for(const [id,r,st,scene] of night_north_open){
-  const e=EVENTS.find(e=>scene?e.id?.startsWith('tv_north_')&&e.t===scene:e.id===id);
+for(const [id,r,st] of night_north_open){
+  const e=EVENTS.find(e=>e.id===id);
   if(!e)throw Error(id);
-  e.id=id;e.op=[r,st];e.rk=r;e.fixedReward=true;rtGate(e,r,st);
+  e.op=[r,st];e.rk=r;e.fixedReward=true;rtGate(e,r,st);
   if(e.tnId){
     let rank=r;
     for(const part of EVENTS)if(part.tnId===e.tnId){

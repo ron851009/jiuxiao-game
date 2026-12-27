@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.100"}
+html.jx-test{--jx-test:"-test.101"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="黑霧山脈與萬妖嶺補齊人物來歷、選擇後果和重逢時的前情。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.103</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="七地單次事件補足委託緣由和選擇代價，黑霧山的救援、萬妖嶺的借眼依前情銜接。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.104</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -2623,6 +2623,8 @@ function TV(a,src,base={}){
     const ev={a,w:+(meta.w||2),ch:ch.filter(Boolean),tv:1,c:()=>S.realm>=rmin&&(!race||(race[0]==='!'?S.race!==race.slice(1):S.race===race))&&(!meta.hx||(meta.hx==='no'?S.hx!=='ren':S.hx===meta.hx))};
     Object.defineProperty(ev,'t',{get:()=>TVB(raw),enumerable:true});
     ev.id='tv_'+a+'_'+(race||'')+(TVN[a+race]=(TVN[a+race]||0)+1);
+    // 保留舊表的編號順序。另有固定 ID 時直接使用，修正文句不再影響事件登記。
+    if(meta.uid)ev.id=meta.uid;
     EVENTS.push(ev);
   }
 }

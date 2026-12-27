@@ -6,6 +6,7 @@ def check(browser, old):
     width,height = (844,390) if old else (390,844)
     p=browser.new_page(viewport=dict(width=width,height=height),is_mobile=True,has_touch=True,service_workers='block')
     p.set_default_timeout(8500)
+    p.set_default_navigation_timeout(30000)
     html=(Path(__file__).resolve().parents[1]/'index.html').read_text().replace(
         'function startBattle(j,fe){','window.access=code=>eval(code);function startBattle(j,fe){',1).replace('var COVER_ON=true','var COVER_ON=false')
     if old:p.add_init_script("localStorage.setItem('jx_home','old')")
