@@ -80,15 +80,16 @@ def run(page):
         for(let i=0;i<100;i++){
           S.m++;S.stones=5000;S.inj=0;S.dead=false;S.realm=r;S.stage=2;S.xw=0;
           const e=pickEvent(ar);if(e.echoId){echoShow(ar,e.echoId);continue}
-          const k=tripKind(e);evTripMark(ar,e);curArea=ar;curEv=e;evMark(e);
+          const t=tripTurn(S.evT[a]),k=tripKind(e);evTripMark(ar,e);curArea=ar;curEv=e;evMark(e);
           if(evCls(e)==='r'||evCls(e)==='s')daily++;
           const j=e.ch.findIndex(c=>!c.c||c.c());assert(j>=0,e.id+'沒有選項');
           choose(j,true);closeModal();
-          if(k==='start'&&S.tn?.[e.tnId]?.s>0||k==='single'&&evDone(e)){
-            assert(!seen.has(e.id),'重現 '+e.id);seen.add(e.id);seq.push(k[0]+k[1]);
+          if(tripTurn(S.evT[a])!==t){
+            assert(t<3?tripOrdinary(e)&&S.tn[e.tnId].x&&e.tnSeg===TNP[e.tnId].segs:k==='single'&&evDone(e),e.id+' 真實完結');
+            assert(!seen.has(e.id),'重現 '+e.id);seen.add(e.id);seq.push(t<3?'完':'單');
           }
         }
-        assert(seq.slice(0,6).join('')==='stststsisisi'&&daily>0,a+'輪次 '+seq.slice(0,9));
+        assert(seq.slice(0,6).join('')==='完完完單單單'&&daily>0,a+'輪次 '+seq.slice(0,9));
         loops[a]=[seen.size,daily,Math.round(performance.now()-start)];
         for(const x of EVENTS)if(x.a===a||x.a==='any'){
           if(x.tnId)S.tn[x.tnId]={s:99,m:0,h:[],x:1,f:''};
@@ -121,7 +122,7 @@ def run(page):
         assert js("document.documentElement.scrollWidth<=innerWidth+1")
         tap('[data-m=ch]')
         after=js('[S.tn["'+first+'"].s,S.xw,S.evT["'+area+'"].turn]')
-        assert after[0]==1 and after[1]>before[2] and after[2]==1,after
+        assert after[0]==1 and after[1]>before[2] and after[2]==0,after
         page.reload()
         page.wait_for_timeout(400)
         assert js('[S.tn["'+first+'"].s,S.xw,S.evT["'+area+'"].turn]')==after

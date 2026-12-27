@@ -74,7 +74,7 @@ return results
 curEv=curArea=null;S={...newChar('山客'),race:'ren',realm:1};evInit();fadeInit();const seed=JSON.stringify(S),check=(v,k)=>{if(!v)throw Error(k)}
 for (const [a,r,st] of [['mist',1,2],['ruin',1,3],['beast',3,2]]){
  S=JSON.parse(seed);S.realm=r;S.stage=st;S.age=16*12;S.xw=0;S.m=1;S.stones=900
- if(single)S.evT={[a]:{step:tripStep(),turn:3,n:0,i:{},c:{},w:-99}}
+ if(single)S.evT={[a]:{step:tripStep(),turn:3,byEnd:1,n:0,i:{},c:{},w:-99}}
  let tries=0
  for(;tries<120;tries++){
  const prev=JSON.stringify(S);areaModal()
@@ -105,13 +105,14 @@ for(const a of ['mist','ruin','beast']){
    if(!ar.ok())break
    const e=pickEvent(ar)
    if(e.echoId){echoShow(ar,e.echoId);closeModal();continue}
-   const k=tripKind(e),j=e.ch.findIndex(c=>!c.c||c.c())
+   const t=tripTurn(S.evT[a]),k=tripKind(e),j=e.ch.findIndex(c=>!c.c||c.c())
    if(j<0)throw Error(e.id+' no choice')
    evTripMark(ar,e);curArea=ar;curEv=e;evMark(e)
    choose(j,true);closeModal()
-   if(k==='start'&&S.tn?.[e.tnId]?.s>0||k==='single'&&evDone(e)){
+   if(tripTurn(S.evT[a])!==t){
+    if(t<3?(!S.tn?.[e.tnId]?.x||e.tnSeg!==TNP[e.tnId].segs||!tripOrdinary(e)):(k!=='single'||!evDone(e)))throw Error('settlement '+e.id);
     if(seen.has(e.id))throw Error('repeated '+a+i+e.id)
-    seen.add(e.id);seq.push(k==='start'?'T':'O');chosen.push(e.id);if(tripTier(e)===1)backup++
+    seen.add(e.id);seq.push(t<3?'T':'O');chosen.push(e.id);if(tripTier(e)===1)backup++
    }
   }
   if(ar.ok()!==(a==='mist'||(a==='ruin'?i>=2:i>=8)))throw Error('gate '+a+i)

@@ -17,6 +17,7 @@ const WN_AIR={
 const wnHash=id=>[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);
 const wnQ=s=>/^（/.test(s)?s:`「${/[。！？…]$/.test(s)?s:/嗎|呢$/.test(s)?s+'？':s+'。'}」`,wnEnd=s=>/[。！？…」]$/.test(s)?s:s+'。';
 function wnFirst(p){
+  if(p.id==='ruin45')return '從古修遺跡出來，你在山門外的茶棚歇腳。棚裡一位盲眼老人敲了敲桌面：「那一年，地宮的門開了。」\n茶博士說，老人姓鄭，年輕時進過地宮，回來便看不見了。每回說到開門，他都會停下來，聽聽有沒有剛從裡頭回來的人。';
   const n=Object.keys(S.wn||{}).length,L=WN_SCENE[p.area]||WN_SCENE.valley,sc=L[n%L.length],q=wnQ(p.say),look=wnEnd(p.look),desc=wnEnd(p.desc),mute=/^（/.test(p.say);
   const F=[
     ()=>`${sc}\n${look}這人是${p.n}，${p.role}。\n${desc}\n${q}`,
@@ -44,7 +45,7 @@ const wnYears=s=>Math.floor((S.m-s.m)/12);
 /* 再見面：前兩次和隔很久才帶身分，免得忘了是誰 */
 function wnAgain(p,s,old){
   const h=wnHash(p.id),k=s.k,y=wnYears(s),L=WN_AIR[p.area]||WN_AIR.valley,A=WN_AGAIN[p.k]||[WP[p.k].again(p)],who=k<=2||y>=3?`${p.n}（${p.role}）`:p.n;
-  let t=((h+k)%2?L[(h+k*3)%L.length]+'\n':'')+who+A[(h+k)%A.length];
+  let t=p.id==='ruin45'?'你走到遺跡外的茶棚，鄭瞎子聽出你的腳步，挪開長凳上的茶盤，給你騰了個位子。':((h+k)%2?L[(h+k*3)%L.length]+'\n':'')+who+A[(h+k)%A.length];
   if(y>=30)t+=`\n上回見面，已經是 ${y} 年前的事了。你們都多看了對方一眼。`;
   else if(y>=5)t+=`\n一別就是 ${y} 年。`;
   if(old)t+='\n'+['你們已經算是老相識了。','欠來還去的，早就算不清了，也沒有人想算。',`${p.he}說，這條路上，能說話的人不多，你算一個。`,'不用寒暄，你們一起坐了下來。'][(h+k)%4];

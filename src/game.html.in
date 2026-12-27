@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.89"}
+html.jx-test{--jx-test:"-test.90"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.92</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="同一地點先接完手上的故事，讀完三條再遇三則單次。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.93</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1577,8 +1577,10 @@ function renderEvent(){
     if(own.length)bar=`<div class="talbar"><small>祭符：</small>${own.map(id=>`<button data-m="arm" data-id="${id}" class="${S.armed===id?'on':''}">${ITEMS[id].n}×${S.bag[id]}</button>`).join('')}</div>`;
   }
   const dunBtn=(ev.noDun||area?.org||area?.gd)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
-  const lead=ev._lead?`<div class="storyPrev">${esc(gx(ev._lead)).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
-  modal(`<h3>${area.n}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${gx(ev.t).split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
+  const prev=ev._lead||tripRecap(area,ev);
+  const lead=prev?`<div class="storyPrev">${esc(gx(prev)).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
+  const story=tripPool(area)&&ev.tnId?('・'+esc(TNP[ev.tnId].n)):'';
+  modal(`<h3>${area.n}${story}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${gx(ev.t).split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
 }
 function useDun(){
   const g=fuUse('dun');if(g===1&&Math.random()<.3){notes=[];log('下品遁地符靈力不足，你沒能遁走。','red');renderEvent();$('card').insertAdjacentHTML('afterbegin','<p class="warn">下品遁地符靈力不足，你沒能遁走。</p>');return}

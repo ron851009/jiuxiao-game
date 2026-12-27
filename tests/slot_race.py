@@ -81,11 +81,18 @@ with sync_playwright() as pw:
    const a=AREAS[0],chk=(x,k)=>{if(!x)throw Error(k)};
    S.xw=need()-1;choose(0,true);
    const t=S.evT.valley;
-   chk(S.stage===1&&t.turn===1,'honey');
-   curArea=a;curEv=svSeg('rt_stone',1);evTripMark(a,curEv);choose(0,true);
-   chk(t.turn===2,'stone');
-   S.stage=2;curEv=svSeg('rt_grass',1);evTripMark(a,curEv);choose(0,true);
-   chk(t.turn===3,'grass');
+   chk(S.stage===1&&t.turn===0&&t.thread==='rt_honey','升階不算完結');
+   for(const [ix,id] of ['rt_honey','rt_stone','rt_grass'].entries()){
+     S.stage=Math.max(ix,S.stage);
+     for(const e of stIx().valley[id].slice(ix===0?2:1)){
+       S.m+=e.tnGap;
+       chk(stCan(e)&&t.turn===ix,e.id);
+       if(e.tnSeg>1)chk(pickEvent(a)===e,'續章 '+e.id);
+       curArea=a;curEv=e;evTripMark(a,e);choose(e.ch.findIndex(c=>!c.c||c.c()),true);
+       closeModal();
+     }
+     chk(t.turn===ix+1&&S.tn[id].x&&!t.thread,id+' 結束');
+   }
    S.stage=3;const b=TOURS.find(x=>x.id==='east');
    evTripMark(b,{id:'ev_quiet',a:'_quiet',w:0});chk(tripTurn(S.evT.east)===0&&tripTurn(t)===3,'switch');
    for(let i=0;i<3;i++){

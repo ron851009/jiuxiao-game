@@ -1,4 +1,4 @@
-/* 七地普通輪次與續章分開排。墜星湖沿用秘境抽法。
+/* 七地各記一條當前故事，獨立記錄已完成的故事數。墜星湖沿用秘境抽法。
    單次與一般奇遇：做完選擇就記進 S.evDone，本世不再出。日常（採集、戰鬥、材料、小景）：照各地點的趟數冷卻。墜星湖另計，看過的只是排到後面。
    evCls：o 單次、k 有條件可再遇、r 日常、s 小景、q 湖中奇遇、'' 不歸這裡管（故事、優先、支線、宗門等） */
 const ST_MAX=3,ST_OPEN=.24,ST_LONG=24,EV_ID_CD=20,EV_TP_CD=5,EV_DAY=.15,WN_CD=3;
@@ -70,8 +70,8 @@ function evTripMark(area,ev){
   if(L&&(!tripPool(area)||S.storyFollow?.id===ev.tnId)&&ev.tnId===L[0]&&ev.tnSeg>1&&area.id===L[1]&&now===L[2])return;
   const T=(S.evT??={})[area.id]??={n:0,i:{},c:{},w:-99};T.i??={};T.c??={};
   if(tripPool(area)){
-    T.turn=tripTurn(T);T.step=tripStep();
-    if(tripKind(ev))T.interlude=0;
+    T.turn=tripTurn(T);T.step=tripStep();T.byEnd=1;
+    if(tripKind(ev)||tripOrdinary(ev))T.interlude=0;
     else if(ev.tnId||ev.fu)T.interlude=1;
   }
   T.n++;S.evN=(S.evN||0)+1;
@@ -107,7 +107,7 @@ function stReady(area){
   return L.sort((a,b)=>a.due-b.due);
 }
 /* 這一趟一定會接上的續章：排在一般奇遇前面，不被奇遇吃掉 */
-function svDue(area){return !stFull(area)&&!evRest(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
+function svDue(area){if(tripPool(area))return !!tripThread(area);return !stFull(area)&&!evRest(area)&&EVX.has(area.id)&&stReady(area).some(x=>(x.st.v||0)>=1)}
 function stOpen(area,only){
   const L=[];for(const [id,g] of Object.entries(stIx()[area.id]||{})){const e=g[1],st=S.tn?.[id];if(!e||st&&(st.x||st.s>0))continue;
     const no=S.stNo?.[id];if(no&&(no.c>=2&&!e.pri||(S.evN||0)+1-no.n<EV_ID_CD))continue;
@@ -131,7 +131,7 @@ function svPick(area){
   const hold=stList(area).filter(x=>x.hold).length;return hold<ST_MAX?stOpen(area):hold===ST_MAX?stOpen(area,1):null;
 }
 
-/* 七地各記自己的輪次。只在選項結算後推進，續章、主線、過客、回音及日常都不扣格。 */
+/* 七地各記自己的輪次。三條普通故事完結後換三則單次，主線、過客、回音及日常另計。 */
 const tripPool=a=>!!a&&a.id!=='lake'&&EVX.has(a.id)&&!a.gd;
 // 單次改成故事後，舊檔有明確紀錄才補建進度。當年的抉擇不明，保留後文的中性入口。
 function tripMigrate(area){
@@ -145,18 +145,68 @@ function tripMigrate(area){
 }
 const tripStep=()=>S.realm*4+(S.stage||0);
 // 小境界只換候選，保留同地半輪。換大境界才開新輪，續章另看本世進度。
-const tripTurn=t=>Math.floor(t?.step/4)===S.realm&&Number.isInteger(t.turn)&&t.turn>=0&&t.turn<6?t.turn:0;
+function tripTurn(t){
+  if(Math.floor(t?.step/4)!==S.realm||!Number.isInteger(t.turn)||t.turn<0||t.turn>=6)return 0;
+  // 舊輪次只記開篇，無法據此推算完結。已經開始的單次半輪保留，故事進度由 tn 接回。
+  return !t.byEnd&&t.turn<=3?0:t.turn;
+}
 function tripKind(e){
   if(e.family)return '';
   if(e.tnId)return e.tnSeg===1&&!e.pri&&!e.cross?'start':'';
   return evCls(e)==='o'&&e.a!=='qiyu'?'single':'';
 }
+function tripOrdinary(e){
+  if(!e?.tnId)return false;
+  const first=stIx()[e.a]?.[e.tnId]?.[1];
+  return !!first&&tripKind(first)==='start';
+}
 function tripCount(area,e,label){
   if(!tripPool(area))return;
-  const T=S.evT?.[area.id],kind=tripKind(e);
-  if(!T||!kind||/改日再來/.test(label))return;
-  if(kind==='start'&&!(S.tn?.[e.tnId]?.s>0||S.tn?.[e.tnId]?.x))return;
-  if((T.turn<3)===(kind==='start'))T.turn=(T.turn+1)%6;
+  const T=S.evT?.[area.id];if(!T)return;
+  // 舊版待選與戰鬥會直接恢復卡面，不會再經過 evTripMark。
+  if(!T.byEnd){T.turn=tripTurn(T);T.step=tripStep();T.byEnd=1}
+  if(e.tnId){
+    const st=S.tn?.[e.tnId];
+    if(!st||st.s!==e.tnSeg){
+      if(T.thread===e.tnId)delete T.thread;
+      return;
+    }
+    if(!st.x){T.thread=e.tnId;return}
+    if(T.thread===e.tnId)delete T.thread;
+    if(!tripOrdinary(e)||S.storyCompleted?.[e.tnId]!=null||T.turn>=3)return;
+    // 婉拒、提前放棄或中止並未讀完末段，已結束的分支照舊不重播。
+    if(st.s!==TNP[e.tnId].segs)return;
+  }else if(T.turn<3||tripKind(e)!=='single'||evDone(e)||/改日再來/.test(label))return;
+  T.turn=(T.turn+1)%6;
+}
+// 每地僅鎖定最近確實推進的線。月份短缺期間照常採材；欠境界、長年約定、人物或其他條件則留在 tn 等候。
+function tripThread(area){
+  const t=S.evT?.[area.id];
+  const id=t?.thread||(!t?.byEnd&&S.stLast?.[1]===area.id&&S.stLast[0]);
+  if(!id)return null;
+  const group=stIx()[area.id]?.[id],x=group&&stInfo(id,group);
+  if(!x)return null;
+  if(x.ready)return x;
+  if(S.realm<(x.e.tnR||0)||x.e.tnRace&&S.race!==x.e.tnRace)return null;
+  if(x.e.sv2)return x.due>svClock()&&stCan(x.e)?x:null;
+  return x.hold&&x.e.tnGap<=6&&x.due>svClock()&&eventCastAlive(x.e)?x:null;
+}
+function tripRecap(area,e){
+  if(!tripPool(area))return '';
+  if(!e.tnId){
+    const x=tripThread(area);
+    if(!x||x.ready||evCls(e)!=='r')return '';
+    const days=x.due-svClock();
+    return '《'+TNP[x.id].n+'》還要等'+days+'天。這趟先在'+area.n+'附近走走。';
+  }
+  if(e.tnSeg<2)return '';
+  const st=S.tn?.[e.tnId],line=st?.h?.at(-1);
+  if(!line||st.s!==e.tnSeg-1||st.old&&st.s===1)return '';
+  const text=String(line).split(/(?:修為|靈石|心境|名聲|衝關)[+＋−-]\d/)[0].trim();
+  if(!text)return '';
+  const gap=S.m-st.m;
+  const when=gap>=12?Math.floor(gap/12)+' 年前':gap>0?gap+' 個月前':'上回';
+  return when+'，'+text+(text.length>=60&&!/[。！？」]$/.test(text)?'…':'');
 }
 // 一般冒險不允許重算已領取的一段。存檔中的未決選項與未結束戰鬥仍照常恢復。
 function tripSettled(area,e){
@@ -197,13 +247,13 @@ function tripDraw(area,fresh){
   const T=S.evT?.[area.id],turn=tripTurn(T);
   const R=stReady(area),{start,special}=tripOpen(area),single=tripOnce(area,fresh);
   const first=L=>L[0].length?L[0]:L[1];
-  const want=turn<3?first(start):first(single),alt=turn<3?first(single):first(start);
-  const pool=want.length?want:alt;
-  // 續章輪流接，連著兩條就留一趟給普通輪次。等月份或境界的舊線不占新開篇名額。
-  const follow=R.reduce((best,x)=>!best||(x.st.v||0)>(best.st.v||0)?x:best,null);
-  const due=follow&&(follow.st.v||!pool.length||Math.random()<.5);
-  for(const x of R)x.st.v=(x.st.v||0)+1;
-  if(due&&(!pool.length||!T?.interlude)){follow.st.v=0;return follow.e}
+  // 不能拿尚未輪到的單次填補開篇缺口。未滿一輪便保留進度，日常供給照常。
+  const pool=turn<3?first(start):first(single);
+  // 讀取舊檔若有數條已到期，先接最早的一條。每條一旦選定，由 tripThread 接到終點。
+  const regular=R.find(x=>tripOrdinary(x.e));
+  if(regular&&turn<3)return regular.e;
+  const other=R.find(x=>!tripOrdinary(x.e));
+  if(other&&(!pool.length||!T?.interlude))return other.e;
   if(special.length&&(!pool.length||!T?.interlude&&Math.random()<.24))return special[rnd(0,special.length-1)];
   if(!pool.length)return null;
   if(!pool[0].tnId)return evDraw(pool,e=>e.d>=3?kDanger():1,1);
@@ -220,16 +270,26 @@ const evLakeBan=(area,e)=>area.id==='lake'&&(e.a==='any'||e.a==='*')&&e.foe!=='�
 /* 日常：同一則隔 20 趟、同一套路隔 5 趟、小景不連出；都在冷卻時挑最久沒見的 */
 function evDaily(area,L){
   if(!L.length)return null;const T=S.evT?.[area.id]||{n:0,i:{},c:{}},n=T.n+1;
-  const tp=e=>evCls(e)==='s'?'s':e._tp||'misc',ago=e=>n-(T.i[e.id]??-999),tago=e=>n-(T.c[tp(e)]??-999);
+  const tp=e=>evCls(e)==='s'?'s':e._tp||'misc',ago=e=>n-(T.i?.[e.id]??-999),tago=e=>n-(T.c?.[tp(e)]??-999);
   const a=L.filter(e=>ago(e)>=EV_ID_CD&&tago(e)>=(tp(e)==='s'?2:EV_TP_CD));
   if(a.length)return a;
   const b=L.filter(e=>ago(e)>=EV_ID_CD&&tago(e)>1);return b.length?b:null;
+}
+// 過場只取當地日常，不讓新的過客、外地逸聞或另一個開篇插隊。
+function tripDaily(area){
+  const L=EVENTS.filter(e=>e.a===area.id&&e.w>0&&!e.pri&&!e.tnId&&!e.fu&&evCls(e)==='r'&&okEv(e));
+  const eligible=evDaily(area,L);
+  if(eligible)return evDraw(eligible,e=>e.d>=3?kDanger():1,1);
+  const ago=e=>S.evT?.[area.id]?.i?.[e.id]??-1;
+  return L.length?L.reduce((old,e)=>ago(e)<ago(old)?e:old):EVENTS.find(e=>e.id==='ev_quiet');
 }
 function evTripPick(area){
   fadeInit();evInit();settleDog();S.recent??=[];
   if(area.id==='valley'&&qOn('child')&&okEv(CHILDEV))return CHILDEV;
   if(tripPool(area)){
     tripMigrate(area);
+    const active=tripThread(area);
+    if(active)return active.ready?active.e:tripDaily(area);
     if(area.id==='home'&&!evRest(area)){
       const mother=EVENTS.find(e=>e.id===(S.race==='yao'?'hv母親還住在村尾那':'jx_j00px2'));
       if(mother&&okEv(mother)&&!evDone(mother))return mother;
@@ -245,14 +305,10 @@ function evTripPick(area){
     stReady(area).forEach(x=>x.st.v=(x.st.v||0)+1);
     const L=EVENTS.filter(e=>at(e)&&e.w>0&&!e.tnId&&!e.pri&&!e.fu&&'rs'.includes(evCls(e)||'-')&&okEv(e)&&!ban(e)),d=evDaily(area,L);
     if(d)return evDraw(d,e=>e.d>=3?kDanger():1,1);
-    const i=S.evT[area.id].i,o=L.filter(e=>i[e.id]!==S.evT[area.id].n).sort((x,y)=>(i[x.id]??-1)-(i[y.id]??-1));if(o.length)return o[0];
+    const i=S.evT[area.id].i||{},o=L.filter(e=>i[e.id]!==S.evT[area.id].n).sort((x,y)=>(i[x.id]??-1)-(i[y.id]??-1));if(o.length)return o[0];
   }
   const pri=EVENTS.filter(e=>e.pri&&!e.tnId&&(e.a==='*'||at(e))&&okEv(e)&&!ban(e)&&!(e.foe==='九幽魔將'&&S.recent[0]===e.id));
   if(pri.length&&Math.random()<.55)return pri[rnd(0,pri.length-1)];
-  if(tripPool(area)&&!S.evT?.[area.id]?.interlude){
-    const ready=stReady(area),due=ready.reduce((best,x)=>x.st.v>(best?.st.v||0)?x:best,null);
-    if(due){for(const x of ready)x.st.v=x===due?0:(x.st.v||0)+1;return due.e}
-  }
   const echoId=echoFor(area,null);if(echoId)return {echoId};
   if(!tripPool(area)){const story=svPick(area);if(story)return story}
   const offers=area.tour?EVENTS.filter(e=>e.qo&&inArea(e,area)&&okEv(e)):[];

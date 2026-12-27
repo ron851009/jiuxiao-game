@@ -123,7 +123,7 @@ if ev("()=>!!TNP.nt_home_g191"):
  start(0,1,0,'yao');const yao=get('hv母親還住在村尾那');check(yao.t.includes('摸著')&&okEv(yao),'yao');S.age+=700;check(!yao.t.includes('摸著')&&!okEv(get('hv族裡重修祠堂，同')),'ghost');
  for(const turn of [0,2,3,5]){
   start(0,1,0,'yao');const h=TOURS.find(a=>a.id==='home');
-  S.evT={home:{turn,step:tripStep(),n:0}};curArea=h;curEv=pickEvent(h);
+  S.evT={home:{turn,step:tripStep(),n:0,byEnd:1}};curArea=h;curEv=pickEvent(h);
   check(curEv===yao&&!tripKind(curEv)&&!tripKind(mom)&&!tripOnce(h,[yao]).flat().length,'親情獨立');
   evTripMark(h,curEv);evMark(curEv);curEv.ch[0].r();evSettle(curEv,'說外頭一切都好',true);curEv=null;
   check(S.evT.home.turn===turn&&evDone(yao)&&pickEvent(h)!==yao,'母親不佔輪次或重播 '+turn);

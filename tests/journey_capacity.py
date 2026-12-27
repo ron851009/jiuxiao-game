@@ -30,24 +30,37 @@ with sync_playwright() as pw:
      const single=tripOnce(ar,fresh);
      const groups=xs=>new Set(xs.map(e=>[e.id,...EV_TWIN[e.id]||[]].sort()[0])).size;
      const row=[S.realm,S.stage,...step.start.map(x=>x.length),groups(single[0]),groups(single.flat())-groups(single[0]),step.special.length,stReady(ar).length,cnt(e=>e.w>0&&evCls(e)==='r'&&okEv(e))];
-     const run=[],names=[],beg=performance.now();let daily=0,n=0;
-     for(;n<100&&run.length<6;n++){
+     const run=[],names=[],beg=performance.now();let daily=0,n=0,opens=0,ends=0,parked=0;
+     const before=tripTurn(S.evT[a]);
+     for(;n<140&&run.length<6;n++){
        S.realm=(i>>2)+1;S.stage=i%4;S.m++;S.xj=60;S.stones=9000;S.inj=0;S.xw=0;S.dead=false;
-       const e=pickEvent(ar);
+       const active=tripThread(ar),t=tripTurn(S.evT[a]),e=pickEvent(ar);
+       if(active&&active.ready&&e!==active.e&&e!==CHILDEV)throw Error('錯過當前 '+active.id+' '+e.id);
+       if(active&&!active.ready&&e!==CHILDEV&&!['r','s'].includes(evCls(e))&&e.id!=='ev_quiet')throw Error('等待插線 '+e.id);
        if(e.echoId){echoShow(ar,e.echoId);closeModal();continue}
        curArea=ar;curEv=e;evTripMark(ar,e);evMark(e);
        const kind=tripKind(e),j=e.ch.findIndex(c=>!c.c||c.c());
        if(j<0)throw Error(e.id);
        if(evCls(e)==='r'||evCls(e)==='s')daily++;
        choose(j,true);closeModal();
-       if(kind==='start'&&S.tn?.[e.tnId]?.s>0||kind==='single'&&evDone(e)){
-         const id=e.tnId||e.id;
-         if(seen.has(id))throw Error('重複 '+a+id);
-         seen.add(id);run.push(kind==='start'?'開':'單');names.push(id);
+       const st=S.tn?.[e.tnId],head=e.tnId&&stIx()[a][e.tnId][1];
+       const finish=head&&tripKind(head)==='start'&&st?.x&&st.s===TNP[e.tnId].segs&&st.s===e.tnSeg;
+       if(e.tnSeg===1&&st?.s){opens++;if(head.cross)parked++}
+       if(e.tnId&&st?.s===e.tnSeg||kind==='single'&&evDone(e)){
+         if(seen.has(e.id))throw Error('重複 '+a+e.id);
+         seen.add(e.id);
        }
+       const actual=tripTurn(S.evT[a]);
+       if(finish)ends++;
+       if(actual!==t){
+         if(actual!==(t+1)%6||(t<3?!finish:kind!=='single'||!evDone(e)))throw Error('錯誤結算 '+e.id+' '+t+' '+actual);
+         run.push(t<3?'完':'單');names.push(e.tnId||e.id);
+       }else if(finish&&t<3)throw Error('未計完結 '+e.id);
      }
-     row.push(run.join(''),daily,n);rows.push(row);trips.push([n,performance.now()-beg,names]);
-     if(row[9]!=='開開開單單單')miss.push([i,row[9]]);
+     row.push(run.join(''),daily,n,opens,ends,parked,stList(ar).filter(x=>x.e.tnR>S.realm).length);rows.push(row);trips.push([n,performance.now()-beg,names]);
+     const target='完完完單單單'.repeat(2).slice(before,before+6);
+     if(!target.startsWith(row[9]))throw Error(a+' 順序 '+i);
+     if(row[9]!==target)miss.push([i,row[9],stList(ar).filter(x=>!x.ready).map(x=>x.id)]);
    }
    // 模擬本世所有普通單次和故事已走完。特殊入口、回音仍可出現。
    for(const x of EVENTS){
@@ -73,5 +86,5 @@ with sync_playwright() as pw:
    return {a,race,sex,rng,empty,supply,raw:L.length,retired:cnt(e=>e.retired),twin:cnt(e=>EV_TWIN[e.id]),follow:cnt(e=>e.tnSeg>1),cross:cnt(e=>e.cross),miss,rows,trips}
   }).toString()+')('+JSON.stringify(args)+')')""",[a,race,sex,rng])
   print(json.dumps(data,ensure_ascii=False),flush=True)
-  assert not data['miss'],(a,data['miss'])
+  if data['miss']:print('未滿整輪，另列待續',a,data['miss'],file=sys.stderr)
  b.close()
