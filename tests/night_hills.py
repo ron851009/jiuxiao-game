@@ -92,15 +92,25 @@ for (const [a,r,st] of [['mist',1,2],['ruin',1,3],['beast',3,2]]){
 }
 return out
 """))
- rows=run(r"""curEv=curArea=null;S={...newChar('山客'),race:'ren',realm:1};evInit();fadeInit();const saved=Math.random, seed=JSON.stringify(S), report=[]
-let state=78; Math.random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+ # 建角本身會擲根骨、悟性，影響劍塚能否首次接劍。建角與行程分別固定亂數。
+ rows=run(r"""curEv=curArea=null;
+const saved=Math.random, report=[];let state=1;
+Math.random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+S={...newChar('山客'),race:'ren',realm:1};evInit();fadeInit();const seed=JSON.stringify(S);state=78;
 try{
 for(const a of ['mist','ruin','beast']){
  S=JSON.parse(seed);Object.assign(S,{tn:{},evT:{},stNo:{},flags:{explored:1},evDone:{},m:1200,age:240,bag:{},recent:[],qyx:{}})
  const ar=AREAS.find(e=>e.id===a),seen=new Set()
  for(let i=0;i<24;i++){
   const seq=[],chosen=[];let trips=0,backup=0
-  for(;trips<100&&seq.length<6;trips++){
+  const visits=[];let at100=null,at140=null;
+  // 保留 100 趟與 140 趟的實況。只在有戰敗重試的格子繼續觀察，逐月驗證能否自然收尾。
+  for(;trips<200&&seq.length<6;trips++){
+   if(trips===100){
+     at100=seq.join('');
+     if(!visits.some(v=>v[2]<v[1]))break;
+   }
+   if(trips===140)at140=seq.join('');
    Object.assign(S,{realm:1+(i>>2),stage:i%4,xw:0,inj:0,dead:false,stones:5000});S.m++
    if(!ar.ok())break
    const e=pickEvent(ar)
@@ -109,6 +119,10 @@ for(const a of ['mist','ruin','beast']){
    if(j<0)throw Error(e.id+' no choice')
    evTripMark(ar,e);curArea=ar;curEv=e;evMark(e)
    choose(j,true);closeModal()
+   if(e.tnId==='xs_qm'){
+     const x=S.tn.xs_qm; visits.push([trips+1,e.tnSeg,x.s,!!x.x]);
+     if(x.s<e.tnSeg&&tripTurn(S.evT[a])!==t)throw Error('重試算作完結');
+   }
    if(tripTurn(S.evT[a])!==t){
     if(t<3?(!S.tn?.[e.tnId]?.x||e.tnSeg!==TNP[e.tnId].segs||!tripOrdinary(e)):(k!=='single'||!evDone(e)))throw Error('settlement '+e.id);
     if(seen.has(e.id))throw Error('repeated '+a+i+e.id)
@@ -116,14 +130,15 @@ for(const a of ['mist','ruin','beast']){
    }
   }
   if(ar.ok()!==(a==='mist'||(a==='ruin'?i>=2:i>=8)))throw Error('gate '+a+i)
-  if(ar.ok()&&seq.join('')!=='TTTOOO')throw Error([a,i,seq,chosen]);
-  report.push({a,i,trips,backup,chosen})
+  if(ar.ok()&&seq.join('')!=='TTTOOO')throw Error(JSON.stringify({a,i,seq,chosen,visits}));
+  report.push({a,i,trips,backup,chosen,visits,at100,at140})
  }
 }
 }finally{Math.random=saved;S=JSON.parse(seed);curArea=curEv=null}
 return report
 """)
  assert len(rows)==72
+ print("青冥劍塚（小境、100 趟、140 趟、實際趟數、分段進度）",[(x["i"],x["at100"],x["at140"],x["trips"],x["visits"]) for x in rows if x["visits"]])
  for area in ['mist','ruin','beast']:
   part=[x for x in rows if x['a']==area and x['trips']]
   print(area,len(part),sum(x['trips'] for x in part),sum(x['backup'] for x in part),[(x['i'],len(x['chosen'])) for x in part if len(x['chosen'])<6])
