@@ -27,7 +27,11 @@ for(const id of ids){const res={paths:0,maxM:0,maxObj:0,both:0,fame:0,unlock:0,p
   init();const base={xw:S.xw,st:S.stones,bag:bagN(),fame:0,unl:unl()};const R=rate();
   const step=(snap,depth,trail)=>{
     S=JSON.parse(snap);const st=svSt(id);
-    if(st.x){res.paths++;const m=(S.xw-base.xw)/R,obj=kinds()+(S.stones>base.st?1:0),it=Math.max(0,bagN()-base.bag);
+    if(st.x){res.paths++;const m=(S.xw-base.xw)/R,it=Math.max(0,bagN()-base.bag);
+      // 只剔除已驗證的結案補給，原獎勵的實物與靈石互斥仍照舊檢查。
+      const supply=st.supply;
+      if(supply&&(!st.x||st.s!==TNP[id].segs||S.bag[supply]!==1||it!==1||itGr(supply)>Math.min(4,realm)||!tripSupply[SV2[id].a]?.[realm].split(' ').includes(supply)))res.bad.push('結案補給不符:'+id);
+      const obj=kinds()-(supply?1:0)+(S.stones>base.st?1:0);
       res.maxM=Math.max(res.maxM,Math.round(m*10)/10);res.maxObj=Math.max(res.maxObj,obj);if(obj>1)res.both++;
       if((S.fame||0)>1)res.fame++;if(unl()!==base.unl)res.unlock++;
       if(m>12.5||obj>1||unl()!==base.unl)res.bad.push(`超出:${m.toFixed(1)}月/${obj}/${bagK()}:`+trail.join('>'));

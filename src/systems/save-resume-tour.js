@@ -29,10 +29,17 @@ function restoreTour(pending,retry=true){
   if(pending.kind==='org'){
     const ev=EVENTS.find(e=>e.id===pending.event);
     if(!S.org||!ev||!eventCastAlive(ev))return;
-    curTask=pending.task?{...pending.task,entry:S.org?.board?.L?.[pending.task.i]}:null;
+    const entry=pending.task&&S.org.board?.L?.[pending.task.i];
+    if(pending.task&&(!entry||entry.st||entry.e!==ev.id))return;
+    curTask=pending.task?{...pending.task,entry}:null;
     curArea={id:'org',n:pending.areaN||sectN(),org:1};
     curEv=ev;curEl=ev.beast?.el||ev.el||'';touring=false;
-    restoreEvOrBattle(ev,pending.battle);return;
+    // 開機時戰鬥勝算與裝備公式尚未註冊。立即保留本場，再等腳本載完重畫原選項。
+    if(pending.task){
+      const owner=S,task=curTask;
+      queueMicrotask(()=>{if(S===owner&&curTask===task&&curEv===ev&&!S.dead)restoreEvOrBattle(ev,pending.battle)});
+    }else restoreEvOrBattle(ev,pending.battle);
+    return;
   }
   const isTour=pending.kind?pending.kind==='tour':(pending.tour!==undefined?!!pending.tour:true);
   const baseArea=(isTour?TOURS:AREAS).find(a=>a.id===pending.area),ev=petTrailRestore(baseArea,pending.event)||(baseArea&&typeof pending.event==='string'&&pending.event.startsWith('wn:')?wnEvent(baseArea,pending.event.slice(3)):EVENTS.find(e=>e.id===pending.event));
