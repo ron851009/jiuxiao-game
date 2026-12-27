@@ -212,6 +212,29 @@ function tripThread(area){
   if(x.e.sv2)return x.due>svClock()&&stCan(x.e)?x:null;
   return x.hold&&x.e.tnGap<=6&&x.due>svClock()&&eventCastAlive(x.e)?x:null;
 }
+// 僅合併相鄰的完整重句，保留日期、選擇結果與存檔原文。
+function storyDisplay(prev,body){
+  if(!prev||!body)return [prev,body];
+  const history=prev.replace(/^(?:上回|\d+ (?:年|個月)前)，/,'').trim();
+  const start=body.trimStart();
+  // 優先處理多句組成的一整段。舊紀錄截在半句時，保留正文的完整版本。
+  const para=start.split('\n',1)[0].trimEnd();
+  if(history.endsWith('…')&&history.length>=61&&para.startsWith(history.slice(0,-1))){
+    return [prev.slice(0,-history.length)+para,start.slice(para.length).trimStart()];
+  }
+  let repeat=0;
+  for(const m of para.matchAll(/[。！？][」』”]*|$/gu)){
+    const end=m.index+m[0].length,part=para.slice(0,end);
+    if(end>history.length)break;
+    if(history===part||history.startsWith(part+'\n')||
+       (m[0]&&history.startsWith(part))||
+       (history.endsWith(part)&&/[。！？\n」』]$/.test(history.slice(0,-end))))repeat=end;
+  }
+  if(!repeat)return [prev,body];
+  const rest=start.slice(repeat).trimStart();
+  if(rest)return [prev,rest];
+  return history===para?['',prev]:[prev,''];
+}
 function tripRecap(area,e){
   if(!tripPool(area))return '';
   if(!e.tnId){

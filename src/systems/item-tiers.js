@@ -32,6 +32,8 @@ function itFind(n){if(!itIdx){itIdx=new Map();for(const k in ITEMS)if(TIER[pqBas
 // 舊紀事、往事只在顯示時轉換已知的物品格式，保留原文與存檔。
 const LEGACY_TIER='凡黃玄地天仙道';
 const tierRecord=s=>String(s??'').replace(/([凡黃玄地天仙道])階(?=[下中上極]品|功法|《|器訣|法寶|大成，叩問仙門)/g,(_,g)=>GRADE[LEGACY_TIER.indexOf(g)]+'階');
+// 紀事不插入標籤或改寫原文，只為既有妖丹與龍鱗碎片套用行囊顏色。
+const lootRecord=s=>esc(tierRecord(s)).replace(/[一二三四五]階妖丹|龍鱗碎片/g,n=>tnm(itGr(itFind(n)),n));
 // 彈窗可能傳入新舊兩種文字。一階先查功法或剛入袋的法寶，同名時以最新一件為準。
 function markedGrade(g,n,q){
   if(g==='一'){

@@ -11,7 +11,7 @@ const artScenes=['jyDoor','jyArrive','jyCity','jyKey','jyCore','jyLord','jyFight
 const tipScenes=['oldFateA','oldFateB','tipBak','tipIos','tipAndroid'];
 // 五種人物 × 七個境界的首頁圖；仙階標籤與巔峰守關
 const faceSets=[['ren','f','人族女'],['yao','m','半妖男'],['yao','f','半妖女'],['mo','m','古魔男'],['mo','f','古魔女']];
-const faceScenes=faceSets.map(([r,s])=>`face_${r}_${s}`),checkScenes=[...faceScenes,'goldTag','peakGate'];
+const faceScenes=faceSets.map(([r,s])=>`face_${r}_${s}`),checkScenes=[...faceScenes,'guardianFight','roadTrip','mountGuide','goldTag','peakGate'];
 const newVisits=['freeMorning','openDoor','myShare','twoStools','restDay','twoKnocks','signature','stoneSeat','honeyShare','slowPetal','fiveSteps','ownTrail','lastStroke','warmTea','quietDay','safeReturn','myTurn','whiteWolf'];
 const previewTales={
   v2_chain:['',['喊話問對岸的情況','去獵人棚找材料']],
@@ -55,7 +55,7 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
   chooser.className='modal';
   chooser.innerHTML=`<div class="card"><h3>本版功能試玩</h3>
     <p class="small" data-note>獨立試玩角色，不占存檔槽。重新整理就回到原遊戲。</p>
-    <div class="pick" data-groups><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button><button data-group="e">場景圖驗收</button><button data-group="f">提示與舊執念存檔</button><button data-group="g">人物圖驗收</button><button data-group="h">五階標籤、巔峰守關、天工玉</button></div>
+    <div class="pick" data-groups><button data-group="recent">近期功能</button><button data-group="a">仙途指引</button><button data-group="b">因果簿</button><button data-group="c">情緣來訪</button><button data-group="d">江湖委託</button><button data-group="e">場景圖驗收</button><button data-group="f">提示與舊執念存檔</button><button data-group="g">人物圖驗收</button><button data-group="h">五階標籤、巔峰守關、天工玉</button></div>
     <div id="previewChoices" class="pick"></div><div class="row"><button data-dismiss>返回</button></div></div>`;
   document.body.append(chooser);
   chooser.onclick=e=>{
@@ -64,6 +64,8 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     if(b.hasAttribute('data-dismiss'))return chooser.querySelector('[data-groups]').hidden?page():chooser.close();
     if(!b.dataset.group)return;
     const list={
+      recent:[['guardianFight','化神守關・戰鬥招式與戰報'],['roadTrip','歷練與遊歷・尋訪各地故事'],['mountGuide','坐騎・九霄天麟與靈寵騎乘'],
+              ['goldTag','行囊・一至六階材料與妖丹'],['peakGate','築基巔峰・突破守關'],['lake','墜星湖秘境'],['jyDoor','九幽入口・選路']],
       a:[['peak','煉虛巔峰・準備到達瓶頸'],['polish','打磨根基・還差半年'],['swiftBase','打磨根基・天賦加速'],
          ['shortLife','打磨根基・壽元不足一年'],['summitReward','九霄圓滿・領獎'],
          ['voidGate','煉虛・心魔關與五道天雷'],['voidPill','煉虛準備・破虛渡厄丹'],['voidInjury','衝擊煉虛・傷後恢復'],
@@ -148,9 +150,15 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     requestAnimationFrame(()=>card.querySelector(`[data-m="wtacc"][data-id="${order}"]`)?.closest('li')?.scrollIntoView({block:'center'}));
   }else if(checkScenes.includes(previewScene)){
     S.m=600;S.xj=90;S.stones=9999;S.law={fire:1};S.unl=null;S.flags.xt={xt4:1,xt4b:1,xt4c:1};
-    if(previewScene==='goldTag'){
-      S.realm=4;S.stage=1;S.bag={heal:3,calm:2,core1:2,core2:2,core3:2,meteor:6};for(const k in ITEMS)if(TIER[k]===5&&!/\d$/.test(k)||k==='core4')S.bag[k]=2;
-      pgBagTab='mat';bagModal();
+    if(previewScene==='guardianFight'){
+      S.realm=5;S.stage=R().st.length-1;S.xw=need();S.bag={heal:3,tl:2,zp1:1,zp2:1};guardModal('huashen');
+    }else if(previewScene==='roadTrip'){
+      S.realm=4;S.stage=0;areaModal();
+    }else if(previewScene==='mountGuide'){
+      S.realm=5;dfTab='mount';dfModal();
+    }else if(previewScene==='goldTag'){
+      S.realm=4;S.stage=1;S.bag={heal:3,calm:2,core1:2,core2:2,core3:2,core5:1,dscale:1,herb:2,copper:2,meteor:6};for(const k in ITEMS)if(TIER[k]===5&&!/\d$/.test(k)||k==='core4')S.bag[k]=2;
+      pgBagTab='all';bagModal();
     }else if(previewScene==='peakGate'){
       S.realm=2;S.stage=R().st.length-1;S.xw=need();S.base=3;S.bag={heal:3,hus:2,jcd:1};
       for(const [t,s] of [['jian','wpn'],['jia','arm']]){const a=mkArt(t,3,1);a.lv=4;S.arts.push(a);S.eq[s]=a.u}

@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.107"}
+html.jx-test{--jx-test:"-test.108"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -679,7 +679,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="acts" aria-label="行動">
   <button id="bNewHome" class="stone" type="button">換成新版首頁</button>
   <div id="xtAdvice" class="pick" hidden></div>
-  <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">仙途</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
+  <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">任務</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
   <button id="fateBar" class="fatebar" type="button"><span class="ftag" id="fTag">主線</span><span class="fmid"><span class="ftxt" id="fTxt">載入中…</span><span class="fsub" id="fSub"></span></span><span class="fact" id="fAct">詳情 ›</span></button>
   <div class="stonerow"><button id="bStone" class="stone" type="button">靈石輔修：關</button></div>
   <button id="bBreak" class="break" disabled>嘗試突破<small id="bBreakSub">修為未滿</small></button>
@@ -714,15 +714,15 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 .chron ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:420px;overflow-y:auto}
 .chron li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:9px 2px;border-bottom:1px solid #1d221f;font-size:16px}
 .chron li time{color:var(--dim);font-size:13px;white-space:nowrap;padding-top:3px}
-.chron li.gold span{color:var(--gold)}
-.chron li.red span{color:#e0735f}
-.chron li.dim span{color:#b8b2a3}
+.chron li.gold>span{color:var(--gold)}
+.chron li.red>span{color:#e0735f}
+.chron li.dim>span{color:#b8b2a3}
 .foot{margin-top:18px;font-size:13px;color:var(--dim)}
 </style>
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="守關技與速戰速決已分開。點守關技可先看完整招式與效果，返回不消耗回合。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.110</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="戰報顯示實際扣血，守關預覽標出材料原色。試玩選單新增近期功能。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.111</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1816,10 +1816,10 @@ function renderEvent(){
     if(own.length)bar=`<div class="talbar"><small>祭符：</small>${own.map(id=>`<button data-m="arm" data-id="${id}" class="${S.armed===id?'on':''}">${ITEMS[id].n}×${S.bag[id]}</button>`).join('')}</div>`;
   }
   const dunBtn=(ev.noDun||area?.org||area?.gd)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
-  const prev=ev._lead||tripRecap(area,ev);
-  const lead=prev?`<div class="storyPrev">${esc(gx(prev)).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
+  const [prev,body]=storyDisplay(gx(ev._lead||tripRecap(area,ev)),gx(ev.t));
+  const lead=prev?`<div class="storyPrev">${esc(prev).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
   const story=tripPool(area)&&ev.tnId?('・'+esc(TNP[ev.tnId].n)):'';
-  modal(`<h3>${area.n}${story}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${gx(ev.t).split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
+  modal(`<h3>${area.n}${story}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${body.split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
 }
 function useDun(){
   const g=fuUse('dun');if(g===1&&Math.random()<.3){notes=[];log('下品遁地符靈力不足，你沒能遁走。','red');renderEvent();$('card').insertAdjacentHTML('afterbegin','<p class="warn">下品遁地符靈力不足，你沒能遁走。</p>');return}
@@ -2700,7 +2700,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 
 <details><summary>十一、任務、人際、道侶</summary><div class="hb">
 <ul>
-<li><b>任務（仙途指引／九幽之謎／支線）</b>：<ul><li><b>仙途指引</b>：依境界設計的 14 階非強制里程碑（每世重置），先做完會自動認定，點領即可拿靈石、丹藥、心得與神識獎勵；有好幾項可領時按「全部領取」一次領完。清單只列目前境界的目標，較早境界未完成、之後的目標、已領取的各收成一行，點了才展開。其中「拜入宗門或書院」那一步，散修也可以改為完成 3 件支線任務。</li><li><b>九幽之謎</b>：貫穿多世的 4 幕暗線主線，前 3 幕線索<b>依序觸發</b>（達成境界後到對應地點即高優先出現，且進度<b>跨輪迴保留</b>）：<ul><li><b>第一幕【裂隙殘碑】</b>：煉氣期以上，前往黑霧山脈歷練、往北・邊城荒村遊歷，或於九幽魔潮期間探查。</li><li><b>第二幕【上古封印錄】</b>：完成第一幕且築基期以上，前往墜星湖秘境或古修遺跡歷練。</li><li><b>第三幕【界心鑰】</b>：完成第二幕且金丹期以上，前往萬妖嶺、古修遺跡，或於九幽魔潮期間探查。</li><li><b>終局與永久結局圖鑑</b>：集齊三道線索並修至煉虛期即可開啟「九幽終局」，依條件選擇<b>鎮封九幽・護界飛昇</b>（常駐可選）、<b>吞噬魔源・獨斷萬古</b>（需古魔遺族、邪道或因果 ≤ 0）或<b>攜侶破界・逍遙九霄</b>（需已有存活道侶）。達成的結局與稱號會收錄進<b>永久結局圖鑑</b>（輪迴或重新開始皆永久保存），可在後續幾世換路線收集全部結局（煉虛期在九幽界域斬殺九幽之主，另有第四結局「斬主平幽」）。達成結局時可以當場<b>圓滿坐化・入輪迴</b>（多帶一項前世印記），或<b>留在此世繼續遊歷</b>（這份多帶印記的資格就不保留）。</li></ul></li><li><b>支線任務</b>：列出進行中的人間支線與時限，點進去看怎麼解、去哪解。</li></ul></li>
+<li><b>任務（里程碑／九幽之謎／支線）</b>：<ul><li><b>里程碑</b>：依境界設計的 14 階非強制里程碑（每世重置），先做完會自動認定，點領即可拿靈石、丹藥、心得與神識獎勵；有好幾項可領時按「全部領取」一次領完。清單只列目前境界的目標，較早境界未完成、之後的目標、已領取的各收成一行，點了才展開。其中「拜入宗門或書院」那一步，散修也可以改為完成 3 件支線任務。</li><li><b>九幽之謎</b>：貫穿多世的 4 幕暗線主線，前 3 幕線索<b>依序觸發</b>（達成境界後到對應地點即高優先出現，且進度<b>跨輪迴保留</b>）：<ul><li><b>第一幕【裂隙殘碑】</b>：煉氣期以上，前往黑霧山脈歷練、往北・邊城荒村遊歷，或於九幽魔潮期間探查。</li><li><b>第二幕【上古封印錄】</b>：完成第一幕且築基期以上，前往墜星湖秘境或古修遺跡歷練。</li><li><b>第三幕【界心鑰】</b>：完成第二幕且金丹期以上，前往萬妖嶺、古修遺跡，或於九幽魔潮期間探查。</li><li><b>終局與永久結局圖鑑</b>：集齊三道線索並修至煉虛期即可開啟「九幽終局」，依條件選擇<b>鎮封九幽・護界飛昇</b>（常駐可選）、<b>吞噬魔源・獨斷萬古</b>（需古魔遺族、邪道或因果 ≤ 0）或<b>攜侶破界・逍遙九霄</b>（需已有存活道侶）。達成的結局與稱號會收錄進<b>永久結局圖鑑</b>（輪迴或重新開始皆永久保存），可在後續幾世換路線收集全部結局（煉虛期在九幽界域斬殺九幽之主，另有第四結局「斬主平幽」）。達成結局時可以當場<b>圓滿坐化・入輪迴</b>（多帶一項前世印記），或<b>留在此世繼續遊歷</b>（這份多帶印記的資格就不保留）。</li></ul></li><li><b>支線任務</b>：列出進行中的人間支線與時限，點進去看怎麼解、去哪解。</li></ul></li>
 <li><b>人際</b>：好感、喜好與贈禮、往事；江湖過客清單；人間故人（遊歷遇見的人和他們後來的故事）。可發展情緣的異性角色，名字旁會顯示愛心。</li>
 <li><b>情緣與道侶</b>：18 位可結緣角色各自擁有獨立劇情線，你的回應會留下記憶並影響後續發展與信任。同一則劇情的選項，最合對方個性的加得最多，普通的加得較少，踩到對方雷點還會扣信任。提到送東西、付靈石的選項，身上要真的有才能選，選了會用掉。劇情走到一定段落，要等關係到「升溫」「交心」，最後幾則要先結為道侶才會繼續，這之前會先走日常相處。關係會經過相識、試探、升溫、交心，才能結為道侶。道侶可雙修加速閉關、並肩作戰；冷落太久對方會離開（一起雙修閉關不算冷落；信任低於 40 雙修就停了，才會開始疏遠），道侶逝去會成為情劫。</li>
 </ul>
@@ -3537,7 +3537,7 @@ function render(){
   {const el=$('nm');el.textContent='';if(S.title){const t=document.createElement('span');t.className='nt';t.textContent=`「${S.title}」`;el.appendChild(t)}const nn=document.createElement('span');nn.className='nn';nn.textContent=S.name;el.appendChild(nn)}
   {const t=fameT(),el=$('ftitle');el.textContent=`${t}・名聲 ${S.fame||0}`;el.className='ft'+(t==='惡名昭彰'?' evil':'')}
   $('date').textContent=date(S.m)+xun();
-  {const L=questList(),urg=L.some(q=>q.left!==null&&q.left<=2),clN=xtClaimable().length,jyR=jyFinaleReady();$('qcount').textContent=clN?`可領獎(${clN})`:jyR?'終局開啟':L.length?`${L.length}件進行中`:'仙途・九幽';$('qcount').className=(urg||clN||jyR)?'warn':''}renderMqBar();if(typeof fateCheckProgress==='function')fateCheckProgress();if(typeof renderFateBar==='function')renderFateBar();
+  {const L=questList(),urg=L.some(q=>q.left!==null&&q.left<=2),clN=xtClaimable().length,jyR=jyFinaleReady();$('qcount').textContent=clN?`可領獎(${clN})`:jyR?'終局開啟':L.length?`${L.length}件進行中`:'里程碑・九幽';$('qcount').className=(urg||clN||jyR)?'warn':''}renderMqBar();if(typeof fateCheckProgress==='function')fateCheckProgress();if(typeof renderFateBar==='function')renderFateBar();
   $('mStones').textContent=$('stones').textContent=`靈石 ${fmtStones(S.stones)}`;
   $('bStone').textContent=`靈石輔修：${S.useStone?'開':'關'}（閉關每月耗${stoneCost()}靈石，修煉+${50+Math.round(zhenB('juling')*.5)}%）`;$('bStone').classList.toggle('on',!!S.useStone);
   $('realm').textContent=rn();
@@ -3589,7 +3589,7 @@ function render(){
   bb.firstChild.textContent=BRK[rk()][S.realm];
   $('bBreakSub').textContent=atRealmCap()?'已達目前版本的境界上限':ready?(S.realm===3?`成功率約 ${chanceTotal3()}%（心魔關 ${demonChance()}%・${rk()==='ren'?'成嬰':RNM[rk()][4]} ${chanceAfterDemon()}%）`:S.realm===4?`先渡三道天雷・扛過後突破 ${chanceAfterTrib()}%`:S.realm===5?`心魔關 ${demon5()}%・五道天雷・成功率 ${chance()}%`:`成功率 ${chance()}%`):(atNeck()&&S.realm===5&&!lawAny())?'需先參悟一道法則（小成）':`尚需修為 ${Math.max(0,Math.ceil(n-S.xw))}`;
   for(const b of document.querySelectorAll('.acts .grid button'))b.disabled=S.dead&&b.dataset.a!=='reset';
-  $('log').innerHTML=S.log.map(x=>`<li class="${x.k}"><time>${esc(x.t)}</time><span>${esc(tierRecord(x.s))}</span></li>`).join('');
+  $('log').innerHTML=S.log.map(x=>`<li class="${x.k}"><time>${esc(x.t)}</time><span>${lootRecord(x.s)}</span></li>`).join('');
 }
 
 {const mini=$('mini'),topEl=document.querySelector('.top');const getY=()=>Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body.scrollTop||0);const upd=()=>mini.classList.toggle('show',getY()>12||(topEl?topEl.getBoundingClientRect().top<-12:false));window.addEventListener('scroll',upd,{passive:true});document.addEventListener('scroll',upd,{passive:true});document.body?.addEventListener('scroll',upd,{passive:true});if('IntersectionObserver' in window&&topEl){new IntersectionObserver(es=>{if(es[0])mini.classList.toggle('show',!es[0].isIntersecting||getY()>12)},{threshold:0}).observe(topEl)}upd()}

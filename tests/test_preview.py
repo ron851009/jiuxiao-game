@@ -7,12 +7,12 @@ html=Path('index.html').read_text().replace('var COVER_ON=true', 'var COVER_ON=f
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     errors=[]
-    def page(url,body=html):
+    def page(url,body=html,legacy=True):
         p=b.new_page(viewport=dict(width=360,height=740),is_mobile=True,has_touch=True,service_workers='block')
         p.on('pageerror',lambda err:errors.append(str(err)) or print(err))
         p.set_default_timeout(4500)
         p.route('**/*',lambda r:r.fulfill(body=body,content_type='text/html;charset=utf-8') if r.request.url==url.split('#')[0] else r.abort())
-        p.add_init_script("try{localStorage.setItem('jx_home','old')}catch{}")
+        if legacy:p.add_init_script("try{localStorage.setItem('jx_home','old')}catch{}")
         p.goto(url)
         return p
     for host in ('ron851009.github.io/jiuxiao-game','localhost'):
@@ -27,6 +27,22 @@ with sync_playwright() as pw:
         assert p.locator('[data-m=introok]').is_visible() and not p.locator('[data-preview],[data-scene],[data-m=wtacc]').count()
         p.close()
     print('PASS production guards')
+    # 新首頁有選單這一層，關閉試玩後要回這一層。下方舊首頁的案例獨立執行。
+    p=page('https://jiuxiao-test.pages.dev/',legacy=False)
+    p.locator('[data-m=introok]').tap()
+    p.fill('#nmIn','試舟')
+    p.locator('[data-m=begin]').tap()
+    p.locator('#h2 [data-h=menu]').tap()
+    p.locator('#h2Sheet [data-h=pv-0]').tap()
+    p.locator('[data-group=recent]').tap()
+    assert p.locator('#previewChoices button:visible').count()==7
+    p.locator('[data-dismiss]').tap()
+    assert p.locator('[data-group=recent]').is_visible()
+    p.locator('[data-dismiss]').tap()
+    assert p.locator('#h2Sheet [data-h=pv-0]').is_visible()
+    p.close()
+    print('PASS 近期功能 → 試玩分類 → 選單')
+
     p=page('https://jiuxiao-test.pages.dev/')
     def tap(q):p.locator(q).first.tap()
     def rotate():
