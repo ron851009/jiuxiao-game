@@ -54,8 +54,8 @@ def run(browser, width, height):
 
     def fits(label, scroll=False):
         r = ev("""(()=>{const c=$('card'),q=s=>c.querySelector(s)?.getBoundingClientRect(),a=q('.pg-art i'),h=q('.pg-hd h2'),d=q('.pg-dock'),y=c.querySelector('.pg-say');
-          return {img:a&&a.width>=innerWidth-1&&a.top<=0&&a.height>=56,hp:Math.round(a.height/innerHeight*100),over:a&&h&&a.bottom<=h.top+30,dock:d&&Math.abs(d.bottom-innerHeight)<2,in:h&&h.left>=0&&h.right<=innerWidth+1,x:c.scrollWidth<=c.clientWidth+1,s:c.scrollHeight-c.clientHeight,t:y.scrollHeight-y.clientHeight}})()""")
-        check(r['hp'] <= 62 and r['img'] and r['over'] and r['dock'] and r['in'] and r['x'] and r['s'] <= 1 and (scroll or r['t'] <= 1), f'{label} 圖滿寬、不壓標題、按鈕在底部、不捲動 {r}')
+          return {img:a&&a.width>=innerWidth-1&&a.top<=0&&a.height>=56,hp:Math.round(a.height/innerHeight*100),over:a&&h&&(c.classList.contains("duel")?h.top>=a.top&&h.bottom<=a.bottom&&h.bottom<y.getBoundingClientRect().top:a.bottom<=h.top+30),dock:d&&Math.abs(d.bottom-innerHeight)<2,in:h&&h.left>=0&&h.right<=innerWidth+1,x:c.scrollWidth<=c.clientWidth+1,s:c.scrollHeight-c.clientHeight,t:y.scrollHeight-y.clientHeight}})()""")
+        check(r['hp'] <= 62 and r['img'] and r['over'] and r['dock'] and r['in'] and r['x'] and r['s'] <= 1 and (scroll or r['t'] <= 1), f'{label} 圖滿寬、標題在正確區域、按鈕在底部、不捲動 {r}')
 
     def art(want, label):
         got = ev(ART)

@@ -1696,7 +1696,12 @@ def run(browser, baseline, width):
 
     # 基準版戰中存檔轉入測試版，再從實際按鈕接續回合。
     def battle_button(action):
-        return p.locator(f'#modal [data-m="ba"][data-id="{action}"]')
+        # 正式版舊戰鬥為平鋪清單，新版須先選類別。
+        btn = p.locator(f'#modal [data-m="ba"][data-id="{action}"]')
+        category = {'pill': 'pill', 'z': 'pan'}.get(action.split(':')[0])
+        if category and not btn.is_visible() and p.locator(f'#modal [data-du={category}]').is_visible():
+            p.locator(f'#modal [data-du={category}]').tap()
+        return btn
 
     supplies = {**before, 'bag': {'zp1': 1, 'heal': 2, 'zp4': 1}}
     p = open_game(baseline, False, {**data, SLOT: json.dumps(supplies)}, fixture=True)

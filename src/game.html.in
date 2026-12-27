@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.105"}
+html.jx-test{--jx-test:"-test.106"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="物品改用一至六階。灰色和赭色同為一階，原有顏色、價格與效果不變。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.108</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="戰鬥畫面換上專屬招式圖示。點開戰報或選擇道具不會消耗回合。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.109</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1000,9 +1000,145 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .pg-st{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.pg-st>div{min-width:0}.pg-st .w{grid-column:1/-1}.pg-st>div>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;font-size:14px;color:var(--dim)}.pg-st b{font-size:17px;color:#f3ead2}.pg-st .tr{height:9px;border-radius:5px;overflow:hidden}
 .card .pg-say>.intent{padding:11px 14px;border:1px solid transparent;border-radius:10px;background:#1b211e;font-size:16px;line-height:1.5}.card .pg-say>.intent.warn{border-color:#7a3b31;background:#2a1714;color:#ffb3a5;font-weight:700}.card .pg-say>.blog{min-height:0;margin:0 0 10px!important}.pg-say .blog p{margin:0;font-size:14.5px;line-height:1.7;color:#cfc8b8}
 .pg-pips{display:flex;gap:8px}.pg-pips i{flex:1;height:9px;border-radius:5px;background:#2a312d}.pg-pips .on{background:#8fcfa6}.pg-pips .now{background:#c9b6ff;box-shadow:0 0 12px #a995ff}.pg-pips.ink .on{background:#8a6d3c}.pg-pips.ink .now{background:var(--gold);box-shadow:none}
-.pg-bt{display:grid;gap:9px}.card .pg-bt>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card .pg-bt>.esc{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-.card .pg-bt button{min-height:48px;padding:4px;border:1px solid #4a524c;border-radius:11px;background:#1b211e;color:var(--ink);line-height:1.3}.pg-bt b{display:block;font-size:15px}.card .pg-bt small{display:block;font-size:12px;color:#a19c8f}.card .pg-bt button:disabled{opacity:.42}.card .pg-bt>.esc button{background:none}
-.card .pg-bt>.main button{min-height:68px}.pg-bt>.main b{font-size:17.5px;overflow-wrap:anywhere}.card .pg-bt>.main button.go{border-color:var(--gold);background:var(--gold);color:#1a1408}.card .pg-bt>.main button.go small{color:#4a3a18}
+/* 戰鬥。直向讓畫作延伸到狀態列，橫向左右分欄；選單獨立捲動。 */
+.card.pg.pg-scene.duel{--paper:#fff3da;--edge:#927648;--gilt:#ffda90;--jade:#a7d7c5;--gap:clamp(10px,4vw,18px);--orb:clamp(51px,9vh,82px);--assist:52px;--kit:74px;--eye:32px;--tip:13px;--cap:18px;--slab:#101a17;
+  position:relative;isolation:isolate;margin:auto;padding:0;background:var(--slab);color:var(--paper);line-height:1.3;font-variant-numeric:tabular-nums}
+.duel svg{display:block;pointer-events:none;width:100%;height:100%}
+.duel button{margin:0;border:0;background:none;box-shadow:none;padding:0;min-height:44px;min-width:0;line-height:1.25;color:inherit;font:inherit;line-height:1.25;touch-action:manipulation;cursor:pointer}
+.duel button:disabled{opacity:.62;cursor:default}
+.duel button:focus-visible{outline:2px solid #fff5b5;outline-offset:-2px}
+.duel button:not(:disabled):active{background:#ffffff0e;filter:brightness(1.18)}
+.card.pg.duel .du-stage{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.card.pg.duel .pg-art{position:absolute;inset:0;margin:0!important;min-height:0;background-position:center,50% 37%;z-index:0}
+.card.pg.duel.boss .pg-art{background-position:center,50% 12%}
+/* 守關畫作為 3:4，用既有臉部定位預留血條、瀏海和意圖提示的空間。 */
+@supports (height:1cqh){
+.duel.boss .du-stage{container-type:size}
+.card.pg.duel.boss .pg-art{--ih:max(100cqh,133.333cqw);height:var(--ih);bottom:auto;background-position:center,50% 0;
+  top:max(calc(100cqh - var(--ih)),calc(max(125px,33cqh) + var(--safe-top)*.5 - var(--ih)*var(--du-face,.18)));
+  -webkit-mask-image:linear-gradient(transparent,black 10%);mask-image:linear-gradient(transparent,black 10%)}
+}
+.du-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#071311bf,#07131110 31%,transparent 53%,#0b1613b3 76%,var(--slab) 100%)}
+.duel .pg-hd,.duel .pg-say{position:relative;z-index:1;flex:none!important;color:var(--paper);text-shadow:0 1px 2px #000,0 0 5px #000}
+.card.duel .pg-hd{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:calc(10px + var(--safe-top)) var(--gap) 0}
+.card.duel .pg-hd>div,.du-self>div,.du-intent>div,.du-stat>div{display:flex;align-items:center;justify-content:space-between;gap:8px;color:inherit;font-size:var(--tip)}
+.card.duel .pg-hd b,.duel .pg-hd span,.duel .pg-hd strong{font-size:inherit;font-weight:750}
+.card.duel .pg-hd strong{color:var(--gilt);flex:none}
+.card.duel .pg-hd h2{font-size:clamp(22px,3.4vh,30px);line-height:1.18;text-align:left;white-space:normal;overflow-wrap:anywhere;color:inherit}
+.du-stat{flex:1;min-width:0}
+.du-stat>div{gap:2px}
+.du-stat>i,.du-intent{--notch:6px;clip-path:polygon(var(--notch) 0,calc(100% - var(--notch)) 0,100% 50%,calc(100% - var(--notch)) 100%,var(--notch) 100%,0 50%)}
+.du-stat>i{display:block;height:10px;padding:1.5px 3px;background:#94b28b;position:relative;margin-top:3px}
+.du-stat>i:before{content:"";position:absolute;inset:1px 1.5px;background:#1b2927;clip-path:inherit}
+.du-stat>i>i{display:block;position:relative;height:100%;background:linear-gradient(#c5f4a7,#649860 60%,#46693e);clip-path:polygon(4px 0,100% 0,100% 100%,4px 100%,0 50%)}
+.du-stat.mp>i{background:#80b6bc}.du-stat.mp>i>i{background:linear-gradient(#b4fffe,#46949f 60%,#295a64)}
+.card.duel .pg-hd .foe{display:flex;flex-direction:column-reverse;align-items:stretch;gap:3px}
+.du-stat.foe>div{justify-content:flex-end;gap:6px}
+.du-stat.foe>i{background:#f6d080;height:12px}
+.du-stat.foe>i>i{background:linear-gradient(#ffb576,#cc5337 60%,#872622)}
+.duel .pg-say{padding:0 var(--gap) 10px}
+.card.duel .du-intent{position:relative;isolation:isolate;--cut:polygon(13px 0,calc(100% - 13px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 10px),0 10px);clip-path:var(--cut);margin:0 -4px 10px!important;padding:7px 12px 7px 35px;background:#c3a169;color:#e4f4df;--ground:#0d211bee}
+.du-intent:before{content:"";position:absolute;inset:1.5px;background:linear-gradient(93deg,var(--ground),#10201df7),#0c1917;clip-path:inherit;z-index:-1}
+.du-intent:after{content:"";position:absolute;left:13px;top:calc(50% - 6px);width:12px;height:12px;transform:rotate(45deg);background:var(--jade);box-shadow:inset 0 0 0 2px #fff3}
+.card.duel .du-intent.danger{--ground:#461c14;--jade:#ffa67b;background:#c9794b;color:#ffc39d}
+.du-intent b{font-size:var(--cap)}.du-intent span{color:#e4cb9f;font-size:var(--tip)}.du-intent small{display:block;margin-top:3px;font-size:var(--tip)}
+.du-self b{color:var(--paper)}.du-self>div:first-child b{font-size:16px}.du-self>div:first-child span{color:#dfdecc}
+.du-self>div+div{margin-top:6px;gap:16px}
+.du-self .hp span{color:#c1e4b9}.du-self .mp span{color:#b6e4e9}
+.card.pg.duel>.pg-dock{display:block;position:relative;overflow:visible;max-height:none;margin:0;padding:0 var(--gap) var(--safe-bot);border:0;background:var(--slab)}
+.duel .pg-bt{display:grid;grid-template-columns:minmax(0,1fr);text-align:center}
+.du-line,.duel .its,.duel .main,.duel .esc,.du-aid{display:flex;align-items:center;justify-content:space-around}
+.duel .du-line,.duel .main,.duel .its{position:relative;border-top:1px solid #856e49;border-radius:0}
+.duel :is(.du-line,.main,.its):before,.duel :is(.du-line,.main,.its):after{content:"";position:absolute;top:-3px;left:2px;width:6px;height:6px;background:#bc9c63;transform:rotate(45deg)}
+.duel :is(.du-line,.main,.its):after{left:auto;right:2px}
+.duel .du-line{gap:10px;max-width:100%;font-size:var(--tip);min-height:44px}
+.du-line span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.du-line em,.du-line b{font-style:normal;color:var(--gilt);white-space:nowrap}
+.duel .du-aid{height:var(--assist);gap:6px;padding-bottom:5px}
+.du-aid>span,.duel .its>span,.duel .esc>span{font-size:var(--tip);color:#d7be91}
+.duel .du-aid button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;text-align:left;border:1px solid #577b68;border-radius:10px;background:#182d24;color:#e1f2dd;min-height:44px}
+.duel .du-aid button[data-du=pan]{background:#282435;border-color:#766885;color:#f1defe}
+.du-aid button span{display:grid;gap:2px;min-width:0;font-size:var(--tip)}.du-aid small,.duel .its small{font-size:calc(var(--tip) - 1px);color:inherit}
+.du-aid i{width:var(--eye);height:var(--eye);flex:none}
+.du-aid button:only-child:after{content:"查看 〉";color:var(--gilt);font-size:var(--tip);padding-left:16px}
+.du-aid button:disabled:after{content:none}
+.duel .main{padding:10px 0 9px;align-items:stretch;gap:0}
+.duel .main button,.duel .its button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.duel .main i,.duel .its i{display:block;position:relative;width:var(--orb);height:var(--orb);background:radial-gradient(#214440,#0d201e 76%);border-radius:50%;border:2px solid #957744;outline:1px solid #8d8763;outline-offset:-6px;padding:calc(var(--orb)*.105)}
+.duel .main i:before,.duel .its i:before{content:"";position:absolute;width:8%;height:8%;background:#cba96c;left:46%;top:-5%;transform:rotate(45deg)}
+.duel .main b{font-size:var(--cap);margin:4px 0 2px;white-space:nowrap}
+.duel .main b span{font-size:var(--tip);margin-left:4px;color:#c7f4e7}
+.duel .main small{font-size:calc(var(--tip) - 1px);color:#c0cfc3;white-space:nowrap}
+.card.duel .main button.go,.duel .main .go small{background:none;color:var(--gilt)}
+.duel .main .go i{border-color:#ffdc90;outline-color:#e3b771;background:radial-gradient(#614929,#392916);box-shadow:0 0 14px #eaba6033}
+.duel .main .go i:before{background:#ffe29a}
+.duel .its{height:var(--kit);gap:1px}
+.duel .its button{gap:3px;justify-content:center;height:100%;font-size:var(--tip)}
+.duel .its i{height:calc(var(--eye) + 5px);width:calc(var(--eye) + 5px);padding:3px;outline:none}
+.duel .its small{display:block;color:#c5c6ae;line-height:1.18}
+.duel .esc{justify-content:space-between;gap:4px;min-height:44px}
+.duel .esc button{display:flex;align-items:center;font-size:var(--tip);font-weight:bold;gap:3px;color:#ebd4ad}
+.duel .esc button[data-id=quick]{margin-left:auto;color:var(--gilt)}
+.duel .esc small{font-size:11px;font-weight:400}.duel .esc svg{width:20px;height:20px}
+.duel .esc [data-id=quick]{display:grid;grid-template-columns:auto;gap:0;justify-items:end}
+.duel .esc [data-id=quick] b{display:flex;align-items:center;gap:4px}
+.duel .esc [data-id=quick] small{grid-column:1/-1;color:#dec8a1;font-size:11px}
+.duel .esc [data-id=yield]{gap:4px}
+.duel .esc [data-id=yield] small{display:none}
+.duel .esc>span:only-child{margin-left:auto}
+.duel .du-view p{margin:3px 0}
+.duel .main button[data-id=skill] b{display:flex;align-items:center;justify-content:center}
+.duel .main button[data-id=skill] span{line-height:1.1}
+.duel .du-view button,.duel .du-report{font-size:max(15px,1rem)}
+.duel .du-view button small{font-size:max(14px,.9rem)}
+.duel .main button[data-id=skill]:disabled small{color:#fff2cb}
+.duel .du-aid button:only-child{gap:12px}
+.duel .du-aid button b{font-size:calc(var(--tip) + 1px)}
+.duel .du-aid button:not(:only-child) small{font-size:11px}
+.duel .du-aid button:not(:only-child) span{white-space:nowrap}
+.duel .du-aid button:not(:only-child) b{font-size:var(--tip)}
+.duel .du-aid button:not(:only-child) i{width:26px;height:26px}
+.duel .du-view .du-report{display:flex;flex-direction:column}
+.duel .du-report .intent{order:2}
+.card.duel .du-sheet{position:absolute;inset:auto 0 0;z-index:5;max-height:calc(100% - var(--safe-top) - 12px);display:flex;flex-direction:column;gap:10px;background:#111f1b;color:var(--paper);border-top:2px solid #b3935a;padding:10px var(--gap) calc(14px + var(--safe-bot));box-shadow:0 -8px 38px #02040388}
+.card.duel [hidden]{display:none!important}
+.du-sheet header{display:flex;align-items:center;justify-content:space-between;font-size:18px;color:var(--gilt);flex:none}
+.duel .du-sheet button{border:1px solid #879b83;border-radius:9px;padding:8px 14px;background:#20372e;font-size:15px}
+.du-view{display:grid;grid-template-columns:1fr;gap:8px;overflow-y:auto;overscroll-behavior:contain}
+.du-view>button{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.du-view small{font-size:14px;color:#cfdece}
+.du-report{line-height:1.5;text-align:left}.card .du-report .blog{max-height:none;min-height:0;height:auto;overflow:visible;padding:0;color:#e7efde;font-size:15px}
+.du-report .blog p{padding:7px 0;border-bottom:1px solid #394b42}.du-report .intent{color:var(--gilt)}
+@media(max-width:360px),(max-height:720px){
+.card.pg.pg-scene.duel{--gap:12px;--tip:12px;--cap:16px;--kit:61px;--eye:25px;--assist:48px}
+.duel .main b span{font-size:11px}.duel .main{padding:6px 0}
+.duel .pg-say{padding-bottom:6px}.card.duel .du-intent{padding-block:4px;margin-bottom:5px!important}.du-self>div+div{margin-top:3px}
+}
+@media(max-height:650px){
+.card.pg.pg-scene.duel{--orb:49px;--kit:50px;--eye:24px;--cap:15px}
+.duel .its button{flex-direction:row;gap:4px}.duel .its small{font-size:10px}
+.card.duel .pg-hd{padding-top:calc(var(--safe-top) + 5px);gap:2px}
+.du-self>div:first-child b{font-size:13px}.du-stat>i{height:7px}.duel .main b{margin:2px 0}
+}
+@media(max-height:520px) and (orientation:landscape){
+.card.pg.pg-scene.duel{width:min(960px,100%);display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);grid-template-rows:minmax(0,1fr);--gap:10px;--orb:clamp(43px,15vh,70px);--kit:clamp(44px,16vh,68px);--assist:46px;--tip:12px;--cap:15px}
+.card.pg.duel>.pg-dock{align-self:end;padding-right:max(var(--safe-r),var(--gap));padding-bottom:var(--safe-bot)}
+.duel .du-stage{padding-left:var(--safe-l);padding-bottom:var(--safe-bot)}
+.card.duel .du-sheet{left:45%;height:100%;padding-right:max(var(--safe-r),var(--gap))}
+.duel .main small{font-size:10.5px}.duel .du-aid{padding-bottom:2px}
+}
+@media(max-width:355px),(max-height:520px) and (max-width:650px){
+.duel .main b{font-size:14px}.duel .main small{font-size:10.5px}.duel .main b span{margin-left:2px;font-size:10px}
+.duel .du-aid button{gap:3px}.duel .du-aid button:not(:only-child) small{font-size:10px}.duel .du-aid button:not(:only-child) i{width:21px;height:21px}.duel .its i{width:24px;height:24px;padding:1px}
+}
+@media(max-height:520px) and (orientation:portrait){
+.card.pg.pg-scene.duel{--orb:42px;--kit:44px;--assist:44px}.duel .main{padding-block:3px}
+}
+@media(min-height:660px) and (min-width:360px){
+.card.pg.pg-scene.duel{--tip:clamp(13px,.82rem,16px);--cap:clamp(18px,1.14rem,21px)}
+.duel .main small{font-size:min(3.2vw,calc(var(--tip) - 1px))}
+.duel .main b span{font-size:min(3.28vw,var(--tip))}
+}
+@media(prefers-contrast:more){.card.pg.duel{--paper:#fff;--gilt:#ffdf7a;--slab:#06120d}.duel .main small,.duel .its small,.duel .du-self span{color:white}.duel .pg-hd{text-shadow:1px 1px 2px black,-1px -1px 2px black;background:#0006}}
 .card.pg .pg-dock .pick.two{grid-template-columns:1fr 1fr}.card.pg .pg-dock .pick.two button{align-content:center}.pg-dock .pick.two em{grid-column:1/-1;grid-row:auto}
 .pg-odds{display:flex;gap:24px;align-items:flex-end}.pg-odds small{display:block;font-size:13.5px;color:var(--dim)}.pg-odds b{font-size:52px;font-weight:900;line-height:1.05;color:var(--gold)}.pg-odds.two b{font-size:42px}.card.pg .pg-say .items{margin:0;padding:0}.card.pg .pg-say .items button.craft-ready{border-color:#5c635e;background:none;color:var(--ink);font-weight:400}.card .pg-say h4{margin:0 0 4px!important;font-size:15px}
 .pg-q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 9px;text-align:center}.pg-q4.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.pg-q4.n2{grid-template-columns:1fr 1fr}.pg-q4>div{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 4px;border-radius:10px;background:#1b211e;font-size:14.5px;font-weight:700}.card .pg-q4 small{font-size:12.5px;font-weight:400;line-height:1.45;color:#b5af9f}.pg-q4 .dkpill,.pg-q4 .fuic{margin:0}.card .pg-wrap>p{margin:0 0 9px;font-size:15.5px}.card .pg-wrap>p.small{font-size:14px}.card.pg-ask .pg-wrap .pg-li{margin:0 0 7px}
@@ -1058,6 +1194,81 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .rc .hint{color:#ddd3b8}
 .mini{background:#0d0f0e;padding-top:env(safe-area-inset-top);box-shadow:0 2px 10px rgba(0,0,0,.6)}
 </style>
+<!-- 戰鬥專用刻紋，整場共用同一套向量圖。 -->
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="du-gold" x2=".4" y2="1"><stop stop-color="#fff0ae"/><stop offset=".38" stop-color="#daa45b"/><stop offset=".63" stop-color="#ffe7a3"/><stop offset="1" stop-color="#aa7139"/></linearGradient>
+ <linearGradient id="du-jade" x2=".8" y2="1"><stop stop-color="#e0ffee"/><stop offset=".42" stop-color="#66ddd3"/><stop offset="1" stop-color="#0f5756"/></linearGradient>
+ <linearGradient id="du-bronze" x2="1" y2=".6"><stop stop-color="#8b4b32"/><stop offset=".4" stop-color="#e5743f"/><stop offset="1" stop-color="#581f16"/></linearGradient>
+ <radialGradient id="du-light"><stop stop-color="#fff"/><stop offset=".22" stop-color="#bbfff0"/><stop offset=".62" stop-color="#59cbbb"/><stop offset="1" stop-color="#147572" stop-opacity=".24"/></radialGradient>
+ <path id="du-ray" d="M48 3l3 12-3 8-3-8z" fill="url(#du-gold)"/>
+ <g id="du-tri" fill="none" stroke="url(#du-gold)" stroke-width="2.8"><path d="M40 10h16M40 15h6m4 0h6M40 20h16"/></g>
+ <symbol id="du-atk" viewBox="0 0 96 96">
+  <path fill="url(#du-jade)" d="M5 88Q24 64 27 42l1 15Q51 28 87 30 60 37 48 60l22-14Q52 75 5 88Z"/>
+  <path fill="none" stroke="#9befec" stroke-width="1.8" d="M9 69q4-21 24-37m12 45q12-3 20-13"/>
+  <g transform="rotate(42 48 48)" stroke-linejoin="round">
+   <path fill="url(#du-gold)" stroke="#ffe7a4" d="M44 4h8v24h-8zM42 3h12l-2 7h-8z"/>
+   <path stroke="#733e24" stroke-width="2.5" d="M44 11l8 3-8 3 8 3-8 3"/>
+   <path fill="url(#du-jade)" stroke="#dbfff4" stroke-width="2" d="M40 31h16l-2 47-6 19-6-19z"/>
+   <path fill="#f1ffed" d="M41 32h7v64l-5-18z"/><path stroke="#357577" d="M48 31v56"/>
+   <path fill="url(#du-gold)" stroke="#ffe9ac" stroke-width="1.3" d="M29 24l14 3 5-5 5 5 14-3-3 7-10 2-6 8-6-8-10-2z"/>
+   <path fill="#11585a" stroke="#ffefb4" d="M48 25l5 5-5 6-5-6z"/>
+  </g>
+ </symbol>
+ <symbol id="du-skill" viewBox="0 0 96 96">
+  <g fill="none" stroke="url(#du-gold)" stroke-width="2"><circle cx="48" cy="48" r="34"/><path d="M48 10l33 57H15zM48 86L15 29h66z"/></g>
+  <use href="#du-ray"/><use href="#du-ray" transform="rotate(90 48 48)"/><use href="#du-ray" transform="rotate(180 48 48)"/><use href="#du-ray" transform="rotate(270 48 48)"/>
+  <circle cx="48" cy="48" r="23" fill="url(#du-light)"/>
+  <path fill="url(#du-jade)" stroke="#cbffec" d="M62 9Q11 16 27 55C3 38 21 5 62 9ZM34 87q51-7 35-46c24 17 6 50-35 46Z"/>
+  <path fill="#fffde4" d="M48 26q2 20 17 22-15 2-17 22-2-20-17-22 15-2 17-22Z"/>
+ </symbol>
+ <symbol id="du-def" viewBox="0 0 96 96">
+  <path fill="url(#du-gold)" stroke="#ffebae" stroke-width="2" d="M48 7Q28 20 10 19l5 35q6 20 33 35 27-15 33-35l5-35Q68 20 48 7Z"/>
+  <path fill="#133e42" stroke="#6b4922" stroke-width="2" d="M48 14L17 25l4 26q4 18 27 31 23-13 27-31l4-26Z"/>
+  <path fill="url(#du-jade)" d="M48 19L22 29l4 22q2 13 22 26Z"/><path fill="none" stroke="#7ed7c9" stroke-width="1.8" d="M48 19l26 10-4 22q-2 13-22 26"/>
+  <path fill="url(#du-gold)" stroke="#ffefba" stroke-width="1.4" d="M48 16l4 17 15 10-15 11-4 21-4-21-15-11 15-10Z"/><path fill="#206967" d="M48 31l9 12-9 12-9-12Z"/>
+ </symbol>
+ <symbol id="du-pill" viewBox="0 0 96 96">
+  <g transform="rotate(19 48 48)" stroke="#ffe6a1" stroke-width="2">
+   <path fill="url(#du-bronze)" d="M39 9h18v13q17 7 7 24C95 77 56 89 48 89S1 77 32 46Q22 29 39 22z"/>
+   <path fill="url(#du-gold)" d="M35 8h26v9H35zM29 42q19 6 38 0v7q-19 6-38 0z"/>
+   <path fill="none" stroke-width="3" d="M63 44q21-7 20 3l-8 24m-3-4 5 3"/>
+   <path fill="url(#du-jade)" d="M48 53l11 12-11 14-11-14z"/>
+  </g><circle cx="72" cy="76" r="9" fill="url(#du-gold)"/><circle cx="82" cy="65" r="6" fill="url(#du-jade)"/>
+ </symbol>
+ <symbol id="du-talisman" viewBox="0 0 96 96">
+  <path fill="url(#du-bronze)" stroke="#ffda95" stroke-width="2" d="M23 77C0 58 22 49 19 28q12 13 7 24Q33 40 36 29q13 22-13 48ZM68 70Q94 49 79 24q0 12-9 13z"/>
+  <g transform="rotate(19 48 48)"><path fill="url(#du-gold)" stroke="#ffecaf" stroke-width="3" d="M30 9h36v77l-12-4-12 6-12-4Z"/>
+   <path fill="none" stroke="#993623" stroke-width="4" d="M35 19h26M34 29l14-6 13 6M48 25v41m-14-26 14-5 13 7-26 8 22 7-20 8 22 8"/>
+  </g>
+ </symbol>
+ <symbol id="du-pet" viewBox="0 0 96 96">
+  <path fill="url(#du-jade)" stroke="#fbe4ae" stroke-width="2.6" d="M17 47Q7 32 13 6l25 21 10-4 10 4L83 6q6 26-4 41l10 7-15 8-4 9-22 17-22-17-4-9-15-8Z"/>
+  <path fill="#185657" d="M19 18l15 14-10 9ZM77 18L62 32l10 9ZM12 54l22-12 14 21 14-21 22 12-24 10-12 18-12-18Z"/>
+  <path fill="#fff7dc" d="M24 48l17 9Q28 61 24 48ZM72 48l-17 9q13 4 17-9M42 68h12l-6 7z"/>
+  <path fill="url(#du-gold)" stroke="#fff8dd" stroke-width="2" d="M48 11l8 21-8 15-8-15z"/>
+ </symbol>
+ <symbol id="du-pan" viewBox="0 0 96 96">
+  <circle cx="48" cy="48" r="44" stroke="url(#du-gold)" stroke-width="4" fill="#332815"/>
+  <use href="#du-tri"/><use href="#du-tri" transform="rotate(45 48 48)"/><use href="#du-tri" transform="rotate(90 48 48)"/><use href="#du-tri" transform="rotate(135 48 48)"/>
+  <use href="#du-tri" transform="rotate(180 48 48)"/><use href="#du-tri" transform="rotate(225 48 48)"/><use href="#du-tri" transform="rotate(270 48 48)"/><use href="#du-tri" transform="rotate(315 48 48)"/>
+  <circle cx="48" cy="48" r="23" fill="url(#du-light)" stroke="url(#du-gold)" stroke-width="3"/>
+  <path fill="#e0fffb" d="M48 23l6 18 19 7-19 7-6 18-6-18-19-7 19-7z"/>
+ </symbol>
+ <symbol id="du-gx" viewBox="0 0 96 96">
+  <path fill="url(#du-gold)" stroke="#ffedb0" stroke-width="2" d="M48 3L81 19l-5 50-28 23-28-23-5-50z"/>
+  <path fill="#653923" d="M48 12L73 24l-4 41-21 17-21-17-4-41z"/>
+  <path fill="none" stroke="url(#du-gold)" stroke-width="5" d="M30 39l18-14 18 14M30 46h36M34 52v12m28-12v12"/>
+  <path fill="url(#du-jade)" stroke="#e2fff4" stroke-width="2" d="M48 39l9 14-9 18-9-18z"/>
+ </symbol>
+ <symbol id="du-flee" viewBox="0 0 96 96">
+  <path fill="url(#du-gold)" d="M5 46L51 9 39 36q34-6 51 37Q65 47 39 55l9 25Z"/>
+  <path fill="url(#du-jade)" d="M53 64q20-1 32 18-17-9-32-7z"/>
+ </symbol>
+ <symbol id="du-quick" viewBox="0 0 96 96"><path fill="url(#du-gold)" d="M55 3L10 56h29L25 93l60-62H50Z"/><path fill="#ddfff2" d="M62 8L30 46h17l-9 21 34-31H46Z"/></symbol>
+</defs>
+</svg>
+
 <dialog class="modal" id="hmodal" aria-label="玩法說明"><div class="card hcard" id="hcard"></div></dialog>
 
 <script>
