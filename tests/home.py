@@ -33,6 +33,9 @@ def run(browser, width, height):
     ctx.route('**/*', serve)
     p = ctx.new_page()
     p.set_default_timeout(5000)
+    # 模擬突破後回首頁，遇到一次性備份提醒就像玩家一樣先按「之後再說」。
+    p.add_locator_handler(p.get_by_role('dialog', name='備份提醒'),
+                          lambda dialog: dialog.get_by_text('之後再說').click())
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.goto(URL)
