@@ -82,7 +82,7 @@ EVENT_NAMES = (
 EVENT_MARKERS = [f'/* @jx:events/{name} */\n'.encode() for name in EVENT_NAMES]
 EVENT_TOKEN = re.compile(rb'^/\* @jx:events/[^\n]+ \*/\n', re.M)
 EVENT_CALL = re.compile(r"^(T(?:V(?:J1|[HLJX])?|N[HJ]?))\(([^\n\x60]*)\x60\n([^\x60]+)^\x60([^\n]*)\);\n", re.M)
-EVENT_DIGEST = '25fcbc8acc667fe88596d4033af7eec9150c7f1218101b4edbdf2c85cfc1204e'
+EVENT_DIGEST = '3dd2f1a11f6f8a8bd04236af03f2b4ec1a47ace584d6baec0ab9058df5412c74'
 
 
 def event_scripts(template, directory):

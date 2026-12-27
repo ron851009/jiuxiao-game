@@ -51,6 +51,15 @@ with sync_playwright() as pw:
      guard(S.tn[id]?.s===1&&!stCan(e)&&S.xw===0&&S.xj===30,id+' migrate '+key);
      const next=chain[1];S.realm=next.rk;S.m+=20;
      guard(stReady(curArea).some(z=>z.e===next),id+' next');
+     if(id.startsWith('jx_ep')||id.startsWith('jx_vp')){
+      const oldText=next.t;
+      guard(!oldText.includes('當年的事又有了下文')&&clean(oldText),id+' old text');
+      for(const f of ['a','b']){
+       S.tn[id].f=f;
+       guard(oldText!==next.t,id+' unknown choice assumes '+f);
+      }
+      S.tn[id].f='z';
+     }
      act(next,0);tripMigrate(curArea);guard(S.tn[id].s===2,id+' after');old++;
     }
    }

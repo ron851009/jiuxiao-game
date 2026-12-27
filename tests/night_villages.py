@@ -105,6 +105,12 @@ for a in ['north','home']:
    check(S.tn[id]?.s===1&&S.tn[id].f==='z'&&!stCan(e)&&S.xw===0&&S.xj===50,id+' '+kind);
    S.realm=Math.max(next.tnR,S.realm);S.m+=12;
    check(stReady(ar).some(x=>x.e===next)&&!/[⟦⟧]/.test(next.t),id+' next');
+   const oldText=next.t;
+   for(const f of ['a','b']){
+    S.tn[id].f=f;
+    check(oldText!==next.t,id+' old text assumes '+f);
+   }
+   S.tn[id].f='z';
    next.ch[0].r();tripMigrate(ar);check(S.tn[id].s===2,id+' retained');migrated++
   }
  }
