@@ -36,13 +36,15 @@ with sync_playwright() as pw:
        S.realm=(i>>2)+1;S.stage=i%4;S.m++;S.xj=60;S.stones=9000;S.inj=0;S.xw=0;S.dead=false;
        const active=tripThread(ar),t=tripTurn(S.evT[a]),e=pickEvent(ar);
        if(active&&active.ready&&e!==active.e&&e!==CHILDEV)throw Error('錯過當前 '+active.id+' '+e.id);
-       if(active&&!active.ready&&e!==CHILDEV&&!['r','s'].includes(evCls(e))&&e.id!=='ev_quiet')throw Error('等待插線 '+e.id);
+       const visit=a==='home'&&e.family&&(!e.tnId||e.tnSeg===1)&&active&&!active.ready&&tripOrdinary(active.e)&&!evRest(ar);
+       if(active&&!active.ready&&!visit&&e!==CHILDEV&&!['r','s'].includes(evCls(e))&&e.id!=='ev_quiet')throw Error('等待插線 '+e.id);
        if(e.echoId){echoShow(ar,e.echoId);closeModal();continue}
        curArea=ar;curEv=e;evTripMark(ar,e);evMark(e);
        const kind=tripKind(e),j=e.ch.findIndex(c=>!c.c||c.c());
        if(j<0)throw Error(e.id);
        if(evCls(e)==='r'||evCls(e)==='s')daily++;
        choose(j,true);closeModal();
+       if(visit&&S.evT.home.thread!==active.id)throw Error('首遇覆蓋普通續章 '+e.id);
        const st=S.tn?.[e.tnId],head=e.tnId&&stIx()[a][e.tnId][1];
        const finish=head&&tripKind(head)==='start'&&st?.x&&st.s===TNP[e.tnId].segs&&st.s===e.tnSeg;
        if(e.tnSeg===1&&st?.s){opens++;if(head.cross)parked++}

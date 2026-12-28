@@ -192,7 +192,11 @@ function tripCount(area,e,label){
       if(T.thread===e.tnId)delete T.thread;
       return;
     }
-    if(!st.x){T.thread=e.tnId;return}
+    if(!st.x){
+      // 玩伴首遇另記在 tn，不能取代正在等候的普通續章。
+      if(!e.family||!tripOrdinary(tripThread(area)?.e))T.thread=e.tnId;
+      return;
+    }
     if(T.thread===e.tnId)delete T.thread;
     if(!tripOrdinary(e)||S.storyCompleted?.[e.tnId]!=null||T.turn>=3)return;
     // 婉拒、提前放棄或中止並未讀完末段，已結束的分支照舊不重播。
@@ -335,8 +339,9 @@ function evTripPick(area){
   if(tripPool(area)){
     tripMigrate(area);
     const active=tripThread(area);
-    if(active)return active.ready?active.e:tripDaily(area);
-    if(area.id==='home'&&!evRest(area)){
+    if(active?.ready)return active.e;
+    // 普通續章等候期間，先查本來就合格的返鄉首遇，再安排日常。
+    if(area.id==='home'&&(!active||tripOrdinary(active.e))&&!evRest(area)){
       const mother=EVENTS.find(e=>e.id===(S.race==='yao'?'hv母親還住在村尾那':'jx_j00px2'));
       if(mother&&okEv(mother)&&!evDone(mother))return mother;
       if(!S.evT?.home?.interlude){
@@ -344,6 +349,7 @@ function evTripPick(area){
         if(companion)return companion;
       }
     }
+    if(active)return tripDaily(area);
   }
   const boss=EVENTS.find(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e));if(boss&&S.recent[0]!==boss.id&&Math.random()<.75)return boss;
   const at=e=>inArea(e,area)||e.a==='any',ban=e=>evLakeBan(area,e);

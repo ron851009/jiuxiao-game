@@ -957,6 +957,29 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
         S=Object.assign(newChar('河清'),{race:'ren',sex:'m',realm:4,stage:1,xw:1,fate:{id:'free'}});
         renderMqBar();const line=h2Line();return [line.tag,line.go];
     }finally{S=old}})()''')==['任務','mq'],'首頁可領里程碑的標籤對應任務頁，導向沿用 mq')
+    # 老槐首段後以神行符當日返鄉，首遇不能取代普通續章。
+    kin = ev(r"""(()=>{const old=S,home=TOURS.find(a=>a.id==='home'),out=[];
+      try{
+        for(const race of ['ren','yao'])for(const stage of [0,1])for(const met of [0,1,2]){
+          const mom=race==='ren'?'jx_j00px2':'hv母親還住在村尾那';
+          S=Object.assign(newChar('槐'),{realm:1,stage,race,m:24,day:10,age:216,rc:race==='ren'&&met?1:0,
+            fate:{id:'free'},stLast:['v2_locust','home',730],evDone:met?{[mom]:1}:{},
+            tn:{v2_locust:{s:1,d:730,m:24,h:[],f:''}},evT:{home:{step:4+stage,n:1,turn:0,i:{},c:{}}}});
+          if(met===2)S.tn.hn_tiedan={s:3,m:24,f:'ace',h:[]};
+          S.day=17;
+          if(pickEvent(home).id!=='tn_v2_locust_2'){out.push('到期插隊');continue}
+          S.day=16;
+          const e=pickEvent(home);
+          if(e.id!==([mom,'tn_hn_tiedan_1','tn_hn_xinger_1'][met])){out.push(e.id);continue}
+          evTripMark(home,e);e.ch[met||race==='yao'?0:1].r();tripCount(home,e,'');
+          const t=S.evT.home;
+          S.day=17;
+          out.push(t.thread==='v2_locust'&&t.turn===0&&pickEvent(home).id==='tn_v2_locust_2');
+        }
+        return out;
+      }finally{S=old}})()""")
+    check(kin==[True]*12,f'青石村等候中先見母親、鐵蛋或杏兒，保留輪次，第七天接回老槐 {kin}')
+
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

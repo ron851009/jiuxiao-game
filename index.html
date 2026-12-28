@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.109"}
+html.jx-test{--jx-test:"-test.110"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="用完道具後出招鍵維持原位。戰報顯示實際扣血，守關預覽標出材料原色。試玩選單新增近期功能。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.112</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="青石村等候一般故事續章時，也有機會先見母親或兒時玩伴。到期的續章仍優先。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.113</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -17188,7 +17188,11 @@ function tripCount(area,e,label){
       if(T.thread===e.tnId)delete T.thread;
       return;
     }
-    if(!st.x){T.thread=e.tnId;return}
+    if(!st.x){
+      // 玩伴首遇另記在 tn，不能取代正在等候的普通續章。
+      if(!e.family||!tripOrdinary(tripThread(area)?.e))T.thread=e.tnId;
+      return;
+    }
     if(T.thread===e.tnId)delete T.thread;
     if(!tripOrdinary(e)||S.storyCompleted?.[e.tnId]!=null||T.turn>=3)return;
     // 婉拒、提前放棄或中止並未讀完末段，已結束的分支照舊不重播。
@@ -17331,8 +17335,9 @@ function evTripPick(area){
   if(tripPool(area)){
     tripMigrate(area);
     const active=tripThread(area);
-    if(active)return active.ready?active.e:tripDaily(area);
-    if(area.id==='home'&&!evRest(area)){
+    if(active?.ready)return active.e;
+    // 普通續章等候期間，先查本來就合格的返鄉首遇，再安排日常。
+    if(area.id==='home'&&(!active||tripOrdinary(active.e))&&!evRest(area)){
       const mother=EVENTS.find(e=>e.id===(S.race==='yao'?'hv母親還住在村尾那':'jx_j00px2'));
       if(mother&&okEv(mother)&&!evDone(mother))return mother;
       if(!S.evT?.home?.interlude){
@@ -17340,6 +17345,7 @@ function evTripPick(area){
         if(companion)return companion;
       }
     }
+    if(active)return tripDaily(area);
   }
   const boss=EVENTS.find(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e));if(boss&&S.recent[0]!==boss.id&&Math.random()<.75)return boss;
   const at=e=>inArea(e,area)||e.a==='any',ban=e=>evLakeBan(area,e);
