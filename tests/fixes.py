@@ -1080,6 +1080,66 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
         return list;
       }finally{Math.random=prior;S=old;curArea=curEv=null}})()""")
     check(care==[[53,False],[58,False]],f'母親心境保留 {care}')
+    # 同地有多條舊線時，尚在等候的故事不能壓住另一條已到期的普通續章。
+    queue=ev(r"""(()=>{
+      const old=S,rand=Math.random,draw=petTrailDraw,mouse='jx_vp205',stone='rt_stone';
+      let rolls=0,areas=0;
+      petTrailDraw=a=>{rolls++;return draw(a)};
+      Math.random=()=>0;
+      function init(a,race,legacy=false){
+        S=Object.assign(newChar('雪'),{realm:2,stage:1,m:41,day:0,age:216,sex:'f',race,rc:1,xj:50,
+          stones:3000,fate:{id:'free'},evDone:{'hv母親還住在村尾那':1},tn:{},petKnown:{fox:1110},
+          evT:{[a.id]:{n:2,i:{},c:{},w:-99,turn:2,step:9,hv:2,nr:2}}});
+        fadeInit();evInit();curArea=a;rolls=0;
+        if(!legacy)S.evT[a.id].byEnd=1;
+        return S.evT[a.id];
+      }
+      const state=m=>({s:1,m,f:'a',x:0,h:[]});
+      const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+      try{
+        const a=AREAS.find(x=>x.id==='valley');
+        for(const legacy of [true,false]){
+          const t=init(a,'ren',legacy);
+          S.tn={[mouse]:state(40),[stone]:state(40)};
+          if(legacy)S.stLast=[mouse,'valley',1229];else t.thread=mouse;
+          assert(GUIDE.includes(PET_TRAIL_NOTE)&&petTrailHint().includes(PET_TRAIL_NOTE),'尋訪說明');
+          S.m=40;S.day=29;
+          assert(pickEvent(a).petTrail==='fox'&&rolls===1,'未到期尋訪一次');
+          S.m=41;S.day=0;t.nr=3;
+          const rest=pickEvent(a);
+          assert(!rest.tnId&&!rest.petTrail&&rolls===1,'休整');
+          t.nr=2;
+          const e=pickEvent(a),before=S.stones,waiting=JSON.stringify(S.tn[mouse]);
+          assert(e.id==='tn_rt_stone_2'&&rolls===1,'到期當日接界石');
+          curEv=e;evTripMark(a,e);evMark(e);e.ch[1].r();evSettle(e,'',true);curEv=null;
+          assert(S.stones===before+80&&t.thread===mouse&&JSON.stringify(S.tn[mouse])===waiting,'謝禮及等待');
+          assert(t.turn===(legacy?0:2)&&S.tn[stone].s===2,'續章不計完結');
+          S.m=42;
+          assert(pickEvent(a).tnId===mouse,'藥田鼠到期續接');
+        }
+        for(const area of [...AREAS,...TOURS].filter(tripPool))for(const race of ['ren','mo','yao']){
+          const t=init(area,race);
+          S.realm=6;S.stage=3;S.m=120;t.step=tripStep();t.interlude=1;
+          const ids=[];
+          for(const [id,g] of Object.entries(stIx()[area.id])){
+            const e=g[2];
+            if(!e||e.sv2||!tripOrdinary(e)||!(e.tnGap>0&&e.tnGap<=6))continue;
+            S.tn[id]=state(S.m-e.tnGap-ids.length);
+            if(stInfo(id,g)?.ready)ids.push(id);else delete S.tn[id];
+            if(ids.length===3)break;
+          }
+          const [lock,next,first]=ids,where=area.id+'/'+race;
+          assert(first,'缺三線 '+where);
+          t.thread=lock;S.tn[lock].m=S.m;
+          assert(!tripThread(area)?.ready&&pickEvent(area).tnId===first,'最早到期 '+where);
+          S.tn[first].x=1;
+          assert(pickEvent(area).tnId===next&&t.thread===lock,'跳過已結束 '+where);
+          areas++;
+        }
+        return areas;
+      }finally{S=old;Math.random=rand;petTrailDraw=draw;curEv=curArea=null}
+    })()""")
+    check(queue==21,f'七地三族多線到期與新舊檔結算 {queue}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

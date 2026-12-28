@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.111"}
+html.jx-test{--jx-test:"-test.112"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="青石村長線到期優先接續。等待一般續章時也能尋訪幼獸。修正戰報、行囊、試玩返回與故事提示。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.114</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="七地等候故事時，會先接回同地已到期的普通續章，並保留原故事進度。補充幼獸尋訪及收養機率說明。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.115</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -7923,6 +7923,7 @@ Object.assign(OH,{
 });
 function mCraftHTML(){return `<h4>坐騎法寶</h4><ul class="items">${Object.entries(MCRAFT).map(([k,r])=>{const ok=S.realm>=r.need&&Object.entries(r.mat).every(([a,n])=>has(a,n));return `<li><div><b>${tn(MGR[k],r.n)}</b><small>${MOUNT[k].fx}・成功率${qiRate(r.gr)}%・需${rn(r.need)}期以上・耗時一個月<br>${matHtml(r.mat)}</small></div><button data-m="mcraft" data-id="${k}" class="${ok?'craft-ready':''}" ${ok?'':'disabled'}>煉製</button></li>`}).join('')}</ul><p class="small">法寶坐騎的維修在洞府經營的「坐騎」頁。</p>`}
 /* ===== V1.0.19：玩法說明 ===== */
+const PET_TRAIL_NOTE='普通續章還在等待時也能尋訪。休整、已到期的續章與優先事件先處理。每次進入尋訪判定有 30% 機會發現同族幼獸。選擇收養時成功率為 80%，幼獸從 1 級養起。';
 const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li>前期別只死點閉關十年：搭配外出歷練、下山遊歷、宗門任務與百藝累積永久「修行心得」（最高 +65%），長遠遠比純閉關快；勝算太低的戰鬥可先避開。</li>
@@ -8104,7 +8105,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>靈寵</b>：餵養、出戰助攻、兩次進化；可放生。<b>最多三隻同時出戰，同一類型只能帶一隻</b>：戰鬥型加勝算、守護型（石龜）加減傷、機緣型（雪狐）加奇遇，不同類型的加成都全額生效；點同類型的另一隻出戰，原本那隻會改為休息。勝算、減傷、奇遇各取出戰中最高的一項，不相加；戰鬥中「出擊」由勝算加成最高的那隻出手。靈寵頁最上面會寫目前真正生效的數字、由哪一隻提供，以及哪隻的同項效果「本次未採用」。靈寵提供的奇遇加成最多 +35 個百分點（地圖與其他加成另算）。靈寵頁每隻只顯示「餵養」（自動用最便宜的飼料）、「出戰」，其他飼料、進化、放生、託人照料按「更多」展開；上方「全部餵養」一鍵把靈寵和活坐騎各餵一次，先用藥渣、凝露草等最便宜的飼料，按鈕上寫明會用掉什麼。最多養三隻；養滿時收養或孵蛋，會跳出放生選單，選一隻放生（會再確認一次）就能收下，不放生的話蛋會留在行囊。<b>墨麟</b>：化神期萬妖嶺「被捕的幼崽」放走幼崽才會得到，和寒淵冰蛟一樣稀有。屬於<b>機緣型</b>：奇遇加成比雪狐高一半（但一般勝算只有戰鬥型的三分之一），出戰時對九幽魔物勝算再 +5%，二次進化後可以騎。<b>忠誠</b>：超過一年沒餵，之後每月下降（御獸宗弟子不會）；低於 30 戰力減半，降到 5 以下會離開。</li>
 <li><b>託人照料</b>：在靈寵頁或坐騎頁花靈石請靈獸師代為餵養靈寵和活的坐騎，期間忠誠不會下降（也不會上升）。每隻每年：幼體 10、一次進化 25、二次進化 50 靈石（寒淵冰蛟、墨麟等稀有靈寵加倍），活坐騎 25 靈石；可一次託 1～100 年，取消時按實際付的靈石退回剩下整年的部分（進化後續託，舊的年數仍按當初的價錢算）。每隻各自託付、續託、取消（託人照料頁每隻一列；靈寵頁、坐騎頁每隻也有「託人照料」按鈕），也可以全部一起託付。閉關一年以上（包括閉關療傷）時，如果靈寵或坐騎會因此掉忠誠、跑掉，或靈寵壽元將盡會在閉關期間老死，會先跳出提醒：可以只託付會受影響的那幾隻再閉關、到託人照料頁逐隻挑選，或直接閉關。託付中的靈寵與坐騎會顯示已照料幾年、還剩幾年。</li>
-<li><b>尋訪幼獸</b>：認得的靈寵離開或尋訪告一段落後，隔九十日可再到棲地歷練。留一格空位，先處理待收養的幼獸或對應靈蛋。每趟合格歷練有三成機會遇上同族的新幼獸，從 1 級養起。續章與日常休整優先。</li>
+<li><b>尋訪幼獸</b>：認得的靈寵離開或尋訪告一段落後，隔九十日可再到棲地歷練。留一格空位，先處理待收養的幼獸或對應靈蛋。${PET_TRAIL_NOTE}</li>
 <li><b>寒淵冰蛟</b>：在萬妖嶺冰崖奇遇可得到「寒淵冰蛟蛋」，坊市與貢獻堂都買不到。孵化後依序進化為幼年冰蛟、玄霜冰蛟、九霄冰龍；戰力是一般靈寵的 1.5 倍，並自帶寒氣護體（減傷約為其戰力的一半）。</li>
 <li><b>靈田</b>：種靈草，收成可能變異。</li>
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
@@ -15760,7 +15761,7 @@ function petTrailHint(){
     const state=S.realm<r||!a.ok()?'待境界與地點開放':!petTrailOpen(sp,a)?'待雪蓮崖故事結束':left>0?'再過 '+left+' 日':'可尋訪';
     tips.push(PETS[sp].n+'（'+a.n+'，'+state+'）');
   }
-  return tips.length?'<br><span class="gold">同族幼獸蹤跡　'+tips.join('、')+'。每趟進入尋訪判定時有三成機會發現蹤跡。等候一般續章時也可尋訪，休整、已到期的續章與優先事件除外。幼獸從 1 級養起。</span>':'';
+  return tips.length?'<br><span class="gold">同族幼獸蹤跡　'+tips.join('、')+'。'+PET_TRAIL_NOTE+'</span>':'';
 }
 function petTrailEvent(sp,id){
   const [area,,scene,action,yes,no]=PET_TRAIL[sp];
@@ -17212,8 +17213,10 @@ function tripCount(area,e,label){
       return;
     }
     if(!st.x){
-      // 玩伴首遇另記在 tn，不能取代正在等候的普通續章。
-      if(!e.family||!tripOrdinary(tripThread(area)?.e))T.thread=e.tnId;
+      // 穿插的續章已記入 tn，不讓它或玩伴首遇取代原本在等的故事。
+      const current=T.thread!==e.tnId&&tripThread(area);
+      if(current&&(e.family&&tripOrdinary(current.e)||e.tnSeg>1&&tripOrdinary(e)&&!current.ready))return;
+      T.thread=e.tnId;
       return;
     }
     if(T.thread===e.tnId)delete T.thread;
@@ -17399,8 +17402,11 @@ function evTripPick(area){
       }
     }
     if(active){
-      // 一般故事尚在等候時，這一趟原本直接回到日常。命中或落空都不再擲第二次。
-      if(tripOrdinary(active.e)&&!area.tour&&!evRest(area)&&!lampReady(area)){
+      if(evRest(area))return tripDaily(area);
+      // 同地可能還有舊檔或先前跨境留下的普通線。按到期日接回，不能讓等待中的線擋住它。
+      const due=stReady(area).find(x=>tripOrdinary(x.e));
+      if(due)return due.e;
+      if(tripOrdinary(active.e)&&!area.tour&&!lampReady(area)){
         const trail=petTrailDraw(area);if(trail)return trail;
       }
       return tripDaily(area);

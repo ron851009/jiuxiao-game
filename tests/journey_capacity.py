@@ -40,7 +40,9 @@ with sync_playwright() as pw:
        const trail=e.petTrail&&active&&!active.ready&&tripOrdinary(active.e)&&!ar.tour&&!evRest(ar)&&!lampReady(ar)&&!stReady(ar).length&&petTrailOpen(e.petTrail,ar);
        if(!due&&active&&active.ready&&e!==active.e&&e!==CHILDEV)throw Error('錯過當前 '+active.id+' '+e.id);
        const visit=a==='home'&&e.family&&(!e.tnId||e.tnSeg===1)&&active&&!active.ready&&tripOrdinary(active.e)&&!evRest(ar);
-       if(!due&&!trail&&active&&!active.ready&&!visit&&e!==CHILDEV&&!['r','s'].includes(evCls(e))&&e.id!=='ev_quiet')throw Error('等待插線 '+e.id);
+       const resume=active&&!active.ready&&!evRest(ar)&&stList(ar).filter(x=>x.ready&&tripOrdinary(x.e)).sort((x,y)=>x.due-y.due)[0];
+       if(!due&&resume&&!visit&&e!==CHILDEV&&e!==resume.e)throw Error('同地到期未接回 '+resume.id+' '+e.id);
+       if(!due&&!resume&&!trail&&active&&!active.ready&&!visit&&e!==CHILDEV&&!['r','s'].includes(evCls(e))&&e.id!=='ev_quiet')throw Error('等待插線 '+e.id);
        if(e.echoId){echoShow(ar,e.echoId);closeModal();continue}
        curArea=ar;curEv=e;evTripMark(ar,e);evMark(e);
        const kind=tripKind(e),j=e.ch.findIndex(c=>!c.c||c.c());

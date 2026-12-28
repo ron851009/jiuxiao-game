@@ -193,8 +193,10 @@ function tripCount(area,e,label){
       return;
     }
     if(!st.x){
-      // 玩伴首遇另記在 tn，不能取代正在等候的普通續章。
-      if(!e.family||!tripOrdinary(tripThread(area)?.e))T.thread=e.tnId;
+      // 穿插的續章已記入 tn，不讓它或玩伴首遇取代原本在等的故事。
+      const current=T.thread!==e.tnId&&tripThread(area);
+      if(current&&(e.family&&tripOrdinary(current.e)||e.tnSeg>1&&tripOrdinary(e)&&!current.ready))return;
+      T.thread=e.tnId;
       return;
     }
     if(T.thread===e.tnId)delete T.thread;
@@ -380,8 +382,11 @@ function evTripPick(area){
       }
     }
     if(active){
-      // 一般故事尚在等候時，這一趟原本直接回到日常。命中或落空都不再擲第二次。
-      if(tripOrdinary(active.e)&&!area.tour&&!evRest(area)&&!lampReady(area)){
+      if(evRest(area))return tripDaily(area);
+      // 同地可能還有舊檔或先前跨境留下的普通線。按到期日接回，不能讓等待中的線擋住它。
+      const due=stReady(area).find(x=>tripOrdinary(x.e));
+      if(due)return due.e;
+      if(tripOrdinary(active.e)&&!area.tour&&!lampReady(area)){
         const trail=petTrailDraw(area);if(trail)return trail;
       }
       return tripDaily(area);
