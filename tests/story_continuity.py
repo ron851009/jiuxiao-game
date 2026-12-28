@@ -54,16 +54,39 @@ def exercise(browser, branch):
     p.wait_for_selector('[data-m=ch]')
     for n in range(1,4):
         if n>1:
-            # 此地還有更早已到期的舊線。換過地點後回來，也必須接同一條。
-            js("""(()=>{
-              closeModal();S.tn.nt_ruin_103={s:1,x:0,m:0,h:[],f:'b'};
+            # 《反圖》等候期間，第 1 月兩線均未到期，第 6 月只有《一線袍》可接。
+            if n==2:
+                js("S.tn.nt_ruin_103={s:1,x:0,m:0,h:[],f:'b'}")
+            due = js("""(()=>{
+              closeModal();
               const a=AREAS.find(x=>x.id==='ruin'),t=tripThread(a);
-              if(!t||t.ready||evCls(pickEvent(a))!=='r')throw Error('未到期插線或跳過門檻');
+              if(t?.id!=='nt_ruin_102'||t.ready||evRest(a))throw Error('反圖應在等候，且本趟非休整');
               const other=AREAS.find(x=>x.id==='valley');
               if(tripThread(other))throw Error('換地沿用舊線');
-              if(!tripRecap(a,pickEvent(a)).includes('反圖'))throw Error('等待未交代');
-              S.m+=4;render()
+              const daily=()=>{
+                const e=pickEvent(a);
+                if(evCls(e)!=='r'||!tripRecap(a,e).includes('反圖'))throw Error('沒有可接續章時應出日常並交代反圖等待');
+              };
+              const ready=stList(a).filter(x=>x.ready&&tripOrdinary(x.e));
+              if(!ready.length){daily();return null}
+              const e=pickEvent(a);
+              if(ready.length!==1||e!==ready[0].e)throw Error('漏接同地已到期的普通續章');
+              // 同月移除唯一可接的舊線，應回到原本的等待日常。
+              const robe=S.tn.nt_ruin_103;
+              delete S.tn.nt_ruin_103;
+              try{daily()}finally{S.tn.nt_ruin_103=robe}
+              return e.id;
             })()""")
+            assert due == (None if n==2 else 'tn_nt_ruin_103_2'), (n,due)
+            if due:
+                enter()
+                assert js('curEv.id')==due
+                p.locator('[data-m=ch]').first.tap()
+                p.wait_for_function('access("!curEv&&!slotWaiting")')
+                p.reload()
+                p.wait_for_function('access("!!S&&!slotWaiting")')
+                assert js('[S.evT.ruin.thread,S.evT.ruin.turn,S.tn.nt_ruin_102.s,S.tn.nt_ruin_103.s]')==['nt_ruin_102',0,2,2]
+            js("S.m+=4;render()")
             enter()
         assert js('curEv.id')=='tn_nt_ruin_102_'+str(n)
         body=p.locator('#card').inner_text()
