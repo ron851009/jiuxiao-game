@@ -44,6 +44,6 @@ function startBattle(j,fe){quickF=0;
   const fi=foeInfo(ev,fe),name=fi.n;lastFoeK=fi.k;
   const {mmp,h:hp0,m:mp0}=btStart0();
   const emhp=gd?gd.hp:rl.hp||(curEv?.dabiBoss?125:100);
-  BT={j,p,sp:(gd||rl).win/100,...(rl?.atk?{atk:rl.atk,k:rl.k}:{}),...(gd?{atk:gd.atk,k:gd.k,gd:{...ev.gd}}:{}),name,kind:fi.k,boss:!!gd||isBoss(fe.e),rk:!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${(gd||rl).win}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
+  BT={j,p,injBefore:S.inj||0,sp:(gd||rl).win/100,...(rl?.atk?{atk:rl.atk,k:rl.k}:{}),...(gd?{atk:gd.atk,k:gd.k,gd:{...ev.gd}}:{}),name,kind:fi.k,boss:!!gd||isBoss(fe.e),rk:!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${(gd||rl).win}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
   nextIntent();renderBattle();syncJudBT();save();
 }

@@ -280,6 +280,12 @@ with sync_playwright() as pw:
         if scene in ('school','apprentice'):p.reload()
         else:
             with p.expect_navigation():p.locator('[data-preview] button:visible').filter(has_text='退出試玩').last.tap()
+            # 試玩返回同分類，關閉後才回到先前的原進度。
+            if group:
+                p.locator('[data-scene='+scene+']').first.wait_for(state='visible')
+                tap('[data-dismiss]')
+            p.locator('[data-group=recent]').wait_for(state='visible')
+            tap('[data-dismiss]')
         assert before==snapshot() and '原進度' in p.inner_text('body')
         print('PASS',scene,action)
     assert not errors,errors

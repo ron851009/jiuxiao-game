@@ -7,7 +7,7 @@ const BEV=[
     {t:'避其鋒芒',r:()=>'你伏在岩下，直到雕王的影子遠去。'}]},
   {a:'beast',w:3,t:'絕壁上開著一株千年雪蓮，崖底盤著一條冰蛟。',ch:[
     {t:()=>win(12),r:()=>{if(fight(12)){give('lotus');give('core3');return '冰蛟伏誅，雪蓮到手，另得三階妖丹一枚。'}wound(12);return '冰蛟寒氣入骨，你負傷而退。'}},
-    {t:'攀崖暗取',r:()=>{if(Math.random()*100<lk(30+S.gg*5)){give('lotus');return '你貼著絕壁攀上去，冰蛟始終沒有察覺。'}wound(8);return '腳下一滑，驚動冰蛟，負傷逃走。'}}]},
+    {t:'攀崖暗取',r:()=>{if(Math.random()*100<lk(30+S.gg*5)){give('lotus');return '你貼著絕壁攀上去，冰蛟始終沒有察覺。得到千年雪蓮×1。'}wound(8);return '腳下一滑，驚動冰蛟，負傷逃走。'}}]},
   {a:'beast',w:2,t:'一名狐族女子攔住你：「我族幼崽從未傷人，求仙師高抬貴手。」她身後躲著幾隻小狐。',ch:[
     {t:'放她們走',r:()=>{S.karma+=2;if(Math.random()*100<lk(50)){give('star');return '狐女留下一撮星辰砂作為謝禮，帶著幼崽隱入山林。'}return '狐女深深一拜，帶著幼崽隱入山林。'}},
     {t:'斬妖除魔',r:()=>{give('core3',2);S.karma-=3;S.xj=Math.max(0,S.xj-8);return '你取得三階妖丹兩枚。小狐的哭聲，你很久都忘不掉。心境−8。'}}]},

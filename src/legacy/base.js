@@ -19,7 +19,7 @@ const EVENTS=[
   {a:'mist',w:3,c:()=>!S.flags.lin,t:'林間血跡未乾，一名青衫修士倚樹喘息。他自稱林玄風，被妖狼所傷。',ch:[
     {t:'以丹藥相救',c:()=>['heal','qi','calm'].some(i=>has(i)),r:()=>{take(['heal','qi','calm'].find(i=>has(i)));S.flags.lin={s:'saved',m:S.m};S.karma+=2;return '你餵他服下丹藥。他記住了你的名字。'}},
     {t:'以自身靈力為他逼出妖毒（耗修為、一個月）',c:()=>!['heal','qi','calm'].some(i=>has(i)),r:()=>{const cost=Math.min(Math.floor(S.xw),Math.ceil(need()*.15));S.xw-=cost;if(!passMonth())return '';S.flags.lin={s:'saved',m:S.m};S.karma+=2;return `你耗去${cost}修為，替他逼出妖毒。一個月後他已能起身，臨別時記下了你的名字。`}},
-    {t:'取其儲物袋',r:()=>{S.stones+=120;S.flags.lin={s:'robbed',m:S.m};S.karma-=3;S.xj=Math.max(0,S.xj-5);return '你取走他的儲物袋，得靈石120。他看著你，一句話也沒說。'}},
+    {t:'取其儲物袋',r:()=>{S.stones+=120;S.flags.lin={s:'robbed',m:S.m};S.karma-=3;const before=S.xj;S.xj=Math.max(0,S.xj-5);return `你取走他的儲物袋。他看著你，一句話也沒說。靈石+120、因果-3、心境-${before-S.xj}。`}},
     {t:'離開',r:()=>{S.flags.lin={s:'left',m:S.m};return '你沒有停步。'}}]},
   {a:'mist',w:4,lv:[1,1],t:'三頭妖狼從林中包抄而來。',ch:[
     {t:()=>win(3),r:()=>{if(fight(3)){const n=rnd(2,3),g=rnd(10,30);give('core1',n);S.stones+=g;return `斬殺妖狼，取得一階妖丹${n}枚，又在狼穴拾得${g}塊靈石。`}wound(8);return '寡不敵眾，負傷突圍。'}},
@@ -28,7 +28,7 @@ const EVENTS=[
     {t:()=>win(5),r:()=>{if(fight(5)){give('core2',2);give('calm');return '一番死鬥，你斬下蟒首，取得二階妖丹兩枚（蟒腹一枚、巢中蛻皮裡還裹著一枚），又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
     {t:'悄悄退走',r:()=>'你屏住氣息，退出了山澗。'}]},
   {a:'mist',w:3,t:'三名劫修攔住去路：「留下靈石，饒你不死。」',ch:[
-    {t:()=>`交出一半靈石（${Math.floor(S.stones/2)}）`,r:()=>{const n=Math.floor(S.stones/2);S.stones-=n;S.xj=Math.max(0,S.xj-3);return `你交出${n}塊靈石，忍氣吞聲地離開。`}},
+    {t:()=>`交出一半靈石（${Math.floor(S.stones/2)}）`,r:()=>{const n=Math.floor(S.stones/2);S.stones-=n;const before=S.xj;S.xj=Math.max(0,S.xj-3);return `你交出一半靈石，忍氣吞聲地離開。靈石-${n}、心境-${before-S.xj}。`}},
     {t:()=>win(4),r:()=>{if(fight(4)){const n=rnd(40,80);S.stones+=n;return `三名劫修倒地，你從他們身上搜出${n}塊靈石。`}const n=S.stones;S.stones=0;wound(8);return `你不敵受傷，${n}塊靈石盡數被奪。`}},
     {t:()=>`以神識震懾（神識${shenshi()}）`,c:()=>S.realm>=2||shenshi()>=55,r:()=>'你的神識威壓驟然放開，三人神魂一震，臉色大變拱手讓路。'}]},
   {a:'mist',w:2,t:'一面石壁刻滿模糊的劍痕，似是前人參悟所留。',ch:[
@@ -39,7 +39,7 @@ const EVENTS=[
     {t:'研究禁制紋路',c:()=>S.wx>=7,r:()=>{if(Math.random()*100<lk(S.wx*8))return ruinLoot();for(let i=0;i<2;i++)if(!passMonth())return '';return '你研究了三個月，仍無法看透。'}},
     {t:'離開',r:()=>'玉盒雖好，命更重要。'}]},
   {a:'ruin',w:3,t:'一具石傀儡守在墓道口，眼中亮起兩點紅光。',ch:[
-    {t:()=>win(6),r:()=>{if(fight(6)){const n=rnd(80,160);S.stones+=n;const got=Math.random()*100<lk(40);if(got)give('pei');return `傀儡崩碎，墓道內有${n}塊靈石${got?'與丹藥':''}。`}wound(12);return '傀儡力大無窮，你被一拳擊飛。'}},
+    {t:()=>win(6),r:()=>{if(fight(6)){const n=rnd(80,160);S.stones+=n;const got=Math.random()*100<lk(40);if(got)give('pei');return `傀儡崩碎，你在墓道中找到一隻錢袋。靈石+${n}。${got?'得到培元丹×1。':''}`}wound(12);return '傀儡力大無窮，你被一拳擊飛。'}},
     {t:'退走',r:()=>'你退出了墓道。'}]},
   {a:'ruin',w:2,t:'一具盤坐的骸骨，手中握著殘破手札：「吾困於築基巔峰三百年……」',ch:[
     {t:'收殮骸骨',r:()=>{S.karma++;S.xj=clamp(S.xj+8,0,100);return '你將他葬在遺跡外。心中一片澄明，心境+8。'}},
@@ -48,7 +48,7 @@ const EVENTS=[
     {t:'與他敘舊',r:()=>{S.flags.linDone=1;give(S.realm===1?'zjd':'pei');give('calm',2);return `林玄風取出${S.realm===1?'一枚築基丹':'一枚培元丹'}和兩枚清心丹：「當年若非恩公，林某早已埋骨山林。」`}}]},
   {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='robbed'&&!S.flags.linDone&&S.m-S.flags.lin.m>=60&&aliveNpc('lin'),t:'「當年那個儲物袋，用得可還順手？」林玄風擋在你面前，修為已不在你之下。',ch:[
     {t:()=>win(lvl()+1),r:()=>{S.flags.linDone=1;if(fight(lvl()+1)){S.stones+=100;S.karma--;return '你擊退了林玄風，從他身上又得到100塊靈石。這段仇，結得更深了。'}const n=Math.floor(S.stones/2);S.stones-=n;wound(18);return `你重傷倒地，被奪走${n}塊靈石。林玄風冷冷道：「兩清了。」`}},
-    {t:'賠罪（交出200靈石）',c:()=>S.stones>=200,r:()=>{S.flags.linDone=1;S.stones-=200;S.karma++;S.xj=Math.max(0,S.xj-5);return '你交出靈石，低頭賠罪。林玄風沉默良久，拂袖而去。'}}]},
+    {t:'賠罪（交出200靈石）',c:()=>S.stones>=200,r:()=>{S.flags.linDone=1;S.stones-=200;S.karma++;const before=S.xj;S.xj=Math.max(0,S.xj-5);return `你交出靈石，低頭賠罪。林玄風沉默良久，拂袖而去。靈石-200、心境-${before-S.xj}。`}}]},
   /* ---- 百草谷：新增 ---- */
   {a:'valley',w:2,lv:[0,1],t:'村裡的少年追著一隻靈雞滿谷跑，眼看就要摔下山坡。',ch:[
     {t:'幫他抓雞',r:()=>{S.karma++;S.stones+=5;return '你一把撈住靈雞。少年千恩萬謝，把攢了半年的5塊靈石塞給你。'}},

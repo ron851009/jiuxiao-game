@@ -980,6 +980,106 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
       }finally{S=old}})()""")
     check(kin==[True]*12,f'青石村等候中先見母親、鐵蛋或杏兒，保留輪次，第七天接回老槐 {kin}')
 
+    # test.111 以相同日期驗證親情與等候故事。戰鬥和試玩另由 battle_ui、test_preview 走觸控入口。
+    report=ev(r"""(()=>{const old=S,random=Math.random,home=TOURS.find(a=>a.id==='home'),val=AREAS.find(a=>a.id==='valley');
+    let seed=611;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    let total=0,miss=[],late=0,missing=0,early=0,blocked=0,wrong=0,pet=0;
+    try{
+      const init=(race='ren',stage=0)=>{
+        S=Object.assign(newChar('松風'),{realm:1,stage,m:24,day:10,age:216,stones:2000,race,sex:stage?'f':'m',xj:50,fate:{id:'free'},evDone:{},tn:{},evT:{home:{n:3,i:{},c:{},w:-99,turn:1,step:4+stage,byEnd:1}}});
+        fadeInit();evInit();curArea=home;
+      };
+      const play=(e,j)=>{curEv=e;evTripMark(home,e);evMark(e);e.ch[j].r();evSettle(e,'',true);curEv=null};
+      for(const race of ['ren','yao','mo'])for(const stage of [0,1])for(const id of ["hn_adai","hn_dashan","hn_ershen","hn_fengzi","hn_kong","hn_lin","hn_lishen","hn_liusangu","hn_nainai","hn_niuniu","hn_qiuju","hn_shitou","hn_wangmazi","hn_xiaobao","hn_zhang","hn_zhao","hn_zhoujia","hn_zushu","v2_locust","v2_mason"])for(const met of [0,1,2])for(let j=0;j<3;j++){
+        if(met===0&&race==='mo'&&j>0)continue;
+        init(race,stage);
+        const mom=race==='yao'?'hv母親還住在村尾那':'jx_j00px2';
+        if(met&&race==='ren')S.rc=1;
+        if(met&&race==='yao')S.evDone[mom]=1;
+        if(met===2)S.tn.hn_tiedan={s:1,m:24,f:'ac',h:[]};
+        const group=stIx().home[id];play(group[1],group[1].ch.findIndex(c=>!c.c||c.c()));
+        S.inj=0;const saved=JSON.stringify(S.tn[id]),wait=stInfo(id,group);
+        if(!wait)throw Error('無首段 '+id);
+        const e=pickEvent(home);total++;
+        if(e.id!==([race==='mo'?'tn_hn_tiedan_1':mom,'tn_hn_tiedan_1','tn_hn_xinger_1'][met])){miss.push([id,e.id]);continue}
+        play(e,j);
+        const t=S.evT.home;
+        if(saved!==JSON.stringify(S.tn[id])||t.turn!==1)wrong++;
+        S=JSON.parse(JSON.stringify(S));
+        const long=group[2].tnGap===24;
+        if(long){S.m=47;S.day=29;if(pickEvent(home).tnId===id)early++}
+        const due=Math.max(wait.due,svClock());
+        S.m=Math.floor(due/30);S.day=due%30;
+        if(!stInfo(id,group)?.ready){blocked++;continue}
+        const next=pickEvent(home);
+        if(long&&met)late++;
+        if(next.tnId!==id){missing++;if(miss.length<4)miss.push([race,stage,id,met,j,next.id])}
+      }
+      for(let i=0;i<100;i++){
+        init();S.petKnown={fox:640};S.tn.v2_seed={s:1,m:24,d:730,f:'a',h:[]};S.evT.valley={n:1,thread:'v2_seed',turn:0,byEnd:1,i:{},c:{}};
+        Math.random=()=>i/100;
+        if(pickEvent(val).petTrail==='fox')pet++;
+        S.day=9;if(pickEvent(val).petTrail)throw Error('89日');
+        S.day=10;S.evT.valley.hv=3;if(pickEvent(val).petTrail)throw Error('休整');
+        S.evT.valley.hv=0;S.day=17;if(pickEvent(val).tnId!=='v2_seed')throw Error('到期優先');
+      }
+      return {total,late,missing,early,blocked,wrong,pet,miss:miss.slice(0,6)};
+    }finally{S=old;curEv=curArea=null;Math.random=random}})()""")
+    print(report)
+    check(report==dict(total=1000,late=180,missing=0,early=0,blocked=0,wrong=0,pet=30,miss=[]),'親情首遇與待續優先、尋訪門檻')
+    details=ev(r"""(()=>{const original=S,random=Math.random,ff=forcedFight;
+    try{
+      const init=()=>S=Object.assign(newChar('藥農'),{xj:50,realm:1,race:'ren',stage:0,m:24,age:216,day:10,stones:201,fame:8,karma:76,bag:{},fate:{id:'free'}});
+      init();Math.random=()=>.01;
+      const yes=(ok,msg)=>{if(!ok)throw Error(msg)};
+      for(const i of ['core1','core2'])yes(canUse(i).includes('煉丹')&&canUse(i).includes('煉器'),i);
+      yes(ITEMS.core2.d.includes('墨麟')&&bagCat('poxu')==='pills'&&bagCat('wanshou')==='pills','行囊');
+      for(const word of ['暗中留下了靈石','途中順手搜得散落靈石','清點出靈石','折合靈石'])
+        yes(pgGain(word+' +19').n==='靈石'&&pgGain(word+' +19').v===19,'收支');
+      const lines=[
+        ['攀崖暗取',0,['得到千年雪蓮×1'],{lotus:1}],
+        ['跟他一起放一天牛',0,['心境+5'],{xj:5}],
+        ['三名劫修攔住',0,['心境-3','靈石-100'],{xj:-3,stones:-100}],
+        ['取其儲物袋',0,['因果-3','心境-5','靈石+120'],{xj:-5,karma:-3,stones:120}],
+        ['賠罪（交出200',0,['心境-5','靈石-200'],{xj:-5,stones:-200}],
+        ['一具石傀儡守在',0,['得到培元丹×1'],{pei:1}],
+        ['你摸進村後山洞',0,['靈石+120','名聲+3'],{stones:120,fame:3}],
+        ['守孝三年',0,['減少了17點','因果-16'],{karma:-16,xj:15,m:36}]
+      ];
+      const res=[];
+      for(const [needle,j,words,diffs] of lines){
+        init();S.rc=1;forcedFight=true;
+        const es=EVENTS.filter(e=>!e.tnId),byLabel=es.flatMap(e=>e.ch).find(c=>typeof c.t==='string'&&c.t.startsWith(needle));
+        const c=byLabel||es.find(e=>typeof e.t==='string'&&e.t.includes(needle))?.ch[j];
+        yes(c,needle);const was={...S,...S.bag},text=c.r();res.push(text);
+        for(const word of words)yes(text.includes(word),needle+text);
+        for(const [k,val] of Object.entries(diffs))yes((S[k]??S.bag[k])-(was[k]||0)===val,needle+k+text);
+      }
+      for(const [id,[seg,prev,prefix]] of Object.entries(recapOverlap)){
+        const body=prefix+'接續正文。',card=EVENTS.find(e=>e.tnId===id&&e.tnSeg===seg);
+        yes(card,id);
+        const [s,t]=storyDisplay('3 個月前，'+prev,body,card);
+        yes((id==='en_lu'?s.endsWith('明天。」'):!s)&&t===body,id);
+        yes(storyDisplay('另一次選擇。',body,card)[0]==='另一次選擇。',id);
+      }
+      yes(Object.keys(recapOverlap).length===18,'前情筆數');
+      yes(hpDrop(48.6,22.2)===23,'戰報按血條取整');
+      return res;
+    }finally{S=original;Math.random=random;forcedFight=ff}})()""")
+    check(len(details)==8,'兩種妖丹、丹藥分類、靈石名、得失與守孝淨額、前情18條及HP取整')
+    care=ev(r"""(()=>{const old=S,prior=Math.random,home=TOURS.find(a=>a.id==='home'),list=[];
+      try{
+        for(const [race,id,j] of [['ren','jx_j00px2',1],['yao','hv母親還住在村尾那',0]]){
+          S=Object.assign(newChar('故里'),{realm:1,stage:0,race,m:24,day:10,age:216,xj:50,bag:{},fate:{id:'free'}});
+          curArea=home;curEv=pickEvent(home);
+          if(curEv.id!==id)throw Error(curEv.id);
+          Math.random=()=>.19;
+          evTripMark(home,curEv);evMark(curEv);
+          choose(j,true);list.push([S.xj,!!$('card').textContent.includes('機緣：')]);closeModal();
+        }
+        return list;
+      }finally{Math.random=prior;S=old;curArea=curEv=null}})()""")
+    check(care==[[53,False],[58,False]],f'母親心境保留 {care}')
     check(not errs, f'無腳本錯誤 {errs}')
     b.close()
 sys.exit(1 if fails else 0)

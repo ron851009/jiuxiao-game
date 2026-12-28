@@ -63,7 +63,7 @@ function petTrailHint(){
     const state=S.realm<r||!a.ok()?'待境界與地點開放':!petTrailOpen(sp,a)?'待雪蓮崖故事結束':left>0?'再過 '+left+' 日':'可尋訪';
     tips.push(PETS[sp].n+'（'+a.n+'，'+state+'）');
   }
-  return tips.length?'<br><span class="gold">同族幼獸蹤跡　'+tips.join('、')+'。每次符合條件的歷練有三成機會發現一處蹤跡，幼獸從 1 級養起。</span>':'';
+  return tips.length?'<br><span class="gold">同族幼獸蹤跡　'+tips.join('、')+'。每趟進入尋訪判定時有三成機會發現蹤跡。等候一般續章時也可尋訪，休整、已到期的續章與優先事件除外。幼獸從 1 級養起。</span>':'';
 }
 function petTrailEvent(sp,id){
   const [area,,scene,action,yes,no]=PET_TRAIL[sp];

@@ -45,8 +45,10 @@ const localStorage=(()=>{
   return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
 })();
 if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
+  const backKey=previewKey+'-return',groupKey=previewKey+'-group';
+  let selected='';
   const launch=k=>{
-    try{sessionStorage.setItem(previewKey,k)}catch{alert('請允許此分頁使用暫存空間後再試。');return}
+    try{if(selected)sessionStorage.setItem(groupKey,selected);sessionStorage.setItem(previewKey,k)}catch{alert('請允許此分頁使用暫存空間後再試。');return}
     location.reload();
   };
   const chooser=document.createElement('dialog');
@@ -98,13 +100,16 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['myTurn','赫連驕初訪・這次換我來'],['whiteWolf','阿蠻初訪・大白想你了'],
          ['freeDay','陸行舟再訪・留給自己的一日'],['firstHill','許知意再訪・寫給自己的那一頁'],['swordRack','應無塵初訪・空著的半尺'],['tassel','韓烈初訪・最後一扣'],['solo','小蓮再訪・獨自採藥'],['fear','秦霜再訪・半步'],['cloudSea','陸行舟初訪・雲海'],['river','許知意初訪・書頁'],['kite','蘇晚晴再訪・放紙鳶'],['mapHome','林玄風再訪・歸途'],['porridge','小蓮初訪・栗子粥'],['spar','秦霜初訪・慢劍'],['journey','莫問再訪・遠行之前'],['tea','蘇晚晴初訪・溫茶'],['lamp','林玄風初訪・晚霞'],['season','花眠再訪・藥廬'],['rain','莫問初訪・荒坡撐傘'],['visit','花眠初訪・歷練結算']]
     }[b.dataset.group];
-    page(b.textContent,list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join(''));
+    selected=b.dataset.group;page(b.textContent,list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join(''));
   };
   const addControls=el=>{
     const row=document.createElement('div');row.className='row';row.dataset.preview='1';
     const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=e=>{e.stopPropagation();fn()};row.append(b)};
     add(previewScene?'切換試玩':'本版功能試玩',()=>{page();chooser.showModal()});
-    if(previewScene){add('重置試玩',()=>launch(previewScene));add('退出試玩',()=>location.reload())}
+    if(previewScene){add('重置試玩',()=>launch(previewScene));add('退出試玩',()=>{
+      try{sessionStorage.setItem(backKey,sessionStorage.getItem(groupKey)||'groups')}catch{}
+      location.reload();
+    })}
     el.prepend(row);
   };
   addControls(document.querySelector('.acts'));
@@ -134,7 +139,15 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     if(previewScene||card.querySelector('[data-m=introok],[data-m=begin]'))addControls(card);
   };
   new MutationObserver(decorate).observe(card,{childList:true});decorate();
-  if(!previewScene)return;
+  if(!previewScene){
+    let back;
+    try{back=sessionStorage.getItem(backKey);sessionStorage.removeItem(backKey);sessionStorage.removeItem(groupKey)}catch{}
+    if(back)setTimeout(()=>{
+      page();chooser.showModal();
+      Array.from(chooser.querySelectorAll('[data-group]')).find(b=>b.dataset.group===back)?.click();
+    },0);
+    return;
+  }
   closeModal();
   const actor=Object.assign(newChar('試玩・青禾'),{sex:'m',race:'ren',realm:1,m:12,age:204,day:0,
     flags:{explored:1},fate:{id:'free',done:true,mail:null,hist:[],nextDailyM:9999999}});

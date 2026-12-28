@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.110"}
+html.jx-test{--jx-test:"-test.111"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="青石村等候一般故事續章時，也有機會先見母親或兒時玩伴。到期的續章仍優先。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.113</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="青石村長線到期優先接續。等待一般續章時也能尋訪幼獸。修正戰報、行囊、試玩返回與故事提示。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.114</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1346,8 +1346,10 @@ const localStorage=(()=>{
   return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
 })();
 if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
+  const backKey=previewKey+'-return',groupKey=previewKey+'-group';
+  let selected='';
   const launch=k=>{
-    try{sessionStorage.setItem(previewKey,k)}catch{alert('請允許此分頁使用暫存空間後再試。');return}
+    try{if(selected)sessionStorage.setItem(groupKey,selected);sessionStorage.setItem(previewKey,k)}catch{alert('請允許此分頁使用暫存空間後再試。');return}
     location.reload();
   };
   const chooser=document.createElement('dialog');
@@ -1399,13 +1401,16 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
          ['myTurn','赫連驕初訪・這次換我來'],['whiteWolf','阿蠻初訪・大白想你了'],
          ['freeDay','陸行舟再訪・留給自己的一日'],['firstHill','許知意再訪・寫給自己的那一頁'],['swordRack','應無塵初訪・空著的半尺'],['tassel','韓烈初訪・最後一扣'],['solo','小蓮再訪・獨自採藥'],['fear','秦霜再訪・半步'],['cloudSea','陸行舟初訪・雲海'],['river','許知意初訪・書頁'],['kite','蘇晚晴再訪・放紙鳶'],['mapHome','林玄風再訪・歸途'],['porridge','小蓮初訪・栗子粥'],['spar','秦霜初訪・慢劍'],['journey','莫問再訪・遠行之前'],['tea','蘇晚晴初訪・溫茶'],['lamp','林玄風初訪・晚霞'],['season','花眠再訪・藥廬'],['rain','莫問初訪・荒坡撐傘'],['visit','花眠初訪・歷練結算']]
     }[b.dataset.group];
-    page(b.textContent,list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join(''));
+    selected=b.dataset.group;page(b.textContent,list.map(([k,t])=>`<button data-scene="${k}">${t}</button>`).join(''));
   };
   const addControls=el=>{
     const row=document.createElement('div');row.className='row';row.dataset.preview='1';
     const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=e=>{e.stopPropagation();fn()};row.append(b)};
     add(previewScene?'切換試玩':'本版功能試玩',()=>{page();chooser.showModal()});
-    if(previewScene){add('重置試玩',()=>launch(previewScene));add('退出試玩',()=>location.reload())}
+    if(previewScene){add('重置試玩',()=>launch(previewScene));add('退出試玩',()=>{
+      try{sessionStorage.setItem(backKey,sessionStorage.getItem(groupKey)||'groups')}catch{}
+      location.reload();
+    })}
     el.prepend(row);
   };
   addControls(document.querySelector('.acts'));
@@ -1435,7 +1440,15 @@ if(previewHost)document.addEventListener('DOMContentLoaded',()=>{
     if(previewScene||card.querySelector('[data-m=introok],[data-m=begin]'))addControls(card);
   };
   new MutationObserver(decorate).observe(card,{childList:true});decorate();
-  if(!previewScene)return;
+  if(!previewScene){
+    let back;
+    try{back=sessionStorage.getItem(backKey);sessionStorage.removeItem(backKey);sessionStorage.removeItem(groupKey)}catch{}
+    if(back)setTimeout(()=>{
+      page();chooser.showModal();
+      Array.from(chooser.querySelectorAll('[data-group]')).find(b=>b.dataset.group===back)?.click();
+    },0);
+    return;
+  }
   closeModal();
   const actor=Object.assign(newChar('試玩・青禾'),{sex:'m',race:'ren',realm:1,m:12,age:204,day:0,
     flags:{explored:1},fate:{id:'free',done:true,mail:null,hist:[],nextDailyM:9999999}});
@@ -2500,8 +2513,8 @@ const ITEMS={
   heal:{n:'回春丹',d:'傷勢減少六個月。',buy:90,sell:60,ok:()=>hurt(),no:'你並未受傷',use:()=>{S.inj=Math.max(0,S.inj-6);return S.inj?`傷勢減輕，尚需${S.inj}個月`:'傷勢痊癒'}},
   zjd:{n:'築基丹',d:'煉氣修士適用。下次衝擊築基成功率+20%；同一次衝關連服，藥效遞減（第二顆+10%、第三顆+5%，之後無效）。',buy:400,sell:260,ok:()=>S.realm===1,no:'只對煉氣修士有用',use:()=>{const n=S.zjdN||0,v=[20,10,5][n]||0;S.zjdN=n+1;S.ins=(S.ins||0)+v;return v?`下次衝關+${v}%${n?'（藥力漸弱）':''}`:'藥力已經飽和，再服也沒有用了。'}},
   fruit:{n:'延壽果',d:'服用後壽元+5年。',sell:150,use:()=>{S.lifeB=(S.lifeB||0)+5;const a=awaken('life',.15,true);return `壽元增至${life()}年${a?'。'+a:''}`}},
-  core1:{n:'一階妖丹',d:'一階妖獸精華，可在坊市出售。',sell:25},
-  core2:{n:'二階妖丹',d:'二階妖獸精華，價值不菲。',sell:90},
+  core1:{n:'一階妖丹',d:'可煉清心丹、回春丹、培元丹，亦可用於一階煉器、製陣及餵養靈寵。',how:'煉丹、煉器、製陣、餵養',sell:25},
+  core2:{n:'二階妖丹',d:'可煉築基丹、降塵丹、凝元丹，亦可用於二階煉器、餵養及墨麟等靈寵進化。',how:'煉丹、煉器、餵養、靈寵進化',sell:90},
   honey:{n:'靈蜂蜜',d:'清甜潤心。心境+8。',sell:12,use:()=>{S.xj=clamp(S.xj+8,0,100);return '心境+8'}},
   lingzhi:{n:'火靈芝',d:'珍稀靈藥。服用修為+400。小蓮的爺爺在等它。',sell:150,xw:400}
 };
@@ -2555,7 +2568,7 @@ const EVENTS=[
   {a:'mist',w:3,c:()=>!S.flags.lin,t:'林間血跡未乾，一名青衫修士倚樹喘息。他自稱林玄風，被妖狼所傷。',ch:[
     {t:'以丹藥相救',c:()=>['heal','qi','calm'].some(i=>has(i)),r:()=>{take(['heal','qi','calm'].find(i=>has(i)));S.flags.lin={s:'saved',m:S.m};S.karma+=2;return '你餵他服下丹藥。他記住了你的名字。'}},
     {t:'以自身靈力為他逼出妖毒（耗修為、一個月）',c:()=>!['heal','qi','calm'].some(i=>has(i)),r:()=>{const cost=Math.min(Math.floor(S.xw),Math.ceil(need()*.15));S.xw-=cost;if(!passMonth())return '';S.flags.lin={s:'saved',m:S.m};S.karma+=2;return `你耗去${cost}修為，替他逼出妖毒。一個月後他已能起身，臨別時記下了你的名字。`}},
-    {t:'取其儲物袋',r:()=>{S.stones+=120;S.flags.lin={s:'robbed',m:S.m};S.karma-=3;S.xj=Math.max(0,S.xj-5);return '你取走他的儲物袋，得靈石120。他看著你，一句話也沒說。'}},
+    {t:'取其儲物袋',r:()=>{S.stones+=120;S.flags.lin={s:'robbed',m:S.m};S.karma-=3;const before=S.xj;S.xj=Math.max(0,S.xj-5);return `你取走他的儲物袋。他看著你，一句話也沒說。靈石+120、因果-3、心境-${before-S.xj}。`}},
     {t:'離開',r:()=>{S.flags.lin={s:'left',m:S.m};return '你沒有停步。'}}]},
   {a:'mist',w:4,lv:[1,1],t:'三頭妖狼從林中包抄而來。',ch:[
     {t:()=>win(3),r:()=>{if(fight(3)){const n=rnd(2,3),g=rnd(10,30);give('core1',n);S.stones+=g;return `斬殺妖狼，取得一階妖丹${n}枚，又在狼穴拾得${g}塊靈石。`}wound(8);return '寡不敵眾，負傷突圍。'}},
@@ -2564,7 +2577,7 @@ const EVENTS=[
     {t:()=>win(5),r:()=>{if(fight(5)){give('core2',2);give('calm');return '一番死鬥，你斬下蟒首，取得二階妖丹兩枚（蟒腹一枚、巢中蛻皮裡還裹著一枚），又在巢中找到一枚清心丹。'}wound(12);S.xj=Math.max(0,S.xj-5);return '黑風蟒一尾掃來，你重傷遁走。'}},
     {t:'悄悄退走',r:()=>'你屏住氣息，退出了山澗。'}]},
   {a:'mist',w:3,t:'三名劫修攔住去路：「留下靈石，饒你不死。」',ch:[
-    {t:()=>`交出一半靈石（${Math.floor(S.stones/2)}）`,r:()=>{const n=Math.floor(S.stones/2);S.stones-=n;S.xj=Math.max(0,S.xj-3);return `你交出${n}塊靈石，忍氣吞聲地離開。`}},
+    {t:()=>`交出一半靈石（${Math.floor(S.stones/2)}）`,r:()=>{const n=Math.floor(S.stones/2);S.stones-=n;const before=S.xj;S.xj=Math.max(0,S.xj-3);return `你交出一半靈石，忍氣吞聲地離開。靈石-${n}、心境-${before-S.xj}。`}},
     {t:()=>win(4),r:()=>{if(fight(4)){const n=rnd(40,80);S.stones+=n;return `三名劫修倒地，你從他們身上搜出${n}塊靈石。`}const n=S.stones;S.stones=0;wound(8);return `你不敵受傷，${n}塊靈石盡數被奪。`}},
     {t:()=>`以神識震懾（神識${shenshi()}）`,c:()=>S.realm>=2||shenshi()>=55,r:()=>'你的神識威壓驟然放開，三人神魂一震，臉色大變拱手讓路。'}]},
   {a:'mist',w:2,t:'一面石壁刻滿模糊的劍痕，似是前人參悟所留。',ch:[
@@ -2575,7 +2588,7 @@ const EVENTS=[
     {t:'研究禁制紋路',c:()=>S.wx>=7,r:()=>{if(Math.random()*100<lk(S.wx*8))return ruinLoot();for(let i=0;i<2;i++)if(!passMonth())return '';return '你研究了三個月，仍無法看透。'}},
     {t:'離開',r:()=>'玉盒雖好，命更重要。'}]},
   {a:'ruin',w:3,t:'一具石傀儡守在墓道口，眼中亮起兩點紅光。',ch:[
-    {t:()=>win(6),r:()=>{if(fight(6)){const n=rnd(80,160);S.stones+=n;const got=Math.random()*100<lk(40);if(got)give('pei');return `傀儡崩碎，墓道內有${n}塊靈石${got?'與丹藥':''}。`}wound(12);return '傀儡力大無窮，你被一拳擊飛。'}},
+    {t:()=>win(6),r:()=>{if(fight(6)){const n=rnd(80,160);S.stones+=n;const got=Math.random()*100<lk(40);if(got)give('pei');return `傀儡崩碎，你在墓道中找到一隻錢袋。靈石+${n}。${got?'得到培元丹×1。':''}`}wound(12);return '傀儡力大無窮，你被一拳擊飛。'}},
     {t:'退走',r:()=>'你退出了墓道。'}]},
   {a:'ruin',w:2,t:'一具盤坐的骸骨，手中握著殘破手札：「吾困於築基巔峰三百年……」',ch:[
     {t:'收殮骸骨',r:()=>{S.karma++;S.xj=clamp(S.xj+8,0,100);return '你將他葬在遺跡外。心中一片澄明，心境+8。'}},
@@ -2584,7 +2597,7 @@ const EVENTS=[
     {t:'與他敘舊',r:()=>{S.flags.linDone=1;give(S.realm===1?'zjd':'pei');give('calm',2);return `林玄風取出${S.realm===1?'一枚築基丹':'一枚培元丹'}和兩枚清心丹：「當年若非恩公，林某早已埋骨山林。」`}}]},
   {a:'*',w:0,pri:1,c:()=>S.flags.lin?.s==='robbed'&&!S.flags.linDone&&S.m-S.flags.lin.m>=60&&aliveNpc('lin'),t:'「當年那個儲物袋，用得可還順手？」林玄風擋在你面前，修為已不在你之下。',ch:[
     {t:()=>win(lvl()+1),r:()=>{S.flags.linDone=1;if(fight(lvl()+1)){S.stones+=100;S.karma--;return '你擊退了林玄風，從他身上又得到100塊靈石。這段仇，結得更深了。'}const n=Math.floor(S.stones/2);S.stones-=n;wound(18);return `你重傷倒地，被奪走${n}塊靈石。林玄風冷冷道：「兩清了。」`}},
-    {t:'賠罪（交出200靈石）',c:()=>S.stones>=200,r:()=>{S.flags.linDone=1;S.stones-=200;S.karma++;S.xj=Math.max(0,S.xj-5);return '你交出靈石，低頭賠罪。林玄風沉默良久，拂袖而去。'}}]},
+    {t:'賠罪（交出200靈石）',c:()=>S.stones>=200,r:()=>{S.flags.linDone=1;S.stones-=200;S.karma++;const before=S.xj;S.xj=Math.max(0,S.xj-5);return `你交出靈石，低頭賠罪。林玄風沉默良久，拂袖而去。靈石-200、心境-${before-S.xj}。`}}]},
   /* ---- 百草谷：新增 ---- */
   {a:'valley',w:2,lv:[0,1],t:'村裡的少年追著一隻靈雞滿谷跑，眼看就要摔下山坡。',ch:[
     {t:'幫他抓雞',r:()=>{S.karma++;S.stones+=5;return '你一把撈住靈雞。少年千恩萬謝，把攢了半年的5塊靈石塞給你。'}},
@@ -2688,7 +2701,7 @@ const TEV=[
     {t:'花一個月修好它',r:()=>{if(!passMonth())return '';S.xj=clamp(S.xj+6,0,100);return '修屋的那個月，你睡得特別好。心境+6。'}},
     {t:'就讓它這樣吧',r:()=>'你在院子裡站了一會兒就走了。'}]},
   {a:'home',w:0,pri:1,c:()=>(S.flags.dog||0)===0,t:'村口大樹下，兒時玩伴王二狗正在放牛：「聽說你上山修仙了？修仙好玩嗎？」',ch:[
-    {t:'跟他一起放一天牛',r:()=>{S.flags.dog=1;S.xj=clamp(S.xj+5,0,100);return '二狗說他想娶隔壁的阿秀。夕陽下，兩個少年躺在草地上，說了很多傻話。'}}]},
+    {t:'跟他一起放一天牛',r:()=>{S.flags.dog=1;const before=S.xj;S.xj=clamp(S.xj+5,0,100);return `二狗說他想娶隔壁的阿秀。夕陽下，兩個少年躺在草地上，說了很多傻話。心境+${S.xj-before}。`}}]},
   {a:'home',w:0,pri:1,c:()=>S.flags.dog===1&&S.age>=DOG[1]*12,t:'王二狗要成親了，新娘是阿秀。他硬拉著你：「喜酒你一定要喝！」',ch:[
     {t:'送上賀禮（20靈石）',c:()=>S.stones>=20,r:()=>{S.flags.dog=2;S.stones-=20;S.karma++;S.xj=clamp(S.xj+6,0,100);return '二狗喝得滿臉通紅，一直說你是他這輩子最好的兄弟。'}},
     {t:'喝杯酒就走',r:()=>{S.flags.dog=2;return '你喝了一杯就悄悄離席。屋裡的笑聲，好像離你很遠。'}}]},
@@ -2740,7 +2753,7 @@ const TEV=[
     {t:'答應除妖',r:()=>{addQuest('demon');return '你得在一年內再往北來，除掉這個禍害。'}},
     {t:'愛莫能助',r:()=>{S.qdone.demon=-1;S.karma--;return '村長的哭聲一直跟著你出了村。'}}]},
   {a:'north',w:0,pri:1,c:()=>qOn('demon'),t:'你摸進村後山洞。黑暗中，一雙綠瑩瑩的眼睛亮了起來。',ch:[
-    {t:()=>win(S.realm>=2?3:5),r:()=>{if(fight(S.realm>=2?3:5)){endQuest('demon',true);S.stones+=qRew(80);S.fame+=3;S.karma+=2;return '妖物伏誅。全村老小送你到村口，硬塞給你一袋靈石。名聲+3。'}wound(10);return '妖物兇悍，你負傷退出山洞。期限之內還能再來。'}}]},
+    {t:()=>win(S.realm>=2?3:5),r:()=>{if(fight(S.realm>=2?3:5)){endQuest('demon',true);const paid=qRew(80);S.stones+=paid;S.fame+=3;S.karma+=2;return `妖物伏誅。全村老小送你到村口，硬塞給你一袋靈石。靈石+${paid}、名聲+3、因果+2。`}wound(10);return '妖物兇悍，你負傷退出山洞。期限之內還能再來。'}}]},
   /* 不分方向 */
   {a:'tour',w:0,qo:1,c:()=>qFree('child'),t:'一個婦人哭著拉住你：「我家狗娃跑進百草谷，三天沒回來了！」',ch:[
     {t:'答應去找',r:()=>{addQuest('child');return '你得在三個月內去百草谷把孩子找回來。'}},
@@ -2866,7 +2879,7 @@ function choose(j,force){
   if(!S.dead&&curTask)r=tkJoin(r,taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0));
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/、?心境\+\d+。?/g,'').replace(/（）/g,'')+'\n'+fieldReward()}
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&!['jx_j00px2','hv母親還住在村尾那','jx_pi4na1'].includes(ev.id)&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/、?心境\+\d+。?/g,'').replace(/（）/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
   if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
@@ -2947,7 +2960,7 @@ const BAG_CATS=[['pills','丹藥・靈果'],['tal','符籙・陣盤'],['book','�
 function bagCat(id){
   const it=ITEMS[id]||{},b=typeof pqBase==='function'?pqBase(id):id;
   if(['herb','ginseng','lingzhi','lotus','honey'].includes(b))return 'mat';
-  if(it.xw||it.dan||['qi','heal','calm','zjd','pei','nyd','dhd','yyd','jcd','shenxu','shenxin','shenyu','fruit'].includes(b))return 'pills';
+  if(it.xw||it.dan||['qi','heal','calm','zjd','pei','nyd','dhd','yyd','jcd','shenxu','shenxin','shenyu','poxu','wanshou','fruit'].includes(b))return 'pills';
   if(it.rd||it.book||['fbook','zpu'].includes(id)||id.startsWith('sd_')||id.startsWith('gf'))return 'book';
   if(it.tal||it.pan||id==='canpan'||id.startsWith('zp')||['fz1','fz2','fz3','ink'].includes(id)||['huo','lei','dun','hus','pj','shx','tl','fy','qx','dhf'].includes(b))return 'tal';
   if(['iron','copper','meteor','leimu','star','dscale','tgy'].includes(id)||it.how==='煉器材料')return 'ore';
@@ -3114,7 +3127,7 @@ const BEV=[
     {t:'避其鋒芒',r:()=>'你伏在岩下，直到雕王的影子遠去。'}]},
   {a:'beast',w:3,t:'絕壁上開著一株千年雪蓮，崖底盤著一條冰蛟。',ch:[
     {t:()=>win(12),r:()=>{if(fight(12)){give('lotus');give('core3');return '冰蛟伏誅，雪蓮到手，另得三階妖丹一枚。'}wound(12);return '冰蛟寒氣入骨，你負傷而退。'}},
-    {t:'攀崖暗取',r:()=>{if(Math.random()*100<lk(30+S.gg*5)){give('lotus');return '你貼著絕壁攀上去，冰蛟始終沒有察覺。'}wound(8);return '腳下一滑，驚動冰蛟，負傷逃走。'}}]},
+    {t:'攀崖暗取',r:()=>{if(Math.random()*100<lk(30+S.gg*5)){give('lotus');return '你貼著絕壁攀上去，冰蛟始終沒有察覺。得到千年雪蓮×1。'}wound(8);return '腳下一滑，驚動冰蛟，負傷逃走。'}}]},
   {a:'beast',w:2,t:'一名狐族女子攔住你：「我族幼崽從未傷人，求仙師高抬貴手。」她身後躲著幾隻小狐。',ch:[
     {t:'放她們走',r:()=>{S.karma+=2;if(Math.random()*100<lk(50)){give('star');return '狐女留下一撮星辰砂作為謝禮，帶著幼崽隱入山林。'}return '狐女深深一拜，帶著幼崽隱入山林。'}},
     {t:'斬妖除魔',r:()=>{give('core3',2);S.karma-=3;S.xj=Math.max(0,S.xj-8);return '你取得三階妖丹兩枚。小狐的哭聲，你很久都忘不掉。心境−8。'}}]},
@@ -3244,7 +3257,7 @@ function renderEvent(){
     if(own.length)bar=`<div class="talbar"><small>祭符：</small>${own.map(id=>`<button data-m="arm" data-id="${id}" class="${S.armed===id?'on':''}">${ITEMS[id].n}×${S.bag[id]}</button>`).join('')}</div>`;
   }
   const dunBtn=(ev.noDun||area?.org||area?.gd)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
-  const [prev,body]=storyDisplay(gx(ev._lead||tripRecap(area,ev)),gx(ev.t));
+  const [prev,body]=storyDisplay(gx(ev._lead||tripRecap(area,ev)),gx(ev.t),ev);
   const lead=prev?`<div class="storyPrev">${esc(prev).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
   const story=tripPool(area)&&ev.tnId?('・'+esc(TNP[ev.tnId].n)):'';
   modal(`<h3>${area.n}${story}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${body.split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
@@ -4446,7 +4459,7 @@ function startBattle(j,fe){quickF=0;
   const fi=foeInfo(ev,fe),name=fi.n;lastFoeK=fi.k;
   const {mmp,h:hp0,m:mp0}=btStart0();
   const emhp=gd?gd.hp:rl.hp||(curEv?.dabiBoss?125:100);
-  BT={j,p,sp:(gd||rl).win/100,...(rl?.atk?{atk:rl.atk,k:rl.k}:{}),...(gd?{atk:gd.atk,k:gd.k,gd:{...ev.gd}}:{}),name,kind:fi.k,boss:!!gd||isBoss(fe.e),rk:!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${(gd||rl).win}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
+  BT={j,p,injBefore:S.inj||0,sp:(gd||rl).win/100,...(rl?.atk?{atk:rl.atk,k:rl.k}:{}),...(gd?{atk:gd.atk,k:gd.k,gd:{...ev.gd}}:{}),name,kind:fi.k,boss:!!gd||isBoss(fe.e),rk:!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?beastRk(lastOdds.e):0,mmp,el:fe.el||curEl,hp:hp0,mp:mp0,ehp:emhp,emhp,charge:0,weak:1,turn:0,ally:fe.ally?{n:typeof fe.ally.n==='function'?fe.ally.n():fe.ally.n,v:fe.ally.v,hits:0}:null,log:[`${name}${!gd&&(fi.k==='b'||ev?.beast&&!ev.foe)&&!isBoss(fe.e)?`（${BEAST_RK[beastRk(lastOdds.e)]}階妖獸）`:''}${FK[fi.k].open}。這一戰的勝算約${(gd||rl).win}%。${hp0<100||mp0<mmp?`（連戰調息後：生命${hp0}、靈力${mp0}）`:''}`],used:false};
   nextIntent();renderBattle();syncJudBT();save();
 }
 const bv=()=>{const r=Math.random();return r<.12?0:r<.24?1.8:.5+Math.random()},bpr=()=>{const p=Math.min(.97,Math.max(.03,BT.p));return p/(1-p)};
@@ -4487,19 +4500,19 @@ function battleAct(a){
   if(a==='flee'){if(curEv?.noDun)return;const f=fleeRate(b);if(b.yin>0||Math.random()*100<f){endBattle('fled',`你抓住空隙抽身而退，${fk().flee(b.name)}。`);return}b.log.push('你想逃，卻被攔了下來！')}
   else if(a==='atk'){dmg=pdmg();b.log.push(dmg?`你出手攻擊，${dmg>30?'正中要害，':''}造成${hitShown(b,dmg)}點傷害。`:`你出手攻擊，${fk().dodge(b.name)}。`)}
   else if(a==='skill'){if(b.mp<30)return;b.mp-=30;b.used=true;dmg=pdmg()*sm*(sel&&KE[sel]===b.el?1.3:1)*(hasT('fight')?1.3:1)*(xsN('qm')>=3?1.15:1);
-    let x='';if(S.gf==='qingmu'||S.gf==='xuesha'){b.hp=Math.min(100,b.hp+10);x='，回復10點生命'}if(S.gf==='xuanming'){b.weak=.7;x=`，寒氣侵入${b.name}${['o','c','e','t','d'].includes(b.kind)?'':(b.kind==='s'?'的魂體':'經脈')}`}
+    let x='';if(S.gf==='qingmu'||S.gf==='xuesha'){const old=Math.round(b.hp);b.hp=Math.min(100,b.hp+10);x='，回復'+(Math.round(b.hp)-old)+'點生命'}if(S.gf==='xuanming'){b.weak=.7;x=`，寒氣侵入${b.name}${['o','c','e','t','d'].includes(b.kind)?'':(b.kind==='s'?'的魂體':'經脈')}`}
     b.log.push(dmg?`你施展「${sn}」，造成${hitShown(b,dmg)}點傷害${x}。`:`你施展「${sn}」，卻${fk().dodge(b.name)}${x}。`)}
   else if(a==='gx'){if(!b.gd||b.gd.used)return;dmg=gdAct(b)}
   else if(a==='pet'){const p=actPet();if(!p||b.petUsed)return;b.petUsed=1;dmg=pdmg()*(1+p.st*.5+p.lv*.05)*(hasT('yuling')?1.3:1);b.log.push(dmg?`${petN(p)}撲了上去，造成${hitShown(b,dmg)}點傷害。`:`${petN(p)}撲了上去，卻撲了個空。`)}
   else if(a==='def'){b.def=true;b.mp=Math.min(b.mmp||100,b.mp+20);b.log.push('你運功護體，嚴陣以待。')}
-  else if(a==='pill'){if(!has('heal'))return;const qk=pqBestKey('heal'),hv=Math.round(35*PQM[pqGrade(qk)]);S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];b.hp=Math.min(100,b.hp+hv);b.log.push(`你服下${ITEMS[qk].n}，回復${hv}點生命。`);}
+  else if(a==='pill'){if(!has('heal'))return;const qk=pqBestKey('heal'),hv=Math.round(35*PQM[pqGrade(qk)]);S.bag[qk]--;if(S.bag[qk]<=0)delete S.bag[qk];const old=Math.round(b.hp);b.hp=Math.min(100,b.hp+hv);b.log.push(`你服下${ITEMS[qk].n}，回復${Math.round(b.hp)-old}點生命。`);}
   else if(a.startsWith('z:')){const id=a.slice(2);if(!has(id))return;take(id);
     if(id==='zp1'){b.stun=2;b.log.push(`你擲出困敵陣盤，陣光一閃，${b.name}被鎮在原地。`)}
     else if(id==='zp2'){b.sha=4;b.log.push('殺陣展開，陣中劍氣縱橫。')}
     else if(id==='zp3'){b.shou=3;b.log.push('守陣升起，一層光幕擋在你身前。')}
     else if(id==='zp4'){b.yin=3;b.log.push('隱匿陣展開，你的身形在陣中忽明忽暗。')}
     else if(id==='zp5'){b.ehp=0;b.log.push('破禁陣盤落地，禁制的陣紋一圈圈熄滅。')}}
-  else if(a.startsWith('t:')){const id=a.slice(2);if(!(S.bag[id]>0))return;S.bag[id]--;if(S.bag[id]<=0)delete S.bag[id];if(pqBase(id)==='fy'){const g=pqGrade(id);if(b.boss){b.ehp=Math.max(1,b.ehp-[0,25,50,60][g]);b.log.push(`你祭出${ITEMS[id].n}，金光鎖住了${b.name}——${fk().pn}太強了，封不住，卻也元氣大傷。`)}else if(g>=2){b.ehp=0;b.log.push(`你祭出${ITEMS[id].n}，金光封住了${b.name}！`)}else{b.ehp=Math.max(1,b.ehp-60);b.log.push(`你祭出${ITEMS[id].n}，金光只鎖住了${b.name}半身，${fk().pn}掙扎著還沒倒下。`)}}else{dmg=pdmg()*(1+ITEMS[id].atk/25);b.log.push(`你祭出${ITEMS[id].n}，造成${hitShown(b,dmg)}點傷害。`)}}
+  else if(a.startsWith('t:')){const id=a.slice(2);if(!(S.bag[id]>0))return;S.bag[id]--;if(S.bag[id]<=0)delete S.bag[id];if(pqBase(id)==='fy'){const old=Math.round(b.ehp),g=pqGrade(id);if(b.boss){b.ehp=Math.max(1,b.ehp-[0,25,50,60][g]);b.log.push(`你祭出${ITEMS[id].n}，金光鎖住了${b.name}——${fk().pn}太強了，封不住，卻也元氣大傷。`)}else if(g>=2){b.ehp=0;b.log.push(`你祭出${ITEMS[id].n}，金光封住了${b.name}！`)}else{b.ehp=Math.max(1,b.ehp-60);b.log.push(`你祭出${ITEMS[id].n}，金光只鎖住了${b.name}半身，${fk().pn}掙扎著還沒倒下。`)}b.log[b.log.length-1]+=`造成${old-Math.round(b.ehp)}點傷害。`}else{dmg=pdmg()*(1+ITEMS[id].atk/25);b.log.push(`你祭出${ITEMS[id].n}，造成${hitShown(b,dmg)}點傷害。`)}}
   if(dmg&&enemyGuards(b)){dmg*=.5;b.log[b.log.length-1]+=`（${b.name}${fk().ints[2].split('，')[0]}，傷害減半）`}
   b.ehp-=dmg;
   if(b.sha>0&&b.ehp>0){b.sha--;const sd=pdmg()*.5,shown=hpDrop(b.ehp,sd);b.ehp-=sd;b.log.push(`殺陣運轉，劍氣絞向${b.name}，造成${shown}點傷害。`)}
@@ -4509,7 +4522,7 @@ function battleAct(a){
   if(k==='atk')ed=edmg();else if(k==='rage')ed=edmg()*1.5;else if(k==='smash')ed=edmg()*2.3;
   if(k==='charge')b.charge=1;if(k==='smash')b.charge=0;
   ed*=(b.def?.4:1)*b.weak*(b.shou>0?.4:1);if(ed&&b.yin>0&&chk(50)){ed=0;b.log.push(`${b.name}${fk().miss}——隱匿陣扭曲了你的身形。`)}
-  if(ed){b.hp-=ed;const K=fk();b.log.push(`${b.name}${k==='smash'?K.big:k==='rage'?K.rage:K.hit}，你受到${Math.round(ed)}點傷害。`)}
+  if(ed){const shown=hpDrop(b.hp,ed);b.hp-=ed;const K=fk();b.log.push(`${b.name}${k==='smash'?K.big:k==='rage'?K.rage:K.hit}，你受到${shown}點傷害。`)}
   else if(k==='charge')b.log.push(`${b.name}${fk().ints[1].split('——')[0]}。`);
   else if((k==='atk'||k==='rage'||k==='smash')&&!(b.yin>0))b.log.push(`${b.name}${fk().miss}。`);
   if(b.hp<=0&&S.flags?.craneFreed&&!S.flags.craneSaved&&['beast','lake'].includes(curArea?.id)&&!curEv?.noDun){S.flags.craneSaved=1;endBattle('fled','生死一線之際，雲端忽然傳來一聲清越鶴鳴——當年你在邊城荒灘放生的墨羽玄鶴俯衝而下，振翅捲起罡風替你逼退強敵，載著你無傷脫離險境！');return}
@@ -7561,6 +7574,16 @@ const mwB=()=>S.race==='mo'?(S.mw||0)*3:0;
 /* 專屬故事線 */
 const rcOk=(r,s,rl,gap=24)=>S.race===r&&(S.rc||0)===s&&S.realm>=rl&&S.m-(S.rcm||0)>=gap;
 const rcNext=()=>{S.rc=(S.rc||0)+1;S.rcm=S.m};
+// 三次歲末的因果消長在守孝結算之前，格內只列淨變動。
+function mournYears(text){
+  rcNext();const before=S.karma||0;
+  if(!pm(36))return '';
+  const during=(S.karma||0)-before,x=S.xj;
+  S.karma=(S.karma||0)+1;S.xj=clamp(x+15,0,100);
+  const total=S.karma-before;
+  if(during)text+=`三年間因果${during>0?'增加':'減少'}了${Math.abs(during)}點，守孝另添一點善緣。`;
+  return text+`心境+${S.xj-x}、因果${total>=0?'+':''}${total}。`;
+}
 function pm(n){for(let i=0;i<n;i++)if(!passMonth())return false;return true}
 const RV=(a,c,t,ch,x={})=>EVENTS.push({a,w:0,pri:1,c,t,ch,...x});
 /* 人族・凡人的根 */
@@ -7569,7 +7592,7 @@ RV('home',()=>rcOk('ren',0,1,0),'你回到青石村。母親的頭髮白了大�
   {t:'留下一枚丹藥，說會常回來',r:()=>{rcNext();S.flags.rKin=0;S.xj=clamp(S.xj+3,0,100);return '她把丹藥用紅布包了起來，說要留著。你知道她捨不得吃。心境+3。'}},
   {t:'天亮就走',r:()=>{rcNext();S.flags.rKin=-1;return '你沒有回答。天還沒亮，你就上路了。'}}]);
 RV('home',()=>rcOk('ren',1,2,120),'村口掛著白燈籠。鄰居說，你母親走了，走前一直望著山的方向。',[
-  {t:'守孝三年',r:()=>{rcNext();if(!pm(36))return '';S.xj=clamp(S.xj+15,0,100);S.karma=(S.karma||0)+1;return `你在墳邊結廬三年。${S.flags.rKin===1?'想起那半年，你並不後悔。':'你一直在想，當年為什麼不多留幾天。'}心境+15、因果+1。`}},
+  {t:'守孝三年',r:()=>mournYears(`你在墳邊結廬三年。${S.flags.rKin===1?'想起那半年，你並不後悔。':'你一直在想，當年為什麼不多留幾天。'}`)},
   {t:'立碑之後離開',r:()=>{rcNext();if(S.flags.rKin===-1){S.demon=(S.demon||0)+1;return '你在碑前站了一夜。那個天沒亮就離開的早晨，成了你的心魔。心魔+1。'}S.xj=clamp(S.xj+5,0,100);return '你親手刻下碑文，然後轉身上山。心境+5。'}}]);
 RV('east',()=>rcOk('ren',2,2),'渡口擠滿了逃難的凡人。北邊兩國開戰，亂兵正往這裡來。修士有規矩：不得插手凡俗之爭。',[
   {t:()=>`出手擋住亂兵（勝算${odds(lvl()-1)}%）`,r:()=>{rcNext();if(fight(lvl()-1)){S.karma=(S.karma||0)+2;S.fame=(S.fame||0)+1;const x=inSect()&&!S.org.guest&&!isEvil()?lose(30)+'宗門知道後，罰了你。':'';return `亂兵退了。那天之後，渡口的人都叫你「仙長」。因果+2、名聲+1。${x}`}wound(6);return '你攔下了一批，卻攔不住全部。你帶傷護著最後一船人離開。'}},
@@ -13868,7 +13891,7 @@ C 給寺裡捐一筆錢|小沙彌說，他會繼續放生。|pay2 karma+2 xj+4
 
 TN('east','en_qiushui','秋水','渡口的繡娘',`
 # 1
-渡口的繡娘秋水繡的鴛鴦像是會飛，可她自己一個人住。鄰居說，她的未婚夫進京趕考，考中了，娶了尚書的女兒，五年沒回來了。她還在等。
+清河渡口的繡攤上，一對鴛鴦像要飛出繡框。繡娘秋水替人繡了一床又一床喜被，自己卻始終獨居。鄰居說，她的未婚夫進京趕考，考中了，娶了尚書的女兒，五年沒回來了。她還在等。
 C 買一幅她的繡品|她繡的是一對鴛鴦，其中一隻的眼睛沒有繡完。|pay1 set:a
 S wx 25|跟她聊聊|她說，她不是在等他，她是在等自己想通。|xj+3 set:ab|她不想說。|set:a
 C 不打擾|你看見她的窗口一直亮到深夜。|
@@ -15737,7 +15760,7 @@ function petTrailHint(){
     const state=S.realm<r||!a.ok()?'待境界與地點開放':!petTrailOpen(sp,a)?'待雪蓮崖故事結束':left>0?'再過 '+left+' 日':'可尋訪';
     tips.push(PETS[sp].n+'（'+a.n+'，'+state+'）');
   }
-  return tips.length?'<br><span class="gold">同族幼獸蹤跡　'+tips.join('、')+'。每次符合條件的歷練有三成機會發現一處蹤跡，幼獸從 1 級養起。</span>':'';
+  return tips.length?'<br><span class="gold">同族幼獸蹤跡　'+tips.join('、')+'。每趟進入尋訪判定時有三成機會發現蹤跡。等候一般續章時也可尋訪，休整、已到期的續章與優先事件除外。幼獸從 1 級養起。</span>':'';
 }
 function petTrailEvent(sp,id){
   const [area,,scene,action,yes,no]=PET_TRAIL[sp];
@@ -17213,10 +17236,34 @@ function tripThread(area){
   return x.hold&&x.e.tnGap<=6&&x.due>svClock()&&eventCastAlive(x.e)?x:null;
 }
 // 僅合併相鄰的完整重句，保留日期、選擇結果與存檔原文。
-function storyDisplay(prev,body){
+// 只處理逐條核過的分支。完整的前情仍在存檔裡，正文或前情改變時保留兩者。
+const recapOverlap={
+  nt_mist_609:[3,'水桶裡躺著一隻舊撥浪鼓。','倒提上來的水桶裡躺著一'],
+  nt_mist_601:[3,'圖被另一把鎬釘住。','伸出去的礦圖被另一把鎬'],
+  nt_mist_516:[2,'整座山沉進夢裡。','你隨老樹吐納，整座山沉'],
+  nt_mist_408:[3,'樹根抱著一把斷刀。','樹根抱著一把斷刀，正是'],
+  nt_mist_308:[3,'兩張嘴同時喊娘。','兩張嘴同時喊娘，連聲音'],
+  nt_beast_606:[3,'一粒沙落成城門。','你送去的一粒沙落成城門'],
+  nt_beast_516:[3,'每粒砂都能接住一根草。','你剝下的一小把石屑托住'],
+  nt_beast_509:[3,'沒了名字就收不到香火。','山靈說，沒了名字就收不'],
+  nt_beast_414:[2,'第七聲始終沒來。','你等了又等，第七聲始終'],
+  nt_beast_408:[2,'內側刻著歸期。','門閂內側刻著歸期，早就'],
+  nt_mist_314:[2,'連皮厚的熊也只傷一寸。','連皮厚的熊也只傷了一寸'],
+  nt_beast_614:[3,'叫聲引來巡夜的蛇。','分巢時的哭聲引來巡夜的'],
+  nt_beast_515:[3,'群犬嗅出十幾條路。','幾滴山外的雨讓群犬嗅出'],
+  nt_beast_603:[3,'尚有一半能作種。','剝開穀殼一看，還有一半'],
+  en_lu:[3,'他推開你：「你攔得住我今天，攔不住我明天。」他一個人上了山。','你聽說獨眼魯一個人上了'],
+  nt_north_s92:[3,'上面刻滿替補者的姓。','碑陰刻滿替補者的姓，石'],
+  nt_mist_411:[3,'一條酒線通往廢窯。','一線酒痕通往廢窯。老人'],
+  nt_north_s57:[2,'老人補上了最後兩字，兩邊都要求看原墨。','老人補上的兩個字，兩邊'],
+};
+function storyDisplay(prev,body,ev){
   if(!prev||!body)return [prev,body];
   const history=prev.replace(/^(?:上回|\d+ (?:年|個月)前)，/,'').trim();
-  const start=body.trimStart();
+  const start=body.trimStart(),pair=recapOverlap[ev?.tnId];
+  if(pair&&ev.tnSeg===pair[0]&&history===pair[1]&&start.startsWith(pair[2])){
+    return [ev.tnId==='en_lu'?prev.slice(0,prev.lastIndexOf('他一個人上了山。')):'',body];
+  }
   // 優先處理多句組成的一整段。舊紀錄截在半句時，保留正文的完整版本。
   const para=start.split('\n',1)[0].trimEnd();
   if(history.endsWith('…')&&history.length>=61&&para.startsWith(history.slice(0,-1))){
@@ -17335,6 +17382,12 @@ function evTripPick(area){
   if(tripPool(area)){
     tripMigrate(area);
     const active=tripThread(area);
+    // 長線等候時會讓出 thread。回村按到期日接回，仍逐條檢查境界、人物與分支。
+    if(area.id==='home'){
+      const due=stList(area).filter(x=>x.ready&&x.e.tnGap>=ST_LONG&&tripOrdinary(x.e))
+        .sort((a,b)=>a.due-b.due);
+      if(due.length)return due[0].e;
+    }
     if(active?.ready)return active.e;
     // 普通續章等候期間，先查本來就合格的返鄉首遇，再安排日常。
     if(area.id==='home'&&(!active||tripOrdinary(active.e))&&!evRest(area)){
@@ -17345,7 +17398,13 @@ function evTripPick(area){
         if(companion)return companion;
       }
     }
-    if(active)return tripDaily(area);
+    if(active){
+      // 一般故事尚在等候時，這一趟原本直接回到日常。命中或落空都不再擲第二次。
+      if(tripOrdinary(active.e)&&!area.tour&&!evRest(area)&&!lampReady(area)){
+        const trail=petTrailDraw(area);if(trail)return trail;
+      }
+      return tripDaily(area);
+    }
   }
   const boss=EVENTS.find(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e));if(boss&&S.recent[0]!==boss.id&&Math.random()<.75)return boss;
   const at=e=>inArea(e,area)||e.a==='any',ban=e=>evLakeBan(area,e);
@@ -36990,7 +37049,7 @@ C[!d] 解開繩結，請大家分背書卷|眾人一人挾一卷，石板慢慢�
 `);
 TN('ruin','nt_ruin_g040','最後一柄廢劍','古修遺跡・築基',`
 # 1 r=2 gap=1
-鑄劍人把斷劍往掌心一放。「刃上有血，柄上有咬痕。你要先聽哪一頭的故事？」
+古墓外的鑄劍爐還熱著。你拾起最後一柄廢劍，墓牆上便映出兩個模糊的人影。鑄劍人指著帶血的殘刃和滿是齒痕的劍柄：「補好哪一頭，就能看清那一頭發生的事。只剩這點鐵，你想留下哪一頭？」
 C 熔掉舊劍柄，補齊殘缺的劍尖|刃一齊，岩壁上的兩人又各退了三步，準備重打那一劍。|pct1 set:a
 C 重鑄劍柄|殘刃垂下來，一隻缺了指頭的手正好扣住那處為他留的空。|xj+2 set:b
 
@@ -37598,7 +37657,7 @@ C[!d] 替孩子談好輪值的年限，再由他接印|師父當眾把一年換�
 `);
 TN('ruin','nt_ruin_403','寄憶','古修遺跡・元嬰',`
 # 1 r=4 gap=1
-古修遺跡的西陵，守墓人秋水請你幫她辨認一段剛從石碑裡取回的記憶。記憶中的人每晚提燈巡墓，熟悉每一把鎖，可那雙手上戴著的銅戒，秋水從沒見過。
+古修遺跡西陵的墓門旁，一名女子提燈迎你。「我叫秋水，接了西陵守墓的差事。」她請你幫她辨認一段剛從石碑裡取回的記憶。記憶中的人每晚提燈巡墓，熟悉每一把鎖，可那雙手上戴著的銅戒，秋水從沒見過。
 C 照著記憶裡的路去巡一次墓|你穿過兩道拱門，竟走到了東陵。那裡的老守墓人提著一盞同樣的燈，手上戴著銅戒。|pct1 set:a
 C 請秋水閉眼報出自己的家鄉|她說完村名，嘴裡又冒出另一個地名。你們循著名冊查去，那正是東陵老守墓人的故鄉。|xj+2 set:b
 
@@ -37606,8 +37665,8 @@ C 請秋水閉眼報出自己的家鄉|她說完村名，嘴裡又冒出另一�
 ⟦a:你帶東陵老人回到西陵，秋水聽見燈鈴便回了頭。¦*:秋水按名冊去請那位老人。見面時，他的戒指正磕在燈柄上。⟧兩人都認得碑下的名字，都說是自己親手送葬。可一個說亡者穿青，一個說穿白。
 C[a] 經兩人同意，打開空葬的衣冠棺|棺裡只疊著一件雙面袍，外青內白。老人認得領上的針腳，秋水認得袖口後補的那塊布。|xj+3 set:c
 C[!a] 經兩人同意，打開空葬的衣冠棺|棺裡只疊著一件雙面袍，外青內白。老人認得領上的針腳，秋水認得袖口後補的那塊布。|xj+2 set:c
-C[b] 問兩人各是哪年送的葬|兩個日子隔了整整三十年。老人下葬那年西陵還沒建好，秋水接手時，東陵已經被洪水沖毀了。|pct1 set:d xj+1
-C[!b] 問兩人各是哪年送的葬|兩個日子隔了整整三十年。老人下葬那年西陵還沒建好，秋水接手時，東陵已經被洪水沖毀了。|pct1 set:d
+C[b] 問兩人各是哪年送的葬|兩個日子隔了整整三十年。東陵老人送葬那年西陵還沒建好，秋水接手時，東陵已經被洪水沖毀了。|pct1 set:d xj+1
+C[!b] 問兩人各是哪年送的葬|兩個日子隔了整整三十年。東陵老人送葬那年西陵還沒建好，秋水接手時，東陵已經被洪水沖毀了。|pct1 set:d
 
 # 3 r=4 gap=2
 ⟦c:你翻開雙面袍的內襯，找到一張從東陵遷葬到西陵的舊牒。¦*:你在兩次安葬的記錄中間查到一場遷葬，當年只搬來一件衣袍。⟧鐘聲響起，兩人都想替墓主引路。秋水怕把老人的記憶還給他，就再也走不完前半程。
@@ -38592,7 +38651,7 @@ C 用掌心敲出第五拍，回應猿群|猿王衝你深深一揖，族中最�
 C 讓鼓皮記下猿群敲出的四聲|入夜再摸上去，鼓底下已經有人隔著山谷敲第五聲。|xj+2 set:b
 
 # 2 r=4 gap=3
-空心果裡滾出一串乳名。猿群翻出舊譜，缺頁恰好從這一支開始。
+空心果裡滾出一串乳名。猿群翻出舊譜，缺頁恰好從這一支開始。老猿指著鼓面上一道佝僂的影子：「從前兩邊聚在一起唱歌，都是上一任猿王起調。牠走後，這影子怎麼擦也擦不掉。」
 C[a] 拿出族譜，與失散的族人逐一核對姓名|失散那支找到了。攤開族譜，名字一個挨一個對上，唯獨末頁被撕去的地方，還有人咬著牙不肯認。|xj+3 set:c
 C[!a] 拿出族譜，與失散的族人逐一核對姓名|失散那支找到了。攤開族譜，名字一個挨一個對上，唯獨末頁被撕去的地方，還有人咬著牙不肯認。|xj+2 set:c
 C[b] 先不問名姓，讓兩邊的猿群互學對方的歌|一隻跛腳的小猿聽到副歌，跌跌撞撞找到了同胞。|pct1 set:d xj+1
@@ -38794,7 +38853,7 @@ C[!d] 把這一聲留給牠的家族當暗號|祖孫的暗號沒傳出去。多�
 `);
 TN('beast','nt_beast_d01','合唱裡的獨角','萬妖嶺・元嬰',`
 # 1 r=4 gap=1
-領唱停了，犀妖還在敲。斷角底下墊了厚厚一層布。「小聲也行，只要地皮會震。後頭那幾個聽不見。」
+萬妖嶺的窄谷裡，犀群跟著領唱的號子搬家。轉過石壁，歌聲就斷了，幾頭小犀還留在岔路口。領隊要你幫忙把牠們帶回隊裡。一頭幼犀把裹著厚布的斷角敲在地上：「小聲也行，只要地皮會震。後頭那幾個聽不見。」
 C 請幼獸再用斷角敲一次|幼獸一路歪歪斜斜換位，最後把腿腳最慢的圍在中央，前後各空出一個出口。|pct1 set:a
 C 擦去斷角上的泥|缺口處那幾道紋，正是族譜裡命犀族離谷時敲的節拍。|xj+2 set:b
 
@@ -39328,7 +39387,7 @@ C[!d] 保留一片相連的鱗，讓母蛇感知幼蛇的遠行|每到遠行的�
 `);
 TN('beast','nt_beast_g071','籠中大雪','萬妖嶺・煉虛',`
 # 1 r=6 gap=1
-籠外的小孩把舌頭伸進欄杆，等雪化成一滴水。裡面也有個孩子，正踮腳把一隻小碗往外推。
+萬妖嶺旱了三個月。山腰掛著一隻鳥籠，籠裡竟有座大雪封門的村子。山下人請你取雪救急，籠裡卻有人喊：「別化光了，雪底下有蛋！」籠外的小孩把舌頭伸進欄杆，等雪化成一滴水。裡面也有個孩子，正踮腳把一隻小碗往外推。
 C 縮身鑽進籠底|一村人正在剷雪，有個孩子用碗護住一顆還在動的蛋。|pct1 set:a
 C 請山雀一趟趟往外帶冰|冰片剛融開一角，裡頭一張小喙便開始費力地啄。|xj+2 set:b
 
@@ -40167,7 +40226,7 @@ TN('east','jx_s113','逆流紙船','清河渡口・逆流紙船',`
 C 在紙船上續寫後半首曲子。|船在你手心裡轉了個圈，筆尾一顫，譜上多了個從前老愛唱錯的音。|set:a
 C 把紙上留白的一面折進船腹。|沒一會兒，那一小塊空紙就起伏起來，像有個人在底下換氣。|set:b
 # 2 r=4 gap=0
-紙船停在逆流裡。岸邊一位盲琴師彈的正是半張曲譜，彈到缺口，琴弓一直懸著。
+再到清河渡口，你看見那隻紙船逆流而上，停在石階旁。岸上的盲琴師彈的正是船上那半支曲子。曲譜斷在何處，他就停在何處，側耳聽著水聲。「以前唱到這兒，總有人接下一句。」他把身旁的七弦琴往你這邊推了推。
 C 跟著盲琴師的節拍撥弦。|盲琴師先認出節拍。你撥弦相和，琴裡有人怯怯跟了一個音，又趕緊停住。|set:c
 C 不跟著伴奏，請盲琴師獨自彈完。|琴師最後沒落指，水底卻清清楚楚有人替他補齊了那一拍。|set:d
 # 3 r=5 gap=0
@@ -43940,7 +43999,7 @@ alternate(mother,()=>!early()||past(),()=>past()?
   message('把那半頁留白',-1,'送信人走了，你還在門邊攥著筆。','你把信放回原處，半頁空白一直留到了今天。')
 ]);
 const burial=alternate(funeral,()=>!!S?.flags?.nightMourning||!!S?.flags?.nightLetter||years()>=64,()=>'守祠人從舊簿上尋出母親的葬處。你走到坡頂，碑上的字已經淺了。身後沒有送葬的隊伍，只有一路跟來的風。',[
- {t:'留在山坡上守孝三年',r:()=>{rcNext();if(!pm(36))return '';S.karma=(S.karma||0)+1;return '三回春草長過碑腳，你把鞋帶繫緊，沿舊路回山。'+XJ(15)}},
+ {t:'留在山坡上守孝三年',r:()=>mournYears('三回春草長過碑腳，你把鞋帶繫緊，沿舊路回山。')},
  {t:'把碑文補好',r:()=>{rcNext();return (S.flags.nightLetter?'你把信裡的話輕聲念了一遍。':S.flags.rKin===1?'你想起留下來陪她劈柴的那半年。':S.flags.rKin===-1?'你仍記得那個天不亮就離開的早晨。':'碑邊一抹紅，像她包起丹藥的布。')+XJ(5)}}
 ]);
 const burialOK=burial.c;
@@ -45967,7 +46026,7 @@ function pgChoice(b){
 let pgNames=null;
 function pgGain(s){
   let m=s.match(/^(?:得到|獲得|得)?([\u4e00-\u9fff]{2,10}?)\s*([+＋−-])\s*(\d+(?:\.\d+)?)(%| ?年| ?個月)?(（基礎\d+＋苦勞\d+）)?$/);
-  if(m)return {n:m[1],v:(m[2]==='+'||m[2]==='＋'?1:-1)*m[3],u:(m[4]||'').trim(),...(m[5]?{note:m[5]}:{})};
+  if(m)return {n:m[1].endsWith('靈石')?'靈石':m[1],v:(m[2]==='+'||m[2]==='＋'?1:-1)*m[3],u:(m[4]||'').trim(),...(m[5]?{note:m[5]}:{})};
   if(m=s.match(/^(?:重傷之下)?修為散失\s*(\d+)$/))return {n:'修為',v:-m[1],u:''};
   if(m=s.match(/^(?:得到|獲得|又得|另得|得)\s*(\d+)\s*塊?靈石$/))return {n:'靈石',v:+m[1],u:''};
   if(m=s.match(/^(?:你收穫了|你取到了|你取得|你採得|布包裡有|裡面有|還有|只抓到|任務完成得|得到|獲得|取得|又得|另得|得)?([^×]+?)(?:×(\d+))?$/)){
@@ -46175,6 +46234,8 @@ function btSheet(c,dock,views){
   c.append(panel);
 }
 function pgBattle(c){
+  // 讀取舊戰局時可能沒有顯示過事件頁。傷勢於離開戰鬥後才結算。
+  pgInj=BT.injBefore??S.inj??0;pgInjS=curEv;
   const b=BT,grid=c.querySelector('.bgrid'),B=[...grid.children];
   const takeBtn=k=>B.find(x=>x.dataset.id===k),group=k=>B.filter(x=>x.dataset.id.startsWith(k+':'));
   const gd=b.gd?.id,art=pgGd('bt'),stun=b.stun>0,k=stun?'stun':b.intent.k;
@@ -46210,7 +46271,7 @@ function pgBattle(c){
   const views={log:['戰報',[report]],pet:['靈寵出擊',pet?[pet]:[]],gx:['守關技',gx?[gx]:[]],pill:['服用丹藥',pill?[pill]:[]],talisman:['祭出符籙',fu],pan:['布置陣法',pan],flee:['撤退與脫身',out.length>1?out:[]]};
   const skillName=actions[1].querySelector('b').textContent;
   const strong=actions[1].querySelector('small').textContent.includes('相剋');
-  const tools=(key,name,sub,off=false)=>`<button type="button" data-du="${key}" ${off?'disabled':''}><i>${btIcon(key)}</i><span><b>${name}</b><small>${sub}</small></span></button>`;
+  const tools=(key,name,sub,off=false)=>`<button type="button" data-du="${key}" ${off?'disabled':''}><i>${btIcon(key==="panStatus"?"pan":key)}</i><span><b>${name}</b><small>${sub}</small></span></button>`;
   const companion=actPet(),petLabel=companion?esc(petN(companion)):'靈寵';
   let support='';
   if(pet||b.petUsed)support+=tools('pet',petLabel+'・靈寵',b.petUsed?'本戰已出擊':'每戰一次・可出擊',!!b.petUsed);
@@ -46221,8 +46282,16 @@ function pgBattle(c){
     views.pan[1].unshift(pgEl('<p class="gold">'+remain+'。'+(pan.length?'選擇要布置的陣法。':'已無可用陣盤。')+'</p>'));
   }
   const qty=xs=>xs.reduce((n,x)=>n+S.bag[x.dataset.id.slice(2)],0);
-  const kit=(pill?tools('pill','丹藥',pqCount('heal')+' 顆'):'')+(fu.length?tools('talisman','符籙',qty(fu)+' 張'):'')+
-    (!active&&pan.length?tools('pan','陣盤',qty(pan)+' 面'):'')+(gd?tools('gx','守關技',gx?'每戰一次':'本戰已用',!gx):'');
+  // 只記本戰出現過的類別。點擊仍由現有可用動作決定，運轉中從上排查看陣法。
+  const slots=b.toolSlots??={};
+  function slot(key,name,count,unit,running=false){
+    if(count||running)slots[key]=true;
+    if(!slots[key])return '';
+    const sub=running?'運轉中':count?count+' '+unit:'已用盡';
+    return tools(running?'panStatus':key,name,sub,running||!count);
+  }
+  const kit=slot('pill','丹藥',pill?pqCount('heal'):0,'顆')+slot('talisman','符籙',qty(fu),'張')+
+    slot('pan','陣盤',active?0:qty(pan),'面',active)+(gd?tools('gx','守關技',gx?'每戰一次':'本戰已用',!gx):'');
   dock.innerHTML=`<button type="button" class="du-line" data-du="log"><b>${b.turn?"上回戰報":"戰報"}</b><span>${esc(b.log.at(-1)||'查看戰況')}</span><em>展開 〉</em></button>
     <div class="du-aid">${support||`<span>${quick?'首回合可選速戰速決':'防禦可減傷六成，並回復 20 靈力'}</span>`}</div>
     <div class="main"></div><div class="its">${kit||'<span>本回合沒有其他道具</span>'}</div><div class="esc"></div>`;

@@ -247,6 +247,46 @@ def run(browser, screens):
         check(ev("BT.turn===1&&BT.gd.used===1&&!document.querySelector('[data-id=quick]')"),guard+' 出招一次、收起速戰')
         fit(guard+' 守關技已用')
     viewport(390,844)
+    # 耗材、傷勢與舊存檔：重開活動中的戰局，依結算後的角色資料比對。
+    for w,h in [(360,640),(390,844),(640,360)]:
+        viewport(w,h)
+        bear("S.bag={fy:1,heal:1,zp3:1}")
+        do("BT.ehp=180;BT.eMax=180;BT.intent.k='charge';renderBattle()")
+        def slots():return p.locator('.its button,.main button').evaluate_all('arr=>arr.map(b=>{let r=b.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})')
+        initial=slots()
+        select('talisman');act('t:fy')
+        expect(p.locator('[data-du=talisman]')).to_be_disabled()
+        check(initial==slots() and ev("BT.log.some(x=>x.includes('造成'+(180-BT.ehp)+'點傷害'))"),'封妖符與按鈕位置 '+str(w))
+        do("BT.intent.k='charge';BT.hp=99.7;renderBattle()")
+        select('pill');act('pill')
+        check(ev("BT.log.some(x=>x.includes('回復0點生命'))") and slots()==initial,'回春丹滿血及位置')
+        do("BT.intent.k='charge';renderBattle()")
+        select('pan');act('z:zp3')
+        check(initial==slots(),'陣盤運轉仍保留格')
+        p.reload();expect(p.locator('[data-du=talisman]')).to_be_disabled()
+        check(initial==slots(),'重開後位置')
+        fit('用盡')
+    do("window.pre111Random=Math.random;Math.random=()=>.61")
+    bear("S.bag={heal:1};")
+    check(ev("""(()=>{for(let i=0;i<50;i++){
+        const hp=90.02+i/100;BT.hp=hp;BT.intent.k='atk';BT.log=[];battleAct('def');
+        const shown=Math.round(hp)-Math.round(BT.hp);
+        if(shown&&!BT.log.some(t=>t.includes('受到'+shown+'點傷害')))return false;
+    }return true})()"""),'連續50回合敵方傷害與血條差額一致')
+    for old in [0,1]:
+        setup("S.m=24;S.age=216;S.realm=1;S.stage=0;S.inj=0;S.tn={v2_mason:{s:1,m:23,d:svClock()-9,x:0,h:[],f:'a'}};S.evT={home:{n:1,thread:'v2_mason',turn:0,i:{},c:{}}};S.rc=1")
+        tap('#h2 [data-h=tour]');tap('#card [data-m=place][data-id=home]');tap('#card [data-m=tourgo]')
+        check(ev("curEv.id==='tn_v2_mason_2'"),'石匠後山')
+        tap('#card [data-m=ch][data-i="0"]')
+        if old:do("delete BT.injBefore;save()")
+        p.reload()
+        expect(p.locator('.duel .main')).to_be_visible()
+        do("Math.random=()=>.9999")
+        act('quick')
+        inj=ev("S.inj")
+
+        check(inj>0 and ('要養 '+str(inj)+' 個月') in p.locator('#card').inner_text(),'戰中重開負傷 '+str(old))
+        p.reload();check(ev("!BT&&S.inj")==inj,'重讀不重算')
     check(not errors,'無腳本錯誤')
     ctx.close()
 

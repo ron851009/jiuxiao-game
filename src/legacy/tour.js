@@ -10,7 +10,7 @@ const TEV=[
     {t:'花一個月修好它',r:()=>{if(!passMonth())return '';S.xj=clamp(S.xj+6,0,100);return '修屋的那個月，你睡得特別好。心境+6。'}},
     {t:'就讓它這樣吧',r:()=>'你在院子裡站了一會兒就走了。'}]},
   {a:'home',w:0,pri:1,c:()=>(S.flags.dog||0)===0,t:'村口大樹下，兒時玩伴王二狗正在放牛：「聽說你上山修仙了？修仙好玩嗎？」',ch:[
-    {t:'跟他一起放一天牛',r:()=>{S.flags.dog=1;S.xj=clamp(S.xj+5,0,100);return '二狗說他想娶隔壁的阿秀。夕陽下，兩個少年躺在草地上，說了很多傻話。'}}]},
+    {t:'跟他一起放一天牛',r:()=>{S.flags.dog=1;const before=S.xj;S.xj=clamp(S.xj+5,0,100);return `二狗說他想娶隔壁的阿秀。夕陽下，兩個少年躺在草地上，說了很多傻話。心境+${S.xj-before}。`}}]},
   {a:'home',w:0,pri:1,c:()=>S.flags.dog===1&&S.age>=DOG[1]*12,t:'王二狗要成親了，新娘是阿秀。他硬拉著你：「喜酒你一定要喝！」',ch:[
     {t:'送上賀禮（20靈石）',c:()=>S.stones>=20,r:()=>{S.flags.dog=2;S.stones-=20;S.karma++;S.xj=clamp(S.xj+6,0,100);return '二狗喝得滿臉通紅，一直說你是他這輩子最好的兄弟。'}},
     {t:'喝杯酒就走',r:()=>{S.flags.dog=2;return '你喝了一杯就悄悄離席。屋裡的笑聲，好像離你很遠。'}}]},
@@ -62,7 +62,7 @@ const TEV=[
     {t:'答應除妖',r:()=>{addQuest('demon');return '你得在一年內再往北來，除掉這個禍害。'}},
     {t:'愛莫能助',r:()=>{S.qdone.demon=-1;S.karma--;return '村長的哭聲一直跟著你出了村。'}}]},
   {a:'north',w:0,pri:1,c:()=>qOn('demon'),t:'你摸進村後山洞。黑暗中，一雙綠瑩瑩的眼睛亮了起來。',ch:[
-    {t:()=>win(S.realm>=2?3:5),r:()=>{if(fight(S.realm>=2?3:5)){endQuest('demon',true);S.stones+=qRew(80);S.fame+=3;S.karma+=2;return '妖物伏誅。全村老小送你到村口，硬塞給你一袋靈石。名聲+3。'}wound(10);return '妖物兇悍，你負傷退出山洞。期限之內還能再來。'}}]},
+    {t:()=>win(S.realm>=2?3:5),r:()=>{if(fight(S.realm>=2?3:5)){endQuest('demon',true);const paid=qRew(80);S.stones+=paid;S.fame+=3;S.karma+=2;return `妖物伏誅。全村老小送你到村口，硬塞給你一袋靈石。靈石+${paid}、名聲+3、因果+2。`}wound(10);return '妖物兇悍，你負傷退出山洞。期限之內還能再來。'}}]},
   /* 不分方向 */
   {a:'tour',w:0,qo:1,c:()=>qFree('child'),t:'一個婦人哭著拉住你：「我家狗娃跑進百草谷，三天沒回來了！」',ch:[
     {t:'答應去找',r:()=>{addQuest('child');return '你得在三個月內去百草谷把孩子找回來。'}},

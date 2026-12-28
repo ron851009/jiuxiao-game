@@ -40,6 +40,8 @@ function btSheet(c,dock,views){
   c.append(panel);
 }
 function pgBattle(c){
+  // 讀取舊戰局時可能沒有顯示過事件頁。傷勢於離開戰鬥後才結算。
+  pgInj=BT.injBefore??S.inj??0;pgInjS=curEv;
   const b=BT,grid=c.querySelector('.bgrid'),B=[...grid.children];
   const takeBtn=k=>B.find(x=>x.dataset.id===k),group=k=>B.filter(x=>x.dataset.id.startsWith(k+':'));
   const gd=b.gd?.id,art=pgGd('bt'),stun=b.stun>0,k=stun?'stun':b.intent.k;
@@ -75,7 +77,7 @@ function pgBattle(c){
   const views={log:['戰報',[report]],pet:['靈寵出擊',pet?[pet]:[]],gx:['守關技',gx?[gx]:[]],pill:['服用丹藥',pill?[pill]:[]],talisman:['祭出符籙',fu],pan:['布置陣法',pan],flee:['撤退與脫身',out.length>1?out:[]]};
   const skillName=actions[1].querySelector('b').textContent;
   const strong=actions[1].querySelector('small').textContent.includes('相剋');
-  const tools=(key,name,sub,off=false)=>`<button type="button" data-du="${key}" ${off?'disabled':''}><i>${btIcon(key)}</i><span><b>${name}</b><small>${sub}</small></span></button>`;
+  const tools=(key,name,sub,off=false)=>`<button type="button" data-du="${key}" ${off?'disabled':''}><i>${btIcon(key==="panStatus"?"pan":key)}</i><span><b>${name}</b><small>${sub}</small></span></button>`;
   const companion=actPet(),petLabel=companion?esc(petN(companion)):'靈寵';
   let support='';
   if(pet||b.petUsed)support+=tools('pet',petLabel+'・靈寵',b.petUsed?'本戰已出擊':'每戰一次・可出擊',!!b.petUsed);
@@ -86,8 +88,16 @@ function pgBattle(c){
     views.pan[1].unshift(pgEl('<p class="gold">'+remain+'。'+(pan.length?'選擇要布置的陣法。':'已無可用陣盤。')+'</p>'));
   }
   const qty=xs=>xs.reduce((n,x)=>n+S.bag[x.dataset.id.slice(2)],0);
-  const kit=(pill?tools('pill','丹藥',pqCount('heal')+' 顆'):'')+(fu.length?tools('talisman','符籙',qty(fu)+' 張'):'')+
-    (!active&&pan.length?tools('pan','陣盤',qty(pan)+' 面'):'')+(gd?tools('gx','守關技',gx?'每戰一次':'本戰已用',!gx):'');
+  // 只記本戰出現過的類別。點擊仍由現有可用動作決定，運轉中從上排查看陣法。
+  const slots=b.toolSlots??={};
+  function slot(key,name,count,unit,running=false){
+    if(count||running)slots[key]=true;
+    if(!slots[key])return '';
+    const sub=running?'運轉中':count?count+' '+unit:'已用盡';
+    return tools(running?'panStatus':key,name,sub,running||!count);
+  }
+  const kit=slot('pill','丹藥',pill?pqCount('heal'):0,'顆')+slot('talisman','符籙',qty(fu),'張')+
+    slot('pan','陣盤',active?0:qty(pan),'面',active)+(gd?tools('gx','守關技',gx?'每戰一次':'本戰已用',!gx):'');
   dock.innerHTML=`<button type="button" class="du-line" data-du="log"><b>${b.turn?"上回戰報":"戰報"}</b><span>${esc(b.log.at(-1)||'查看戰況')}</span><em>展開 〉</em></button>
     <div class="du-aid">${support||`<span>${quick?'首回合可選速戰速決':'防禦可減傷六成，並回復 20 靈力'}</span>`}</div>
     <div class="main"></div><div class="its">${kit||'<span>本回合沒有其他道具</span>'}</div><div class="esc"></div>`;

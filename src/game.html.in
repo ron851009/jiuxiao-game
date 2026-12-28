@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.110"}
+html.jx-test{--jx-test:"-test.111"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="青石村等候一般故事續章時，也有機會先見母親或兒時玩伴。到期的續章仍優先。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.113</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="青石村長線到期優先接續。等待一般續章時也能尋訪幼獸。修正戰報、行囊、試玩返回與故事提示。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.114</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1702,7 +1702,7 @@ function choose(j,force){
   if(!S.dead&&curTask)r=tkJoin(r,taskEnd((S.org?.earned||0)-e0,(S.inj||0)>inj0));
   else if(!S.dead&&curArea?.storyStart!=null)practiceGain('task',curArea.storyStart,.9);
   if(!S.dead&&curArea?.org&&!curArea.dabi&&S.org&&(S.org.earned||0)-e0>=10*tier()*(tk?.cm||1)&&Math.random()<.4){const lb=inSect()?'宗門獎賞：':'書院獎賞：';r+='\n'+(Math.random()<.3?lb+'執事額外撥給你一份修煉資源。'+qy(.05):fieldReward().replace('機緣：',lb))}
-  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/、?心境\+\d+。?/g,'').replace(/（）/g,'')+'\n'+fieldReward()}
+  if(!S.dead&&curArea&&!curArea.org&&!curArea.trial&&!curArea.flee&&!curArea.jud&&!S.pendJ&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&!['jx_j00px2','hv母親還住在村尾那','jx_pi4na1'].includes(ev.id)&&S.xj>xj0&&Math.random()<.3){S.xj=xj0;r=r.replace(/、?心境\+\d+。?/g,'').replace(/（）/g,'')+'\n'+fieldReward()}
   if(S.dead)return;
   if(ev.beast&&ev.beast.lv-lvl()>=3&&!/勝算/.test(label)&&Math.random()<.3){wound(4);r+=`\n${ev.beast.n}遠比你強，緊追不捨，你帶傷才脫身。`}
   if(rewardBefore!==null&&!(ev.sv2&&c.pause)&&!ev.sv32&&!ev.fixedReward&&rewardBefore===travelOutcome()&&!/失敗|負傷|反噬|徒勞/.test(r)&&!/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label)){
@@ -1820,7 +1820,7 @@ function renderEvent(){
     if(own.length)bar=`<div class="talbar"><small>祭符：</small>${own.map(id=>`<button data-m="arm" data-id="${id}" class="${S.armed===id?'on':''}">${ITEMS[id].n}×${S.bag[id]}</button>`).join('')}</div>`;
   }
   const dunBtn=(ev.noDun||area?.org||area?.gd)?'':(isFight&&has('dun')?`<button data-m="dunch"><b>以遁地符脫身（${pqGrade(pqBestKey('dun'))===1?'下品，七成機會':'必定成功'}）</b></button>`:'')+(isFight&&modN('遁')>0?`<button data-m="artdun"><b>催動法寶遁紋脫身（必定成功）</b></button>`:'');
-  const [prev,body]=storyDisplay(gx(ev._lead||tripRecap(area,ev)),gx(ev.t));
+  const [prev,body]=storyDisplay(gx(ev._lead||tripRecap(area,ev)),gx(ev.t),ev);
   const lead=prev?`<div class="storyPrev">${esc(prev).split('\n').map(x=>`<p>${x}</p>`).join('')}</div>`:'';
   const story=tripPool(area)&&ev.tnId?('・'+esc(TNP[ev.tnId].n)):'';
   modal(`<h3>${area.n}${story}${ev.d?`<span class="dif d${ev.d}">${DN[ev.d]}</span>`:''}</h3>${lead}${body.split('\n').map(x=>`<p>${x}</p>`).join('')}${bar}<div class="pick">${chs.map(x=>`<button data-m="ch" data-i="${x.j}"><b>${gx(x.t)}</b></button>`).join('')}${dunBtn}</div>`);
@@ -2467,6 +2467,16 @@ const mwB=()=>S.race==='mo'?(S.mw||0)*3:0;
 /* 專屬故事線 */
 const rcOk=(r,s,rl,gap=24)=>S.race===r&&(S.rc||0)===s&&S.realm>=rl&&S.m-(S.rcm||0)>=gap;
 const rcNext=()=>{S.rc=(S.rc||0)+1;S.rcm=S.m};
+// 三次歲末的因果消長在守孝結算之前，格內只列淨變動。
+function mournYears(text){
+  rcNext();const before=S.karma||0;
+  if(!pm(36))return '';
+  const during=(S.karma||0)-before,x=S.xj;
+  S.karma=(S.karma||0)+1;S.xj=clamp(x+15,0,100);
+  const total=S.karma-before;
+  if(during)text+=`三年間因果${during>0?'增加':'減少'}了${Math.abs(during)}點，守孝另添一點善緣。`;
+  return text+`心境+${S.xj-x}、因果${total>=0?'+':''}${total}。`;
+}
 function pm(n){for(let i=0;i<n;i++)if(!passMonth())return false;return true}
 const RV=(a,c,t,ch,x={})=>EVENTS.push({a,w:0,pri:1,c,t,ch,...x});
 /* @jx:legacy/race */

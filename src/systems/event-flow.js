@@ -217,10 +217,34 @@ function tripThread(area){
   return x.hold&&x.e.tnGap<=6&&x.due>svClock()&&eventCastAlive(x.e)?x:null;
 }
 // 僅合併相鄰的完整重句，保留日期、選擇結果與存檔原文。
-function storyDisplay(prev,body){
+// 只處理逐條核過的分支。完整的前情仍在存檔裡，正文或前情改變時保留兩者。
+const recapOverlap={
+  nt_mist_609:[3,'水桶裡躺著一隻舊撥浪鼓。','倒提上來的水桶裡躺著一'],
+  nt_mist_601:[3,'圖被另一把鎬釘住。','伸出去的礦圖被另一把鎬'],
+  nt_mist_516:[2,'整座山沉進夢裡。','你隨老樹吐納，整座山沉'],
+  nt_mist_408:[3,'樹根抱著一把斷刀。','樹根抱著一把斷刀，正是'],
+  nt_mist_308:[3,'兩張嘴同時喊娘。','兩張嘴同時喊娘，連聲音'],
+  nt_beast_606:[3,'一粒沙落成城門。','你送去的一粒沙落成城門'],
+  nt_beast_516:[3,'每粒砂都能接住一根草。','你剝下的一小把石屑托住'],
+  nt_beast_509:[3,'沒了名字就收不到香火。','山靈說，沒了名字就收不'],
+  nt_beast_414:[2,'第七聲始終沒來。','你等了又等，第七聲始終'],
+  nt_beast_408:[2,'內側刻著歸期。','門閂內側刻著歸期，早就'],
+  nt_mist_314:[2,'連皮厚的熊也只傷一寸。','連皮厚的熊也只傷了一寸'],
+  nt_beast_614:[3,'叫聲引來巡夜的蛇。','分巢時的哭聲引來巡夜的'],
+  nt_beast_515:[3,'群犬嗅出十幾條路。','幾滴山外的雨讓群犬嗅出'],
+  nt_beast_603:[3,'尚有一半能作種。','剝開穀殼一看，還有一半'],
+  en_lu:[3,'他推開你：「你攔得住我今天，攔不住我明天。」他一個人上了山。','你聽說獨眼魯一個人上了'],
+  nt_north_s92:[3,'上面刻滿替補者的姓。','碑陰刻滿替補者的姓，石'],
+  nt_mist_411:[3,'一條酒線通往廢窯。','一線酒痕通往廢窯。老人'],
+  nt_north_s57:[2,'老人補上了最後兩字，兩邊都要求看原墨。','老人補上的兩個字，兩邊'],
+};
+function storyDisplay(prev,body,ev){
   if(!prev||!body)return [prev,body];
   const history=prev.replace(/^(?:上回|\d+ (?:年|個月)前)，/,'').trim();
-  const start=body.trimStart();
+  const start=body.trimStart(),pair=recapOverlap[ev?.tnId];
+  if(pair&&ev.tnSeg===pair[0]&&history===pair[1]&&start.startsWith(pair[2])){
+    return [ev.tnId==='en_lu'?prev.slice(0,prev.lastIndexOf('他一個人上了山。')):'',body];
+  }
   // 優先處理多句組成的一整段。舊紀錄截在半句時，保留正文的完整版本。
   const para=start.split('\n',1)[0].trimEnd();
   if(history.endsWith('…')&&history.length>=61&&para.startsWith(history.slice(0,-1))){
@@ -339,6 +363,12 @@ function evTripPick(area){
   if(tripPool(area)){
     tripMigrate(area);
     const active=tripThread(area);
+    // 長線等候時會讓出 thread。回村按到期日接回，仍逐條檢查境界、人物與分支。
+    if(area.id==='home'){
+      const due=stList(area).filter(x=>x.ready&&x.e.tnGap>=ST_LONG&&tripOrdinary(x.e))
+        .sort((a,b)=>a.due-b.due);
+      if(due.length)return due[0].e;
+    }
     if(active?.ready)return active.e;
     // 普通續章等候期間，先查本來就合格的返鄉首遇，再安排日常。
     if(area.id==='home'&&(!active||tripOrdinary(active.e))&&!evRest(area)){
@@ -349,7 +379,13 @@ function evTripPick(area){
         if(companion)return companion;
       }
     }
-    if(active)return tripDaily(area);
+    if(active){
+      // 一般故事尚在等候時，這一趟原本直接回到日常。命中或落空都不再擲第二次。
+      if(tripOrdinary(active.e)&&!area.tour&&!evRest(area)&&!lampReady(area)){
+        const trail=petTrailDraw(area);if(trail)return trail;
+      }
+      return tripDaily(area);
+    }
   }
   const boss=EVENTS.find(e=>e.foe==='九幽魔將'&&e.pri&&okEv(e));if(boss&&S.recent[0]!==boss.id&&Math.random()<.75)return boss;
   const at=e=>inArea(e,area)||e.a==='any',ban=e=>evLakeBan(area,e);

@@ -35,9 +35,12 @@ with sync_playwright() as pw:
      for(;n<140&&run.length<6;n++){
        S.realm=(i>>2)+1;S.stage=i%4;S.m++;S.xj=60;S.stones=9000;S.inj=0;S.xw=0;S.dead=false;
        const active=tripThread(ar),t=tripTurn(S.evT[a]),e=pickEvent(ar);
-       if(active&&active.ready&&e!==active.e&&e!==CHILDEV)throw Error('錯過當前 '+active.id+' '+e.id);
+       const due=a==='home'&&stList(ar).filter(x=>x.ready&&x.e.tnGap>=24&&tripOrdinary(x.e)).sort((x,y)=>x.due-y.due)[0];
+       if(due&&e!==due.e)throw Error('回村錯過已到期長線 '+due.id);
+       const trail=e.petTrail&&active&&!active.ready&&tripOrdinary(active.e)&&!ar.tour&&!evRest(ar)&&!lampReady(ar)&&!stReady(ar).length&&petTrailOpen(e.petTrail,ar);
+       if(!due&&active&&active.ready&&e!==active.e&&e!==CHILDEV)throw Error('錯過當前 '+active.id+' '+e.id);
        const visit=a==='home'&&e.family&&(!e.tnId||e.tnSeg===1)&&active&&!active.ready&&tripOrdinary(active.e)&&!evRest(ar);
-       if(active&&!active.ready&&!visit&&e!==CHILDEV&&!['r','s'].includes(evCls(e))&&e.id!=='ev_quiet')throw Error('等待插線 '+e.id);
+       if(!due&&!trail&&active&&!active.ready&&!visit&&e!==CHILDEV&&!['r','s'].includes(evCls(e))&&e.id!=='ev_quiet')throw Error('等待插線 '+e.id);
        if(e.echoId){echoShow(ar,e.echoId);closeModal();continue}
        curArea=ar;curEv=e;evTripMark(ar,e);evMark(e);
        const kind=tripKind(e),j=e.ch.findIndex(c=>!c.c||c.c());

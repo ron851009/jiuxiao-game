@@ -133,7 +133,7 @@ alternate(mother,()=>!early()||past(),()=>past()?
   message('把那半頁留白',-1,'送信人走了，你還在門邊攥著筆。','你把信放回原處，半頁空白一直留到了今天。')
 ]);
 const burial=alternate(funeral,()=>!!S?.flags?.nightMourning||!!S?.flags?.nightLetter||years()>=64,()=>'守祠人從舊簿上尋出母親的葬處。你走到坡頂，碑上的字已經淺了。身後沒有送葬的隊伍，只有一路跟來的風。',[
- {t:'留在山坡上守孝三年',r:()=>{rcNext();if(!pm(36))return '';S.karma=(S.karma||0)+1;return '三回春草長過碑腳，你把鞋帶繫緊，沿舊路回山。'+XJ(15)}},
+ {t:'留在山坡上守孝三年',r:()=>mournYears('三回春草長過碑腳，你把鞋帶繫緊，沿舊路回山。')},
  {t:'把碑文補好',r:()=>{rcNext();return (S.flags.nightLetter?'你把信裡的話輕聲念了一遍。':S.flags.rKin===1?'你想起留下來陪她劈柴的那半年。':S.flags.rKin===-1?'你仍記得那個天不亮就離開的早晨。':'碑邊一抹紅，像她包起丹藥的布。')+XJ(5)}}
 ]);
 const burialOK=burial.c;
