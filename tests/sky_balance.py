@@ -52,13 +52,13 @@ with sync_playwright() as pw:
 
  skyCommit=skyPage=skyHome=()=>{};
 
- save=render=modal=big=renderTrib=()=>{};
- const runs=[];
+ save=render=modal=big=renderTrib=()=>{};if(!$('jxSky'))document.body.insertAdjacentHTML('beforeend','<section id="jxSky"></section>');
+ const runs=[],careers=[];
  for(let n=1;n<=32;n++){
    seed=131*n;
    S={...newChar('餘燈'),gg:1,wx:1,xw:0,root:{n:'五靈根',els:'金木水火土',c:1},fame:0,race:'ren',realm:4,stage:0,xj:60,stones:300,age:3600,m:3600,sky:{at:1,top:1,hold:{0:{flags:{jyLord:1}}}},journey:{notes:[],seen:{}}};
    skySetup(S,1);
-   if(n%2)hallInit(S.journey,(n>>1)%8);
+   if(n%2){hallInit(S.journey,(n>>1)%8);hallFriends('talk',0)}
    const gather=p=>{
      const j=skyJ();
      if(inHall()&&(!hallActive(p)||S.m>=j.job.end)){
@@ -103,7 +103,19 @@ with sync_playwright() as pw:
        if(r===6&&!j.fold){gather(3);skyInsight('fold')}
        for(let a=0;a<5;a++){
          if(r===9&&j.arc.length===4)skyDao('whole');
-         if(inHall()&&!j.outcome)skyMain('mandate');skyMain('decide',0)
+         if(inHall()&&!j.outcome){
+           const a=j.arc.length;
+           if(skyPace()<[0,3,6,9,11][a])break;
+           if(j.job)hallDesk(j.job.done?'pay':'cancel');
+           if(j.rank<a){
+             for(let t=0;j.merit<hallGoals[a]&&t<20;t++){
+               hallTake(0);skyField('gather',0);hallDesk('pay')
+             }
+             hallExam('exam');hallExam('promote',a%2);ok(j.rank===a,'exam '+a);
+           }
+           skyMain('mandate');hallAid(a)
+         }
+         skyMain('decide',0)
        }
        advance();
        if(r===9)break;
@@ -114,13 +126,17 @@ with sync_playwright() as pw:
      }
      if(cap<=0||S.dead){issues.push(['failed',n,r,S.realm,S.m,S.xw,j.notes[0],S.dead]);break}
      if(r===6){
+       if(inHall()){
+         careers.push([n,j.school,j.rank,j.merit,j.registry.exams]);
+         ok(j.rank===4&&j.registry.exams.length===4&&j.outcome,'career '+n)
+       }
        S.sky.hold[1]={realm:6,journey:j};S.sky.top=S.sky.at=2;S.journey={notes:[],seen:{}};
        S.stones=600;S.xj=60;skySetup(S,2)
      }
    }
    runs.push([n,n%2?'宗門':'征界',attempts,S.m-3600,S.realm,skyJ().outcome,S.sky.crown?.step||0,!!S.dead])
  }
- return {runs,issues:issues.slice(0,2)}
+ return {runs,careers,issues:issues.slice(0,2)}
 })()`)""")
  print(report)
  assert not report['issues'] and not errors

@@ -235,6 +235,7 @@ function skyAnswer(i){
       if(j.trust[c.p]===3)reward+='熟識後又得'+skyGive(2)+'。'
     }
   }
+  hallFile(c,i,label,end);
   delete j.card;
   skyDone(e.title+' · '+label+'　'+out+reward,skyBook().lands[c.p])
 }

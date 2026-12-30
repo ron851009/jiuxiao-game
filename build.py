@@ -496,6 +496,7 @@ SYSTEM_ANCHORS = {
     'realm-words': b'const rxField=',
     'three-worlds': b'function threeGate(',
     'sky-school': b'function realmCard(',
+    'sky-dockets': b'const hallCases=',
     'sky-road': b'const skySeries=',
     'sky-realms': b'const skyAtlas=',
     'sky-nine': b'skyAtlas[2]=',

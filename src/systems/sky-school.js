@@ -90,7 +90,7 @@ function hallOffer(i){
   const list=[[i,row[0],row[1],row[2],12,10]];
   if(i===0&&(!j.vault||j.vault.length<3))list.push([7,'秘境勘查','海眼下的沉船裡藏著古水圖。把一段安全航路帶回宗門。','探明一處新區域',8,20]);
   if([0,2,5].includes(i))list.push([10+i,'急令 · 解圍','巡哨傳回求援煙信，獸群衝散了隊伍。','親自迎戰取勝或用符鎮獸',3,20]);
-  skyPage('order','<h2>'+name+'</h2>'+hallBrief()+list.map(([code,title,why,goal,months,pts])=>
+  skyPage('order','<h2>'+name+'</h2>'+hallBrief()+hallOrders(i)+list.map(([code,title,why,goal,months,pts])=>
     '<h3>'+title+'</h3><p>'+why+'</p><p>'+goal+'。'+months+' 月內交差。'+hallPayText(pts)+'</p>'+
     skyBtn('take:'+code,j.job||j.notice?'先結清在辦差事':'領令 · '+title,!j.job&&!j.notice)).join('')+skyBtn('sect','宗務堂'))
 }
@@ -121,7 +121,7 @@ function hallDesk(k,i){
   if(k==='pay'&&x?.done){
     const pts=x.points||10,bonus=skyService();
     delete j.job;j.jobs=(j.jobs||0)+1;S.stones+=8*pts;S.fame++;
-    return skyDone(hallJobTitle(x)+'交差。'+hallEarn(pts)+'名聲 +1，靈石 +'+8*pts+'。'+skyGive(0)+bonus,'宗務堂')
+    return skyDone(hallJobTitle(x)+'交差。'+hallEarn(pts)+'名聲 +1，靈石 +'+8*pts+'。'+skyGive(0)+bonus+hallHandIn(x,true),'宗務堂')
   }
   let out='<h2>宗務堂</h2>'+hallBrief()+skyBtn('exam',j.rank===4?'已任長老':'晉升'+hallRanks[j.rank+1]+' · 功績 '+hallGoals[j.rank+1],j.rank<4);
   if(!x)out+=j.notice?skyBtn('board','續辦外派委託'):skyBtn('road','地方派令 · 歷練、急令與秘境')+
@@ -130,7 +130,7 @@ function hallDesk(k,i){
     const t=!x.kind||x.kind==='master';
     out+='<p>'+(t?d[0]:x.kind==='site'?hallRoutes[x.place][2]:x.kind==='vault'?'探明一處新區域':'親自降妖或耗符鎮獸')+'。'+hallPayText(x.points||10)+'</p>';
     if(t&&!x.done)out+=skyBtn('errand',x.secure?'循獸徑 · 一月':'隨隊辦差 · 兩月',S.m+(x.secure?1:2)<=x.end)+skyBtn('urgent',d[1]+' · 一月'+(d[2]>=0?'、'+skyStuff()[d[2]]+' ×1':''),skyReady(d[2])&&S.m<x.end);
-    out+=skyBtn('place:'+x.place,'持令前往'+at[x.place],hallActive(x.place))+skyBtn('pay','交差領取報酬',!!x.done)+skyBtn('cancel','交還派令 · 不領報酬')
+    out+=hallHandIn(x)+skyBtn('place:'+x.place,'持令前往'+at[x.place],hallActive(x.place))+skyBtn('pay','交差領取報酬',!!x.done)+skyBtn('cancel','交還派令 · 不領報酬')
   }
   skyPage('sect',out)
 }
@@ -140,9 +140,12 @@ function hallExam(k,i){
   if(k==='promote'&&ok&&[0,1].includes(i)&&$('jxSky').dataset.exam===String(r)){
     j.registry.exams[r]=i;j.rank++;
     if(i)S.xj=Math.min(100,S.xj+5);else S.fame+=2;
-    return skyDone(row[i+2]+'。'+(i?'你向師門交回手記，心境漸定。':'眾人簽名作證，你的處置傳遍宗門。')+'晉升'+hallRanks[j.rank]+'。','宗務堂')
+    const teacher=hallFolk[j.school][0][0];
+    const vow=r===0?'你向'+teacher+'奉茶行拜師禮，正式列入門牆。':'';
+    if(!r)j.registry.oath={teacher,m:S.m,choice:i};
+    return skyDone(vow+row[i+2]+'。'+(i?'你向師門交回手記，心境漸定。':'眾人簽名作證，你的處置傳遍宗門。')+'晉升'+hallRanks[j.rank]+'。','宗務堂')
   }
-  skyPage('exam','<h2>'+row[0]+'</h2><p>晉升'+hallRanks[r+1]+'需'+rn(min)+'，累積功績 '+hallGoals[r+1]+'。目前 '+j.merit+'。</p><p>'+row[1]+'</p>'+skyBtn('promote:0',row[2]+' · 名聲 +2',ok)+skyBtn('promote:1',row[3]+' · 心境 +5',ok));
+  skyPage('exam','<h2>'+row[0]+'</h2><p>晉升'+hallRanks[r+1]+'需'+rn(min)+'，累積功績 '+hallGoals[r+1]+'。目前 '+j.merit+'。</p><p>'+row[1]+(r===0?'通過後向'+hallFolk[j.school][0][0]+'拜師。':'')+'</p>'+skyBtn('promote:0',row[2]+' · 名聲 +2',ok)+skyBtn('promote:1',row[3]+' · 心境 +5',ok));
   $('jxSky').dataset.exam=String(r)
 }
 function hallRoute(k,i){
@@ -227,7 +230,7 @@ function hallFriends(k,i){
   const j=skyJ(),h=j.registry,L=hallFolk[j.school];
   if(k==='history'){
     const rows=j.journal.filter(x=>['宗務堂','藏經閣','貢獻堂','同門',skyBook().arc,'江湖委託','任務堂'].includes(x[1]));
-    return skyPage('history','<h2>'+schoolName()+'紀事</h2><p>'+date(h.since)+' · 登記弟子令</p>'+rows.slice(0,40).map(([m,w,t])=>'<p>'+date(m)+' · '+w+'<br>'+esc(t)+'</p>').join('')+(rows.length>40?skyBtn('journal','較早紀錄見因果簿'):''))
+    return skyPage('history','<h2>'+schoolName()+'紀事</h2><p>'+date(h.since)+' · 登記弟子令</p>'+(h.oath?'<p>'+date(h.oath.m)+' · 拜入'+esc(h.oath.teacher)+'門下</p>':'')+skyBtn('dockets:0','外派案卷與地方回信')+rows.slice(0,40).map(([m,w,t])=>'<p>'+date(m)+' · '+w+'<br>'+esc(t)+'</p>').join('')+(rows.length>40?skyBtn('journal','較早紀錄見因果簿'):''))
   }
   if(!L[i])return skyPage('friends','<h2>'+schoolName()+' · 同門</h2>'+L.map(([name],p)=>skyBtn('meet:'+p,['師尊','師門前輩','同期弟子'][p]+' · '+name+'　信任 '+h.bonds[p])).join('')+skyBtn('history','宗門紀事'));
   const [name,scene,act,later]=L[i],last=h.visits[i],age=last==null?0:S.m-last;
@@ -241,7 +244,7 @@ function hallFriends(k,i){
     return skyDone(name+' · '+later+' 信任 +2，心境安定。','同門')
   }
   skyPage('meet','<h2>'+name+' · 信任 '+h.bonds[i]+'</h2>'+
-    (last==null?'<p>'+scene+'</p>'+skyBtn('talk:'+i,act+' · 一月'):
+    hallNext(i)+(last==null?'<p>'+scene+'</p>'+skyBtn('talk:'+i,act+' · 一月'):
     '<p>'+date(last)+' · '+act+'。</p>'+(h.again?.[i]?'<p>'+later+'</p>':skyBtn('reunion:'+i,age<12?date(last+12)+'再會':'重逢 · 詢問近況',age>=12)))+skyBtn('friends','返回同門'))
 }
 // The crisis is a separate writ, issued only for its own scene, never a free travel pass.
@@ -254,6 +257,7 @@ function hallPlot(k,i,n,gate,p){
     L[0][0]+'把帶隊令交給你。'+L[2][0]+'領人鋪繩，你帶著陣師下到裂口，須先以折空護住兩岸。',
     '仙城請八宗分水。'+L[1][0]+'為你帶來沿途的見證，師門將遵守你在議席上立下的水契。'
   ];
+  if(j.rank<n){hallRankGate(n);return true}
   if(!gate)return false;
   if(k==='mandate'&&hallPass(p)===''&&h.writ!==n){h.writ=n;skyCommit();return skyMain('plot')}
   if(h.writ===n)return false;
@@ -265,13 +269,90 @@ function hallReport(n,i){
   delete h.writ;
   const ally=i===0?1:2;
   h.bonds[ally]++;
-  return '回報'+schoolName()+'，'+hallFolk[j.school][ally][0]+'信任 +1。'+hallEarn(20+n*5)
+  return hallResolve(n,i)+'回報'+schoolName()+'，'+hallFolk[j.school][ally][0]+'信任 +1。'+hallEarn(20+n*5)
 }
-function hallScene(c){
-  if(!inHall())return '';
-  const j=skyJ(),x=j.job;
-  if(!x||x.place!==c.p)return '<p>續辦先前留下的見聞。結案後再向宗務堂報到。</p>';
-  const folk=skyBook().folk[c.p];
-  const local=['退潮後，'+folk+'把你領到靠岸的棧橋。','你在浮橋掛起弟子令，'+folk+'前來接引。','營地換防，'+folk+'騰出半張案桌，請你坐下。','你沿索樁下到崖底，'+folk+'在風口迎你。','你向'+folk+'出示來意，市門在你面前打開。','天舟靠岸，'+folk+'請你上甲板聽聽乘客的話。','北堤巡夜換了班，'+folk+'招呼你進鎮歇腳。'];
-  return '<p class="schoolMark">'+hallJobTitle(x)+' · '+(c.n?'續查上次留下的線索。':local[c.p])+'</p>'
+// Ordinary disciples earn authority by passing each examination. Prior decisions stay settled.
+const hallPlans=[
+ ['隔火尋泉','沿井壁點細火找暗流','劍光沿樑排查引印','護送避難者穿越獸道','在湧浪前燒出警戒線','立烽臺通報放水時辰','巡哨弟子守住山路',2,3],
+ ['聽潮調息','辨井底兩股潮聲','按脈息找出浮橋異震','替傷兵調息辨水毒','領眾人踏著退潮換索','按夜潮排供水班次','值夜人可以輪班歇息',1,0],
+ ['靈蹤引路','放水獺尋淡水窩','讓靈隼銜線繞過懸樑','憑馱獸氣味找遷移舊道','引飛獸牽繩渡裂口','為遷徙獸群劃飲水岸','獸欄收容了失群幼獸',2,0],
+ ['水紋符','拓下井底鹽紋','用透紙符辨認逆印','逐頁顯出病冊水漬','給索隊分發傳音符','以雙聯契防冒領','兩岸都能驗明憑據',0,3],
+ ['魂燈問渡','循溺者殘響探枯井','替困在石樑的亡魂引路','補齊陣亡者的村籍','將魂燈掛在濃霧兩端','替絕戶保留祭泉用水','守燈人領回失散的姓名牌',1,7],
+ ['分爐驗水','煎井鹽驗病因','用藥液顯出刻痕新舊','分送解毒湯換取診簿','以丹霧標出滲水處','為病坊立潔水標準','病坊留下了驗水的方子',2,2],
+ ['雙陣對勘','測出斷流前的水位','另設小陣托住浮橋','比對軍陣與暗渠方位','在索樁外加回流陣','刻下輪灌時辰盤','渠首多了一層防洪陣',0,1],
+ ['機關分洪','沉下銅尺量井淤','查驗石樑的起吊孔','拆查軍用汲水輪','用絞盤穩住兩岸長索','設計可拆的分水閘','工坊留下一副可替換的閘軸',1,1]
+];
+const hallExtra=[10,15,30,45,0];
+function hallPlan(n){
+  const j=skyJ(),h=j.registry,d=hallPlans[j.school],active=h.aid===n;
+  return '<h3>'+schoolName()+' · '+d[0]+'</h3><p>'+d[n+1]+'。由'+hallFolk[j.school][d[7]][0]+'協力。結案後對方信任 +1，領'+skyStuff()[d[8]]+'一份。'+
+    (hallExtra[n]?'另記功績 '+hallExtra[n]+'，不增加貢獻。':'')+'</p>'+
+    (h.visits[0]==null?'<p>先與師尊相識即可採用。也可直接依下方選項行事。</p>'+skyBtn('meet:0','拜訪師尊'):
+    skyBtn('aid:'+n,active?'已採用 · 改回常規處理':'加用此法，再選下方處置'))
+}
+function hallAid(n){
+  const j=skyJ(),h=j.registry;
+  if(h.writ!==n||j.arc.length!==n||h.visits[0]==null||j.rank<n||j.outcome)return;
+  if(h.aid===n)delete h.aid;else h.aid=n;
+  skyCommit();skyMain('plot')
+}
+function hallRankGate(n){
+  const j=skyJ(),r=j.rank,left=Math.max(0,hallGoals[r+1]-j.merit);
+  skyPage('plot','<h2>靈脈將竭 · '+skyBook().plot[n][0]+'</h2><p>本幕由'+hallRanks[n]+'及以上主責。你現在是'+hallRanks[r]+'，已辦的專令與舊案進度都會保留。</p>'+
+    '<p>下一步升'+hallRanks[r+1]+'，須達'+rn([4,4,5,6][r])+'，功績 '+j.merit+' / '+hallGoals[r+1]+'。'+
+    (left?'還差 '+left+'。巡查或師門差事各記 10，秘境新路或解圍急令各記 20。拜訪同門也有機會合辦差事。':'功績已足，請到宗務堂應試。')+'</p>'+
+    skyBtn('exam','查看晉升考核')+skyBtn('sect','前往宗務堂')+skyBtn('friends','拜訪同門'))
+}
+function hallResolve(n,i){
+  const j=skyJ(),h=j.registry,d=hallPlans[j.school];
+  if(h.aid!==n)return '';
+  delete h.aid;
+  const [who,item]=d.slice(7);
+  h.bonds[who]++;j.merit+=hallExtra[n];
+  const record=d[n+1]+'。'+(n===4?d[6]+'。':'')+hallFolk[j.school][who][0]+'信任 +1，'+skyGive(item)+(hallExtra[n]?'，另記功績 '+hallExtra[n]:'')+'。';
+  (h.methods??=[])[n]={m:S.m,i,record};
+  return record
+}
+
+// One later commission per friend, after the anniversary and the relevant promotion.
+const hallLater=[
+ [['火燕回巢前，新弟子想砍去礙劍的枝條。','改練收劍，樹下仍有燕聲','另設劍臺，舊臺成了觀鳥亭'],
+  ['洛纓請你決定最後一批烽火油的去向。','送往邊臺，替夜哨省下砍柴的力氣','教守衛用鏡光傳警，將油留給雪夜'],
+  ['阮栗領回一群不敢申功的獵戶。','分列每戶獵獲，請庫房照實分糧','立互救榜，讓負傷者也領到藥錢']],
+ [['化冰的鉤子傳到你手裡。河心與淺灘同時響起裂聲。','先疏河心，渡船得以回港','先護淺灘，採藥人踩著冰回了家'],
+  ['連日雪封，舒照又接下兩人的哨。','調內院弟子換班，留她在暖房值守','將夜哨縮到半程，沿途增設火盆'],
+  ['莫白想在舊渡口教孩子辨水。','借他小舟，孩子學會繫救生繩','陪他畫暗流圖，船工也來聽課']],
+ [['西山的幼鷹被人繫上送信筒。','拆筒改走山驛，鷹群飛回峭壁','只留下願意歸巢的成鷹替村子送急信'],
+  ['孟離想借黑豹追蹤失散獸群。','沿舊徑清走風鈴，黑豹找到幼崽','留豹看守獸欄，眾人循氣味布下引路食盆'],
+  ['山民想把魏梨的鹿群圈在祭壇。','留下蹄印拓本代牠們受祭','重開林道讓鹿群自己走過山門']],
+ [['試符臺連毀三張好符，晏平川請你查明誰來擔責。','拆開受潮的木臺，木匠重新封了漆','先停發符紙，讓學徒輪流覆驗'],
+  ['呂青畫的門牌被洪水沖掉，兩家都要先補符。','先護共用的油倉，兩家合守一夜','分符貼在兩處灶口，約好明晨重畫'],
+  ['古桐把托腕送給手不穩的孩子，想辦一間符塾。','改教左手運筆，孩子寫出第一張平安符','請木匠製小托架，符塾從此不挑慣用手']],
+ [['無名冊快要封卷，祁朔擔心叫錯故人的小名。','請家人親念，將聲音收在燈中','留下空白頁，讓遲歸的親人自行續寫'],
+  ['換燈芯的人不再來，燕歸手裡只剩最後一根舊芯。','送燈到糖坊，老婦在窗前聽完童謠','請孩子們接唱，巷口又有人等著點燈'],
+  ['謝茫想替看守魂燈的老犬安排晚年。','交回項圈，讓牠在院裡曬太陽','請小犬接夜班，老犬仍能巡一圈熟路']],
+ [['疫船靠岸，梅寄雪問如何分僅剩的十份藥。','按病勢分裝，守住五個危重病人','先調稀作防疫湯，再為病人開新爐'],
+  ['顧溪指著藥房換下的銅鍋，要你決定是否留樣。','存一塊鏽片，供新醫辨毒','熔鍋鑄成警鐘，提醒值夜人試藥'],
+  ['安棠的藥圖被藥商割去了根鬚一欄。','補刻新圖送往各村，採藥人認回真根','在山門種一排活樣，請人帶葉來比對']],
+ [['漁燈顏色被大霧吞沒，活門收不到訊號。','加一道聽潮陣，漁船循浪入港','把引航燈移上礁頂，留出一條窄道'],
+  ['容微測得山影向東偏移，舊日晷已不能報時。','改照北辰校樁，夜哨先用上新刻度','重測四季山影，田戶有了新節令表'],
+  ['岑響帶的徒弟想把出陣小徑封死。','保留暗門，讓誤入者聽鐘出陣','另開試陣場，讓學徒先學救人']],
+ [['一名失去手指的劍客來找魯越要回舊劍。','照殘掌另鑄握柄，劍客重新握劍','將護手改成繫帶，劍客能靠手腕運劍'],
+  ['秋梧要替老橋安排一次封橋修理。','架臨時木橋，輕車還能過河','請船幫接貨，老橋一次換完兩軸'],
+  ['江硯的木鳥帶來一沓無人領取的家書。','替木鳥加一枚回程印，寄件人收回舊信','設一間山下信房，歸鄉人可以自行認領']]
+];
+function hallNext(i){
+  const j=skyJ(),h=j.registry,d=hallLater[j.school][i],prior=h.after?.[i],rank=i+2;
+  if(prior)return '<p>'+date(prior.m)+' · '+d[prior.pick+1]+'。</p>';
+  if(j.rank<rank||h.again?.[i]==null)return '<p>重逢並升至'+hallRanks[rank]+'後，可與對方共事。</p>';
+  const years=Math.floor((S.m-h.visits[i])/12);
+  return '<p>相識已過 '+years+' 年。'+d[0]+'</p><p>共事一月，記功績 '+(15+i*5)+'。第一項對方信任 +2，第二項信任 +1、名聲 +1。</p>'+
+    skyBtn('chapter:'+2*i,d[1])+skyBtn('chapter:'+(2*i+1),d[2])
+}
+function hallChapter(code){
+  const j=skyJ(),h=j.registry,i=Math.floor(code/2),pick=code%2;
+  if(!Number.isInteger(code)||code<0||code>=6||h.after?.[i]||h.again?.[i]==null||j.rank<i+2||!skyTime(1))return;
+  (h.after??=[])[i]={pick,m:S.m};h.bonds[i]+=2-pick;S.fame+=pick;
+  const points=15+i*5;j.merit+=points;
+  skyDone(hallFolk[j.school][i][0]+' · '+hallLater[j.school][i][pick+1]+'。功績 +'+points+'，信任 +'+(2-pick)+(pick?'，名聲 +1':'')+'。','同門')
 }

@@ -151,7 +151,7 @@ function skyHome(){
   }
   skyPage('home',`<div class="skyHero">${inHall()&&S.journey.registry?'<div class="schoolTitle">'+schoolName()+'</div>':''}<h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
-  ${S.journey.card?'':'<p>'+esc(S.journey.notes[0])+'</p>'}</div>
+  ${S.journey.card?'':'<p>'+esc(S.journey.notes[0])+'</p>'+hallReceipt()}</div>
   ${skyActions()}<div class="skyGrid">${skyBtn('people','同行與故人')}${skyBtn('save','存檔管理')}</div>`)
 }
 function skyPeople(){

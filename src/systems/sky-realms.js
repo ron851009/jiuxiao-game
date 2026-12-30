@@ -122,7 +122,7 @@ function skyInsight(k,a){
   if(k==='fold'&&S.realm===6&&j.tracks[3]&&!j.fold&&(!inHall()||hallActive(3))){j.fold=1;return skyDone('你在裂界深淵縫合兩端崖壁。開啟折空，行旅縮至三日。')}
   skyPage('path',(inHall()&&S.realm===6&&!j.fold&&!hallActive(3)?'<p>須先領裂界深淵派令。在該地歷練後，交差前回來領悟折空。</p>'+skyBtn('assign:3','查看深淵派令'):'')+'<h2>化神 · 參悟法則</h2><p>每重消耗兩份'+skyStuff()[1]+'與十二月。每道分小成、大成、圓滿三重。小成不限道數，每世最多兩道修至大成或圓滿。每重增加降妖把握，至少一道小成方能渡劫。</p>'+
    LAWK.map(x=>skyBtn('learn:'+x,LAWN[x]+' · '+lawLv(x)+'/3'+(lawCapped(x)?' · 已有兩道大成':''),skyCount(1)>=2&&lawLv(x)<3&&!lawCapped(x))).join('')+
-   skyBtn('fold',j.fold?'已掌握折空':'煉虛 · 歷練裂界深淵後領悟折空',S.realm===6&&j.tracks[3]&&!j.fold&&(!inHall()||hallActive(3))))
+   skyBtn('fold',j.fold?'已掌握折空':S.realm!==6?'煉虛起可領悟折空':inHall()&&!hallActive(3)?'折空 · 尚需有效的深淵派令':!j.tracks[3]?'折空 · 請先到裂界深淵採集或歷練一次':'領悟折空',!!(S.realm===6&&j.tracks[3]&&!j.fold&&(!inHall()||hallActive(3)))))
 }
 function skyMarket(k,a){
   const j=skyJ(),r=skyRank(),names=skyStuff(),price=S.sky.at===1&&j.outcome===3?2:1;
@@ -212,7 +212,7 @@ function skySect(k,i){
 }
 function skyMain(k,i){
   const b=skyBook(),j=skyJ(),n=j.arc.length,step=b.plot[n];
-  if(j.outcome)return skyPage('plot','<h2>'+b.arc+'</h2><p>'+esc(j.resolution)+'</p>'+skyBtn('journal','翻閱因果'));
+  if(j.outcome)return skyPage('plot','<h2>'+b.arc+'</h2><p>'+esc(j.resolution)+'</p>'+(inHall()?(j.registry.methods||[]).map((x,t)=>x?'<p>'+b.plot[t][0]+' · '+esc(x.record)+'</p>':'').join(''):'')+skyBtn('journal','翻閱因果'));
   const req=[0,3,6,9,11][n],ready=skyPace()>=req,where=[0,1,2,3,4][n];
   const gate=ready&&(S.sky.at!==2||n!==4||j.whole)&&(n!==3||S.sky.at===2||j.fold);
   if(inHall()&&hallPlot(k,i,n,gate,where))return;
@@ -231,7 +231,7 @@ function skyMain(k,i){
   const min=1+3*S.sky.at+Math.floor(req/4);
   skyPage('plot','<h2>'+b.arc+' · '+(n+1)+'/5</h2>'+
     (n?'<p>上回你決定'+b.plot[n-1][j.arc[n-1]+2]+'。</p>':'')+
-    (gate?'<h3>'+b.lands[where]+' · '+step[0]+'</h3><p>'+step[1]+'</p>'+step.slice(2).map((v,h)=>skyBtn('decide:'+h,v)).join(''):'<p>待'+rn(min)+REALMS[min].st[req%4]+(ready?(S.sky.at===2?'，並在合道與道域圓道':'，並領會折空'):'')+'後，可前往'+b.lands[where]+'。</p>'))
+    (gate?'<h3>'+b.lands[where]+' · '+step[0]+'</h3><p>'+step[1]+'</p>'+(inHall()?hallPlan(n):'')+step.slice(2).map((v,h)=>skyBtn('decide:'+h,v)).join(''):'<p>待'+rn(min)+REALMS[min].st[req%4]+(ready?(S.sky.at===2?'，並在合道與道域圓道':'，並領會折空'):'')+'後，可前往'+b.lands[where]+'。</p>'))
 }
 function skyEnding(i){
   if(S.sky.at===2)return skyFinish(i);
@@ -246,16 +246,21 @@ function skyVault(k,i){
     ['回流的水','兩股暗流分別通往船庫與風井，石上留下三道爪印。','沿艙壁探船庫','借浮木過風井'],
     ['海眼','守潮獸纏著一隻銅箱，牠的尾巴被鎖在錨鏈裡。','剪斷錨鏈放生','引開守獸取箱']]:skyTrials();
   if(k==='retreat'&&j.exploring){j.exploring=false;return skyDone('記下原路退回。所得已收妥，下次從原處繼續。')}
-  if(phase===3)return skyPage('vault','<h2>已探遍三處</h2><p>寶匣已空，前次所得仍在行囊。</p>');
+  if(phase>=3)return skyPage('vault','<h2>已探遍三處</h2><p>寶匣已空，前次所得仍在行囊。</p>'+(j.exploring?skyBtn('retreat','撤退'):''));
   const row=routes[phase],risk=(phase+1)*10;
-  if(k==='dive'&&(i===0||i===1)){
+  // The expiry month itself is a valid reporting month. Never advance past it on a dive.
+  const allowed=!inHall()||(hallActive(0)&&S.m+1<=j.job.end);
+  const explain=!inHall()?'':allowed?'深入需一月，'+date(j.job.end)+'前可交差。':
+    !hallActive(0)?'原派令已失效。可撤退保留所有所得，回宗再領令。':
+    '已到交差月，再深入一月將逾期。'+(j.job.done?'已達標，請立即撤退，保留所得並回堂交差。':'請先回宗處理派令。');
+  if(allowed&&k==='dive'&&(i===0||i===1)){
     if(!skyTime(1))return;
     const safe=j.chart||j.domain===2||j.union===1;
     if(i===1&&!safe&&Math.random()*100<risk){j.chart=1;S.inj=3;j.exploring=false;return skyDone('試探時受傷三月，已找到安全通道，下次可避險。','秘境')}
     j.exploring=phase<2;j.vault=path;path.push(i);hallCheck(0,'vault');j.chart=i===0?1:0;
     skyDone(row[2+i]+'，取得'+skyGive([0,1,7][phase],i?3:2)+(j.chart&&phase<2?'。已記下避險線索。':'。'),'秘境');return
   }
-  skyPage('vault','<h2>'+row[0]+'</h2><p>'+row[1]+'</p>'+skyBtn('dive:0',row[2]+' · 穩妥')+skyBtn('dive:1',row[3]+' · 受傷 '+(j.chart||j.domain===2||j.union===1?0:risk)+'%')+(j.exploring?skyBtn('retreat','撤退，保留所得及線索'):''))
+  skyPage('vault','<h2>'+row[0]+'</h2><p>'+row[1]+'</p><p>'+explain+'</p>'+skyBtn('dive:0',row[2]+' · 穩妥',allowed)+skyBtn('dive:1',row[3]+' · 受傷 '+(j.chart||j.domain===2||j.union===1?0:risk)+'%',allowed)+(j.exploring?skyBtn('retreat','撤退，保留所得及線索'):inHall()?skyBtn('sect','回宗務堂'):''))
 }
 function skyRoad(){
   if(inHall())return hallMap();
@@ -304,6 +309,9 @@ function skyRoute(k,a){
     if(!j.registry)return schoolIntro(true);
     if(['friends','meet','talk','reunion','history'].includes(k))return hallFriends(k,i);
     if(k==='mandate')return skyMain(k,i);
+    if(k==='dockets')return hallDockets(i);
+    if(k==='aid')return hallAid(i);
+    if(k==='chapter')return hallChapter(i);
     if(k==='room')return hallRoom();
     if(['wages','barter','supply','stipend'].includes(k))return hallWages(k,i);
     if(k==='facility'&&hallArts[i])return skyWorkshop(k,i);

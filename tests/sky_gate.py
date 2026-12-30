@@ -46,7 +46,7 @@ with sync_playwright() as pw:
  res=p.goto(base,wait_until='domcontentloaded',timeout=35000)
  assert res.body()==(root/'index.html').read_bytes()
 
- def shot(n):p.screenshot(path='../s130-'+engine+'-'+n+'.png',timeout=6000)
+ def shot(n):p.screenshot(path='../s131-'+engine+'-'+n+'.png',timeout=6000)
  click('[data-cv=free]')
  assert p.locator('.realmArt:disabled').count()==2
  shot('gate')

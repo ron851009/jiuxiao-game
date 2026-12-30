@@ -90,8 +90,18 @@ with sync_playwright() as pw:
   p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3500)
  def plot(n,idx=0):
   for _ in range(n):
+   if state()['sky']['at']==1:
+    def active():return state()['journey']
+    if not active()['registry']['visits']:fast('friends');fast('meet:0');fast('talk:0')
+    while active()['rank']<len(active()['arc']):
+     r=active()['rank']
+     while active()['merit']<[30,80,160,260][r]:
+      for k in ['sect','work','errand','sect','pay']:fast(k)
+     fast('sect');fast('exam');fast('promote:0')
+     assert active()['rank']==r+1
    fast('plot')
    if p.locator('[data-sky=mandate]').count():fast('mandate')
+   if state()['sky']['at']==1:fast('aid:'+str(len(active()['arc'])))
    fast('decide:'+str(idx))
  def grow(r):
   while state()['stage']<3:
