@@ -825,7 +825,8 @@ def run(browser, baseline, width):
     p.close()
 
     def estate(pets, bag, **overrides):
-        seed = {**before, 'realm': 3, 'talent': [], 'pets': pets, 'bag': bag, **overrides}
+        # Use a local-recipe batch. Pre-world imported sand is exercised by sky_goods.py.
+        seed = {**before, 'realm': 3, 'talent': [], 'pets': pets, 'bag': bag, 'localCraft':1, **overrides}
         p = open_game(ROOT, True, {**data, SLOT: json.dumps(seed)})
         p.locator('[data-a=dongfu]').tap()
         return p

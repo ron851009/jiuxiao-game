@@ -27,7 +27,7 @@ function shopModal(){
         const act=singleOnly?`<button data-m="${isM?'mbuy':'buy'}" data-id="${id}" data-i="1" ${can?'':'disabled'}>購買</button>`:`<span class="qty-act"><span class="qty-box"><button data-m="sqty" data-id="${id}" data-i="-1" ${q<=1?'disabled':''}>−</button><span class="qty-n">${q}</span><button data-m="sqty" data-id="${id}" data-i="1" ${!can||q>=maxQ||S.stones<up*(q+1)?'disabled':''}>＋</button></span><button data-m="${isM?'mbuy':'buy'}" data-id="${id}" data-i="${q}" ${can?'':'disabled'}>購買</button></span>`;
         return `<li><div><b>${itCard(id)}</b><span class="sub">${pTxt}</span><small>${descHtml}</small></div>${act}</li>`;
       };
-      return shopSection('pills','丹鋪',SHOP.map(id=>buyRow(id,price(id),Infinity,false,ITEMS[id].d)).join(''))
+      return shopSection('pills','丹鋪',SHOP.filter(id=>!onEarth()||!(earthRank(id)>3)).map(id=>buyRow(id,price(id),Infinity,false,ITEMS[id].d)).join(''))
         +shopSection('herbs','藥材行',MSHOP.filter(x=>!FSHOP.includes(x)&&!QSHOP.includes(x)).map(x=>{const l=mleft(x);return buyRow(x.id,mprice(x),l,true,x.lim?(l>0?`稀缺，今年還剩${l}份`:'今年已售罄，明年補貨'):`身上有${S.bag[x.id]||0}`)}).join(''))
         +shopSection('talismans','符鋪',FSHOP.filter(x=>!(x.id==='fbook'&&S.tal.book)).map(x=>{const l=mleft(x);return buyRow(x.id,mprice(x),l,true,`${x.lim?(l>0?`今年還剩${l}份・`:'今年已售罄・'):''}${ITEMS[x.id].d}`,x.id==='fbook')}).join(''))
         +shopSection('gear','器鋪・書肆',QSHOP.map(x=>{const l=mleft(x);return buyRow(x.id,mprice(x),l,true,`${x.lim?(l>0?`今年還剩${l}份・`:'今年已售罄・'):''}${ITEMS[x.id].d}`,x.id==='gfqy'||x.lim===1)}).join(''));

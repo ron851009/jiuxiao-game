@@ -20,7 +20,7 @@ const qiRate=gr=>Math.round(clamp(55+(qiLv()-(gr-1))*12+(S.wx-5)*2-(hurt()?10:0)
 let qSel={b:'jian',gr:1,el:'',runes:[],ash:false},qMsg='';
 function forge(){
   const {b,gr,el}=qSel,mats=QMATS[gr];
-  if(qiLv()<gr-1||S.realm<REQR[gr]||!Object.entries(mats).every(([k,n])=>has(k,n))||(el&&!has(ELMAT[el])))return;
+  if(onEarth()&&gr>3||qiLv()<gr-1||S.realm<REQR[gr]||!Object.entries(mats).every(([k,n])=>has(k,n))||(el&&!has(ELMAT[el])))return;
   for(const [k,n] of Object.entries(mats))take(k,n);
   if(el)take(ELMAT[el]);
   const p=qiRate(gr),before=qiLv();

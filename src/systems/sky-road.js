@@ -38,6 +38,12 @@ function skyInherit(active,g){
   if(!g?.top)return;
   const home=g.at===0?active:g.hold[0],upper=g.at===1?active:g.hold[1];
   if(!upper?.journey||!home)return;
+  if(!g.sealed){
+    earthSeal(home);g.sealed=1;
+    g.abyss=home.flags?.jyEnd||active.world?.jy?.ending||'watch';
+    home.flags??={};home.flags.jyNoTide=1;
+    if(home.mo)home.mo.on=0
+  }
   if(!g.lawMoved){
     const states=[active,...Object.values(g.hold)];
     const law={};

@@ -1,4 +1,4 @@
-const give=(id,n=1)=>{S.bag[id]=(S.bag[id]||0)+n};
+const give=(id,n=1)=>{id=earthKey(id);if(localCraft.includes(pqBase(id)))S.localCraft=1;S.bag[id]=(S.bag[id]||0)+n};
 /* V1.0.33：丹藥品級。中品沿用原本的物品代號（聚氣丹 = qi），下品 qi~1、上品 qi~3、極品 qi~4。
    一般需要「某種丹藥」的地方（任務、事件、贈禮條件）四種品級都算；扣的時候先扣中品，再由低到高。 */
 const PQB=new Set(['qi','calm','heal','pei','zjd','jcd','nyd','dhd','yyd','huo','dun','shx','qx','lei','hus','pj','tl','fy','dhf']);

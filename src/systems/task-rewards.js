@@ -37,7 +37,7 @@ function tkPreview(t,full){
   return P.length?{c:r('c'),s:r('s'),best}:{c:`約 ${Math.round(25*tier()*tCm(t))}`,s:`${tkStone(t.d)}`,best}}
 const orgA=()=>inAcad()?'acad':isEvil()?'evil':'sect';
 const dMax=()=>inAcad()?Math.min(5,2+S.realm):S.org.guest?5:[3,3,4,5,5][S.org.r];
-function pickGf(d){const L=Object.keys(GF).filter(id=>!S.gfs.includes(id)&&!['tuna','xuesha','xianlu','daoyi'].includes(id)&&GF[id].gr>=(d>=5?3:2)&&GF[id].gr<=(d>=5?4:3));return L.length?L[rnd(0,L.length-1)]:null}
+function pickGf(d){const L=Object.keys(GF).filter(id=>!S.gfs.includes(id)&&!['tuna','xuesha','xianlu','daoyi'].includes(id)&&GF[id].gr>=(d>=5?3:2)&&GF[id].gr<=(d>=5&&!onEarth()?4:3));return L.length?L[rnd(0,L.length-1)]:null}
 function rollRew(d,team){
   const R=[],mt=SECTS[sid0()]?.mat;
   R.push(d<=2?rtPick(d,2,3):rtPick(d,1,2));
@@ -49,6 +49,7 @@ function rollRew(d,team){
   if(d>=5&&chk(60))R.push({t:'s',k:['gg','wx'][rnd(0,1)]});
   if(team)R.push(rtPick(d,2,2));
   R.unshift(...tkOre(d));R.push(...tkRare(d));
+  for(const x of R)if(x.t==="i")x.id=earthKey(x.id);
   // 同一種材料合成一份
   return R.filter((x,i)=>{const o=x.t==='i'&&R.findIndex(y=>y.t==='i'&&y.id===x.id);if(o===false||o===i)return true;R[o].n+=x.n;return false});
 }

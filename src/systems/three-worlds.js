@@ -12,7 +12,7 @@ function threeGate(){
   }).join('');
   skyPage('gate',`<h2>三界行旅</h2><p>${skyNames[at]}　${esc(S.name)} · ${rn()}${R().st[S.stage]}</p>
     ${at<max?`<p>真身 ${rn(g.hold[max].realm)}。此行壓境，舊界所得留在當地，不增真身修為。</p>`:''}
-    <p>本世壽元與百藝熟練度共用。延壽果每顆增加五年，無服用次數上限，使用即扣除。各地靈石、宗門、因果與行裝分開保存。安頓後隨時可返。</p>${routes}${!at?skyMortal():''}`)
+    <p>本世壽元與百藝熟練度共用。延壽果每顆增加五年，無服用次數上限，使用即扣除。各地靈石、宗門、因果與行裝分開保存。安頓後隨時可返。</p>${routes}${skyArchive()}${!at?skyMortal():''}`)
 }
 const skyNames=['凡塵界','玄靈界','九霄界'];
 const skyKeys='v name sex race hx gg wx root blood gen talent m day age mode world lifeB dead sky'.split(' ');
@@ -27,6 +27,7 @@ function skyPage(page,body){
   el.className='sky'+at;el.dataset.page=page;el.hidden=false;
   el.innerHTML=`<div class="skyFrame"><header>${skyBtn(page==='home'?'gate':'home',page==='home'?'界門':'‹ 返回')}<b>${skyNames[at]}</b><span>${date(S.m)}</span></header>
   <main>${body}</main></div>`;
+  if(at)skyTint(el,at);
   el.scrollTop=0;
 }
 function skyBlocked(){
@@ -39,9 +40,10 @@ function skyVisit(i){
   const pets=(S.pets||[]).map((p,k)=>`<label><input type="checkbox" name="pet" value="${k}">帶${esc(petN(p))}同行</label>`).join('');
   skyPage('visit',`<h2>${first?'飛升':'回訪'} · ${skyNames[i]}</h2>
     <p>${first?'安頓時領取一次當地入門功法、法寶與盤纏。':'恢復此界原有行裝與未完故事，不再領安頓禮。'}</p>
+    ${first&&i===1?'<p>九幽去留 · '+(jyEnd()||S.world?.jy?.ending?'已定的結局保留，返鄉不再重結。':'尚未定局。確認飛升即將裂口託付守門人封守，魔潮止息，本世不能再接位或領終局獎。若想親自破局，請先返回北境。')+'</p>':''}
     ${first&&S.dao?`<label><input type="checkbox" name="dao">邀${esc(NPC[S.dao.id]?.n||'道侶')}同行</label>`:''}${first?pets+skyLordChoice(i):''}
     <p>同行者在新界安家。未同行者留在原界，歲月照常流逝。${first&&S.arts.some(x=>x.natal)?'本命法寶留在原界，新界可取其銘文重鑄。':''}</p>
-    ${skyBtn('cross:'+i,'確認前往')}${skyBtn('gate','暫不動身')}`)
+    ${skyBtn('cross:'+i,first&&i===1&&!jyEnd()&&!S.world?.jy?.ending?'交付封守，確認飛升':'確認前往')}${skyBtn('gate','暫不動身')}`)
 }
 function skyCross(i){
   const g=S.sky||{at:0,top:0,hold:{}},at=g.at,first=i>g.top;
@@ -145,6 +147,7 @@ function skyPeople(){
 }
 function skyActions(){return skyMenu()}
 function skyMortal(){
+  if(S.sky?.top)return '<h2>北境裂口</h2><p>'+(S.sky.abyss==='watch'?'飛升時將裂口交由守門人封守。':'九幽已定局。')+'此世不再起潮，亦不再結算。故鄉其餘行程照舊。</p>'+(S.flags.jyLord?skyBtn('abdicate','交還王座，封門退位'):'');
   const count=getJy().clues.length;
   return '<h2>北境裂口</h2><p>九幽線索 '+count+' / 3 · 金丹可入裂口，金丹巔峰可破局。</p>'+
     skyBtn('clues','九幽之謎')+skyBtn('abyss',jyOpen()?'進入九幽界域':'需金丹與入界線索',jyOpen())+
@@ -176,6 +179,7 @@ document.addEventListener('click',e=>{
     if(k==='gate')return threeGate();
     if(k==='visit')return skyVisit(+a);
     if(k==='cross')return skyCross(+a);
+    if(k==='unseal')return skyUnseal(a);
     if(k==='people')return skyPeople();
     if(k==='save')return saveModal();
     skyPlay(k,a)
@@ -192,3 +196,38 @@ for(const [id,npc] of Object.entries(NPC)){
    return base.apply(this,arguments)
  }}
 if(S?.sky?.at&&!S.dead)queueMicrotask(skyHome);
+function skyArchive(){
+  const box=(S.sky?.at?S.sky.hold[0]:S).heirloom;
+  if(!box)return '';
+  const rows=Object.entries(box.stock).map(([id,n])=>{
+    const r=oldRanks[pqBase(id)],rank=S.sky?.at===1&&r<=skyRank();
+    const label=skyLabel(r)+(ITEMS[id]?.n||id)+' ×'+n;
+    return rank?skyBtn('unseal:'+id,label+' · 拆解為'+skyStuff(r)[1]+' ×'+n):'<p>'+esc(label)+'</p>'
+  });
+  for(const a of box.arts)rows.push('<p>'+esc(skyLabel(a.gr)+a.n+' +'+(a.lv||0))+'</p>');
+  for(const b of box.books)rows.push('<p>'+esc(skyLabel(GF[b.id].gr)+GF[b.id].n+' 第'+b.ch+'篇')+'</p>');
+  return rows.length?'<details><summary>封存的舊行裝</summary><p>原件不在凡塵流通。玄靈同階後可按品項整批拆解物資，每件一份礦材，不可還原。舊法寶與典籍留存紀念。</p>'+rows.join('')+'</details>':''
+}
+function skyUnseal(id){
+  if(S.sky?.at!==1||skyBlocked()||$('jxSky')?.dataset.page!=='gate')return;
+  const box=S.sky.hold[0].heirloom,r=oldRanks[pqBase(id)],n=box?.stock[id];
+  if(!Number.isSafeInteger(n)||n<=0||!(r>=4&&r<=skyRank()))return;
+  delete box.stock[id];skyDone('拆解封存的'+ITEMS[id].n+' ×'+n+'，取得'+skyGive(1,n,r),'界門')
+}
+function skyTint(el,w){
+  const ranks=new Map();
+  for(let r=w*3+1;r<=w*3+3;r++)
+    for(const name of [skyLabel(r),...skyStuff(r,w)])ranks.set(name,r);
+  const re=new RegExp([...ranks.keys()].sort((a,b)=>b.length-a.length).join('|'),'g');
+  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];
+  while(walk.nextNode())nodes.push(walk.currentNode);
+  for(const node of nodes){
+    let pos=0;const out=[];
+    for(const m of node.data.matchAll(re)){
+      const t=document.createElement('span');
+      t.className='tn g'+ranks.get(m[0]);t.textContent=m[0];
+      out.push(node.data.slice(pos,m.index),t);pos=m.index+m[0].length
+    }
+    if(out.length)node.replaceWith(...out,node.data.slice(pos))
+  }
+}

@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.124"}
+html.jx-test{--jx-test:"-test.125"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -764,7 +764,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="修復舊章銜接、三線結案、宗門與法則。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.127</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="凡塵物資分階，舊藏封存，界門標明九幽去留。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.128</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -894,6 +894,8 @@ html.modal-open{overflow:hidden;overscroll-behavior:none}
 .tg,.tq,.nt{display:inline-block;font-style:normal;white-space:nowrap}
 /* 階級只用字的顏色表示，不用底色；金色留給道階 */
 .g0{--g:#a9aaa4}.g1{--g:#c48a5c}.g2{--g:#6fc7ae}.g3{--g:#7fb2ee}.g4{--g:#b998ee}.g5{--g:#f4bfa6}.g6{--g:#ffd95e}
+#jxSky .g7{--g:#77e6df}#jxSky .g8{--g:#ffaca8}#jxSky .g9{--g:#fff09a}
+#jxSky .tn{color:var(--g);white-space:normal;pointer-events:none}
 .tg{margin-right:7px;padding:0 5px;border:1px solid color-mix(in srgb,var(--g) 55%,transparent);border-radius:3px;font-size:12px;font-weight:400;line-height:17px;vertical-align:2px;color:var(--g)}
 .tn{color:var(--g)}.tn.q4{text-shadow:0 0 10px color-mix(in srgb,var(--g) 75%,transparent)}
 .tn.g6{background:linear-gradient(180deg,#fff8da 15%,#ffd24a 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px #ffd24a66)}
@@ -1713,7 +1715,7 @@ function fieldLift(c3,inj0,r,label,ev){
   if(id==='beast'&&S.realm>=4&&chk(S.realm>=5?3:1)){give('dscale');o+='\n下山時，你在崖縫裡拾到一片泛著金光的鱗。得龍鱗碎片×1。'}
   if(id==='beast'&&S.realm>=4&&chk(S.realm>=5?2:1)){give('core5');o+='\n嶺上兩頭大妖剛拚得同歸於盡，你撿了個便宜。得五階妖丹×1。'}
   if(id==='lake'&&S.realm>=5&&chk(30)){const n=rnd(1,2);give('star',n);o+=`\n湖灘上的星屑比往年厚了許多，你順手收了一把。得星辰砂×${n}。`}
-  if(id==='jiuyou'&&(S.jyTrip?.L||1)>=3){if(chk(8)){give('core5');o+='\n魔物的殘骸裡，藏著一枚被魔氣裹住的妖丹。得五階妖丹×1。'}else if(chk(3)){give('dscale');o+='\n魔殿的磚縫裡，嵌著一片古龍的碎鱗。得龍鱗碎片×1。'}}
+  if(id==='jiuyou'&&(S.jyTrip?.L||1)>=3){if(chk(8)){give('core3');o+='\n魔物的殘骸裡，藏著一枚被魔氣裹住的妖丹。得三階妖丹×1。'}else if(chk(3)){give('meteor');o+='\n魔殿的磚縫裡，嵌著一枚破甲的箭頭。得星隕鐵×1。'}}
   return o;
 }
 function insReward(n){
@@ -2177,14 +2179,14 @@ EVENTS.push(...GEN);
 
 
 /* ---- V0.8.4：歷練、遊歷的機緣獎勵（取代部分心境獎勵） ---- */
-const rLock=r=>S.realm<(r.realm||0)||(alchLv()<r.lv&&!(S.alch.fang||[]).includes(r.id));
+const rLock=r=>onEarth()&&earthRank(r.id)>3||S.realm<(r.realm||0)||(alchLv()<r.lv&&!(S.alch.fang||[]).includes(r.id));
 const FIELD_GF=['qingyuan','guiyuan','yunbu','panshi','mingxin','baicao','liuyun','hantan','zixiao','guanxing','xingyan','zhenyue','fuyin','qianji'];
 const FPILL=[['qi','calm','heal'],['qi','calm','heal','zjd'],['pei','calm','heal','jcd'],['nyd','dhd','heal'],['yyd','dhd','heal'],['yyd','heal'],['yyd','heal']];
 function fieldReward(k0){
   const opts=[['pill',35],['gf',10],['fang',20],['fu',20],['zhen',15]];
   let t=Math.random()*100,k='pill';if(k0)k=k0;else for(const [n,w] of opts){if((t-=w)<0){k=n;break}}
   if(k==='gf'){const L=FIELD_GF.filter(id=>!S.gfs.includes(id)&&GF[id].gr<=Math.max(1,S.realm));if(L.length){const id=L[rnd(0,L.length-1)];learnGf(id);return `機緣：你得到一卷${GRADE[GF[id].gr]}階功法《${GF[id].n}》。可在功法頁改修。`}k='pill'}
-  if(k==='fang'){const L=RECIPES.filter(r=>rLock(r)&&!S.alch.fang?.includes(r.id));if(L.length){const r=L.sort((a,b)=>a.lv-b.lv)[0];(S.alch.fang??=[]).push(r.id);return `機緣：你得到一張丹方《${ITEMS[r.id].n}》。從此不必等丹道升品，也能煉製${ITEMS[r.id].n}（成功率仍看丹道品級）。`}S.alch.xp+=3;return '機緣：你得到一張丹方，可惜是早就會的，倒也溫故知新。丹道經驗+3。'}
+  if(k==='fang'){const L=RECIPES.filter(r=>(!onEarth()||!(earthRank(r.id)>3))&&rLock(r)&&!S.alch.fang?.includes(r.id));if(L.length){const r=L.sort((a,b)=>a.lv-b.lv)[0];(S.alch.fang??=[]).push(r.id);return `機緣：你得到一張丹方《${ITEMS[r.id].n}》。從此不必等丹道升品，也能煉製${ITEMS[r.id].n}（成功率仍看丹道品級）。`}S.alch.xp+=3;return '機緣：你得到一張丹方，可惜是早就會的，倒也溫故知新。丹道經驗+3。'}
   if(k==='fu'){const L=TAL.filter(x=>!S.tal.known.includes(x.id));if(L.length){const x=L.sort((a,b)=>a.g-b.g)[0];learnTal(x.id);x.r.forEach(learnRune);return `機緣：你得到一張符譜，記載${GN[x.g]}符方「${ITEMS[x.id].n}」的畫法（靈紋${x.r.join('、')}）。${S.realm<GREALM[x.g]?`以你現在的靈力還畫不成，需${rn(GREALM[x.g])}期。`:'可在符房繪製。'}`}S.tal.xp+=3;return '機緣：你得到一張符譜，上面的符你都會了。符道經驗+3。'}
   if(k==='zhen'){const L=ENGR.filter(r=>!S.tal.runes.includes(r));if(L.length){const r=L[rnd(0,L.length-1)];learnRune(r);return `機緣：你得到一卷陣譜，記載「${r}」字符陣：可篆刻在法寶上（${MODD[r]}），也能用來畫符。`}S.qi.xp+=3;return '機緣：你得到一卷陣譜，上面的符陣你都會了。器道經驗+3。'}
   const P=FPILL[S.realm]||FPILL[0],id=P[rnd(0,P.length-1)];give(id);return `機緣：你得到一枚${ITEMS[id].n}。`;
@@ -2736,7 +2738,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>宗門靈脈環境</b>：正道九宗各有偏重的五行靈氣（金烏殿火、寒月宮水、百花谷木、天劍門與千機樓金、青雲宗金木、玄符閣與御獸宗木土、正一道宮火金；散盟、書院與兩邪教不偏五行）。只要你的靈根包含宗門所需屬性即享加成，依靈根純度遞減：<b>天靈根 +25%、雙靈根 +18%、三靈根 +12%、四靈根 +8%、偽靈根 +5%</b>；若拜入雙靈脈宗門且<b>雙屬性全中</b>，雙靈根享「雙脈圓滿」比照天靈根 <b>+25%</b>，三／四／偽靈根則享「雙脈共鳴」額外 <b>+3%</b>（+15%／+11%／+8%）。</li>
 <li>宗門頁的「<b>宗門介紹</b>」看擅長、靈脈契合、優劣與職位晉升表；「<b>洞府閉關</b>」集中了閉關、洞府等級、各項修煉加成、靈石輔修開關與閉關報備（築基以上預繳多年年貢，貢獻不夠可用靈石補，安心長閉）。</li>
 <li><b>任務難度</b>：技能判定（把握）與動手（勝算）用同一套標準，畫面上的數字就是實際機率。一般修士最拿手的那個選項：易 65～75%、中 50～60%、難 35～45%、極難 20～30%、絕境 5～15%；百藝、素質或裝備練得好，最高可到 90、75、60、40、25%。動手時服丹、祭符、靈寵與隊友能再拉高，極難、絕境最好先準備。</li>
-<li><b>任務報酬</b>：清單與每個選項寫的貢獻、靈石就是實際入帳的數字（組隊時是自己分到的那一份）。難任務辦成另得星隕鐵×2，極難星辰砂×2，絕境星辰砂×4；極難的貢獻與津貼 1.4 倍、三成機會有四階妖丹，絕境 2.5 倍、六成機會有四階、五階妖丹或龍鱗碎片。難以上的任務，不冒險的選項只領貢獻與津貼，沒有完成獎勵；極難、絕境走穩妥的路，報酬跟「難」差不多。</li>
+<li><b>任務報酬</b>：清單與每個選項寫的貢獻、靈石就是實際入帳的數字（組隊時是自己分到的那一份）。難任務辦成另得星隕鐵×2，極難星辰砂×2，絕境星辰砂×4；極難的貢獻與津貼 1.4 倍、三成機會有三階妖丹，絕境 2.5 倍、六成機會有三階妖丹或星隕鐵。難以上的任務，不冒險的選項只領貢獻與津貼，沒有完成獎勵；極難、絕境走穩妥的路，報酬跟「難」差不多。</li>
 <li><b>任務失敗</b>：判定沒過或動手輸了都算失敗，拿不到完成獎勵，動手輸了還會負傷。難度「中」以上的任務，失敗時仍會依難度給一些貢獻、靈石與修為作為補償，結算方框寫的是總額（基礎＋苦勞）；「易」的任務只記一點苦勞。</li>
 <li>每十年一次宗門大比；可以叛逃，但會被追捕。</li>
 <li><b>邪教</b>修煉快、貢獻多，但入過邪教正道就不收。</li>
@@ -3352,9 +3354,9 @@ const jyEnd=()=>S?.flags?.jyEnd||'';
 function jyL3(){return !!S.flags?.jyDeepDoor&&!!(S.tn?.jy_yinbing?.x||S.tn?.jy_mojiang?.x||S.tn?.jy_shoumen?.x)}
 function jyL4(){return !!S.tn?.jy_youming?.x}
 jyLayerOk=function(L){if(L===1)return true;if(L===2)return jyL2();if(L===3)return jyL3();if(L===4)return jyL4();return false};
-{const o0=jyOpen;jyOpen=function(){return jyEnd()!=='break'&&o0()}}
+{const o0=jyOpen;jyOpen=function(){return !S.sky?.top&&jyEnd()!=='break'&&o0()}}
 {const g0=jyGateOk;jyGateOk=function(){if(jyEnd()==='seal')return false;if(jyEnd()==='lord')return true;return g0()}}
-AREAS.find(a=>a.id==='jiuyou').why=()=>jyEnd()==='break'?'九幽之門已毀，再也進不去了':S.realm<3?'需金丹期':'還不知道進入九幽的路';
+AREAS.find(a=>a.id==='jiuyou').why=()=>S.sky?.top?'飛升後九幽已定局':jyEnd()==='break'?'九幽之門已毀，再也進不去了':S.realm<3?'需金丹期':'還不知道進入九幽的路';
 /* 舊版存檔：v17.6.4 的行程狀態搬家（避免和九幽終局的圓滿資格混在一起） */
 function jyMigrate(){if(S&&S.jyPend&&typeof S.jyPend==='object'){S.jyTrip=S.jyPend;delete S.jyPend}}
 {const r0=render;render=function(){jyMigrate();return r0.apply(this,arguments)}}
@@ -3406,7 +3408,7 @@ setTimeout(jyEndAdd,0);
 TITLES.push(['封幽真君','斬殺九幽之主後封上九幽之門',()=>(S.tgot||[]).includes('封幽真君')],['斷界之人','斬殺九幽之主後毀掉九幽之門',()=>(S.tgot||[]).includes('斷界之人')],['九幽新主','斬殺九幽之主後取而代之',()=>(S.tgot||[]).includes('九幽新主')]);
 const JYZ={seal:['封門','封幽真君'],break:['毀門','斷界之人'],lord:['取而代之','九幽新主']};
 function jyLordOk(){const dv=JIUYOU_ENDINGS.find(e=>e.id==='devour');return (dv&&dv.ok())||S.flags?.jyHeart2==='t'}
-function jyZhan(k){if(jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.flags.jyNoTide=1;if(k==='lord')S.flags.jyLord=1;
+function jyZhan(k){if(S.sky?.top||jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.flags.jyNoTide=1;if(k==='lord')S.flags.jyLord=1;
   if(S.mo&&!S.mo.on)S.mo.next=S.m+1440;
   const jy=getJy();jy.zhan=k;saveEnding('zhan');
   S.stones+=200;S.ssB=(S.ssB||0)+50;S.jyPend=1;

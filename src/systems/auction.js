@@ -1,6 +1,6 @@
-const AUCP=[['star',1],['fruit',1],['meteor',3],['lotus',2],['core3',3],['dhd',1],['yyd',1],['fy',1],['tl',2]];
+const AUCP=[['star',1],['fruit',1],['meteor',3],['lotus',2],['core3',3],['dhd',1],['nyd',1],['fy',1],['tl',2]];
 function aucLots(){
-  if(S.auc?.y===year()){xsAucAdd(S.auc);return S.auc.L}
+  if(S.auc?.y===year()){if(onEarth())S.auc.L=S.auc.L.filter(l=>l.st||!(l.k==='gf'&&GF[l.id]?.gr>3||l.k==='i'&&earthRank(l.id)>3||l.k==='xs'));xsAucAdd(S.auc);return S.auc.L}
   const L=[],pool=AUCP.slice();for(let i=0;i<3;i++){const [id,n]=pool.splice(rnd(0,pool.length-1),1)[0];const base=Math.round(ITEMS[id].sell*n*1.5);L.push({k:'i',id,n,base,hid:Math.round(base*(1+Math.random())),st:0})}
   if(chk(50)){const g=pickGf(chk(30)?5:4);if(g){const base=[0,300,1500,6000,20000,60000][GF[g].gr];L.push({k:'gf',id:g,n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}}
   if(chk(40)){const base=8000;L.push({k:'anc',n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}

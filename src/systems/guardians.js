@@ -142,7 +142,7 @@ function gdOdds(id,t,m={}){
 }
 /* 掉落跟著對方的境界走，最高到該地上限；次數 n 依難度 */
 function gdLoot(id,t,m={}){
-  const R=Math.min(6,S.realm+(t===2?1:0)),L={},n=i=>Math.max(1,i-(m.mild||m.less?1:0)),core=['core1','core1','core2','core3','core4','core4','core5'][R];
+  const R=Math.min(onEarth()?3:6,S.realm+(t===2?1:0)),L={},n=i=>Math.max(1,i-(m.mild||m.less?1:0)),core=['core1','core1','core2','core3','core4','core4','core5'][R];
   if(id==='ruin'){const [k,c]=R<=1?['iron',[3,5,8]]:R===2?['copper',[2,3,5]]:R<=4?['meteor',[2,3,5]]:['star',[2,3,5]];L[k]=n(c[t])}
   else if(gdP(id).tour)return L;
   else if(PEAK[id]){const X={zhuji:{core3:[1,2,3]},jindan:{meteor:[3,5,8],core3:[1,1,2]},yuanying:{star:[3,5,8]},huashen:{core4:[1,2,3]},lianxu:{core5:[1,1,2],dscale:[0,1,2]}}[id];for(const k in X){const c=X[k][t];if(c)L[k]=n(c)}return L}
@@ -166,7 +166,7 @@ const GD_FIRST={
   home:['全村謝禮：百年紫參×2、名聲+5、因果+3',()=>{give('ginseng',2);S.fame=(S.fame||0)+5;S.karma=(S.karma||0)+3;return '村裡最老的藥農，從箱底翻出兩株捨不得賣的紫參。得百年紫參×2、名聲+5、因果+3。'}]
 };
 const gdPayN=(id,t)=>id==='home'?`謝禮 ${Math.round(gdPay(t)*.6)} 靈石`:`懸賞 ${gdPay(t)} 靈石`;
-const gdPrizeTxt=(id,t)=>gdP(id).tour?`${gdPayN(id,t)}・名聲+${gdFm(t)}`:gdLootTxt(gdLoot(id,t),true)+(id==='beast'&&gdScale(t)?`・龍鱗碎片 ${gdScale(t)}%`:'');
+const gdPrizeTxt=(id,t)=>gdP(id).tour?`${gdPayN(id,t)}・名聲+${gdFm(t)}`:gdLootTxt(gdLoot(id,t),true)+(id==='beast'&&gdScale(t)?`・${onEarth()?"星隕鐵":"龍鱗碎片"} ${gdScale(t)}%`:'');
 
 /* 地點頁的按鈕 */
 const P0=id=>!!gdP(id).tour;
@@ -236,7 +236,7 @@ function gdEnd(id,t,ok,pick){
     if(id==='north'){S.flags.northSafe=S.m+12;o+='\n北邊的商路太平了，坊市一年內買價九五折。'}}
   else{o=`${G.win}\n你收下了戰利品。得${gdLootTxt(L)}。`;for(const [k,n] of Object.entries(L))give(k,n)}
   if(PEAK[id]&&id!=='lianxu'){S.gd.buf=S.realm;o+='\n心神經此一戰更穩了：下一次衝關成功率 +5%，萬一失敗，修為少損一半（只限一次）。'}
-  if(id==='beast'&&chk(gdScale(t))){give('dscale');o+='\n斧刃的缺口裡，卡著一片泛金的碎鱗。得龍鱗碎片×1。'}
+  if(id==='beast'&&chk(gdScale(t))){const ore=earthKey('dscale');give(ore);o+='\n斧刃的缺口裡，卡著一塊泛金的碎片。得'+ITEMS[ore].n+'×1。'}
   if(first&&GD_FIRST[id])o+='\n'+GD_FIRST[id][1](t);
   log(first?`【${gdTag(id)}】${gdP(id).n}首勝${G.n}（${GD_T[t][0]}）。`:`${gdP(id).n}：再勝${G.n}（${GD_T[t][0]}）。`,first?'gold':'dim');
   return o;

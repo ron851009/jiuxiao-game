@@ -5,7 +5,12 @@ const UPJ=['herb','honey','ginseng','lingzhi','lotus','star','core1','core2','co
 const upVal=id=>({core4:3,dscale:5}[id]||0)*Math.round(ITEMS.core3.sell*.5)||Math.max(1,Math.round(ITEMS[id].sell*.5));
 // 各宗門都能換星辰砂（不限量）；四階妖丹每月限 2 顆
 const SEX4={k:'core4',c:900,r:2,lim:2};
-const shopList=()=>{if(inAcad())return ASHOP;const L=sid0()!=='qingyun'?sectShop(sid0()):SSHOP;return [...L,...(L.some(x=>x.k==='star')?[]:[{k:'star',c:250,r:2}]),SEX4]};
+const unfilteredExchange=()=>{if(inAcad())return ASHOP;const L=sid0()!=='qingyun'?sectShop(sid0()):SSHOP;return [...L,...(L.some(x=>x.k==='star')?[]:[{k:'star',c:250,r:2}]),SEX4]};
+const shopList=()=>unfilteredExchange().flatMap(x=>{
+  if(!onEarth())return [x];
+  if(x.gf&&GF[x.gf].gr>3||x.art&&x.art[1]>3)return [];
+  return [x.k&&earthRank(x.k)>3?{...x,k:earthKey(x.k),c:x.k==='core4'?300:x.c}:x]
+});
 const shopLeft=x=>x.lim?x.lim-(S.org.lm?.m===S.m?S.org.lm.n:0):1;
 const shopRank=x=>inSect()&&!S.org.guest&&(x.r||0)>S.org.r;
 // 文字用全名；卡片用階級標籤

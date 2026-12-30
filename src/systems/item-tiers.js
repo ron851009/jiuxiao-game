@@ -10,9 +10,9 @@ const TIER_IDS=['a_jian a_jia a_jie herb honey fz1 ink sd_herb',
   'core5 dscale'];
 const TIER={};TIER_IDS.forEach((s,g)=>{for(const k of s.split(' '))if(k)TIER[k]=g});
 // 陣法、靈寵、坐騎；宗門陣法一律地階，靈物依榜位
-const ZGR={juling:1,yangling:2,hushan:2,mizong:3,chuansong:4};
-const PGR={icejiao:4,molin:5,snake:2,fox:2,hawk:2,turtle:2,wolf:2};
-const MGR={horse:2,tuo:2,zhuifeng:3,muyuan:3,boat:3,chizong:3,xuanhe:4};
+const ZGR={juling:1,yangling:2,hushan:2,mizong:3,chuansong:3};
+const PGR={icejiao:3,molin:3,snake:2,fox:2,hawk:2,turtle:2,wolf:2};
+const MGR={horse:2,tuo:2,zhuifeng:3,muyuan:3,boat:3,chizong:3,xuanhe:3};
 const lwGr=r=>r<=3?6:r<=6?5:r<=12?4:r<=18?3:2;
 const itGr=id=>TIER[pqBase(id)];
 const tg=g=>g==null?'':`<i class="tg g${g}">${GRADE[g]}階</i>`;
@@ -53,4 +53,35 @@ function itMark(h){
   for(const a of arts)h=h.split(esc(artName(a))).join(put(tnm(a.gr,esc(a.n))+artPlus(a)));
   h=h.replace(itRe,m=>put(itCard(itFind(m))));
   return h.replace(/\u0001(\d+)\u0002/g,(m,i)=>hold[i]);
+}
+// The original colour of a core is not its creature's rank. Local recipes keep
+// their keys (including quality suffixes). Existing imported stock is segregated.
+const oldRanks={...TIER,core3:3,core4:4,core5:5};
+const localCraft=['star','dhd','fy','tgy','iceegg','gumu','jysd'];
+for(const id of localCraft)TIER[id]=3;
+const earthRank=id=>/^core[1-5]$/.test(id)?+id.slice(4):itGr(id);
+const onEarth=()=>!!S&&!S.sky?.at&&S.realm<=3;
+const earthGoods={core4:'core3',core5:'core3',dscale:'meteor',yyd:'nyd',shenxu:'nyd',shenxin:'dhd',shenyu:'heal',xuyuan:'nyd',poxu:'dhd',wanshou:'fruit',yhm:'leimu'};
+const earthKey=id=>onEarth()?earthGoods[pqBase(id)]||id:id;
+function earthSeal(d){
+  if(!d||d.dead)return;
+  const box=d.heirloom??{stock:{},arts:[],books:[]};
+  for(const [id,n] of Object.entries(d.bag||{})){
+    const b=pqBase(id);
+    // Quest contracts and unhatched companions must remain resolvable locally.
+    if((earthRank(id)>3||!d.localCraft&&oldRanks[b]>3&&!['gumu','jysd','iceegg'].includes(b))&&n>0){
+      box.stock[id]=(box.stock[id]||0)+n;delete d.bag[id]
+    }
+  }
+  for(const a of d.arts||[])if(a.gr>3){
+    box.arts.push(a);for(const k in d.eq)if(d.eq[k]===a.u)d.eq[k]=null
+  }
+  if(box.arts.length)d.arts=(d.arts||[]).filter(a=>a.gr<=3);
+  for(const id of d.gfs||[])if(GF[id]?.gr>3){
+    box.books.push({id,ch:d.gfp?.[id]||1});if(d.gfp)delete d.gfp[id];
+    if(d.gf===id)d.gf='tuna'
+  }
+  if(box.books.length)d.gfs=[...new Set(['tuna',...(d.gfs||[]).filter(k=>!(GF[k]?.gr>3))])];
+  if(box.books.length||box.arts.length||Object.keys(box.stock).length)d.heirloom=box;
+  if(d.heirloom||Object.keys(d.bag||{}).some(id=>localCraft.includes(pqBase(id))))d.localCraft=1;
 }
