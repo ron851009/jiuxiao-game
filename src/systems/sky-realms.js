@@ -90,7 +90,9 @@ function skyTraining(k){
   if(S.xw<need()){
     const gain=16+Math.floor(S.wx/2)+j.manual+(S.dao?3:0)+(j.school===1?5:0)+(j.array?8:0)+(j.domain===1?6:0);
     const n=Math.ceil(need()/R().g/480);
-    if(k==='rest')return skyPage('rest',`<h2>洞府靜修</h2><p>每期 ${n} 月，修為 +${gain}%，心境 +5。${j.array?'陣盤已啟。':''}可於坊市添購丹藥加快進境。</p>`+skyBtn('meditate','修行一期')+skyBtn('full','修至本階圓滿'));
+    const total=n*Math.ceil(100*(need()-S.xw)/need()/gain),left=life()*12-S.age;
+    const advice='修至圓滿需 '+total+' 月，餘壽 '+left+' 月。'+(total>=left?'期間將耗盡壽元。':left-total<3*n?'請預留渡劫與療傷時間。':'')+'長期閉關會消耗壽元，低悟性可先布陣、改修本階功法，或服丹縮短修行。';
+    if(k==='rest')return skyPage('rest',`<h2>洞府靜修</h2><p>每期 ${n} 月，修為 +${gain}%，心境 +5。${j.array?'陣盤已啟。':''}</p><p>${advice}</p>`+skyBtn('meditate','修行一期')+skyBtn('full','修至本階圓滿'));
     const count=k==='full'?Math.ceil(100*(need()-S.xw)/need()/gain):1;
     if(!skyTime(n*count))return;
     S.xj=Math.min(100,S.xj+5*count);

@@ -130,10 +130,13 @@ function skyHome(){
   if(!S?.sky?.at||S.dead){if($('jxSky'))$('jxSky').hidden=true;return}
   $('h2').hidden=true;
   skySetup(S,S.sky.at);skyInherit(S,S.sky);
+  for(const key of Object.keys(S.journey.tracks||{})){
+    if(!S.journey.tracks[key].byEnd&&skySeries[S.sky.at][key])skyTrack(+key)
+  }
   if(S.journey.duel)return skyPage('fight',skyArena(S.journey.duel));
   skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
-  <p>${esc(S.journey.notes[0])}</p></div>
+  ${S.journey.card?'':'<p>'+esc(S.journey.notes[0])+'</p>'}</div>
   ${skyActions()}<div class="skyGrid">${skyBtn('people','同行與故人')}${skyBtn('save','存檔管理')}</div>`)
 }
 function skyPeople(){
@@ -199,12 +202,20 @@ for(const [id,npc] of Object.entries(NPC)){
    return base.apply(this,arguments)
  }}
 if(S?.sky?.at&&!S.dead)queueMicrotask(skyHome);
+function skyArchiveItem(id){
+  const r=oldRanks[pqBase(id)];
+  if(!Object.hasOwn(ITEMS,id)||!ITEMS[id]?.n||!(r>=4&&r<=6))return null;
+  const name=ITEMS[id].n;
+  return {r,label:(name.startsWith(skyLabel(r))?'':skyLabel(r))+name}
+}
 function skyArchive(){
   const box=(S.sky?.at?S.sky.hold[0]:S).heirloom;
   if(!box)return '';
   const rows=Object.entries(box.stock).map(([id,n])=>{
-    const r=oldRanks[pqBase(id)],rank=S.sky?.at===1&&r<=skyRank();
-    const label=skyLabel(r)+(ITEMS[id]?.n||id)+' ×'+n;
+    const item=skyArchiveItem(id);
+    if(!item)return '<p>未辨識的舊物 · '+esc(id)+' ×'+esc(String(n))+'，原件保留，無法拆解。</p>';
+    const {r}=item,rank=S.sky?.at===1&&r<=skyRank();
+    const label=item.label+' ×'+n;
     return rank?skyBtn('unseal:'+id,label+' · 拆解為'+skyStuff(r)[1]+' ×'+n):'<p>'+esc(label)+'</p>'
   });
   for(const a of box.arts)rows.push('<p>'+esc(skyLabel(a.gr)+a.n+' +'+(a.lv||0))+'</p>');
@@ -213,7 +224,7 @@ function skyArchive(){
 }
 function skyUnseal(id){
   if(S.sky?.at!==1||skyBlocked()||$('jxSky')?.dataset.page!=='gate')return;
-  const box=S.sky.hold[0].heirloom,r=oldRanks[pqBase(id)],n=box?.stock[id];
+  const box=S.sky.hold[0].heirloom,r=skyArchiveItem(id)?.r,n=box?.stock?.[id];
   if(!Number.isSafeInteger(n)||n<=0||!(r>=4&&r<=skyRank()))return;
   delete box.stock[id];skyDone('拆解封存的'+ITEMS[id].n+' ×'+n+'，取得'+skyGive(1,n,r),'界門')
 }

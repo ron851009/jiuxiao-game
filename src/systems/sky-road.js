@@ -20,10 +20,11 @@ function skyAdapt(text,id,place){
     [/萬妖嶺/g,'裂谷獸嶺'],[/黑霧山脈|黑霧山/g,'浮雲西山'],[/清河渡口|清河/g,'雲河'],
     [/古修遺跡|遺跡|萬妖嶺|邊城/g,'寒川北嶺']
   ][place];
-  const t=TNB(text,id).replace(...local);
+  const t=TNB(text,id).replace(...local).replace(/。{2,}/g,'。');
   if(place===0)return t.replace('你才搭上他的腕','藥洲谷的醫師能替病人分擔痛楚。今日輪到他求診。你才搭上他的腕').replace('三個徒弟各自捧來','老丹師病逝，醫館為了傳承起了爭執。三個徒弟各自捧來').replace('竹尖戳破墳牆','藥洲人正為祖墳旁的一席空地爭執。竹尖戳破墳牆');
   if(id==='nt_ruin_404')return t.replace('讓元嬰進陣','將自己的元嬰送入陣中');
   if(place===4)return t.replace('浮雲西山渡口','浮雲仙城西麓的渡口').replace('浮雲西山礦','浮雲城西的靈礦');
+  if(id==='jx_s120')return t.replace('老縴夫張嘴','渡界天舟停在雲河急彎，船幫正合力拉纜。老縴夫張嘴').replace('她走以後','領唱的阿棠離開船幫以後').replace('舊錄裡還留著她的聲音，請你替她改一句。','你循舊錄找到當年領唱的阿棠。她如今在渡口的繩坊教徒弟打結。聽完那段錄音，她放下麻繩，想請你替她改一句。');
   if(place===5)return t.replace('雲河的橋','天舟停泊處的浮橋').replace('雲河船廠','天舟外港的船廠').replace('雲河漲水','天舟經過雲河汛區');
   return t
 }
@@ -88,17 +89,39 @@ function skyInherit(active,g){
   }
   g.transferred=1
 }
+// Old draws already advanced the counter. The third pending single wrapped to 0.
 function skyTrack(p){
-  const t=skyJ().tracks[p]??={turn:0};
-  if(!t.byEnd){
-    // Old versions counted openings and pre-counted the pending single.
-    // A partially read narrative isn't evidence of three finishes.
-    if(t.turn>=3){
-      if(skyJ().card?.p===p&&skyJ().card.slot!=null)t.turn=t.turn===3?3:t.turn-1
-    }else t.turn=0;
-    t.byEnd=1
-  }
+  const j=skyJ(),t=j.tracks[p]??={turn:0};
   t.later??=[];
+  if(t.byEnd)return t;
+  const card=j.card?.p===p?j.card:null,phase=t.turn||0;
+  if(card?.slot!=null)t.turn=phase===0?5:Math.max(3,phase-1);
+  else if(phase===4||phase===5)t.turn=phase;
+  else{
+    // Test.123 inserted tn records on first answer. Only look at this round's
+    // openings, excluding an unanswered first card. Never count an older win.
+    const list=new Set(skySeries[S.sky.at][p]),pending=card&&!card.n?1:0;
+    const opened=Object.entries(S.tn||{}).filter(([id,s])=>list.has(id)&&s?.s&&Number.isFinite(s.began)&&!s.detached)
+      .sort((a,b)=>a[1].began-b[1].began);
+    t.turn=0;
+    for(const [id,s] of opened.slice(Math.max(0,opened.length-phase+pending))){
+      const src=skySources[id],size=src?.length||3;
+      if(t.later.includes(id)||src?.some(x=>x.r>src[0].r)){
+        if(!s.x)s.detached=1;
+        continue
+      }
+      if(!s.x){
+        if(t.open===id)s.openRank??=skyRank();
+        continue
+      }
+      if(j.seen[id]&&s.s===size&&s.h?.length===size&&s.h.at(-1)&&
+        s.h.at(-1)!=='你說明去意，與眾人告別。'&&s.m>=s.began){
+        s.counted=1;t.turn++
+      }
+    }
+  }
+  for(const id of t.later)if(S.tn?.[id])S.tn[id].detached=1;
+  t.byEnd=1;
   return t
 }
 function skyStart(p){
@@ -173,8 +196,7 @@ function skyEntry(c){
 function skyEncounter(){
   const c=skyJ().card,e=skyEntry(c),s=S.tn?.[c.id];
   const prior=s?.h?.length?skyAdapt(s.h.at(-1),c.id,c.p):'';
-  const summary=s?.action?'你選了「'+s.action+'」。':'';
-  return `<h2>${skyBook().lands[c.p]} · ${esc(e.title)}</h2>${prior?'<p>上回　'+esc(summary+(e.text.includes(prior)?'':prior))+'</p>':''}<p>${esc(e.text)}</p>${e.choices.map(([name],i)=>skyBtn('answer:'+i,name)).join('')}${skyBtn('answer:-1','婉辭離開 · 結束本事')}`
+  return `<h2>${skyBook().lands[c.p]} · ${esc(e.title)}</h2>${prior&&!e.text.includes(prior)?'<p>上回　'+esc(prior)+'</p>':''}<p>${esc(e.text)}</p>${e.choices.map(([name],i)=>skyBtn('answer:'+i,name)).join('')}${skyBtn('answer:-1','婉辭離開 · 結束本事')}`
 }
 function skyAnswer(i){
   const j=skyJ(),c=j.card;if(!c||j.seen[c.id])return;
@@ -268,3 +290,8 @@ skyReserve(4,5,'city_roof','屋脊上的渡劫人',
  '⟦a:你挑出衣領裡的碎瓦。¦b:衣領燒穿，落下一角金瓦。⟧瓦上寫著一隻修了八百年的屋獸的名字。牠被雷嚇得鑽進了煙道。|將瓦送進煙道|屋獸叼著自己的名字爬了出來。|用神識喚牠應名|屋獸一應聲，劫雲便離開陶喜頭頂。',
  '⟦c:屋獸咬緊金瓦不敢放。¦d:屋獸伸出一隻爪試探電光。⟧牠怕整排民居陪牠遭雷。|借空中的避雷臺|你護住民宅，牠獨自接下最後一道雷。|請陶喜架設引雷脊|餘電被引到城外，屋獸化形後拜陶喜為師。')
 
+
+skyReserve(0,4,'tide_breath','海底的風箱',
+ '沉星靈海的珊瑚場靠岸上風箱送氣。看守阿紋攔住你，說工人都上岸了，水下卻有人按求救的節奏拉風繩。|以元嬰循風管下潛|管底有一扇緊閉的銅門，門後還有人喘氣。|按繩結傳信|繩上傳回三短一長，阿紋認出那是修管匠的回信。',
+ '⟦a:阿紋聽你描述銅門，想起今天有人進去修管。¦b:阿紋帶你潛到修管匠所在的氣室。⟧海水壓死銅門，裡面的氣只夠一盞茶。|借潮力扳開門軸|你趁退潮推開銅門，把修管匠送上岸，門軸卻斷了。|讓阿紋壓風箱平衡水壓|氣室的門自行彈開，修管匠游了出來，風箱也撐裂了。',
+ '⟦c:新門軸得從海市運來。¦d:風箱需要重新蒙皮。⟧修管匠攤開圖紙，指著唯一一條風管說，下次若斷在半途，連求救都來不及。|另闢直通海面的逃生井|工人輪班鑿穿礁層，井口常年繫著引路的紅繩。|教工人刻儲氣符|阿紋帶頭試過，每人腰間從此多了半個時辰的活路。')

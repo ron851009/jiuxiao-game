@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.128"}
+html.jx-test{--jx-test:"-test.129"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -764,7 +764,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="九霄的每個險境都能選擇獨力處理或與當地人合作。舊檔未結行程保留至結算，再封存舊物。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.131</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="舊檔依已結案的故事接續。飛升安頓前仍使用凡塵物資。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.132</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -2551,7 +2551,7 @@ let quickF=0;
 const isBoss=e=>!!curEv?.dabiBoss||e>=12||e-lvl()>=3||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||''));
 const odds=(e,el)=>(scaleOn()&&e<lvl()&&(e<lvl()-1&&(lastScaled=1),e=lvl()),scaleOn()&&S.realm<=1&&e>lvl()+1&&!(curEv?.dabiBoss||e>=12||/魔將|妖王|雕王|蛟王/.test((curEv?.foe||'')+(curEv?.t||'')))&&(e=lvl()+1),curArea?.org&&!curArea.dabi&&curTask&&(e+=curTask.lv),lastOdds={e,el},pqBase(S.armed)==='fy'&&pqGrade(S.armed)>=2&&!isBoss(e)&&!curArea?.dabi)?100:Math.round(clamp(50+(lvl()-e)*15+(S.gg-5)*2-(hurt()?10:0)+(hasT('war')?10:0)+(S.armed?(pqBase(S.armed)==='fy'&&isBoss(e)?[0,15,30,40][pqGrade(S.armed)]:ITEMS[S.armed].atk):0)+wpnBonus(el)+gfStat('qual')+(curArea?.org&&curTask?curTask.tb||0:0)+lwB('fight')+petB()+mFight()+bloodB('fight')+szB('fight')+(el==='邪'?szB('xie'):0)+(S.race==='mo'?5:0)+mwB()+(S.race==='yao'&&S.hx==='yao'?8:0)+(S.race==='yao'&&curArea?.id==='beast'?5:0)+(typeof daoOk==='function'&&daoOk()?5+(hasT('qingshen')?10:0):0)+(el==='邪'?fuseB('xie')+(hasT('pomo')?15:0)+(bk()==='lei'?8*bloodLv():0):0),5,95));
 // 四、五階妖獸：元嬰起偶爾掉四階妖丹，五階更少
-const beastCore=()=>{const r=S.realm,x=Math.random()*100;if(r<4)return ['core1','core1','core2','core2'][r];
+const beastCore=()=>{const r=onEarth()?Math.min(3,S.realm):S.realm,x=Math.random()*100;if(r<4)return ['core1','core1','core2','core2'][r];
   const [five,four]={4:[1,12],5:[3,25],6:[10,40]}[r]||[10,40];return x<five?'core5':x<five+four?'core4':'core3'};
 let lastScaled=0,lastFoeK=null;
 const fight=(e,el)=>{let ok;lastScaled=0;if(forcedFight!==null){ok=forcedFight;forcedFight=null;odds(e,el)}else ok=Math.random()*100<odds(e,el);if(ok&&lastScaled&&(lastFoeK?lastFoeK==='b':!!curEv?.beast)&&Math.random()<.6){const id=beastCore();give(id);notes.push(`這頭妖獸修為不俗，你從牠身上取得${ITEMS[id].n}。`)}if(ok){(S.cnt??={}).kills=(S.cnt.kills||0)+1;awaken('war',.02);if(eqA('wpn'))awaken('sword',.02)}wear('wpn',rnd(1,4));if(S.armed){take(S.armed);notes.push(`${ITEMS[S.armed].n}化為飛灰。`);S.armed=null}return ok};
@@ -2893,10 +2893,10 @@ function fieldLift(c3,inj0,r,label,ev){
   const id=curArea?.id;if(!AREAS.some(a=>a.id===id)||ev.sv32||ev.fixedReward)return '';
   let o='';
   // 元嬰以上，萬妖嶺、墜星湖、古修遺跡：這次拿到的三階妖丹有兩成機會其中一枚是四階
-  if(S.realm>=4&&['beast','lake','ruin'].includes(id)&&(S.bag.core3||0)>c3&&chk(20)){take('core3');give('core4');o+='\n回頭細看，其中一枚妖丹的妖氣格外凝實，原來是四階妖丹。'}
+  if(!onEarth()&&S.realm>=4&&['beast','lake','ruin'].includes(id)&&(S.bag.core3||0)>c3&&chk(20)){take('core3');give('core4');o+='\n回頭細看，其中一枚妖丹的妖氣格外凝實，原來是四階妖丹。'}
   if(ev.tnId||(S.inj||0)>inj0||/失敗|負傷|反噬|徒勞/.test(r)||/離開|不去|避|無視|放棄|不管|不理|回去|逃|拒絕/.test(label))return o;
-  if(id==='beast'&&S.realm>=4&&chk(S.realm>=5?3:1)){give('dscale');o+='\n下山時，你在崖縫裡拾到一片泛著金光的鱗。得龍鱗碎片×1。'}
-  if(id==='beast'&&S.realm>=4&&chk(S.realm>=5?2:1)){give('core5');o+='\n嶺上兩頭大妖剛拚得同歸於盡，你撿了個便宜。得五階妖丹×1。'}
+  if(!onEarth()&&id==='beast'&&S.realm>=4&&chk(S.realm>=5?3:1)){give('dscale');o+='\n下山時，你在崖縫裡拾到一片泛著金光的鱗。得龍鱗碎片×1。'}
+  if(!onEarth()&&id==='beast'&&S.realm>=4&&chk(S.realm>=5?2:1)){give('core5');o+='\n嶺上兩頭大妖剛拚得同歸於盡，你撿了個便宜。得五階妖丹×1。'}
   if(id==='lake'&&S.realm>=5&&chk(30)){const n=rnd(1,2);give('star',n);o+=`\n湖灘上的星屑比往年厚了許多，你順手收了一把。得星辰砂×${n}。`}
   if(id==='jiuyou'&&(S.jyTrip?.L||1)>=3){if(chk(8)){give('core3');o+='\n魔物的殘骸裡，藏著一枚被魔氣裹住的妖丹。得三階妖丹×1。'}else if(chk(3)){give('meteor');o+='\n魔殿的磚縫裡，嵌著一枚破甲的箭頭。得星隕鐵×1。'}}
   return o;
@@ -3539,9 +3539,16 @@ const oldRanks={...TIER,core3:3,core4:4,core5:5};
 const localCraft=['star','dhd','fy','tgy','iceegg','gumu','jysd'];
 for(const id of localCraft)TIER[id]=3;
 const earthRank=id=>/^core[1-5]$/.test(id)?+id.slice(4):itGr(id);
-const onEarth=()=>!!S&&!S.sky?.at&&S.realm<=3;
+// Ascension is not a world switch until the player settles at the gate.
+const onEarth=()=>!!S&&!S.sky?.at;
 const earthGoods={core4:'core3',core5:'core3',dscale:'meteor',yyd:'nyd',shenxu:'nyd',shenxin:'dhd',shenyu:'heal',xuyuan:'nyd',poxu:'dhd',wanshou:'fruit',yhm:'leimu'};
 const earthKey=id=>onEarth()?earthGoods[pqBase(id)]||id:id;
+function earthLoot(items){
+  if(!onEarth())return items;
+  const out={};
+  for(const [id,n] of Object.entries(items)){const k=earthKey(id);out[k]=(out[k]||0)+n}
+  return out
+}
 function earthSeal(d){
   if(!d||d.dead)return;
   const box=d.heirloom??{stock:{},arts:[],books:[]};
@@ -6701,7 +6708,7 @@ function aucLots(){
   const L=[],pool=AUCP.slice();for(let i=0;i<3;i++){const [id,n]=pool.splice(rnd(0,pool.length-1),1)[0];const base=Math.round(ITEMS[id].sell*n*1.5);L.push({k:'i',id,n,base,hid:Math.round(base*(1+Math.random())),st:0})}
   if(chk(50)){const g=pickGf(chk(30)?5:4);if(g){const base=[0,300,1500,6000,20000,60000][GF[g].gr];L.push({k:'gf',id:g,n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}}
   if(chk(40)){const base=8000;L.push({k:'anc',n:1,base,hid:Math.round(base*(1+Math.random())),st:0})}
-  if(S.realm>=4&&chk(20))L.push({k:'i',id:'dscale',n:1,base:9000,hid:Math.round(9000*(1+Math.random())),st:0});
+  if(!onEarth()&&S.realm>=4&&chk(20))L.push({k:'i',id:'dscale',n:1,base:9000,hid:Math.round(9000*(1+Math.random())),st:0});
   S.auc={y:year(),L};xsAucAdd(S.auc);return L;
 }
 const lotN=l=>l.k==='xs'?xsLotN(l):l.k==='gf'?`${GRADE[GF[l.id].gr]}階功法《${GF[l.id].n}》`:l.k==='anc'?'一件來歷不明的古寶':`${ITEMS[l.id].n}×${l.n}`;
@@ -15906,7 +15913,7 @@ function TNH(a,id,name,role,src,o={}){const n0=EVENTS.length;TN(a,id,name,role,s
   if(o.need){const e1=segs.find(e=>e.tnSeg===1);if(e1){const c0=e1.c;e1.c=()=>!!S.flags?.['tnok_'+id]&&c0()}}}
 /* 龍族秘寶 */
 const DRG={jian:{b:'jian',n:'龍角戰戟',fx:'對妖獸勝算+5%'},jia:{b:'jia',n:'龍鱗寶甲',fx:'天劫雷傷−10%'},zhu:{b:'jie',n:'龍珠',fx:'戰鬥靈力上限+30、靈寵忠誠不降'}};
-function giveDragon(k){const d=DRG[k];if(!d)return '';const a=mkArt(d.b,S.realm<=3?3:6,0,'',[],{n:d.n,dragon:k}),m=meltArt(a);if(m)return `得到龍族秘寶「${d.n}」。${m.t}`;S.arts.push(a);log(`得到龍族秘寶「${d.n}」。`,'gold');return `得到龍族秘寶「${d.n}」（${d.fx}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
+function giveDragon(k){const d=DRG[k];if(!d)return '';const a=mkArt(d.b,onEarth()?3:6,0,'',[],{n:d.n,dragon:k}),m=meltArt(a);if(m)return `得到龍族秘寶「${d.n}」。${m.t}`;S.arts.push(a);log(`得到龍族秘寶「${d.n}」。`,'gold');return `得到龍族秘寶「${d.n}」（${d.fx}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
 function dragonEq(k){return !!S?.eq&&['wpn','arm','acc'].some(s=>{const a=eqA(s);return a&&a.dragon===k})}
 function dragonN(){return S?.eq?['wpn','arm','acc'].filter(s=>eqA(s)?.dragon).length:0}
 function dragonMul(){return bk()==='long'?1.5:1}
@@ -33088,7 +33095,7 @@ function xsName(k){return k.startsWith('dr_')?DRG[k.slice(3)].n:XS[k].n}
 function xsGive(k){
   if(!S||!(XS[k]||(k.startsWith('dr_')&&DRG[k.slice(3)])))return '';
   if(k.startsWith('dr_'))return giveDragon(k.slice(3));
-  const d=XS[k],a=mkArt(d.b,S.realm<=3?3:5,2,d.el,[...d.mods],{n:d.n,xs:k}),m=meltArt(a);if(m)return `得到「${d.n}」。${m.t}`;S.arts.push(a);log(`得到仙寶「${d.n}」。`,'gold');
+  const d=XS[k],a=mkArt(d.b,onEarth()?3:5,2,d.el,[...d.mods],{n:d.n,xs:k}),m=meltArt(a);if(m)return `得到「${d.n}」。${m.t}`;S.arts.push(a);log(`得到仙寶「${d.n}」。`,'gold');
   return `得到「${d.n}」（${artTag(a)}・${effText(a)}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
 function xsN(set){if(!S||!S.eq)return 0;return ['wpn','arm','acc'].filter(s=>{const a=eqA(s);return a&&a.xs&&XS[a.xs]?.set===set}).length}
 {const d0=dragonB;dragonB=function(k){let v=d0(k);if(!S||!S.eq)return v;
@@ -44405,7 +44412,7 @@ function tripInventory(a,e){
   if(!tripPool(a)||!tripSupply[a.id]||e.family||e.fu||e.pri||e.cross||e.mat||e.petTrail||
      tripKeepsakeOnly.has(e.tnId||e.id)||!(tripOrdinary(e)||tripKind(e)==='single'))return null;
   const first=e.tnId&&stIx()[e.a][e.tnId][1],rank=e.rk||e.tnR||first?.rk||first?.tnR||SV2[e.tnId]?.r||S.realm;
-  return {a:a.id,r:Math.max(1,Math.min(6,S.realm,rank)),late:S.realm===rank&&S.stage>=2,
+  return {a:a.id,r:Math.max(1,Math.min(onEarth()?3:6,S.realm,rank)),late:S.realm===rank&&S.stage>=2,
     inj:S.inj||0,ins:S.ins||0,runes:S.tal?.runes?.length||0,
     bag:{...S.bag},arts:S.arts?.length||0,pets:S.pets?.length||0};
 }
@@ -47160,7 +47167,7 @@ function gdLoot(id,t,m={}){
   const R=Math.min(onEarth()?3:6,S.realm+(t===2?1:0)),L={},n=i=>Math.max(1,i-(m.mild||m.less?1:0)),core=['core1','core1','core2','core3','core4','core4','core5'][R];
   if(id==='ruin'){const [k,c]=R<=1?['iron',[3,5,8]]:R===2?['copper',[2,3,5]]:R<=4?['meteor',[2,3,5]]:['star',[2,3,5]];L[k]=n(c[t])}
   else if(gdP(id).tour)return L;
-  else if(PEAK[id]){const X={zhuji:{core3:[1,2,3]},jindan:{meteor:[3,5,8],core3:[1,1,2]},yuanying:{star:[3,5,8]},huashen:{core4:[1,2,3]},lianxu:{core5:[1,1,2],dscale:[0,1,2]}}[id];for(const k in X){const c=X[k][t];if(c)L[k]=n(c)}return L}
+  else if(PEAK[id]){const X={zhuji:{core3:[1,2,3]},jindan:{meteor:[3,5,8],core3:[1,1,2]},yuanying:{star:[3,5,8]},huashen:{core4:[1,2,3]},lianxu:{core5:[1,1,2],dscale:[0,1,2]}}[id];for(const k in X){const c=X[k][t];if(c)L[k]=n(c)}return earthLoot(L)}
   else if(id==='lake')L.star=n((S.realm>=4?[3,5,8]:[1,2,4])[t]);
   else{const g=Math.min(+core.slice(4),GUARD[id].cap);L['core'+g]=n(g>=4?[1,2,3][t]:[1,2,4][t])}
   if(id==='valley')L.herb=[3,5,8][t];
@@ -47284,12 +47291,12 @@ function gdFled(id){S.gd.cur=null;S.gd.b[id]={...gdS(id),cd:S.m+1}}
 /* 里程碑：每位守關者的首勝各一條，領一次材料包（每世） */
 // 依地點給不同的東西，數量看該地境界與你現在的境界取高的
 function gdPack(id){
-  const r=Math.max(gdP(id).r||1,S.realm),core='core'+[1,1,2,3,4,4,5][r],pay={stones:gdPay(1)};
-  return {valley:{[core]:2,...(r>=3?{ginseng:2}:{herb:6})},mist:{[core]:1,fz2:3,zp4:1},
+  const r=Math.min(onEarth()?3:6,Math.max(gdP(id).r||1,S.realm)),core='core'+[1,1,2,3,4,4,5][r],pay={stones:gdPay(1)};
+  return earthLoot({valley:{[core]:2,...(r>=3?{ginseng:2}:{herb:6})},mist:{[core]:1,fz2:3,zp4:1},
     ruin:{[['iron','iron','copper','meteor','meteor','star','star'][r]]:[6,6,4,3,5,3,5][r],zp1:1},
     beast:{[core]:r>=4?2:3,...(r>=5?{dscale:1}:{meteor:2})},lake:{star:[2,2,2,3,4,6,8][r]},
     east:{...pay,heal:3},north:{...pay,fruit:1},home:{...pay,ginseng:2},
-    zhuji:{core3:2},jindan:{meteor:4,core3:1},yuanying:{star:4},huashen:{core4:2},lianxu:{core5:1,dscale:1}}[id]}
+    zhuji:{core3:2},jindan:{meteor:4,core3:1},yuanying:{star:4},huashen:{core4:2},lianxu:{core5:1,dscale:1}}[id]||{})}
 const gdPackTxt=L=>Object.entries(L).map(([k,n])=>k==='stones'?`靈石×${n}`:`${ITEMS[k].n}×${n}`).join('、');
 const gdStep=(id,name,ok,req,stage)=>({id:'gd_'+id,gd:1,req,stage,n:name,get d(){return this.d0},get rw(){return gdPackTxt(gdPack(id))},ok,claim:()=>{const L=gdPack(id);for(const [k,n] of Object.entries(L))k==='stones'?S.stones+=n:give(k,n);return gdPackTxt(L)}});
 for(const id of ['valley','mist','ruin','beast','lake','east','north','home']){const s=gdStep(id,`首勝${GUARD[id].n}`,()=>gdS(id).w>0,gdP(id).r,gdP(id).n);s.d0=`在${gdP(id).n}打贏${GUARD[id].n}，難度不限。`;GD_STEPS.push(s)}
@@ -47533,10 +47540,13 @@ function skyHome(){
   if(!S?.sky?.at||S.dead){if($('jxSky'))$('jxSky').hidden=true;return}
   $('h2').hidden=true;
   skySetup(S,S.sky.at);skyInherit(S,S.sky);
+  for(const key of Object.keys(S.journey.tracks||{})){
+    if(!S.journey.tracks[key].byEnd&&skySeries[S.sky.at][key])skyTrack(+key)
+  }
   if(S.journey.duel)return skyPage('fight',skyArena(S.journey.duel));
   skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
-  <p>${esc(S.journey.notes[0])}</p></div>
+  ${S.journey.card?'':'<p>'+esc(S.journey.notes[0])+'</p>'}</div>
   ${skyActions()}<div class="skyGrid">${skyBtn('people','同行與故人')}${skyBtn('save','存檔管理')}</div>`)
 }
 function skyPeople(){
@@ -47602,12 +47612,20 @@ for(const [id,npc] of Object.entries(NPC)){
    return base.apply(this,arguments)
  }}
 if(S?.sky?.at&&!S.dead)queueMicrotask(skyHome);
+function skyArchiveItem(id){
+  const r=oldRanks[pqBase(id)];
+  if(!Object.hasOwn(ITEMS,id)||!ITEMS[id]?.n||!(r>=4&&r<=6))return null;
+  const name=ITEMS[id].n;
+  return {r,label:(name.startsWith(skyLabel(r))?'':skyLabel(r))+name}
+}
 function skyArchive(){
   const box=(S.sky?.at?S.sky.hold[0]:S).heirloom;
   if(!box)return '';
   const rows=Object.entries(box.stock).map(([id,n])=>{
-    const r=oldRanks[pqBase(id)],rank=S.sky?.at===1&&r<=skyRank();
-    const label=skyLabel(r)+(ITEMS[id]?.n||id)+' ×'+n;
+    const item=skyArchiveItem(id);
+    if(!item)return '<p>未辨識的舊物 · '+esc(id)+' ×'+esc(String(n))+'，原件保留，無法拆解。</p>';
+    const {r}=item,rank=S.sky?.at===1&&r<=skyRank();
+    const label=item.label+' ×'+n;
     return rank?skyBtn('unseal:'+id,label+' · 拆解為'+skyStuff(r)[1]+' ×'+n):'<p>'+esc(label)+'</p>'
   });
   for(const a of box.arts)rows.push('<p>'+esc(skyLabel(a.gr)+a.n+' +'+(a.lv||0))+'</p>');
@@ -47616,7 +47634,7 @@ function skyArchive(){
 }
 function skyUnseal(id){
   if(S.sky?.at!==1||skyBlocked()||$('jxSky')?.dataset.page!=='gate')return;
-  const box=S.sky.hold[0].heirloom,r=oldRanks[pqBase(id)],n=box?.stock[id];
+  const box=S.sky.hold[0].heirloom,r=skyArchiveItem(id)?.r,n=box?.stock?.[id];
   if(!Number.isSafeInteger(n)||n<=0||!(r>=4&&r<=skyRank()))return;
   delete box.stock[id];skyDone('拆解封存的'+ITEMS[id].n+' ×'+n+'，取得'+skyGive(1,n,r),'界門')
 }
@@ -47660,10 +47678,11 @@ function skyAdapt(text,id,place){
     [/萬妖嶺/g,'裂谷獸嶺'],[/黑霧山脈|黑霧山/g,'浮雲西山'],[/清河渡口|清河/g,'雲河'],
     [/古修遺跡|遺跡|萬妖嶺|邊城/g,'寒川北嶺']
   ][place];
-  const t=TNB(text,id).replace(...local);
+  const t=TNB(text,id).replace(...local).replace(/。{2,}/g,'。');
   if(place===0)return t.replace('你才搭上他的腕','藥洲谷的醫師能替病人分擔痛楚。今日輪到他求診。你才搭上他的腕').replace('三個徒弟各自捧來','老丹師病逝，醫館為了傳承起了爭執。三個徒弟各自捧來').replace('竹尖戳破墳牆','藥洲人正為祖墳旁的一席空地爭執。竹尖戳破墳牆');
   if(id==='nt_ruin_404')return t.replace('讓元嬰進陣','將自己的元嬰送入陣中');
   if(place===4)return t.replace('浮雲西山渡口','浮雲仙城西麓的渡口').replace('浮雲西山礦','浮雲城西的靈礦');
+  if(id==='jx_s120')return t.replace('老縴夫張嘴','渡界天舟停在雲河急彎，船幫正合力拉纜。老縴夫張嘴').replace('她走以後','領唱的阿棠離開船幫以後').replace('舊錄裡還留著她的聲音，請你替她改一句。','你循舊錄找到當年領唱的阿棠。她如今在渡口的繩坊教徒弟打結。聽完那段錄音，她放下麻繩，想請你替她改一句。');
   if(place===5)return t.replace('雲河的橋','天舟停泊處的浮橋').replace('雲河船廠','天舟外港的船廠').replace('雲河漲水','天舟經過雲河汛區');
   return t
 }
@@ -47728,17 +47747,39 @@ function skyInherit(active,g){
   }
   g.transferred=1
 }
+// Old draws already advanced the counter. The third pending single wrapped to 0.
 function skyTrack(p){
-  const t=skyJ().tracks[p]??={turn:0};
-  if(!t.byEnd){
-    // Old versions counted openings and pre-counted the pending single.
-    // A partially read narrative isn't evidence of three finishes.
-    if(t.turn>=3){
-      if(skyJ().card?.p===p&&skyJ().card.slot!=null)t.turn=t.turn===3?3:t.turn-1
-    }else t.turn=0;
-    t.byEnd=1
-  }
+  const j=skyJ(),t=j.tracks[p]??={turn:0};
   t.later??=[];
+  if(t.byEnd)return t;
+  const card=j.card?.p===p?j.card:null,phase=t.turn||0;
+  if(card?.slot!=null)t.turn=phase===0?5:Math.max(3,phase-1);
+  else if(phase===4||phase===5)t.turn=phase;
+  else{
+    // Test.123 inserted tn records on first answer. Only look at this round's
+    // openings, excluding an unanswered first card. Never count an older win.
+    const list=new Set(skySeries[S.sky.at][p]),pending=card&&!card.n?1:0;
+    const opened=Object.entries(S.tn||{}).filter(([id,s])=>list.has(id)&&s?.s&&Number.isFinite(s.began)&&!s.detached)
+      .sort((a,b)=>a[1].began-b[1].began);
+    t.turn=0;
+    for(const [id,s] of opened.slice(Math.max(0,opened.length-phase+pending))){
+      const src=skySources[id],size=src?.length||3;
+      if(t.later.includes(id)||src?.some(x=>x.r>src[0].r)){
+        if(!s.x)s.detached=1;
+        continue
+      }
+      if(!s.x){
+        if(t.open===id)s.openRank??=skyRank();
+        continue
+      }
+      if(j.seen[id]&&s.s===size&&s.h?.length===size&&s.h.at(-1)&&
+        s.h.at(-1)!=='你說明去意，與眾人告別。'&&s.m>=s.began){
+        s.counted=1;t.turn++
+      }
+    }
+  }
+  for(const id of t.later)if(S.tn?.[id])S.tn[id].detached=1;
+  t.byEnd=1;
   return t
 }
 function skyStart(p){
@@ -47813,8 +47854,7 @@ function skyEntry(c){
 function skyEncounter(){
   const c=skyJ().card,e=skyEntry(c),s=S.tn?.[c.id];
   const prior=s?.h?.length?skyAdapt(s.h.at(-1),c.id,c.p):'';
-  const summary=s?.action?'你選了「'+s.action+'」。':'';
-  return `<h2>${skyBook().lands[c.p]} · ${esc(e.title)}</h2>${prior?'<p>上回　'+esc(summary+(e.text.includes(prior)?'':prior))+'</p>':''}<p>${esc(e.text)}</p>${e.choices.map(([name],i)=>skyBtn('answer:'+i,name)).join('')}${skyBtn('answer:-1','婉辭離開 · 結束本事')}`
+  return `<h2>${skyBook().lands[c.p]} · ${esc(e.title)}</h2>${prior&&!e.text.includes(prior)?'<p>上回　'+esc(prior)+'</p>':''}<p>${esc(e.text)}</p>${e.choices.map(([name],i)=>skyBtn('answer:'+i,name)).join('')}${skyBtn('answer:-1','婉辭離開 · 結束本事')}`
 }
 function skyAnswer(i){
   const j=skyJ(),c=j.card;if(!c||j.seen[c.id])return;
@@ -47909,6 +47949,11 @@ skyReserve(4,5,'city_roof','屋脊上的渡劫人',
  '⟦c:屋獸咬緊金瓦不敢放。¦d:屋獸伸出一隻爪試探電光。⟧牠怕整排民居陪牠遭雷。|借空中的避雷臺|你護住民宅，牠獨自接下最後一道雷。|請陶喜架設引雷脊|餘電被引到城外，屋獸化形後拜陶喜為師。')
 
 
+skyReserve(0,4,'tide_breath','海底的風箱',
+ '沉星靈海的珊瑚場靠岸上風箱送氣。看守阿紋攔住你，說工人都上岸了，水下卻有人按求救的節奏拉風繩。|以元嬰循風管下潛|管底有一扇緊閉的銅門，門後還有人喘氣。|按繩結傳信|繩上傳回三短一長，阿紋認出那是修管匠的回信。',
+ '⟦a:阿紋聽你描述銅門，想起今天有人進去修管。¦b:阿紋帶你潛到修管匠所在的氣室。⟧海水壓死銅門，裡面的氣只夠一盞茶。|借潮力扳開門軸|你趁退潮推開銅門，把修管匠送上岸，門軸卻斷了。|讓阿紋壓風箱平衡水壓|氣室的門自行彈開，修管匠游了出來，風箱也撐裂了。',
+ '⟦c:新門軸得從海市運來。¦d:風箱需要重新蒙皮。⟧修管匠攤開圖紙，指著唯一一條風管說，下次若斷在半途，連求救都來不及。|另闢直通海面的逃生井|工人輪班鑿穿礁層，井口常年繫著引路的紅繩。|教工人刻儲氣符|阿紋帶頭試過，每人腰間從此多了半個時辰的活路。')
+
 // World content is keyed by local tier, never the legacy colour index.
 const skyAtlas={1:{
  lands:['沉星靈海','懸空遺府','太古戰場','裂界深淵','浮雲仙城','渡界天舟','寒川古鎮'],
@@ -48001,7 +48046,9 @@ function skyTraining(k){
   if(S.xw<need()){
     const gain=16+Math.floor(S.wx/2)+j.manual+(S.dao?3:0)+(j.school===1?5:0)+(j.array?8:0)+(j.domain===1?6:0);
     const n=Math.ceil(need()/R().g/480);
-    if(k==='rest')return skyPage('rest',`<h2>洞府靜修</h2><p>每期 ${n} 月，修為 +${gain}%，心境 +5。${j.array?'陣盤已啟。':''}可於坊市添購丹藥加快進境。</p>`+skyBtn('meditate','修行一期')+skyBtn('full','修至本階圓滿'));
+    const total=n*Math.ceil(100*(need()-S.xw)/need()/gain),left=life()*12-S.age;
+    const advice='修至圓滿需 '+total+' 月，餘壽 '+left+' 月。'+(total>=left?'期間將耗盡壽元。':left-total<3*n?'請預留渡劫與療傷時間。':'')+'長期閉關會消耗壽元，低悟性可先布陣、改修本階功法，或服丹縮短修行。';
+    if(k==='rest')return skyPage('rest',`<h2>洞府靜修</h2><p>每期 ${n} 月，修為 +${gain}%，心境 +5。${j.array?'陣盤已啟。':''}</p><p>${advice}</p>`+skyBtn('meditate','修行一期')+skyBtn('full','修至本階圓滿'));
     const count=k==='full'?Math.ceil(100*(need()-S.xw)/need()/gain):1;
     if(!skyTime(n*count))return;
     S.xj=Math.min(100,S.xj+5*count);
@@ -48655,7 +48702,7 @@ const skyCases=[
 天梯停在半層 上一任塔主把缺階拿去補了橋 架好木梯 塔下的孩子終於摸到了雲`,
 `渡船每趟都多載一人 船工在替水鬼尋找家人 張貼尋親帖 老船工送走了最後一位亡客
 潮水退後露出一條官道 前朝驛路還有人在送信 點亮驛燈 信差把軍報交到了後人手上
-孤舟一直繞著空灘打轉 錨索纏住了受傷的白鯨 割斷錨索 鯨背上浮起一道水柱
+渡船繞著沙洲打轉 尋泉盤還指著已經沉沒的水井 校準盤針 渡船靠上了有淡水的石岸
 驛卒把馬鞍掛在門上 最後一匹老馬倒在了路邊 推車接馬 老馬回到熟悉的草棚
 沙上寫滿陌生的姓名 海難的倖存者怕忘記同船人 刻成石冊 後來尋親的人終於有跡可循
 閘門有人用身體擋著 下游還有一家人在打魚 敲鐘示警 漁船趕在開閘前駛進了港
@@ -48839,7 +48886,7 @@ const skyAftermath=`鑰匠田嫂 摸門環內側的抓痕 一翻門就會放走�
 塔匠喬高 逐塊核對橋磚 木梯接不上雲中的最後一級 孩子問橋與塔哪個更要緊 帶他們過橋 他們在橋上看見了塔頂的雲 請他們修梯 一架可以拆走的便梯連起兩處
 船工銀伯 查多出來的濕座 家屬早已搬離舊岸 亡客把最後一枚渡錢留了下來 收作義渡 第一名免票的旅客是個孤兒 沉入故水 渡口再也沒有深夜索錢聲
 驛吏莫言 察看車轍的新舊 驛燈的燈油已乾了百年 軍報裡的命令早就失效 加註今朝年月 後人沒有再召集老兵 送交史館 戰事的結尾有了確切日期
-捕鯨客潘青 潛到船尾看血色 斷索會把船彈向礁石 白鯨傷口還纏著繩頭 引牠靠岸 醫師替牠拔掉了麻刺 以水刃切線 水柱把碎繩送回船上
+舵手潘青 拆開舵旁的尋泉盤 船上的淡水已經用盡，等不到下一班渡船 新泉藏在石縫裡，往來的船隻如何找得到 在崖面刻下引水印 入夜印記亮起，遠船也能尋到泊位 把新泉的方位抄給船行 潘青帶著新航圖逐船教人校正盤針
 馬伕月生 沿草料找蹄印 路面泥濘，車輪陷了下去 驛站打算將牠變賣 抵下鞍錢 老馬留在驛站養老 送去草場 小馬第一次見到識路的老前輩
 生還者虞青 尋找名字間的空位 一場潮水就要沖走所有字 有個名字一直沒人來認 去碼頭問口音 外地船隊帶回了消息 留個空白位子 三年後仍能等到遲來的人
 閘工朱勇 聽下游的竹哨 閘邊的銅鐘裂了口 守閘人想卸下這份差事 改用浮標 下游自己便能看清水勢 招募雙崗 守閘人終於能按時吃飯
@@ -49021,7 +49068,7 @@ const skyMethods=`以劍鞘卡住囚籠 分持兩道鎮妖索
 凝雲托高梯腳 請塔上人放下短梯
 讓紙鶴循親緣尋去 請新舊兩岸船行傳話
 以指尖星火為芯 向路過的驛卒借半壺油
-用水牆托住船頭 請水手先拉滿側帆
+用御水訣探出淡水的流向 請老水手循水鳥的去向辨位
 將車輪下的泥結成硬殼 讓山民抬車鋪板
 用御水訣暫緩潮頭 讓眾人分段拓字
 以靈力補全鐘音 請兩岸船戶接力擊盆
@@ -49034,19 +49081,205 @@ const skyMethods=`以劍鞘卡住囚籠 分持兩道鎮妖索
 隔木傳出求救的低鳴 請碼頭公證人到場開封
 把一刻鐘封進繩結 約定以同一顆星為準
 取出赦印裡的傳音 請舊營同袍送來對照文書`.split('\n').map(row=>row.split(' '));
+const skyClues=`門縫伸出了一隻帶鱗的爪子
+你掀開鍋蓋，守夜人正把凍紅的手伸向熱氣
+刀刃在碑陰閃了一下
+岸邊的冰片發出細碎的響聲
+爐火舔到了木偶的衣角
+有人用瘦小的身子擋住了你的燈
+你攤開兩張同日蓋印的收據
+你剪下一絲焦黑的燈芯，火苗立刻矮了下去
+兩邊都把斷口藏在身後
+泉中傳來一聲脆響
+後隊的旗手已經舉起了令旗
+砂礫正從磚縫裡往外噴
+一束光在紙面上緩緩挪動
+棺內的敲擊越來越輕
+你挑起一針，線頭就冒出紅光
+月光落在蚌殼的血痕上
+隔著床板，兩個聲音一前一後喊店家
+你試退半步，來路便少了一個轉彎
+樹皮底下露出一小截銅綠
+你把符紙遞過去，草繩猛地一縮
+一點火星剛落到石上就暗了
+水面忽然塌下去一個大坑
+登籍吏把筆擱在硯邊
+一輛滿載陶罐的車剛好停在梁下
+點名的聲音越過空地，屋裡有人應了，卻沒走出來
+山腰的藥簍在霧裡時隱時現
+石粉還沾在刀背上
+兩盞燈之間的空隙越拉越大
+馱貨的騾子停在攤前，趕車人揚起了鞭子
+逃生門後傳來一陣急促的拍打聲
+你把手掌貼上鐘身，掌心都能透出光來
+礦工們攤開三張沒兌過的工票
+學徒哼了兩聲，手指懸在空中
+丹頂鶴試著抬腳，整座籠子都動了
+兩個素不相識的人竟拿出一樣的票根
+潮水正一下下撞擊門閂
+匾角才抬高一寸，半城的陣燈就熄了
+一片灰落進了剛打上來的水桶
+門樓下連轉身的地方都沒有了
+書裡傳來指甲刮紙的輕響
+你伸出一根鐵針，種皮立刻失去光澤
+符角才掀起，脈搏便亂了
+藤上的第一個人剛站穩，根部就傳來斷裂聲
+一股濁水已漫過最外側的田埂
+門檻上的小人舉起衣袖遮臉
+你掌心一熱，頁邊就少了半行字
+你剛讀出一個姓氏，遠處便有人在夢裡答應
+霜化開了一點，他立刻縮回手
+最前頭的人一腳已經踏空
+幾條靈蚓從鋤頭下鑽了出來
+鏡中兩團火光隨著同一次呼吸起伏
+你沿著筆畫往下摸，整排書架都震了起來
+鐵片下還在淌出苦汁
+你碰了碰最粗的一條根，石柱頂落下一層灰
+香末裡有幾點白色的東西在動
+田裡傳出村長招呼人開飯的聲音
+拓紙下透出一道忽明忽暗的紅紋
+你試鑽一根廢竹，裂口直通竹節
+一位老人拄著那截斷枝，正在山路上歇腳
+水從牆腳往外滲，門檻已經看不見了
+十幾隻手同時指向不同的方向
+你扶正棚架，土裡立刻傳來一陣細碎的斷裂聲
+才鑿開一線，縫裡就冒出一層新石
+兩片刀刃間隱約有誓文流動
+穗子無風自揚，劍氣在你指節上劃開一道口子
+有人提燈進來，牆上的黑影立刻縮成一線
+一片帶火的松針飛過你的肩頭
+犁尖下有一列螞蟻正在搬運白卵
+你用力一推，窗上簌簌落下紅粉
+後船已近得能聽見槳葉拍水的聲音
+你按圖試著引氣，只引出一縷
+漁人雙腳懸空，伸長了竹篙也夠不到水
+你沿著鏽斑摸到一處堅硬的突起
+火光才亮，腳邊的影子就撲進了水中
+潮聲漸近，兩側石壁磨得砂礫直落
+舵手拼命扳舵，船頭卻紋絲不動
+天上的星光竟隨潮水一齊起伏
+你在繩頭墜了石塊，石頭卻浮上來了
+塔頂那顆珠子一顫，幾扇窗就被風掀開了
+提著菜籃的人還沒察覺頭頂的動靜
+細沙下傳來蛋殼被輕啄的聲音
+一隻飛蛾拍了拍翅，船板便震了一下
+你掀起艙板，指縫裡頓時流滿了金粉
+繩結上有鳥爪留下的三趾印
+一對利爪擦著你的手背掠過
+麻繩上已經冒起一縷白煙
+第一道水柱便把船頭抬上了半空
+清點到最後一個人，名冊上只畫著一道橫
+船頭在浪裡一頓，兩岸的景物開始往回走
+幾道背鰭貼著裂口來回游動
+最下面那級木梯還在半空晃蕩
+落下去的火星還沒碰到底就滅了
+一塊炭屑滾進去，藍焰突然舔上屋梁
+橋中央傳來一陣急促的駝鈴聲
+爐蓋顫動，白氣從縫中直往外噴
+你把線拉直，正好穿過畫中人的眉心
+你試著托住她的手臂，髮根才鬆了一點
+籠底有幾根細絲已經紅了
+一片薄殼在火裡發出細微的裂響
+同行的人忽然停下來，喊了一聲娘
+你提起旗角，腳邊就冒出一股陰風
+迎面有人想退回來，卻連身都轉不過去
+守城人指著遠處一隊漸行漸遠的火把
+鑿子剛碰到第一筆，屋梁便響了一聲
+你撥開泥沙，看見幾個清楚的指紋
+看臺深處有人打了個接頭的手勢
+木樁偏了半寸，地板立刻陷下去一角
+板縫間漏下幾粒白米
+一隻飛過城西的燕子，腹部突然被照得雪亮
+考官的袖裡亮起一點火光
+橋墩旁連最後一塊空地也釘上了木樁
+門外嗩吶吹了三遍，車仍沒挪動
+守門人按住胸口，門上的紋路也跟著一跳
+暗渠裡傳出船夫壓低的呼救聲
+巡卒把紙對著光看了兩遍，搖了搖頭
+你鬆開手，筆桿竟自己立在紙上
+孩子偏了偏頭，耳廓上一粒碎石也跟著動了
+師父吸氣，徒弟的胸口便跟著起伏
+衣袖下露出幾寸流動的陣紋
+你從門縫望進去，連一點燈火也不敢留下
+試挖的第一鏟便撞上了一道藍光
+你用肩膀頂住底排，石縫裡連紙也塞不進去
+櫃上已經擺好了一袋靈石
+老班主從懷裡取出一疊按了手印的紙
+營地中央掛著一面嚴禁煙火的紅旗
+老貓舔了半天，又把食物推回你腳邊
+一粒石子落下去，整圈井沿跟著一震
+災民掀開空米缸，裡面躺著一包銀子
+扳手只露出一截，碰不到機簧
+裙角快得連成了一圈
+藥箱才放下，兩柄長矛便交叉攔住去路
+登記到籍貫一欄，排在前頭的人再也答不下去
+你端起茶盞，看見茶葉隨陣紋轉了三圈
+刀下的紙人忽然把手指縮了回去
+香露瓶上全封著醫館的印記
+你摸到牽絲的指節，已經扳不動了
+調音輪上密密麻麻全是羽毛
+案板上只剩下一團揉好的麵
+弓弦繃緊的聲音從城牆上傳來
+雷光落下，護符底下浮出一道人影
+司夜官把光攏在懷裡，指節都攥白了
+掌院把逐客令壓在了匾額下
+網角才動，林子裡就響了一聲鈴
+鐵錘再落，劍胚自行滑出了砧臺
+徒弟們翻遍了藥櫃，卻找不到最後那隻瓶子
+陣外傳來一個學生的呼救聲
+星盤上的舊刻線已偏出三指
+守山人攔住了背著包袱的父親
+老人蘸了蘸墨，筆尖停在最後一格
+第一道裂紋已爬到鏡中人的腳踝
+你翻到領用那一頁，幾個名字都在山下的英烈碑上
+指縫裡滲出一線血
+守鐘人剛吸一口氣就開始咳嗽
+你向左跨出三步，又踩到了自己的腳印
+一排冰刺在兩個身影前拔地而起
+爐主把契書攤開，指著上面的劍字
+屋外傳來狼爪刮門的聲響
+你才推開劍格，崖上便落下一大片石粉
+守塔人指了指門上的禁火令
+眾人聽見一聲悶響，紛紛回頭
+草叢深處閃過一道鋸齒形的寒光
+你輕輕一碰，斷口裡漏出一把木粉
+翻過碗底，窯印全都一樣
+棺繩稍一鬆動，裡頭就有人翻身
+雲退開了一點，梯子上方還隔著一段空隙
+舊岸的屋子已經空了，門楣上還有搬家時的紅紙
+燈芯摸上去又硬又脆
+艙裡的孩子把空水囊倒過來，接不到一滴水
+拉車的人用盡力氣，車轍反倒深了半尺
+浪尖已經舔到了最下一行字
+你用指節輕敲，鐘聲短得只剩一聲悶響
+岸邊的喜燭已經燒掉了一半
+你把船簿斜向日光，看見一排刀痕
+船簿的末頁還黏在封底上
+領隊催了三遍，已有幾匹馬離開了隊伍
+回水口上連一片浮萍都過不去
+水從門縫裡湧進來，門栓只露出半截
+貨主把罰契高高舉起，堵住了棧橋
+對岸的人已經迎來了明日的朝陽
+逃兵摸著印泥，說自己只認得舊衙門那一方章`.split('\n');
 function skyNineStory(id,p,n){
-  const [alone,together]=skyMethods[skyIslands[p]+Number(id.split('_')[2])];
-  const k=Number(id.split('_')[2]),[event,cause,act,result]=skyCases[p][k];
-  const [person,probe,risk,question,chooseA,endA,chooseB,endB]=skyAftermath[skyIslands[p]+k];
+  const k=Number(id.split('_')[2]),idx=skyIslands[p]+k,st=S.tn?.[id];
+  // Keep an already-started whale rescue on its original branch.
+  const old=id==='nine_6_2'&&st?.h?.some(x=>/白鯨|錨索|水柱/.test(x));
+  const [alone,together]=old?['用水牆托住船頭','請水手先拉滿側帆']:skyMethods[idx];
+  const [event,cause,act,result]=old?['孤舟一直繞著空灘打轉','錨索纏住了受傷的白鯨','割斷錨索','鯨背上浮起一道水柱']:skyCases[p][k];
+  const [person,probe,risk,question,chooseA,endA,chooseB,endB]=old?
+    ['捕鯨客潘青','潛到船尾看血色','斷索會把船彈向礁石','白鯨傷口還纏著繩頭','引牠靠岸','醫師替牠拔掉了麻刺','以水刃切線','水柱把碎繩送回船上']:skyAftermath[idx];
   const site=skyBook().sites[p].split(' ')[k%6],title=site+' · '+event;
-  const f=S.tn?.[id]?.f||'',heard=f.includes('b'),help=f.includes('d');
-  if(!n)return {title,text:site+'，'+event+'。'+person+'趕來求助。',choices:[
-    ['聽'+person+'說事發經過','幾句話拼在一起，你才明白，'+cause+'。','set:b'],
-    [probe,'你試著'+probe+'，果然發現'+cause+'。','set:a']]};
-  if(n===1)return {title,text:(heard?person+'領你走近，低聲提醒你':'你用神識細察，發現')+'，'+risk+'。',choices:[
+  const f=st?.f||'',heard=f.includes('b'),help=f.includes('d');
+  const clue=old?'纜繩繃緊，船頭已經偏向暗礁':skyClues[idx];
+  if(!n)return {title,text:(event.startsWith(site)?'':site+'，')+event+'。'+person+'向你招手。',choices:[
+    ['聽'+person+'說事發經過',person+'說：「'+cause+'。」','set:b'],
+    [probe,'你'+probe+'。'+cause+'。','set:a']]};
+  if(n===1)return {title,text:clue+'。'+(heard?person+'提醒你：「'+risk+'。」':risk+'。'),choices:[
     [alone,'你'+alone+'，趁機'+act+'。'+result+'。','set:c fame+1'],
-    [together,'你和'+person+'商定辦法，'+together+'。等你們'+act+'，'+result+'。','set:d xj+2']]};
-  return {title,text:(help?person+'回來找你商量下一步。':'事情剛有了轉機，又碰到一個難題。')+question+'。',last:true,choices:[
+    [together,'你'+together+'。'+person+'趁機'+act+'，'+result+'。','set:d xj+2']]};
+  const last=question+(/[。？！]$/.test(question)?'':/怎麼|如何|該不該|要不要|是否|誰來|能否/.test(question)?'？':'。');
+  return {title,text:help?person+'說：「'+last+'」':last,last:true,choices:[
     [chooseA,endA+'。','pct2'],[chooseB,endB+'。','fame+2']]};
 }
 

@@ -61,9 +61,16 @@ const oldRanks={...TIER,core3:3,core4:4,core5:5};
 const localCraft=['star','dhd','fy','tgy','iceegg','gumu','jysd'];
 for(const id of localCraft)TIER[id]=3;
 const earthRank=id=>/^core[1-5]$/.test(id)?+id.slice(4):itGr(id);
-const onEarth=()=>!!S&&!S.sky?.at&&S.realm<=3;
+// Ascension is not a world switch until the player settles at the gate.
+const onEarth=()=>!!S&&!S.sky?.at;
 const earthGoods={core4:'core3',core5:'core3',dscale:'meteor',yyd:'nyd',shenxu:'nyd',shenxin:'dhd',shenyu:'heal',xuyuan:'nyd',poxu:'dhd',wanshou:'fruit',yhm:'leimu'};
 const earthKey=id=>onEarth()?earthGoods[pqBase(id)]||id:id;
+function earthLoot(items){
+  if(!onEarth())return items;
+  const out={};
+  for(const [id,n] of Object.entries(items)){const k=earthKey(id);out[k]=(out[k]||0)+n}
+  return out
+}
 function earthSeal(d){
   if(!d||d.dead)return;
   const box=d.heirloom??{stock:{},arts:[],books:[]};

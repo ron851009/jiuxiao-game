@@ -67,7 +67,7 @@ function tripInventory(a,e){
   if(!tripPool(a)||!tripSupply[a.id]||e.family||e.fu||e.pri||e.cross||e.mat||e.petTrail||
      tripKeepsakeOnly.has(e.tnId||e.id)||!(tripOrdinary(e)||tripKind(e)==='single'))return null;
   const first=e.tnId&&stIx()[e.a][e.tnId][1],rank=e.rk||e.tnR||first?.rk||first?.tnR||SV2[e.tnId]?.r||S.realm;
-  return {a:a.id,r:Math.max(1,Math.min(6,S.realm,rank)),late:S.realm===rank&&S.stage>=2,
+  return {a:a.id,r:Math.max(1,Math.min(onEarth()?3:6,S.realm,rank)),late:S.realm===rank&&S.stage>=2,
     inj:S.inj||0,ins:S.ins||0,runes:S.tal?.runes?.length||0,
     bag:{...S.bag},arts:S.arts?.length||0,pets:S.pets?.length||0};
 }

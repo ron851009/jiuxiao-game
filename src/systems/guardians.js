@@ -145,7 +145,7 @@ function gdLoot(id,t,m={}){
   const R=Math.min(onEarth()?3:6,S.realm+(t===2?1:0)),L={},n=i=>Math.max(1,i-(m.mild||m.less?1:0)),core=['core1','core1','core2','core3','core4','core4','core5'][R];
   if(id==='ruin'){const [k,c]=R<=1?['iron',[3,5,8]]:R===2?['copper',[2,3,5]]:R<=4?['meteor',[2,3,5]]:['star',[2,3,5]];L[k]=n(c[t])}
   else if(gdP(id).tour)return L;
-  else if(PEAK[id]){const X={zhuji:{core3:[1,2,3]},jindan:{meteor:[3,5,8],core3:[1,1,2]},yuanying:{star:[3,5,8]},huashen:{core4:[1,2,3]},lianxu:{core5:[1,1,2],dscale:[0,1,2]}}[id];for(const k in X){const c=X[k][t];if(c)L[k]=n(c)}return L}
+  else if(PEAK[id]){const X={zhuji:{core3:[1,2,3]},jindan:{meteor:[3,5,8],core3:[1,1,2]},yuanying:{star:[3,5,8]},huashen:{core4:[1,2,3]},lianxu:{core5:[1,1,2],dscale:[0,1,2]}}[id];for(const k in X){const c=X[k][t];if(c)L[k]=n(c)}return earthLoot(L)}
   else if(id==='lake')L.star=n((S.realm>=4?[3,5,8]:[1,2,4])[t]);
   else{const g=Math.min(+core.slice(4),GUARD[id].cap);L['core'+g]=n(g>=4?[1,2,3][t]:[1,2,4][t])}
   if(id==='valley')L.herb=[3,5,8][t];
@@ -269,12 +269,12 @@ function gdFled(id){S.gd.cur=null;S.gd.b[id]={...gdS(id),cd:S.m+1}}
 /* 里程碑：每位守關者的首勝各一條，領一次材料包（每世） */
 // 依地點給不同的東西，數量看該地境界與你現在的境界取高的
 function gdPack(id){
-  const r=Math.max(gdP(id).r||1,S.realm),core='core'+[1,1,2,3,4,4,5][r],pay={stones:gdPay(1)};
-  return {valley:{[core]:2,...(r>=3?{ginseng:2}:{herb:6})},mist:{[core]:1,fz2:3,zp4:1},
+  const r=Math.min(onEarth()?3:6,Math.max(gdP(id).r||1,S.realm)),core='core'+[1,1,2,3,4,4,5][r],pay={stones:gdPay(1)};
+  return earthLoot({valley:{[core]:2,...(r>=3?{ginseng:2}:{herb:6})},mist:{[core]:1,fz2:3,zp4:1},
     ruin:{[['iron','iron','copper','meteor','meteor','star','star'][r]]:[6,6,4,3,5,3,5][r],zp1:1},
     beast:{[core]:r>=4?2:3,...(r>=5?{dscale:1}:{meteor:2})},lake:{star:[2,2,2,3,4,6,8][r]},
     east:{...pay,heal:3},north:{...pay,fruit:1},home:{...pay,ginseng:2},
-    zhuji:{core3:2},jindan:{meteor:4,core3:1},yuanying:{star:4},huashen:{core4:2},lianxu:{core5:1,dscale:1}}[id]}
+    zhuji:{core3:2},jindan:{meteor:4,core3:1},yuanying:{star:4},huashen:{core4:2},lianxu:{core5:1,dscale:1}}[id]||{})}
 const gdPackTxt=L=>Object.entries(L).map(([k,n])=>k==='stones'?`靈石×${n}`:`${ITEMS[k].n}×${n}`).join('、');
 const gdStep=(id,name,ok,req,stage)=>({id:'gd_'+id,gd:1,req,stage,n:name,get d(){return this.d0},get rw(){return gdPackTxt(gdPack(id))},ok,claim:()=>{const L=gdPack(id);for(const [k,n] of Object.entries(L))k==='stones'?S.stones+=n:give(k,n);return gdPackTxt(L)}});
 for(const id of ['valley','mist','ruin','beast','lake','east','north','home']){const s=gdStep(id,`首勝${GUARD[id].n}`,()=>gdS(id).w>0,gdP(id).r,gdP(id).n);s.d0=`在${gdP(id).n}打贏${GUARD[id].n}，難度不限。`;GD_STEPS.push(s)}

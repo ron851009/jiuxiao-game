@@ -50,8 +50,8 @@ with sync_playwright() as pw:
  const next=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const prev=Math.random;Math.random=next;
  const allow=k=>!(earthRank(k)>3);
- for(let r=0;r<=3;r++){
-   S={...newChar('留影'),realm:r,stage:3,org:{t:'sect',sid:'qingyun',c:999999,r:3},stones:999999};
+ for(let r=0;r<=6;r++){
+   S={...newChar('留影'),realm:r,stage:3,flags:r>3?{skyLanding:1}:{},org:{t:'sect',sid:'qingyun',c:999999,r:3},stones:999999};
    for(const id of ['valley','mist','ruin','lake','beast'])for(let t=0;t<3;t++){
      ok(Object.keys(gdLoot(id,t)).every(allow),id+t);
      ok(Object.keys(gdPack(id)).every(allow),'first '+id)
