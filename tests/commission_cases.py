@@ -20,6 +20,39 @@ with sync_playwright() as pw:
     tap('[data-m=begin]')
     p.wait_for_timeout(500)
     ev("window.fixture=JSON.stringify(S)")
+    # Drive each month deterministically. Mark one offered card paid to exercise the next board.
+    census=ev("""(()=>{
+      const seen=new Set(),expected=[...Object.keys(WT_HW),...Object.keys(WT_CASES)];
+      let boards=0;
+      for(let t=1;t<=6;t++){
+        WT_SK.forEach((_,i)=>expected.push(t+'-'+i));
+        for(const f of [-6,0,8]){
+          S=JSON.parse(fixture);S.realm=t;S.m=240;S.fame=f;delete S.wt;
+          for(let m=0;m<80;m++,S.m++){
+            const w=wtS(),label=t+' '+m+' '+f;
+            const stamp=JSON.stringify(w);
+            if(JSON.stringify(wtS())!==stamp)throw Error('drift '+label);
+            boards++;
+            if(w.cards.length>5||new Set(w.cards.map(c=>c.slot)).size!==w.cards.length)throw Error('slots '+label);
+            for(const c of w.cards){
+              if(c.amt>WT_SLOTS[t][c.slot]||w.done[c.k])throw Error('cap '+label+' '+c.k);
+              const d=wtDef(c.k);
+              if(d.t!==t)throw Error('tier '+label+' '+c.k);
+              if(c.k.startsWith('j')&&(!WT_LOC[d.loc]||!d.choices.length))throw Error('area '+c.k);
+              seen.add(c.k);
+            }
+            if(w.cards.length){
+              const c=w.cards[m%w.cards.length];
+              w.done[c.k]=1;
+              if(c.k==='j93')w.guest=true;
+            }
+          }
+        }
+      }
+      return {boards,total:expected.length,seen:seen.size,missing:expected.filter(k=>!seen.has(k))};
+    })()""")
+    assert census['seen']==census['total']==134 and not census['missing'],census
+    print('PASS',census)
     result=ev("""(()=>{
       let n=0;
       for(const f of [7,8])for(const [k,d] of Object.entries(WT_CASES)){

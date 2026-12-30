@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.115"}
+html.jx-test{--jx-test:"-test.116"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -591,6 +591,26 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 .card .wt-locked .wt-act button:disabled{opacity:.55}
 .wt-list li{align-items:flex-start}.wt-act{display:flex;flex-direction:column;gap:6px;flex:none}.wt-act button{min-width:5.5em}.secq{grid-template-columns:repeat(3,minmax(0,1fr))}
 .acts .stonerow .stone{margin:0}
+.h2-coins{display:grid;justify-items:center;gap:2px}
+.h2-coins .h2-st b{font-size:15px}
+.acts .bk-go,.h2-coins .bk-go{min-height:42px;border:1px solid #b89d66;background:linear-gradient(150deg,#353128,#192527);color:#ffe1a4;border-radius:9px;font-size:15px;letter-spacing:.08em;padding:6px 12px;white-space:nowrap}
+.book{line-height:1.7;overflow-wrap:anywhere}
+.book .bk-head,.book .bk-pages{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.book .bk-head h3{margin:0;line-height:1.45;color:#f4d49a}
+.book button{margin:0;min-height:44px;padding:7px 10px}
+.book .bk-head button{flex:none}
+.book .bk-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:14px}
+.book .bk-tabs button{padding:4px;font-size:1em}
+.book button[aria-pressed=true]{background:#403727;color:#ffdfa4;border-color:#c8ac78}
+.book .bk-entry{display:grid;text-align:left;width:100%;gap:3px;padding:12px;margin:9px 0;background:linear-gradient(110deg,#233537,#1b2528);border:1px solid #415251;border-radius:10px;line-height:1.55}
+.book small{font-size:.87em;color:#b1d1c7}
+.book b{font-size:1.08em;color:#ffdda3}
+.book em{font-style:normal;color:#b1daca;font-size:.84em;float:right;font-weight:400}
+.book .bk-entry span,.book article p{color:#e7e1d5;font-size:1em}
+.book article{padding:14px 0;border-top:1px solid #52625e;margin-top:12px}
+.book article .bk-choice,.book .bk-empty{border-left:2px solid #c1a166;padding:9px 12px;background:#c9af7212;color:#ffe3ac}
+.book .bk-pages{margin-top:14px}
+@media(max-width:370px){.h2-top{gap:4px}.h2-coins .bk-go{padding:5px 8px}.h2-coins .h2-st b{font-size:13px}}
 .acts .stone.secx{color:#8fe0b5;background:#142420;border-color:#2c4c41;padding:6px 14px;white-space:nowrap}
 .card .secx-y{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
 .card .secx-y>button{width:48px;min-height:44px;font-size:20px;padding:0}
@@ -681,7 +701,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
   <div id="xtAdvice" class="pick" hidden></div>
   <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">任務</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
   <button id="fateBar" class="fatebar" type="button"><span class="ftag" id="fTag">主線</span><span class="fmid"><span class="ftxt" id="fTxt">載入中…</span><span class="fsub" id="fSub"></span></span><span class="fact" id="fAct">詳情 ›</span></button>
-  <div class="stonerow"><button id="bStone" class="stone" type="button">靈石輔修：關</button></div>
+  <div class="stonerow"><button id="bStone" class="stone" type="button">靈石輔修：關</button><button type="button" class="bk-go" id="bBook">因果簿</button></div>
   <button id="bBreak" class="break" disabled>嘗試突破<small id="bBreakSub">修為未滿</small></button>
   <div id="longCave" class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px;display:none">
     <button data-a="c600">閉關五十年<small id="p600">+0</small></button>
@@ -722,7 +742,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="江湖委託加入朝廷邀請、民事調停、黑市與招安。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.118</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="首頁可直接翻閱因果簿，查看本世故事、人物選擇與回音。江湖委託新增四十七件。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.119</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1522,6 +1542,7 @@ $('card').addEventListener('click',e=>{
 document.querySelector('.acts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!S||S.dead)return;
   const a=b.dataset.a;
+  if(b.id==='bBook')return openBook();
   if(blocked())return;
   if(b.dataset.xtgo){navReset();navHomed=true;return xtGo(b.dataset.xtgo)}
   if(b.id==='mqBar'){questModal(b.dataset.tab||'guide');return}
@@ -1694,7 +1715,9 @@ function choose(j,force){
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
   const c3=S.bag.core3||0;
   const carried=tripInventory(curArea,ev);
+  const priorEntry=bookStart(ev);
   const won=forcedFight;let r=c.r();
+  bookSettle(ev,priorEntry,label,r);
   // 先記本次選擇結果，避免路上拾取、心得等後加文字把空結果變成成功。
   if(carried)carried.completed=!!label?.trim()&&tripChoiceCompleted(carried,ev,c,j,won,r);
   evSettle(ev,label,won);if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;

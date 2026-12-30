@@ -212,7 +212,7 @@ function h2Render(){
     const fg=$('h2Fig').style,mk=own?`url("${A0.mask}")`:'';fg.backgroundImage=`url("${art}")`;fg.webkitMaskImage=fg.maskImage=mk;
   }
   $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small>${h2TestTag()?`<small class="h2-testver">測試版 ${h2VerNo()}</small>`:''}</button>
-    <span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span>
+    <div class="h2-coins"><span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span><button type="button" data-h="book" class="bk-go">因果簿</button></div>
     <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
     <button type="button" class="h2-sq" data-h="menu" aria-label="選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v1.800H4zM4 11.100h16v1.800H4zM4 16.200h16V18H4z"/></svg></button></header>
     ${!FATE_OPEN&&S.fate&&S.fate.id!=='free'?'<p class="h2-fnote">執念入道重新製作中，此存檔可繼續遊玩</p>':''}
@@ -363,7 +363,7 @@ function h2Hist(){const H=S.fate.hist||[];modal(`<h3>章回紀錄</h3>${H.length
 /* 所有入口 */
 const H2_GO={
   cure:()=>{const i=RECIPES.findIndex(r=>r.cure);alSel=rLock(RECIPES[i])?0:i;return alchModal()},
-  me:h2Me,log:h2LogPage,all:h2All,talent:h2Talent,ver:h2Ver,array:h2Array,hist:h2Hist,
+  me:h2Me,book:openBook,log:h2LogPage,all:h2All,talent:h2Talent,ver:h2Ver,array:h2Array,hist:h2Hist,
   realm:()=>realmTableModal(),save:()=>saveModal(),help:()=>helpOpen(),reset:()=>confirmReset(),
   heal:()=>healModal(),fate:()=>openFateModal(),cap:()=>h2Old('c120'),break:()=>$('bBreak').click(),
   explore:()=>h2Old('explore'),tour:()=>h2Old('tour'),wt:()=>h2Old('wt'),next:()=>h2Old('next'),shop:()=>h2Old('shop'),quest:()=>h2Old('quest'),rel:()=>h2Old('rel'),
@@ -376,7 +376,7 @@ const H2_GO={
   old:()=>h2Switch(false)
 };
 // 逃亡、執法堂審問期間，這幾項仍可查看
-const H2_FREE=['me','log','all','talent','ver','realm','save','help','reset','old','hist'];
+const H2_FREE=['me','book','log','all','talent','ver','realm','save','help','reset','old','hist'];
 function h2Go(k){
   if(!S||creating)return;
   if(k==='x')return h2Hide();

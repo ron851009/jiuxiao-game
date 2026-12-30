@@ -511,10 +511,10 @@ with sync_playwright() as p:
     r = ev("""(()=>{closeModal();S.realm=4;S.fame=0;delete S.wt;wtS();const D=k=>wtDef(k);
       return {snow:D('4-10').loc,ward:D('4-6').loc,cart:D('1-1').loc,trade5:D('5-11').loc,g:wtDays(D('4-10')),gT:(S.tpNext=1,wtDays(D('4-10'))),t:(S.tpNext=0,wtDays(D('4-2'))),x:wtDays(D('4-0'))}})()""")
     check(r['snow'] == 'beast' and r['cart'] == 'home' and r['trade5'] == 'beast' and r['g'] == 10 and r['gT'] == 10 and r['t'] == 10 and r['x'] == 30, f'地點照內容綁定；守類固定十天不受傳送影響，遊歷十天、歷練一個月 {r}')
-    r = ev("""(()=>{S.realm=2;S.m+=1;S.fame=0;delete S.wt;wtS();const lo=S.wt.cards.filter(c=>c.k[0]!=='h').map(c=>[c.slot,c.amt,c.fm]);
-      S.fame=9;S.wt.m=null;wtS();const hi=S.wt.cards.filter(c=>c.k[0]!=='h').map(c=>[c.slot,c.amt,c.fm]);const cards=S.wt.cards.map(c=>c.k).join();S.fame=0;wtS();return {lo,hi,same:cards===S.wt.cards.map(c=>c.k).join()}})()""")
+    r = ev(r"""(()=>{S.realm=2;S.m+=1;S.fame=0;delete S.wt;wtS();const fixed=S.wt.cards.find(c=>c.k==="j77")?.amt;const lo=S.wt.cards.filter(c=>/^\d+-/.test(c.k)).map(c=>[c.slot,c.amt,c.fm]);
+      S.fame=9;S.wt.m=null;wtS();const hi=S.wt.cards.filter(c=>/^\d+-/.test(c.k)).map(c=>[c.slot,c.amt,c.fm]);const cards=S.wt.cards.map(c=>c.k).join();S.fame=0;wtS();return {lo,hi,fixed,same:cards===S.wt.cards.map(c=>c.k).join()}})()""")
     caps = [59, 66, 70, 78, 117]
-    check(all(a == math.floor(caps[s]*2/3+.5) and not f for s, a, f in r['lo']) and all(a == min(caps[s], math.floor(math.floor(caps[s]*2/3+.5)*1.5+.5)) and f for s, a, f in r['hi']) and r['same'], f'名聲達標骨架報酬 ×1.5 封頂、抽到就鎖 {r}')
+    check(r['fixed']==59 and r['lo'] and r['hi'] and all(a == math.floor(caps[s]*2/3+.5) and not f for s, a, f in r['lo']) and all(a == min(caps[s], math.floor(math.floor(caps[s]*2/3+.5)*1.5+.5)) and f for s, a, f in r['hi']) and r['same'], f'名聲達標骨架報酬 ×1.5 封頂、抽到就鎖 {r}')
     r = ev("""(()=>{S.realm=1;S.m+=1;delete S.wt;wtS();const a=S.wt.cards.map(c=>c.k);OH.wtacc('h1');wtAccOf('h1').st=2;OH.wtpay('h1');const b=S.wt.cards.map(c=>[c.k,c.amt]);
       OH.wtacc('h2');wtDone('h2',22);OH.wtpay('h2');const c=S.wt.cards.map(c=>[c.k,c.amt]);closeModal();return {a,b,c}})()""")
     check(r['a'][0] == 'h1' and len(r['a']) == 3 and ['h2', 22] in r['b'] and ['h3', 23] in r['c'], f'煉氣教學：交付上一件，當月就在保留格出下一件 {r}')

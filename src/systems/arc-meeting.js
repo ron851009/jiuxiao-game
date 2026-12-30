@@ -70,6 +70,10 @@ function arcMeet(id) {
           notes.push(`獲得${ITEMS[res.it[0]].n}×${cnt}`);
         }
         const suffix = notes.length ? `\n（${notes.join('、')}）` : '';
+        // 長明燈已有獨立的回音紀錄。
+        if(!meeting.lampChoice)((S.bondsBook??={})[id]??={})[idx]??={
+          day:svClock(),where:ep.t,intro:bookText(gx(sceneText)),choice:bookText(gx(c.l)),out:bookText(gx(res.t))
+        };
         return gx(res.t || '') + suffix;
       },
       req

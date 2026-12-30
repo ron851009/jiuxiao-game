@@ -79,3 +79,106 @@ OH.echo=id=>{
   modal(`<h3>因果簿・${lamp?LAMP_ECHO.n:TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${lamp?'黑霧山脈・外出歷練':TNAREA[SV2[id].a]+(ECHOES[id]?.field?'・外出歷練':'')}・${state}</p>${rec.seen!=null?`<p style="white-space:pre-line">${esc(lamp?LAMP_ECHO.text:ECHOES[id].text)}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
 };
 OH.echoBack=()=>{modal(echoBack);echoBack=''};
+
+
+// 因果簿只存結算當刻的可見文字。舊檔沿用 tn.h、echoBook，不重跑選項，也不推斷沒記下的分支。
+const bookKin={jx_j00px2:'母親',jx_pi4na1:'祭母',hv母親還住在村尾那:'母親',tv_home_yao10:'母親的往事',tv_east_yao3:'渡口的畫像'};
+const bookText=(s,n=175)=>{
+  const line=String(s||'').trim().replace(/\s+/g,' ');
+  return line.length>n?line.slice(0,n)+'…':line;
+};
+function bookStart(e){
+  if(!e.tnId&&!bookKin[e.id])return;
+  return {day:svClock(),where:TNAREA[curArea?.id]||(curArea?.id==='jiuyou'?'九幽界域':curArea?.n||'往事'),intro:bookText(gx(e.t))};
+}
+function bookSettle(ev,before,label,result){
+  if(!before||!label||S.dead)return;
+  const st=S.tn?.[ev.tnId],n=ev.tnSeg;
+  const row={...before,choice:bookText(label,110),out:bookText(gx(result)),end:svClock()};
+  if(ev.tnId){
+    if(!st||st.s!==n)return;
+    (st.mem??={})[n]??=row;
+  }else{
+    (S.kinBook??={})[ev.id]??=row;
+  }
+}
+function bookDay(d){
+  return Number.isFinite(d)&&d>=0?date(Math.floor(d/30))+(d%30+1)+'日':'舊記・日期未載';
+}
+function bookEntries(){
+  const entries=[];
+  for(const [id,s] of Object.entries(S.tn||{})){
+    const p=TNP[id];
+    if(!p||!s?.s||s.old&&s.s===1)continue;
+    const rows=[];
+    for(let i=s.old?2:1;i<=Math.min(s.s,p.segs);i++){
+      const r=s.mem?.[i],out=s.h?.[i-1];
+      if(r)rows.push(r);
+      else if(out)rows.push({out,day:i===s.s&&Number.isFinite(s.d)?s.d:null,month:i===s.s?s.m:i===1?s.began:null});
+    }
+    if(rows.length)entries.push({id,title:p.n,where:TNAREA[p.a]||(p.a==='jiuyou'?'九幽界域':'往事'),rows,open:!s.x,person:!!p.role&&!p.main});
+  }
+  for(const [id,r] of Object.entries(S.wt?.receipts||{})){
+    if(S.wt.done?.[id]&&WT_CASES[id]&&r?.choice)
+      entries.push({id:'paid_'+id,title:WT_CASES[id].n,where:r.where,rows:[r],paid:true});
+  }
+  for(const [id,r] of Object.entries(S.kinBook||{})){
+    if(bookKin[id]&&r?.choice)entries.push({id:'kin_'+id,title:bookKin[id],where:r.where,rows:[r],person:true});
+  }
+  for(const [id,story] of Object.entries(S.bondsBook||{})){
+    const rows=Object.values(story||{}).filter(r=>r?.choice);
+    if(NPC[id]&&rows.length)entries.push({id:'npc_'+id,title:NPC[id].n,where:'相處',rows,person:true});
+  }
+  for(const [id,rec] of Object.entries(S.echoBook||{})){
+    const lamp=id==='linLamp';
+    if(!rec?.choice||(!lamp&&(!ECHOES[id]||!SV2[id])))continue;
+    let e=entries.find(x=>x.id===id);
+    if(!e){
+      e={id,title:lamp?LAMP_ECHO.n:TNP[id].n,where:lamp?'黑霧山脈':TNAREA[SV2[id].a],rows:[],person:lamp};
+      entries.push(e);
+    }
+    e.echo=rec;
+    e.status=rec.seen!=null?'已見回音':echoReady(id)?'可回訪':e.open?'故事未完':'靜候回音';
+  }
+  for(const e of entries){
+    const r=e.rows.at(-1);
+    e.time=Math.max(e.echo?.seen??-1,e.echo?.day??-1,r?.end??r?.day??(r?.month??-1)*30);
+    e.when=r&&r.day==null&&Number.isFinite(r.month)&&e.time===r.month*30&&r.month>=0?date(r.month):bookDay(e.time);
+  }
+  return entries.sort((a,b)=>b.time-a.time);
+}
+let bookTab='all',bookPage=0;
+function openBook(){bookTab='all';bookPage=0;bookList()}
+function bookList(){
+  $('card').scrollTop=$('modal').scrollTop=0;
+  const tabs={all:'全部',open:'未完',person:'人物',paid:'委託',echo:'回音'};
+  const all=bookEntries(),list=all.filter(e=>bookTab==='all'||e[bookTab]);
+  const pages=Math.max(1,Math.ceil(list.length/8));
+  bookPage=clamp(bookPage,0,pages-1);
+  const rows=list.slice(bookPage*8,bookPage*8+8).map(e=>{
+    const tail=e.rows.at(-1),desc=e.echo?.seen!=null?(e.id==='linLamp'?LAMP_ECHO:ECHOES[e.id]).text:tail?.out||e.echo?.choice;
+    return `<button class="bk-entry" data-m="bkRead" data-id="${esc(e.id)}"><small>${esc(e.when)} · ${esc(e.where)}</small><b>${esc(e.title)} <em>${e.status||(e.open?'未完':e.paid?'已交付':'已記')} ›</em></b><span>${esc(bookText(tierRecord(desc||''),40))}</span></button>`;
+  }).join('');
+  const nav=pages>1?`<div class="bk-pages"><button data-m="bkPage" data-i="-1" ${!bookPage?'disabled':''}>上一頁</button>${bookPage+1} / ${pages}<button data-m="bkPage" data-i="1" ${bookPage+1===pages?'disabled':''}>下一頁</button></div>`:'';
+  modal(`<section class="book"><div class="bk-head"><h3>因果簿</h3><button data-m="bkClose">關閉</button></div>
+    <p class="small">本世往事 · ${list.length} 則　依最近經歷排列</p>
+    <div class="bk-tabs">${Object.entries(tabs).map(([id,t])=>`<button data-m="bkFilter" data-id="${id}" aria-pressed="${id===bookTab}">${t}</button>`).join('')}</div>
+    ${rows||'<p class="bk-empty">'+(all.length?'這一頁還沒有記載。':'此世尚未落筆。走過一段故事，便能回來翻閱當時的選擇。')+'</p>'}${nav}</section>`);
+}
+function bookRead(id){
+  const e=bookEntries().find(x=>x.id===id);if(!e)return bookList();
+  const echo=e.echo;
+  const body=e.rows.map(r=>{
+    const when=r.day==null&&Number.isFinite(r.month)&&r.month>=0?date(r.month):bookDay(r.day);
+    return `<article><small>${esc(when)} · ${esc(r.where||e.where)}</small>
+      ${r.intro?'<p>'+esc(tierRecord(r.intro))+'</p>':''}
+      ${r.choice?'<p class="bk-choice">你選了「'+esc(tierRecord(r.choice))+'」</p>':''}
+      ${r.end>r.day?'<small>'+esc(bookDay(r.end))+'</small>':''}
+      <p>${esc(tierRecord(r.out||''))}</p></article>`;
+  }).join('');
+  const tail=echo?`<article><small>${bookDay(echo.day)} · 回音緣起</small><p>${esc(echo.choice)}</p>
+    <button class="go" data-m="echo" data-id="${esc(id)}">${echo.seen!=null?bookDay(echo.seen)+' · ':''}${e.status} ›</button></article>`:'';
+  modal(`<section class="book"><div class="bk-head"><h3>${esc(e.title)}</h3><button data-m="bkReturn">返回因果簿</button></div>${body}${tail}
+    <div class="row"><button data-m="bkReturn">返回因果簿</button></div></section>`);
+}
+Object.assign(OH,{bkClose:()=>navBack(),bkRead:bookRead,bkReturn:bookList,bkFilter:id=>{bookTab=id;bookPage=0;bookList()},bkPage:(_,i)=>{bookPage+=i;bookList()}});

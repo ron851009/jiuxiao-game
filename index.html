@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.115"}
+html.jx-test{--jx-test:"-test.116"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -591,6 +591,26 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 .card .wt-locked .wt-act button:disabled{opacity:.55}
 .wt-list li{align-items:flex-start}.wt-act{display:flex;flex-direction:column;gap:6px;flex:none}.wt-act button{min-width:5.5em}.secq{grid-template-columns:repeat(3,minmax(0,1fr))}
 .acts .stonerow .stone{margin:0}
+.h2-coins{display:grid;justify-items:center;gap:2px}
+.h2-coins .h2-st b{font-size:15px}
+.acts .bk-go,.h2-coins .bk-go{min-height:42px;border:1px solid #b89d66;background:linear-gradient(150deg,#353128,#192527);color:#ffe1a4;border-radius:9px;font-size:15px;letter-spacing:.08em;padding:6px 12px;white-space:nowrap}
+.book{line-height:1.7;overflow-wrap:anywhere}
+.book .bk-head,.book .bk-pages{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.book .bk-head h3{margin:0;line-height:1.45;color:#f4d49a}
+.book button{margin:0;min-height:44px;padding:7px 10px}
+.book .bk-head button{flex:none}
+.book .bk-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:14px}
+.book .bk-tabs button{padding:4px;font-size:1em}
+.book button[aria-pressed=true]{background:#403727;color:#ffdfa4;border-color:#c8ac78}
+.book .bk-entry{display:grid;text-align:left;width:100%;gap:3px;padding:12px;margin:9px 0;background:linear-gradient(110deg,#233537,#1b2528);border:1px solid #415251;border-radius:10px;line-height:1.55}
+.book small{font-size:.87em;color:#b1d1c7}
+.book b{font-size:1.08em;color:#ffdda3}
+.book em{font-style:normal;color:#b1daca;font-size:.84em;float:right;font-weight:400}
+.book .bk-entry span,.book article p{color:#e7e1d5;font-size:1em}
+.book article{padding:14px 0;border-top:1px solid #52625e;margin-top:12px}
+.book article .bk-choice,.book .bk-empty{border-left:2px solid #c1a166;padding:9px 12px;background:#c9af7212;color:#ffe3ac}
+.book .bk-pages{margin-top:14px}
+@media(max-width:370px){.h2-top{gap:4px}.h2-coins .bk-go{padding:5px 8px}.h2-coins .h2-st b{font-size:13px}}
 .acts .stone.secx{color:#8fe0b5;background:#142420;border-color:#2c4c41;padding:6px 14px;white-space:nowrap}
 .card .secx-y{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
 .card .secx-y>button{width:48px;min-height:44px;font-size:20px;padding:0}
@@ -681,7 +701,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
   <div id="xtAdvice" class="pick" hidden></div>
   <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">任務</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
   <button id="fateBar" class="fatebar" type="button"><span class="ftag" id="fTag">主線</span><span class="fmid"><span class="ftxt" id="fTxt">載入中…</span><span class="fsub" id="fSub"></span></span><span class="fact" id="fAct">詳情 ›</span></button>
-  <div class="stonerow"><button id="bStone" class="stone" type="button">靈石輔修：關</button></div>
+  <div class="stonerow"><button id="bStone" class="stone" type="button">靈石輔修：關</button><button type="button" class="bk-go" id="bBook">因果簿</button></div>
   <button id="bBreak" class="break" disabled>嘗試突破<small id="bBreakSub">修為未滿</small></button>
   <div id="longCave" class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px;display:none">
     <button data-a="c600">閉關五十年<small id="p600">+0</small></button>
@@ -722,7 +742,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="江湖委託加入朝廷邀請、民事調停、黑市與招安。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.118</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="首頁可直接翻閱因果簿，查看本世故事、人物選擇與回音。江湖委託新增四十七件。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.119</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -2446,6 +2466,7 @@ $('bReset').addEventListener('click',()=>{if(S&&!creating)confirmReset()});
 document.querySelector('.acts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!S||S.dead)return;
   const a=b.dataset.a;
+  if(b.id==='bBook')return openBook();
   if(blocked())return;
   if(b.dataset.xtgo){navReset();navHomed=true;return xtGo(b.dataset.xtgo)}
   if(b.id==='mqBar'){questModal(b.dataset.tab||'guide');return}
@@ -2871,7 +2892,9 @@ function choose(j,force){
   const cfx0={alch:craftXpGet('alch'),tal:craftXpGet('tal'),qi:craftXpGet('qi'),zhen:craftXpGet('zhen')};
   const c3=S.bag.core3||0;
   const carried=tripInventory(curArea,ev);
+  const priorEntry=bookStart(ev);
   const won=forcedFight;let r=c.r();
+  bookSettle(ev,priorEntry,label,r);
   // 先記本次選擇結果，避免路上拾取、心得等後加文字把空結果變成成功。
   if(carried)carried.completed=!!label?.trim()&&tripChoiceCompleted(carried,ev,c,j,won,r);
   evSettle(ev,label,won);if(!S.dead)r+=fieldLift(c3,inj0,r,label,ev);curEv=null;S.armed=null;lastFoeK=null;
@@ -13438,6 +13461,109 @@ OH.echo=id=>{
   modal(`<h3>因果簿・${lamp?LAMP_ECHO.n:TNP[id].n}</h3><p>${esc(rec.choice)}</p><p class="gold">${lamp?'黑霧山脈・外出歷練':TNAREA[SV2[id].a]+(ECHOES[id]?.field?'・外出歷練':'')}・${state}</p>${rec.seen!=null?`<p style="white-space:pre-line">${esc(lamp?LAMP_ECHO.text:ECHOES[id].text)}</p>`:''}<div class="row"><button data-m="echoBack">返回</button></div>`);
 };
 OH.echoBack=()=>{modal(echoBack);echoBack=''};
+
+
+// 因果簿只存結算當刻的可見文字。舊檔沿用 tn.h、echoBook，不重跑選項，也不推斷沒記下的分支。
+const bookKin={jx_j00px2:'母親',jx_pi4na1:'祭母',hv母親還住在村尾那:'母親',tv_home_yao10:'母親的往事',tv_east_yao3:'渡口的畫像'};
+const bookText=(s,n=175)=>{
+  const line=String(s||'').trim().replace(/\s+/g,' ');
+  return line.length>n?line.slice(0,n)+'…':line;
+};
+function bookStart(e){
+  if(!e.tnId&&!bookKin[e.id])return;
+  return {day:svClock(),where:TNAREA[curArea?.id]||(curArea?.id==='jiuyou'?'九幽界域':curArea?.n||'往事'),intro:bookText(gx(e.t))};
+}
+function bookSettle(ev,before,label,result){
+  if(!before||!label||S.dead)return;
+  const st=S.tn?.[ev.tnId],n=ev.tnSeg;
+  const row={...before,choice:bookText(label,110),out:bookText(gx(result)),end:svClock()};
+  if(ev.tnId){
+    if(!st||st.s!==n)return;
+    (st.mem??={})[n]??=row;
+  }else{
+    (S.kinBook??={})[ev.id]??=row;
+  }
+}
+function bookDay(d){
+  return Number.isFinite(d)&&d>=0?date(Math.floor(d/30))+(d%30+1)+'日':'舊記・日期未載';
+}
+function bookEntries(){
+  const entries=[];
+  for(const [id,s] of Object.entries(S.tn||{})){
+    const p=TNP[id];
+    if(!p||!s?.s||s.old&&s.s===1)continue;
+    const rows=[];
+    for(let i=s.old?2:1;i<=Math.min(s.s,p.segs);i++){
+      const r=s.mem?.[i],out=s.h?.[i-1];
+      if(r)rows.push(r);
+      else if(out)rows.push({out,day:i===s.s&&Number.isFinite(s.d)?s.d:null,month:i===s.s?s.m:i===1?s.began:null});
+    }
+    if(rows.length)entries.push({id,title:p.n,where:TNAREA[p.a]||(p.a==='jiuyou'?'九幽界域':'往事'),rows,open:!s.x,person:!!p.role&&!p.main});
+  }
+  for(const [id,r] of Object.entries(S.wt?.receipts||{})){
+    if(S.wt.done?.[id]&&WT_CASES[id]&&r?.choice)
+      entries.push({id:'paid_'+id,title:WT_CASES[id].n,where:r.where,rows:[r],paid:true});
+  }
+  for(const [id,r] of Object.entries(S.kinBook||{})){
+    if(bookKin[id]&&r?.choice)entries.push({id:'kin_'+id,title:bookKin[id],where:r.where,rows:[r],person:true});
+  }
+  for(const [id,story] of Object.entries(S.bondsBook||{})){
+    const rows=Object.values(story||{}).filter(r=>r?.choice);
+    if(NPC[id]&&rows.length)entries.push({id:'npc_'+id,title:NPC[id].n,where:'相處',rows,person:true});
+  }
+  for(const [id,rec] of Object.entries(S.echoBook||{})){
+    const lamp=id==='linLamp';
+    if(!rec?.choice||(!lamp&&(!ECHOES[id]||!SV2[id])))continue;
+    let e=entries.find(x=>x.id===id);
+    if(!e){
+      e={id,title:lamp?LAMP_ECHO.n:TNP[id].n,where:lamp?'黑霧山脈':TNAREA[SV2[id].a],rows:[],person:lamp};
+      entries.push(e);
+    }
+    e.echo=rec;
+    e.status=rec.seen!=null?'已見回音':echoReady(id)?'可回訪':e.open?'故事未完':'靜候回音';
+  }
+  for(const e of entries){
+    const r=e.rows.at(-1);
+    e.time=Math.max(e.echo?.seen??-1,e.echo?.day??-1,r?.end??r?.day??(r?.month??-1)*30);
+    e.when=r&&r.day==null&&Number.isFinite(r.month)&&e.time===r.month*30&&r.month>=0?date(r.month):bookDay(e.time);
+  }
+  return entries.sort((a,b)=>b.time-a.time);
+}
+let bookTab='all',bookPage=0;
+function openBook(){bookTab='all';bookPage=0;bookList()}
+function bookList(){
+  $('card').scrollTop=$('modal').scrollTop=0;
+  const tabs={all:'全部',open:'未完',person:'人物',paid:'委託',echo:'回音'};
+  const all=bookEntries(),list=all.filter(e=>bookTab==='all'||e[bookTab]);
+  const pages=Math.max(1,Math.ceil(list.length/8));
+  bookPage=clamp(bookPage,0,pages-1);
+  const rows=list.slice(bookPage*8,bookPage*8+8).map(e=>{
+    const tail=e.rows.at(-1),desc=e.echo?.seen!=null?(e.id==='linLamp'?LAMP_ECHO:ECHOES[e.id]).text:tail?.out||e.echo?.choice;
+    return `<button class="bk-entry" data-m="bkRead" data-id="${esc(e.id)}"><small>${esc(e.when)} · ${esc(e.where)}</small><b>${esc(e.title)} <em>${e.status||(e.open?'未完':e.paid?'已交付':'已記')} ›</em></b><span>${esc(bookText(tierRecord(desc||''),40))}</span></button>`;
+  }).join('');
+  const nav=pages>1?`<div class="bk-pages"><button data-m="bkPage" data-i="-1" ${!bookPage?'disabled':''}>上一頁</button>${bookPage+1} / ${pages}<button data-m="bkPage" data-i="1" ${bookPage+1===pages?'disabled':''}>下一頁</button></div>`:'';
+  modal(`<section class="book"><div class="bk-head"><h3>因果簿</h3><button data-m="bkClose">關閉</button></div>
+    <p class="small">本世往事 · ${list.length} 則　依最近經歷排列</p>
+    <div class="bk-tabs">${Object.entries(tabs).map(([id,t])=>`<button data-m="bkFilter" data-id="${id}" aria-pressed="${id===bookTab}">${t}</button>`).join('')}</div>
+    ${rows||'<p class="bk-empty">'+(all.length?'這一頁還沒有記載。':'此世尚未落筆。走過一段故事，便能回來翻閱當時的選擇。')+'</p>'}${nav}</section>`);
+}
+function bookRead(id){
+  const e=bookEntries().find(x=>x.id===id);if(!e)return bookList();
+  const echo=e.echo;
+  const body=e.rows.map(r=>{
+    const when=r.day==null&&Number.isFinite(r.month)&&r.month>=0?date(r.month):bookDay(r.day);
+    return `<article><small>${esc(when)} · ${esc(r.where||e.where)}</small>
+      ${r.intro?'<p>'+esc(tierRecord(r.intro))+'</p>':''}
+      ${r.choice?'<p class="bk-choice">你選了「'+esc(tierRecord(r.choice))+'」</p>':''}
+      ${r.end>r.day?'<small>'+esc(bookDay(r.end))+'</small>':''}
+      <p>${esc(tierRecord(r.out||''))}</p></article>`;
+  }).join('');
+  const tail=echo?`<article><small>${bookDay(echo.day)} · 回音緣起</small><p>${esc(echo.choice)}</p>
+    <button class="go" data-m="echo" data-id="${esc(id)}">${echo.seen!=null?bookDay(echo.seen)+' · ':''}${e.status} ›</button></article>`:'';
+  modal(`<section class="book"><div class="bk-head"><h3>${esc(e.title)}</h3><button data-m="bkReturn">返回因果簿</button></div>${body}${tail}
+    <div class="row"><button data-m="bkReturn">返回因果簿</button></div></section>`);
+}
+Object.assign(OH,{bkClose:()=>navBack(),bkRead:bookRead,bkReturn:bookList,bkFilter:id=>{bookTab=id;bookPage=0;bookList()},bkPage:(_,i)=>{bookPage+=i;bookList()}});
 
 TN('east','em_salt','渡口鹽幫','清河渡口的地頭勢力',`
 # 1
@@ -30251,6 +30377,10 @@ function arcMeet(id) {
           notes.push(`獲得${ITEMS[res.it[0]].n}×${cnt}`);
         }
         const suffix = notes.length ? `\n（${notes.join('、')}）` : '';
+        // 長明燈已有獨立的回音紀錄。
+        if(!meeting.lampChoice)((S.bondsBook??={})[id]??={})[idx]??={
+          day:svClock(),where:ep.t,intro:bookText(gx(sceneText)),choice:bookText(gx(c.l)),out:bookText(gx(res.t))
+        };
         return gx(res.t || '') + suffix;
       },
       req
@@ -30562,7 +30692,7 @@ function wtCaseEvent(a,d){
       if(d.fight===i&&!fight(lvl())){wtFail(a.k);return '私販奪走了貨。你敗退回岸，委託失效，沒有報酬。'}
       if(!rate){wtFail(a.k);return result+'\n委託失效，沒有報酬。'}
       wtDone(a.k,amount);
-      a.answer=i;
+      a.answer=i;a.answered=svClock();
       // 一併交付，避免放棄後重刷。過去已結算的單沒有這兩欄。
       a.rep=f;a.cause=y;
       return result+'\n回委託板交付可領'+wtPrize(a)+'。';
@@ -30736,17 +30866,16 @@ function wtRoll(){const w=S.wt,t=wtTier(),caps=WT_SLOTS[t];w.m=S.m;
     const {slot,amt}=WT_HW[extra],card=wtQuote({k:extra,slot,amt});
     if(!used.has(slot)&&card.amt<=caps[slot]){cards.push(card);used.add(slot)}
   }
-  // 每月最多一張邀請。原格已用時可用較高空格，價碼不變。
+  // 按曆月隔月輪值，招安或原池已盡可連月。每月最多一張邀請。原格已用時可用較高空格，價碼不變。
   const invites=wtInvites(w).filter(free);
   const urgent=invites.some(k=>['j100','j101','j102'].includes(k));
-  if(invites.length&&(urgent||!w.inviteLast||WT_SK.every((_,i)=>!free(t+'-'+i)))){
-    const k=invites[(invites.indexOf(w.inviteKey)+1)%invites.length];
+  if(invites.length&&(urgent||S.m%2===0||WT_SK.every((_,i)=>!free(t+'-'+i)))){
+    const k=invites[Math.floor(S.m/2)%invites.length];
     const d=WT_CASES[k],slot=caps.findIndex((_,i)=>i>=d.slot&&!used.has(i));
     if(slot>=0){
       cards.push(wtQuote({k,t,slot}));used.add(slot);
-      w.inviteKey=k;w.inviteLast=true;
-    }else w.inviteLast=false;
-  }else w.inviteLast=false;
+    }
+  }
   // 指定格只在空出時輪替。保留一次舊池抽選，避免新案長期佔滿月板。
   const local=Object.keys(WT_CASES).filter(k=>WT_CASES[k].t===t&&!['j50','j66','j76','j87'].includes(k)&&free(k));
   const turns=w.localTurns??={};
@@ -30917,12 +31046,21 @@ Object.assign(OH,{
       return modal(`<h3>${d.n}・交付</h3><p>${WT_PLUS[k][0]}。任選一份，選定即結算。${k==='h14'?'符籙均為中品。':''}</p><div class="pick">${buttons}<button data-m="wtback">取消</button></div>`);
     }
     w.acc=w.acc.filter(x=>x.k!==k);w.done[k]=1;S.stones+=a.amt;if(a.mat)give(a.mat);if(a.med)give("heal",2);
+    // 只在交付後入簿。未交、撤銷或舊檔未記選項的單不推測經過。
+    if(d.choices&&a.answer!=null&&a.answered!=null){
+      const path=a.path==null?null:d.choices[a.path];
+      const end=(path?path[2]:d.choices)?.[a.answer];
+      if(end)(w.receipts??={})[k]??={
+        day:a.answered,where:WT_LOC[d.loc],intro:bookText(d.o),
+        choice:path?path[0]+'，'+end[0]:end[0],out:bookText(end[1]),end:svClock()
+      };
+    }
     if(a.rep)S.fame=(S.fame||0)+a.rep;
     if(a.cause)S.karma=(S.karma||0)+a.cause;
     if(k==='j93')w.guest=a.answer===0;
     if(k==='j102')w.amnestyResult=a.answer===0?'returned':'kept';
     const extra={h7:'兩宗聯名的感謝回信也送到了。',h10:'過了幾日，老婦人托人捎來一封回信，字歪歪扭扭，只有一句：「了了，謝謝。」'}[k]||'';
-    log(`交付江湖委託「${wtTitle(d,a)}」：靈石 +${a.amt}${a.mat&&!a.deduct?`、${ITEMS[a.mat].n} ×1`:''}${a.med?"、回春丹×2":""}${wtDelta(a)}。`,'gold');
+    log(`交付江湖委託「${wtTitle(d,a)}」：靈石 +${a.amt}${a.mat?`、${ITEMS[a.mat].n} ×1`:''}${a.med?"、回春丹×2":""}${wtDelta(a)}。`,'gold');
     save();render();wtModal();if(extra)$('card').querySelector('h3').insertAdjacentHTML('afterend',`<p class="gold">${extra}</p>`)}
 });
 /* 地點入口：接了單，到地點的「外出歷練／下山遊歷」視窗最上方會出現這張單專屬的入口 */
@@ -45245,7 +45383,7 @@ function h2Render(){
     const fg=$('h2Fig').style,mk=own?`url("${A0.mask}")`:'';fg.backgroundImage=`url("${art}")`;fg.webkitMaskImage=fg.maskImage=mk;
   }
   $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small>${h2TestTag()?`<small class="h2-testver">測試版 ${h2VerNo()}</small>`:''}</button>
-    <span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span>
+    <div class="h2-coins"><span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span><button type="button" data-h="book" class="bk-go">因果簿</button></div>
     <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
     <button type="button" class="h2-sq" data-h="menu" aria-label="選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v1.800H4zM4 11.100h16v1.800H4zM4 16.200h16V18H4z"/></svg></button></header>
     ${!FATE_OPEN&&S.fate&&S.fate.id!=='free'?'<p class="h2-fnote">執念入道重新製作中，此存檔可繼續遊玩</p>':''}
@@ -45396,7 +45534,7 @@ function h2Hist(){const H=S.fate.hist||[];modal(`<h3>章回紀錄</h3>${H.length
 /* 所有入口 */
 const H2_GO={
   cure:()=>{const i=RECIPES.findIndex(r=>r.cure);alSel=rLock(RECIPES[i])?0:i;return alchModal()},
-  me:h2Me,log:h2LogPage,all:h2All,talent:h2Talent,ver:h2Ver,array:h2Array,hist:h2Hist,
+  me:h2Me,book:openBook,log:h2LogPage,all:h2All,talent:h2Talent,ver:h2Ver,array:h2Array,hist:h2Hist,
   realm:()=>realmTableModal(),save:()=>saveModal(),help:()=>helpOpen(),reset:()=>confirmReset(),
   heal:()=>healModal(),fate:()=>openFateModal(),cap:()=>h2Old('c120'),break:()=>$('bBreak').click(),
   explore:()=>h2Old('explore'),tour:()=>h2Old('tour'),wt:()=>h2Old('wt'),next:()=>h2Old('next'),shop:()=>h2Old('shop'),quest:()=>h2Old('quest'),rel:()=>h2Old('rel'),
@@ -45409,7 +45547,7 @@ const H2_GO={
   old:()=>h2Switch(false)
 };
 // 逃亡、執法堂審問期間，這幾項仍可查看
-const H2_FREE=['me','log','all','talent','ver','realm','save','help','reset','old','hist'];
+const H2_FREE=['me','book','log','all','talent','ver','realm','save','help','reset','old','hist'];
 function h2Go(k){
   if(!S||creating)return;
   if(k==='x')return h2Hide();

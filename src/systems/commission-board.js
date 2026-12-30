@@ -277,7 +277,7 @@ function wtCaseEvent(a,d){
       if(d.fight===i&&!fight(lvl())){wtFail(a.k);return '私販奪走了貨。你敗退回岸，委託失效，沒有報酬。'}
       if(!rate){wtFail(a.k);return result+'\n委託失效，沒有報酬。'}
       wtDone(a.k,amount);
-      a.answer=i;
+      a.answer=i;a.answered=svClock();
       // 一併交付，避免放棄後重刷。過去已結算的單沒有這兩欄。
       a.rep=f;a.cause=y;
       return result+'\n回委託板交付可領'+wtPrize(a)+'。';
@@ -451,17 +451,16 @@ function wtRoll(){const w=S.wt,t=wtTier(),caps=WT_SLOTS[t];w.m=S.m;
     const {slot,amt}=WT_HW[extra],card=wtQuote({k:extra,slot,amt});
     if(!used.has(slot)&&card.amt<=caps[slot]){cards.push(card);used.add(slot)}
   }
-  // 每月最多一張邀請。原格已用時可用較高空格，價碼不變。
+  // 按曆月隔月輪值，招安或原池已盡可連月。每月最多一張邀請。原格已用時可用較高空格，價碼不變。
   const invites=wtInvites(w).filter(free);
   const urgent=invites.some(k=>['j100','j101','j102'].includes(k));
-  if(invites.length&&(urgent||!w.inviteLast||WT_SK.every((_,i)=>!free(t+'-'+i)))){
-    const k=invites[(invites.indexOf(w.inviteKey)+1)%invites.length];
+  if(invites.length&&(urgent||S.m%2===0||WT_SK.every((_,i)=>!free(t+'-'+i)))){
+    const k=invites[Math.floor(S.m/2)%invites.length];
     const d=WT_CASES[k],slot=caps.findIndex((_,i)=>i>=d.slot&&!used.has(i));
     if(slot>=0){
       cards.push(wtQuote({k,t,slot}));used.add(slot);
-      w.inviteKey=k;w.inviteLast=true;
-    }else w.inviteLast=false;
-  }else w.inviteLast=false;
+    }
+  }
   // 指定格只在空出時輪替。保留一次舊池抽選，避免新案長期佔滿月板。
   const local=Object.keys(WT_CASES).filter(k=>WT_CASES[k].t===t&&!['j50','j66','j76','j87'].includes(k)&&free(k));
   const turns=w.localTurns??={};
@@ -632,12 +631,21 @@ Object.assign(OH,{
       return modal(`<h3>${d.n}・交付</h3><p>${WT_PLUS[k][0]}。任選一份，選定即結算。${k==='h14'?'符籙均為中品。':''}</p><div class="pick">${buttons}<button data-m="wtback">取消</button></div>`);
     }
     w.acc=w.acc.filter(x=>x.k!==k);w.done[k]=1;S.stones+=a.amt;if(a.mat)give(a.mat);if(a.med)give("heal",2);
+    // 只在交付後入簿。未交、撤銷或舊檔未記選項的單不推測經過。
+    if(d.choices&&a.answer!=null&&a.answered!=null){
+      const path=a.path==null?null:d.choices[a.path];
+      const end=(path?path[2]:d.choices)?.[a.answer];
+      if(end)(w.receipts??={})[k]??={
+        day:a.answered,where:WT_LOC[d.loc],intro:bookText(d.o),
+        choice:path?path[0]+'，'+end[0]:end[0],out:bookText(end[1]),end:svClock()
+      };
+    }
     if(a.rep)S.fame=(S.fame||0)+a.rep;
     if(a.cause)S.karma=(S.karma||0)+a.cause;
     if(k==='j93')w.guest=a.answer===0;
     if(k==='j102')w.amnestyResult=a.answer===0?'returned':'kept';
     const extra={h7:'兩宗聯名的感謝回信也送到了。',h10:'過了幾日，老婦人托人捎來一封回信，字歪歪扭扭，只有一句：「了了，謝謝。」'}[k]||'';
-    log(`交付江湖委託「${wtTitle(d,a)}」：靈石 +${a.amt}${a.mat&&!a.deduct?`、${ITEMS[a.mat].n} ×1`:''}${a.med?"、回春丹×2":""}${wtDelta(a)}。`,'gold');
+    log(`交付江湖委託「${wtTitle(d,a)}」：靈石 +${a.amt}${a.mat?`、${ITEMS[a.mat].n} ×1`:''}${a.med?"、回春丹×2":""}${wtDelta(a)}。`,'gold');
     save();render();wtModal();if(extra)$('card').querySelector('h3').insertAdjacentHTML('afterend',`<p class="gold">${extra}</p>`)}
 });
 /* 地點入口：接了單，到地點的「外出歷練／下山遊歷」視窗最上方會出現這張單專屬的入口 */
