@@ -216,7 +216,7 @@ function h2Render(){
     <div class="h2-coins"><span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span><button type="button" data-h="book" class="bk-go">因果簿</button></div>
     <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
     <button type="button" class="h2-sq" data-h="menu" aria-label="選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v1.800H4zM4 11.100h16v1.800H4zM4 16.200h16V18H4z"/></svg></button></header>
-    <button class="skyLink" data-sky="gate">${S.realm>=4&&!S.sky?.top?"飛升安頓":"凡塵界 · 界門"} ›</button>
+    <button class="skyLink" data-sky="gate">${S.jyPend===1?"九幽之後 · 選擇去留":S.realm>=4&&!S.sky?.top?"飛升安頓":"凡塵界 · 界門"} ›</button>
     ${!FATE_OPEN&&S.fate&&S.fate.id!=='free'?'<p class="h2-fnote">執念入道重新製作中，此存檔可繼續遊玩</p>':''}
     ${moOn()?`<button type="button" class="h2-tide" data-h="tide">九幽魔潮・剩 ${S.mo.end-S.m} 個月 ›</button>`:''}
     <div class="h2-low"><button type="button" class="h2-realm" data-h="realm"><span><b>${rn()}</b><i>${esc($('stage').textContent)}</i></span><span class="h2-xw"><small class="${hurt()?'r':''}">每月 +${h2Num(rt)}</small>${Math.floor(S.xw)} / ${n}</span></button>

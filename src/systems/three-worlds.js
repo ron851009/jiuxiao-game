@@ -1,5 +1,9 @@
 // The active world occupies the original slot. Parked records never contain the ledger.
 function threeGate(){
+  // The ending has already paid. A reload may lose its dialog, but not the choice.
+  if(!S.sky?.at&&S.jyPend===1&&!S.jyTrip&&!curEv&&!BT&&!TB&&!$('modal').open){
+    return endShow('<h3>九幽之後</h3><p>上次離開時，你已領過結局獎勵，還沒決定去留。留世後可以繼續修行、使用界門。選擇當場坐化，輪迴時可多帶一項印記。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button data-m="yuanask">圓滿坐化・入輪迴</button></div>')
+  }
   const g=S.sky, at=g?.at||0, max=g?.top||0, next=max+1;
   const ready=at===max&&next<=2&&S.realm>=1+3*next;
   const routes=skyNames.map((name,i)=>{
