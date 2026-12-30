@@ -40,7 +40,7 @@ function coverSlots(rep){
   return `<b>${rep?'選一格取代':'選擇存檔'}</b>${rep?'<p>舊角色會留到新角色建立完成，才被取代。</p>':''}
     <ul>${L.map(x=>cvRow(x,rep?`<button type="button" class="r" data-cv="rep" data-k="${x[0]}">取代</button>`:`<button type="button" class="go" data-cv="load" data-k="${x[0]}">繼續</button>`)).join('')}
     ${rep?'':`<li class="n"><div><b>＋ 創新角色</b><small${full?' class="r"':''}>${full?`${cnNum(SLOT_MAX)}格都滿了，要選一格取代`:`還有 ${SLOT_MAX-L.length} 格空位`}</small></div><button type="button" data-cv="${full?'full':'new'}">${full?'選一格':'開始'}</button></li>`}</ul>
-    <div class="cv-b"><button type="button" data-cv="${rep?'free':'ok'}">返回</button></div>`;
+    <div class="cv-b"><button type="button" data-cv="${rep?'mortal':'free'}">返回</button></div>`;
 }
 function coverRep(k){
   const o=readSlotData(k),m=readSlotMeta(k);if(!o)return coverSlots();
@@ -72,7 +72,9 @@ function coverShow(os=tipApp()?'':tipOS(),app=tipInApp(),tip=os&&!TIPV.get('home
     tip(){sheet(coverTip(os||'ios',app),'tip')},
     code(){TIPV.set('home',1);shut();tipExport()},
     go:shut,
-    free(){cvSlots().length?sheet(coverSlots()):shut()},
+    free(){sheet(freeRealms(on),'realms');e.querySelector('[data-cv=mortal]').focus({preventScroll:true})},
+    returnGate(){if(on&&S.sky?.top&&!S.dead){shut();if(!skyBlocked())threeGate()}},
+    mortal(){cvSlots().length?sheet(coverSlots()):shut()},
     full(){sheet(coverSlots(1))},
     rep(k){sheet(coverRep(k))},
     copy(b){const t=e.querySelector('textarea'),ok=()=>{b.textContent='已複製'},no=()=>{t.focus();t.select();b.textContent='請長按上面的文字拷貝'};
@@ -89,7 +91,7 @@ function coverShow(os=tipApp()?'':tipOS(),app=tipInApp(),tip=os&&!TIPV.get('home
       const t=$('imTx'),c=t?.closest('.pg-card')||t;if(c){c.classList.add('gold-b');c.scrollIntoView({block:'center'})}}
   };
   e.addEventListener('cancel',x=>{x.preventDefault();if(e.querySelector('.cv-sh'))act.ok()});
-  e.onclick=x=>{const b=x.target.closest('[data-cv]');if(!b||b.classList.contains('cv-sh')&&x.target!==b)return;const k=b.dataset.cv;act[k]?.(k==='copy'?b:+b.dataset.k||0)};
+  e.onclick=x=>{const b=x.target.closest('[data-cv]');if(!b||b.disabled||b.classList.contains('cv-sh')&&x.target!==b)return;const k=b.dataset.cv;act[k]?.(k==='copy'?b:+b.dataset.k||0)};
   document.body.append(e);e.showModal();e.querySelector('.go').focus({preventScroll:true});if(tip)act.tip();
 }
 // 讀檔後才跳出來的視窗會疊到封面上面，重新把封面放回最上層

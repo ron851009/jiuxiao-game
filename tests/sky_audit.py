@@ -40,12 +40,14 @@ with sync_playwright() as pw:
  def seed(r=4,race='ren'):
   return dict(v=1,name='行舟',sex='f',race=race,log=[],root=dict(n='雙靈根',els='金木',c=1.6),gg=6,wx=7,xj=75,realm=r,stage=0,age=312,m=120,xw=0,flags={},bag={'herb':1},stones=99,fate=dict(id='free',done=True,hist=[]))
  def jump(i):
-  go('gate');go('visit:'+str(i));go('cross:'+str(i))
+  go('gate');go('visit:'+str(i))
+  if p.locator('[data-sky="enrol:0"]').count():go('enrol:0')
+  go('cross:'+str(i))
   p.wait_for_function('([k,i])=>JSON.parse(localStorage.getItem(k)).sky?.at===i',arg=[key,i])
  p.goto(base,wait_until='domcontentloaded',timeout=30000)
  report=p.evaluate("""()=>X.ev(String.raw`(()=>{
  const orig=S;let stories=0,segments=0,choices=0,checks=0,cells=0,issues=[],won=0;
- const test=(w,r,s)=>{S={...newChar('旅人'),sky:{at:w,top:w,hold:{}},realm:r,stage:s,journey:{notes:[],seen:{}}};skySetup(S,w)};
+ const test=(w,r,s)=>{S={...newChar('旅人'),sky:{at:w,top:w,hold:{}},realm:r,stage:s,journey:{notes:[],seen:{}}};skySetup(S,w);if(w===1)hallInit(S.journey,0)};
  const methods=new Set(); const texts=[new Set(),new Set(),new Set()],adapted=new Set();
  const traverse=(id,p,n,f)=>{
   const st=tns(id);st.f=f;st.s=n;
@@ -66,7 +68,7 @@ with sync_playwright() as pw:
     if(!e.last&&!fx.includes('stop'))traverse(id,p,n+1,f+[...fx.matchAll(/set:(\\w+)/g)].map(m=>m[1]).join(''))
   }
  };
- const commit=skyCommit,home=skyHome;skyCommit=skyHome=()=>{};
+ const commit=skyCommit,home=skyHome;skyCommit=skyHome=skyPage=()=>{};
  for(let w of [1,2])for(let p=0;p<7;p++){
   test(w,3*w+3,3);
   for(let id of skySeries[w][p]){
@@ -140,7 +142,12 @@ with sync_playwright() as pw:
     const j=skyJ();j.tracks[p]??={turn:0};
     let singles=0,opens=0,order='';
     for(let turn=0;turn<90&&singles<3;turn++){
-     S.m+=1;skyStart(p);const c=j.card;if(!c)continue;
+     if(w===1&&(!hallActive(p)||j.job.end<=S.m)){
+       if(j.job)hallDesk(j.job.done?'pay':'cancel');
+       hallTake(p);
+       if(!hallActive(p))issues.push(['permit',step,p])
+     }
+     skyField('story',p);const c=j.card;if(!c)continue;
      if(!c.n){
       if(allIds.has(c.id))issues.push(['repeat',c.id]);
       allIds.add(c.id);

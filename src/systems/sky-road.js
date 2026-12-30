@@ -196,7 +196,7 @@ function skyEntry(c){
 function skyEncounter(){
   const c=skyJ().card,e=skyEntry(c),s=S.tn?.[c.id];
   const prior=s?.h?.length?skyAdapt(s.h.at(-1),c.id,c.p):'';
-  return `<h2>${skyBook().lands[c.p]} · ${esc(e.title)}</h2>${prior&&!e.text.includes(prior)?'<p>上回　'+esc(prior)+'</p>':''}<p>${esc(e.text)}</p>${e.choices.map(([name],i)=>skyBtn('answer:'+i,name)).join('')}${skyBtn('answer:-1','婉辭離開 · 結束本事')}`
+  return hallScene(c)+`<h2>${skyBook().lands[c.p]} · ${esc(e.title)}</h2>${prior&&!e.text.includes(prior)?'<p>上回　'+esc(prior)+'</p>':''}<p>${esc(e.text)}</p>${e.choices.map(([name],i)=>skyBtn('answer:'+i,name)).join('')}${skyBtn('answer:-1','婉辭離開 · 結束本事')}`
 }
 function skyAnswer(i){
   const j=skyJ(),c=j.card;if(!c||j.seen[c.id])return;
@@ -221,6 +221,7 @@ function skyAnswer(i){
     (S.sky.scenes??={})[c.id.startsWith('one-')?'old-'+((c.step*3+c.p+c.slot)%12):c.id]=1
   }
   if(i!==-1){
+    if(!/\bstop\b/.test(fx))hallCheck(c.p,'visit');
     for(const [,type,v] of fx.matchAll(/\b(pct|xj|fame|karma)([+-]?\d+)/g)){
       if(type==='pct')skyXP(+v);
       else if(type==='xj')S.xj=clamp(S.xj+(+v),0,100);

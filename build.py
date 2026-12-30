@@ -495,6 +495,7 @@ SYSTEM_ANCHORS = {
     'scene-art': b'const LW_ART={',
     'realm-words': b'const rxField=',
     'three-worlds': b'function threeGate(',
+    'sky-school': b'function realmCard(',
     'sky-road': b'const skySeries=',
     'sky-realms': b'const skyAtlas=',
     'sky-nine': b'skyAtlas[2]=',

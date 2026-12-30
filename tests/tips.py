@@ -45,7 +45,7 @@ def opened(browser, ua, w=390, h=844, app=False, clock=True, enter=True):
         ev0 = p.locator('#cover [data-cv=ok].go')
         if ev0.count():
             ev0.click()
-        p.locator('#cover [data-cv=free]').click()
+        p.locator('#cover [data-cv=free]').click();p.locator('#cover [data-cv=mortal]').click()
     return p, (lambda s: p.evaluate('s=>window.__ev(s)', s))
 
 
@@ -93,8 +93,8 @@ def main(b):
         check(c.is_visible() and st.count() == 0 and not ev("!!S&&!creating"), '點執念入道沒有反應')
         p.keyboard.press('Escape')
         check(c.is_visible(), '返回鍵不會略過封面')
-        c.locator('[data-cv=free]').click()
-        check(c.count() == 0 and p.locator('[data-m=introok]').is_visible(), '自由問道：沒有存檔直接開始')
+        c.locator('[data-cv=free]').click();p.locator('#cover [data-cv=mortal]').click()
+        check(c.count() == 0 and p.locator('[data-m=introok]').is_visible(), '自由問道：沒有存檔從凡塵開始')
         check(ev("getComputedStyle(document.body,'::before').backgroundImage.includes('cover.webp')"), '介紹頁後面接著封面圖，不是全黑')
         p.wait_for_function("!document.getElementById('coverOut')")
         p.locator('[data-m=introok]').click()
@@ -134,7 +134,7 @@ def main(b):
     p, ev = opened(b, IOS, clock=False, enter=False)
     p.locator('[data-cv=ok].go').click()
     ev("(()=>{const f=Element.prototype.animate;window.__a=[];Element.prototype.animate=function(){const x=f.apply(this,arguments);x.pause();window.__a.push(x);return x}})();0")
-    p.locator('[data-cv=free]').click()
+    p.locator('[data-cv=free]').click();p.locator('#cover [data-cv=mortal]').click()
     for t in range(0, 600, 30):
         r = ev(f"(()=>{{for(const a of window.__a)a.currentTime=Math.min({t},a.effect.getTiming().duration-.01);const g=$('coverOut');return [+getComputedStyle(g).opacity,Math.max(...[...g.children].map(c=>+getComputedStyle(c).opacity))]}})()")
         check(r[0] == 1 or r[1] < .01, f'{t} 毫秒 新舊文字不疊在一起 {r}')
@@ -154,7 +154,7 @@ def main(b):
         p.clock.run_for(800)
         t = p.locator('#cover').inner_text()
         check('繼續遊戲' in t and '青禾・築基中期' in t, '繼續遊戲寫角色名與境界')
-        p.locator('[data-cv=free]').click()
+        p.locator('[data-cv=free]').click();p.locator('#cover [data-cv=mortal]').click()
         t = p.locator('.cv-st').inner_text()
         check(all(x in t for x in ('青禾', '築基中期', '沈無咎', '第二世', '半妖', '創新角色', '還有 3 格空位')) and ev(fit), f'{w}×{h} 列出所有存檔與創新角色')
         p.locator('[data-cv=load][data-k="3"]').click()
@@ -169,7 +169,7 @@ def main(b):
         # 新角色放到空槽；創到一半關掉可以接著創
         p.reload()
         p.clock.run_for(800)
-        p.locator('[data-cv=free]').click()
+        p.locator('[data-cv=free]').click();p.locator('#cover [data-cv=mortal]').click()
         p.locator('[data-cv=new]').click()
         p.clock.run_for(500)
         check(p.locator('#nmIn').is_visible() and ev('curSlot') == 2, '創新角色用第一個空槽')
@@ -186,7 +186,7 @@ def main(b):
         ev("for(const i of [4,5])writeSlot(i,Object.assign(gameSnapshot(),{name:'滿'+i}));0")
         p.reload()
         p.clock.run_for(800)
-        p.locator('[data-cv=free]').click()
+        p.locator('[data-cv=free]').click();p.locator('#cover [data-cv=mortal]').click()
         check('五格都滿了，要選一格取代' in p.locator('.cv-st').inner_text() and p.locator('[data-cv=new]').count() == 0 and ev(fit), f'{w}×{h} 五格都滿也放得下')
         p.locator('[data-cv=full]').click()
         check(p.locator('[data-cv=rep]').count() == 5 and ev(fit), '選一格取代')
@@ -197,10 +197,10 @@ def main(b):
         p.wait_for_function("document.querySelector('[data-cv=copy]').textContent!=='複製存檔碼'")
         check(p.locator('[data-cv=copy]').inner_text() in ('已複製', '請長按上面的文字拷貝'), '複製有回應')
         p.locator('.cv-st [data-cv=full]').click()
-        p.locator('.cv-st [data-cv=free]').click()
+        p.locator('.cv-st [data-cv=mortal]').click();p.locator('.cv-st [data-cv=free]').click()
         p.locator('.cv-st [data-cv=ok]').click()
         check(p.locator('.cv-st').count() == 0 and ev(K)['4'] == '滿4', '一路返回，什麼都沒變')
-        p.locator('[data-cv=free]').click()
+        p.locator('[data-cv=free]').click();p.locator('#cover [data-cv=mortal]').click()
         p.locator('[data-cv=full]').click()
         p.locator('[data-cv=rep][data-k="4"]').click()
         p.locator('.cv-st [data-cv=new]').click()
@@ -230,7 +230,7 @@ def main(b):
     p.reload()
     p.clock.run_for(900)
     check(p.evaluate("!!document.elementFromPoint(195,800).closest('#cover')") and '已坐化' in p.locator('[data-cv=go]').inner_text(), '讀檔跳出的視窗不會蓋住封面')
-    p.locator('[data-cv=free]').click()
+    p.locator('[data-cv=free]').click();p.locator('#cover [data-cv=mortal]').click()
     check('已坐化' in p.locator('.cv-st').inner_text(), '選存檔標出已坐化')
     p.keyboard.press('Escape')
     p.locator('[data-cv=go]').click()
@@ -346,6 +346,6 @@ def main(b):
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
-        b = pw.chromium.launch()
+        b = pw.chromium.launch(executable_path=__import__('os').getenv('CHROMIUM_PATH'))
         main(b)
         b.close()

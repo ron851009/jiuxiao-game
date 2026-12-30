@@ -39,11 +39,22 @@ with sync_playwright() as pw:
  def seed(r=4,race='ren'):
   return dict(v=1,name='行舟',sex='f',race=race,log=[],root=dict(n='雙靈根',els='金木',c=1.6),gg=6,wx=7,xj=75,realm=r,stage=0,age=312,m=120,xw=0,flags={},bag={'herb':1},stones=99,fate=dict(id='free',done=True,hist=[]))
  def jump(i):
-  go('gate');go('visit:'+str(i));go('cross:'+str(i))
+  go('gate');go('visit:'+str(i))
+  if p.locator('[data-sky="enrol:0"]').count():go('enrol:0')
+  go('cross:'+str(i))
   p.wait_for_function('([k,i])=>JSON.parse(localStorage.getItem(k)).sky?.at===i',arg=[key,i])
  res=p.goto(base,wait_until='domcontentloaded',timeout=35000)
  assert res.body()==(root/'index.html').read_bytes()
  def walk():
+  if p.locator('[data-sky="register:0"]').count():go('register:0')
+  if p.locator('#jxSky.sky1').count():
+   o=state()
+   job=o['journey'].get('job')
+   if job and o['m']>=job['end']:
+    go('sect')
+    if o['m']==job['end']:go('cancel')
+    job=None
+   if not job:go('road');go('assign:0');go('take:0');go('home')
   go('road');go('place:0');go('story:0')
   return state()['journey'].get('card')
  def turn():

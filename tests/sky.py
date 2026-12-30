@@ -38,7 +38,9 @@ with sync_playwright() as pw:
  def seed(r=4,race='ren'):
   return dict(v=1,name='行舟',sex='f',race=race,log=[],root=dict(n='雙靈根',els='金木',c=1.6),gg=6,wx=7,xj=75,realm=r,stage=0,age=312,m=120,xw=0,flags={},bag={'herb':1},stones=99,fate=dict(id='free',done=True,hist=[]))
  def jump(i):
-  go('gate');go('visit:'+str(i));go('cross:'+str(i))
+  go('gate');go('visit:'+str(i))
+  if p.locator('[data-sky="enrol:0"]').count():go('enrol:0')
+  go('cross:'+str(i))
   p.wait_for_function('([k,i])=>JSON.parse(localStorage.getItem(k)).sky?.at===i',arg=[key,i])
  res=p.goto(base,wait_until='domcontentloaded',timeout=35000)
  assert res.body()==(root/'index.html').read_bytes()
@@ -66,21 +68,24 @@ with sync_playwright() as pw:
   assert state()['world']['jy']['ending']==end and state()['stones']==299,state()['stones']
   print('PASS',end)
  start(seed());jump(1)
- go('road');go('place:0');go('story:0')
+ go('road');go('assign:0');go('take:0');go('home');go('road');go('place:0');go('story:0')
  assert state()['journey']['card']
  start();go('answer:0')
  assert not state()['journey'].get('card')
- go('sect');go('join:0');go('sect');go('work');go('errand');go('sect');go('pay')
+ go('sect');go('cancel');go('sect');go('work');go('errand');go('sect');go('pay')
  assert state()['journey']['credit']==10
- go('vault');go('dive:0');go('vault');go('retreat')
+ go('road');go('assign:0');go('take:7');go('home');go('vault');go('dive:0');go('vault');go('retreat')
  assert state()['journey']['vault']==[0]
- go('bag');go('make:1');go('rest');go('full');go('rest')
+ go('sect');go('pay');go('bag');go('make:1');go('rest');go('full');go('rest')
  assert state()['stage']==1
  print('PASS 玄靈續讀 / 交差 / 撤退 / 百藝 / 閉關')
  def fast(k):
   p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3500)
  def plot(n,idx=0):
-  for _ in range(n):fast('plot');fast('decide:'+str(idx))
+  for _ in range(n):
+   fast('plot')
+   if p.locator('[data-sky=mandate]').count():fast('mandate')
+   fast('decide:'+str(idx))
  def grow(r):
   while state()['stage']<3:
    fast('rest');fast('full');fast('rest')
@@ -99,14 +104,16 @@ with sync_playwright() as pw:
  storm()
  assert state()['realm']==5
  p.evaluate("Math.random=()=>0.01")
+ fast('road');fast('assign:1');fast('take:1');fast('home')
  for _ in range(2):fast('road');fast('place:1');fast('gather:1')
- fast('path');fast('learn:star')
+ fast('sect');fast('cancel');fast('path');fast('learn:star')
  for _ in range(5):fast('shop');fast('buy:3')
  grow(5);plot(1)
  storm()
  assert state()['realm']==6
- grow(6);fast('road');fast('place:3');fast('gather:3')
- fast('path');fast('fold');plot(2);fast('rest')
+ grow(6);fast('road');fast('assign:3');fast('take:3');fast('home')
+ fast('road');fast('place:3');fast('gather:3')
+ fast('path');fast('fold');fast('sect');fast('pay');plot(2);fast('rest')
  assert state()['realm']==7
  print('PASS 合體',state()['m'],state()['journey']['resolution'])
  jump(2)
@@ -136,9 +143,9 @@ with sync_playwright() as pw:
  def fast(k):p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3800)
  def pick(i,carry=False,lord=False):
   go('gate');go('visit:'+str(i))
+  if i==1:go('enrol:-1' if lord else 'enrol:0')
   if carry:
    click('#jxSky [name=dao]');click('#jxSky [name=pet]')
-  if lord:click('#jxSky [name=lord]')
   go('cross:'+str(i))
  def journey():
   o=seed()
@@ -147,9 +154,10 @@ with sync_playwright() as pw:
  start(journey());pick(1,True);start()
  assert '91' in (go('people') or p.locator('#jxSky').inner_text())
  go('home')
+ fast('road');fast('assign:0');fast('take:0');fast('home')
  for i in range(11):fast('road');fast('place:0');fast('gather:0')
  start()
- fast('sect');fast('work');fast('errand')
+ fast('sect');fast('cancel');fast('sect');fast('work');fast('errand')
  start();x=state();assert x['m']==133 and x['rom']['lin']['tr']==91 and x['rom']['lin']['stg']==3 and x['npc']['lin']['age']==46
  jump(0)
  assert '逾期' in p.locator('#card').inner_text()
@@ -169,12 +177,14 @@ with sync_playwright() as pw:
  years=int(p.locator('#age').inner_text().split('/')[-1])
  start();jump(1)
  assert (' / '+str(years)) in p.locator('#jxSky').inner_text()
+ fast('sect');fast('cancel')
  assert state()['xw']==734 and state()['stones']==x['stones'] and state()['journey']['stock']==x['journey']['stock']
+ fast('road');fast('assign:0');fast('take:0');fast('home')
  for i in range(11):fast('road');fast('place:0');fast('gather:0')
  jump(0);start()
  assert state()['npc']['su']['age']==81 and not state()['npc']['su']['alive']
  print('PASS 24月、安頓禮不重領、真身修為')
- start(seed());go('gate');go('visit:1')
+ start(seed());go('gate');go('visit:1');go('enrol:0')
  p.evaluate("""key=>{const fn=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw Error('quota');return fn.apply(this,arguments)}}""",key)
  go('cross:1');assert not state().get('sky')
  start();jump(1);start();assert state()['stones']==300
@@ -201,9 +211,10 @@ with sync_playwright() as pw:
   if opt=='retire':go('abdicate');go('retire')
   go('visit:1')
   if opt in ['devour','title','retire']:
-   assert not p.locator('[name=lord]').count()
+   assert not p.locator('[data-sky="enrol:-1"]').count()
    continue
-  if opt!='lord':click('[name=lord]')
+  if opt!='lord':click('[data-sky="enrol:-1"]')
+  else:go('enrol:0')
   go('cross:1')
   if opt=='lord':
    assert not state()['sky'].get('crown')
@@ -211,7 +222,7 @@ with sync_playwright() as pw:
    court(opt);assert state()['sky']['crown']['end']==opt
  print('PASS 不自動征界，稱號、吞噬、退位、議和、撤軍')
  o=seed();o.update(flags=dict(jyEnd='lord',jyLord=1))
- start(o);go('gate');go('visit:1');click('[name=lord]');go('cross:1')
+ start(o);go('gate');go('visit:1');click('[data-sky="enrol:-1"]');go('cross:1')
  court();start()
  fast('court');assert p.locator('[data-sky=advance]').is_disabled()
  fast('home')

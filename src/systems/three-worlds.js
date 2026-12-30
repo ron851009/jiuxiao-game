@@ -8,7 +8,7 @@ function threeGate(){
   const ready=at===max&&next<=2&&S.realm>=1+3*next;
   const routes=skyNames.map((name,i)=>{
     const ok=i<=max||ready&&i===next;
-    return `<button data-sky="visit:${i}" ${!ok||i===at?'disabled':''}>${name} · ${i===at?'所在':ok?i>max?'飛升安頓':'穿過界門':['','金丹巔峰突破元嬰','煉虛巔峰突破合體'][i]}</button>`
+    return realmCard(i,`data-sky="visit:${i}"`,i===at?'目前所在':ok?i>max?'飛升安頓':'已開啟 · 穿過界門':['','未解鎖 · 金丹巔峰突破元嬰','未解鎖 · 煉虛巔峰突破合體'][i],ok&&i!==at)
   }).join('');
   skyPage('gate',`<h2>三界行旅</h2><p>${skyNames[at]}　${esc(S.name)} · ${rn()}${R().st[S.stage]}</p>
     ${at<max?`<p>真身 ${rn(g.hold[max].realm)}。此行壓境，舊界所得留在當地，不增真身修為。</p>`:''}
@@ -24,7 +24,8 @@ function skyPage(page,body){
   let el=$('jxSky');
   if(!el){el=document.createElement('section');el.id='jxSky';document.body.append(el)}
   const at=S.sky?.at||0;
-  el.className='sky'+at;el.dataset.page=page;el.hidden=false;
+  delete el.dataset.exam;
+  el.className='sky'+at+(inHall()&&S.journey.registry?' disciple':'');el.dataset.page=page;el.hidden=false;
   el.innerHTML=`<div class="skyFrame"><header>${skyBtn(page==='home'?'gate':'home',page==='home'?'界門':page==='fight'?'交戰中':'‹ 返回',page!=='fight')}<b>${skyNames[at]}</b><span>${date(S.m)}</span></header>
   <main>${body}</main></div>`;
   if(at)skyTint(el,at);
@@ -33,15 +34,18 @@ function skyPage(page,body){
 function skyBlocked(){
   return !S||S.dead||creating||!!(BT||TB||curEv||curTask||S.brewing||S.drawing||S.storyFollow||S.pendingTour||S.pendingTrib||S.jyTrip||S.jyPend||S.journey?.duel||S.journey?.card||S.journey?.exploring||$('modal').open)
 }
-function skyVisit(i){
+function skyVisit(i,school){
   const g=S.sky, at=g?.at||0, top=g?.top||0, first=i>top;
   if(!Number.isInteger(i)||i<0||i>2||i===at||first&&(at!==top||i!==top+1||S.realm<1+3*i)||!first&&!g.hold[i])return;
   if(skyBlocked())return skyPage('wait','<p>請先結束當前戰鬥、領獎或行程，再啟界門。</p>');
+  const selecting=first&&i===1,lead=selecting&&school===-1&&skyCanLead(i);
+  if(selecting&&!validSchool(school)&&!lead)return schoolIntro(false);
   const pets=(S.pets||[]).map((p,k)=>`<label><input type="checkbox" name="pet" value="${k}">帶${esc(petN(p))}同行</label>`).join('');
   skyPage('visit',`<h2>${first?'飛升':'回訪'} · ${skyNames[i]}</h2>
     <p>${first?'安頓時領取一次當地入門功法、法寶與盤纏。':'恢復此界原有行裝與未完故事，不再領安頓禮。'}</p>
     ${first&&i===1?'<p>九幽去留 · '+(jyEnd()||S.world?.jy?.ending?'已定的結局保留，返鄉不再重結。':'尚未定局。確認飛升即將裂口託付守門人封守，魔潮止息，本世不能再接位或領終局獎。若想親自破局，請先返回北境。')+'</p>':''}
-    ${first&&S.dao?`<label><input type="checkbox" name="dao">邀${esc(NPC[S.dao.id]?.n||'道侶')}同行</label>`:''}${first?pets+skyLordChoice(i):''}
+    ${selecting?'<h3 data-school="'+school+'">'+(lead?'以九幽之主率軍出征':'拜入'+schoolName(school)+' · 外門弟子')+'</h3>'+skyBtn('visit:1','重選去向'):''}
+    ${first&&S.dao?`<p>前路茫茫，是否攜帶道侶？</p><label><input type="checkbox" name="dao">邀${esc(NPC[S.dao.id]?.n||'道侶')}同行</label>`:''}${first?pets:''}
     <p>同行者在新界安家。未同行者留在原界，歲月照常流逝。${first&&S.arts.some(x=>x.natal)?'本命法寶留在原界，新界可取其銘文重鑄。':''}</p>
     ${skyBtn('cross:'+i,first&&i===1&&!jyEnd()&&!S.world?.jy?.ending?'交付封守，確認飛升':'確認前往')}${skyBtn('gate','暫不動身')}`)
 }
@@ -49,6 +53,9 @@ function skyCross(i){
   const g=S.sky||{at:0,top:0,hold:{}},at=g.at,first=i>g.top;
   if(skyBlocked()||$('jxSky')?.dataset.page!=='visit'||!document.querySelector('#jxSky [data-sky="cross:'+i+'"]')||i===at||i<0||i>2||!Number.isInteger(i))return;
   if(first&&(at!==g.top||i!==at+1||S.realm<1+3*i)||!first&&!g.hold[i])return;
+  const school=Number(document.querySelector('#jxSky [data-school]')?.dataset.school);
+  const lead=first&&i===1&&skyCanLead(i)&&school===-1;
+  if(first&&i===1&&!lead&&!validSchool(school))return;
   const before=JSON.stringify(S),trueLife=life();
   const prev={...S};for(const k of skyKeys)delete prev[k];
   prev.parked=S.m;
@@ -75,7 +82,11 @@ function skyCross(i){
     prev.pets=(S.pets||[]).filter((p,k)=>!pick.includes(k));
     if(pick.length){prev.pet=null;prev.ride=null}
     skySettle(dest,i);
-    if(skyCanLead(i)&&document.querySelector('#jxSky [name=lord]:checked'))g.crown={step:0};
+    if(lead)g.crown={step:0};
+    else if(i===1){
+      hallInit(dest.journey,school);
+      dest.journey.notes.unshift('拜入'+schoolName(school)+'，領取外門弟子令、觀瀾訣、潮音鏡與三百靈石。');
+    }
     g.top=i;
   }else{
     dest=g.hold[i];delete g.hold[i];
@@ -134,7 +145,11 @@ function skyHome(){
     if(!S.journey.tracks[key].byEnd&&skySeries[S.sky.at][key])skyTrack(+key)
   }
   if(S.journey.duel)return skyPage('fight',skyArena(S.journey.duel));
-  skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
+  if(inHall()&&!S.journey.registry){
+    if(validSchool(S.journey.school)){hallInit(S.journey,S.journey.school)}
+    else if(!S.journey.card&&!S.journey.exploring)return schoolIntro(true)
+  }
+  skyPage('home',`<div class="skyHero">${inHall()&&S.journey.registry?'<div class="schoolTitle">'+schoolName()+'</div>':''}<h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
   ${S.journey.card?'':'<p>'+esc(S.journey.notes[0])+'</p>'}</div>
   ${skyActions()}<div class="skyGrid">${skyBtn('people','同行與故人')}${skyBtn('save','存檔管理')}</div>`)
@@ -181,8 +196,11 @@ document.addEventListener('click',e=>{
     if(!b.isConnected||!slotFresh(curSlot))return;
     const [k,a]=b.dataset.sky.split(':');
     if(S.journey?.duel)return k==='strike'?skyStrike(a):skyHome();
+    if(inHall()&&!S.journey?.registry&&!S.journey?.card&&!S.journey?.exploring&&k!=='register')return schoolIntro(true);
     if(k==='home'){skyHome();return}
     if(k==='gate')return threeGate();
+    if(k==='enrol'&&$('jxSky')?.dataset.page==='enrol')return skyVisit(1,+a);
+    if(k==='register')return hallRegister(+a);
     if(k==='visit')return skyVisit(+a);
     if(k==='cross')return skyCross(+a);
     if(k==='unseal')return skyUnseal(a);

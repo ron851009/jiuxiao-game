@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.129"}
+html.jx-test{--jx-test:"-test.130"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -151,6 +151,23 @@ html.jx-test .foot::before{content:attr(data-test-note);display:block}
 .skyFrame label{display:block;padding:10px}
 .skyFrame input{width:20px;height:20px;vertical-align:middle}
 .skyFrame progress{width:100%;accent-color:var(--lit)}
+
+#cover .cv-st[data-t=realms]{background:linear-gradient(#102522,#0c1618);padding:20px 16px max(18px,env(safe-area-inset-bottom));border-top:1px solid #c5a671}
+#cover .realmArt,#jxSky .realmArt{width:100%;display:grid;gap:4px;text-align:left;align-content:center;margin:12px 0;min-height:clamp(86px,15svh,138px);padding:14px 18px;border:1px solid #d1b77b;border-radius:14px;color:#ffefc6;background:linear-gradient(90deg,#081914f7,#071d2290 52%,#001f2622),var(--realmPic) center 40%/cover;text-shadow:0 2px 5px black;opacity:1}
+#cover .realmArt:disabled,#jxSky .realmArt:disabled{filter:saturate(.55);border-color:#86867b}
+.realmArt b{font:700 24px/1.4 serif;letter-spacing:.16em}
+#cover .realmArt small,#jxSky .realmArt small{font-size:14px;line-height:1.5;color:#fff9e4}
+.ra0{--realmPic:url('./mortal/valley.webp')}.ra1{--realmPic:url('./img/art/yuanying.webp')}.ra2{--realmPic:url('./img/art/lianxu.webp')}
+#jxSky.disciple{--jade:#102f3d;--lit:#fee8ae;--scene:url('./img/art/cover.webp')}
+.disciple .skyFrame{background:linear-gradient(#00151f44,#04141da8 230px,#081f29 480px),var(--scene) center -115px/100% auto no-repeat,#081f29}
+.disciple .skyFrame main h2{margin:6px auto}
+.disciple .skyHero{padding-top:clamp(8px,10svh,90px)}
+.disciple .schoolTitle{font:bold 28px/1.6 serif;letter-spacing:.16em;color:#ffe7a7}
+.disciple .skyFrame button{border-color:#b9a47188;background:linear-gradient(145deg,#214957ed,#102934ed);color:#fff2d5}
+.disciple .skyFrame button:disabled{opacity:.7}
+.disciple .skyFrame .schoolMark{color:#ffde98;border-block:1px solid #d8bc7466;padding:8px 0}
+.disciple .skyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-height:500px){.disciple .skyHero{padding-top:0}.disciple .skyGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .skyHero{padding-top:clamp(16px,17vh,180px)}
 .skyGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .skyFrame .skyGrid button{margin:3px 0}
@@ -764,7 +781,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="舊檔依已結案的故事接續。飛升安頓前仍使用凡塵物資。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.132</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="自由問道開啟三界。渡元嬰劫後可拜入玄靈八宗。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.133</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -2582,7 +2599,8 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <ul>
 <li><b>九霄曆</b>：從你入山那年算第 1 年。角色十六歲入山，所以年歲永遠是九霄曆年數＋15（九霄曆 177 年＝192 歲）。每一世重新從九霄曆元年算起。</li>
 <li><b>男角／女角</b>：稱呼、部分事件不同；情緣不限性別。</li>
-<li><b>三界行旅</b>：新一世由人族入道。凡塵界修至金丹巔峰，突破元嬰後在首頁按「飛升安頓」。玄靈界修至煉虛巔峰，領悟折空、解決靈脈危機後突破合體，再由界門前往九霄。道極為最高境界。每到新界都可選擇同行者。安頓後從「界門」返鄉，取回當地行裝。真身境界與年歲不變，返鄉時不能突破。</li>
+<li><b>三界行旅</b>：新一世由人族入道。凡塵界修至金丹巔峰，突破元嬰後在首頁按「飛升安頓」，選擇宗門、同行道侶與靈寵。只有已接位的九幽之主可另選率軍征界。玄靈界修至煉虛巔峰，領悟折空、解決靈脈危機後突破合體，再由界門前往九霄。道極為最高境界。每到新界都可選擇同行者。安頓後從「界門」返鄉，取回當地行裝。真身境界與年歲不變，返鄉時不能突破。</li>
+<li><b>玄靈八宗</b>　到宗務堂領令，才能進入對應地點。交差前可續查，委託逾期後可另領新令，故事進度保留。「靈脈將竭」另給專令。貢獻可以換物，功績留作晉升。材料不足時，到貢獻堂照料後圃即可領取。</li>
 <li><b>出身</b>：舊存檔保留本世的半妖、古魔身分和以下特性。
 <ul>
 <li>人族：沒有天生長處，宗門貢獻 +15%，可能覺醒「薪火」，金丹以上轉世時多帶一項印記。</li>
@@ -2831,7 +2849,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>存檔碼備份與跨裝置</b>：各槽位皆可獨立匯出／匯入 JXXL1: 存檔碼（匯入只會覆蓋目前選中的槽位，不影響其他槽位）。存檔碼內容不完整會直接拒絕匯入；萬一載入時出錯，原本的存檔會自動還原。</li>
 <li><b>未儲存提醒</b>：如果瀏覽器拒絕寫入（空間不足、隱私模式等），狀態列會出現紅字「尚未儲存」，存檔視窗也會提醒，請先複製存檔碼備份。</li>
 <li>本機槽位僅存在這台裝置的瀏覽器裡，換手機、換瀏覽器或清除瀏覽資料都會讓本機存檔消失，重要進度請記得匯出存檔碼備份。每升一個大境界、或距離上次提醒滿 7 天，首頁會提醒一次；按「立即匯出」直接到存檔頁的備份區。</li>
-<li><b>封面</b>：「繼續遊戲」直接回到上次玩的角色；「自由問道」會列出所有存檔，可以挑一個繼續，或開新角色（會放到空的槽位）。五格都滿時，要選一格取代；舊角色會留到新角色按下「入山修行」才被取代，確認頁可以先複製存檔碼。</li>
+<li><b>封面</b>：「繼續遊戲」直接回到上次玩的角色；「自由問道」先選凡塵界，再列出所有存檔，可以挑一個繼續，或開新角色（會放到空的槽位）。五格都滿時，要選一格取代；舊角色會留到新角色按下「入山修行」才被取代，確認頁可以先複製存檔碼。</li>
 <li><b>加到主畫面</b>（手機）：iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 按右上角選單 →「加到主畫面」。之後從圖示進來就是全螢幕，存檔也較不易被清除。第一次打開遊戲時，封面會教一次；之後可以按封面右下角的「加到主畫面玩更好」再看。<b>iPhone 主畫面版的存檔和 Safari 是分開的</b>：最好先加好再開始玩；已經玩了的，先在 Safari 匯出存檔碼，再到主畫面版的封面按「匯入存檔」貼上。</li>
 </ul>
 </div></details>
@@ -5591,6 +5609,7 @@ Object.assign(OH,{
 /* @jx:systems/realm-words */
 /* @jx:systems/three-worlds */
 
+/* @jx:systems/sky-school */
 /* @jx:systems/sky-road */
 
 /* @jx:systems/sky-realms */

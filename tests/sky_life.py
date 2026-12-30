@@ -38,11 +38,13 @@ with sync_playwright() as pw:
  def seed(r=4,race='ren'):
   return dict(v=1,name='行舟',sex='f',race=race,log=[],root=dict(n='雙靈根',els='金木',c=1.6),gg=6,wx=7,xj=75,realm=r,stage=0,age=312,m=120,xw=0,flags={},bag={'herb':1},stones=99,fate=dict(id='free',done=True,hist=[]))
  def jump(i):
-  go('gate');go('visit:'+str(i));go('cross:'+str(i))
+  go('gate');go('visit:'+str(i))
+  if p.locator('[data-sky="enrol:0"]').count():go('enrol:0')
+  go('cross:'+str(i))
   p.wait_for_function('([k,i])=>JSON.parse(localStorage.getItem(k)).sky?.at===i',arg=[key,i])
  res=p.goto(base,wait_until='domcontentloaded',timeout=35000)
  assert res.body()==(root/'index.html').read_bytes()
- click('[data-cv=free]')
+ click('[data-cv=free]');click('[data-cv=mortal]')
  p.evaluate("()=>{let i=0;Math.random=()=>i++===0?.01:.99}")
  click('[data-m=introok]')
  p.fill('#nmIn','行舟')
@@ -73,21 +75,24 @@ with sync_playwright() as pw:
  assert state()['realm']==4
  start();jump(1)
  print('PASS 新建至玄靈')
- go('road');go('place:0');go('story:0')
+ go('road');go('assign:0');go('take:0');go('home');go('road');go('place:0');go('story:0')
  assert state()['journey']['card']
  start();go('answer:0')
  assert not state()['journey'].get('card')
- go('sect');go('join:0');go('sect');go('work');go('errand');go('sect');go('pay')
+ go('sect');go('cancel');go('sect');go('work');go('errand');go('sect');go('pay')
  assert state()['journey']['credit']==10
- go('vault');go('dive:0');go('vault');go('retreat')
+ go('road');go('assign:0');go('take:7');go('home');go('vault');go('dive:0');go('vault');go('retreat')
  assert state()['journey']['vault']==[0]
- go('bag');go('make:1');go('rest');go('full');go('rest')
+ go('sect');go('pay');go('bag');go('make:1');go('rest');go('full');go('rest')
  assert state()['stage']==1
  print('PASS 玄靈續讀 / 交差 / 撤退 / 百藝 / 閉關')
  def fast(k):
   p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3500)
  def plot(n,idx=0):
-  for _ in range(n):fast('plot');fast('decide:'+str(idx))
+  for _ in range(n):
+   fast('plot')
+   if p.locator('[data-sky=mandate]').count():fast('mandate')
+   fast('decide:'+str(idx))
  def grow(r):
   while state()['stage']<3:
    fast('rest');fast('full');fast('rest')
@@ -106,14 +111,16 @@ with sync_playwright() as pw:
  storm()
  assert state()['realm']==5
  p.evaluate("Math.random=()=>0.01")
+ fast('road');fast('assign:1');fast('take:1');fast('home')
  for _ in range(2):fast('road');fast('place:1');fast('gather:1')
- fast('path');fast('learn:star')
+ fast('sect');fast('cancel');fast('path');fast('learn:star')
  for _ in range(5):fast('shop');fast('buy:3')
  grow(5);plot(1)
  storm()
  assert state()['realm']==6
- grow(6);fast('road');fast('place:3');fast('gather:3')
- fast('path');fast('fold');plot(2);fast('rest')
+ grow(6);fast('road');fast('assign:3');fast('take:3');fast('home')
+ fast('road');fast('place:3');fast('gather:3')
+ fast('path');fast('fold');fast('sect');fast('pay');plot(2);fast('rest')
  assert state()['realm']==7
  print('PASS 合體',state()['m'],state()['journey']['resolution'])
  jump(2)

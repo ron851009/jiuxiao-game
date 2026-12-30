@@ -16,7 +16,7 @@ class Handle(BaseHTTPRequestHandler):
  def do_GET(self):
   path=urlsplit(self.path).path[1:] or 'index.html'
   f=Path(path)
-  if '..' in path or not (path in ('index.html','sw.js','manifest.json','icon-192.png','icon-512.png') or path.startswith('img/')) or not f.is_file():
+  if '..' in path or not (path in ('index.html','sw.js','manifest.json','icon-192.png','icon-512.png') or path.startswith(('img/','mortal/'))) or not f.is_file():
    self.send_error(404);return
   if not new and path in ('index.html','sw.js'):f=old/path
   if path in ('index.html','sw.js'):print('SERVE',self.path,str(f),new)
@@ -46,16 +46,25 @@ with sync_playwright() as pw:
   for _ in range(300):
    names=p.evaluate('caches.keys()')
    if len(names)==1 and names[0].endswith(ver):
-    data=p.evaluate("""async()=>{const c=await caches.open((await caches.keys())[0]);return [await c.match('./'),await c.match('./index.html')].every(Boolean)&&(await c.keys()).length===61}""")
+    data=p.evaluate("""async()=>{const c=await caches.open((await caches.keys())[0]);return [await c.match('./'),await c.match('./index.html')].every(Boolean)&&(await c.keys()).length===61}""".replace("===61","===62" if new else "===61"))
     if data:break
    time.sleep(.1)
   else:raise AssertionError(names)
   print('READY',names)
   k=p.evaluate("async()=>[...(await (await caches.open((await caches.keys())[0])).keys())].length")
-  print('cache',ver,k);assert k==61
+  print('cache',ver,k);assert k==(62 if new else 61)
  key='jiuxiao_map_rebased_v1_slot_1'
  def go(action):tap('[data-sky="'+action+'"]')
  def walk():
+  if p.locator('[data-sky="register:0"]').count():go('register:0')
+  if new and p.locator('#jxSky.sky1').count():
+   o=read()
+   job=o['journey'].get('job')
+   if job and o['m']>=job['end']:
+    go('sect')
+    if o['m']==job['end']:go('cancel')
+    job=None
+   if not job:go('road');go('assign:0');go('take:0');go('home')
   go('road');go('place:0');go('story:0')
   return read()['journey']['card']
  def load(v=None):
@@ -101,7 +110,7 @@ with sync_playwright() as pw:
    print('PASS',kind,engine,i,turn(read()))
  new=True
  p.evaluate('navigator.serviceWorker.ready.then(r=>r.update()).then(()=>true)')
- cache('132')
+ cache('133')
  p.wait_for_function("navigator.serviceWorker.controller?.state==='activated'")
  p.close();server.shutdown();server.server_close()
  p=openpage();r=p.goto(url,wait_until='domcontentloaded')

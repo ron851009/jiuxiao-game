@@ -38,7 +38,9 @@ with sync_playwright() as pw:
  def seed(r=4,race='ren'):
   return dict(v=1,name='行舟',sex='f',race=race,log=[],root=dict(n='雙靈根',els='金木',c=1.6),gg=6,wx=7,xj=75,realm=r,stage=0,age=312,m=120,xw=0,flags={},bag={'herb':1},stones=99,fate=dict(id='free',done=True,hist=[]))
  def jump(i):
-  go('gate');go('visit:'+str(i));go('cross:'+str(i))
+  go('gate');go('visit:'+str(i))
+  if p.locator('[data-sky="enrol:0"]').count():go('enrol:0')
+  go('cross:'+str(i))
   p.wait_for_function('([k,i])=>JSON.parse(localStorage.getItem(k)).sky?.at===i',arg=[key,i])
  res=p.goto(base,wait_until='domcontentloaded',timeout=35000)
  assert res.body()==(root/'index.html').read_bytes()
@@ -47,7 +49,9 @@ with sync_playwright() as pw:
  o.update(dao={'id':'lin'},rom={'lin':{'stg':3,'tr':91}},npc={'lin':{'rl':2,'age':45,'alive':1}},pets=[dict(u=1,sp='fox',st=1,lv=4,age=36,fed=120,loy=75)])
  start(o)
  def carry(i):
-  go('gate');go('visit:'+str(i));click('[name=pet]');click('[name=dao]');go('cross:'+str(i))
+  go('gate');go('visit:'+str(i))
+  if i==1:go('enrol:0')
+  click('[name=pet]');click('[name=dao]');go('cross:'+str(i))
  for w in [1,2]:
   carry(w)
   go('people')
@@ -58,8 +62,10 @@ with sync_playwright() as pw:
   go(n);start();go('board');go('deliver:1')
   j=state()['journey'];assert len(j['delivered'])==1
   go('board');assert not p.locator('[data-sky="'+n+'"]').count()
-  go('home');go('sect');go('join:0')
+  go('home')
+  if w==2:go('sect');go('join:0')
   go('sect');go('work');go('errand');go('sect');go('pay')
+  if w==1:go('road');go('assign:0');go('take:0');go('home')
   go('road');go('place:0')
   p.evaluate('Math.random=()=>0.5')
   go('hunt:0')
