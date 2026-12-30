@@ -11,7 +11,7 @@ const LAWD={
 };
 const LAW_GF=['fentian','taixiao','taiyin','youming','zhoutian'];
 const LAW_GF_K={fentian:'fire',taixiao:'thunder',taiyin:'ice',youming:'soul',zhoutian:'star'};
-function lawLv(k){return (S&&S.law&&S.law[k])||0}
+function lawLv(k){if(S?.realm<5)return 0;return (S&&S.law&&S.law[k])||0}
 function lawAny(){return !!S&&LAWK.some(k=>lawLv(k)>=1)}
 function lawB(k){if(!S)return 0;let v=fuseB(k)+dragonB(k);
   if(k==='craft')v+=[0,5,10,15][lawLv('fire')]*(S.gf==='fentian'?1.5:1);

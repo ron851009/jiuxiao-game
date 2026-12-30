@@ -72,9 +72,31 @@ with sync_playwright() as pw:
         if(c.slot==null){starts++;if(skySources[c.id]?.[0].r>S.realm)issues.push([p,c.id,'early'])}else singles++}
      skyAnswer(n%2&&skyEntry(c).choices.length>1?1:0)
    }
-   if(starts!==3||singles!==3)issues.push([w,p,stage,starts,singles]);else won++
+   if(starts<3||singles!==3||Object.values(S.tn).filter(st=>st.counted).length!==3)issues.push([w,p,stage,starts,singles]);else won++
   }
  }
+ let transfers=0;
+ const moved=new Set();
+ for(const [p,list] of skySeries[1].entries())for(const id of list){
+   const blocks=skySources[id];
+   if(!TNP[id])continue;
+   for(let n=1;n<blocks.length;n++){
+    const r=blocks[n].r;
+    if(r<4)continue;
+    test(1,r,3);
+    S.m=500;
+    const branch={s:n,x:0,m:500-blocks[n].gap,f:'a',h:['先前'],began:222};
+    const old=S.sky.hold[0]={tn:{[id]:branch}};
+    skyInherit(S,S.sky);
+    skyInherit(S,S.sky);
+    if(blocks[n].gap&&S.journey.tracks[p].later.length!==1)issues.push(['duplicate queue',id]);
+    skyStart(p);
+    const c=skyJ().card;
+    if(c?.id!==id||c.n!==n||old.tn[id]||S.tn[id]!==branch||!branch.detached)issues.push(['migration',id,n]);
+    moved.add(id);transfers++
+   }
+ }
+ if(moved.size!==212||transfers!==413)issues.push(['coverage',moved.size,transfers]);
  const scenes={},bodies=new Set(),ids=new Set(),actions=new Set();let main=0;
  for(let w of [1,2])for(let p=0;p<7;p++){
   test(w,3*w+3,3);S.sky.scenes=scenes;
@@ -106,18 +128,23 @@ with sync_playwright() as pw:
    for(let p=0;p<7;p++){
     if(step<skyOpenAt[p])continue;
     const j=skyJ();j.tracks[p]??={turn:0};
-    let singles=0,opens=0;
+    let singles=0,opens=0,order='';
     for(let turn=0;turn<90&&singles<3;turn++){
-     S.m+=36;skyStart(p);const c=j.card;if(!c)continue;
+     S.m+=1;skyStart(p);const c=j.card;if(!c)continue;
      if(!c.n){
       if(allIds.has(c.id))issues.push(['repeat',c.id]);
       allIds.add(c.id);
       if(c.slot!=null)singles++;else opens++;
      }
-     skyAnswer(0);
-     if(c.slot==null&&j.seen[c.id])finished.push(c.id);
+     const prior=j.tracks[p].turn;
+     skyAnswer(0);skyAnswer(0);
+     if(j.tracks[p].turn!==prior)order+=c.slot==null?'E':'S';
+     if(c.slot==null&&j.seen[c.id]){
+       if(!S.tn[c.id].x||S.tn[c.id].counted&&S.tn[c.id].detached)issues.push([c.id,'wrong-credit']);
+       finished.push(c.id)
+     }
     }
-    if(opens!==3||singles!==3)issues.push(['capacity',w,step,p,opens,singles])
+    if(opens<3||singles!==3||order!=='EEESSS')issues.push(['capacity',w,step,p,opens,singles])
    }
   }
   for(let p=0;p<7;p++){
@@ -127,7 +154,7 @@ with sync_playwright() as pw:
  }
  if(stranded.length)issues.push(['waiting',stranded]);
  skyCommit=commit;skyHome=home;S=orig;
- return {uniqueFlow:allIds.size,finish:finished.length,distinct:ids.size,main,stories,segments,checks,choices,cells,won,issues:issues.slice(0,12),errors:issues.length}
+ return {transfers,lines:moved.size,uniqueFlow:allIds.size,finish:finished.length,distinct:ids.size,main,stories,segments,checks,choices,cells,won,issues:issues.slice(0,12),errors:issues.length}
 })()`)""")
  print(report)
  assert not errors and not report["errors"] and report["won"]==106 and report["distinct"]==360 and report["main"]==318

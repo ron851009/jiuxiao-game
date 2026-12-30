@@ -31,7 +31,7 @@ function skySetup(d,w){
   const r=3*w+1;
   Object.assign(j,{stock:{},gear:r,manual:r,tracks:{},journal:[],trust:{},craft:{},known:{[r]:1},arms:{[r]:1},arc:[],rank:0});
   j.stock[r+'.0']=4;j.stock[r+'.1']=4;j.stock[r+'.2']=1;j.stock[r+'.3']=2;
-  if(w===1&&d.realm>=6&&!d.law)d.law={star:1}
+
 }
 function skyCount(t,r=skyRank()){return skyJ().stock[r+'.'+t]||0}
 function skyTake(t,n=1,r=skyRank()){
@@ -112,13 +112,13 @@ function skyInsight(k,a){
   const j=skyJ();
   if(S.sky.at===2)return skyDao(k,a);
   if(S.realm<5)return skyPage('path','<h2>觀星臺</h2>元嬰尚無法承接法則。可先行探索潮下秘境、蒐集材料。');
-  if(k==='learn'&&LAWK.includes(a)&&lawLv(a)<3&&skyCount(1)>=2){
+  if(k==='learn'&&LAWK.includes(a)&&lawLv(a)<3&&!lawCapped(a)&&skyCount(1)>=2){
     if(!skyTime(12))return;
     skyTake(1,2);(S.law??={})[a]=lawLv(a)+1;return skyDone('觀想十二月，'+LAWN[a]+'修至第'+lawLv(a)+'重。')
   }
   if(k==='fold'&&S.realm===6&&j.tracks[3]&&!j.fold){j.fold=1;return skyDone('你在裂界深淵縫合兩端崖壁。開啟折空，行旅縮至三日。')}
-  skyPage('path','<h2>化神 · 參悟法則</h2><p>每重消耗兩份'+skyStuff()[1]+'與十二月。每重增加降妖把握，至少一道小成方能渡劫。</p>'+
-   LAWK.map(x=>skyBtn('learn:'+x,LAWN[x]+' · '+lawLv(x)+'/3',skyCount(1)>=2&&lawLv(x)<3)).join('')+
+  skyPage('path','<h2>化神 · 參悟法則</h2><p>每重消耗兩份'+skyStuff()[1]+'與十二月。每道分小成、大成、圓滿三重。小成不限道數，每世最多兩道修至大成或圓滿。每重增加降妖把握，至少一道小成方能渡劫。</p>'+
+   LAWK.map(x=>skyBtn('learn:'+x,LAWN[x]+' · '+lawLv(x)+'/3'+(lawCapped(x)?' · 已有兩道大成':''),skyCount(1)>=2&&lawLv(x)<3&&!lawCapped(x))).join('')+
    skyBtn('fold',j.fold?'已掌握折空':'煉虛 · 歷練裂界深淵後領悟折空',S.realm===6&&j.tracks[3]&&!j.fold))
 }
 function skyMarket(k,a){

@@ -30,40 +30,103 @@ function skySource(id,p,n){
     const [label,out,fx='']=tnSplit(rest);
     choices.push([skyAdapt(label,id,p),skyAdapt(out,id,p),fx])
   }
-  return {title:TNP[id].n,text:skyAdapt(block.desc,id,p),choices,last:n===data.length-1}
+  return {title:TNP[id]?.n||block.title,text:skyAdapt(block.desc,id,p),choices,last:n===data.length-1}
+}
+// One owner per migrated story. Keep the original clock, flags and history.
+// This also upgrades saves that had already crossed before routing was introduced.
+function skyInherit(active,g){
+  if(!g?.top)return;
+  const home=g.at===0?active:g.hold[0],upper=g.at===1?active:g.hold[1];
+  if(!upper?.journey||!home)return;
+  if(!g.lawMoved){
+    const states=[active,...Object.values(g.hold)];
+    const law={};
+    for(const d of states)for(const key of LAWK){
+      const lv=d.law?.[key];
+      if(lv>0)law[key]=Math.max(law[key]||0,lv)
+    }
+    g.law=law;g.lawMoved=1
+  }
+  if(g.at&&active.law)for(const k of LAWK){
+    if(active.law[k])g.law[k]=Math.max(g.law[k]||0,active.law[k])
+  }
+  if(g.at)active.law=g.law;
+  if(g.transferred)return;
+  const j=upper.journey;
+  g.routed??={};upper.tn??={};
+  for(const [p,list] of skySeries[1].entries())for(const id of list){
+    const old=home.tn?.[id],now=upper.tn[id];
+    if(!old?.s&&!now?.s&&!old?.x)continue;
+    g.routed[id]=1;
+    if(old?.x||home.storyCompleted?.[id]!=null||now?.x||j.seen[id]){j.seen[id]=1;continue}
+    if(old?.s){
+      if(!now||old.s>now.s)upper.tn[id]=old;
+      delete home.tn[id];
+      for(const t of Object.values(home.evT||{}))if(t.thread===id)delete t.thread;
+      if(home.stLast?.[0]===id)delete home.stLast
+    }
+    const st=upper.tn[id];
+    if(!st?.s||st.s>=skySources[id].length)continue;
+    const tr=j.tracks[p]??={turn:0};
+    if(tr.open!==id&&!(tr.later??=[]).includes(id))tr.later.push(id);
+    if(old?.s)st.detached=1
+  }
+  g.transferred=1
+}
+function skyTrack(p){
+  const t=skyJ().tracks[p]??={turn:0};
+  if(!t.byEnd){
+    // Old versions counted openings and pre-counted the pending single.
+    // A partially read narrative isn't evidence of three finishes.
+    if(t.turn>=3){
+      if(skyJ().card?.p===p&&skyJ().card.slot!=null)t.turn=t.turn===3?3:t.turn-1
+    }else t.turn=0;
+    t.byEnd=1
+  }
+  t.later??=[];
+  return t
 }
 function skyStart(p){
-  const j=skyJ(),track=j.tracks[p],step=skyPace(),list=skySeries[S.sky.at][p];
+  const j=skyJ(),track=skyTrack(p),step=skyPace(),list=skySeries[S.sky.at][p];
+  if(j.card)return;
   const pos=(step-skyOpenAt[p])*3;
-  const used=id=>j.seen[id]||S.sky.hold[0]?.tn?.[id]?.s||S.sky.hold[0]?.tn?.[id]?.x;
+  const used=id=>j.seen[id]||S.tn?.[id]?.x||S.sky.hold[0]?.tn?.[id]?.x||S.sky.hold[0]?.storyCompleted?.[id]!=null;
   const next=id=>skySources[id]?.[S.tn?.[id]?.s||0];
-  const later=track.later??=[];
+  const later=track.later;
+  const ready=id=>!used(id)&&(next(id)?.r||0)<=skyRank()&&S.m>=(S.tn?.[id]?.m??-999)+(next(id)?.gap||0);
+  if(track.open&&used(track.open))delete track.open;
   if(track.open&&next(track.open)?.r>skyRank()){
-    later.push(track.open);delete track.open
+    if(!later.includes(track.open))later.push(track.open);
+    S.tn[track.open].detached=1;delete track.open
   }
-  if(!track.open){
-    const due=later.findIndex(x=>!used(x)&&next(x)?.r<=skyRank()&&S.m>=S.tn[x].m+next(x).gap);
-    if(due!==-1)track.open=later.splice(due,1)[0]
+  if(track.open&&S.tn?.[track.open]?.openRank<skyRank())S.tn[track.open].detached=1;
+  const due=later.findIndex(ready);
+  if(due!==-1&&(!track.open||!ready(track.open))){
+    const id=later.splice(due,1)[0];
+    if(track.open)later.push(track.open);
+    track.open=id
   }
   let id=track.open;
   if(!id&&track.turn<3){
-    id=[...list.slice(pos,pos+3),...list.slice((12-skyOpenAt[p])*3).filter(x=>!skySources[x]||skySources[x][0].r<=skyRank())].find(x=>!used(x)&&!later.includes(x));
-    if(id){track.open=id;track.turn++}
+    const pool=[...list.slice(pos,pos+3),...list.slice((12-skyOpenAt[p])*3)];
+    id=pool.find(x=>!used(x)&&!S.tn?.[x]?.s&&!later.includes(x)&&(next(x)?.r||0)<=skyRank());
+    if(id)track.open=id
   }
   if(id){
-    const n=S.tn?.[id]?.s||0,next=skySources[id]?.[n];
-    if(next&&n&&(next.r>S.realm||S.m<S.tn[id].m+next.gap)){
-      const wait=Math.max(0,S.tn[id].m+next.gap-S.m);
-      return skyDone('約定在'+rn(next.r||S.realm)+'後再會。'+(wait?'還需 '+wait+' 個月。':'')+'沿途採得'+skyGive(p%2),skyBook().lands[p])
+    const n=S.tn?.[id]?.s||0,b=next(id);
+    if(n&&!ready(id)){
+      const wait=Math.max(0,S.tn[id].m+(b?.gap||0)-S.m);
+      return skyDone('尚未到約定之日。還需 '+wait+' 個月。沿途採得'+skyGive(p%2),skyBook().lands[p])
     }
     j.card={id,p,n}
   }else{
-    const card=skyOne(p,step);
-    if(!card)return skyDone('熟人都已散去，只採到'+skyGive(p%2,2)+'。',skyBook().lands[p]);
-    j.card=card;track.turn=(Math.max(3,track.turn)+1)%6
+    const card=track.turn>=3&&skyOne(p,step);
+    if(!card)return skyDone('附近暫時沒有新的委託。沿途採得'+skyGive(p%2,2)+'。',skyBook().lands[p]);
+    j.card=card
   }
   skyCommit();skyHome()
 }
+
 function skyOne(p,step){
   const j=skyJ(),rows=skyScenes[S.sky.at][p],n=step-skyOpenAt[p],offset=n*3;
   const seen=S.sky.scenes??={};
@@ -98,18 +161,23 @@ function skyEncounter(){
 }
 function skyAnswer(i){
   const j=skyJ(),c=j.card;if(!c||j.seen[c.id])return;
-  const e=skyEntry(c),row=e.choices[i],track=j.tracks[c.p];
+  const e=skyEntry(c),row=e.choices[i],track=skyTrack(c.p);
   if(i!==-1&&!row)return;
   const [label,out,fx]=row||['婉辭','你說明去意，與眾人告別。','stop'];
   const end=e.last||/\bstop\b/.test(fx);
   if(c.slot==null){
-    const st=tns(c.id);if(!c.n)st.began=S.m;
+    const st=tns(c.id);st.h??=[];st.f??='';
+    if(!c.n){st.began=S.m;st.openRank=skyRank()}
+    if(end&&e.last&&!/\bstop\b/.test(fx)&&i!==-1&&!st.detached&&st.openRank===skyRank()&&track.turn<3){
+      track.turn++;st.counted=1
+    }
     for(const m of fx.matchAll(/set:(\w+)/g))st.f+=m[1];
     st.h.push(out);st.m=S.m;st.s=c.n+1;if(end){st.x=1;delete track.open}
   }
   let reward='';
   if(end)j.seen[c.id]=1;
   if(c.slot!=null){
+    if(track.turn>=3&&i!==-1)track.turn=(track.turn+1)%6;
     j.seen['one-'+c.p+'-'+c.step+'-'+c.slot]=1;
     (S.sky.scenes??={})[c.id.startsWith('one-')?'old-'+((c.step*3+c.p+c.slot)%12):c.id]=1
   }
@@ -130,3 +198,56 @@ function skyAnswer(i){
   delete j.card;
   skyDone(e.title+' · '+label+'　'+out+reward,skyBook().lands[c.p])
 }
+
+// Local reserve lines, eligible only after the area's on-stage stories.
+function skyReserve(p,r,id,title,...chapters){
+ skySeries[1][p].push(id);
+ skySources[id]=chapters.map((row,n)=>{
+  const [desc,a,ao,b,bo]=row.split('|');
+  return {title,r,gap:n?1:0,desc,lines:['C '+a+'|'+ao+'|'+(n===2?'xj+3':'set:'+('ac'[n])),'C '+b+'|'+bo+'|'+(n===2?'fame+2':'set:'+('bd'[n]))]}
+ })
+}
+skyReserve(0,4,'tide_mend','撈月網',
+ '沉星靈海退潮時，海女阿綺拿銀網撈起一片破月影。她弟弟昨晚下海，至今只傳回三聲敲擊。|試敲網墜|第三下剛落，礁底便回了一聲。|順著網上的磷光找|一道發光的腳印通往礁底。',
+ '礁底的洞口長滿吸光蚌。⟦a:你敲出進洞的暗號，裡面有人答應。¦b:你在腳印盡頭拾到少年的蚌刀。⟧洞裡的空氣只夠再撐一刻。|借月光引蚌張殼|阿綺舉網，你趁機背出少年。|封住潮眼排水|你用石塞堵眼，扶著少年涉水出洞。',
+ '少年說蚌群原本不在這裡。⟦c:銀網剛放低，蚌群便追著月影挪動。¦d:石塞旁的幼蚌一直往亮處爬。⟧漁戶近來都在洞口點長明燈。|勸人撤去長明燈|蚌群循月光回了外海，夜潛改由兩人結伴。|把燈移到廢鹽田|蚌在鹽田繁殖，阿綺教弟弟在岸上養珠。')
+skyReserve(0,4,'tide_salt','鹽封的藥船',
+ '藥船靠岸，艙門結了尺厚的鹽。押船人崔榕抱著空匣求你先救冷藏的續脈草。|烘化門縫|熱氣穿過鹽層，透出一股酒味。|從艙底潛入|你摸到一排漏酒的木桶。',
+ '⟦a:崔榕聞見酒味就變了臉。¦b:崔榕認出那些桶是他的私貨。⟧酒液沖散冷陣，藥草已經萎蔫。|以元嬰分兩路補陣|兩端陣眼同時亮起，葉片重新展開。|就地切根製漿|你趕在草根變黑前榨出藥汁。',
+ '⟦c:冷艙只撐得到明早。¦d:草漿離艙就會失效。⟧岸上診所和礁村都在等藥。|分裝冰囊送兩處|崔榕變賣酒桶買冰，兩邊的傷者都接上了斷脈。|請兩地醫師帶人登船|船艙臨時改成醫室，醫師教船工辨認失溫的草根。')
+skyReserve(0,5,'tide_orca','幼鯨的回聲',
+ '沉星靈海一頭幼鯨繞塔尖鳴，震裂了守塔人阿韶的耳骨。她在紙上寫，牠只在鐘響後哭。|讓鐘停一天|鯨伏在塔基，一直等到天亮。|用神識聽鐘底的餘音|你聽見一道低沉的應答，方向在海底。',
+ '⟦a:沒有鐘聲遮掩，塔底傳出母鯨的喘息。¦b:你循著應答潛到塔下。⟧母鯨被定塔鏈勒住了左鰭。|暫時托起石塔|阿韶鬆鏈，母鯨掙出左鰭。|拆開一截鏈環|你以神識定住鯨身，從傷口抽出斷鏈。',
+ '母子漸漸游遠。⟦c:懸塔還在你掌中發顫。¦d:短了一截的鐵鏈繃得筆直。⟧阿韶請你幫忙重設錨點。|打入三根淺樁|塔下空出一條鯨道，你聽清牠們道別的長鳴。|請船隊拖塔上礁|船隊合力移塔，阿韶將避鯨航道畫進新海圖。')
+skyReserve(0,5,'tide_ink','墨潮裡的名字',
+ '墨潮染黑了海市水井，唯獨刻有真名的木牌浮得雪白。井主秦叟認得牌上都是失蹤的採墨人。|護住木牌上的神識|微弱的神識仍在求水。|看井壁刮痕|刮痕新鮮，井下不久前有人爬過。',
+ '⟦a:你循神識探到暗渠。¦b:你沿刮痕摸到暗渠。⟧三名採墨人在氣泡裡熬了半月，墨妖守在出口舔食牌上的字。|拿自己的化名引開牠|墨妖追著假字游走，秦叟拉出三人。|把名字改刻在石上|字沉入井底，墨妖追去，三人得以脫險。',
+ '⟦c:墨妖發現上當，沿水脈追進海市。¦d:石上真名只剩最後一筆，失主開始忘事。⟧秦叟找來一本廢字帖。|以神識演化萬字|墨妖吃飽後吐還舊字，井水重新清澈。|教全市孩童臨帖餵墨妖|墨妖改在學堂收殘紙，採墨人也找回了名字。')
+skyReserve(1,4,'ruin_pulley','吊在雲下的廚房',
+ '懸空遺府的廚房卡在升降索中段。掌勺的石偶托著滾湯，身後擠著三個來送菜的孩子。|拉住主索|主索在掌中飛快褪成細絲。|搭飛劍接人|孩子先上了劍，石偶卻與地板焊死。',
+ '⟦a:你以靈力續上斷絲，孩子們趁機爬上平台。¦b:孩子們落地後喊你救回教他們做飯的師父。⟧石偶說，湯鍋一涼，整間屋子就會掉下去。|接管灶火|你以丹火托住灶底，屋子慢慢升起。|把湯倒入機房的汽輪|蒸汽推動絞盤，廚房回到了原層。',
+ '⟦c:灶下原來刻著一座浮空陣。¦d:汽輪轉起後露出壓在下面的陣圖。⟧石偶生怕再失手，想拆掉灶。|替灶另加懸浮陣眼|兩陣輪值，石偶終於能放心熄火。|把廚房落在實岩上|孩子們鋪好石階，以後送菜再也不用攀索。')
+skyReserve(1,4,'ruin_skein','一匹有門的緞',
+ '懸空遺府的織房裡，織工桑柏隔著緞面拍門。他的徒弟拔掉織梭後，師父便困進了織物。|檢查經線|每隔七根就有一根細線通向師父的袖口。|讓徒弟重穿織梭|梭尖穿過緞面，在師父袖口露出一角。',
+ '⟦a:你輕拉那根細線，桑柏的手探出了緞面。¦b:桑柏一把握住梭尖。⟧要拉人出來，還得有人撐住門框。|用劍鞘撐門|師徒隔著劍鞘牽手，桑柏翻身落地。|用兩臂撐住經線|線勒入掌心時，徒弟終於背出師父。',
+ '⟦c:劍鞘被留在了緞裡。¦d:你手上的勒痕與緞上門框一般大小。⟧桑柏發現這是遺府舊時運送傷員的通道。|拆線取回陣紋|你記下能讓傷員平躺穿行的織法。|留門加一條回程索|師徒輪流試過來回，才把門交到醫館。')
+skyReserve(1,5,'ruin_spring','替人呼吸的風箱',
+ '懸空遺府有座廢爐，每開一次風箱，附近修士就得屏息。修爐的青梧昏倒在拉桿旁。|神識探肺|她的呼吸被一道細風牽往爐底。|封住進氣口|風轉從爐底滲入，青梧短暫醒來。',
+ '⟦a:你循著細風拆開爐磚。¦b:青梧指給你看爐磚的活扣。⟧一具沒有肺的木傀正在爐底換氣，胸口還裝著青梧幼時做的簧片。|把簧片改接風車|木傀借高空長風開口喊了聲姐姐。|用空氣囊代替簧片|氣囊一鼓一癟，木傀終於鬆開青梧的手。',
+ '⟦c:風停時木傀仍會失聲。¦d:木傀每天都需有人替它充氣。⟧青梧想讓它離開廢爐。|教它以吐納蓄風|木傀學會自己吸進第一口風。|請機房替它裝肩輪|木傀一走路便能蓄風，開始替傷者送藥。')
+skyReserve(4,4,'city_sift','漏光的秤盤',
+ '浮雲仙城的礦販母女爭執不下。每當女兒阿容上秤，整筐精礦就輕三斤。|換你扶秤|重量分毫不差。|讓她脫去手套|摘掉手套後秤盤恢復正常。',
+ '⟦a:你接過阿容的手套，秤立刻輕了三斤。¦b:手套縫裡透出礦光。⟧她曾戴它搬過一塊浮石，石粉已滲進牛皮。|用靜電引粉|石粉在指尖結成一顆小星。|以水淘洗|一層銀粉浮上水面。',
+ '⟦c:小星托得起一把鐵鏟。¦d:銀粉讓洗衣盆浮上了屋頂。⟧母女想拿這些粉補償來討差價的礦工。|做成輕身護膝|礦工負重下井時膝蓋終於不痛了。|給公秤添塊驗粉石|大家照舊帳退還差價，再沒人疑心阿容。')
+skyReserve(4,4,'city_well','飛井落戶',
+ '浮雲仙城兩座浮島之間懸著一口井，兩邊都來打水，誰也不認井底喊救命的修井匠。|縋繩下去|匠人的腳卡在兩塊相錯的井磚間。|喚水托人|水漫至匠人腰間，他指著腳下的磚縫。','⟦a:你在井中看見磚上兩種印記。¦b:水泡開了磚上兩層封泥。⟧兩島各刻一半引水陣，正把井拉成兩截。|同時停陣|磚縫鬆開，你拉起了修井匠。|逆轉其中一陣|兩島靠攏，匠人趁隙拔腳脫身。',
+ '⟦c:水井停了，兩島的蓄池只剩半缸水。¦d:島岸已經相撞，井架吱嘎作響。⟧匠人掏出第三枚陣印。|由井本身主持陣法|井隨水脈漂移，兩邊伸出長管汲水。|讓兩島輪流掌印|修井匠領到兩份工錢，也接下逐月巡查的差事。')
+skyReserve(4,5,'city_lens','給盲醫的一道光',
+ '浮雲仙城的盲醫靠額間靈鏡辨毒，今早鏡上卻全是紅斑，連白水都被判為劇毒。|照看鏡中神識|紅斑排列成城河的走向。|換井水對照|城河附近的水色最深。',
+ '⟦a:你沿著鏡中的河道查找。¦b:你追到上游最紅的一段。⟧河工剛種下大片朱砂蓮，花粉擾亂了鏡中的火紋。|把花粉隔在鏡外|盲醫認出水中另有微量寒毒。|以冰紋抵銷朱紅|城河深處露出一道結霜的排水口。',
+ '⟦c:盲醫帶你找到寒毒的源頭。¦d:你劈開薄冰，找到了漏水的冰窖。⟧窖裡全是怕熱的救命藥。|以神識逐罈移藥|你們補好窖底，留下幾罈作解毒之用。|讓河工引支流洗毒|新渠隔開了藥窖和飲水，河工學會了用靈鏡驗水。')
+skyReserve(4,5,'city_roof','屋脊上的渡劫人',
+ '浮雲仙城的屋瓦接連飛上天。瓦匠陶喜蹲在屋脊發抖，他只想修屋，劫雲卻追著他跑。|觀他的氣海|他根本沒有靈根，雷引在衣領裡。|替他擋下一雷|電流沿著你的劍尖竄進他的衣領。',
+ '⟦a:你挑出衣領裡的碎瓦。¦b:衣領燒穿，落下一角金瓦。⟧瓦上寫著一隻修了八百年的屋獸的名字。牠被雷嚇得鑽進了煙道。|將瓦送進煙道|屋獸叼著自己的名字爬了出來。|用神識喚牠應名|屋獸一應聲，劫雲便離開陶喜頭頂。',
+ '⟦c:屋獸咬緊金瓦不敢放。¦d:屋獸伸出一隻爪試探電光。⟧牠怕整排民居陪牠遭雷。|借空中的避雷臺|你護住民宅，牠獨自接下最後一道雷。|請陶喜架設引雷脊|餘電被引到城外，屋獸化形後拜陶喜為師。')
+

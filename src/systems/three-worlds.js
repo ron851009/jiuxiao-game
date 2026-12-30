@@ -89,7 +89,7 @@ function skyCross(i){
   for(const k of skySkills)if(S[k]){
     dest[k]??=k==='zhen'?{arr:{}}:{};dest[k].xp=S[k].xp||0
   }
-  dest.sky=g;S=dest;
+  dest.sky=g;S=dest;skyInherit(dest,g);
   const expiry=!i&&S.wt?.acc?.some(a=>S.m>=a.m0+2);
   if(!i&&S.wt?.acc?.length)wtS();
   if(i&&S.journey.job&&S.m>S.journey.job.end){delete S.journey.job;skyNote('離界期間任務逾期，請到任務堂另接新單。','任務堂')}
@@ -126,7 +126,7 @@ function skyCommit(){
 function skyHome(){
   if(!S?.sky?.at||S.dead){if($('jxSky'))$('jxSky').hidden=true;return}
   $('h2').hidden=true;
-  skySetup(S,S.sky.at);
+  skySetup(S,S.sky.at);skyInherit(S,S.sky);
   skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
   <p>${esc(S.journey.notes[0])}</p></div>

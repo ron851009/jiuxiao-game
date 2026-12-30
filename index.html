@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.123"}
+html.jx-test{--jx-test:"-test.124"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -764,7 +764,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="凡塵界補齊舊檔在百草谷、清河渡口與邊城荒村用盡候選時的後備故事。 更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.126</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="修復舊章銜接、三線結案、宗門與法則。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.127</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -6190,7 +6190,7 @@ const sectN=()=>inAcad()?'天衍書院':SECTS[sid0()].n;
 const orgN=()=>!S.org?'散修':sectN();
 const trN=()=>SECTS[S.flags.trSect||'qingyun']?.n||'宗門';
 function sectOk2(sid){if(skyUpperSect(sid))return false;const s=SECTS[sid];if(S.realm<1||S.flags.ban?.[sid])return false;if(s.evil)return true;return !(S.flags.traitor===1)&&!S.flags.evil}
-function sectWhy2(sid){const s=SECTS[sid];if(S.realm<1)return `需${rn(1)}期`;if(S.flags.ban?.[sid])return `${s.n}不再收你`;if(!s.evil&&S.flags.traitor===1)return '你是被追捕的叛徒，正道宗門不收';if(!s.evil&&S.flags.evil)return '你身染邪氣（曾入邪教），正道宗門不收';return ''}
+function sectWhy2(sid){if(skyUpperSect(sid))return "請飛升玄靈界後到宗門立籍。";const s=SECTS[sid];if(S.realm<1)return `需${rn(1)}期`;if(S.flags.ban?.[sid])return `${s.n}不再收你`;if(!s.evil&&S.flags.traitor===1)return '你是被追捕的叛徒，正道宗門不收';if(!s.evil&&S.flags.evil)return '你身染邪氣（曾入邪教），正道宗門不收';return ''}
 function sectShop(sid){
   const s=SECTS[sid],G=s.gf;
   const base=[{k:'pei',c:110,r:0},{k:'heal',c:35,r:0},{k:'zjd',c:150,r:0},{k:'jcd',c:500,r:1},{k:'nyd',c:400,r:2},{k:'dhd',c:1350,r:2},{k:'yyd',c:1500,r:3}];
@@ -8170,7 +8170,7 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li><b>陣法</b>：顯示洞府大陣的狀態（在陣房佈置）。</li>
 <li><b>靈泉陣眼・引靈</b>：24 秒小遊戲，點陣眼轉向，把六股靈氣送到修煉室、藥圃、靈獸區。哪一處引滿兩股，就給那處一次加成：修煉室＝下次閉關第一年修為 +10%；藥圃＝下次收成多幾株；靈獸區＝下次餵養多加忠誠（境界越高加得越多）。用掉才會再有，同類只留一份；靈獸區的加成在靈寵忠誠已滿時不會用掉，留到下次餵養。每年限引靈一次，每次耗時一個月。</li>
 <li><b>天地靈物錄</b>：靈火、靈魄、神雷、玄冰、星源，最多同時持有三縷。<b>去哪裡得到</b>：外出歷練時隨機遇到（不是每次都有），地點與境界決定能遇到榜上第幾名（數字越小越強）——百草谷 22～24 名（任何境界）、黑霧山脈 18～21 名（煉氣起）、古修遺跡 13～17 名（築基起）、萬妖嶺 7～12 名（金丹起）、墜星湖秘境 1～6 名（元嬰起）。同一縷一生只會遇到一次，持有三縷時就不會再遇到。<b>收服</b>：選「強行收服」，境界越高越容易、靈物越強越難；天賦「納靈」+15%、陣道到一品陣師 +10%。失敗會受傷，榜前六名還有小機率喪命。<b>煉化</b>：收服後要閉關慢慢煉化才有效果，需要（25 − 名次）× 2 個月（第 24 名 2 個月、第 1 名 48 個月；納靈減半）。榜前六名煉化完成時會跳出一頁告訴你，其餘記在紀事。九霄靈物榜依這五類收起來，只預設展開你已收服的那類；化神以前「參悟法則」整段也先收起。<b>神雷</b>煉化後天劫雷傷減少，對上邪祟（含九幽全部戰鬥）勝算也會提高（乙木生雷（九霄靈物榜第 17） +5%、紫電天雷（九霄靈物榜第 13） +7%、九霄神雷（九霄靈物榜第 8） +10%、寂滅黑雷（九霄靈物榜第 3） +13%）。其中<b>星源</b>類（如螢火星砂（九霄靈物榜第 24）、北斗星源（九霄靈物榜第 12）、天樞星核（九霄靈物榜第 6）、太初星髓（九霄靈物榜第 1））煉化後直接加成修煉速度，是後期衝速的關鍵。</li>
-<li><b>參悟法則</b>（化神以後，洞府經營 → 靈物錄 → 參悟法則 → 按「閉關參悟」）：身上持有一縷對應的靈物（不必煉化完）就能參悟——靈火對火、神雷對雷、玄冰對冰、靈魄對魂、星源對星。開始時一次繳清靈石，閉關期間累積進度，同一時間只能參悟一種。已有法則之後，歷練中還會遇到與法則相關的故事，可增加參悟進度或得到靈物。對應法則的效果：火（丹器符陣成功率）、雷（勝算、天劫減傷）、冰（心境下降減半、衝煉虛心魔關）、魂（神識、靈寵忠誠）、星（佈陣、墜星湖奇遇）。每種分小成、大成、圓滿三層，每層閉關十年（可分次累積）、靈石 3000／8000／20000。衝擊煉虛前至少一道小成。<b>大成以上每一世最多兩道</b>，小成五道都能學。化神期故事「千年後的道友」的玉簡，可以直接領悟一道法則到小成。領悟時會先跳出一頁說明效果，看完才是出關或原本的結果。<b>養魂木</b>（化神期霧中幻城超度亡魂可得）：服用後神識永久 +10，每一世最多三塊。</li>
+<li><b>參悟法則</b>　進入玄靈界，化神起可在「法則與空間」選火、雷、冰、魂、星。每次參悟消耗當階礦料兩份，歷時十二月。依序修至小成、大成、圓滿。小成可學五道，大成以上每世最多兩道。至少一道小成才可渡煉虛天劫。舊檔已悟法則保留，返凡塵時受壓境限制。</li>
 <li><b>法則融合</b>（煉虛以後，靈物錄頁「法則融合」）：兩道都已大成的法則可以融合，閉關二十年（可分次累積）、靈石 30000，<b>每一世只能選一組</b>。原本兩道法則的效果照留，另外加上融合效果：火＋雷「天罰真火」勝算、煉器 +5%；火＋冰「冰火同源」煉丹 +5%、手動控火穩定區加寬；火＋魂「煉魂真火」神識 +20%、丹符器 +3%；火＋星「星火燎原」佈陣、煉器 +5%；雷＋冰「冰雷交徹」勝算 +5%、心境下降再減半；雷＋魂「雷魂」勝算 +8%；雷＋星「星落天雷」天劫雷傷再 −15%、對九幽魔物 +5%；冰＋魂「冰魄凝魂」閉關心境不降、心魔每百年消一層；冰＋星「寒星照影」修煉 +5%；魂＋星「星魂引路」各地奇遇 +20%。</li>
 <li><b>坐騎</b>：縮短出行時間，有的附加勝算或逃跑。活的要餵，法寶類有耐久，低於 50% 要先修。取得方式：坊市、萬妖嶺馴服、靈寵進化後騎乘、宗門貢獻堂、器房煉製、遊歷奇遇。</li>
 </ul>
@@ -13415,7 +13415,7 @@ function TN(a,id,name,role,src,o={}){
     for(const l of L){if(/^[CSF](\[[^\]]*\])? /.test(l))ch.push(tnChoice(l,id,n,last));else txt.push(l)}
     const raw=txt.join('\n'),gap0=+(meta.gap??(o.main?12:8)),gap=a==='lake'||a==='jiuyou'||gap0>=24?gap0:Math.min(gap0,6),rmin=a==='home'||idx>0&&+(segs[0].trim().split('\n')[0].match(/\br=(\d+)/)?.[1]||0)<=3?Math.min(3,+(meta.r||0)):+(meta.r||0),race=meta.race||o.race;
     const ev={a,w:+(meta.w||(o.main?3:n>1?4:2.5)),ch:ch.filter(Boolean),tv:1,tnId:id,tnSeg:n,tnGap:gap,tnR:rmin,tnRace:race,pri:o.main?1:0,
-      c:()=>{const st=S?.tn?.[id]||{s:0,m:-999};return !st.x&&st.s===n-1&&(S.storyFollow?.id===id||(S.m-st.m)>=gap)&&S.realm>=rmin&&(!race||S.race===race)}};
+      c:()=>{const st=S?.tn?.[id]||{s:0,m:-999};return !S?.sky?.routed?.[id]&&!st.x&&st.s===n-1&&(S.storyFollow?.id===id||(S.m-st.m)>=gap)&&S.realm>=rmin&&(!race||S.race===race)}};
     Object.defineProperty(ev,'t',{get:()=>TNB(raw,id),enumerable:true});
     if(o.reserve){
       ev.fixedReward=true;
@@ -15677,7 +15677,7 @@ const LAWD={
 };
 const LAW_GF=['fentian','taixiao','taiyin','youming','zhoutian'];
 const LAW_GF_K={fentian:'fire',taixiao:'thunder',taiyin:'ice',youming:'soul',zhoutian:'star'};
-function lawLv(k){return (S&&S.law&&S.law[k])||0}
+function lawLv(k){if(S?.realm<5)return 0;return (S&&S.law&&S.law[k])||0}
 function lawAny(){return !!S&&LAWK.some(k=>lawLv(k)>=1)}
 function lawB(k){if(!S)return 0;let v=fuseB(k)+dragonB(k);
   if(k==='craft')v+=[0,5,10,15][lawLv('fire')]*(S.gf==='fentian'?1.5:1);
@@ -20076,7 +20076,7 @@ function ylAfterFeed(p){
 const SLOT_MAX=5,SLOT_CUR_KEY=KEY+'_slot_cur';
 const slotKey=n=>`${KEY}_slot_${n}`,slotMetaKey=n=>`${KEY}_slot_meta_${n}`;
 let curSlot=1,slotsReady=false;
-const slotOrgLabel=o=>o?.org?.t==='sect'?(SECTS[o.org.sid]?.n||'青雲宗'):o?.org?.t==='acad'?'天衍書院':'散修';
+const slotOrgLabel=o=>o?.sky?.at?(skyAtlas[o.sky.at]?.schools[o.journey?.school]?.split(" ")[0]||"散修"):o?.org?.t==='sect'?(SECTS[o.org.sid]?.n||'青雲宗'):o?.org?.t==='acad'?'天衍書院':'散修';
 const slotMetaFrom=o=>({name:o.name||'無名',realm:o.realm||0,race:o.race||'ren',hx:o.hx||'',stage:o.stage||0,org:slotOrgLabel(o),age:Math.floor((o.age||192)/12),gen:o.gen||1,dead:!!o.dead,m:o.m||0,ts:Date.now()});
 function fmtSlotTime(ts){if(!ts)return '—';const d=new Date(ts),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`}
 function setCurSlot(n){curSlot=clamp(parseInt(n,10)||1,1,SLOT_MAX);try{localStorage.setItem(SLOT_CUR_KEY,String(curSlot))}catch(e){}}
@@ -46251,7 +46251,7 @@ function pgSheet(c,right){
 const pgSectWhy=k=>h2Lock('join')?rn(1)+'後可拜入':sectOk2(k)?'':sectWhy2(k);
 function pgJoin(c){
   const guest=c.querySelector('[data-m=ojoin][data-id=guest]'),info=c.querySelector('h3~p:not(.warn):not(.small)'),lock=c.querySelector(':scope>p.warn'),help=c.querySelector('p.small'),box=pgBox(),acad=[...c.querySelectorAll('[data-m=oexam],[data-m=ojoin][data-id=acad]')];
-  const G=Object.keys(SECTS).filter(k=>!SECTS[k].evil),E=Object.keys(SECTS).filter(k=>SECTS[k].evil);
+  const local=Object.keys(SECTS).filter(k=>!skyUpperSect(k)),G=local.filter(k=>!SECTS[k].evil),E=local.filter(k=>SECTS[k].evil);
   if(lock)box.append(lock);if(S.flags.traitor||S.flags.evil||S.flags.alumni)box.append(pgEl(`<p class="small">${info.innerHTML}</p>`));
   if(guest){const s=pgEl(`<section class="pg-card gold-b pg-r"><div><b>青雲宗客卿長老</b><small>${guest.querySelector('small').textContent}</small></div></section>`);guest.className='pg-k go';guest.textContent='入宗';s.append(guest);box.append(s)}
   if(pgSect==='acad'){
@@ -47440,7 +47440,7 @@ function skyCross(i){
   for(const k of skySkills)if(S[k]){
     dest[k]??=k==='zhen'?{arr:{}}:{};dest[k].xp=S[k].xp||0
   }
-  dest.sky=g;S=dest;
+  dest.sky=g;S=dest;skyInherit(dest,g);
   const expiry=!i&&S.wt?.acc?.some(a=>S.m>=a.m0+2);
   if(!i&&S.wt?.acc?.length)wtS();
   if(i&&S.journey.job&&S.m>S.journey.job.end){delete S.journey.job;skyNote('離界期間任務逾期，請到任務堂另接新單。','任務堂')}
@@ -47477,7 +47477,7 @@ function skyCommit(){
 function skyHome(){
   if(!S?.sky?.at||S.dead){if($('jxSky'))$('jxSky').hidden=true;return}
   $('h2').hidden=true;
-  skySetup(S,S.sky.at);
+  skySetup(S,S.sky.at);skyInherit(S,S.sky);
   skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
   <p>${esc(S.journey.notes[0])}</p></div>
@@ -47576,40 +47576,103 @@ function skySource(id,p,n){
     const [label,out,fx='']=tnSplit(rest);
     choices.push([skyAdapt(label,id,p),skyAdapt(out,id,p),fx])
   }
-  return {title:TNP[id].n,text:skyAdapt(block.desc,id,p),choices,last:n===data.length-1}
+  return {title:TNP[id]?.n||block.title,text:skyAdapt(block.desc,id,p),choices,last:n===data.length-1}
+}
+// One owner per migrated story. Keep the original clock, flags and history.
+// This also upgrades saves that had already crossed before routing was introduced.
+function skyInherit(active,g){
+  if(!g?.top)return;
+  const home=g.at===0?active:g.hold[0],upper=g.at===1?active:g.hold[1];
+  if(!upper?.journey||!home)return;
+  if(!g.lawMoved){
+    const states=[active,...Object.values(g.hold)];
+    const law={};
+    for(const d of states)for(const key of LAWK){
+      const lv=d.law?.[key];
+      if(lv>0)law[key]=Math.max(law[key]||0,lv)
+    }
+    g.law=law;g.lawMoved=1
+  }
+  if(g.at&&active.law)for(const k of LAWK){
+    if(active.law[k])g.law[k]=Math.max(g.law[k]||0,active.law[k])
+  }
+  if(g.at)active.law=g.law;
+  if(g.transferred)return;
+  const j=upper.journey;
+  g.routed??={};upper.tn??={};
+  for(const [p,list] of skySeries[1].entries())for(const id of list){
+    const old=home.tn?.[id],now=upper.tn[id];
+    if(!old?.s&&!now?.s&&!old?.x)continue;
+    g.routed[id]=1;
+    if(old?.x||home.storyCompleted?.[id]!=null||now?.x||j.seen[id]){j.seen[id]=1;continue}
+    if(old?.s){
+      if(!now||old.s>now.s)upper.tn[id]=old;
+      delete home.tn[id];
+      for(const t of Object.values(home.evT||{}))if(t.thread===id)delete t.thread;
+      if(home.stLast?.[0]===id)delete home.stLast
+    }
+    const st=upper.tn[id];
+    if(!st?.s||st.s>=skySources[id].length)continue;
+    const tr=j.tracks[p]??={turn:0};
+    if(tr.open!==id&&!(tr.later??=[]).includes(id))tr.later.push(id);
+    if(old?.s)st.detached=1
+  }
+  g.transferred=1
+}
+function skyTrack(p){
+  const t=skyJ().tracks[p]??={turn:0};
+  if(!t.byEnd){
+    // Old versions counted openings and pre-counted the pending single.
+    // A partially read narrative isn't evidence of three finishes.
+    if(t.turn>=3){
+      if(skyJ().card?.p===p&&skyJ().card.slot!=null)t.turn=t.turn===3?3:t.turn-1
+    }else t.turn=0;
+    t.byEnd=1
+  }
+  t.later??=[];
+  return t
 }
 function skyStart(p){
-  const j=skyJ(),track=j.tracks[p],step=skyPace(),list=skySeries[S.sky.at][p];
+  const j=skyJ(),track=skyTrack(p),step=skyPace(),list=skySeries[S.sky.at][p];
+  if(j.card)return;
   const pos=(step-skyOpenAt[p])*3;
-  const used=id=>j.seen[id]||S.sky.hold[0]?.tn?.[id]?.s||S.sky.hold[0]?.tn?.[id]?.x;
+  const used=id=>j.seen[id]||S.tn?.[id]?.x||S.sky.hold[0]?.tn?.[id]?.x||S.sky.hold[0]?.storyCompleted?.[id]!=null;
   const next=id=>skySources[id]?.[S.tn?.[id]?.s||0];
-  const later=track.later??=[];
+  const later=track.later;
+  const ready=id=>!used(id)&&(next(id)?.r||0)<=skyRank()&&S.m>=(S.tn?.[id]?.m??-999)+(next(id)?.gap||0);
+  if(track.open&&used(track.open))delete track.open;
   if(track.open&&next(track.open)?.r>skyRank()){
-    later.push(track.open);delete track.open
+    if(!later.includes(track.open))later.push(track.open);
+    S.tn[track.open].detached=1;delete track.open
   }
-  if(!track.open){
-    const due=later.findIndex(x=>!used(x)&&next(x)?.r<=skyRank()&&S.m>=S.tn[x].m+next(x).gap);
-    if(due!==-1)track.open=later.splice(due,1)[0]
+  if(track.open&&S.tn?.[track.open]?.openRank<skyRank())S.tn[track.open].detached=1;
+  const due=later.findIndex(ready);
+  if(due!==-1&&(!track.open||!ready(track.open))){
+    const id=later.splice(due,1)[0];
+    if(track.open)later.push(track.open);
+    track.open=id
   }
   let id=track.open;
   if(!id&&track.turn<3){
-    id=[...list.slice(pos,pos+3),...list.slice((12-skyOpenAt[p])*3).filter(x=>!skySources[x]||skySources[x][0].r<=skyRank())].find(x=>!used(x)&&!later.includes(x));
-    if(id){track.open=id;track.turn++}
+    const pool=[...list.slice(pos,pos+3),...list.slice((12-skyOpenAt[p])*3)];
+    id=pool.find(x=>!used(x)&&!S.tn?.[x]?.s&&!later.includes(x)&&(next(x)?.r||0)<=skyRank());
+    if(id)track.open=id
   }
   if(id){
-    const n=S.tn?.[id]?.s||0,next=skySources[id]?.[n];
-    if(next&&n&&(next.r>S.realm||S.m<S.tn[id].m+next.gap)){
-      const wait=Math.max(0,S.tn[id].m+next.gap-S.m);
-      return skyDone('約定在'+rn(next.r||S.realm)+'後再會。'+(wait?'還需 '+wait+' 個月。':'')+'沿途採得'+skyGive(p%2),skyBook().lands[p])
+    const n=S.tn?.[id]?.s||0,b=next(id);
+    if(n&&!ready(id)){
+      const wait=Math.max(0,S.tn[id].m+(b?.gap||0)-S.m);
+      return skyDone('尚未到約定之日。還需 '+wait+' 個月。沿途採得'+skyGive(p%2),skyBook().lands[p])
     }
     j.card={id,p,n}
   }else{
-    const card=skyOne(p,step);
-    if(!card)return skyDone('熟人都已散去，只採到'+skyGive(p%2,2)+'。',skyBook().lands[p]);
-    j.card=card;track.turn=(Math.max(3,track.turn)+1)%6
+    const card=track.turn>=3&&skyOne(p,step);
+    if(!card)return skyDone('附近暫時沒有新的委託。沿途採得'+skyGive(p%2,2)+'。',skyBook().lands[p]);
+    j.card=card
   }
   skyCommit();skyHome()
 }
+
 function skyOne(p,step){
   const j=skyJ(),rows=skyScenes[S.sky.at][p],n=step-skyOpenAt[p],offset=n*3;
   const seen=S.sky.scenes??={};
@@ -47644,18 +47707,23 @@ function skyEncounter(){
 }
 function skyAnswer(i){
   const j=skyJ(),c=j.card;if(!c||j.seen[c.id])return;
-  const e=skyEntry(c),row=e.choices[i],track=j.tracks[c.p];
+  const e=skyEntry(c),row=e.choices[i],track=skyTrack(c.p);
   if(i!==-1&&!row)return;
   const [label,out,fx]=row||['婉辭','你說明去意，與眾人告別。','stop'];
   const end=e.last||/\bstop\b/.test(fx);
   if(c.slot==null){
-    const st=tns(c.id);if(!c.n)st.began=S.m;
+    const st=tns(c.id);st.h??=[];st.f??='';
+    if(!c.n){st.began=S.m;st.openRank=skyRank()}
+    if(end&&e.last&&!/\bstop\b/.test(fx)&&i!==-1&&!st.detached&&st.openRank===skyRank()&&track.turn<3){
+      track.turn++;st.counted=1
+    }
     for(const m of fx.matchAll(/set:(\w+)/g))st.f+=m[1];
     st.h.push(out);st.m=S.m;st.s=c.n+1;if(end){st.x=1;delete track.open}
   }
   let reward='';
   if(end)j.seen[c.id]=1;
   if(c.slot!=null){
+    if(track.turn>=3&&i!==-1)track.turn=(track.turn+1)%6;
     j.seen['one-'+c.p+'-'+c.step+'-'+c.slot]=1;
     (S.sky.scenes??={})[c.id.startsWith('one-')?'old-'+((c.step*3+c.p+c.slot)%12):c.id]=1
   }
@@ -47676,6 +47744,59 @@ function skyAnswer(i){
   delete j.card;
   skyDone(e.title+' · '+label+'　'+out+reward,skyBook().lands[c.p])
 }
+
+// Local reserve lines, eligible only after the area's on-stage stories.
+function skyReserve(p,r,id,title,...chapters){
+ skySeries[1][p].push(id);
+ skySources[id]=chapters.map((row,n)=>{
+  const [desc,a,ao,b,bo]=row.split('|');
+  return {title,r,gap:n?1:0,desc,lines:['C '+a+'|'+ao+'|'+(n===2?'xj+3':'set:'+('ac'[n])),'C '+b+'|'+bo+'|'+(n===2?'fame+2':'set:'+('bd'[n]))]}
+ })
+}
+skyReserve(0,4,'tide_mend','撈月網',
+ '沉星靈海退潮時，海女阿綺拿銀網撈起一片破月影。她弟弟昨晚下海，至今只傳回三聲敲擊。|試敲網墜|第三下剛落，礁底便回了一聲。|順著網上的磷光找|一道發光的腳印通往礁底。',
+ '礁底的洞口長滿吸光蚌。⟦a:你敲出進洞的暗號，裡面有人答應。¦b:你在腳印盡頭拾到少年的蚌刀。⟧洞裡的空氣只夠再撐一刻。|借月光引蚌張殼|阿綺舉網，你趁機背出少年。|封住潮眼排水|你用石塞堵眼，扶著少年涉水出洞。',
+ '少年說蚌群原本不在這裡。⟦c:銀網剛放低，蚌群便追著月影挪動。¦d:石塞旁的幼蚌一直往亮處爬。⟧漁戶近來都在洞口點長明燈。|勸人撤去長明燈|蚌群循月光回了外海，夜潛改由兩人結伴。|把燈移到廢鹽田|蚌在鹽田繁殖，阿綺教弟弟在岸上養珠。')
+skyReserve(0,4,'tide_salt','鹽封的藥船',
+ '藥船靠岸，艙門結了尺厚的鹽。押船人崔榕抱著空匣求你先救冷藏的續脈草。|烘化門縫|熱氣穿過鹽層，透出一股酒味。|從艙底潛入|你摸到一排漏酒的木桶。',
+ '⟦a:崔榕聞見酒味就變了臉。¦b:崔榕認出那些桶是他的私貨。⟧酒液沖散冷陣，藥草已經萎蔫。|以元嬰分兩路補陣|兩端陣眼同時亮起，葉片重新展開。|就地切根製漿|你趕在草根變黑前榨出藥汁。',
+ '⟦c:冷艙只撐得到明早。¦d:草漿離艙就會失效。⟧岸上診所和礁村都在等藥。|分裝冰囊送兩處|崔榕變賣酒桶買冰，兩邊的傷者都接上了斷脈。|請兩地醫師帶人登船|船艙臨時改成醫室，醫師教船工辨認失溫的草根。')
+skyReserve(0,5,'tide_orca','幼鯨的回聲',
+ '沉星靈海一頭幼鯨繞塔尖鳴，震裂了守塔人阿韶的耳骨。她在紙上寫，牠只在鐘響後哭。|讓鐘停一天|鯨伏在塔基，一直等到天亮。|用神識聽鐘底的餘音|你聽見一道低沉的應答，方向在海底。',
+ '⟦a:沒有鐘聲遮掩，塔底傳出母鯨的喘息。¦b:你循著應答潛到塔下。⟧母鯨被定塔鏈勒住了左鰭。|暫時托起石塔|阿韶鬆鏈，母鯨掙出左鰭。|拆開一截鏈環|你以神識定住鯨身，從傷口抽出斷鏈。',
+ '母子漸漸游遠。⟦c:懸塔還在你掌中發顫。¦d:短了一截的鐵鏈繃得筆直。⟧阿韶請你幫忙重設錨點。|打入三根淺樁|塔下空出一條鯨道，你聽清牠們道別的長鳴。|請船隊拖塔上礁|船隊合力移塔，阿韶將避鯨航道畫進新海圖。')
+skyReserve(0,5,'tide_ink','墨潮裡的名字',
+ '墨潮染黑了海市水井，唯獨刻有真名的木牌浮得雪白。井主秦叟認得牌上都是失蹤的採墨人。|護住木牌上的神識|微弱的神識仍在求水。|看井壁刮痕|刮痕新鮮，井下不久前有人爬過。',
+ '⟦a:你循神識探到暗渠。¦b:你沿刮痕摸到暗渠。⟧三名採墨人在氣泡裡熬了半月，墨妖守在出口舔食牌上的字。|拿自己的化名引開牠|墨妖追著假字游走，秦叟拉出三人。|把名字改刻在石上|字沉入井底，墨妖追去，三人得以脫險。',
+ '⟦c:墨妖發現上當，沿水脈追進海市。¦d:石上真名只剩最後一筆，失主開始忘事。⟧秦叟找來一本廢字帖。|以神識演化萬字|墨妖吃飽後吐還舊字，井水重新清澈。|教全市孩童臨帖餵墨妖|墨妖改在學堂收殘紙，採墨人也找回了名字。')
+skyReserve(1,4,'ruin_pulley','吊在雲下的廚房',
+ '懸空遺府的廚房卡在升降索中段。掌勺的石偶托著滾湯，身後擠著三個來送菜的孩子。|拉住主索|主索在掌中飛快褪成細絲。|搭飛劍接人|孩子先上了劍，石偶卻與地板焊死。',
+ '⟦a:你以靈力續上斷絲，孩子們趁機爬上平台。¦b:孩子們落地後喊你救回教他們做飯的師父。⟧石偶說，湯鍋一涼，整間屋子就會掉下去。|接管灶火|你以丹火托住灶底，屋子慢慢升起。|把湯倒入機房的汽輪|蒸汽推動絞盤，廚房回到了原層。',
+ '⟦c:灶下原來刻著一座浮空陣。¦d:汽輪轉起後露出壓在下面的陣圖。⟧石偶生怕再失手，想拆掉灶。|替灶另加懸浮陣眼|兩陣輪值，石偶終於能放心熄火。|把廚房落在實岩上|孩子們鋪好石階，以後送菜再也不用攀索。')
+skyReserve(1,4,'ruin_skein','一匹有門的緞',
+ '懸空遺府的織房裡，織工桑柏隔著緞面拍門。他的徒弟拔掉織梭後，師父便困進了織物。|檢查經線|每隔七根就有一根細線通向師父的袖口。|讓徒弟重穿織梭|梭尖穿過緞面，在師父袖口露出一角。',
+ '⟦a:你輕拉那根細線，桑柏的手探出了緞面。¦b:桑柏一把握住梭尖。⟧要拉人出來，還得有人撐住門框。|用劍鞘撐門|師徒隔著劍鞘牽手，桑柏翻身落地。|用兩臂撐住經線|線勒入掌心時，徒弟終於背出師父。',
+ '⟦c:劍鞘被留在了緞裡。¦d:你手上的勒痕與緞上門框一般大小。⟧桑柏發現這是遺府舊時運送傷員的通道。|拆線取回陣紋|你記下能讓傷員平躺穿行的織法。|留門加一條回程索|師徒輪流試過來回，才把門交到醫館。')
+skyReserve(1,5,'ruin_spring','替人呼吸的風箱',
+ '懸空遺府有座廢爐，每開一次風箱，附近修士就得屏息。修爐的青梧昏倒在拉桿旁。|神識探肺|她的呼吸被一道細風牽往爐底。|封住進氣口|風轉從爐底滲入，青梧短暫醒來。',
+ '⟦a:你循著細風拆開爐磚。¦b:青梧指給你看爐磚的活扣。⟧一具沒有肺的木傀正在爐底換氣，胸口還裝著青梧幼時做的簧片。|把簧片改接風車|木傀借高空長風開口喊了聲姐姐。|用空氣囊代替簧片|氣囊一鼓一癟，木傀終於鬆開青梧的手。',
+ '⟦c:風停時木傀仍會失聲。¦d:木傀每天都需有人替它充氣。⟧青梧想讓它離開廢爐。|教它以吐納蓄風|木傀學會自己吸進第一口風。|請機房替它裝肩輪|木傀一走路便能蓄風，開始替傷者送藥。')
+skyReserve(4,4,'city_sift','漏光的秤盤',
+ '浮雲仙城的礦販母女爭執不下。每當女兒阿容上秤，整筐精礦就輕三斤。|換你扶秤|重量分毫不差。|讓她脫去手套|摘掉手套後秤盤恢復正常。',
+ '⟦a:你接過阿容的手套，秤立刻輕了三斤。¦b:手套縫裡透出礦光。⟧她曾戴它搬過一塊浮石，石粉已滲進牛皮。|用靜電引粉|石粉在指尖結成一顆小星。|以水淘洗|一層銀粉浮上水面。',
+ '⟦c:小星托得起一把鐵鏟。¦d:銀粉讓洗衣盆浮上了屋頂。⟧母女想拿這些粉補償來討差價的礦工。|做成輕身護膝|礦工負重下井時膝蓋終於不痛了。|給公秤添塊驗粉石|大家照舊帳退還差價，再沒人疑心阿容。')
+skyReserve(4,4,'city_well','飛井落戶',
+ '浮雲仙城兩座浮島之間懸著一口井，兩邊都來打水，誰也不認井底喊救命的修井匠。|縋繩下去|匠人的腳卡在兩塊相錯的井磚間。|喚水托人|水漫至匠人腰間，他指著腳下的磚縫。','⟦a:你在井中看見磚上兩種印記。¦b:水泡開了磚上兩層封泥。⟧兩島各刻一半引水陣，正把井拉成兩截。|同時停陣|磚縫鬆開，你拉起了修井匠。|逆轉其中一陣|兩島靠攏，匠人趁隙拔腳脫身。',
+ '⟦c:水井停了，兩島的蓄池只剩半缸水。¦d:島岸已經相撞，井架吱嘎作響。⟧匠人掏出第三枚陣印。|由井本身主持陣法|井隨水脈漂移，兩邊伸出長管汲水。|讓兩島輪流掌印|修井匠領到兩份工錢，也接下逐月巡查的差事。')
+skyReserve(4,5,'city_lens','給盲醫的一道光',
+ '浮雲仙城的盲醫靠額間靈鏡辨毒，今早鏡上卻全是紅斑，連白水都被判為劇毒。|照看鏡中神識|紅斑排列成城河的走向。|換井水對照|城河附近的水色最深。',
+ '⟦a:你沿著鏡中的河道查找。¦b:你追到上游最紅的一段。⟧河工剛種下大片朱砂蓮，花粉擾亂了鏡中的火紋。|把花粉隔在鏡外|盲醫認出水中另有微量寒毒。|以冰紋抵銷朱紅|城河深處露出一道結霜的排水口。',
+ '⟦c:盲醫帶你找到寒毒的源頭。¦d:你劈開薄冰，找到了漏水的冰窖。⟧窖裡全是怕熱的救命藥。|以神識逐罈移藥|你們補好窖底，留下幾罈作解毒之用。|讓河工引支流洗毒|新渠隔開了藥窖和飲水，河工學會了用靈鏡驗水。')
+skyReserve(4,5,'city_roof','屋脊上的渡劫人',
+ '浮雲仙城的屋瓦接連飛上天。瓦匠陶喜蹲在屋脊發抖，他只想修屋，劫雲卻追著他跑。|觀他的氣海|他根本沒有靈根，雷引在衣領裡。|替他擋下一雷|電流沿著你的劍尖竄進他的衣領。',
+ '⟦a:你挑出衣領裡的碎瓦。¦b:衣領燒穿，落下一角金瓦。⟧瓦上寫著一隻修了八百年的屋獸的名字。牠被雷嚇得鑽進了煙道。|將瓦送進煙道|屋獸叼著自己的名字爬了出來。|用神識喚牠應名|屋獸一應聲，劫雲便離開陶喜頭頂。',
+ '⟦c:屋獸咬緊金瓦不敢放。¦d:屋獸伸出一隻爪試探電光。⟧牠怕整排民居陪牠遭雷。|借空中的避雷臺|你護住民宅，牠獨自接下最後一道雷。|請陶喜架設引雷脊|餘電被引到城外，屋獸化形後拜陶喜為師。')
+
 
 // World content is keyed by local tier, never the legacy colour index.
 const skyAtlas={1:{
@@ -47710,7 +47831,7 @@ function skySetup(d,w){
   const r=3*w+1;
   Object.assign(j,{stock:{},gear:r,manual:r,tracks:{},journal:[],trust:{},craft:{},known:{[r]:1},arms:{[r]:1},arc:[],rank:0});
   j.stock[r+'.0']=4;j.stock[r+'.1']=4;j.stock[r+'.2']=1;j.stock[r+'.3']=2;
-  if(w===1&&d.realm>=6&&!d.law)d.law={star:1}
+
 }
 function skyCount(t,r=skyRank()){return skyJ().stock[r+'.'+t]||0}
 function skyTake(t,n=1,r=skyRank()){
@@ -47791,13 +47912,13 @@ function skyInsight(k,a){
   const j=skyJ();
   if(S.sky.at===2)return skyDao(k,a);
   if(S.realm<5)return skyPage('path','<h2>觀星臺</h2>元嬰尚無法承接法則。可先行探索潮下秘境、蒐集材料。');
-  if(k==='learn'&&LAWK.includes(a)&&lawLv(a)<3&&skyCount(1)>=2){
+  if(k==='learn'&&LAWK.includes(a)&&lawLv(a)<3&&!lawCapped(a)&&skyCount(1)>=2){
     if(!skyTime(12))return;
     skyTake(1,2);(S.law??={})[a]=lawLv(a)+1;return skyDone('觀想十二月，'+LAWN[a]+'修至第'+lawLv(a)+'重。')
   }
   if(k==='fold'&&S.realm===6&&j.tracks[3]&&!j.fold){j.fold=1;return skyDone('你在裂界深淵縫合兩端崖壁。開啟折空，行旅縮至三日。')}
-  skyPage('path','<h2>化神 · 參悟法則</h2><p>每重消耗兩份'+skyStuff()[1]+'與十二月。每重增加降妖把握，至少一道小成方能渡劫。</p>'+
-   LAWK.map(x=>skyBtn('learn:'+x,LAWN[x]+' · '+lawLv(x)+'/3',skyCount(1)>=2&&lawLv(x)<3)).join('')+
+  skyPage('path','<h2>化神 · 參悟法則</h2><p>每重消耗兩份'+skyStuff()[1]+'與十二月。每道分小成、大成、圓滿三重。小成不限道數，每世最多兩道修至大成或圓滿。每重增加降妖把握，至少一道小成方能渡劫。</p>'+
+   LAWK.map(x=>skyBtn('learn:'+x,LAWN[x]+' · '+lawLv(x)+'/3'+(lawCapped(x)?' · 已有兩道大成':''),skyCount(1)>=2&&lawLv(x)<3&&!lawCapped(x))).join('')+
    skyBtn('fold',j.fold?'已掌握折空':'煉虛 · 歷練裂界深淵後領悟折空',S.realm===6&&j.tracks[3]&&!j.fold))
 }
 function skyMarket(k,a){

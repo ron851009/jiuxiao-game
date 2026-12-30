@@ -15,7 +15,7 @@ function pgSheet(c,right){
 const pgSectWhy=k=>h2Lock('join')?rn(1)+'後可拜入':sectOk2(k)?'':sectWhy2(k);
 function pgJoin(c){
   const guest=c.querySelector('[data-m=ojoin][data-id=guest]'),info=c.querySelector('h3~p:not(.warn):not(.small)'),lock=c.querySelector(':scope>p.warn'),help=c.querySelector('p.small'),box=pgBox(),acad=[...c.querySelectorAll('[data-m=oexam],[data-m=ojoin][data-id=acad]')];
-  const G=Object.keys(SECTS).filter(k=>!SECTS[k].evil),E=Object.keys(SECTS).filter(k=>SECTS[k].evil);
+  const local=Object.keys(SECTS).filter(k=>!skyUpperSect(k)),G=local.filter(k=>!SECTS[k].evil),E=local.filter(k=>SECTS[k].evil);
   if(lock)box.append(lock);if(S.flags.traitor||S.flags.evil||S.flags.alumni)box.append(pgEl(`<p class="small">${info.innerHTML}</p>`));
   if(guest){const s=pgEl(`<section class="pg-card gold-b pg-r"><div><b>青雲宗客卿長老</b><small>${guest.querySelector('small').textContent}</small></div></section>`);guest.className='pg-k go';guest.textContent='入宗';s.append(guest);box.append(s)}
   if(pgSect==='acad'){
