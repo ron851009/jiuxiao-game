@@ -8,7 +8,7 @@
     fate:{id:'free',done:true,mail:null,hist:[],nextDailyM:9999999}
   });
   const tile=(key,label)=>`<button data-t="${key}" class="h2-tile">${h2Ic(key)}<b>${label}</b></button>`;
-  H2_SHEET.menu=()=>['凡塵界','獨立試玩 P1',
+  H2_SHEET.menu=()=>['凡塵界','獨立試玩 P2',
     '<p class="small">青禾的試玩進度只留在本頁。重新整理或退出即重置，不占存檔槽。</p>'+
     '<div class="h2-grid">'+tile('world','江湖')+tile('cave','洞府')+tile('craft','百藝')+tile('bag','行囊與法寶')+'</div>'+
     h2Row('','all','近況','傷勢、增益與修行狀態')+h2Row('','log','修仙紀事','回顧此生經歷')+
@@ -35,7 +35,7 @@
     </header>
     <div class="vName">凡塵界<small>試玩</small></div>
     <nav aria-label="隨身" class="side">${quick.map(([k,t,ic])=>
-      `<button ${k==='paths'?'data-t':'data-h'}="${k}"><i><img src="./img/icons/${ic}.webp" alt=""></i><b>${t}</b></button>`).join('')}</nav>
+      `<button ${k==='paths'?'data-t':'data-h'}="${k}"><i><img src="${previewIcons[ic]}" alt=""></i><b>${t}</b></button>`).join('')}</nav>
     <button data-h="book" class="vBook">因果簿</button>
     <footer>
       <div class="vStrip"><button data-h="log" id="vDate"></button><button data-h="all" id="vMind"></button></div>

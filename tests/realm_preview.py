@@ -55,6 +55,17 @@ with sync_playwright() as pw:
  f=load()
  assert f.evaluate("()=>window.origin==='null' && !JSON.stringify(localStorage).includes('試存')")
  f.wait_for_function("()=>document.querySelector('.mountains').naturalWidth>0 && document.querySelector('.figure img').naturalWidth>0",timeout=30000)
+ # 冷啟動和重開後均要看得到插畫，不能只命中有底色的空按鈕。
+ f.wait_for_function("""async()=>{
+   const images=[...document.querySelectorAll('#valley .side img')];
+   const bg=getComputedStyle(document.querySelector('#valley footer nav button')).backgroundImage;
+   if(!bg.startsWith('url("data:image/webp;base64,'))return false;
+   const atlas=new Image();
+   atlas.src=bg.slice(5,-2);
+   await atlas.decode();
+   return atlas.naturalWidth>0 && images.length===4 && images.every(i=>i.naturalWidth&&!i.hidden);
+ }""",timeout=20000)
+ print('PASS button art')
  for w,h in [(360,640),(430,932),(320,568),(568,320),(844,390),(390,844)]:
   p.set_viewport_size({'width':w,'height':h});p.wait_for_timeout(400)
   check=f.evaluate("""()=>[...document.querySelectorAll('#valley button')].map(b=>{
