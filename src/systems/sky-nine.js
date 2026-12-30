@@ -25,7 +25,7 @@ function skyTrials(){
 function skyDao(k,i){
   const j=skyJ();
   if(k==='union'&&!j.union&&[1,2].includes(i)){
-    j.union=i;return skyDone(i===1?'以空間合道。試煉可避險，能從支路取寶。':'以雷火合道。降妖勝算增加，勝時可引雷煉器。')
+    j.union=i;return skyDone(i===1?'以空間合道。試煉可避險，能從支路取寶。':'以雷火合道。降妖威力增加，勝時可引雷煉器。')
   }
   if(k==='domain'&&S.realm>=8&&j.union&&!j.domain&&[1,2].includes(i)){
     j.domain=i;return skyDone(i===1?'立洞天道域。可在洞府培育靈草，閉關另增一階的 6%進度。':'立渡世道域。可庇護旅人並避開試煉危險。')

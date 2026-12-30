@@ -25,13 +25,13 @@ function skyPage(page,body){
   if(!el){el=document.createElement('section');el.id='jxSky';document.body.append(el)}
   const at=S.sky?.at||0;
   el.className='sky'+at;el.dataset.page=page;el.hidden=false;
-  el.innerHTML=`<div class="skyFrame"><header>${skyBtn(page==='home'?'gate':'home',page==='home'?'界門':'‹ 返回')}<b>${skyNames[at]}</b><span>${date(S.m)}</span></header>
+  el.innerHTML=`<div class="skyFrame"><header>${skyBtn(page==='home'?'gate':'home',page==='home'?'界門':page==='fight'?'交戰中':'‹ 返回',page!=='fight')}<b>${skyNames[at]}</b><span>${date(S.m)}</span></header>
   <main>${body}</main></div>`;
   if(at)skyTint(el,at);
   el.scrollTop=0;
 }
 function skyBlocked(){
-  return !S||S.dead||creating||!!(BT||TB||curEv||curTask||S.brewing||S.drawing||S.storyFollow||S.pendingTour||S.pendingTrib||S.jyTrip||S.jyPend||S.journey?.card||S.journey?.exploring||$('modal').open)
+  return !S||S.dead||creating||!!(BT||TB||curEv||curTask||S.brewing||S.drawing||S.storyFollow||S.pendingTour||S.pendingTrib||S.jyTrip||S.jyPend||S.journey?.duel||S.journey?.card||S.journey?.exploring||$('modal').open)
 }
 function skyVisit(i){
   const g=S.sky, at=g?.at||0, top=g?.top||0, first=i>top;
@@ -95,6 +95,7 @@ function skyCross(i){
   const expiry=!i&&S.wt?.acc?.some(a=>S.m>=a.m0+2);
   if(!i&&S.wt?.acc?.length)wtS();
   if(i&&S.journey.job&&S.m>S.journey.job.end){delete S.journey.job;skyNote('離界期間任務逾期，請到任務堂另接新單。','任務堂')}
+  if(i&&S.journey.notice&&S.m>S.journey.notice.end){delete S.journey.notice;skyNote('離界期間江湖委託逾期，無報酬。','江湖委託')}
   if(expiry)S.sky.expiry=S.m;
   log('穿過界門，抵達'+skyNames[i]+'。','gold');
   if(save()===false){
@@ -129,6 +130,7 @@ function skyHome(){
   if(!S?.sky?.at||S.dead){if($('jxSky'))$('jxSky').hidden=true;return}
   $('h2').hidden=true;
   skySetup(S,S.sky.at);skyInherit(S,S.sky);
+  if(S.journey.duel)return skyPage('fight',skyArena(S.journey.duel));
   skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
   <p>${esc(S.journey.notes[0])}</p></div>
@@ -143,7 +145,7 @@ function skyPeople(){
     const id=copy.dao?.id;
     const info=id?esc(NPC[id]?.n||id)+' · 信任 '+(copy.rom?.[id]?.tr??50)+' · 相知 '+(copy.rom?.[id]?.stg??0)+' · '+(copy.npc?.[id]?.age??'未知')+' 歲':copy.awayDao?'已隨行離界':copy.lostPartner?'道侶已逝':'無道侶';
     return `<p>${n} · ${info}　${(o.pets||[]).filter(p=>p.age+gone<PLIFE[p.st]*12).map(p=>esc(petN(p))+' '+Math.floor((p.age+gone)/12)+'歲').join('、')||'無靈寵'}</p>`
-  }).join('')}`)
+  }).join('')}`+skyCompany())
 }
 function skyActions(){return skyMenu()}
 function skyMortal(){
@@ -175,6 +177,7 @@ document.addEventListener('click',e=>{
   slotRun(()=>{
     if(!b.isConnected||!slotFresh(curSlot))return;
     const [k,a]=b.dataset.sky.split(':');
+    if(S.journey?.duel)return k==='strike'?skyStrike(a):skyHome();
     if(k==='home'){skyHome();return}
     if(k==='gate')return threeGate();
     if(k==='visit')return skyVisit(+a);

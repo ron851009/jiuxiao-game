@@ -17,7 +17,7 @@ const actPets=()=>{const seen=new Set();return (S.pets||[]).filter(p=>p.act&&!se
 const petFightRaw=p=>PETS[p.sp].t==='戰'?petPow(p):petPow(p)/3;
 const actPet=()=>{const L=actPets();return L.length?L.reduce((a,b)=>petFightRaw(b)>petFightRaw(a)?b:a):null};
 const petBest=f=>{const L=actPets();return L.length?Math.max(...L.map(f)):0};
-const petPow=p=>!p?0:(p.lv*.6+p.st*6)*(PETS[p.sp]?.rare?1.5:1)*(hasT('yuling')?1.5:1)*(inS('yushou')?1.25:1)*(p.loy<30?.5:1);
+const petPow=p=>!p?0:((p.lv||1)*.6+p.st*6)*(PETS[p.sp]?.rare?1.5:1)*(hasT('yuling')?1.5:1)*(inS('yushou')?1.25:1)*(p.loy<30?.5:1);
 const petB=()=>Math.round(petBest(petFightRaw));
 const petArmRaw=p=>p.sp==='icejiao'?petPow(p)*.5:PETS[p.sp].t==='守'?petPow(p)*1.2:0;
 const petArm=()=>Math.round(petBest(petArmRaw));
