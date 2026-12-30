@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.120"}
+html.jx-test{--jx-test:"-test.121"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -291,6 +291,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 .h2-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;margin:10px 0;text-align:center}.h2-kv dt{font-size:13px;color:var(--dim)}.h2-kv dd{margin:2px 0 0;font-weight:700}
 .card .chron .h2-chron{max-height:none;border-top:0}.h2-hist.mail-hist{max-height:none;font-size:14px;border:0}
 .card .h2-box p{margin:4px 0 10px}.card .h2-box small{font-size:13px;color:var(--dim)}.card .h2-box small.gold{color:var(--gold)}.card .h2-box .h2-sub{margin:6px 0}.card .h2-warn>small,.card .h2-warn>p{display:block}
+body:has(#jxSky:not([hidden])) #oldGate{display:none}
 #bNewHome{border-color:var(--gold2);color:var(--gold)}
 </style>
 <main id="h2" hidden>
@@ -717,6 +718,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 .modal.closing .card{animation:fadeOutCard .38s ease forwards !important}
 </style>
 <section class="acts" aria-label="行動">
+  <button id="oldGate" type="button" data-sky="gate" class="stone">三界行旅 · 界門</button>
   <button id="bNewHome" class="stone" type="button">換成新版首頁</button>
   <div id="xtAdvice" class="pick" hidden></div>
   <button id="mqBar" class="mqbar" type="button" data-tab="guide"><span class="mq-tag" id="mqTag">任務</span><span class="mq-txt" id="mqTxt">載入中…</span><span class="mq-act" id="mqAct">查看 ›</span></button>
@@ -762,7 +764,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="九霄界已開。合道、道域、星海試煉與天衡大典，可圓滿留世或輪迴。 更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.123</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="三界行旅第五批。領主可選遠征、議和或撤離。同行信任、離界歲月與委託期限隨存檔保留。 更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.124</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1819,7 +1821,11 @@ function newChar(name){
 }
 const R=()=>REALMS[S.realm];
 const hasT=k=>(S.talent||[]).includes(k);
-const life=()=>S.sky&&S.sky.at<S.sky.top?S.sky.life+(S.lifeB||0)-(S.sky.lifeAt||0):Math.floor(R().life*(bloodB('life')+(S.race==='yao'?.1:0)))+R().life+(S.gg-5)+(S.lifeB||0)+Math.floor(R().life*rootLifeB())+(hasT('life')?Math.floor(R().life*.1):0)+Math.round((GF[S.gf||'tuna']?.life||0)*[0,.5,.75,1][S.gfp?.[S.gf]||1]);
+function life(){
+  const body=S.sky&&S.sky.at<S.sky.top?S.sky.hold[S.sky.top]:S;
+  const base=REALMS[body.realm].life;
+  return Math.floor(base*(bloodB('life')+(S.race==='yao'?.1:0)))+base+(S.gg-5)+(S.lifeB||0)+Math.floor(base*rootLifeB())+(hasT('life')?Math.floor(base*.1):0)+Math.round((GF[body.gf||'tuna']?.life||0)*[0,.5,.75,1][body.gfp?.[body.gf]||1]);
+}
 const need=()=>R().need[S.stage];
 const RNM={ren:['凡人','煉氣','築基','金丹','元嬰','化神','煉虛'],yao:['凡胎','開靈','鍛骨','凝珠','蛻凡','妖神','妖聖'],mo:['凡軀','引魔','鑄骨','凝煞','鍛魂','魔尊','魔聖']};
 const rk=()=>S?.race==='mo'?'mo':S?.race==='yao'&&S?.hx!=='ren'?'yao':'ren';
@@ -1831,10 +1837,10 @@ const RXK={凡人:0,煉氣:1,築基:2,結丹:3,金丹:3,元嬰:4,結嬰:4,成嬰
 const rx=s=>typeof s!=='string'||rk()==='ren'?s:s.replace(/凡人|煉氣|築基(?!丹)|結丹|金丹|元嬰|結嬰|成嬰|化神|煉虛/g,m=>rn(RXK[m]));
 const rkw=(ren,yao,mo)=>({ren,yao,mo})[rk()];
 // 看別的存檔時，照那個角色自己的種族
-const rnOf=(o,i=o.realm||0)=>RNM[o.race==='mo'?'mo':o.race==='yao'&&o.hx!=='ren'?'yao':'ren'][i]||REALMS[0].n;
+const rnOf=(o,i=o.realm||0)=>RNM[o.race==='mo'?'mo':o.race==='yao'&&o.hx!=='ren'?'yao':'ren'][i]||REALMS[i]?.n||REALMS[0].n;
 const lastStage=()=>S.stage===R().st.length-1;
 const atNeck=()=>lastStage()&&S.xw>=need();
-const canBreak=()=>atNeck()&&(!S.sky||S.sky.at===S.sky.top)&&S.realm<6&&(S.realm!==5||lawAny());
+const canBreak=()=>!(S.realm===4&&S.flags?.skyLanding&&!S.sky?.at)&&atNeck()&&(!S.sky||S.sky.at===S.sky.top)&&S.realm<6&&(S.realm!==5||lawAny());
 const atRealmCap=()=>S.realm===6&&atNeck();
 const capDone=()=>atRealmCap()&&(S.base||0)>=10;
 const xjMod=()=>S.xj>=80?1.1:S.xj>=50?1:S.xj>=30?.8:.6;
@@ -2139,10 +2145,10 @@ function tour(){
 }
 function breakThrough(){
   if(!canBreak())return;
-  if(S.realm===4&&!S._trib){if(!passMonth())return;startTrib();return}
+  if(S.realm===4&&!S._trib){if(!(S.sky?.at?skyTime(1):passMonth()))return;startTrib();return}
   if(S.realm===5&&!S._trib){
     if(!lawAny())return;
-    if(!passMonth())return;
+    if(!(S.sky?.at?skyTime(1):passMonth()))return;
     const dc=demon5();S.dh=0;const pxd=S.pxd;S.pxd=null;
     if(Math.random()*100>=dc){
       const rf0=S.rf||0,capd=rf0>=2,lossR=capd?0:Math.min(.3,.15+rf0*.05),ge=goodEcho(),xjLoss0=Math.round((ge?8:20)*xjLossMul());
@@ -2178,7 +2184,7 @@ function breakThrough(){
   S.ins=0;S.zjdN=0;
   if(ok){if(S.gd)delete S.gd.buf;
     const q=S.realm===2?danQuality():null;
-    S.realm++;S.stage=0;S.xw=0;S.xj=Math.min(100,S.xj+5);S.rf=0;S.base=0;S.jcd=0;S.half=0;
+    S.realm++;if(S.realm===4&&!S.sky?.at)(S.flags??={}).skyLanding=1;S.stage=0;S.xw=0;S.xj=Math.min(100,S.xj+5);S.rf=0;S.base=0;S.jcd=0;S.half=0;
     let extra='';
     if(q!==null){S.dan=q;extra=q===3?rkw('丹成九轉','珠成九轉','煞成九轉')+'，金光沖霄！':rkw(`結成${DAN[q]}金丹`,`凝成${DAN[q]}妖珠`,`聚成${DAN[q]}煞核`)+'。'}
     if(S.realm===4)extra=rkw('元嬰','蛻凡','魔魂')+'初成，從此可元神出竅，肉身被毀也有一線生機。';
@@ -13406,7 +13412,7 @@ function TN(a,id,name,role,src,o={}){
     for(const kv of head.split(/\s+/).slice(1)){const [x,y]=kv.split('=');meta[x]=y??1}
     const n=idx+1,last=idx===segs.length-1;const txt=[],ch=[];
     for(const l of L){if(/^[CSF](\[[^\]]*\])? /.test(l))ch.push(tnChoice(l,id,n,last));else txt.push(l)}
-    const raw=txt.join('\n'),gap0=+(meta.gap??(o.main?12:8)),gap=a==='lake'||a==='jiuyou'||gap0>=24?gap0:Math.min(gap0,6),rmin=idx>0&&+(segs[0].trim().split('\n')[0].match(/\br=(\d+)/)?.[1]||0)<=3?Math.min(3,+(meta.r||0)):+(meta.r||0),race=meta.race||o.race;
+    const raw=txt.join('\n'),gap0=+(meta.gap??(o.main?12:8)),gap=a==='lake'||a==='jiuyou'||gap0>=24?gap0:Math.min(gap0,6),rmin=a==='home'||idx>0&&+(segs[0].trim().split('\n')[0].match(/\br=(\d+)/)?.[1]||0)<=3?Math.min(3,+(meta.r||0)):+(meta.r||0),race=meta.race||o.race;
     const ev={a,w:+(meta.w||(o.main?3:n>1?4:2.5)),ch:ch.filter(Boolean),tv:1,tnId:id,tnSeg:n,tnGap:gap,tnR:rmin,tnRace:race,pri:o.main?1:0,
       c:()=>{const st=S?.tn?.[id]||{s:0,m:-999};return !st.x&&st.s===n-1&&(S.storyFollow?.id===id||(S.m-st.m)>=gap)&&S.realm>=rmin&&(!race||S.race===race)}};
     Object.defineProperty(ev,'t',{get:()=>TNB(raw,id),enumerable:true});
@@ -15844,7 +15850,7 @@ function TNH(a,id,name,role,src,o={}){const n0=EVENTS.length;TN(a,id,name,role,s
   if(o.need){const e1=segs.find(e=>e.tnSeg===1);if(e1){const c0=e1.c;e1.c=()=>!!S.flags?.['tnok_'+id]&&c0()}}}
 /* 龍族秘寶 */
 const DRG={jian:{b:'jian',n:'龍角戰戟',fx:'對妖獸勝算+5%'},jia:{b:'jia',n:'龍鱗寶甲',fx:'天劫雷傷−10%'},zhu:{b:'jie',n:'龍珠',fx:'戰鬥靈力上限+30、靈寵忠誠不降'}};
-function giveDragon(k){const d=DRG[k];if(!d)return '';const a=mkArt(d.b,6,0,'',[],{n:d.n,dragon:k}),m=meltArt(a);if(m)return `得到龍族秘寶「${d.n}」。${m.t}`;S.arts.push(a);log(`得到龍族秘寶「${d.n}」。`,'gold');return `得到龍族秘寶「${d.n}」（${d.fx}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
+function giveDragon(k){const d=DRG[k];if(!d)return '';const a=mkArt(d.b,S.realm<=3?3:6,0,'',[],{n:d.n,dragon:k}),m=meltArt(a);if(m)return `得到龍族秘寶「${d.n}」。${m.t}`;S.arts.push(a);log(`得到龍族秘寶「${d.n}」。`,'gold');return `得到龍族秘寶「${d.n}」（${d.fx}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
 function dragonEq(k){return !!S?.eq&&['wpn','arm','acc'].some(s=>{const a=eqA(s);return a&&a.dragon===k})}
 function dragonN(){return S?.eq?['wpn','arm','acc'].filter(s=>eqA(s)?.dragon).length:0}
 function dragonMul(){return bk()==='long'?1.5:1}
@@ -17932,10 +17938,10 @@ C 不管|你聽見身後傳來一聲慘叫，然後是很長的安靜。|karma-1
 `);
 
 TVH('mist',`
-@r=5 w=2
+@r=3 w=2
 濃霧深處浮出一座城。城門開著，街上人來人往，賣菜的、挑擔的、吵架的，每一張臉都很清楚——只是沒有影子。這座城三百年前就被妖潮屠盡了，城裡的亡魂還不知道自己死了，日復一日地趕集。
-S wx 30|超度亡魂|你在城門口坐了七天，一個一個送他們走。最後離開的是一個賣糖人的老頭，他把攤子上的一截木頭塞給你：「仙長，這是城隍廟後頭那棵老樹的心，聽說能養魂。」|karma+3 xj+5 i:yhm tn:wucheng|亡魂聽不懂你在說什麼，你只送走了一半。|xj-3
-C 收怨氣煉成魂晶|整座城在你掌心縮成一顆黑色的珠子，裡面有很多聲音在哭。|st+600 karma-2 demon+1
+S wx 30|超度亡魂|你在城門口坐了七天，一個一個送他們走。最後離開的是一個賣糖人的老頭，他把攤子上的一截木頭塞給你：「仙長，這是城隍廟後頭那棵老樹的枝幹，捱了三道天雷。」|karma+3 xj+5 i:leimu tn:wucheng|亡魂聽不懂你在說什麼，你只送走了一半。|xj-3
+C 收怨氣煉成魂晶|整座城在你掌心縮成一顆黑色的珠子，裡面有很多聲音在哭。|st+150 karma-2 demon+1
 C 離開|你繞開了那片霧。|
 
 @r=5 w=2
@@ -17943,9 +17949,9 @@ C 離開|你繞開了那片霧。|
 S gg 30|以法力鎮壓|你一掌按進山體，硬生生把龍脈壓回原位。山下的人只覺得晃了一下。|karma+3 fame+2|龍脈還是壓住了，但你也被震傷了經脈。|karma+3 fame+2 hurt3
 C 帶村民撤離|你花了二十天，一戶一戶把人背出來。第二十一天，三座山村沉進了地底。|karma+2 days20
 
-@r=5 w=2
-山頂上坐著一個半邊頭髮全白、半邊漆黑的老人，身旁的草木一半枯一半榮。他沒睜眼：「化神的小輩，難得。陪老夫過幾招。」
-F 3|應戰|他睜開眼，笑了：「好。」|xw12 i:star*2 fame+2 tn:kurong|你被他一袖子掃下山。他在山頂喊：「改天再來。」|hurt10 tn:kurong
+@r=3 w=2
+山頂上坐著一個半邊頭髮全白、半邊漆黑的老人，身旁的草木一半枯一半榮。他沒睜眼：「結丹的小輩，難得。陪老夫過幾招。」
+F 3|應戰|他睜開眼，笑了：「好。」|xw12 i:meteor*2 fame+2 tn:kurong|你被他一袖子掃下山。他在山頂喊：「改天再來。」|hurt10 tn:kurong
 S wx 30|只論道不鬥法|你們從日出聊到日落，他說的話你只聽懂一半，但那一半已經夠用。|xw10 xj+3 tn:kurong|他說的話你一句也沒聽懂。他嘆了口氣：「改天吧。」|tn:kurong
 C 避開|你沒有上山。|
 
@@ -17977,7 +17983,7 @@ C 叩首離開|你磕了三個頭，退了出去。|xj+3 karma+1
 S zhen 30|拆解陣心|你把陣心拆成了幾十塊靈晶。|st+500|陣心碎了，什麼也沒留下。|
 C 借殘陣修煉|靈氣像潮水一樣灌進來，你的經脈撐得發疼。|xw16 hurt4
 
-@r=5 w=2
+@r=3 w=2
 一塊斷碑底下傳出聲音，很老，很疲倦：「外頭的……是修士嗎？我被封在這裡五千年了。我是被冤枉的，求你，聽我說幾句話。」碑上的封印紋路，和九幽之門上的一模一樣。«||你體內的魔血忽然熱了起來——碑下那個人，和你流著一樣的血。»
 C 加固封印|你把裂開的封印補好了。碑下的聲音嘆了口氣，不再說話。|seal10 karma+2
 C 先問個清楚|碑下的聲音沉默了很久，才開口：「五千年前……」|tn:beixia
@@ -17993,17 +17999,17 @@ C 封好留給後人|你在爐上留了一行字：「火候未到，莫開。�
 C 在裡面閉關（耗時一年）|你在殿裡坐了「一天」，出來時山外的樹又長高了一截。|days365 xw24
 C 退出|你退了出來。|
 
-@r=5 w=2
-石壁上刻著一封信，開頭是：「致千年後的化神道友」。寫信的人說，他卡在化神巔峰八百年，終於看見了往上的路；他把那條路寫在信裡，留給後來的人。
+@r=3 w=2
+石壁上刻著一封信，開頭是：「致千年後的道友」。寫信的人說，他卡在化神巔峰八百年，終於看見了往上的路；他把那條路寫在信裡，留給後來的人。
 C 細讀|你讀了三遍。|xj+5 ins5 tn:qiannian
 C 拓印一份留給後人|你把信拓了下來，交給附近的宗門收藏。|karma+1 fame+1 tn:qiannian
 C 在信末寫下回信|你在石壁上刻了一行字，告訴他：千年後，有人讀到了。|xj+3 tn:qiannian tnf:qiannian:r
 `);
 
 TVH('beast',`
-@r=5 w=2
-一隻白鶴落在你肩上，嘴裡叼著一張燙金的帖子：萬妖嶺老妖皇千歲壽宴，破例邀請化神修士赴宴。«|帖子上寫的是「同族晚輩」。|帖子是邀請了，但送帖的白鶴一直離你遠遠的。»
-C 赴宴並送禮|老妖皇親自敬了你一杯酒。宴後回禮。|pay500 fame+2 karma+1 i:core3*3 tn:yaohuang
+@r=3 w=2
+一隻白鶴落在你肩上，嘴裡叼著一張燙金的帖子：萬妖嶺老妖皇千歲壽宴，破例邀請金丹修士赴宴。«|帖子上寫的是「同族晚輩」。|帖子是邀請了，但送帖的白鶴一直離你遠遠的。»
+C 赴宴並送禮|老妖皇親自敬了你一杯酒。宴後回禮。|pay500 fame+2 karma+1 i:core3 tn:yaohuang
 C 赴宴不送禮|你坐在角落，聽群妖吹了一夜的牛。|fame+1 tn:yaohuang
 C 婉拒|你把帖子還給了白鶴。|
 
@@ -18041,12 +18047,12 @@ TVH('lake',`
 C 潛湖收集|你在湖底撈了一整夜。|i:star*3
 C 坐觀星落參悟|你看著星屑一點一點沉下去，像一場倒過來的雪。|xw12 xj+3
 
-@r=5 w=2
+@r=3 w=2
 湖底沉著一座宮殿，大門開了一道縫，縫裡透出淡藍色的光。
-S wx 30|進入|你側身鑽進門縫，門後是一座外殿，地上散著星砂。|i:star*2 xw6 tn:xinggong|門縫裡的禁制把你彈了出來。下次秘境開啟，或許還能再試。|hurt4 tn:xinggong
+S wx 30|進入|你側身鑽進門縫，門後是一座外殿，地上散著星隕鐵。|i:meteor*2 xw6 tn:xinggong|門縫裡的禁制把你彈了出來。下次秘境開啟，或許還能再試。|hurt4 tn:xinggong
 C 記下位置先離開|你在湖岸的石頭上刻了一個記號。|tn:xinggong
 
-@r=5 w=2
+@r=3 w=2
 湖面平得像一面鏡子。你低頭，看見湖裡的你沒有跟著低頭——它抬頭看著你，開口問：「你修仙，是為了什麼？」
 C 「為長生」|它點點頭，沉了下去。|xw8 tn:lingwo
 C 「為了要守護的人」|它笑了。|xj+6 tn:lingwo
@@ -18075,7 +18081,7 @@ C 朝龍骨行一禮|你行了一禮，離開了。|xj+2
 
 /* 故事 A～J */
 TNH('valley','gs_yaowang','藥王之枯','百草谷・萬年藥王',`
-# 1 r=5
+# 1 r=3
 谷底那株萬年藥王開始枯了，葉子一片一片發黃，谷裡的靈草跟著死去。
 C 查個清楚|你蹲下來摸了摸藥王的根，根是冷的。土裡有東西在往下抽它的靈氣。|xj+1
 C 天地自有枯榮|你轉身走了。|stop
@@ -18093,13 +18099,13 @@ S alch 30|幫他改用別的方子|你們試了九十九種配法，第一百爐
 
 # 4 gap=12
 ⟦h:丹師帶著徒弟來謝你。他的頭髮黑了一半。¦s:谷底的藥王長出了新芽。¦*:谷底的藥王只剩一截枯樁。⟧
-C[h] 收下丹師的謝禮|丹師把一爐新丹全塞給了你，藥王也活了下來。|i:shenxu karma+2
+C[h] 收下丹師的謝禮|丹師把一枚凝元丹塞給了你，藥王也活了下來。|i:nyd karma+2
 C[!h,s] 看著藥王復甦|藥王抖了抖葉子，落下三顆果子。|i:fruit*3 karma+3
-C[!h,!s] 在枯樁前站一會兒|枯樁底下還埋著它一萬年攢下的靈氣，你收了起來。|st+1000 xj-5
+C[!h,!s] 在枯樁前站一會兒|枯樁底下還埋著它一萬年攢下的靈氣，你收了起來。|st+200 xj-5
 `);
 
 TNH('valley','gs_bainian','百年一諾','百草谷・故人之徒',`
-# 1 r=5
+# 1 r=3
 一位金丹修士找到你，說師父快不行了，想再見你一面。你想不起他師父是誰。他說：「很多年前，您在百草谷給過一個迷路的孩子半塊乾糧。師父記了一輩子。」
 C 跟去看看|老人躺在竹床上，看見你，笑出一臉皺紋。|xj+2
 
@@ -18114,13 +18120,13 @@ C 尊重他的意思，陪他走完最後幾天|你陪他喝了七天的茶。|s
 
 # 4 gap=12
 ⟦x:老人能下床走路了，每天跟徒弟拌嘴。他的徒弟來謝你。¦y:老人走的那天很安靜。他的徒弟說，師父最後一句話是你的名字。¦*:老人還是走了。⟧
-C[x] 收下謝禮|他的徒弟把師父攢下的靈石都給了你。|karma+2 st+800
+C[x] 收下謝禮|他的徒弟把師父攢下的靈石都給了你。|karma+2 st+180
 C[y] 替他立碑|你在碑上刻了一句他生前常說的話。|xj+10 ins8
 C[z] 替他送終|你守了他最後一夜。|xj+5
 `);
 
 TNH('mist','kurong','枯榮叟','黑霧山脈・散修化神',`
-# 1 r=5
+# 1 r=3
 枯榮叟拎著酒罈來找你：「老夫卡在化神巔峰五百年了。」
 C 陪他喝|你們喝到天亮，他說了很多年輕時的事。|xj+2
 
@@ -18135,12 +18141,12 @@ C 收下|他說：「別學我，卡太久了。」|
 
 # 4 gap=12
 那年冬天，枯榮叟坐在山頂，再也沒有起來。
-C 研讀他留下的心得|你讀了三年，才讀懂最後一頁。|gfpx xw24 lawp6:any:24
+C 研讀他留下的心得|你讀了三年，才讀懂最後一頁。|gfpx xw24 ins5
 C 替他送終|你把他葬在山頂，一半種了樹，一半留著荒草。|xj+8 karma+2
 `,{need:1});
 
 TNH('mist','wucheng','霧城舊事','黑霧山脈・幻城亡魂',`
-# 1 r=5
+# 1 r=3
 幻城裡一個小女孩的亡魂拉住你：「城不是被妖潮破的。是有人開了城門。」
 C 答應替她查|她說她叫小滿，等你回來。|
 
@@ -18162,7 +18168,7 @@ C[c] 了結此事|霧散了。|karma+4 xj+8
 `,{need:1});
 
 TNH('ruin','qiannian','千年後的道友','古修遺跡・破道觀',`
-# 1 r=5
+# 1 r=3
 信末留了一個地址，在古修遺跡外三百里。
 C 動身|你走了三天。|
 
@@ -18176,11 +18182,11 @@ S wx 30|答題|老道點點頭，把玉簡交給了你。||答錯了。老道說
 
 # 4 gap=1
 玉簡裡，是祖師找到的那條路。
-C 打開玉簡|你看了一遍，又看了一遍。|lawpick xw18
+C 打開玉簡|你看了一遍，又看了一遍。|ins5 xw18
 `,{need:1});
 
 TNH('ruin','beixia','碑下之人','古修遺跡・斷碑',`
-# 1 r=5
+# 1 r=3
 碑下的人說，他是五千年前封印九幽的九人之一，被同伴出賣，封在這裡。«||他說出了你家族的姓氏。他是古魔遺族，是你的先祖之一。»
 C 聽他說下去|他說了很久。|
 
@@ -18194,13 +18200,13 @@ C 沉默良久|碑下的聲音說：「你決定吧。」|
 
 # 4 gap=12
 你站在碑前。
-F 3|解封|封印碎了，他走出來，朝北方看了很久，留下一把星砂就消失了。«|||臨走前，他把控制魔紋的法門傳給了你。»|i:star*3 tide-10 kongmo|封印的反噬把你震飛了出去。|hurt10
+F 3|解封|封印碎了，他走出來，朝北方看了很久，留下一把星隕鐵屑就消失了。«|||臨走前，他把控制魔紋的法門傳給了你。»|i:meteor*3 tide-10 kongmo|封印的反噬把你震飛了出去。|hurt10
 C 度化|他的魂魄在你的經文裡一點一點散開。«||臨散之前，他把控制魔紋的法門傳給了你。»|karma+4 seal20 kongmo
 C 加封|你把封印加了三層。碑下再也沒有聲音了。|seal30 xj-5
 `,{need:1});
 
 TNH('beast','yaohuang','妖皇之位','萬妖嶺・老妖皇',`
-# 1 r=5
+# 1 r=3
 壽宴後，老妖皇私下找你：「我活不過十年了。三個兒子，都想坐我的位子。」
 C 答應幫他看看|他說：「你是外人，看得清楚。」|
 
@@ -18225,7 +18231,7 @@ C[y] 收下龍珠|你收下了龍珠，坐上了那張石座。妖族都知道�
 `,{need:1});
 
 TNH('beast','huaxing','化形','萬妖嶺・小狐',`
-# 1 r=5
+# 1 r=3
 一隻有了靈智的小狐狸攔住你，求你幫牠化形。
 C 答應|牠高興得在雪地裡打了三個滾。|
 
@@ -18245,9 +18251,9 @@ C[b] 陪牠一會兒|牠蹭了蹭你的手，回到了山裡。|xj-5
 `);
 
 TNH('lake','xinggong','星宮四層','墜星湖・沉沒的星宮',`
-# 1 r=5
+# 1 r=3
 星宮外殿的地上刻著一幅星圖，缺了七顆星。
-S wx 30|補上星圖|星圖亮了，地上浮出一把星砂。|i:star|你排錯了一顆，星圖暗了下去。|
+S wx 30|補上星圖|星圖亮了，地上浮出一把星隕鐵屑。|i:meteor|你排錯了一顆，星圖暗了下去。|
 
 # 2 gap=1
 兵庫裡站著一排守宮傀儡，星隕鐵鑄的。
@@ -18256,7 +18262,7 @@ F 1|闖過去|傀儡倒了一地，你拆下了它們的核心。|i:meteor*3|傀
 # 3 gap=13
 藏經閣裡只能帶走一樣。
 C 一卷功法殘篇|你把它收進懷裡。|gfpx
-C 兩枚上古丹藥|丹藥還帶著星光。|i:shenxu*2
+C 兩枚上古丹藥|丹藥還帶著星光。|i:nyd*2
 C 三枚延壽果|果子是星宮的人種的，一萬年了還沒壞。|i:fruit*3
 
 # 4 gap=1
@@ -18265,7 +18271,7 @@ C 坐上去|整座星宮的星光都向你湧來。|xw24 ins5
 `,{need:1});
 
 TNH('lake','lingwo','另一個我','墜星湖・湖中的你',`
-# 1 r=5
+# 1 r=3
 湖裡的你走上了岸：「我是你一路上放下的那些念頭。」
 C 聽它說|它在你身邊坐下。|
 
@@ -18324,7 +18330,7 @@ C 入祠祈福，不露身分|你在自己的像前上了一炷香，旁邊的�
 C 現身勸他們把香火錢拿去修橋|渡口第二年就多了一座石橋，橋頭刻著你的名字。|fame+2 karma+2
 C 什麼也不做|你看了一會兒，走了。|
 
-@r=5 w=2
+@r=3 w=2
 朝廷的欽差在渡口等了你三個月，一見你就跪下：「陛下有旨，請仙長入京，做我朝國師。」
 C 答應入京|你上了欽差的船。|tn:guoshi
 C 推薦一位後輩|你寫了一封信，推薦了一位正派的金丹修士。|fame+1 karma+1
@@ -18352,9 +18358,9 @@ C 喝止並令他們賠償|兩派的人看見你，乖乖掏出了靈石。|fame
 F -3|各打一頓|兩派的人都被你打趴了，你把他們的靈石分給了漁民，剩下的自己收著。|fame+1 st+200|你們打成了平手，他們跑了。|
 C 不管|你走開了。|karma-1
 
-@r=5 w=2
+@r=3 w=2
 江南首富攔住你的轎子，開口就要用半數家產換一枚延壽丹。
-C 賣他一枚延壽果|他高興得像個孩子。|need:fruit st+1500
+C 賣他一枚延壽果|他高興得像個孩子。|need:fruit st+200
 C 告訴他長生的代價|他聽完，沉默了很久。|tn:changsheng
 C 拒絕|他的家丁把你轟了出去，你沒有計較。|
 
@@ -18370,20 +18376,20 @@ C 指點他|你教了他一套吐納，告訴他：能活到一百二十歲，�
 C 以化神之力替他伐骨洗髓|你替他重鑄了經脈。他築基那天，跪在渡口磕了九個頭。|xw-6 karma+3 xj+5
 C 勸他安享晚年|他沉默了很久，起身走了。|
 
-@r=5 w=2
+@r=3 w=2
 江底有一隻守著江神印的老蚌精，壽元將盡，浮上水面請你主持江神交替。⟪tnx:em_river¦牠說：「老龜走後，這條江還沒有坐穩的江神。印在我這裡，渡口的人信你，你替我挑一個。」¦牠說，江神老得起不了身了，渡口該換一位新的。⟫
 C 答應|老蚌精點點頭，沉進了江裡。|tn:jiangshen
-C 取牠的內丹|牠沒有反抗。|i:core3*2 st+400 karma-3
+C 取牠的內丹|牠沒有反抗。|i:core3*2 st+120 karma-3
 `);
 
 TVH('north',`
-@r=5 w=2
+@r=3 w=2
 古戰場上，幾萬陰兵在月夜裡行軍，經過的村子雞犬不留。
 S wx 30|超度|你在陣前唸了一整夜。天亮時，陰兵一排一排地散了。|karma+3 xj+5|陰兵沒有停下，你只超度了最後一排。|xj-2
-F 3|斬斷陰兵之路|陰兵的將領倒下了，留下一把星砂。|fame+2 i:star|你被陰兵的軍陣衝散了。|hurt8
+F 3|斬斷陰兵之路|陰兵的將領倒下了，留下一把星隕鐵屑。|fame+2 i:meteor|你被陰兵的軍陣衝散了。|hurt8
 C 跟著陰兵走，看他們去哪|你跟在隊伍最後面，一直往北。|tn:yinbing
 
-@r=5 w=2
+@r=3 w=2
 ⟪tn:nm_general¦烽火將軍雷振北的曾孫¦一位年輕的守將⟫守著一座快失守的城，城外是黑壓壓的敵軍。
 C 登城助守|你走上了城牆。|tn:fenghuo
 S zhen 30|留下護城大陣|你在城牆下佈了一道大陣，第二天敵軍就退了。|fame+2|陣法佈了一半，敵軍就攻上來了。|
@@ -18393,12 +18399,12 @@ S zhen 30|留下護城大陣|你在城牆下佈了一道大陣，第二天敵軍
 S xj 50|作證|和約簽成了。兩國的使臣都向你行了禮。|fame+3 karma+2|兩邊吵了一整天，和約還是沒簽成。|
 C 婉拒，仙人不干預人間事|你轉身走了。|xj+2
 
-@r=5 w=2
+@r=3 w=2
 上一次九幽魔潮之後，邊城外留下了一座只有孤兒的村子。最大的十四歲，最小的才會走路。
 C 資助他們|你留下了一袋靈石。|pay300 karma+2 xj+3
 C 留下來，教他們自保|孩子們圍在你身邊，眼睛亮亮的。|tn:guer
 
-@r=5 w=2
+@r=3 w=2
 荒村裡的老嫗拉著你的手，一直叫你「兒子」。她的兒子五十年前去從軍，再也沒有回來。
 C 陪她吃一頓飯|她煮了一鍋野菜湯，一直往你碗裡夾菜。|xj+6
 C 替她查兒子的下落（耗時十日）|你翻了邊城的兵冊，找到了一個名字。|days10 karma+2 xj+3 tn:wushinian
@@ -18431,7 +18437,7 @@ C 替他超度|他朝你拱了拱手。|karma+3
 `);
 
 TVH('home',`
-@r=5 w=2
+@r=3 w=2
 鐵蛋的曾孫找到你，手裡捧著一封發黃的信：「我太爺爺臨走前交代，要是有一天你回來了，把這封信給你。」
 C 拆開信|信上只有一句話，和一個地方。|tn:zuihou
 C 收下，改天再看|你把信收進懷裡。|xj+2
@@ -18446,7 +18452,7 @@ C 留白|你在那一頁上什麼也沒寫。|xj+3
 C 夜裡去坐一坐|你在老房子裡坐了一夜，聽見了很多小時候的聲音。|xj+6
 C 另留靈石修祠|你留下了一袋靈石。|pay200 karma+1 xj+3
 
-@r=5 w=2
+@r=3 w=2
 你的旁支後人裡，有個孩子天生靈根。全村的人都說，這是仙人的血脈。
 C 親自帶他入道|你牽著他的手，走上了後山。|tn:houdai
 C 請宗門收他|你寫了一封信。|fame+1 karma+1
@@ -18478,14 +18484,14 @@ C 教他們一招強身的法子|孩子們學得很認真。|karma+1 xj+3
 C 送一件護身法寶作賀禮|新娘子把法寶貼身戴著。|pay300 karma+2 xj+5
 C 只喝一杯|你喝了一杯，悄悄走了。|xj+4
 
-@r=5 w=2
+@r=3 w=2
 青石村建村三百年，要辦三天的大祭。
 C 以仙人身分主祭|村長跪著把香遞給你。|tn:sanbai
 C 混在人群裡看|你看了三天的戲。|xj+5
 `);
 
 TNH('east','guoshi','國師','清河渡口・朝廷',`
-# 1 r=5
+# 1 r=3
 入京了。皇帝年老多病，太子和三皇子都來拉攏你。
 C 誰也不見|你住進了宮外的道觀。|
 
@@ -18502,13 +18508,13 @@ C 離開京城|你出了城門，沒有回頭。|set:d
 
 # 4 gap=1
 新皇登基那天，派人送來了一封信。
-C[b] 收下封賞|新皇賞了你很多東西，也想留住你。|st+1500 fame+3 karma-1
+C[b] 收下封賞|新皇賞了你很多東西，也想留住你。|st+200 fame+3 karma-1
 C[c] 收下百姓的謝禮|京城的百姓湊了一車米送到道觀門口。|karma+4 xj+10
 C[d] 不拆信|你把信放在案上，回了清河。|xj+3
 `,{need:1});
 
 TNH('east','changsheng','長生的代價','清河渡口・江南首富',`
-# 1 r=5
+# 1 r=3
 富商聽完長生的代價，還是不死心，開始重金收購「長生秘方」。
 C 再勸他一次|他沒聽進去。|
 
@@ -18524,11 +18530,11 @@ C 先救孩子|你把孩子們一個一個背了出來，邪修趁亂逃了。|s
 # 4 gap=12
 ⟦a:富商聽說邪修死了，在家裡坐了三天。¦b:富商最後還是用了那個方子。⟧
 C[a] 去看他|他臨終前把家產分給了窮人，說自己這輩子活得夠了。|karma+3 xj+5
-C[b] 去看他|換命術反噬，他死了。那些孩子的爹娘湊了一份謝禮，送到你手上。|st+800
+C[b] 去看他|換命術反噬，他死了。那些孩子的爹娘湊了一份謝禮，送到你手上。|st+180
 `,{need:1});
 
 TNH('east','jiangshen','江神交替','清河渡口・守印的老蚌精',`
-# 1 r=5
+# 1 r=3
 老蚌精列出了三個候選：一條修了五百年的青魚精、一個溺死在江裡的船娘、一位想占江為王的元嬰修士。
 C 聽牠說完|老蚌精請你替牠出題。|
 
@@ -18551,7 +18557,7 @@ C 讓老蚌精自己決定|老蚌精選了船娘，臨走前把守了一輩子�
 `,{need:1});
 
 TNH('north','fenghuo','烽火後人','邊城荒村・守城',`
-# 1 r=5
+# 1 r=3
 敵軍裡有一位叛逃的修士在助陣，城牆被他的法術轟塌了一段。
 C 守住缺口|你在缺口站了一夜。|
 
@@ -18571,7 +18577,7 @@ C[b] 離開|你回頭看了一眼燒起來的城。|karma+2 xj-3
 `,{need:1});
 
 TNH('north','yinbing','陰兵的終點','邊城荒村・九幽裂口',`
-# 1 r=5
+# 1 r=3
 陰兵一路往北，走向了九幽的裂口。
 C 繼續跟|裂口前，陰兵停下了。|
 
@@ -18591,7 +18597,7 @@ C[b] 回去|你走的時候，聽見裂口裡傳來了笑聲。|karma+4 tide-10
 `,{need:1});
 
 TNH('north','guer','孤兒村','邊城荒村・孤兒村',`
-# 1 r=5
+# 1 r=3
 你教孩子們簡單的身法，教他們怎麼辨別魔氣。
 C 教到天黑|孩子們累得倒頭就睡。|xj+3
 
@@ -18611,7 +18617,7 @@ C[b] 離開|孩子們送你到村口。|fame+2 def+1
 `,{need:1});
 
 TNH('home','zuihou','最後一個認得你的人','回鄉・青石村・鐵蛋',`
-# 1 r=5
+# 1 r=3
 信上寫著：「後山的老松樹下，挖三尺。」
 C 去後山|老松樹還在，只是又粗了很多。|
 
@@ -18629,12 +18635,12 @@ C 在海邊坐一夜|你替鐵蛋看了一夜的海。|xj+12 ins8 aw:calm:30
 `,{need:1});
 
 TNH('home','houdai','仙人的後代','回鄉・青石村・後人',`
-# 1 r=5
+# 1 r=3
 你帶的那個孩子修為進展飛快。
 C 繼續教他|他學得很快，也很驕傲。|
 
 # 2 gap=240
-二十年後，他築基了，卻開始以「化神後人」自居，欺壓同門。
+二十年後，他築基了，卻開始以「仙人後人」自居，欺壓同門。
 C 教訓他|你當著同門的面打了他一頓。|set:a
 C 讓他自己吃點苦頭|你沒有出面。|set:b
 
@@ -18649,7 +18655,7 @@ C 不再管他|他離開了青石村，再也沒有回來。|xj-5
 `,{need:1});
 
 TNH('home','sanbai','三百年祭','回鄉・青石村・大祭',`
-# 1 r=5
+# 1 r=3
 祭典第一天，村人請你「賜福」。
 C 替全村祈福|你在祠堂前站了一整天。|karma+1
 
@@ -18665,7 +18671,7 @@ C[b] 收下老妖的謝禮|老妖送了你兩顆妖丹。|i:core3*2 xj+3
 `,{need:1});
 
 TNH('home','qingshi','青石山','回鄉・青石村・後山',`
-# 1 r=5
+# 1 r=3
 村後的青石山裂開了一道縫，縫裡透出靈氣。你忽然想起——你當年入道，就是在這座山上撿到了那本殘破的冊子。
 C 進去看看|裂縫後面是一條很長的石階。|
 
@@ -18686,7 +18692,7 @@ C[b] 低頭不語|你在洞府裡站了很久。|demon+1 xj-5
 `);
 
 TNH('north','wushinian','五十年的信','邊城荒村・老嫗之子',`
-# 1 r=5
+# 1 r=3
 兵冊上寫著，老嫗的兒子五十年前沒有戰死，是逃了。他在草原上成了牧民，娶了妻，有了孫子。他怕逃兵的罪名，一直不敢回來。
 C 去草原找他|你在草原上走了一個月，找到了他。|days30
 
@@ -18787,8 +18793,8 @@ C 取走星圖核心|你取走了核心，星殿暗了下去。這一世，墜�
 `);
 
 /* ===== v17.6.3：三族成聖短線 ===== */
-TNH('home','rx_ren','煉虛之路','人族・凡間',`
-# 1 r=6 race=ren
+TNH('home','rx_ren','百年香火','人族・凡間',`
+# 1 r=3 race=ren
 ⟪rr¦你回到青石村。這裡早已是一座城，你當年佈下的護鎮陣還在，城裡的人把你供成了神。¦你回到青石村。這裡早已是一座城，城裡的祠堂還掛著你的畫像，有人捧著畫像找上門，說他是你的後人。¦你回到青石村。村子早已變成了一座城，沒有人認得你。⟫
 C 繼續守著他們|你把護鎮陣加固了一層。|set:a
 C 撤掉大陣，讓他們自己長大|你在城外站了一夜，撤掉了大陣。|set:b
@@ -18808,7 +18814,7 @@ C 留下一句話就走|你在廟門上刻了一句話。|karma+3
 `,{need:0});
 
 TNH('beast','rx_yao','妖聖','半妖・萬妖嶺',`
-# 1 r=6 race=yao
+# 1 r=3 race=yao
 萬妖嶺的妖王們在山頂擺了一張石座，要推你為萬妖共主。
 C 坐上石座|群妖伏地。|set:a
 C 推辭|你把石座推回給了老妖王們。|set:b
@@ -18828,7 +18834,7 @@ C 兩邊都不幫，親自調停|你在兩軍之間站了三天。|karma+5 xj+5
 `,{need:0});
 
 TNH('ruin','rx_mo','魔聖','古魔遺族・九幽',`
-# 1 r=6 race=mo
+# 1 r=3 race=mo
 三名九幽魔將單膝跪在你的洞府前，稱你為「吾族之聖」。
 C 聽他們說|他們說了很久，你一句也沒答應。|set:a
 F 3|當場斬殺|三名魔將倒在洞府前。|set:b|魔將逃了。|set:b
@@ -33019,7 +33025,7 @@ function xsName(k){return k.startsWith('dr_')?DRG[k.slice(3)].n:XS[k].n}
 function xsGive(k){
   if(!S||!(XS[k]||(k.startsWith('dr_')&&DRG[k.slice(3)])))return '';
   if(k.startsWith('dr_'))return giveDragon(k.slice(3));
-  const d=XS[k],a=mkArt(d.b,5,2,d.el,[...d.mods],{n:d.n,xs:k}),m=meltArt(a);if(m)return `得到「${d.n}」。${m.t}`;S.arts.push(a);log(`得到仙寶「${d.n}」。`,'gold');
+  const d=XS[k],a=mkArt(d.b,S.realm<=3?3:5,2,d.el,[...d.mods],{n:d.n,xs:k}),m=meltArt(a);if(m)return `得到「${d.n}」。${m.t}`;S.arts.push(a);log(`得到仙寶「${d.n}」。`,'gold');
   return `得到「${d.n}」（${artTag(a)}・${effText(a)}）。到「法寶」頁可以裝備，也可以祭煉為本命法寶。`}
 function xsN(set){if(!S||!S.eq)return 0;return ['wpn','arm','acc'].filter(s=>{const a=eqA(s);return a&&a.xs&&XS[a.xs]?.set===set}).length}
 {const d0=dragonB;dragonB=function(k){let v=d0(k);if(!S||!S.eq)return v;
@@ -33090,44 +33096,44 @@ TKST.luck=['機緣',()=>0];
 
 /* 仙寶故事 */
 TNH('ruin','xs_qm','青冥劍塚','古修遺跡深處的劍塚',`
-# 1 r=4
+# 1 r=3
 遺跡深處有一面石壁，插滿了斷劍，劍柄全朝外。最深處透著一道青光，被千百道殘餘的劍意護著，誰靠近一步，劍意就嗡嗡作響。
 S ss 35|以神識探路|你的神識貼著劍意一寸寸往前探。劍意讓開了一條縫，你看見石壁後面是一座劍塚。||劍意反撲，割得你經脈生疼。退出來時，你還是記下了劍塚的位置。|hurt12
 C 不碰，離開|你退了出來。那道青光在身後亮了很久。|retry
 
-# 2 r=4 gap=6
+# 2 r=3 gap=6
 劍塚裡坐著一具白骨，膝上橫著一柄青色長劍，劍身上的光像一泓春水。白骨前的石板刻著一行字：「能接我三劍者，劍歸你。」
 F 2|直接接劍|第三劍落下時，你的衣袖碎成了布條，但你站著。白骨的手指鬆開了，青色長劍落在你掌心。|xs:qm_jian|三劍沒接完，你就被劍氣掃出了劍塚。|retry hurt12
 F 1|先向白骨行三拜禮，再接劍|劍塚裡響起一聲輕笑：「心誠，劍卻要你自己拿。」三劍比方才收斂了幾分。你接住了，長劍落在你掌心。|xs:qm_jian karma+1|殘魂說「心誠，劍卻要你自己拿」。三劍沒接完，你被掃出了劍塚。|retry hurt12
 
-# 3 r=4 gap=36
+# 3 r=3 gap=36
 幾年後，天劍門的長老帶著七名弟子找上門來。他說劍塚是天劍門祖師坐化之地，青冥劍是祖師的佩劍，要你交還。
 C 據理力爭（名聲 5 以上）|你說劍塚無主百年，是殘魂自己把劍交給你的。長老盯著你看了很久，最後讓了一步：劍塚若有事，你得出手。|famege:5 fame+1
 F 2|不交，動手|長老被你逼退三步，收了劍：「好，好。天劍門記下了。」|fame-2|長老的劍比你快一線。你受了傷，劍還是護住了。|hurt12
-C 交出劍|你把青冥劍雙手奉上。長老愣了一下，留下兩萬靈石，說這是天劍門欠你的。|xsgive:qm_jian st+20000 karma+2
+C 交出劍|你把青冥劍雙手奉上。長老愣了一下，留下兩百靈石，說這是天劍門欠你的。|xsgive:qm_jian st+200 karma+2
 
-# 4 r=4 gap=12
+# 4 r=3 gap=12
 劍塚的封印鬆了。祖師當年在這裡斬下的心魔，化成一個和祖師一模一樣的人，從劍塚裡走了出來，對你笑了一笑。
 F 2|以劍斬心魔|心魔散成一縷黑煙。劍塚深處，祖師的殘魂向你點了點頭，把當年穿的護身寶甲留給了你。|xs:qm_jia xsret:qm_jian|心魔的劍和你一模一樣，你被逼出了劍塚。|retry hurt12
 C 以道心化解（心境 80 以上）|你在心魔面前坐下，和他說了一夜的話。天亮時，心魔散了。祖師的殘魂把當年穿的護身寶甲留給了你。|xjge:80 xj+10 xs:qm_jia xsret:qm_jian
 `);
 TNH('east','xs_xh','丹仙舊居','清河渡口的老船夫',`
-# 1 r=4
+# 1 r=3
 渡口有個老船夫，每逢月圓就往江心划，回來時船上總帶著一股藥香。今晚又是月圓，他解開纜繩，看了你一眼。
 C 搭他的船|船划到江心，霧裡浮出一座小島，島上有一間荒廢的丹房。老船夫說：「這島只在月圓夜出來。」|
 C 不理他|老船夫一個人划走了，船尾的燈越來越小。|retry
 
-# 2 r=4 gap=6
+# 2 r=3 gap=6
 丹房裡一尊黃銅大鼎還有餘溫，鼎前坐著一具羽化後留下的遺蛻。老船夫說那是他師父，三百年前羽化，他守了三百年，只等一個能在這尊鼎裡煉成丹的人。
 S alch 45|當場煉一爐|丹成的那一刻，鼎身上「玄黃」兩個古篆亮了一下。老船夫跪下來磕了三個頭，把這尊鼎交給了你。|need:herb xs:xh_ding|鼎裡冒出一股黑煙，丹沒成。老船夫說：「不急，下個月圓再來。」|retry
 C 說你不會煉丹|老船夫點點頭：「等你學會了再來，我等得起。」|retry
 
-# 3 r=4 gap=36
+# 3 r=3 gap=36
 幾年後，老船夫病重。他拉著你的手，求你把師父的遺蛻送回故鄉——渡口對岸一座早就沒有人住的山村。
 C 答應（耗時一個月）|你背著遺蛻翻過兩座山，找到了那座山村。村口的石碑上，還刻著丹仙的俗家姓名。|days30 karma+3
 C 拒絕|老船夫沒有怪你，只說了一句「也是」。那年冬天，他走了。|stop
 
-# 4 r=4 gap=12
+# 4 r=3 gap=12
 遺蛻入土那天，墳前長出一株金黃色的草。草下壓著一件舊甲——丹仙年輕時行走江湖穿的護身寶甲。
 C 收下|那晚你夢見老船夫在渡口，向你深深行了一禮。|xs:xh_jia
 C 留給墳|你把舊甲埋回墳前。三年後，它會自己找到你。|karma+5 xj+10 xhjia
@@ -33259,25 +33265,25 @@ C 跟它說說去年那株草的事|你說到太陽下山。它問：「那他�
 `);
 
 TN('east','rt_temple','你的廟','渡口下游的廟祝阿旺',`
-# 1 r=4
+# 1 r=3
 渡口下游新蓋了一座廟，香火很旺，供的是你。
 神像有八尺高，三撇鬍子，眼睛一大一小。你站在自己的廟裡，點了一炷香，往功德箱投了一枚銅錢。
 廟祝阿旺瞥了一眼：「就一文？心不誠，仙人不保佑的。」
 C 告訴他，你就是那位仙人|阿旺看看神像，又看看你，嘆了口氣：「這個月第三個了。」你在廟裡坐了一夜，滿屋的香火願力繞著你打轉，它們倒是認得你。|pct2 xj+2 set:a
-C 問他仙人靈不靈|「靈！自從有了這座廟，水匪一次都沒來過。」他壓低聲音：「仙人脾氣很差，他們怕。」他塞給你一包壓在神像底下的香灰，裡面混著幾粒星辰砂。|i:star*2 pct1 set:b
+C 問他仙人靈不靈|「靈！自從有了這座廟，水匪一次都沒來過。」他壓低聲音：「仙人脾氣很差，他們怕。」他塞給你一包壓在神像底下的香灰，裡面混著幾粒星辰砂。|i:meteor*2 pct1 set:b
 C 再捐一筆，請他把鬍子去掉|阿旺收了錢，第二天神像變成兩撇鬍子。功德簿上你排第一，那天的香火願力全往你身上湧。|pay200 pct3 fame+1
 
 # 2 gap=6
 一個婦人抱著發燒的孩子跪在廟前。她已經餵孩子喝了三天香灰水。
 阿旺站在旁邊，臉色發白。香灰是他賣的，一包五文。
 C 先救孩子|你渡了一縷靈力過去，孩子的燒退了。婦人朝神像磕頭，你沒有糾正她。那一刻，你分明覺得有什麼落進了自己心裡，很暖。|karma+2 pct2 set:c
-C 叫阿旺自己背孩子去醫館|他背起孩子就跑，跑掉了一隻鞋。大夫說再晚半天就難說了。那天晚上，他把剩下的香灰全倒進了江裡，把賣香灰的錢一文不少交給了你。|st+500 karma+1 pct1 set:d
+C 叫阿旺自己背孩子去醫館|他背起孩子就跑，跑掉了一隻鞋。大夫說再晚半天就難說了。那天晚上，他把剩下的香灰全倒進了江裡，把賣香灰的錢一文不少交給了你。|st+150 karma+1 pct1 set:d
 C 當眾說明香灰治不了病|有人半信半疑，有人罵你褻瀆仙人。婦人看了你一眼，抱起孩子往醫館跑。你站在自己的神像下面挨罵，忽然覺得名聲這東西，輕得很。|pct2 xj+4 set:d
 
 # 3 gap=6
 水匪終於打聽清楚：廟裡的仙人從來沒有露過面。夜裡，十幾條船圍住了渡口。
 你趕到時，廟門口站著一個人。阿旺穿著神像身上的袍子，貼著鬍子，兩條腿抖得像篩子：「何、何人敢在本座門前撒野！」
-C 躲在神像後面，替他出聲|你一開口，整條江都在震。水匪嚇得把刀都扔了。阿旺也嚇得坐在地上，坐得還算有氣勢。水匪留下的船艙裡，堆著不少搶來的東西，認不出主人的都歸了你。|st+500 pct2 set:e
+C 躲在神像後面，替他出聲|你一開口，整條江都在震。水匪嚇得把刀都扔了。阿旺也嚇得坐在地上，坐得還算有氣勢。水匪留下的船艙裡，堆著不少搶來的東西，認不出主人的都歸了你。|st+150 pct2 set:e
 C 讓神像睜開眼睛|一大一小兩隻眼睛同時亮起來。水匪跳船跑了，有兩條船是游泳走的。阿旺回頭看了一眼，暈了過去。你借神像運法，滿廟願力過體，修為漲了一截。|pct4 fame+1 set:f
 F 0|自己走出去，連匪首請來的修士一起收拾|匪首盯著你看了半天，問：「你誰？」你抬手把他們的船全翻了過去。那名修士丟下一枚妖丹，頭也不回地跑了。|i:core3 fame+2 pct3 set:g|那名修士有點本事，你掛了彩，但船還是全翻了。水匪從此不敢再來。|hurt4 pct2 set:g
 
@@ -33290,7 +33296,7 @@ C 把神像換成阿旺|阿旺死活不肯。最後大家在門邊塑了一個�
 `);
 
 TN('east','rt_boat','三十年後的渡船','從三十年後來的阿棗',`
-# 1 r=4
+# 1 r=3
 霧夜，一條沒有船夫的渡船靠了岸，船上下來一個四十歲上下的女人。
 她望著麵攤前打瞌睡的小丫頭，站了很久。小丫頭叫阿棗，今年八歲，她爹在這裡賣麵。
 女人對你說：「前輩看得出來，是不是？」你用神識一掃，這兩個人的魂魄一模一樣。
@@ -33302,7 +33308,7 @@ C 先替她點一碗麵|麵端上來時，她低著頭，沒有讓煮麵的人�
 # 2 gap=3
 端午。江上鼓聲震天，看台上擠了上百個人。阿棗的爹挑著麵擔，正好歇在台子底下。
 S gg 25|以靈力撐住看台|木頭斷裂的聲音響了一片，台子卻一寸都沒有動。人都下來了，你才鬆手。上百條命的重量壓過一遍，你的元嬰凝實了許多。|karma+3 pct4 set:c|你撐住了大半，還是有幾個人摔傷，沒有人死，你也震傷了經脈。|hurt4 karma+2 pct2 set:c
-C 開賽前去查木樁|樁子裡塞的是爛木頭。工頭跪在你面前，說銀子被他賭掉了。看台當場封了，大家改坐在堤上看，罵了一上午，罵完還是看得很開心。官府把工頭吐出來的銀子換成靈石，送來謝你。|st+500 karma+2 pct2 set:d
+C 開賽前去查木樁|樁子裡塞的是爛木頭。工頭跪在你面前，說銀子被他賭掉了。看台當場封了，大家改坐在堤上看，罵了一上午，罵完還是看得很開心。官府把工頭吐出來的銀子換成靈石，送來謝你。|st+150 karma+2 pct2 set:d
 C 買光他的麵把他引開，再叫人清場|你一口氣買了四十碗麵，請他送到堤上。他前腳走，你後腳把台上的人喊了下來。最後一個人剛踏上岸，台子就塌了。你端著第四十碗麵，手居然有點抖。|pay4 karma+2 pct3 xj+2 set:e
 
 # 3 gap=0
@@ -33343,30 +33349,30 @@ F 0|把母熊趕走|獵人得救了，送你一枚妖丹。你聽見林子裡叫
 `);
 
 TV('east',`
-@r=4 w=2
-兩名元嬰修士在江面上空對峙，劍氣壓得江水往下陷。底下還有幾十條漁船，沒有一條來得及走。
-F 0|飛上去，站到兩人中間|你一手按住一把劍。兩人都不說話了，各自拱手離開，臨走前各留下一份賠禮。|st+500 pct4 fame+2|你被劍氣掃中，不過他們看見有人受傷，也停了手。兩道劍意在你體內轉了三天，被你煉化了。|hurt4 karma+1 pct3
+@r=3 w=2
+兩名金丹修士在江面上空對峙，劍氣壓得江水往下陷。底下還有幾十條漁船，沒有一條來得及走。
+F 0|飛上去，站到兩人中間|你一手按住一把劍。兩人都不說話了，各自拱手離開，臨走前各留下一份賠禮。|st+150 pct4 fame+2|你被劍氣掃中，不過他們看見有人受傷，也停了手。兩道劍意在你體內轉了三天，被你煉化了。|hurt4 karma+1 pct3
 C 傳音問他們為了什麼打|兩人同時說：「他先瞪我的。」你說那邊有座荒島，沒有人，可以瞪到明年。兩人想了想，真的去了。你遠遠看他們瞪了三天，看出了不少門道。|pct3 ins3
 C 先把漁船護到岸邊|你一條一條推上岸。等你忙完，兩個人站在旁邊，正幫一個老漁夫收網，誰也不看誰。網裡有一塊星隕鐵，老漁夫說什麼都要給你。|i:meteor karma+2 pct2
 
-@r=4 w=2
+@r=3 w=2
 夜裡，你的神識掃過渡口，聽見牆角有人小聲背台詞：「別動，把錢交出來。別動，把錢交……錢放地上也行。」
 是個手裡拿著菜刀的年輕人，已經背了十七遍。
 C 走過去，讓他搶|他看見你，十七遍全忘了，最後說：「請問……有錢嗎？」你給了他一袋靈石。他愣愣地說了謝謝，回家路上才想起來，自己剛剛是去搶劫的。你站在原地，許久沒有這樣輕鬆過。|pay50 pct4 xj+4
 C 問他出了什麼事|他娘要抓藥，藥鋪不賒帳。你帶他去敲了藥鋪的門。隔天他拿著同一把菜刀，在藥鋪後面切藥材抵錢，從櫃底切出兩株沒人認得的百年紫參，跑來送你。|i:ginseng*2 karma+2 pct3
 C 在他身後咳一聲|他扔下菜刀，跑出三條街。過了一會兒又跑回來，把菜刀撿走：「這是我娘的。」你撿起他掉的另一樣東西，是半張記著陣法的舊紙，他拿來包刀的。|i:zpu pct2 xj+2
 
-@r=4 w=2
+@r=3 w=2
 清河忽然往回流了。上個月掉進江裡的東西，一件一件漂回渡口：一隻鞋、半罈酒、一頂帽子，還有一個上了鎖的木匣。
 S wx 25|追到上游看看|江底一處靈脈堵住了。你替它疏通，江水打了個嗝似的，恢復了原樣。那口憋了許久的靈氣，全衝進了你的經脈。|pct6|你追到一半，江水自己又流了回去，把你也帶下去三里。逆流順流各走一遭，你對行氣的順逆有了新的體會。|pct3 ins2
-C 幫大家認東西|鞋找到了主人。酒有七個人說是自己的。木匣是一個老漁婦的，她打開，裡面是空的：「我當年扔掉的，就是想忘了裡面放過什麼。」最後剩下一袋沒人認的靈石，大家推給了你。|st+500 karma+1 pct2
+C 幫大家認東西|鞋找到了主人。酒有七個人說是自己的。木匣是一個老漁婦的，她打開，裡面是空的：「我當年扔掉的，就是想忘了裡面放過什麼。」最後剩下一袋沒人認的靈石，大家推給了你。|st+150 karma+1 pct2
 C 趁機把自己的一件舊東西放進江裡|江水帶著它往上游漂，越漂越遠。你忽然覺得輕了一點，道心上積了多年的灰，也跟著漂走了。|pct3 xj+5
 
-@r=4 w=2
+@r=3 w=2
 渡口有個老畫師，四十年來替每個上岸的人畫一張像。他對著你畫了半天，把筆放下：「你的臉不好畫。別人臉上都有路，你沒有。」
 C 請他照實畫|他畫了一張很乾淨的臉，只在眼睛裡多點了一筆。「路在這裡。」他說。你對著那一筆，看了三天三夜。|pct3 ins4
-C 請他畫一張自己|他笑了，說從來沒人這麼要求過。他畫得很快，畫完看了很久：「原來我爹長這樣。」他把用了四十年的一方星辰砂硯台磨平，送給了你。|i:star karma+1 pct2
-C 翻看他以前的畫|四十年的渡口都在裡面。有的人你見過，有的人已經不在了。最後一頁是空的，他說那是留給明天的。你合上畫冊，元嬰跟著長長地吐出一口氣。|pct4 xj+4
+C 請他畫一張自己|他笑了，說從來沒人這麼要求過。他畫得很快，畫完看了很久：「原來我爹長這樣。」他把用了四十年的一方星隕鐵硯台磨平，送給了你。|i:meteor karma+1 pct2
+C 翻看他以前的畫|四十年的渡口都在裡面。有的人你見過，有的人已經不在了。最後一頁是空的，他說那是留給明天的。你合上畫冊，也跟著長長地吐出一口氣。|pct4 xj+4
 `);
 TN('north','nt_north_s17','兩口苦水','邊城荒村・兩口苦水',`
 # 1 r=2
@@ -44267,7 +44273,7 @@ const tripSupplyChoices=new Map([
   ["tn_nt_home_s87_3",[0,1]],
   ["tn_nt_home_m964_3",[0,1]],
 ]);
-const RT_STAGE={rt_honey:[2,0],rt_stone:[2,1],rt_grass:[2,2],rt_temple:[4,0],rt_boat:[4,1]};
+const RT_STAGE={rt_honey:[2,0],rt_stone:[2,1],rt_grass:[2,2],rt_temple:[3,0],rt_boat:[3,1]};
 /* ===== V17.6.87：新故事的獎勵與分批開放 =====
    pctN：直接給「本階所需修為」的 N%，不看靈根好壞，每個人都推得動同樣一段路。
    已到瓶頸（修為滿了）時，修為會浪費，改成：5% 以上給根基，根基滿了或不到 5% 就給下次衝關。 */
@@ -44298,7 +44304,7 @@ function pctGain(n){
 const rtAt=(r,st)=>S.realm>r||S.realm===r&&(S.stage||0)>=st;
 function rtGate(e,r,st){e.openAt=[r,st];const c0=e.c;e.c=()=>rtAt(r,st)&&(!c0||c0())}
 for(const id in RT_STAGE){const [r,st]=RT_STAGE[id],e=EVENTS.find(x=>x.tnId===id&&x.tnSeg===1);rtGate(e,r,st);e.rk=r}
-{const L=['草叢裡插著三塊木牌','獨木橋兩頭各站著','一個獵人的腿被自己','兩名元嬰修士在江面','夜裡，你的神識掃過','清河忽然往回流了','渡口有個老畫師，四'],AT=[[2,0],[2,1],[2,2],[4,0],[4,1],[4,2],[4,3]];
+{const L=['草叢裡插著三塊木牌','獨木橋兩頭各站著','一個獵人的腿被自己','兩名金丹修士在江面','夜裡，你的神識掃過','清河忽然往回流了','渡口有個老畫師，四'],AT=[[2,0],[2,1],[2,2],[3,0],[3,1],[3,2],[3,3]];
   L.forEach((p,i)=>{const e=EVENTS.find(x=>/^tv_(valley|east)_/.test(x.id)&&evTx(x).startsWith(p));rtGate(e,...AT[i]);e.rk=AT[i][0]})}
 // 兩處母親畫像保留原定心境與衝關。借種人全程照守苗結果，避免另抽機緣或多領一份藥。
 for(const e of EVENTS){
@@ -44460,7 +44466,8 @@ const night_home_open = [
   ['tn_nt_home_m3091_1',5,2],
   ['tn_nt_home_s87_1',6,3],
 ];
-for(const [id,r,st] of night_home_open){
+for(const [id,rank0,st] of night_home_open){
+  const r=Math.min(3,rank0);
   const e=EVENTS.find(e=>e.id===id);
   if(!e)throw Error(id);
   e.op=[r,st];e.rk=r;e.fixedReward=true;rtGate(e,r,st);
@@ -47341,7 +47348,7 @@ function threeGate(){
   }).join('');
   skyPage('gate',`<h2>三界行旅</h2><p>${skyNames[at]}　${esc(S.name)} · ${rn()}${R().st[S.stage]}</p>
     ${at<max?`<p>真身 ${rn(g.hold[max].realm)}。此行壓境，舊界所得留在當地，不增真身修為。</p>`:''}
-    <p>同一人，一副壽元。各地靈石、宗門、因果與行裝分開保存。安頓後隨時可返。</p>${routes}${!at?skyMortal():''}`)
+    <p>本世壽元與百藝熟練度共用。延壽果每顆增加五年，無服用次數上限，使用即扣除。各地靈石、宗門、因果與行裝分開保存。安頓後隨時可返。</p>${routes}${!at?skyMortal():''}`)
 }
 const skyNames=['凡塵界','玄靈界','九霄界'];
 const skyKeys='v name sex race hx gg wx root blood gen talent m day age mode world lifeB dead sky'.split(' ');
@@ -47376,6 +47383,7 @@ function skyCross(i){
   const g=S.sky||{at:0,top:0,hold:{}},at=g.at,first=i>g.top;
   if(skyBlocked()||$('jxSky')?.dataset.page!=='visit'||!document.querySelector('#jxSky [data-sky="cross:'+i+'"]')||i===at||i<0||i>2||!Number.isInteger(i))return;
   if(first&&(at!==g.top||i!==at+1||S.realm<1+3*i)||!first&&!g.hold[i])return;
+  const before=JSON.stringify(S),trueLife=life();
   const prev={...S};for(const k of skyKeys)delete prev[k];
   prev.parked=S.m;
   let dest;
@@ -47388,6 +47396,9 @@ function skyCross(i){
     if(natal)dest.journey.seal={n:natal.n,u:natal.u,from:at};
     if(S.dao&&document.querySelector('#jxSky [name=dao]:checked')){
       dest.dao=S.dao;prev.dao=null;prev.awayDao=S.dao.id;
+      if(!S.npc?.[S.dao.id]&&NSIM[S.dao.id]){
+        const [rl,age,tal]=NSIM[S.dao.id];dest.npc={[S.dao.id]:{rl,age,tal,alive:1,st:0,inj:0}}
+      }
       const id=S.dao.id;
       for(const key of ['rom','fav','npc','giftCD'])if(S[key]?.[id]!=null){
         dest[key]={[id]:S[key][id]};prev[key]={...S[key]};delete prev[key][id]
@@ -47407,7 +47418,7 @@ function skyCross(i){
     dest.pets=(dest.pets||[]).filter(p=>{p.age+=gap;p.fed+=gap;return p.age<PLIFE[p.st]*12});
     skyPartner(dest,gap);
   }
-  if(at===g.top||first){g.life=life();g.lifeAt=S.lifeB||0}
+  if(at===g.top||first){g.life=trueLife;g.lifeAt=S.lifeB||0}
   if(first){prev.realm=at?6:3;prev.stage=3;prev.xw=REALMS[prev.realm].need[3]}
   g.hold[at]=prev;g.at=i;
   for(const k of skyKeys)if(k in S)dest[k]=S[k];
@@ -47415,25 +47426,42 @@ function skyCross(i){
     dest[k]??=k==='zhen'?{arr:{}}:{};dest[k].xp=S[k].xp||0
   }
   dest.sky=g;S=dest;
+  const expiry=!i&&S.wt?.acc?.some(a=>S.m>=a.m0+2);
   if(!i&&S.wt?.acc?.length)wtS();
+  if(i&&S.journey.job&&S.m>S.journey.job.end){delete S.journey.job;skyNote('離界期間任務逾期，請到任務堂另接新單。','任務堂')}
+  if(expiry)S.sky.expiry=S.m;
   log('穿過界門，抵達'+skyNames[i]+'。','gold');
-  skyCommit();render()
+  if(save()===false){
+    // The primary key is the transaction boundary, backup and metadata are secondary.
+    const saved=readSlotData(curSlot);
+    S=saved?.sky?.at===i?saved:JSON.parse(before);
+    render();
+    return modal('<h3>存檔寫入未完整</h3><p>目前仍在'+skyNames[S.sky?.at||0]+'。請確認儲存空間，重新進入後再行動。</p><button data-m="close">知道了</button>')
+  }
+  render();
+  if(expiry)modal('<h3>委託已逾期</h3><p>離界期間已過交件日，未交的委託失效。可回江湖委託板另接新單。</p><button data-m="close">知道了</button>')
 }
 function skyPartner(d,months){
-  const years=Math.floor((months+(d.partnerMonths||0))/12);
-  d.partnerMonths=(months+(d.partnerMonths||0))%12;
+  const years=Math.floor(S.m/12)-Math.floor((S.m-months)/12);
   for(const [id,p] of Object.entries(d.npc||{})){
     if(!p?.alive||!Number.isFinite(p.age))continue;
     p.age+=years;
-    if(p.age>NLIFE[p.rl]){p.alive=0;if(id===d.dao?.id)d.dao=null}
+    if(p.age>NLIFE[p.rl]){
+      p.age=NLIFE[p.rl]+1;p.alive=0;
+      if(id===d.dao?.id){d.dao=null;d.lostPartner=id}
+    }
   }
 
 }
 function skyCommit(){
-  if(save()===false){start();throw Error('無法寫入界門紀錄')}
+  if(save()===false){
+    S=readSlotData(curSlot)||S;render();
+    modal('<h3>未能完整儲存</h3><p>已讀回最後存檔，請確認空間再繼續。</p><button data-m="close">返回</button>')
+  }
 }
 function skyHome(){
   if(!S?.sky?.at||S.dead){if($('jxSky'))$('jxSky').hidden=true;return}
+  $('h2').hidden=true;
   skySetup(S,S.sky.at);
   skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
@@ -47444,7 +47472,11 @@ function skyPeople(){
   skyPage('people',`<h2>同行與故人</h2>${skyNames.map((n,i)=>{
     const o=i===S.sky.at?S:S.sky.hold[i];
     if(!o)return '';
-    return `<p>${n} · ${o.dao?esc(NPC[o.dao.id]?.n||o.dao.id):'無道侶'}　${(o.pets||[]).map(p=>esc(petN(p))).join('、')||'無靈寵'}</p>`
+    const copy=i===S.sky.at?o:structuredClone(o),gone=Math.max(0,S.m-(copy.parked??S.m));
+    if(gone)skyPartner(copy,gone);
+    const id=copy.dao?.id;
+    const info=id?esc(NPC[id]?.n||id)+' · 信任 '+(copy.rom?.[id]?.tr??50)+' · 相知 '+(copy.rom?.[id]?.stg??0)+' · '+(copy.npc?.[id]?.age??'未知')+' 歲':copy.awayDao?'已隨行離界':copy.lostPartner?'道侶已逝':'無道侶';
+    return `<p>${n} · ${info}　${(o.pets||[]).filter(p=>p.age+gone<PLIFE[p.st]*12).map(p=>esc(petN(p))+' '+Math.floor((p.age+gone)/12)+'歲').join('、')||'無靈寵'}</p>`
   }).join('')}`)
 }
 function skyActions(){return skyMenu()}
@@ -47455,13 +47487,15 @@ function skyMortal(){
     (S.flags.jyLord?skyBtn('abdicate','交還王座，封門退位'):'')
 }
 function skySettle(d,i){skySetup(d,i)}
-function skyCanLead(i){return false}
-function skyLordChoice(i){return ''}
+function skyCanLead(i){return i===1&&S.flags?.jyEnd==='lord'&&!!S.flags.jyLord}
+function skyLordChoice(i){
+  return skyCanLead(i)?'<label><input type="checkbox" name="lord">以九幽之主身分率軍出征，開啟上界進攻與吞噬支線。未勾選即獨自飛升，本世不再出征。</label>':''
+}
 function skyPlay(k,a){
   if(S.sky?.at)return skyRoute(k,a);
   if(!S.sky?.at){
     if(k==='abdicate'&&S.flags.jyLord)return skyPage('retire','<h2>退位</h2><p>交位封門後，本世不能再以九幽之主出征。</p>'+skyBtn('retire','確認退位')+skyBtn('gate','取消'));
-    if(k==='retire'&&S.flags.jyLord){tvFx('jyunlord');skyCommit();return threeGate()}
+    if(k==='retire'&&S.flags.jyLord){tvFx('jyunlord');if(S.sky?.crown)S.sky.crown.end='retired';skyCommit();return threeGate()}
     skyHome();
     if(k==='clues')return questModal('jiuyou');
     if(k==='abyss'&&jyOpen())return jyEntryModal(AREAS.findIndex(x=>x.id==='jiuyou'))
@@ -47555,16 +47589,39 @@ function skyStart(p){
     }
     j.card={id,p,n}
   }else{
-    const start='one-'+p+'-'+step+'-',slot=[0,1,2].find(x=>!used(start+x));
-    if(slot==null)return skyDone('熟人都已散去，只採到'+skyGive(p%2,2)+'。',skyBook().lands[p]);
-    j.card={id:start+slot,p,n:0,slot,step};track.turn=(Math.max(3,track.turn)+1)%6
+    const card=skyOne(p,step);
+    if(!card)return skyDone('熟人都已散去，只採到'+skyGive(p%2,2)+'。',skyBook().lands[p]);
+    j.card=card;track.turn=(Math.max(3,track.turn)+1)%6
   }
   skyCommit();skyHome()
 }
+function skyOne(p,step){
+  const j=skyJ(),rows=skyScenes[S.sky.at][p],n=step-skyOpenAt[p],offset=n*3;
+  const seen=S.sky.scenes??={};
+  // test.119/120 used twelve shared plots. Archive all old keys and retain in-flight cards.
+  if(!S.sky.mapped){
+    for(const d of [S,...Object.values(S.sky.hold)]){
+      for(const key of Object.keys(d.journey?.seen||{})){
+        const m=key.match(/^one-(\d+)-(\d+)-(\d+)$/);
+        if(m)seen['old-'+((+m[2]*3+ +m[1]+ +m[3])%12)]=1
+      }
+    }
+    S.sky.mapped=1
+  }
+  const slot=[0,1,2,3,4,5].find(x=>!j.seen['one-'+p+'-'+step+'-'+x]);
+  if(slot==null)return null;
+  const row=[...(slot<3?rows.slice(offset,offset+3):[]),...rows.slice(-3)].find(([id])=>!seen[id]&&!j.seen[id]);
+  if(!row)return null;
+  const id=row[0];
+  return {id,p,n:0,slot,step}
+}
 function skyEntry(c){
   if(c.slot==null)return skySource(c.id,c.p,c.n);
-  const b=skyBook(),row=skyIncidents[(c.step*3+c.p+c.slot)%skyIncidents.length],site=b.sites[c.p].split(' ')[Math.floor(c.step/4)*2+(c.slot===2?1:0)];
-  return {title:site+' · '+row[0],text:b.folk[c.p]+'帶你到'+site+'。'+row[1],choices:[[row[2],row[3],'fame+1'],[row[4],row[5],'xj+3']],last:true}
+  const b=skyBook(),site=b.sites[c.p].split(' ')[Math.floor(c.step/4)*2+(c.slot===2?1:0)];
+  const old=c.id.startsWith('one-');
+  const row=old?skyIncidents[(c.step*3+c.p+c.slot)%skyIncidents.length]:
+    skyScenes[S.sky.at][c.p].find(x=>x[0]===c.id).slice(1);
+  return {title:old?site+' · '+row[0]:row[0],text:old?b.folk[c.p]+'帶你到'+site+'。'+row[1]:row[1],choices:[[row[2],row[3],'fame+1'],[row[4],row[5],'xj+3']],last:true}
 }
 function skyEncounter(){
   const c=skyJ().card,e=skyEntry(c),s=S.tn?.[c.id];
@@ -47583,13 +47640,19 @@ function skyAnswer(i){
   }
   let reward='';
   if(end)j.seen[c.id]=1;
+  if(c.slot!=null){
+    j.seen['one-'+c.p+'-'+c.step+'-'+c.slot]=1;
+    (S.sky.scenes??={})[c.id.startsWith('one-')?'old-'+((c.step*3+c.p+c.slot)%12):c.id]=1
+  }
   if(i!==-1){
     for(const [,type,v] of fx.matchAll(/\b(pct|xj|fame|karma)([+-]?\d+)/g)){
       if(type==='pct')skyXP(+v);
       else if(type==='xj')S.xj=clamp(S.xj+(+v),0,100);
       else S[type]=(S[type]||0)+(+v)
     }
-    if(end&&!/\bstop\b/.test(fx)){
+    const herbs=fx.match(/\bi:(?:sd_herb|sd_lotus|lotus)(?:\*(\d+))?\b/);
+    if(herbs)reward='　收入當地藥材：'+skyGive(0,Number(herbs[1]||1))+'。';
+    if(!herbs&&end&&!/^(?:離開|婉拒|拒絕|繞開|不理|轉身離|不插手|不去管|不管)/.test(label)&&!/\bstop\b/.test(fx)){
       j.trust[c.p]=(j.trust[c.p]||0)+1;
       reward='　'+skyBook().folk[c.p]+'送來'+skyGive(c.p%2)+'。';
       if(j.trust[c.p]===3)reward+='熟識後又得'+skyGive(2)+'。'
@@ -47855,7 +47918,7 @@ function skyField(k,i){
   const huntOdds=Math.min(98,55+S.gg+3*j.gear+2*LAWK.reduce((s,l)=>s+lawLv(l),0)+(j.school===0?10:0)+(S.pets?.length?(j.school===2?15:5):0)+(j.natal?8:0)+(j.union===2?10:0));
   if(k==='place')return skyPage('place','<h2>'+name+'</h2><p>'+b.folk[i]+' · 交情 '+(j.trust[i]||0)+'</p>'+
     skyBtn('story:'+i,j.tracks[i]?.open?'循上回的線索探訪':'走訪當地')+
-    skyBtn('gather:'+i,'採集'+names[i%2]+' · 得靈石 24')+
+    skyBtn('gather:'+i,'採集'+names[i%2]+' · 得靈石 '+(j.tribute?36:24))+
     skyBtn('hunt:'+i,'對戰'+skyLabel(r)+beast+' · 勝算 '+huntOdds+'%')+
     skyBtn('ward:'+i,'耗一符鎮獸 · 免受傷',skyCount(3)>0)+skyBtn('road','其他去處'));
   if(j.fold)S.day=(S.day||0)+3;
@@ -47864,7 +47927,7 @@ function skyField(k,i){
   j.tracks[i]??={turn:0};
   if(k==='story')return skyStart(i);
   if(k==='gather'){
-    S.stones+=24;return skyDone('在'+b.sites[i].split(' ')[rnd(0,5)]+'採得'+skyGive(i%2,2+(S.sky.at===1&&j.outcome===1?1:0))+(S.sky.at===1&&j.outcome===2?'、'+skyGive(1-i%2):'')+(j.free?'、'+skyGive(7):'')+'。靈石 +24。',name)
+    S.stones+=j.tribute?36:24;return skyDone('在'+b.sites[i].split(' ')[rnd(0,5)]+'採得'+skyGive(i%2,2+(S.sky.at===1&&j.outcome===1?1:0))+(S.sky.at===1&&j.outcome===2?'、'+skyGive(1-i%2):'')+(j.free?'、'+skyGive(7):'')+'。靈石 +'+(j.tribute?36:24)+'。',name)
   }
   if(k==='ward'&&!skyTake(3))return;
   if(k==='hunt'&&Math.random()*100>=huntOdds){if(j.guard)return skyDone('天衡護持，落敗無傷。',name);S.inj=3;return skyDone('被'+beast+'擊退，負傷三月。',name)}
@@ -47890,8 +47953,48 @@ function skyRoute(k,a){
   if(['join','quit','work','sect','pay','lesson','errand'].includes(k))return skySect(k,i);
   skyExtra(k,i)
 }
-function skyCrownMenu(){return ''}
+// Explicit branch only for the standing lord who opted in at first ascent.
+function skyCrownMenu(){
+  const c=S.sky.crown;
+  if(!c||c.end||!S.sky.hold[0]?.flags?.jyLord||c.step>=3&&S.sky.at!==2||c.step<3&&S.sky.at!==1)return '';
+  return skyBtn('court','九幽行營 · '+['安置先遣隊','爭取盟友','靈脈之爭','界外遠征','天門和議','最後的詔令'][c.step])
+}
+function skyCourt(k){
+  if(!skyCrownMenu())return;
+  const c=S.sky.crown,j=skyJ(),i=c.step,b=skyBook(),r=skyRank();
+  const [title,desc,act,result]=[
+    ['霧中的營火','舊部帶著家小越界。海邊的漁人不肯讓出水井，士卒也無心作戰。','用靈藥交換井水','軍醫開了一間義診所。漁村同意讓眷屬暫住。'],
+    ['一條窄路','商隊承諾帶路穿過懸空遺府。府中機關仍在運作，你得先護住嚮導。','攻下遺府前哨','你拿到航線，約束前哨不可攔截平民。'],
+    ['無主的泉','靈脈的去處已定。舊臣請求吞噬一條支流，城使帶著互市的契約來了。','吞噬支流，收編水師','天舟水師併入行營。失水村落在城門外掛滿了白幡。'],
+    ['沒有補給的艦隊','你重踏九霄。先遣隊的戰船卡在天門，得用本地礦髓重鑄龍骨。','修船並突破封鎖','新龍骨經得起星流沖刷，船隊在天門立下營地。'],
+    ['人質的條件','九霄天城扣下了你的信使。他們願意用人質換取停戰，舊臣提議強攻。','奪回信使','信使捧著燒焦的和約回來。他問，下回還要他去送嗎？'],
+    ['王座與天衡','天道已有歸宿。行營只剩最後一塊天衡碎片，吞下它能讓九幽自行維繫，代價是與天城決裂。','吞噬碎片，九幽自立','天城關閉了軍港。九幽迎來第一個不靠掠奪維持的冬天。你仍可獨自穿行三界。']
+  ][i];
+  const cost=[0,3,7,1,3,7][i],n=[2,1,3,4,2,3][i],price=30+20*(i%3);
+  const attack=[1,3,4].includes(i),odds=Math.min(95,55+5*j.rank+3*j.gear+(j.natal?8:0));
+  const tier=[4,5,6,7,8,9][i],ok=r>=tier&&(!(i===2||i===5)||j.outcome);
+  const gate=ok&&skyCount(cost)>=n&&S.stones>=price&&!S.inj;
+  const where='九幽行營';
+  if(k==='peace'||k==='dismiss'){
+    c.end=k;
+    if(k==='peace')S.fame+=8;
+    return skyDone(k==='peace'?'你命全軍撤回，雙方交換使節，名聲 +8。今後只以旅人身分往來。':'你解散遠征軍，將軍印封存。今後獨自行走三界。',where)
+  }
+  if(k==='advance'&&gate){
+    if(!skyTime(2))return;
+    skyTake(cost,n);S.stones-=price;
+    if(attack&&Math.random()*100>=odds){S.inj=3;return skyDone('突圍失利，軍需用盡。負傷三月，調養後可重新備戰。',where)}
+    c.step++;(c.record??=[]).push([S.m,title]);
+    if(i===2||i===5){S.fame-=10;j.tribute=1}
+    if(i===5)c.end='independent';
+    return skyDone(result+(j.tribute&&[2,5].includes(i)?' 名聲 −10，此界採集另得 12 靈石。':''),where)
+  }
+  skyPage('court',`<h2>${title}</h2><p>${desc}</p><p>${rn(tier)}起 · ${b.arc}${i%3===2?'須結案':'可並行'}。此役耗時兩月，需 ${skyStuff()[cost]} ×${n}、靈石 ${price}。${attack?'勝算 '+odds+'%，戰敗損失軍需並負傷三月。':''}${S.inj?'先回洞府調養。':''}</p>`+
+    skyBtn('advance',act,gate)+skyBtn('peace','議和，結束本世遠征')+skyBtn('dismiss','撤軍歸隱，結束本世遠征'))
+}
+
 function skyExtra(k,i){
+  if(['court','advance','peace','dismiss'].includes(k))return skyCourt(k);
   if(S.sky.at!==2)return;
   if(['union','domain','cultivate','rescue','whole'].includes(k))return skyDao(k,i);
   skyAfter(k)
@@ -47963,7 +48066,7 @@ function skyAfter(k){
   if(!j.whole||!j.outcome||S.realm!==9||!atNeck())return;
   if(k==='stay'&&!j.fulfilled){j.fulfilled=true;return skyDone('天道有歸，圓滿留世。')}
   if(k==='again')return skyPage('rebirth','<h2>散去此身</h2><p>三界行裝與未完旅程都會留在這一世。此舉無法撤銷。</p>'+skyBtn('rebirth','確認圓滿坐化，進入輪迴'));
-  if(k==='rebirth'&&$('jxSky').dataset.page==='rebirth'){j.fulfilled=true;die('圓滿坐化')}
+  if(k==='rebirth'&&$('jxSky').dataset.page==='rebirth'){j.fulfilled=true;S.yuanman=1;die('圓滿坐化')}
 }
 
 const skyCases=[
@@ -48169,6 +48272,355 @@ function skyNineStory(id,p,n){
     ['請'+friend+'一起補寫處置過程','你們把「'+act+'」的訣竅畫在卷末，留給下一班值守的人。','fame+2']]};
 }
 
+// 取自 Jiuxiao-Stories.txt 未入池的場景。識別碼只綁情節，不能從地點和期別反推。
+const skyScenes={"1":[[["case-06f12ab0747d","遺骸","無人認領的遺骨聚成了一條船。","解開纜繩，讓骨船離岸。","骨船自己離了岸，往最初的來處漂去。","留作浮橋。","兩岸行人每日過橋，替無名者帶回一點人聲。"],
+["case-1e20cf6b8802","途中見聞","丹師爐中有會求饒的火。","打開爐門，放爐火離開。","爐門空了，遠處村灶一盞盞自行點亮。","請它自主決定最後一爐的用途。","火避開了求仙的丹砂，鑽進一口煮粥的小鍋。"],
+["case-2110e3714b28","途中見聞","老藥每年只留一片葉。","取葉救眼前人。","病人睜眼，光禿的老藥又要等足一年。","讓葉落土換一片自生藥圃。","葉片融進泥裡，明年能救很多人，眼下仍得另尋藥。"],
+["case-2a71d6beb805","守獸","倉神只護無主貨。","改作義倉。","義倉開門那天，倉神守在最後一袋糧上。","把鑰匙投河。","門鎖從裡面自己打開，貨各自去找歸宿。"],
+["case-34c38c72ab2d","途中見聞","石芽等你命名才肯生長。","放棄命名讓風傳種。","風把籽吹過山口，石上空下來的名字沒人再填。","取名護它度過第一冬。","寒夜叫一聲它的名字，幼芽便往你掌心縮一縮。"],
+["case-47ea8609072f","搜集","霧中百草共一根。","取果分種。","苗圃裡長出百種葉，根仍向彼此伸去。","讓共同的根自己選擇落腳處。","根在一座荒墳邊停住了。"],
+["case-4fd95b3e9ce1","途中見聞","黑丹吸瘴也吐瘴。","煉盡舊毒會殺死耐瘴花。","黑丹透亮，谷中最後一朵耐瘴花也失了顏色。","圈出一片毒草自生地。","風從圈外繞過，裡頭有些草頭一回長得齊人高。"],
+["case-5a40f9530927","行商","攤上不見人。鏡中的少年隔著一季花期，問能不能借你明年的春天。","讓鏡中少年借一場賞花的夢。","少年把整座谷的春天看了個遍。醒來，日晷只移了一格。","把鏡子轉向夕陽，讓他看見今天。","他鬢邊白了一寸，笑著給自己泡了杯茶。"],
+["case-76ef5fd1f738","搜集","末日藥櫃自動抓藥。","開最後一帖。","最後一個藥包紮好，空櫃再也沒開過。","讓藥性歸根。","抽屜底鑽出細根，藥房前多了一片小圃。"],
+["case-8b676d017aa0","途中見聞","遠方靈氣向谷中倒灌。","截流保遠山。","遠山泉眼重新有了水聲，近處萬花漸次合攏。","任藥谷最後盛開一次。","花開到滿山發白。谷外傳來一聲枯枝斷裂。"],
+["case-8f4b607ddfd9","搜集","倉裡碼著未來的收成。","從未來的收成裡借一石糧渡過荒年。","今日有人飽了，明年帳上多了一筆要還的穀。","退給土地。","空倉響起種子落土的聲音，這季仍得借糧。"],
+["case-adcb1536a0e1","遺骸","空棺只放了一張無病方。","燒方息念。","灰盡了，家人才肯合上空棺。","還給行醫者。","醫者在白紙上寫下第一位病人的名字。"],
+["case-b1c9a1128bf8","途中見聞","生祠能替人消災卻讓人忘記自救。","散香火歸家戶。","屋裡有了自己的神龕，供桌下多了救生繩。","改祠為水難學堂。","昔日領香的人，今日排隊學著打繩結。"],
+["case-ba8950441593","守獸","霧獸守住谷中最後一縷風。","送風出谷。","谷外風鈴響了，谷裡靜得聽得見心跳。","教群山換氣。","第一口山風帶著岩腹的暖意。"],
+["case-d2a5225260d4","行商","每增寫一張倉單，倉裡就會少一批真貨。","停止開單，保住餘貨。","帳停在末行，倉裡剩下能摸得著的三箱貨。","讓倉單散掉，讓失主在夢裡收回貨物。","倉單散成紙屑，失主各在夢裡收回了一車貨。"],
+["case-f6cf19e197ee","行商","買斷小徑會令藥農忘路。","逐日租用小徑的影子。","傍晚影子歸還，藥農還認得路。","把路交還草木。","茅草很快掩住了最後一個腳印。"],
+["case-fd894bcde602","險地","倉門連著所有渡口。","封住倉門，讓各渡口恢復水路往來。","渡口重新隔水相望，船夫又有了活計。","只留一道門，給迷路的人回家。","門只在迷路時出現，熟客反倒再也找不著。"],
+["case-fe499cdfe1db","搜集","路只在採完後出現。","先留空筐。","小徑從筐底漏了出來。","循著最後一枝花找出小徑。","花一垂頭，山路便露出盡頭。"],
+["case-049820c60a66","途中見聞","兩岸文字彼此抹消。","試用繩結做互市帳。","結繩繫滿兩岸，沒有人再為欠字起爭執。","分開港口留住各自史書。","史書各自完整了，渡口卻少了一半商人。"],
+["case-1a51450d7c30","途中見聞","水鬼持著未死之人的路引。","請陰陽兩界的船醫核對病人的脈案和時辰。","兩份脈案差了半夜，水鬼收回路引重查。","遮住路引上的名字，替病人多爭取一晚。","病人多等了一夜，等到了從外地趕來的兒子。"],
+["case-1adfc43ab7f6","行商","彼岸的病人每天都在這間藥寮投下的陰影裡發燒。","搬走屋影。","對岸熱退了，此地病榻失去陰涼。","對調寒熱。","兩處的人同時打了一個寒顫。"],
+["case-1e71756d2a5c","守獸","柳影伸入沒有水的地方。","讓柳根越界伸進旱地。","旱地落下一排細根，柳身斜向遠方。","引河水回到柳影下。","影子浸回水裡，柳絮逆流而上。"],
+["case-1f85279c632f","途中見聞","船首早已入夜船尾仍是中午。","挪動日界救病客。","藥趕上服用時辰，夜船卻失去了約定的暗號。","守住交界等夜航人。","夜航人從正午的船尾登船，病客又熬了一刻。"],
+["case-21df716e8115","險地","走一步便少一個自己。","選一條腳印留下。","回頭望去，只有一雙鞋印還在。","把路分給同行。","同行者各帶走一條你沒走過的路。"],
+["case-244a96bc862f","險地","藥汁一入瓶就回到未採之前。","把試藥的空瓶送回昨天。","昨日的你在架上看見一行警語，沒再把整鍋藥裝瓶。","循著蒸氣尋找不會回溯的那一刻。","霜只在瓶底停了一瞬。你把那一瞬圈在藥譜上。"],
+["case-3dfd3f8426a5","途中見聞","幾百個瓶中人同求放生。","縮小進瓶辨真假海面。","瓶底那片天才是真的，你領眾人翻身入海。","在原江只開潮汐孔。","瓶裡第一次漲潮，等開門的人還在岸上。"],
+["case-4f8e03c9d079","途中見聞","江霧捲來半個雨季。","縫回原來的天空。","原鄉終於落雨，江上提早放了晴。","引向鹽田洗去積鹵。","鹽田淡了下來，這季鹽也收不成了。"],
+["case-5490dca079a5","途中見聞","水花在另一岸變成石頭。","築一道會生長的堤。","浪高一寸，堤也高一寸，漁船漸漸看不見岸。","移走兩水交疊點。","石雨停了，兩岸再也踏不到同一朵浪。"],
+["case-68e743c89ae1","行商","有一界只能種影子。","借給它藥圃的背光面。","藥圃再無陰涼，彼界長出一行細影。","把最老的藥樹映成一張苗床。","苗床跟著日影轉，正午只剩一點綠。"],
+["case-7674d94afed5","遺骸","這裡的花粉能讓尚未出現的花種結果。","借蜂探路。","蜂腿上多了一種尚無名字的粉。","用蠟封存花粉，留在本界。","封蠟裡留著一場遙遠的春天。"],
+["case-7efd95695609","搜集","泉水洗去兩界差異。","讓一種早已消失的病症回到本界。","醫者認出舊症，兩界的水重新分層。","讓一味藥失去藥性。","藥性一散，另一界的草木有了本色。"],
+["case-82390f08d508","守獸","彼界的根在這邊開花。","接通兩地土溫各養半株。","兩地同時回暖，誰也不能獨自移栽。","只交換花粉留住兩邊雨季。","花色有了彼岸的斑點，雨仍各自下。"],
+["case-823f329410e7","遺骸","驛馬比消息更晚出生。","提前投遞。","信先到了，收信人替還沒生下的小馬取了名。","讓信等自己的馬。","馬長成那天，信角早已磨得柔軟。"],
+["case-cae2adc0b16d","途中見聞","卦攤只收客人明天的一刻，隔江市鎮卻多出一整天。","渡江討回卦客失去的時間。","失去的時辰回來了，彼岸那天辦過的一場婚禮卻從未發生。","把眾人付出的時間合成一場夢。","兩岸的人在夢裡認出了彼此，醒來仍記得那場婚禮。"],
+["case-ccdff4ac391d","搜集","一顆種子在兩界同步發芽。","分開跨越兩界的根鬚。","兩株都活下來，長得卻比從前慢。","只保一界的花期。","一邊花滿枝，一邊守著長夏。"],
+["case-e446e3b0b4ee","途中見聞","上游在腳下下游在頭頂。","折起江段讓魚洄游。","魚群逆天而上，落進出生的那灣水。","讓船側航尋重力轉點。","酒杯忽然擺正，船家在那一點下了錨。"],
+["case-f1416459daa4","守獸","樟樹洞裡困著一群修行失敗的人。","請洞裡的人走出來。","第一個出來的人，開口就問田還在不在。","借他們的凡人記憶。","你想起一桌從沒吃過的家常菜。"],
+["case-f8da43cee371","行商","蘆管讓兩條江互相呼吸。","讓兩條江的呼吸配合彼此的節拍。","兩岸同時退潮，蘆管裡傳來一聲長嘆。","交換一次洪峰。","水從熟悉的堤口退去，在陌生的河道高漲。"],
+["case-f9540784ea33","途中見聞","無人渡船靠一句諾言運轉。","還願使它停航。","末班渡客走下船，船身慢慢生出了根。","把諾言換成乘客輪值。","第一位值班的是當年從未付過錢的孩子。"]],[["case-2326b79bfd6a","途中見聞","護山陣的敵人早已成山，解除陣法會使山峰重新行走。","重劃陣界，讓山峰走回故地。","山回到了原處，山上的遺跡也跟著移了位。","改動陣法，讓它只護住人群。","眾人平安撤離，陣心的靈力也耗盡了。"],
+["case-4836a497f803","行商","拓本每售一張原文就淡一分。","封碑。","碑文停在今日，門外抄書人收起了紙。","讓更多人抄下碑文，各自傳述。","最後一字從碑上淡去，千家燈下都有人在念。"],
+["case-7616320db2cb","守獸","陣中銅花只在有人下跪時結籽。","拆掉拜墊讓它轉為野生。","青銅小芽從石隙長出，再不等人屈膝。","請石像先向守墓人行禮。","守墓人還了一禮，銅籽落滿他的掌心。"],
+["case-78c732de7880","彎腰的城門","整座城在巨像前慢慢矮下去。最後還站著的人扶著膝蓋說「我若跪，誰替大家開門？」","讓巨像也彎腰扶門。","城裡的人終於能平視自己的神像。","把門從城牆上卸下來。","老人坐下歇腿，孩子們在門板上學寫字。"],
+["case-a34e4af0fb1b","日晷停工","日晷斷了，守殿人仍用自己的影子報時。他想去海邊看看。","讓殿外的樹影接班。","從此陰天無人催鐘，他趕上了第一次退潮。","把報時的權利交還每間屋子。","燈火錯落亮起，他夜裡回來也有熱飯。"],
+["case-a3f1d43e4e28","搜集","碑頂的露水凝成了新的法令。","抹平石面。","晨露淌回泥土，沒有人照著它受罰。","請不識字的人處置寫著法令的露水。","不識字的人把露水分給排隊飲水的孩子。"],
+["case-adaecf03c953","途中見聞","殘陣最後的能量能照亮真相。","照墓內冤案。","墓裡的刀痕替死囚翻了案。","照墓外尚在人世的證人。","證人被照見，也被仇家認出了住處。"],
+["case-b0ae4e3fea13","遺骸","爐火保留每個失敗者的羞恥。","讓爐灰散開，連同人名一起淡去。","灰散時，刻得最深的名字也看不清了。","不動爐底只借餘溫。","微溫烘乾了手，爐底的嘆息還在。"],
+["case-b7523ae67788","險地","井底水晶靠世上最後一個會說古語的人撐住。","映下那句古語的聲紋。","晶面記下聲紋，老人還得天天開口。","請老人把那句話教給願意留下的學生。","學生接上下半句，老人第一次放心歇了嗓。"],
+["case-189911bd02ea","搜集","書頁同時被兩位作者寫。","讓兩種結尾並存。","兩種墨色同頁乾透，書中人活了兩次。","把空白留給讀者。","末頁空著，借書人回來還筆。"],
+["case-305a82e16a9c","搜集","同一顆丹在彼界致命。","讓兩界的醫者交換藥方。","兩張方的禁忌欄恰好能相互補全。","將病氣引出體外，讓藥只追著病氣走。","丹追著病影遠去，兩邊的人都鬆開了喉嚨。"],
+["case-33011b902b75","一塊碑的兩面","一界買墓碑，一界買門牌，石匠手上只剩一片刻壞的石板。","讓兩界各刻一面。","陌生的兩家從同一塊石頭上互通了姓氏。","把石板切成兩塊能咬合的石榫。","門開的時候，另一面墓前也能曬到太陽。"],
+["case-3425dea7ab61","被忘記的樓層","你每說出一個樓層的名字，別界就少一級臺階。樓下傳來一串摔碎的碗聲。","改用敲擊告訴對面高度。","賣麵人數著響聲，把下一碗端得穩穩的。","讓兩棟樓共用一座梯井。","食客在轉角相遇，開始交換兩界的菜單。"],
+["case-39d3cae0d9a6","行商","丹砂一落地便成別界的星。","接在玉盤免改天象。","玉盤上一夜星光，天象仍與舊曆相合。","讓缺星的航路得到一個定位點。","迷船轉舵，天文官卻得重畫一角星圖。"],
+["case-50678967abc6","途中見聞","村議只在古殿的昨日生效。","帶議案回去救舊村。","舊村避了災，今日的議事堂卻消失了。","帶村民進今日重議。","村人先去看了廢墟，才重新舉手。"],
+["case-511226f0739f","險地","長廊沒有中間。","讓相遇者交換出發點。","他們隔路揮手，各自站到了對方的家門前。","增添一次停步。","一步的空隙裡，他們終於來得及說話。"],
+["case-5eb5fe57a68d","途中見聞","恐懼被鎖在另一間墓。","借回恐懼識險。","你在斷崖前退了一步，雙腿顫得發疼。","把它放進守門獸守住暗道。","守門獸日夜不眠，暗道再沒人敢闖。"],
+["case-66386efdbb50","途中見聞","扁擔挑起兩個方向的重力。","卸一頭救隊友。","同伴落入你懷中，另一頭的路翻了面。","反挑使兩隊同時落地。","兩隊同時著地，扁擔從中裂開。"],
+["case-724c277a8b29","途中見聞","鍋內沸水在殿外結冰。","架熱橋給難民。","難民踏著暖霧過橋，殿裡的水涼了。","倒轉兩殿寒暑救藏書。","藏書解凍，鍋邊結起一層薄冰。"],
+["case-7a50f347908e","險地","石匣內部比地宮還大。","借外面的重量壓回掌心。","匣子一合，地宮輕得差點浮了起來。","請匣中人從內側切出一扇小窗。","一根比門還大的手指伸出來，比了比你指尖的大小。"],
+["case-7d013c1ddbb8","搜集","兩界各看見一半器紋。","借光合印取餘箔。","薄箔剝落，兩界各留下一道完整的光痕。","把裂紋留作以後辨認來處的記號。","異鄉人一摸那道裂口，便認出了自家的器。"],
+["case-88a37c593676","守獸","水井只映不存在的朝代。","給它一場雨。","水面萬戶開傘，井外的史書沒有添字。","讓倒影上岸。","上岸的人捧著一枚從未鑄過的錢。"],
+["case-9427e0682777","遺骸","壁畫在臨摹你。","先改一筆試探。","畫筆遲疑了一下，替你把錯筆圈了起來。","退出畫家的視野。","牆上最後留下的是你走出去的背影。"],
+["case-9cdcbf2da8ee","守獸","器胚已在別界被用壞。","修好另一界已用壞的那件器物。","器胚先有了補痕，彼界的燈重新亮起。","停止在這裡鑄造器胚。","那頭的人放下了一雙從未用過它的手。"],
+["case-c38096885285","途中見聞","三根斷指仍在牆後拆陣。","接回三根斷指的觸覺，隔牆指揮拆陣。","斷指在石上點出最後三下，掌心一陣抽痛。","鬆開殘留的最後一道機關。","機關鬆開，三根手指終於垂下。"],
+["case-c98c51d5d5f6","遺骸","遺跡正被未來的考據反向挖走。","把樣本送給對面留住地基。","挖掘聲停了，地基裡永遠缺了一小塊。","只送拓錄等他們重新測年。","遠處又響起量尺聲，石牆慢慢長了回來。"],
+["case-e4e5129740cf","途中見聞","洞府門上刻著你晚年才會寫的字，門內卻無人認識你。","帶走未來的自己留下的手稿。","你提前讀到了答案，也失去了親手發現它的機會。","故意在手稿上留一個錯字，試探時間是否循環。","後來的人讀到這一頁，得自己判斷這個字該怎麼改。"],
+["case-f432b986724f","缺席的鼓手","彼界把戰鼓敲得震天響，這邊只有一隻獸在用尾巴替失去雙手的鼓手打拍子。","把節拍放慢成送葬曲。","彼岸的刀陸續入鞘，鼓手第一次聽清哭聲。","用鼓槌敲開兩界之間的節點。","兩邊都看見了牠，軍令被一陣笑聲打斷。"],
+["case-f8a6fa187343","途中見聞","遺物每被認領就更換師承。","憑劍痕尋第一任。","第一道劍痕下浮出早被抹去的師名。","允許最後一徒收殮。","小徒抱走遺骨，師門冊上空了一頁。"],
+["case-fd03d030b098","行商","另一地的活人是此地傀儡。","割線斷夢。","那頭的人猛然驚醒，傀儡垂首不動。","教傀儡先眨眼。","傀儡先閉眼，彼界的人看見了你的臉。"]],[["case-0cf1b9a5266e","聽見停戰的狼","狼群一聽到「停戰」便往人堆裡衝。你摸到頭狼頸下的銅筒，裡面是幾百封未送到的停戰令。","把每封令念到收信人的名字。","狼一隻隻坐下，最後一隻等到天亮才等到自己的營號。","解下銅筒，讓牠們自己嗅路。","狼帶你找到一座還在挖戰壕的山村，孩子從沒見過沒有牆的路。"],
+["case-0f04eb4d6aeb","沒用過的盾套","彼界拿盾套裝繡花繃子。攤主不肯說用途，怕對岸嫌自己家沒出過英雄。","把繡繃撐開當旗給兩邊看。","盾面補好的每道裂縫都開出花來。","讓兩岸各寄一件最常修的東西。","鐵匠收到一只頂針，繡娘收到一把缺齒的梳子。"],
+["case-1125c1f1b570","險地","烽煙被折進一卷絲帛。","展開給異界一個求救訊號。","另一片天空升起一道答煙，絲帛從中焦穿。","拆絲留一條雙向撤退線。","兩邊的逃難人拽著同一根絲，在半路碰了頭。"],
+["case-2054ca921b8f","搜集","兩場仗只能有一次凱旋。","令旗幟互換。","兩隊人馬各自護送敵人的旗回家。","讓凱旋先於開戰。","凱歌先響，整隊新兵都停下來問還要打嗎。"],
+["case-3ff2f789bafd","途中見聞","關外每夜少一顆星。","按缺口縫補天幕。","星光不再漏下，關外的夜路暗了許多。","放星群為逃難車隊指路。","車隊跟著星火入城，天上少了一整排燈。"],
+["case-6c9572bb13c4","行商","雷劈開一棵樹的兩種一生。","把兩段樹生重新接回同一條根。","兩道年輪套在一起，一半開花一半結果。","任一枝遠行。","斷枝在彼界落地，從第一圈年輪重新長起。"],
+["case-7c9ced206efd","搜集","冰河另一面的人正向同一岸撤離。","反轉水向。","兩隊船各自順流，卻在河心擦肩而過。","讓兩岸相接。","人群在一線冰上會合，前排先接過了兩邊的孩子。"],
+["case-7fb7c9696f5f","行商","斷牆的另一面仍在築城。","隔牆遞去完好的磚模。","那頭新砌的磚，恰好合上這裡的缺口。","讓牆根錯開露出兩地共用的石灰脈。","兩堵牆之間，有人第一次把手遞給對面的工匠。"],
+["case-870c9f9ac96e","途中見聞","兩界雪地足跡彼此重疊。","撒灰分出逃者。","灰裡只剩一串深印，逃者在枯井旁停住。","保留重影掩護難民。","追兵在雪地繞圈，車隊已翻過山口。"],
+["case-8ef534cad362","守獸","烽火在彼界是家燈。","熄火示安。","這邊收了警，彼界有人摸黑在門口等著。","保留一點為歸人照路。","歸人認出了那扇窗，哨兵卻還得守著餘火。"],
+["case-8fac3a00aa53","途中見聞","陣亡者一半骨頭在另一界，立碑就會把國界往前推半里。","把國界固定在天幕上。","邊界不再移動，過路人卻都得停下來聽完陣亡者的名字。","讓界碑跟隨遺骨移動。","遺骨得以重聚，兩國的邊界卻再也定不下來。"],
+["case-98ed38d157e0","近了一步的敵城","你退一步，對面城牆就逼近一步。城頭的弓手已把箭扔掉，雙手仍在顫。","沿城牆平走，請他學你橫移。","兩城錯身而過，巷口第一次接上對方的市集。","在兩城中間放下一座門檻。","距離停在一步遠，最膽小的弓手先跨過來。"],
+["case-99e0727283cb","途中見聞","長城裂縫露出長城初建之日。","救下埋牆匠人。","匠人鑽出牆洞，今日的城磚上多了一個姓。","把後世工法送進去。","城牆提早合龍，你再找不到原來那道裂縫。"],
+["case-9e33b25fc64d","遺骸","亂葬崗埋著一群本該死在未來戰爭裡的人。","喚醒其中一位，向他問路。","他揉著眼睛說，別走我明天要去的那條路。","改變那場仗的戰場，避開這些人。","荒崗下的名字淡了，遠處一片空地開始長草。"],
+["case-a07601d93710","守獸","異界的草原只長在盾背。","卸盾連成遷牧地。","牧群踏過一整片青草，士兵空著手守在旁邊。","取熟草夾層保留裝備過隘口。","牛羊有了一頓乾草，士兵仍能舉盾過關。"],
+["case-bca5eff0d0db","途中見聞","沙中巨人翻身即換國境。","喚醒他選擇睡處。","巨人選了荒灘，兩國一夜多出一座界山。","讓兩地隨季交換牧地。","草場一年換兩次主人，牧人學會了兩種吆喝。"],
+["case-c8610bd6af7f","險地","地窖存著另一界的歉收。","調換四季。","地窖裡傳來春雷，這裡的田卻提前入秋。","借出一場雨。","袋裡癟穀慢慢飽滿，此地得多等一場雨。"],
+["case-cb27e2ea64b5","搜集","夜雪落下時另一界正有風災。","編雪籬截風取冰絲。","彼界屋頂保住了，這邊籬上結出一排透明細絲。","讓風越界帶走此地枯沙。","風帶沙越過山脊，荒地露出埋了多年的石井。"],
+["case-d70d489744c6","守獸","鐵甲選擇沒有戰爭的世界。","拆甲放行。","甲片在和平的田裡落下，再也湊不成一件戰衣。","讓士兵也同去。","士兵到那頭的第一個早晨，沒人吹號叫他起身。"],
+["case-f1933dfad04c","遺骸","關外是從未設關的年代。","留下地標。","古人沿著地標來到山口，停下來擺了個小攤。","讓兩座城失去邊界。","兩座城共用一條街，門牌才成了最難的事。"],
+["case-fc576bde5390","途中見聞","大雁飛過便互換南北。","護送一群完成換界。","雁群飛進另一個秋天，驛馬卻掉頭奔回北方。","調回磁向保既有驛路。","驛站恢復舊序，雁群在關口多繞了一夜。"]],[["case-2ea7fe3fe2f2","一半在飛的瀑布","水落進另一界便長出翅膀。喝不到水的獸群追著鳥飛，向斷崖踏去。","在崖邊挖一方淺潭照出鳥影。","水鳥回頭理羽，獸群等到一場羽雨。","讓彼界放一尾魚逆流而上。","飛水追魚回落，崖底的河第一次有了源頭。"],
+["case-543ffec58700","遺骸","祭壇的空心角上嵌著彼界的船釘。","倒轉空角循鹽霜融化的先後引路。","鹽霜一化，小舟找回原界。下次登壇能見還來的船釘。","接入蘆管替兩界通風。","兩邊船隊從此互報風向。山裡的孩子起風時聽得見潮聲。"],
+["case-555f5bd8f924","半隻腳的買家","蹄鐵攤前只有半隻蹄印，另一半踩在彼界的草市。兩個攤主都說馬瘸的是自己這邊。","把兩邊的蹄印拓在一張紙上。","你找出一根橫跨兩界的刺，馬第一次踩出完整的圓。","請兩位鐵匠同時舉錘試音。","兩半蹄鐵合成一聲，馬循聲奔去找主人。"],
+["case-700a29897e0a","守獸","一群獸踩平兩界之間的距離。","跟隨遷徙。","一夜越過兩界，故鄉卻薄得只剩一條線。","找回被踩扁的家。","屋子慢慢撐開，炊煙先從瓦縫裡冒了出來。"],
+["case-79fbc1bf4922","險地","一隻巨蚌含著兩地的潮。","趁退潮，看內壁的珠光偏向哪一邊。","蚌壁照出兩個退潮的月亮。","讓牠吐出一小片能交換雨水的殼。","一片薄殼落在旱岸，那頭的雲便少了一朵。"],
+["case-8ba7e5f07245","搜集","蜜潭和鹽泉輪流占用一個洞口。","借濃淡交界收晶。","晶粒半鹹半甜，輕輕一碰就分開。","替遷徙獸群錯開飲水季。","獸群不再爭飲，採晶人卻得等下一次交界。"],
+["case-9b4379659e6b","逆著寄的皮襖","一界的羊寄來一件皮襖，指名要給另一界的狼。狼販捏著襖袖，怕同伴笑他。","翻開衣領讀羊毛織成的字。","這是還給當年把小羊叼出雪堆的恩人，狼當街穿上。","請販子把衣襖墊進待產的窩。","狼崽出生第一晚，枕的是青草味。"],
+["case-b29b759d53a4","守獸","一條赤鱗蛇身上的每道傷，都會出現在彼界一群幼蛇身上。","改用泥模取甲紋。","泥乾時，幼蛇身上連一道新痕也沒有。","跟去異界等自然蛻皮。","蛻皮送到手裡，這裡的蛇已長大一輪。"],
+["case-d2bd3fda48fe","搜集","另一界以火山為心。","令它跳慢一息。","彼界的鐘漏了一拍，熔流在掌下稍停。","送它一場冬眠。","山睡著了，另一界的人也夢見厚厚的雪。"],
+["case-e71e6eb1a83f","險地","銅脈在另一界是語言。","敲出由一到十的節拍，試著教對面數數。","銅響到第十聲，彼界傳回一聲稚嫩的十一。","把點火的畫面送進銅脈的夢裡。","銅色燒紅了，另一界的人開始用火光交談。"],
+["case-f21a89495a52","搜集","冰縫來回交換兩座雪峰。","讓一座雪峰固定在原地。","一峰定在原地，另一峰每季都要獨自遠行。","讓山民跟雪走。","兩村在雪中相逢，各自認出了對方山上的路。"],
+["case-f8d56d0bbefe","行商","巢外有另一片重力。","換翼練飛。","兩對翅膀各自學會了一種新的下墜。","讓崖壁改向。","山壁成了平地，原來的巢反倒懸在頭頂。"]],[["case-0bda0b183044","守獸","小徑盡頭是獸的返鄉門。","拆樁開門。","群獸奔回故山，路標從此空了一截。","立雙向路碑。","人也能進去，第一夜就有獸回頭。"],
+["case-131de10281e0","行商","蜜價按失蹤者數目升降。","追問舊債。","帳末記著失蹤者家裡欠的藥錢。","開無名義倉。","門前多了幾只空碗，沒人問姓。"],
+["case-13216ed9934b","遺骸","地縫吐出礦難名牌。","保留原次序。","名牌次序還原了誰先上井。","照逃生位置還原。","最後一人倒在扶梯旁，手還朝著裡面。"],
+["case-290b8badb6bb","遺骸","橋工的手印刻在對岸。","從對岸朝這裡搭好最後一段橋。","最後一板倒扣，兩枚掌印剛好相合。","交還橋契。","橋工後人收回契書，先問從哪裡動工。"],
+["case-45630cf5ce89","行商","樹契規定，老樟每年得交出一圈年輪抵息。","終止樹契，讓老樟保住往後的年輪。","老樟頭一次長出不欠人的年輪。","把仍然有效的樹契傳給下一位接手人。","樹契轉綠，新主人得年年回來。"],
+["case-645899b43af4","險地","前隊插下的鐵釘已長成礦花。","留釘保逃生線。","迷路的後隊摸著鐵釘爬了上來。","改掛新繩取花傳下分礦法。","徒弟捧著礦花，認出了師父說的三層色。"],
+["case-6acd77dbd499","搜集","蜂群三年才封好一片蜜脾。","先向養蜂人問清從前的採蜜路線。","蜂路止在早已收荒的藥田。","把這片蜜脾留給新蜂后。","新后出房時，還有一脾蜜等牠。"],
+["case-83268532d569","守獸","神獸卸職後仍守殘殿。","陪神獸最後巡一次山。","牠認真走完每個哨點，回來才躺下。","解下神獸身上值守用的鈴。","鈴一離頸，牠便朝從沒走過的山外去。"],
+["case-8f8ce7397801","守獸","斷崖刻著蜂王逐客令。","請舊主撤令。","老蜂王抹去一道蠟印，群蜂仍在觀望。","喚回散群。","遠蜂聞香歸來，擠在界外不肯進。"],
+["case-a118ade1ca74","險地","窄橋一次只容一人過，每人都得交出一段回家的記憶。","棄橋改坐渡船。","橋下多出一葉舟，渡客得等水緩。","由你代所有人交出回程的記憶。","最後一人上岸，你忘了來時的路。"],
+["case-d9b2732b51a7","搜集","舊窯的三個風門只剩兩個能用。","照先師口訣復原焦炭。","第三道風從磚縫補上，炭心又響起熟悉的脆聲。","留冷窯採新生霧菌。","霧菌長滿舊爐膛，老師傅的火候再無人試。"],
+["case-e680151ecb9b","遺骸","獵戶用煙色標出的藥岩如今是墓地。","挪煙到下風處採浮粉。","細粉隨煙落進掌心，墳頭的土沒有動。","請後人取出埋藏的舊藥罐。","後人擰開舊罐，裡面有一張家傳的方子。"],
+["case-ed3789450aa4","半截礦歌","老礦師只教徒弟唱上半闋。你在舊鑿子的長短上看見了下半闋。","讓孩子依長短敲出缺句。","老礦師唱不下去了，那是亡妻喊他回家的調子。","把鑿子發給眾人合敲。","每人只敲一聲，山壁便按節拍落下一行砂。"],
+["case-f96f361e7283","行商","買賣雙方隔著五十年。","按舊價履約。","半世紀的利息被抹去，貨照舊送到。","傳信取消。","舊主人再也不用等，今日卻少了一件遺物。"],
+["case-0043ea123df8","搜集","供灰盛滿無人許過的願。","把供灰撒進山風裡。","風吹過千戶窗前，誰也不欠神一個願。","種下無願苗。","花開無香，山裡沒人再來求籤。"],
+["case-12d2719f91a3","遺骸","地底熱氣把礦工足跡燒成琉璃。","磨平傷腳的邊緣取粉。","腳底不再流血，琉璃粉裡閃著足紋。","保留腳印讓山風替它退火。","風過百回，前人的鞋底依然清晰。"],
+["case-3cafdc25282d","遺骸","每塊石頭記住一個死法。","順流洗石。","水聲蓋住慘叫，岸上再無舊事可問。","留下一塊為戒。","行人每到那塊石前便收緊腰繩。"],
+["case-3e5a2b386866","搜集","石縫長出微小群山。","割一峰帶走。","袖裡多了一座山，石縫少了一場雪。","等山自己崩落。","碎石落掌時，竟響起極小的雷聲。"],
+["case-4341a18d3b26","險地","亂石依恐懼排陣。","放棄替自己預留的退路。","你不再找來路，石陣便散了。","把出口讓給迷路者。","那人走出去以後，石頭又朝你圍攏。"],
+["case-45b34556691c","守獸","石獸每醒一隻便添一山。","讓牠遷徙。","牠走過的地方，一路起了新山脊。","令群山同眠。","地勢不再變，石獸也合上了眼睛。"],
+["case-54134fa39ec1","行商","香火攤兌換畏懼。","把攤上的恐懼送回各人夢裡。","眾人記起怕，終於肯在風起時撤營。","讓山不再顯靈。","香客漸少，膽小的也敢獨自過山。"],
+["case-58914ca013dc","守獸","飲霧獸將病霧吐成珠。","替牠散去食霧的天職。","牠空著肚子望了望山外，第一次自己選路。","保留一處讓牠餓時自願來吃。","珠子來得沒有定時，夜裡偶爾聽得見咀嚼聲。"],
+["case-7113bc45b09d","險地","霧散則全谷失名。","留路不留名。","眾人都能回谷，無人說得出谷名。","關閉自己的神識。","你摸著石壁走完了這條走過百次的路。"],
+["case-a5a5f4eda84a","山的背面","山背像紙一樣往下捲。守山人抓著紙角說「我一鬆手，山就沒有背了。」","在紙背寫下第一條下山路。","紙重新展開，有人從從未見過的村子走來。","把兩個紙角接成環。","守山人鬆了手，行人從此要繞一圈才到家。"],
+["case-c3cc3c2ff74a","遺骸","無名神像裡有凡骨。","查明神像中那位凡人的本姓。","他以本名回鄉，廟裡空了一尊神位。","讓遺骨留在山裡，不立名碑。","山路還有人上香，香爐旁不再刻字。"],
+["case-e11df003a70d","行商","商人收購霧外的地平線。","讓商人借你的眼睛看一眼霧外。","他看了一眼就退了定金。","讓道路自行延長。","商隊走了十日，天邊仍舊那麼遠。"],
+["case-ed54b53bb86e","搜集","整片岩壁因採礦聲失眠。","讓落石自行鬆出礦砂。","石砂落得很慢，岩壁終於睡熟。","用一夜無聲換山開一次裂口。","清晨山張了一次口，等工具送來便閉上了。"],
+["case-056477971632","搜集","霧外的山脊只有背面。","翻轉視線。","山脊迎面而來，來路消失在眼角。","送去一個影子。","它有了向陽的一面，你腳下空了一塊。"],
+["case-35b63392035b","沒有正面的錢","兩邊都只收刻山的一面，錢一過界便只剩水紋。渡商手裡攥著半船人的路費。","讓兩邊同時拓印一枚錢。","印痕拼成一幅山水，兩岸改認同一張船票。","讓船沿界線航行。","錢立在船板上，第一船人各自看著家鄉上岸。"],
+["case-365deb4670e6","險地","霧滴各包著一座縮小的山。","從山外取霧。","山裡的雨小了，牧人抬頭望向你。","進山等一季雪融。","雪線退盡時，袖口沾滿了小山的春泥。"],
+["case-5d4d25af24c6","遺骸","地隙交換兩界重力。","讓正在墜落的城市回到原來的地基。","城落回地基，礦井裡的石頭卻向上飛。","讓礦車運走天火。","天火裝滿一車，兩地的雪同時融了。"],
+["case-5e486dbd3049","搜集","一塊山鐵在兩界交替變重。","趁輕分爐。","鐵一分開，兩邊的爐架同時彎了。","以彼界沉錨壓穩山橋再取鐵屑。","山橋穩住，橋下落了一捧熱鐵星。"],
+["case-88d74afa67c4","遺骸","雷先到另一世。","請另一世的自己引開雷電。","你平安過雷，那個人鬢邊白了一片。","先告訴另一世的自己雷會落在哪裡。","兩個你同時退開，地上留了兩個焦圈。"],
+["case-893f4e828345","輕如一人","山門秤顯示你多帶了一人，另一界的送葬隊卻抬著一口空棺。","把秤盤轉向彼岸。","棺中落下一身礦衣，送葬的人有了可埋的東西。","把秤砣放進空棺。","兩界同時響起下葬的號子，礦門終於放行。"],
+["case-9aa267ed20e6","守獸","別界的礦工每鑿一下，痛的都是你的骨頭。","讓礦工也感受你身上的疼痛。","那頭的礦工捂住膝蓋，終於停了鑿。","把礦脈抬成禁止開採的山峰。","你的骨頭不再響，彼界卻多了一座禁採峰。"],
+["case-b7ea896eb27d","守獸","腳下的礦在別界是山神的牙。","把鬆牙取走換山安眠。","山神不再磨牙，山村一夜好眠。","補成磨面借牙粉製器。","每逢山神進食，石槽裡便積一層白粉。"],
+["case-b88e23664125","行商","澗底只接納被捨棄的路。","從澗底接回一條廢棄的路。","失去的老路重見天日，新路沉入水底。","讓人可以沿著舊路往返。","兩岸行人都能回去重選一次。"],
+["case-ceb93a52cd28","行商","岩鹽正吸走另一界的海。","送回最鹹的一層復潮。","潮線回到海堤，山上只餘淡鹽。","打開岩孔讓潮水在兩山間來回。","兩山之間從此聽得見海。"],
+["case-fe750bbef902","搜集","兩界的狼群靠彼此的嗥聲辨認方位。","讓此界的狼群暫時安靜。","這邊的狼群隱入林中，彼界失了座標。","讓彼界的回聲提前傳過來。","你還沒聽見狼叫，對岸已亮了接引燈。"]],[["case-0935eabbcf3d","途中見聞","從龍鱗上的水痕看來，商號正把雨水當作貨物販售。","循貨找旱鄉買主。","買主把空水缸排到了村外。","逼商號立刻把囤積的雨水放出來。","暴雨傾在商號屋頂，旱鄉仍是晴天。"],
+["case-0bd1c0778a71","遺骸","鏢單上的死者仍在收貨。","追查冒用死者姓名收貨的人。","有人套著死者的舊袖，正往收貨簿上蓋印。","先護住真正的貨主。","真貨主出了後門，堂上仍有人用死者的名字應聲。"],
+["case-1898bb47fecc","險地","沙洲只留在祖輩口述中。","補全舊圖。","祖父說的歪樹落在圖上，兩村的邊界都得重畫。","讓它隨水。","老人還能講出洲上的路，孩子只能朝水裡望。"],
+["case-2ffbdb4625a1","險地","河底鹽晶折出水妖行蹤。","遮住晶面，只留一道窄縫辨路。","晶面暗了，水妖帶著幼崽安全游過。","先問水妖要一條彼此避讓的採路。","牠在江底劃了一道彎，兩家從此分時過灘。"],
+["case-524282802f98","途中見聞","破帆上長出能聽謊的耳朵。","借給蒙冤人作證。","誣告人一張口，整面帆都捲了起來。","讓帆先聽自己的船主。","船主說從沒怕過水，兩隻耳朵立刻紅了。"],
+["case-5e0847da9378","途中見聞","香火引來吃願的小蛇。","護牠吞掉惡誓。","蛇打了個飽嗝，發誓的人放下刀。","追蹤供香來源攔住飼主。","供香斷了，飼主趕來找他餓瘦的蛇。"],
+["case-66cf19deb6a4","途中見聞","潮水帶來沒有重量的銀。","熔開銀子，查出欠債人的姓名。","銀煙排成一列姓氏，末尾還有孩子的小名。","拿銀子去夜市，替船客贖回聲音。","船客一開口，先喊了三聲自己的名字。"],
+["case-c55b3c91a99f","守獸","一捆纜繩有蛟鱗在逆長。","解開最早的死結替蛟蛻皮。","一條濕亮的新蛟滑入江中，老繩只剩半截。","追到繩廠辨別哪批貨偷用了活筋。","浸水後會縮的那批纜繩全被收了回來。"],
+["case-e7bbe2be314b","行商","失竊的鏢貨竟在市上公開拍賣。","出示封條。","滿場安靜下來，主持人悄悄把手伸向後門。","扮成買家參與競價。","你等到最後一輪，終於看見誰在替貨抬價。"],
+["case-2ef6e3fe15e8","險地","每開一櫃便放出舊疾。","保留藥櫃原有的封條。","櫃上又貼一道封條，孩子仍不知道祖輩患過什麼病。","請病家共同告別。","一家人逐個說完病痛的名字，抽屜安靜下來。"],
+["case-51462777dfb4","行商","地契隨沙洲漂移。","交給船民。","船民把地契繫在桅上，隨洲遷居。","追源頭的村。","上游村莊拿出一張只剩半邊的舊圖。"],
+["case-53bbf24397f9","險地","驛燈召來前代車隊。","接過一車。","一輛車停進今夜的院子，貨上還有前朝的雪。","領全隊過界。","燈火一站站亮起，舊車轍終於出了河灣。"],
+["case-60867ac1b5d8","留給妹妹的船","老艄公每過一次江，就在船尾替妹妹空出一席。一隻滿臉白毛的猴子替他剝花生，殼全堆在腳邊。","把兩岸舊渡牌拼給他看。","他認出妹妹嫁去的新村名，第一次在對岸下船。","讓猴子拿船票領路。","牠爬上墓旁的樹，樹枝上繫著幾十年沒用完的回程票。"],
+["case-78d607311567","遺骸","舊村骨罈露出水面。","把露出水面的骨灰罈一起遷往高處。","骨罈一起搬上高地，兩鄰又排在了一處。","依舊門牌安放。","空地上照門牌排回了一條早被水淹沒的街。"],
+["case-7c2c0ad4522b","守獸","藥貓守著最後一位病人。","讓藥貓進入病人的夢，好好道別。","貓鑽進病人的夢裡，兩個老夥伴又曬了一會太陽。","讓藥貓結束守候，離開病榻。","牠舔完最後一根指頭，輕輕跳下了床。"],
+["case-95908317c0d3","遺骸","驛卒倒在路邊，手裡緊握著一封交接信。","找驛卒的後人。","後人接書，先把路邊那座舊亭修了起來。","照信裡的囑咐撤掉驛站。","最後一塊站牌卸下，送信的人繞路過山。"],
+["case-9e8716fd51e8","途中見聞","沉箱內是祖輩抵押的壽數。","均分給後裔。","每人只多了一個春天，堂上難得坐得齊整。","先替最早的債戶解契。","第一戶老人睜開眼，後面的人還捧著空契。"],
+["case-a14901cfdb38","父親的水尺","新河道離舊埠一里，船匠的兒子仍日日去舊埠看水。你發現他量的是樁下的陰影。","陪他守到正午再量。","影尖落在老河床最深處，他找回父親沉下去的工具箱。","把影長記在新埠的第一根樁上。","孩子們學會了在枯水季找淺灘，不再等他帶路。"],
+["case-a37b68fa1d11","守獸","老馬替亡主走最後一程。","放牠認路。","老馬走到一株乾樹旁，等人下來替牠鬆鞍。","把驛鈴交給下一匹馬，讓老馬留下。","新馬帶鈴上路，老馬第一次留在院裡吃完草。"],
+["case-aa5e0db7649f","行商","老船匠留三個船鈴只響兩個。","熔啞鈴驗舊銅。","鈴肚裡融出兩色銅，還有一粒沒裝正的舌。","請女兒示範逆風裡的第三聲。","她背風輕輕一搖，第三聲從船尾傳了回來。"],
+["case-aabe41ddc500","搜集","河沙埋著兩代縴夫的腳板印。","按步幅篩出修橋砂。","老腳印裡的砂最密，經得住重車。","移沙留一段給徒弟學落腳。","徒弟踩進小一號的腳窩，才知道師父當年多小。"],
+["case-c01ba2464c6c","途中見聞","舊碼頭木板會喊出逃船者。","拆板保後人。","喊聲停了，逃船名冊也隨木屑散去。","把喊聲送回曾被棄下的岸。","對岸回了一聲在，遲了整整一代。"],
+["case-e0d5f5d515ac","搜集","驛袋遲了兩代。","交給收信人孫女。","她摸著信封說，原來祖母也有人這樣喊她。","退往原籍。","老宅換了主人，回信仍按舊址寄來。"],
+["case-fd8ec1404f7c","途中見聞","老艄公遺願是葬進仇家的河段。","請兩家同行。","兩家分立船頭船尾，同時撒了第一把灰。","送骨灰順流自選。","一股回流捲著灰，在兩家門前各停了一會。"]],[["case-31663c02bb70","凍土下的尺","老軍醫的徒弟用肘量墓間的路，說師父下葬前要他記住的就是這個長度。","請各營遺孤各量一次。","最短的手臂剛夠摸到下一根引路樁，孩子們能自己來了。","把尺寸移到藥田上。","田壟之間恰好能過一副擔架，徒弟終於知道師父要他救誰。"],
+["case-3288841ff16c","寄放的鐵鍋","三戶人拿著同一張當票的抄本，來贖一口底上補過三次的鍋。","按新舊補丁分辨借用次序。","原來是逐戶接濟，鍋傳給剛搬進村的人。","問每戶人記得的最後一道菜。","三桌人湊齊一鍋湯，誰也沒提要把鍋拿回去。"],
+["case-274b9fe342ba","搜集","空帳篷長出故鄉的麥。","收種播四方。","遠方麥穗各自成熟，收割時都有故鄉的香味。","留一席故土。","那一小塊土地年年有人來坐上一會。"],
+["case-3446e79bb395","不再生角","城門每缺一枚釘，角獸頭上就長出一根角。舊城已空，牠連低頭喝水都辦不到。","把城門拆成水槽。","角一根根脫落，第一槽水映出牠原來的臉。","保留城門，把守護之責分給每戶門閂。","角變成幾十聲輕響，孩子推開自家的門接牠喝水。"],
+["case-3d2a5978f7d8","搜集","北風帶來未打之仗的碎鐵。","熔成犁。","第一道犁溝裡滾出一顆沒射出的箭頭。","送回風口。","碎鐵逆風飛去，風的那頭傳來鐵匠停錘的聲音。"],
+["case-5fcc47a181ec","遺骸","山口豎著成千座墓碑，碑上的人都還沒出生。","撤去預先立好的墓碑。","碑倒處空出一片沙地，巡邏人第一次改了道。","讓路人在碑上改刻心願。","一塊寫著回家，一塊歪歪扭扭寫著開家麵鋪。"],
+["case-86c61d4b7a2f","第一個不躲的人","城外的箭雨總是追著閃躲的人跑。老婦在箭影裡晾被子，說她早就聽不見破風聲了。","請她教眾人跟著被影一起走。","箭追著空被單飛過山頭，村口第一次有人慢慢散步。","把箭的影子釘在舊靶上。","箭全停在空中，日落時落成一地乾葦。"],
+["case-91240fe9f973","遺骸","墳前兵器終年長鏽替亡者卸甲。","留全甲供祭掃。","全甲仍立在墳前，春雨裡又紅了一層。","採鏽入土讓草先長回來。","鐵鏽化進泥裡，草尖從刀口旁鑽出來。"],
+["case-a9e5086ec2d2","守獸","山獸吞下最後一聲戰鼓。","讓山獸把最後的戰鼓聲吐出來。","群峰回了一次舊鼓，從此再也沒響過。","教牠新聲。","牠在胸腔裡學會了模仿春雷。"],
+["case-aa36a3283b7f","搜集","古戰場只在停戰時開花。","摘下花蕊封存一日安靜。","瓶裡留著無人拔刀的一日，陣地上只剩空萼。","任它結種沿邊界蔓延。","隔年邊草間開出長長一線無人耕過的花。"],
+["case-b4d6161ec7b6","行商","每把刀都要一個敵人才肯入爐。","把怨氣鑄成自警刀背。","每次出刀，刀背先照見自己的怒容。","拆了兵符讓鐵回到農具。","熔爐裡沒了敵我，村口多了幾張一樣的犁頭。"],
+["case-b906a5efdc23","行商","商人收盡邊境的寒冷。","留一冬。","一場雪保住來年的墒，商人的手少冷了一分。","任兩地換季。","有人在雪裡初見桃花，有人在夏夜生起第一盆炭。"],
+["case-bd82549b3815","險地","寒風一停病馬就能站。","解下迎風幡，用幡繩扶病馬站穩。","風聲一停，牠前腿發抖地站了起來。","留幡改向讓冰雪融成飲水。","雪水滴進槽中，牠臥著喝完了第一口。"],
+["case-c8bafea8c20b","險地","北風替世界維持國界。","平息北風，打通兩國的道路。","兩岸的路終於碰頭，舊哨兵還在習慣性地查證。","讓它只吹在記憶。","只有走過那場仗的人，過山口時還會裹緊衣裳。"],
+["case-f222f2274ba8","行商","攤上只賣故鄉的方向。","拆羅盤。","人人都得自己問路，攤主先迷在了岔口。","分出通向明日的針。","有人收起朝故鄉的那根，朝明天走了。"]]],"2":[[["case-9d5cf2a78207","途中見聞","兩隊人從同一口井拉出夏日井水和冬冰。冰下有人敲著去年失蹤的街坊慣用的暗號。","沿井壁下去，把困在去年冬天的街坊帶回來。","街坊跨出井口，去年的風雪也跟著回來了。","先隔開冬夏兩股水，供應全城。","城裡有了水，困在冰下的人卻得等到春分才能出來。"],
+["case-a0a36f5c5f48","霜上的蹄書","一隊無馬的蹄印踏上雪坡，每經過一座墳，就多出一行小字。","沿蹄印倒讀。","原是家鄉的菜單，軍魂一路點著想吃的飯。","在第一座墳前寫下今日的米價。","字跡全改成了家書，問今年夠不夠吃。"],
+["case-c3a82525032a","石頭生鏽的夜晚","石牆滲出鐵鏽。你拿刀去試，鏽痕竟從牆上爬回刀背。牆腳埋著一截卸甲的腰帶。","借銅鏡反照鏽痕。","鏡裡露出一隊卸甲的兵，鐵粉落滿窗臺。","把刀插回空鞘等天亮。","鏽水流成字，交代了熔兵的日期。"],
+["case-03963cfa616f","搜集","舊戍樓把油留給最後一個守夜人。","按更次取燈花。","每一更只剪去一點焦蕊，老兵的燈亮到了天明。","讓徒弟吹熄第一盞不再用的哨燈。","黑下來的那扇窗後，終於有人可以睡個整夜。"],
+["case-05652fab5861","途中見聞","陰兵只認上一朝節符。","偽作接防。","陰兵卸甲，節符在你手裡沉甸甸的。","找末代將軍的後人。","後人念出家書，全營同時立正。"],
+["case-0b20bef5b7b1","途中見聞","風口的墳都朝錯方向。","依遺書改葬。","墳朝故里移正，眾人終於看清背後的箭孔。","讓家人知道他們曾為敵軍帶路。","有人收了祭品，有人照舊替他們斟滿酒。"],
+["case-184ea8bbef2b","途中見聞","祖輩的巡路暗號已成盜賊口令。","廢掉舊路。","盜賊失了近道，巡隊也得多繞一座山。","教巡隊聽出缺失尾音。","答聲短了半拍，守兵在夜裡按住刀柄。"],
+["case-28b9d8557067","行商","舊甲內襯是家書。","贖回信。","信交到家人手上，墨色已被汗浸得發白。","邀買家同行送達。","買家親手拆下內襯，才發現信是寫給他祖父的。"],
+["case-2e1272623707","險地","每剝掉一層壁畫，大殿就回到更早的朝代。","讓大殿停在火災前。","你保住滿堂彩繪，火種已在燈下。","繼續剝除，回到大殿初建時。","殿只剩幾根新柱，工匠還在爭屋脊的高度。"],
+["case-32b88bff4354","守獸","門獸無人可守。","開門讓牠選主。","牠繞過所有伸手的人，選了門外的乞兒。","拆門還牠自由。","牠走了兩步，才發現不必回頭等令。"],
+["case-3c154203a98e","守獸","關獸仍認敵國旗號。","告訴守關獸，朝代早已更替。","關獸低頭嗅了嗅新印，慢慢讓開。","送舊旗出關。","牠追著最後一面敵旗，走出了守了一生的關。"],
+["case-4fa5ef3a9a15","遺骸","祖孫三人先後穿過同一套盔甲。","請三家依營籍替遺骨做記號。","三面小旗立在一起，甲片上的修補痕跡連成一條線。","將三代人穿過的甲帶回家鄉。","空甲擺在堂上，三代人的肩印一層疊一層。"],
+["case-5bbc3d863025","途中見聞","舊護衛契仍索命。","請後人接手護人。","後人接過腰牌，問清了要護的是誰。","把誓約還給已死的僱主。","墓前契紙自焚，護衛終於敢睡了。"],
+["case-5ef146f9116b","守獸","營犬等所有人歸來。","收起軍營裡最後一頂帳篷。","最後一角帳布落下，牠才知道隊伍已經散了。","帶營犬到退伍士兵的新家走一遍。","牠每到一家便搖一次尾巴，走到最後已經很慢。"],
+["case-6866b9c20685","險地","殘旗裡縫著一條回鄉道。","拆線給傷兵裹傷，讓後人帶路。","旗面失了舊路，帶路的孩子卻一個彎也沒轉錯。","臨摹整面旗保留避亂記號。","摹本留給遠行人，原旗上的藥布仍能救急。"],
+["case-6e3c271b5228","途中見聞","證人只在夢裡能直言。","公開夢境。","證詞傳遍滿城，夢裡的私語也傳了出去。","讓受害者私下詢問。","她問完最後一句，親手替他掖被。"],
+["case-70d8bbbf385f","險地","密室比外界多一天。","讓外面的人也過這多出來的一天。","全城多過一個無名的黃昏。","任它消逝。","屋裡最後一盞燈和那一天一起滅了。"],
+["case-7dbae896b113","搜集","關磚刻祖輩役期。","取下刻有役期的磚還給家人。","家門口多了一塊刻著歸期的舊磚。","復建無兵之門。","城門重立，門洞裡只有來往的腳步聲。"],
+["case-7f43cf7c20af","行商","已經亡國的關卡仍憑通關符收稅。","找到舊國庫，退還已收的稅金。","舊庫底還有退稅的零錢，領款人卻換了三代。","把通關符換成返鄉文書。","舊錢不退，後人過關再也不用說是從哪裡逃來。"],
+["case-821e20bc6559","搜集","符紙受潮只剩學徒塗改。","沿錯筆取墨保留正稿。","原稿透出來，最後一筆偏偏是徒弟寫對了。","展開夾層留下還能練習的字格。","字格一晾乾，就有孩子蘸著水練字。"],
+["case-83adc0838a01","遺骸","守關者與攻城者共葬。","恢復姓名。","兩個名字並排刻好，兩邊都有家人來認。","留共同碑。","碑旁只有一碗酒，兩家輪著斟滿。"],
+["case-8438f899de4d","守獸","畫獸被畫家囚在陰影。","補路放牠。","牠沿著新路跑出畫框，爪上還帶著墨。","尋畫家撤印。","老畫家顫著手收印，畫獸才肯回頭。"],
+["case-8a0798bdbb0e","行商","買畫附送畫中地契。","還田給畫中人。","紙上田壟展開，農人把地契摺成斗笠。","讓畫卷自述。","畫軸徐徐展開，先講了前任買家的欠收。"],
+["case-911fc7a2efc8","認錯的口令","守寨狼把鬍子花白的降將按倒在地，卻讓他十歲的孫子進了寨。","讓祖孫交換斗篷再喊口令。","狼認的是衣領上的奶香，老人承認自己當年也餵過牠。","請孩子唱全那首兩軍都會的童謠。","狼伏在兩座寨門之間，兩邊的老人接上不同的尾句。"],
+["case-aff9dcf08f49","途中見聞","三卷軍史結局相反，只有鼓點都在半夜停下。","循鼓點重演當夜的撤軍。","當年被當成逃兵的人，原來是奉令撤離。","停筆請倖存者親口說出鼓聲停下後的事。","人們聽見了倖存者的話，三卷軍史卻都留下同一頁空白。"],
+["case-b0612abf7efe","險地","風沙只放行無家者。","除去營界。","營地失了邊界，風沙也找不到能攔住的人。","借出自己的家。","風沙讓你過去，屋裡第一次亮著別人的燈。"],
+["case-b5382e7e5ca1","遺骸","死者在畫外看著自己。","把生前的氣色還給畫中的人。","死者看見紅潤的雙頰，摸了摸自己的臉。","擦去錯畫的一生。","牆上空了一生，牆外的人長出一口氣。"],
+["case-c4b6cb22d867","遺骸","枯井壁有歷代水痕。","照最後水位尋遺村。","舊水線盡頭露出倒扣的瓦盆。","續記旱年。","空白的井壁上添了一排沒有水的年份。"],
+["case-d0dea87b9b9b","途中見聞","老獵手把末次失手刻作絕技。","還原傷亡警後人。","刻石下方多了遇難者的名字，絕技再無人學。","把失招教成撤退法。","他失足那一步，倒救了下一隊獵人。"],
+["case-d7143e468f69","途中見聞","師祖把敗陣藏成遊戲。","照錯法教徒找破綻。","小徒一眼看穿，反把你困在棋局裡。","拆成無害習題。","人人過關，沒人知道師祖輸給了誰。"],
+["case-dc32d029d5c2","途中見聞","村頭醜像是救村的叛將。","還原樣貌與罪名。","像旁並列救村與降敵兩行字，香火少了一半。","請被救人各塑一面。","一圈泥像，有的在笑，有的還沒敢睜眼。"],
+["case-e16fc1fc6c8d","途中見聞","屍骨依北斗排列，挪一具就有後人聽見家書。","依遺骨的隊列重演最後一仗。","最後一道軍令重現，守將也被牽連進來。","按籍貫重新合葬遺骨。","家書一封封響起，失蹤者的後人終於知道該往何處祭拜。"],
+["case-e96af6655b1f","險地","祖爐和新爐把同一塊礦煉出不同聲音。","留下音樣供後學辨材。","兩聲輕響各藏一爐火候，學徒得蒙眼分辨。","合爐保住兩批幼器。","兩批幼器熬過了淬火，此後只發一種聲音。"],
+["case-1911e5e42408","險地","碑林向四方倒下。","扶正石碑，保住碑文。","碑林立住了，行路人仍得繞過山谷。","讓倒下的石碑鋪成新路。","鞋印一層層蓋住碑文，兩村第一次通了車。"],
+["case-5f4a9ee50972","遺骸","門內傳來自己的葬禮。","留下一句話。","哭聲停了，有人笑著罵你連這時也要插嘴。","讓葬禮繼續。","他們開始講一些從沒當面說給你聽的事。"],
+["case-6838a0291ebd","守獸","碑獸用身體補最後一字。","把最後一字留白，讓碑獸離開。","碑底留個空，獸把腳從字裡拔了出來。","借眾人之影成字。","字只在日出時齊全，眾人約好明早再來。"],
+["case-7fe2b684b554","遺骸","碑上死者請求被忘。","保留生平不留名。","後人還講那個故事，再沒人能喚住他。","交還空碑。","白石照見一個越走越遠的背影。"],
+["case-c7b15785adc0","搜集","斷簡靠吞新字續命。","餵它當日收據保住古墨。","古墨復黑，今日交貨的人卻少了憑據。","讓舊字自然退色只留竹骨。","竹簡一片片亮起本來的淺黃。"],
+["case-f0dc1830c296","行商","商人出售永不被開啟的祕密。","銷毀鑰匙。","鑰匙碎了，祕密也不必再賣給下一人。","將祕密拆成幾則謎語。","村裡各猜一半，竟湊出了好幾個結局。"]],[["case-5e6d3eb736f2","險地","樑柱全靠藥藤纏在一起，取藥可能壓垮屋頂。","先架一根橫樑撐住屋頂。","藤鬆開時，木架吱呀一響。","從窗外用繩吊出藥材。","藥籃過窗，藤還吊著半間屋。"],
+["case-dc33d940a2c5","傾斜的沙盤","沙盤上的小人往東倒，殿裡的人卻往西滑。有人正要扶正沙盤。","把散沙壓在西側。","眾人站穩，東庫的門卻沉進地裡。","先清空盤中的小人。","偏殿緩緩翻轉，露出本該朝下的排水槽。"],
+["case-ec950bc19bed","險地","石階一沾到血就延伸，傷者一直走不到盡頭。","讓草偶代替傷者走一回，量出路程。","草偶走爛了兩雙鞋。","抹去傷者受傷的記憶，讓他走完石階。","他到了頂，卻忘了為誰受傷。"],
+["case-0a7e1e932134","守獸","藥獸吞下無解之毒。","借牠試方。","藥獸吐出黑沫，終於肯再喝一口。","讓牠帶毒冬眠。","毒隨呼吸慢下來，得等春天才知道結果。"],
+["case-0b665436e35b","險地","井繩繫在前世腰間。","剪繩止墜。","腰間一輕，井下那人漸漸遠去。","沿繩認回舊身。","你伸手扶住了一副從前用過的肩膀。"],
+["case-21666c1eff43","行商","一桶熱泉能替病人緩解一天寒疾。","替病人把泉水留到冬天。","第一場雪裡有人捂著桶睡熟了。","向相鄰的泉眼借一股熱流。","鄰泉涼了三日才回溫。"],
+["case-235040eedbb1","行商","運費照台階算。","修斜道合運。","車到得快了，挑夫少接了一半活。","分站交接。","藥包過了六雙手才到山頂。"],
+["case-2479807b5dc9","遺骸","懸空衣冠無骨。","倒掛衣袖，召回舊袍主人的魂魄。","衣袖鼓起，終於有人來穿這件舊袍。","追趕落地的魂。","魂魄一路跑回了生前的臥房。"],
+["case-2c25d0224cd2","途中見聞","經聲使牆向內收窄。","倒念疏散眾人。","末人剛走，石壁便嚴絲合縫。","停聲看牆後佛像。","佛像雙手正撐著另一面的牆。"],
+["case-2d4f84b612a0","途中見聞","鏡裡惡念主動招供。","與它換位辨真假。","鏡外的你先一步改了口供。","封住鏡背救出前一人。","前人得救，你的倒影留在了裡面。"],
+["case-2ef784ebec5f","途中見聞","魔魂避開鎖影。","借月光重編枷鎖。","月缺一角，魔魂只能退至簷下。","用自己作餌，引魔魂暴露當年封印牠的是誰。","你肩上中了一爪，封印者也現了形。"],
+["case-36898a871ae3","險地","泉眼下連病房。","分出一股泉水，減輕病房承受的水壓。","病榻下的水聲輕了。","暫時凍住泉眼。","水止住了，床腳卻結起薄霜。"],
+["case-3ec2ad62aaf5","遺骸","泉底仍冒亡者的呼吸。","找出死者最後看過的那戶病家。","老人一聽便認出大夫的喘聲。","封存醫囑。","竹筒每夜還會提醒人按時服藥。"],
+["case-4af07aa09f63","途中見聞","古井把願望鑄成錢，每取一枚有人便忘掉許願初衷。","潛入井底，循呼喚聲找回許願人的姓名。","被叫到名字的人，終於記起自己為什麼許願。","只熔掉無人認領的錢，用來補井壁。","井壁合攏，最後一段無人記得的往事也被封在裡面。"],
+["case-53b5d8c15af7","行商","藥商願以痛感換丹。","親自感受這股痛，查出是誰的病痛。","指節一疼，你認出了丹師的舊疾。","把痛封回丹中。","丹色轉暗，買主伸出的手又縮回去。"],
+["case-57436d0df4c3","遺骸","足跡只上不下。","在石上補刻回程的路線。","最後一級下方多了個小小的鞋印。","掀開最末一級石階，查看下面的空洞。","空穴裡藏著整整一架繩梯。"],
+["case-58d561721e5d","途中見聞","壁畫見風褪色卻會顯出底稿。","搶救表層。","壁上儀仗仍在，底下的人無從考證。","只讓一小塊壁畫見風，露出底稿供人查證。","半扇風裡露出了抬轎人的臉。"],
+["case-5b1506c0a73a","行商","路引只賣半程。","把路引對折，拿去程當回程走。","折痕接回來路，只能返回原門。","接上別人的去程。","兩張引票拼成一程，你們得結伴出關。"],
+["case-5e631680f66e","險地","丹火焚燒服藥者的影。","斷影救人。","人醒了，腳邊還有一小截焦影。","引火逆查母丹。","火線一路燒回藥櫃最底層。"],
+["case-6391fed1b9d7","搜集","泉水引藥根倒生。","收集藥根上方凝成的水珠。","桶蓋凝著淡淡藥香。","把竹籃沉入泉底剪取藥根。","籃底的斷根又朝上彎。"],
+["case-69f710b9d84f","守獸","井蛟守著斷絕的水脈。","引入新水，請井蛟繼續守約。","井蛟試過三口，才肯繞上新泉眼。","讓牠離井。","牠走時把守了百年的水紋也帶走了。"],
+["case-793e3d46fab7","守獸","泉蛇分冷熱兩身。","引冷泉和熱泉合流，讓兩具蛇身重新合一。","冷熱相遇，蛇蛻空了兩層。","帶走熱泉裡的分身替幼苗保暖。","幼苗暖了，另半條蛇盤在冰裡。"],
+["case-8153ddb470ab","搜集","井底仍留古人汲水聲。","按聲尋泉。","水聲在乾井外又響了一次。","復原汲桶。","空桶升上來，桶底還在滴昨夜的水。"],
+["case-84a83730800a","遺骸","遺言列了未出世的病家。","封方等人。","後來求醫的人一報名，封蠟便自己裂開。","提前尋病源。","源頭被切斷，方上那人從未登門。"],
+["case-8f0f6ee309cc","途中見聞","第二層的呼救來自第一層影子。","追著第一層的影子走。","影子被你牽上來，樓下那人卻站不起來。","沿氣息逆查。","氣息盡頭有人正對空井學舌。"],
+["case-91c0e58a7932","搜集","敗丹在夜間變熟。","把敗丹封存到天亮。","晨起丹香完整，月色封在丹心。","拆丹驗火種。","殘丹不復，火種在刀尖跳了一下。"],
+["case-a95ef4e6b5b6","把柄的主人","一排刀柄都在喊價，最貴的只肯賣給從未用過刀的人。","借一雙學徒的手翻看刻字。","刃槽裡刻的是菜譜，第一次握刀的人照著學會切蔥。","請刀柄替自己挑主人。","它滾到一位失去雙手的老兵身旁，變成了碗底的托架。"],
+["case-be0880610fe8","守獸","洞鴞循舊乳名開門。","用舊日的乳名喚洞鴞開門。","牠開了門，仍等那個孩子回來。","教洞鴞辨認新的叫門聲。","新來的小徒也能把牠喚醒了。"],
+["case-d02332e89e70","險地","石筍長著會轉動的眼睛。","依石眼轉動的間隔畫出死角。","你把路線描在砂上，沒驚動任何一隻眼睛。","跟隨目光解開地下暗庫。","目光聚在腳下，庫門向上翻開。"],
+["case-dffe4b996ce1","守獸","一截劍穗替主人格擋每一次採切。","收劍入鞘等穗線鬆開。","鬆下來的穗線纏著一根細白的髮。","讓它試擋一滴融金找出斷口。","金滴穿過斷口，劍穗猛地縮了一下。"]],[["case-085d85f18279","途中見聞","學徒每走到高索中間便換手，紅繩長短和契上所列不合。","叫停演出，當眾量繩，要求班主改契。","契上補了實際繩長，整個戲班今晚卻沒了收入。","和學徒一起上台，兩人合力托索。","今晚平安收場，契書上的繩長依舊沒改。"],
+["case-115aed271a36","搜集","乾艙進水時藥布浮得比木頭高。","用分艙板慢慢撇取。","藥布平整地浮上來，箱子已沉到最底。","犧牲一道隔板先救沉箱。","箱裡的貨救回來，兩艙藥布卻混成一團。"],
+["case-167da465f3b9","途中見聞","船工共用一盞霧燈。","讓兩岸船工輪流舉燈，以手勢應答。","燈在兩岸輪轉，霧裡伸出一雙應答的手。","只留一條航道，減班讓兩岸輪流發船。","當夜無船相撞，末班客在岸上睡了。"],
+["case-1701244316fd","途中見聞","活魚艙逆流缺氧。","騰出糧艙換水。","魚活了，糧袋得攤滿甲板曬。","讓小船拖網護送。","小船搖到手起泡，活魚一條沒少。"],
+["case-1a274c2fcdb2","途中見聞","浮橋修完攔住大船。","改插銷定時開橋。","船過橋合，兩岸各有人守著插銷。","增纜讓行人改乘筏。","大船通行了，過橋人手裡多了根短槳。"],
+["case-5066aeb90e8d","途中見聞","夜裡有人穿過城牆缺口。","撒灰查腳印。","灰上兩排腳印，都只進不出。","在缺口設臨時關卡，記下貨物通行時辰。","更鼓三響，關前排滿挑空擔的人。"],
+["case-5278d069fedc","退潮的鋪租","橋下攤子只開半日，租單上卻記足一天。橋柱兩側都有人畫了自家的灶。","按水痕拆分早晚兩份契。","早市賣粥，晚市修網，兩口灶輪流生火。","沿橋孔查兩家送貨的船。","原來是一家人隔水分住，孩子坐送貨船去對岸吃晚飯。"],
+["case-560a71b9db4a","途中見聞","茶棚收貨暗號外洩。","調換空簍，誘竊賊現身。","空簍不翼而飛，簍底灰一路灑到後巷。","公開驗貨讓私下交易曝光。","貨數對了，掌櫃藏的私單也攤在桌上。"],
+["case-6bf1df645de7","遺骸","蘆哨節奏像求援。","吹哨回應求援聲。","對面回了三短一長，水裡有人抬手。","追向傳出哨聲的小船。","吹哨人伏在船尾，手裡還拴著一條小舟。"],
+["case-7b6b2241536d","途中見聞","船頭浮出三隻同色木箱，只有一隻會應聲叩板。","先把繩子套在有回聲的木箱上，拉它上船。","箱裡的人總算喘過氣來，裝著船契的箱子已經漂遠了。","先拉起攔索，把三隻木箱一併攏住。","三箱都留住了，等你撬開會響的那隻，水已漫到箱中人的下巴。"],
+["case-862906671aae","途中見聞","竹排總在同一淺灘散架。","改綁活扣慢運。","竹排隨浪一屈，載著全貨過了灘。","分批卸重借灘過夜。","貨全卸下，天亮卻找不齊原來的人手。"],
+["case-ac34aa40de65","途中見聞","帳面與秤重都對，煮出的粥卻少了三成。","晾乾新米，重新過秤驗含水量。","米還沒乾，攤主只能停灶一天。","提議按每斗米能煮出多少粥來計價。","買賣有了新準頭，試煮的第一鍋錢得由你先墊。"],
+["case-c090b8c1fbba","途中見聞","艙底乾貨比入港時更沉。","拆封驗潮承擔賠款。","貨沒受潮，夾層的濕沙卻要你賠。","吊箱排水保封條。","水從箱角滴盡，封條底下仍有沙聲。"],
+["case-c5ac2809dcbc","途中見聞","驗印時同門名字俱全，沾江水後只剩外門雜役。","帶著印記追查刻印鋪，留下證物。","證物保住了，招生的船卻已離岸。","當眾把江水潑上榜文，揭穿假名單。","眾人都看到了真名，追查刻印者的線索卻隨紙化開。"],
+["case-da0bc996f26a","空船比重船深","碼頭浮樁卡死，空船被拖得快沒了頂。船頭小工怎麼也解不開越纏越緊的活結。","先給船尾加一桶水再鬆繩。","船身一斜，小工踩著浮樁跳上岸。","從樁底抽出橫銷。","兩排泊船一起鬆開，船工忙著逐一套回纜繩。"],
+["case-39b867d2136d","險地","茶霧令小舟忘岸。","唱渡船歌引小舟回岸。","船頭跟著歌聲回轉，船家記起了老渡的名字。","追霧尋源。","霧從一把斷嘴壺裡冒出，壺底刻著忘川。"],
+["case-706a1b3034e3","搜集","淤砂埋著舊碼頭。","沿柱復道。","老柱連成一線，船又能靠回從前的岸。","棄岸尋新洲。","新洲低矮，卻已經有人在那裡搭起第一個棚。"],
+["case-72b8e867882c","遺骸","空杯每夜添茶。","替遲遲沒來的客人喝下那杯茶。","茶喝盡了，桌對面有人輕聲問你他還好嗎。","引等候者入席。","等候的人坐下，杯裡第一次只添了半盞。"],
+["case-b89f48d74f85","行商","茶商賣第一次相遇。","追回遺忘的客。","兩人都記起了最初那句冒犯人的招呼。","封茶止售。","最後一罐被封好，再沒人能買走別人的初見。"],
+["case-d10f038afd47","搜集","茶芽含旅人夢。","焙夢取香。","茶香滿室，旅人回去的路卻在夢裡淡了。","循夢訪客。","舊客又坐回茶攤，開口就問那年誰送的行。"],
+["case-fc38654d8c65","守獸","茶蟲吐出鄉音。","放出茶蟲，循牠的鄉音問路。","牠用一口鄉音喊出早已更名的小巷。","追到異鄉巢。","一巢茶蟲輪流叫賣故鄉才有的小吃。"]],[["case-30daa5aa638c","行商","骨笛能吹回已滅族群。","吹最後一曲。","山間響起千年前的應和，曲終又只餘風聲。","把骨笛的曲子教給新來的族群。","新族把最後一節吹成了自己的腔調。"],
+["case-394aa8a5223e","守獸","骨犬只守無名者。","查出無名死者的姓名。","最後一名被喚出，骨犬也跟著卸下了項圈。","帶骨犬離開，不必再守墓。","牠走出山口，卻一步一回頭地等著無名者。"],
+["case-530c454d862d","行商","潭主買走捕食天性。","解除契約，讓獸群恢復飢餓感。","飢餓回來，獵物也重新學會逃跑。","和潭主一起負責餵養獸群。","幼獸吃飽了，潭主的食單卻多出整座山。"],
+["case-541c1ee2078c","守獸","祭獸咬斷鎖卻不走。","取消以獸獻祭的規矩。","石座倒了，牠這才發現自己可以走。","讓牠自行選祭日。","牠在曆書上圈了一個沒人需要流血的日子。"],
+["case-652864788aa9","險地","祭壇吸走所有聲音。","讓無言者主持。","他舉了舉手，全場跟著伏下身。","讓眾獸散去。","第一隻獸走出界線，叫聲就還給了牠。"],
+["case-6a29b3434527","險地","骨山一動萬獸皆痛。","散骨成土。","腳下泥鬆了，萬獸同時舒展開筋骨。","請萬獸同翻身。","整座山移向另一側，這一次沒有一聲哀號。"],
+["case-b75cb5d34de1","守獸","寒獸吞掉了冬天。","讓寒獸體內的四季各佔三個月。","冬雪退到自己的三個月裡，春草鑽出獸毛。","把冬天送往別山。","遠峰一夜白頭，潭邊的獸還穿著厚絨。"],
+["case-bd8e0f2d24e6","搜集","潭底是萬獸第一場雪。","從潭底取出一片初雪。","雪在指間不化，潭底的冬天缺了一角。","把這場雪還給天空。","白雪覆下來，年幼的獸群第一次抬頭。"],
+["case-c6d66b3dc12b","遺骸","破碗下的老兵死了四百年還在答到。","請族長最後一次點名。","整隊答完，碗底響起卸甲聲。此後祭日只講他的生平。","取下召魂冊交給活人。","下回再來，只有一群孩子歪歪斜斜排隊學守夜。"],
+["case-d1cbe609f1dc","搜集","供品長出獻祭者的臉。","放供品離開祭壇，讓它回家。","供品滾下石階，一路喊著要回家。","從獻祭者的心願中挑一件完成。","眾臉中只有一張笑了，餘下的默默閉眼。"],
+["case-e841a6d0b886","險地","潭面凝住生死交界。","讓水繼續流。","水往下游去，岸上再沒人能伸手觸到逝者。","留住最後一口氣，讓生者與亡者道別。","隔著一口氣的工夫，有人終於說出了對不起。"],
+["case-fb8d796991b2","遺骸","潭底最後的獵者求化獸。","准他入群。","牠把獵刀埋進土裡，學著用四足起身。","帶最後一名獵人回到人間。","他脫下皮毛，頭一件事便是拆了山前的陷阱。"]],[["case-059e4b653467","途中見聞","萬劍同鳴掩住求救。","分區止振救人。","劍聲逐排低下，終於聽清人數。","辨明主劍的鳴聲，先拔出主劍破陣。","主劍出鞘，求救聲也跟著近了。"],
+["case-087dc72e1979","險地","斷口兩端天地相反。","暫時抵銷自身的重量。","腳一離地，兩端竟在同一高度。","把落腳處改到石壁上。","落點改上石壁，裂谷成了門檻。"],
+["case-08de923ce8c5","途中見聞","旱渠上段總在換班漏水。","撒糠尋縫。","浮糠卡在一道藏得極深的石縫裡。","拆掉私接的暗管，讓水流到下游的田裡。","下田終於進水，渠邊私園乾了。"],
+["case-0990e5f92e66","搜集","窖糧分兩批發芽。","換氣保種。","嫩芽保住了，眼前能吃的糧少了一袋。","烘乾救糧。","米香救了一頓急，春播的籽得另找。"],
+["case-139c2a21975b","搜集","齒輪依傷痕配對。","拼殘機試轉。","兩個缺口合上，機輪恰好走了一圈。","分箱留件。","箱裡留下三套零件，原機不再轉動。"],
+["case-1d73b761fc7a","搜集","營房拆出的木料沾滿凍泥。","借馬槽化凍留足木長。","泥融了，整根長木足夠重新架一座棚。","分鋸讓難民各帶一捆上路。","每戶都背得動，卻再也湊不成一根樑。"],
+["case-232d99cb4933","搜集","儲灰室地磚一格一色。","按爐序分揀留住成分。","灰分了六色，最細那撮還帶火星。","清出運道讓兩組人同時進場。","人手足了，車輪卻把灰壓成了同一色。"],
+["case-24b472eb5a2b","行商","符販收的是空白角。","裁角換墨。","墨換到了，舊符永遠缺了一角。","找人拼回全印。","各人拼出大印，才知空處是印心。"],
+["case-4a5796eb2910","途中見聞","石廊按重量斷落。","先推重物試出哪段石廊會塌。","重物墜底，露出一排側龕。","分散腳步慢移救下行李。","箱子保住了，天窗已合。"],
+["case-5c81157fe428","途中見聞","古符要從背面起筆。","透光重描。","兩層墨重合，符光只亮半面。","犧牲一張試出筆序。","焦痕從尾字起，第二張成了。"],
+["case-5d5f5d536a20","守獸","窖蛇控制著帶疫的老鼠。","保留窖蛇進出的通道。","窖門邊多了一個蛇洞，老鼠不敢靠近。","引蛇巡其他窖。","隔壁鼠聲停了，這一窖卻得有人守。"],
+["case-6359f803a412","行商","木商把活枝算死木。","查樹液。","切口滲出清汁，木商只好重開價。","等活枝發新葉再分成。","誰也沒先拿錢，都盼著第一片新葉。"],
+["case-6b750483b4fb","途中見聞","同行者只會手勢。","依指序齊破禁。","他收起末指，禁制隨之散開。","以陣盤接手讓他護住出口。","陣盤裂時，他已替你留好退路。"],
+["case-74f371500aba","風裡的羊毛","商隊說羊毛過關總少兩成。你在城門背風面發現一溜整齊的小洞。","把空袋套在洞口接一刻。","散毛全被風吸進城牆，匠人加了擋風板。","查梳毛工換班時的秤簿。","露水算了兩遍，兩隊改在同一口爐旁交貨。"],
+["case-779488ac4b09","搜集","廊柱影子多一根。","刮影取金。","金粉簌簌落地，多出的影子淡了。","循影開暗室。","暗室裡只有一根從未見光的柱子。"],
+["case-881f7ff993ca","遺骸","埋符人把求救寫反。","對鏡抄正求救字句，循線找人。","鏡中寫著抬頭，樑上有人敲了兩下。","按反咒解封。","封符一裂，求救者也跌了出來。"],
+["case-8e81c395e6b9","三聲不齊","破城牆三段各有一面鼓。兩面報平安，另一面總晚一拍。","把鼓槌放在地上看震動。","找出牆根下空掉的糧道，居民繞道走。","沿牆分段試傳銅鈴。","遲來的鼓聲是半堵鬆牆在回音，工匠趕在入夜前立柱。"],
+["case-9435a3ab43b7","遺骸","裹布上繡著兩個不同的姓。","請繡娘辨認針腳。","繡娘認得兩種針腳，說是兩家人補過的布。","把裹布交給里正查問。","里正把兩姓並排抄進待認的冊子。"],
+["case-9928c69750dd","途中見聞","競爭者走錯石階。","提醒對手走錯了路，和他分寶。","他分你半盒丹砂，自己先試了藥。","趁機先補斷橋。","你先過橋，他在對岸等你收繩。"],
+["case-9e02522fcd2a","途中見聞","上貢品的印款比器物更新。","留印追來源。","沿著新泥找到昨夜補印的人。","拿一件同材質、沒落款的器物替換。","舊器安然過關，款印下落成謎。"],
+["case-9fb0aeb7e472","守獸","看守傀儡缺交班者。","造一具替身替傀儡接班。","木人一接班，老傀儡便坐了下去。","調短巡迴路。","牠每刻能歇半圈，仍沒有離崗。"],
+["case-ca1616522c68","守獸","廊獸只逐倒行人。","請同伴和你交錯腳步，引開廊獸。","牠追著交錯的腳步，在原地繞起圈來。","翻轉廊道。","眾人都在向前，廊獸自己退到了門外。"],
+["case-d6000ae30faf","空缺的輪值","三間烽臺同時點燈，守卒卻只剩兩人。第三間的死者腕上綁著一條咬得很薄的皮帶。","照皮帶長度搭到窗鉤上。","風能自動拉開燈罩，守卒改裝了另兩臺。","順著齒痕查到犬舍。","老軍犬還在替主人巡夜，兩人商量著輪班養牠。"],
+["case-f860bb3cc8d7","遺骸","匠徒死後還在點貨。","補最後一件。","最後一聲夠了，算珠自行歸了位。","按實數改帳。","帳上留著缺額，匠徒終於肯鬆手。"],
+["case-fbdc81915f18","行商","賣主手上有冥灰。","問清貨物的來歷。","來路一直追到昨夜新開的一座墳。","拒收陪葬品。","攤主收起東西，遠處有人追問那件遺物。"],
+["case-28c1127c69fd","險地","箭鏃只朝撒謊的人偏轉。","把箭鏃全鎖在營中，先護住使者。","使者把話說完了，箱中響起一陣細密的碰撞。","倒插在雪上驗出地底偽裝的營火。","整排箭尾同時歪向一片看不見煙的雪地。"],
+["case-3acd52f3e493","行商","冰販賣彼岸來信。","解封查戰況。","戰報讀到一半，末行的家常話已在手裡化開。","讓信抵達。","冰封在收信人掌中融成了一滴水。"],
+["case-3f4c3c3d5e7c","搜集","冰裡的糧還在行軍。","取一車問路。","一車停住，糧堆上滾下一卷凍硬的行軍圖。","跟到終點。","隊伍走到河心，正對冰下的一座空城。"],
+["case-8d5336cadb67","遺骸","凍軍仍在等撤令。","借敵軍的號聲替凍住的軍隊開路。","敵號一響，冰軍朝你舉槍，身後讓出一條路。","重演撤軍令送達的那一刻。","最後一個傳令兵跑到時，凍住的腳終於能動了。"],
+["case-a201eb1df682","守獸","冰狼影與本體分離。","追影找斥候。","冰影伏在雪窩邊，底下藏著裹傷的斥候。","收攏狼群。","最後一頭狼歸隊，冰面的影子才慢慢合身。"],
+["case-ae0ac538f8b8","險地","河水從天上結冰。","化一道渡口。","雲下落出一道水簾，船從簾底穿過。","借冰搭雲橋。","一列車馬踩著天光越過冰河。"],
+["case-b5cbbdeb4eaa","險地","空甲復演敗局。","救回旗手。","旗手站起來了，滿地空甲又重新圍攏。","帶未亡者出陣。","幾個活人跑出陣去，旗幟仍在背後倒下。"],
+["case-c9bc6ab392b3","倒賣勝仗","一道捷報掛在肉鋪前，切一寸能讓買家夢見一次凱旋。最後一寸留給誰，老闆始終不肯說。","把紙反過來照燈。","背面寫著逃兵名單，老闆拿指甲颳掉自己的名字。","請他講一次敗仗。","他說完才發現最後一寸已化成窗外的雪。"],
+["case-c9ee4fe346ba","行商","兩張領糧票印著相同的號碼。","比對兩張票上的筆跡。","同一個號碼，末筆卻分明出自兩隻手。","追查印票的木版。","裂印一路追到倉後那塊新雕的木版。"],
+["case-d8c42d6d5e55","守獸","甲蟲正在啃一份指控父輩逃兵的文書。","保住文書，送回原籍。","鄉里終於知道他活過那一仗，也知道他曾逃走。","讓甲蟲吃掉這份證據。","蟲腹最後一響，紙上只剩一個姓。"],
+["case-da621a3aae37","搜集","甲片記錄不同戰役。","照各層鏽跡拆分甲片。","一層鏽下一個年號，整副甲薄了許多。","按傷痕歸隊。","同向的刀傷把走散的同袍又排在一起。"],
+["case-e3c3f4051775","途中見聞","沙暴裡有規律的呼吸。","逆風入眼找睡獸。","巨獸夢裡翻身，你在牠鼻尖看見一座城。","敲破風障讓商隊先過。","車隊衝出風口，後路隨即合攏。"],
+["case-e3c87f390c21","途中見聞","無頭戰馬只向南跪。","依蹄向找埋骨地。","南坡挖出一枚銜鐵，戰馬在旁臥了下來。","放馬馱回失蹤斥候。","斥候伏在馬背上，手裡還拽著斷韁。"],
+["case-e522fbf90aae","守獸","雪裡一排盔甲還在流汗。","循熱找埋伏的軍魂。","雪下有人攥著長矛，手心仍然滾燙。","讓軍醫解下盔襯替傷者驅寒。","盔甲還站在雪裡，藏在裡面的暖意回到了活人身上。"]],[["case-00b46f4ae1e4","險地","腳印開始自行回走。","借印跨山。","一步跨過三道嶺，鞋底還黏著遠山的泥。","抹掉一道足印，免得樹林再被踩過。","林中停下一行巨印，幼樹從趾縫直起。"],
+["case-34f5ffad2016","守獸","母鷹催促幼鳥跳下山崖試飛。","化出一層雲，從下方托住幼鷹。","第一隻小鷹在雲上彈了一下，才肯展翅。","先引幼鷹觀察風向。","幼鷹看了三圈落葉，挑準第四陣風往下跳。"],
+["case-4105ce45895f","途中見聞","狐崽足跡與襲人者相反。","冒險還原追獵。","傷痕對上了獵犬的齒距。","借母狐嗅覺找真兇。","母狐一路嗅到獵戶床下。"],
+["case-416dcb7d3621","途中見聞","兔妖的蘿蔔會學人說話。","讓它轉述地底動靜。","地底傳來挖窖人的喘息。","先問兔妖誰種下語咒。","兔妖指了指自己縫起的嘴。"],
+["case-53acc4bb3b29","險地","火山噴氣的瞬間能望見地底。","趁火山換氣時進入地底。","眼前一亮，你落在下一口氣抵達之前。","封住氣孔，讓熱氣改道。","另一道山縫隆起了一排熱石。"],
+["case-7e61bda46fc8","遺骸","斷喙記著獵人的哨音。","誘回舊主。","老獵人應哨而來，腰間早已沒有箭袋。","學鷹聲道別。","高處回了一聲，斷喙便沉寂下去。"],
+["case-bd0b3634f2d6","途中見聞","長老的傷隨追兵靠近而癒。","假裝押送長老，查明他與追兵之間的血契。","追兵張口，長老背上也浮出契文。","斷契使兩人各擔其傷。","長老拄杖站起，追兵卻跪了下去。"],
+["case-10ee00b05eca","途中見聞","雷劫沿血脈追幼獸。","以祖角承雷斷去舊力。","祖角化灰，幼獸額上不再發光。","教幼獸輪流卸去雷勢。","最後一頭幼獸倒下前，同伴接住了雷。"],
+["case-1d0a6b8748dd","搜集","谷泥分成敵我兩色。","合泥驗血。","兩色一揉，掌心只剩同一種暗紅。","各取一岸。","兩把泥各自乾裂，裂紋卻能合成一張圖。"],
+["case-40eb456a3f32","行商","冰商要換失散的夏日。","重演一日。","他赤腳站在草叢裡，等到夢裡第一隻螢火蟲。","融掉舊債。","欠條跟著冰水流走，夏日沒能回來。"],
+["case-430a3618b206","險地","冰縫通往絕種之前。","從過去帶回一枚尚未孵化的卵。","卵在懷裡動了一下，冰後少了一個生命。","給過去的族群留下警告。","裂縫合攏前，遠處獸群已緩緩改道。"],
+["case-4d68ba42aaa7","守獸","敗王守著勝王遺孤。","把王冠交還勝王的遺孤。","孩子戴不穩王冠，仍伸手讓敗王替他扶正。","抹掉遺孤身上的印記，讓追兵認不出來。","追兵認不出他，舊臣也一樣。"],
+["case-4eb6d099a988","行商","舊銅幣記得前主。","還軍餉。","舊主數完銅錢，留下一枚給同袍。","重鑄新名。","新名鑄成，從前的欠餉再無從查證。"],
+["case-6bcfe4c80005","遺骸","半人半獸的遺骨凍在冰裡。","把兩族的祭詞都寫在墓誌上。","兩邊的家屬第一次在同一塊石頭上看見彼此的姓。","尋共同祖地。","祖地的石門上，人手和獸爪並排印著。"],
+["case-871f2cbf6e92","險地","礦脈要再打一場舊仗。","找兩邊後代止戰。","兩家後人握手時，礦脈也鬆開了糾結。","收兵器。","山中刀兵歸庫，銅還在石底列陣。"],
+["case-9016f46d288b","途中見聞","古廟石像每代換面。","請族老復原初祖。","初祖重見天日，族老卻喊錯了名字。","讓無像小族共塑下一面。","石面上第一次長出了小族的短角。"],
+["case-a8ed3d54d12c","搜集","赤銅循血流動。","截脈取銅。","赤銅結成細線，石下的脈搏弱了一拍。","熔出祖血。","祖血化開，山腹響起一陣久違的心跳。"],
+["case-af41f7783cfe","行商","戰利品有敗族祝福。","送還舊器。","舊器回家，器底祝詞終於念到了最後。","承繼守谷之誓。","你接過祝福，谷口也從此多了一名守夜人。"],
+["case-c4a11654212f","險地","山谷循戰鼓再裂。","反奏撤軍曲。","山谷合攏，鼓皮上仍有無人敲出的餘震。","邀亡王和解。","兩王對坐到天亮，谷中第一次長出新草。"],
+["case-ce10623d474e","守獸","銅獸認得舊軍號。","吹退兵號。","牠退了七步，伏在早已消失的營門前。","替牠卸甲。","銅甲一落，獸背露出一道幼時的刻痕。"],
+["case-e58de4e23a1b","遺骸","兩王共一副骨架。","把敗王的名字補回史冊。","碑上添回敗者的名，兩族仍各自祭掃。","公開兩王共用一副身體的往事。","兩族第一次為同一副骨架合唱輓歌。"],
+["case-fb23e364ec28","搜集","冰層凍住春聲。","取早春。","掌心響起第一聲鳥鳴，冰層又薄了一寸。","等別季來接。","夏雨來時，冰裡的春天才開始說話。"],
+["case-1409c6961630","搜集","骨山在長新皮。","趁未醒取骨。","手中那根骨還帶著溫熱，骨山在夢裡縮了一下。","助它完成蛻變。","新皮下傳來第一聲長嘯，滿地都是蛻落的碎片。"],
+["case-70c7bf730df8","行商","攤販收購神位。","將神位分給群獸。","每頭小獸都只管得著腳下一寸土。","把祭壇還給山林。","石壇覆滿草，山再也不受香火的價。"]],[["case-053d21360b76","途中見聞","賣湯的老漢一直不肯漲價，如今連柴都買不起了。","撿濕柴生火，忍著濃煙替老漢熱湯。","煙辣得人流淚，湯總算熱了。","和同行人分一碗湯，請對方多付一枚柴錢。","兩人分一碗，老人多收了一枚柴錢。"],
+["case-1a997d98caf0","遺骸","一名溺斃的水手，手腕上還纏著纜繩。","割斷纜繩，把水手抬到乾燥的甲板上。","手腕鬆開後，掌裡還攥著半個繩結。","循纜繩潛下去查另一頭。","另一端纏在舵下，上面另有一道刀口。"],
+["case-80bf772774d7","途中見聞","抱著嬰兒的婦人等在了河的另一岸。","幫婦人背行李，陪母子過江。","她騰出手抱緊孩子，靠著你睡過半江。","登高揮布，招呼渡船回頭接人。","對岸也升起一塊洗白了的襁褓。"],
+["case-b3f629117548","搜集","貨包的縫線鬆了，香粉正在往外漏。","掃起掉在地上的香粉。","紙包裡添了點香粉，包角還在漏。","請守庫人打開貨包查驗。","整包攤開，最裡層已經受潮。"],
+["case-b43e22d95da7","咬斷的纜","渡船剛離岸，岸上黃狗便去咬下一條纜。船老大氣得舉起了槳。","順牠的鼻尖找船縫。","你拉出睡熟的纜工，離開了纜繩繃緊的位置。","解一條舊繩讓牠拖。","牠拖到學水的孩子面前，孩子抓住繩頭踩上岸。"],
+["case-bbbe2e52bac1","半碗腳力","碼頭小販賣一碗湯附半程腳力。喝湯的人全坐著不動，貨卻到了對岸。","跟著空碗走。","洗碗船順路載貨，一位獨臂婆婆正在掌舵。","幫忙把碗摞起來。","碗底寫著船次，你替一籃雛雞趕上最後一班。"],
+["case-62ce4f047713","險地","暗鏢依姓索命。","借鏢旗引開暗鏢。","飛鏢一轉，扎進繡著舊姓的旗心。","還原最後一鏢。","最後一鏢穿過空座，指向當年發鏢的人。"],
+["case-7b07d5f64fcc","守獸","看門犬只認鈴聲。","仿聲借道。","犬讓開半步，仍緊貼著你的腳跟。","找狗主人回來開門。","主人一到，牠先叼來藏在門後的鑰匙。"],
+["case-93f76ec52475","守獸","鏢犬還在押空箱。","換護送對象。","牠嗅過小主人的包袱，又走到了隊首。","查原路。","空箱一路被拖回了出鏢的院子。"],
+["case-a2e36df78eb0","險地","蘆火逆風燒來。","割隔離帶。","火頭停在斷蘆前，巢裡的小鳥已經飛散。","開汊引水。","水灌進火場，連帶淹了幾張曬網。"],
+["case-a7321a94f51d","行商","兩巷差價一倍。","查清兩條巷子的進貨來源。","便宜那巷的貨，原來少繳了一道渡費。","接下代運的差事。","一趟賺回差價，肩上也多了兩道勒痕。"],
+["case-b19ac1b134b9","行商","貨藏在漂筏底。","驗水線。","水線比昨日深了一掌，筏底傳來碰撞聲。","按吃水量推算藏了幾件貨。","多出的一件在筏底碰了兩回，水手趕忙取出來。"],
+["case-b5b54c8f1e94","搜集","蘆管有鹽晶。","把蘆管編成一排攔住潮水。","鹽霜在蘆排外側越積越厚。","剖開蘆節取出鹽晶。","中段藏著的鹽最白，蘆管也廢了。"],
+["case-d6c33114575d","搜集","鏢箱有雙層底。","依鏢單上的約定拆開夾層。","夾層裡藏著一張保單沒寫的臉譜。","請當年押鏢的老師傅來辨認。","老鏢師擋住你的手，先從箱蓋抽出一根針。"],
+["case-de576b251250","守獸","水鴨互換巢位。","標出鴨巢的位置，安排渡船輪流過灘。","標記跟著窩走，船只得輪流過灘。","改走下游，避開水鴨孵蛋的淺灘。","鴨群安心伏蛋，渡船往下游多搖了半里。"]]]};
+
 /* ===== V17.6.81：封面（選道途、選存檔、加到主畫面教學）與備份提醒 =====
    打開遊戲先看到封面：自由問道（有存檔先選存檔）、繼續遊戲、匯入存檔；備份提醒只在首頁閒著的時候出現，不打斷事件、戰鬥與其他視窗。
    裝置層級的紀錄放 jx_tip_*，跟存檔分開 */
@@ -48226,7 +48678,7 @@ function coverShow(os=tipApp()?'':tipOS(),app=tipInApp(),tip=os&&!TIPV.get('home
   e.id='cover';e.setAttribute('aria-label','九霄修仙錄');
   e.innerHTML=`<div class="cv-art"><img src="./img/art/cover.webp" alt=""></div>
     <div class="cv-in"><h1>九霄修仙錄</h1><p class="cv-sub">一世修仙<span></span>選擇道途</p>
-    <button type="button" class="cv-c${go?'':' go'}" data-cv="free"><span><b>自由問道</b><small>無主線約束，自由修仙・三種族全開</small></span></button>
+    <button type="button" class="cv-c${go?'':' go'}" data-cv="free"><span><b>自由問道</b><small>無主線約束，人族入道・三界行旅</small></span></button>
     <div class="cv-c off" aria-disabled="true"><span><b>執念入道</b><small>待開放・敬請期待</small></span></div>
     <div class="cv-b">${go?`<button type="button" class="go" data-cv="go"><b>${on?'繼續遊戲':'繼續創角'}</b><small>${on?`${esc(S.name)}・${rn()}${R().st[S.stage]||''}${S.dead?'・已坐化':''}`:'還沒入山修行'}</small></button>`:''}<button type="button" data-cv="imp">匯入存檔</button></div>
     <p class="cv-v"><span>${esc(h2VerNo())}</span>${os?'<button type="button" data-cv="tip">加到主畫面玩更好 ›</button>':''}</p></div>`;

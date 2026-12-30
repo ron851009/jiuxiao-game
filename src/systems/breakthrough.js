@@ -1,9 +1,9 @@
 function breakThrough(){
   if(!canBreak())return;
-  if(S.realm===4&&!S._trib){if(!passMonth())return;startTrib();return}
+  if(S.realm===4&&!S._trib){if(!(S.sky?.at?skyTime(1):passMonth()))return;startTrib();return}
   if(S.realm===5&&!S._trib){
     if(!lawAny())return;
-    if(!passMonth())return;
+    if(!(S.sky?.at?skyTime(1):passMonth()))return;
     const dc=demon5();S.dh=0;const pxd=S.pxd;S.pxd=null;
     if(Math.random()*100>=dc){
       const rf0=S.rf||0,capd=rf0>=2,lossR=capd?0:Math.min(.3,.15+rf0*.05),ge=goodEcho(),xjLoss0=Math.round((ge?8:20)*xjLossMul());
@@ -39,7 +39,7 @@ function breakThrough(){
   S.ins=0;S.zjdN=0;
   if(ok){if(S.gd)delete S.gd.buf;
     const q=S.realm===2?danQuality():null;
-    S.realm++;S.stage=0;S.xw=0;S.xj=Math.min(100,S.xj+5);S.rf=0;S.base=0;S.jcd=0;S.half=0;
+    S.realm++;if(S.realm===4&&!S.sky?.at)(S.flags??={}).skyLanding=1;S.stage=0;S.xw=0;S.xj=Math.min(100,S.xj+5);S.rf=0;S.base=0;S.jcd=0;S.half=0;
     let extra='';
     if(q!==null){S.dan=q;extra=q===3?rkw('丹成九轉','珠成九轉','煞成九轉')+'，金光沖霄！':rkw(`結成${DAN[q]}金丹`,`凝成${DAN[q]}妖珠`,`聚成${DAN[q]}煞核`)+'。'}
     if(S.realm===4)extra=rkw('元嬰','蛻凡','魔魂')+'初成，從此可元神出竅，肉身被毀也有一線生機。';

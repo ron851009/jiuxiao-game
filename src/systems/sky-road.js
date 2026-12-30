@@ -58,16 +58,39 @@ function skyStart(p){
     }
     j.card={id,p,n}
   }else{
-    const start='one-'+p+'-'+step+'-',slot=[0,1,2].find(x=>!used(start+x));
-    if(slot==null)return skyDone('熟人都已散去，只採到'+skyGive(p%2,2)+'。',skyBook().lands[p]);
-    j.card={id:start+slot,p,n:0,slot,step};track.turn=(Math.max(3,track.turn)+1)%6
+    const card=skyOne(p,step);
+    if(!card)return skyDone('熟人都已散去，只採到'+skyGive(p%2,2)+'。',skyBook().lands[p]);
+    j.card=card;track.turn=(Math.max(3,track.turn)+1)%6
   }
   skyCommit();skyHome()
 }
+function skyOne(p,step){
+  const j=skyJ(),rows=skyScenes[S.sky.at][p],n=step-skyOpenAt[p],offset=n*3;
+  const seen=S.sky.scenes??={};
+  // test.119/120 used twelve shared plots. Archive all old keys and retain in-flight cards.
+  if(!S.sky.mapped){
+    for(const d of [S,...Object.values(S.sky.hold)]){
+      for(const key of Object.keys(d.journey?.seen||{})){
+        const m=key.match(/^one-(\d+)-(\d+)-(\d+)$/);
+        if(m)seen['old-'+((+m[2]*3+ +m[1]+ +m[3])%12)]=1
+      }
+    }
+    S.sky.mapped=1
+  }
+  const slot=[0,1,2,3,4,5].find(x=>!j.seen['one-'+p+'-'+step+'-'+x]);
+  if(slot==null)return null;
+  const row=[...(slot<3?rows.slice(offset,offset+3):[]),...rows.slice(-3)].find(([id])=>!seen[id]&&!j.seen[id]);
+  if(!row)return null;
+  const id=row[0];
+  return {id,p,n:0,slot,step}
+}
 function skyEntry(c){
   if(c.slot==null)return skySource(c.id,c.p,c.n);
-  const b=skyBook(),row=skyIncidents[(c.step*3+c.p+c.slot)%skyIncidents.length],site=b.sites[c.p].split(' ')[Math.floor(c.step/4)*2+(c.slot===2?1:0)];
-  return {title:site+' · '+row[0],text:b.folk[c.p]+'帶你到'+site+'。'+row[1],choices:[[row[2],row[3],'fame+1'],[row[4],row[5],'xj+3']],last:true}
+  const b=skyBook(),site=b.sites[c.p].split(' ')[Math.floor(c.step/4)*2+(c.slot===2?1:0)];
+  const old=c.id.startsWith('one-');
+  const row=old?skyIncidents[(c.step*3+c.p+c.slot)%skyIncidents.length]:
+    skyScenes[S.sky.at][c.p].find(x=>x[0]===c.id).slice(1);
+  return {title:old?site+' · '+row[0]:row[0],text:old?b.folk[c.p]+'帶你到'+site+'。'+row[1]:row[1],choices:[[row[2],row[3],'fame+1'],[row[4],row[5],'xj+3']],last:true}
 }
 function skyEncounter(){
   const c=skyJ().card,e=skyEntry(c),s=S.tn?.[c.id];
@@ -86,13 +109,19 @@ function skyAnswer(i){
   }
   let reward='';
   if(end)j.seen[c.id]=1;
+  if(c.slot!=null){
+    j.seen['one-'+c.p+'-'+c.step+'-'+c.slot]=1;
+    (S.sky.scenes??={})[c.id.startsWith('one-')?'old-'+((c.step*3+c.p+c.slot)%12):c.id]=1
+  }
   if(i!==-1){
     for(const [,type,v] of fx.matchAll(/\b(pct|xj|fame|karma)([+-]?\d+)/g)){
       if(type==='pct')skyXP(+v);
       else if(type==='xj')S.xj=clamp(S.xj+(+v),0,100);
       else S[type]=(S[type]||0)+(+v)
     }
-    if(end&&!/\bstop\b/.test(fx)){
+    const herbs=fx.match(/\bi:(?:sd_herb|sd_lotus|lotus)(?:\*(\d+))?\b/);
+    if(herbs)reward='　收入當地藥材：'+skyGive(0,Number(herbs[1]||1))+'。';
+    if(!herbs&&end&&!/^(?:離開|婉拒|拒絕|繞開|不理|轉身離|不插手|不去管|不管)/.test(label)&&!/\bstop\b/.test(fx)){
       j.trust[c.p]=(j.trust[c.p]||0)+1;
       reward='　'+skyBook().folk[c.p]+'送來'+skyGive(c.p%2)+'。';
       if(j.trust[c.p]===3)reward+='熟識後又得'+skyGive(2)+'。'

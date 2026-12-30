@@ -55,7 +55,7 @@ function coverShow(os=tipApp()?'':tipOS(),app=tipInApp(),tip=os&&!TIPV.get('home
   e.id='cover';e.setAttribute('aria-label','九霄修仙錄');
   e.innerHTML=`<div class="cv-art"><img src="./img/art/cover.webp" alt=""></div>
     <div class="cv-in"><h1>九霄修仙錄</h1><p class="cv-sub">一世修仙<span></span>選擇道途</p>
-    <button type="button" class="cv-c${go?'':' go'}" data-cv="free"><span><b>自由問道</b><small>無主線約束，自由修仙・三種族全開</small></span></button>
+    <button type="button" class="cv-c${go?'':' go'}" data-cv="free"><span><b>自由問道</b><small>無主線約束，人族入道・三界行旅</small></span></button>
     <div class="cv-c off" aria-disabled="true"><span><b>執念入道</b><small>待開放・敬請期待</small></span></div>
     <div class="cv-b">${go?`<button type="button" class="go" data-cv="go"><b>${on?'繼續遊戲':'繼續創角'}</b><small>${on?`${esc(S.name)}・${rn()}${R().st[S.stage]||''}${S.dead?'・已坐化':''}`:'還沒入山修行'}</small></button>`:''}<button type="button" data-cv="imp">匯入存檔</button></div>
     <p class="cv-v"><span>${esc(h2VerNo())}</span>${os?'<button type="button" data-cv="tip">加到主畫面玩更好 ›</button>':''}</p></div>`;

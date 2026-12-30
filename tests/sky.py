@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  if os.getenv('PREVIEW_BROWSER'):opts['executable_path']=os.environ['PREVIEW_BROWSER']
  if live and os.getenv('HTTPS_PROXY'):opts['proxy']={'server':os.environ['HTTPS_PROXY']}
  b=getattr(pw,engine).launch(**opts)
- p=b.new_page(viewport={'width':360,'height':640},has_touch=True,is_mobile=True,service_workers='block',ignore_https_errors=live)
+ p=b.new_page(viewport={'width':int(os.getenv('WIDTH','360')),'height':int(os.getenv('HEIGHT','640'))},has_touch=True,is_mobile=True,service_workers='block',ignore_https_errors=live)
  p.add_init_script("Math.random=()=>0.01")
  p.set_default_timeout(3500)
  errors=[]
@@ -127,5 +127,112 @@ with sync_playwright() as pw:
  fast('rest');fast('again');fast('rebirth')
  assert state()['dead']
  print('PASS 三界重返、圓滿坐化')
+ click('[data-m=reborn]')
+ assert p.locator('[data-m=race]').count()==1
+ click('[data-m=begin]')
+ assert state()['race']=='ren' and not state().get('sky')
+ print('PASS 再入輪迴')
+ assert not errors,errors
+ def fast(k):p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3800)
+ def pick(i,carry=False,lord=False):
+  go('gate');go('visit:'+str(i))
+  if carry:
+   click('#jxSky [name=dao]');click('#jxSky [name=pet]')
+  if lord:click('#jxSky [name=lord]')
+  go('cross:'+str(i))
+ def journey():
+  o=seed()
+  o.update(dao={'id':'lin'},rom={'lin':{'stg':3,'tr':91}},npc={'lin':{'rl':2,'age':45,'alive':1},'su':{'rl':0,'age':79,'alive':1}},fav={'lin':90},bag={'fruit':1},qi={'xp':125},xw=734,eq={'w':'test'},wt={'m':120,'done':{},'acc':[dict(k='j76',m0=120)],'cards':[]},pets=[dict(u=i+1,sp=sp,st=0,age=50,fed=120,loy=88) for i,sp in enumerate(['fox','wolf'])],tn={'rt_honey':{'s':1,'f':'a','m':119,'h':['上回']},'nt_home_s17':{'s':3,'x':1}})
+  return o
+ start(journey());pick(1,True);start()
+ assert '91' in (go('people') or p.locator('#jxSky').inner_text())
+ go('home')
+ for i in range(11):fast('road');fast('place:0');fast('gather:0')
+ start()
+ fast('sect');fast('work');fast('errand')
+ start();x=state();assert x['m']==133 and x['rom']['lin']['tr']==91 and x['rom']['lin']['stg']==3 and x['npc']['lin']['age']==46
+ jump(0)
+ assert '逾期' in p.locator('#card').inner_text()
+ click('#card [data-m=close]')
+ o=state()
+ assert o['npc']['su']['age']==80 and 'lin' not in o['npc'] and not o['dao'] and 'lin' not in o['fav']
+ assert not o['wt']['acc'] and o['eq']=={'w':'test'} and o['qi']['xp']==125 and o['tn']['rt_honey']['s']==1 and o['tn']['nt_home_s17']['x']==1
+ assert len(o['pets'])==1 and o['pets'][0]['age']==63 and o['pets'][0]['sp']=='wolf'
+ print('PASS 11+2月，出行道侶、雙寵、裝備、委託與故人')
+ print('tabs',p.locator('#h2Nav button').evaluate_all('a=>a.map(b=>b.dataset.t)'))
+ click('[data-t=bag]');click('[data-h=bag]:visible')
+ use=p.locator('[data-m=use][data-id=fruit]')
+ if not use.is_visible():p.locator('details:not([open])').filter(has=use).locator('summary').last.click()
+ use.tap()
+ assert state()['lifeB']==5 and not state()['bag'].get('fruit')
+ print('life',p.locator('#age').inner_text(),state()['lifeB'])
+ years=int(p.locator('#age').inner_text().split('/')[-1])
+ start();jump(1)
+ assert (' / '+str(years)) in p.locator('#jxSky').inner_text()
+ assert state()['xw']==734 and state()['stones']==x['stones'] and state()['journey']['stock']==x['journey']['stock']
+ for i in range(11):fast('road');fast('place:0');fast('gather:0')
+ jump(0);start()
+ assert state()['npc']['su']['age']==81 and not state()['npc']['su']['alive']
+ print('PASS 24月、安頓禮不重領、真身修為')
+ start(seed());go('gate');go('visit:1')
+ p.evaluate("""key=>{const fn=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key)throw Error('quota');return fn.apply(this,arguments)}}""",key)
+ go('cross:1');assert not state().get('sky')
+ start();jump(1);start();assert state()['stones']==300
+ print('PASS 寫入失敗回退、重整')
+ assert not errors,errors
+
+ for r,need in enumerate([100,1500,12000,45000]):
+  o=seed(r)
+  o.update(stage=3 if r else 0,xw=need,xj=100,dan=3,ins=40,gg=10,fails=0)
+  start(o);click('[data-h=break]:visible');click('[data-m=btgo]')
+  print('晉階',state()['realm'],state()['xw'])
+  assert state()['realm']==r+1
+ start();jump(1)
+ assert state()['realm']==4
+ print('PASS 四次衝關與安頓')
+ assert not errors,errors
+
+ def fast(k):p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3500)
+ def court(k='advance'):
+  fast('court');fast(k)
+ for opt in ['devour','title','lord','peace','dismiss','retire']:
+  o=seed();o.update(title='魔聖',flags={} if opt=='title' else dict(jyEnd='devour') if opt=='devour' else dict(jyEnd='lord',jyLord=1))
+  start(o);go('gate')
+  if opt=='retire':go('abdicate');go('retire')
+  go('visit:1')
+  if opt in ['devour','title','retire']:
+   assert not p.locator('[name=lord]').count()
+   continue
+  if opt!='lord':click('[name=lord]')
+  go('cross:1')
+  if opt=='lord':
+   assert not state()['sky'].get('crown')
+  else:
+   court(opt);assert state()['sky']['crown']['end']==opt
+ print('PASS 不自動征界，稱號、吞噬、退位、議和、撤軍')
+ o=seed();o.update(flags=dict(jyEnd='lord',jyLord=1))
+ start(o);go('gate');go('visit:1');click('[name=lord]');go('cross:1')
+ court();start()
+ fast('court');assert p.locator('[data-sky=advance]').is_disabled()
+ fast('home')
+ for i in range(1,6):
+  o=state()
+  if i==3:
+   o.update(realm=7,stage=0,xw=0)
+   start(o);jump(2)
+   o=state()
+  r=[4,5,6,7,8,9][i]
+  o.update(realm=r,stage=3,stones=600)
+  j=o['journey'];j['stock'][str(r)+'.'+str([0,3,7,1,3,7][i])]=5
+  if i in [2,5]:j.update(outcome=1,resolution='盟約',arc=[0]*5)
+  start(o)
+  if i==1:
+   p.evaluate('Math.random=()=>.999');court();assert state()['inj']==3 and state()['sky']['crown']['step']==1
+   fast('rest');p.evaluate('Math.random=()=>.01')
+  court();assert state()['sky']['crown']['step']==i+1
+ print('PASS 軍需、敗戰、重試、六步征界')
+ assert state()['sky']['crown']['end']=='independent'
+ jump(1);jump(2)
+ assert not p.locator('[data-sky=court]').count()
  assert not errors,errors
  b.close()

@@ -30,7 +30,7 @@ function TN(a,id,name,role,src,o={}){
     for(const kv of head.split(/\s+/).slice(1)){const [x,y]=kv.split('=');meta[x]=y??1}
     const n=idx+1,last=idx===segs.length-1;const txt=[],ch=[];
     for(const l of L){if(/^[CSF](\[[^\]]*\])? /.test(l))ch.push(tnChoice(l,id,n,last));else txt.push(l)}
-    const raw=txt.join('\n'),gap0=+(meta.gap??(o.main?12:8)),gap=a==='lake'||a==='jiuyou'||gap0>=24?gap0:Math.min(gap0,6),rmin=idx>0&&+(segs[0].trim().split('\n')[0].match(/\br=(\d+)/)?.[1]||0)<=3?Math.min(3,+(meta.r||0)):+(meta.r||0),race=meta.race||o.race;
+    const raw=txt.join('\n'),gap0=+(meta.gap??(o.main?12:8)),gap=a==='lake'||a==='jiuyou'||gap0>=24?gap0:Math.min(gap0,6),rmin=a==='home'||idx>0&&+(segs[0].trim().split('\n')[0].match(/\br=(\d+)/)?.[1]||0)<=3?Math.min(3,+(meta.r||0)):+(meta.r||0),race=meta.race||o.race;
     const ev={a,w:+(meta.w||(o.main?3:n>1?4:2.5)),ch:ch.filter(Boolean),tv:1,tnId:id,tnSeg:n,tnGap:gap,tnR:rmin,tnRace:race,pri:o.main?1:0,
       c:()=>{const st=S?.tn?.[id]||{s:0,m:-999};return !st.x&&st.s===n-1&&(S.storyFollow?.id===id||(S.m-st.m)>=gap)&&S.realm>=rmin&&(!race||S.race===race)}};
     Object.defineProperty(ev,'t',{get:()=>TNB(raw,id),enumerable:true});

@@ -254,7 +254,7 @@ function skyField(k,i){
   const huntOdds=Math.min(98,55+S.gg+3*j.gear+2*LAWK.reduce((s,l)=>s+lawLv(l),0)+(j.school===0?10:0)+(S.pets?.length?(j.school===2?15:5):0)+(j.natal?8:0)+(j.union===2?10:0));
   if(k==='place')return skyPage('place','<h2>'+name+'</h2><p>'+b.folk[i]+' · 交情 '+(j.trust[i]||0)+'</p>'+
     skyBtn('story:'+i,j.tracks[i]?.open?'循上回的線索探訪':'走訪當地')+
-    skyBtn('gather:'+i,'採集'+names[i%2]+' · 得靈石 24')+
+    skyBtn('gather:'+i,'採集'+names[i%2]+' · 得靈石 '+(j.tribute?36:24))+
     skyBtn('hunt:'+i,'對戰'+skyLabel(r)+beast+' · 勝算 '+huntOdds+'%')+
     skyBtn('ward:'+i,'耗一符鎮獸 · 免受傷',skyCount(3)>0)+skyBtn('road','其他去處'));
   if(j.fold)S.day=(S.day||0)+3;
@@ -263,7 +263,7 @@ function skyField(k,i){
   j.tracks[i]??={turn:0};
   if(k==='story')return skyStart(i);
   if(k==='gather'){
-    S.stones+=24;return skyDone('在'+b.sites[i].split(' ')[rnd(0,5)]+'採得'+skyGive(i%2,2+(S.sky.at===1&&j.outcome===1?1:0))+(S.sky.at===1&&j.outcome===2?'、'+skyGive(1-i%2):'')+(j.free?'、'+skyGive(7):'')+'。靈石 +24。',name)
+    S.stones+=j.tribute?36:24;return skyDone('在'+b.sites[i].split(' ')[rnd(0,5)]+'採得'+skyGive(i%2,2+(S.sky.at===1&&j.outcome===1?1:0))+(S.sky.at===1&&j.outcome===2?'、'+skyGive(1-i%2):'')+(j.free?'、'+skyGive(7):'')+'。靈石 +'+(j.tribute?36:24)+'。',name)
   }
   if(k==='ward'&&!skyTake(3))return;
   if(k==='hunt'&&Math.random()*100>=huntOdds){if(j.guard)return skyDone('天衡護持，落敗無傷。',name);S.inj=3;return skyDone('被'+beast+'擊退，負傷三月。',name)}
@@ -289,8 +289,48 @@ function skyRoute(k,a){
   if(['join','quit','work','sect','pay','lesson','errand'].includes(k))return skySect(k,i);
   skyExtra(k,i)
 }
-function skyCrownMenu(){return ''}
+// Explicit branch only for the standing lord who opted in at first ascent.
+function skyCrownMenu(){
+  const c=S.sky.crown;
+  if(!c||c.end||!S.sky.hold[0]?.flags?.jyLord||c.step>=3&&S.sky.at!==2||c.step<3&&S.sky.at!==1)return '';
+  return skyBtn('court','九幽行營 · '+['安置先遣隊','爭取盟友','靈脈之爭','界外遠征','天門和議','最後的詔令'][c.step])
+}
+function skyCourt(k){
+  if(!skyCrownMenu())return;
+  const c=S.sky.crown,j=skyJ(),i=c.step,b=skyBook(),r=skyRank();
+  const [title,desc,act,result]=[
+    ['霧中的營火','舊部帶著家小越界。海邊的漁人不肯讓出水井，士卒也無心作戰。','用靈藥交換井水','軍醫開了一間義診所。漁村同意讓眷屬暫住。'],
+    ['一條窄路','商隊承諾帶路穿過懸空遺府。府中機關仍在運作，你得先護住嚮導。','攻下遺府前哨','你拿到航線，約束前哨不可攔截平民。'],
+    ['無主的泉','靈脈的去處已定。舊臣請求吞噬一條支流，城使帶著互市的契約來了。','吞噬支流，收編水師','天舟水師併入行營。失水村落在城門外掛滿了白幡。'],
+    ['沒有補給的艦隊','你重踏九霄。先遣隊的戰船卡在天門，得用本地礦髓重鑄龍骨。','修船並突破封鎖','新龍骨經得起星流沖刷，船隊在天門立下營地。'],
+    ['人質的條件','九霄天城扣下了你的信使。他們願意用人質換取停戰，舊臣提議強攻。','奪回信使','信使捧著燒焦的和約回來。他問，下回還要他去送嗎？'],
+    ['王座與天衡','天道已有歸宿。行營只剩最後一塊天衡碎片，吞下它能讓九幽自行維繫，代價是與天城決裂。','吞噬碎片，九幽自立','天城關閉了軍港。九幽迎來第一個不靠掠奪維持的冬天。你仍可獨自穿行三界。']
+  ][i];
+  const cost=[0,3,7,1,3,7][i],n=[2,1,3,4,2,3][i],price=30+20*(i%3);
+  const attack=[1,3,4].includes(i),odds=Math.min(95,55+5*j.rank+3*j.gear+(j.natal?8:0));
+  const tier=[4,5,6,7,8,9][i],ok=r>=tier&&(!(i===2||i===5)||j.outcome);
+  const gate=ok&&skyCount(cost)>=n&&S.stones>=price&&!S.inj;
+  const where='九幽行營';
+  if(k==='peace'||k==='dismiss'){
+    c.end=k;
+    if(k==='peace')S.fame+=8;
+    return skyDone(k==='peace'?'你命全軍撤回，雙方交換使節，名聲 +8。今後只以旅人身分往來。':'你解散遠征軍，將軍印封存。今後獨自行走三界。',where)
+  }
+  if(k==='advance'&&gate){
+    if(!skyTime(2))return;
+    skyTake(cost,n);S.stones-=price;
+    if(attack&&Math.random()*100>=odds){S.inj=3;return skyDone('突圍失利，軍需用盡。負傷三月，調養後可重新備戰。',where)}
+    c.step++;(c.record??=[]).push([S.m,title]);
+    if(i===2||i===5){S.fame-=10;j.tribute=1}
+    if(i===5)c.end='independent';
+    return skyDone(result+(j.tribute&&[2,5].includes(i)?' 名聲 −10，此界採集另得 12 靈石。':''),where)
+  }
+  skyPage('court',`<h2>${title}</h2><p>${desc}</p><p>${rn(tier)}起 · ${b.arc}${i%3===2?'須結案':'可並行'}。此役耗時兩月，需 ${skyStuff()[cost]} ×${n}、靈石 ${price}。${attack?'勝算 '+odds+'%，戰敗損失軍需並負傷三月。':''}${S.inj?'先回洞府調養。':''}</p>`+
+    skyBtn('advance',act,gate)+skyBtn('peace','議和，結束本世遠征')+skyBtn('dismiss','撤軍歸隱，結束本世遠征'))
+}
+
 function skyExtra(k,i){
+  if(['court','advance','peace','dismiss'].includes(k))return skyCourt(k);
   if(S.sky.at!==2)return;
   if(['union','domain','cultivate','rescue','whole'].includes(k))return skyDao(k,i);
   skyAfter(k)

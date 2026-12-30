@@ -86,7 +86,8 @@ const night_home_open = [
   ['tn_nt_home_m3091_1',5,2],
   ['tn_nt_home_s87_1',6,3],
 ];
-for(const [id,r,st] of night_home_open){
+for(const [id,rank0,st] of night_home_open){
+  const r=Math.min(3,rank0);
   const e=EVENTS.find(e=>e.id===id);
   if(!e)throw Error(id);
   e.op=[r,st];e.rk=r;e.fixedReward=true;rtGate(e,r,st);

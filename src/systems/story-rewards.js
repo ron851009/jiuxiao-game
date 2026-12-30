@@ -1,4 +1,4 @@
-const RT_STAGE={rt_honey:[2,0],rt_stone:[2,1],rt_grass:[2,2],rt_temple:[4,0],rt_boat:[4,1]};
+const RT_STAGE={rt_honey:[2,0],rt_stone:[2,1],rt_grass:[2,2],rt_temple:[3,0],rt_boat:[3,1]};
 /* ===== V17.6.87：新故事的獎勵與分批開放 =====
    pctN：直接給「本階所需修為」的 N%，不看靈根好壞，每個人都推得動同樣一段路。
    已到瓶頸（修為滿了）時，修為會浪費，改成：5% 以上給根基，根基滿了或不到 5% 就給下次衝關。 */
@@ -29,7 +29,7 @@ function pctGain(n){
 const rtAt=(r,st)=>S.realm>r||S.realm===r&&(S.stage||0)>=st;
 function rtGate(e,r,st){e.openAt=[r,st];const c0=e.c;e.c=()=>rtAt(r,st)&&(!c0||c0())}
 for(const id in RT_STAGE){const [r,st]=RT_STAGE[id],e=EVENTS.find(x=>x.tnId===id&&x.tnSeg===1);rtGate(e,r,st);e.rk=r}
-{const L=['草叢裡插著三塊木牌','獨木橋兩頭各站著','一個獵人的腿被自己','兩名元嬰修士在江面','夜裡，你的神識掃過','清河忽然往回流了','渡口有個老畫師，四'],AT=[[2,0],[2,1],[2,2],[4,0],[4,1],[4,2],[4,3]];
+{const L=['草叢裡插著三塊木牌','獨木橋兩頭各站著','一個獵人的腿被自己','兩名金丹修士在江面','夜裡，你的神識掃過','清河忽然往回流了','渡口有個老畫師，四'],AT=[[2,0],[2,1],[2,2],[3,0],[3,1],[3,2],[3,3]];
   L.forEach((p,i)=>{const e=EVENTS.find(x=>/^tv_(valley|east)_/.test(x.id)&&evTx(x).startsWith(p));rtGate(e,...AT[i]);e.rk=AT[i][0]})}
 // 兩處母親畫像保留原定心境與衝關。借種人全程照守苗結果，避免另抽機緣或多領一份藥。
 for(const e of EVENTS){

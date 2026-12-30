@@ -64,7 +64,7 @@ function skyAfter(k){
   if(!j.whole||!j.outcome||S.realm!==9||!atNeck())return;
   if(k==='stay'&&!j.fulfilled){j.fulfilled=true;return skyDone('天道有歸，圓滿留世。')}
   if(k==='again')return skyPage('rebirth','<h2>散去此身</h2><p>三界行裝與未完旅程都會留在這一世。此舉無法撤銷。</p>'+skyBtn('rebirth','確認圓滿坐化，進入輪迴'));
-  if(k==='rebirth'&&$('jxSky').dataset.page==='rebirth'){j.fulfilled=true;die('圓滿坐化')}
+  if(k==='rebirth'&&$('jxSky').dataset.page==='rebirth'){j.fulfilled=true;S.yuanman=1;die('圓滿坐化')}
 }
 
 const skyCases=[

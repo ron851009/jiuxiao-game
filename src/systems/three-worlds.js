@@ -8,7 +8,7 @@ function threeGate(){
   }).join('');
   skyPage('gate',`<h2>三界行旅</h2><p>${skyNames[at]}　${esc(S.name)} · ${rn()}${R().st[S.stage]}</p>
     ${at<max?`<p>真身 ${rn(g.hold[max].realm)}。此行壓境，舊界所得留在當地，不增真身修為。</p>`:''}
-    <p>同一人，一副壽元。各地靈石、宗門、因果與行裝分開保存。安頓後隨時可返。</p>${routes}${!at?skyMortal():''}`)
+    <p>本世壽元與百藝熟練度共用。延壽果每顆增加五年，無服用次數上限，使用即扣除。各地靈石、宗門、因果與行裝分開保存。安頓後隨時可返。</p>${routes}${!at?skyMortal():''}`)
 }
 const skyNames=['凡塵界','玄靈界','九霄界'];
 const skyKeys='v name sex race hx gg wx root blood gen talent m day age mode world lifeB dead sky'.split(' ');
@@ -43,6 +43,7 @@ function skyCross(i){
   const g=S.sky||{at:0,top:0,hold:{}},at=g.at,first=i>g.top;
   if(skyBlocked()||$('jxSky')?.dataset.page!=='visit'||!document.querySelector('#jxSky [data-sky="cross:'+i+'"]')||i===at||i<0||i>2||!Number.isInteger(i))return;
   if(first&&(at!==g.top||i!==at+1||S.realm<1+3*i)||!first&&!g.hold[i])return;
+  const before=JSON.stringify(S),trueLife=life();
   const prev={...S};for(const k of skyKeys)delete prev[k];
   prev.parked=S.m;
   let dest;
@@ -55,6 +56,9 @@ function skyCross(i){
     if(natal)dest.journey.seal={n:natal.n,u:natal.u,from:at};
     if(S.dao&&document.querySelector('#jxSky [name=dao]:checked')){
       dest.dao=S.dao;prev.dao=null;prev.awayDao=S.dao.id;
+      if(!S.npc?.[S.dao.id]&&NSIM[S.dao.id]){
+        const [rl,age,tal]=NSIM[S.dao.id];dest.npc={[S.dao.id]:{rl,age,tal,alive:1,st:0,inj:0}}
+      }
       const id=S.dao.id;
       for(const key of ['rom','fav','npc','giftCD'])if(S[key]?.[id]!=null){
         dest[key]={[id]:S[key][id]};prev[key]={...S[key]};delete prev[key][id]
@@ -74,7 +78,7 @@ function skyCross(i){
     dest.pets=(dest.pets||[]).filter(p=>{p.age+=gap;p.fed+=gap;return p.age<PLIFE[p.st]*12});
     skyPartner(dest,gap);
   }
-  if(at===g.top||first){g.life=life();g.lifeAt=S.lifeB||0}
+  if(at===g.top||first){g.life=trueLife;g.lifeAt=S.lifeB||0}
   if(first){prev.realm=at?6:3;prev.stage=3;prev.xw=REALMS[prev.realm].need[3]}
   g.hold[at]=prev;g.at=i;
   for(const k of skyKeys)if(k in S)dest[k]=S[k];
@@ -82,25 +86,42 @@ function skyCross(i){
     dest[k]??=k==='zhen'?{arr:{}}:{};dest[k].xp=S[k].xp||0
   }
   dest.sky=g;S=dest;
+  const expiry=!i&&S.wt?.acc?.some(a=>S.m>=a.m0+2);
   if(!i&&S.wt?.acc?.length)wtS();
+  if(i&&S.journey.job&&S.m>S.journey.job.end){delete S.journey.job;skyNote('離界期間任務逾期，請到任務堂另接新單。','任務堂')}
+  if(expiry)S.sky.expiry=S.m;
   log('穿過界門，抵達'+skyNames[i]+'。','gold');
-  skyCommit();render()
+  if(save()===false){
+    // The primary key is the transaction boundary, backup and metadata are secondary.
+    const saved=readSlotData(curSlot);
+    S=saved?.sky?.at===i?saved:JSON.parse(before);
+    render();
+    return modal('<h3>存檔寫入未完整</h3><p>目前仍在'+skyNames[S.sky?.at||0]+'。請確認儲存空間，重新進入後再行動。</p><button data-m="close">知道了</button>')
+  }
+  render();
+  if(expiry)modal('<h3>委託已逾期</h3><p>離界期間已過交件日，未交的委託失效。可回江湖委託板另接新單。</p><button data-m="close">知道了</button>')
 }
 function skyPartner(d,months){
-  const years=Math.floor((months+(d.partnerMonths||0))/12);
-  d.partnerMonths=(months+(d.partnerMonths||0))%12;
+  const years=Math.floor(S.m/12)-Math.floor((S.m-months)/12);
   for(const [id,p] of Object.entries(d.npc||{})){
     if(!p?.alive||!Number.isFinite(p.age))continue;
     p.age+=years;
-    if(p.age>NLIFE[p.rl]){p.alive=0;if(id===d.dao?.id)d.dao=null}
+    if(p.age>NLIFE[p.rl]){
+      p.age=NLIFE[p.rl]+1;p.alive=0;
+      if(id===d.dao?.id){d.dao=null;d.lostPartner=id}
+    }
   }
 
 }
 function skyCommit(){
-  if(save()===false){start();throw Error('無法寫入界門紀錄')}
+  if(save()===false){
+    S=readSlotData(curSlot)||S;render();
+    modal('<h3>未能完整儲存</h3><p>已讀回最後存檔，請確認空間再繼續。</p><button data-m="close">返回</button>')
+  }
 }
 function skyHome(){
   if(!S?.sky?.at||S.dead){if($('jxSky'))$('jxSky').hidden=true;return}
+  $('h2').hidden=true;
   skySetup(S,S.sky.at);
   skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
@@ -111,7 +132,11 @@ function skyPeople(){
   skyPage('people',`<h2>同行與故人</h2>${skyNames.map((n,i)=>{
     const o=i===S.sky.at?S:S.sky.hold[i];
     if(!o)return '';
-    return `<p>${n} · ${o.dao?esc(NPC[o.dao.id]?.n||o.dao.id):'無道侶'}　${(o.pets||[]).map(p=>esc(petN(p))).join('、')||'無靈寵'}</p>`
+    const copy=i===S.sky.at?o:structuredClone(o),gone=Math.max(0,S.m-(copy.parked??S.m));
+    if(gone)skyPartner(copy,gone);
+    const id=copy.dao?.id;
+    const info=id?esc(NPC[id]?.n||id)+' · 信任 '+(copy.rom?.[id]?.tr??50)+' · 相知 '+(copy.rom?.[id]?.stg??0)+' · '+(copy.npc?.[id]?.age??'未知')+' 歲':copy.awayDao?'已隨行離界':copy.lostPartner?'道侶已逝':'無道侶';
+    return `<p>${n} · ${info}　${(o.pets||[]).filter(p=>p.age+gone<PLIFE[p.st]*12).map(p=>esc(petN(p))+' '+Math.floor((p.age+gone)/12)+'歲').join('、')||'無靈寵'}</p>`
   }).join('')}`)
 }
 function skyActions(){return skyMenu()}
@@ -122,13 +147,15 @@ function skyMortal(){
     (S.flags.jyLord?skyBtn('abdicate','交還王座，封門退位'):'')
 }
 function skySettle(d,i){skySetup(d,i)}
-function skyCanLead(i){return false}
-function skyLordChoice(i){return ''}
+function skyCanLead(i){return i===1&&S.flags?.jyEnd==='lord'&&!!S.flags.jyLord}
+function skyLordChoice(i){
+  return skyCanLead(i)?'<label><input type="checkbox" name="lord">以九幽之主身分率軍出征，開啟上界進攻與吞噬支線。未勾選即獨自飛升，本世不再出征。</label>':''
+}
 function skyPlay(k,a){
   if(S.sky?.at)return skyRoute(k,a);
   if(!S.sky?.at){
     if(k==='abdicate'&&S.flags.jyLord)return skyPage('retire','<h2>退位</h2><p>交位封門後，本世不能再以九幽之主出征。</p>'+skyBtn('retire','確認退位')+skyBtn('gate','取消'));
-    if(k==='retire'&&S.flags.jyLord){tvFx('jyunlord');skyCommit();return threeGate()}
+    if(k==='retire'&&S.flags.jyLord){tvFx('jyunlord');if(S.sky?.crown)S.sky.crown.end='retired';skyCommit();return threeGate()}
     skyHome();
     if(k==='clues')return questModal('jiuyou');
     if(k==='abyss'&&jyOpen())return jyEntryModal(AREAS.findIndex(x=>x.id==='jiuyou'))
