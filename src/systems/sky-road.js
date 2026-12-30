@@ -15,8 +15,17 @@ const skyIncidents=[
  ['落款','功德碑上刻著出錢人的名字，救人的繩工只剩一個姓。','找來當日記錄','你們對過值守簿，補刻了整隊人的姓名。','讓繩工自己落款','他只刻了繩結的打法，說過路人學會就值了。']
 ];
 function skyAdapt(text,id,place){
-  const map={'百草谷':'靈海藥洲','黑霧山脈':'雲城西山','萬妖嶺':'深淵獸嶺','古修遺跡':'遺府舊殿','清河渡口':'天舟渡口','邊城荒村':'戰場邊村','青石村':'寒川古鎮'};
-  return TNB(text,id).replace(/百草谷|黑霧山脈|萬妖嶺|古修遺跡|清河渡口|邊城荒村|青石村/g,x=>place===6?'寒川舊道':map[x])
+  const local=[
+    [/百草谷|藥谷/g,'藥洲谷'],[/古修遺跡|遺跡/g,'遺府'],[/邊城荒村|邊城/g,'舊戍城'],
+    [/萬妖嶺/g,'裂谷獸嶺'],[/黑霧山脈|黑霧山/g,'浮雲西山'],[/清河渡口|清河/g,'雲河'],
+    [/古修遺跡|遺跡|萬妖嶺|邊城/g,'寒川北嶺']
+  ][place];
+  const t=TNB(text,id).replace(...local);
+  if(place===0)return t.replace('你才搭上他的腕','藥洲谷的醫師能替病人分擔痛楚。今日輪到他求診。你才搭上他的腕').replace('三個徒弟各自捧來','老丹師病逝，醫館為了傳承起了爭執。三個徒弟各自捧來').replace('竹尖戳破墳牆','藥洲人正為祖墳旁的一席空地爭執。竹尖戳破墳牆');
+  if(id==='nt_ruin_404')return t.replace('讓元嬰進陣','將自己的元嬰送入陣中');
+  if(place===4)return t.replace('浮雲西山渡口','浮雲仙城西麓的渡口').replace('浮雲西山礦','浮雲城西的靈礦');
+  if(place===5)return t.replace('雲河的橋','天舟停泊處的浮橋').replace('雲河船廠','天舟外港的船廠').replace('雲河漲水','天舟經過雲河汛區');
+  return t
 }
 function skySource(id,p,n){
   const data=skySources[id];
@@ -30,7 +39,7 @@ function skySource(id,p,n){
     const [label,out,fx='']=tnSplit(rest);
     choices.push([skyAdapt(label,id,p),skyAdapt(out,id,p),fx])
   }
-  return {title:TNP[id]?.n||block.title,text:skyAdapt(block.desc,id,p),choices,last:n===data.length-1}
+  return {title:skyAdapt(TNP[id]?.n||block.title,id,p),text:skyAdapt(block.desc,id,p),choices,last:n===data.length-1}
 }
 // One owner per migrated story. Keep the original clock, flags and history.
 // This also upgrades saves that had already crossed before routing was introduced.
@@ -163,7 +172,9 @@ function skyEntry(c){
 }
 function skyEncounter(){
   const c=skyJ().card,e=skyEntry(c),s=S.tn?.[c.id];
-  return `<h2>${skyBook().lands[c.p]} · ${esc(e.title)}</h2>${s?.h?.length?'<p>上回　'+esc(s.h.at(-1))+'</p>':''}<p>${esc(e.text)}</p>${e.choices.map(([name],i)=>skyBtn('answer:'+i,name)).join('')}${skyBtn('answer:-1','婉辭離開 · 結束本事')}`
+  const prior=s?.h?.length?skyAdapt(s.h.at(-1),c.id,c.p):'';
+  const summary=s?.action?'你選了「'+s.action+'」。':'';
+  return `<h2>${skyBook().lands[c.p]} · ${esc(e.title)}</h2>${prior?'<p>上回　'+esc(summary+(e.text.includes(prior)?'':prior))+'</p>':''}<p>${esc(e.text)}</p>${e.choices.map(([name],i)=>skyBtn('answer:'+i,name)).join('')}${skyBtn('answer:-1','婉辭離開 · 結束本事')}`
 }
 function skyAnswer(i){
   const j=skyJ(),c=j.card;if(!c||j.seen[c.id])return;
@@ -178,7 +189,7 @@ function skyAnswer(i){
       track.turn++;st.counted=1
     }
     for(const m of fx.matchAll(/set:(\w+)/g))st.f+=m[1];
-    st.h.push(out);st.m=S.m;st.s=c.n+1;if(end){st.x=1;delete track.open}
+    st.action=label;st.h.push(out);st.m=S.m;st.s=c.n+1;if(end){st.x=1;delete track.open}
   }
   let reward='';
   if(end)j.seen[c.id]=1;

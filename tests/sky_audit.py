@@ -46,9 +46,17 @@ with sync_playwright() as pw:
  report=p.evaluate("""()=>X.ev(String.raw`(()=>{
  const orig=S;let stories=0,segments=0,choices=0,checks=0,cells=0,issues=[],won=0;
  const test=(w,r,s)=>{S={...newChar('旅人'),sky:{at:w,top:w,hold:{}},realm:r,stage:s,journey:{notes:[],seen:{}}};skySetup(S,w)};
+ const texts=[new Set(),new Set(),new Set()],adapted=new Set();
  const traverse=(id,p,n,f)=>{
   const st=tns(id);st.f=f;st.s=n;
   const e=skyEntry({id,p,n});checks++;
+  const material=[e.title,e.text,...e.choices.flatMap(x=>x.slice(0,2))].join('');
+  if(id.startsWith('nine_')){
+    if(!f.includes('a')&&!f.includes('d'))texts[n].add(e.text);
+  }else{
+    adapted.add(id);
+    if(/黑霧山|萬妖嶺|青石村|清河渡口|百草谷|古修遺跡|邊城荒村/.test(material))issues.push([id,n,'地理']);
+  }
   if(!e.choices.length||!e.text||!e.title||/undefined|NaN|⟦|⟧/.test(JSON.stringify(e)))issues.push([id,n,f,'empty body']);
   for(const [label,out,fx] of e.choices){
     if(!label||!out)issues.push([id,n,f,label,out]);
@@ -154,7 +162,7 @@ with sync_playwright() as pw:
  }
  if(stranded.length)issues.push(['waiting',stranded]);
  skyCommit=commit;skyHome=home;S=orig;
- return {transfers,lines:moved.size,uniqueFlow:allIds.size,finish:finished.length,distinct:ids.size,main,stories,segments,checks,choices,cells,won,issues:issues.slice(0,12),errors:issues.length}
+ if(texts.some(t=>t.size!==180))issues.push(["distinct scene count",texts.map(x=>x.size)]);return {scenes:texts.map(x=>x.size),adapted:adapted.size,transfers,lines:moved.size,uniqueFlow:allIds.size,finish:finished.length,distinct:ids.size,main,stories,segments,checks,choices,cells,won,issues:issues.slice(0,12),errors:issues.length}
 })()`)""")
  print(report)
  assert not errors and not report["errors"] and report["won"]==106 and report["distinct"]==360 and report["main"]==318
