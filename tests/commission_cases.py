@@ -24,6 +24,7 @@ with sync_playwright() as pw:
       let n=0;
       for(const f of [7,8])for(const [k,d] of Object.entries(WT_CASES)){
         for(const med of k==='j50'?[0,1]:[0]){
+          if(!d.t)continue;
           const lists=d.choices.flatMap(([_,r,rate],i)=>Array.isArray(rate)?rate.map((c,j)=>[i,j,c]):[[null,i,d.choices[i]]]);
           for(const [path,i,ch] of lists){
             S=JSON.parse(fixture);S.realm=d.t;S.m=100;S.day=0;S.fame=f;S.karma=0;
@@ -39,10 +40,10 @@ with sync_playwright() as pw:
             const choice=wtEvent(a,wtDef(k)).ch[i];
             const msg=choice.r();n++;
             if(ch[2]===0){if(wtAccOf(k)||S.wt.done[k])throw Error(k);continue}
-            if(S.fame!==15-f+(ch[3]||0)||S.karma!==(ch[4]||0)||a.st!==2||a.amt!==Math.round(amt*(ch[2]||10)/10)-188*med||choice.r()!=='')throw Error(k+msg);
+            if(S.fame!==15-f||S.karma!==0||a.st!==2||a.amt!==Math.round(amt*(ch[2]||10)/10)-188*med||choice.r()!=='')throw Error(k+msg);
             const due=a.amt,gold=S.stones;
             OH.wtpay(k+':cash');OH.wtpay(k+':cash');
-            if(!S.wt.done[k]||wtAccOf(k)||S.stones!==gold+due)throw Error('paid '+k);
+            if(S.fame!==15-f+(ch[3]||0)||S.karma!==(ch[4]||0)||!S.wt.done[k]||wtAccOf(k)||S.stones!==gold+due)throw Error('paid '+k);
             S.m++;if(wtS().cards.some(x=>x.k===k))throw Error('repeat '+k);
           }
         }
@@ -61,6 +62,53 @@ with sync_playwright() as pw:
         OH.wtpay(k);OH.wtpay(k);
         if(S.bag[WT_MAT[d.t][0]]!==1)throw Error('material count');
       }
+      if(Object.keys(WT_CASES).length!==47||WT_CASES.j71||WT_CASES.j53||WT_CASES.j90)throw Error('inventory');
+      for(const t of [1,2,3,4,5,6])for(const f of [-5,-4,7,8]){
+        S=JSON.parse(fixture);S.realm=t;S.m=120;S.fame=f;delete S.wt;
+        const w=wtS(),ks=w.cards.filter(c=>WT_CASES[c.k]?.t===0);
+        if(ks.length!==1||!wtInvites(w).includes(ks[0].k)||w.cards.some(c=>c.amt>WT_SLOTS[t][c.slot])||new Set(w.cards.map(c=>c.slot)).size!==w.cards.length)throw Error('board '+t+' '+f);
+        const stamp=JSON.stringify(w);S.fame=f<8?8:0;OH.wtacc(ks[0].k);
+        if(stamp!==JSON.stringify(wtS()))throw Error('stale');
+      }
+      for(const [k,d] of Object.entries(WT_CASES)){
+        if(d.t)continue;
+        for(let i=0;i<d.choices.length;i++)for(const realm of [1,6]){
+          S=JSON.parse(fixture);S.realm=realm;S.day=0;S.m=110;S.karma=0;
+          S.fame=+k.slice(1)<=93?8:+k.slice(1)<=96?0:['j101','j102'].includes(k)?1:-5;
+          const w=S.wt={m:109,acc:[{k:'1-0',st:2,m0:S.m}],cards:[],done:{},guest:true};
+          if(k==='j92')w.done.j93=1;
+          if(k==='j100')w.done.j97=1;
+          if(k==='j101')w.done.j100=1;
+          if(k==='j102')w.done.j101=1;
+          wtS();OH.wtacc(k);if(w.acc.length!==1||w.acc[0].k!=='1-0')throw Error('lock');
+          OH.wtdrop('1-0');
+          for(let m=0;m<9&&!w.cards.some(c=>c.k===k);m++){S.m++;wtS()}
+          OH.wtacc(k);const a=wtAccOf(k);
+          if(!a)throw Error('unreachable '+k);
+          const orig=a.amt,ch=d.choices[i],gold=S.stones;
+          S.fame=12;S.realm=6;S.m++;wtS();
+          if(d.fight===i)forcedFight=true;
+          wtEvent(a,d).ch[i].r();n++;
+          if(ch[2]===0){if(w.done[k]||wtAccOf(k)||S.stones!==gold)throw Error('cancel');continue}
+          OH.wtpay(k);OH.wtpay(k);
+          if(!w.done[k]||S.fame!==12+(ch[3]||0)||S.karma!==(ch[4]||0)||S.stones!==gold+Math.round(orig*(ch[2]||10)/10))throw Error('settle '+k+i);
+          if(k==='j93'&&w.guest!==(i===0)||k==='j101'&&!wtInvites(w).includes('j102')||k==='j102'&&wtInvites(w).includes('j100'))throw Error('path');
+        }
+      }
+
+      for(const m0 of [10,11]){
+        S=JSON.parse(fixture);S.realm=2;S.fame=8;S.m=12;
+        S.wt={m:11,cards:[],acc:[{k:'j76',m0,amt:62,st:2}],done:{h4:1}};
+        const w=wtS(),stamp=JSON.stringify(w),first=S.log.length;
+        if(w.cards.some(c=>c.k==='j76')!==(m0===10)||stamp!==JSON.stringify(wtS())||S.log.length!==first)throw Error('expiry order');
+        if(m0===11){
+          if(w.acc[0].amt!==62)throw Error('old price');
+          OH.wtpay('j76:cash');S.m++;if(wtS().cards.some(c=>c.k==='j76'))throw Error('completed');
+        }else if(S.log.filter(x=>x.s.includes('江湖委託逾期')).length!==1)throw Error('expiry notice');
+      }
+      S=JSON.parse(fixture);S.m=10;S.realm=3;S.wt={acc:[{k:'j97',amt:152,m0:10,st:0}],cards:[],done:{},m:10};
+      forcedFight=false;const lose=wtEvent(wtAccOf('j97'),wtDef('j97')).ch[1].r();
+      if(wtAccOf('j97')||!lose.includes('失效')||S.wt.done.j97)throw Error('defeat');
       return n;
     })()""")
     print('PASS branch settlements',result)
