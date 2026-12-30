@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.122"}
+html.jx-test{--jx-test:"-test.123"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -764,7 +764,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="三界行旅。回界前若還沒選擇九幽結局的去留，從界門就能接回，不必重戰。 更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.125</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="凡塵界補齊舊檔在百草谷、清河渡口與邊城荒村用盡候選時的後備故事。 更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.126</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -13417,6 +13417,13 @@ function TN(a,id,name,role,src,o={}){
     const ev={a,w:+(meta.w||(o.main?3:n>1?4:2.5)),ch:ch.filter(Boolean),tv:1,tnId:id,tnSeg:n,tnGap:gap,tnR:rmin,tnRace:race,pri:o.main?1:0,
       c:()=>{const st=S?.tn?.[id]||{s:0,m:-999};return !st.x&&st.s===n-1&&(S.storyFollow?.id===id||(S.m-st.m)>=gap)&&S.realm>=rmin&&(!race||S.race===race)}};
     Object.defineProperty(ev,'t',{get:()=>TNB(raw,id),enumerable:true});
+    if(o.reserve){
+      ev.fixedReward=true;
+      if(n===1){
+        const [r,stage]=o.reserve;
+        ev.lastReserve=true;ev.pool=[r,-1];ev.rk=r;rtGate(ev,r,stage)
+      }
+    }
     ev.id='tn_'+id+'_'+n;EVENTS.push(ev);TNP[id].segs=n;
   });
 }
@@ -17512,7 +17519,10 @@ function tripDraw(area,fresh){
   const R=stReady(area),{start,special}=tripOpen(area),single=tripOnce(area,fresh);
   const first=L=>L[0].length?L[0]:L[1];
   // 不能拿尚未輪到的單次填補開篇缺口。未滿一輪便保留進度，日常供給照常。
-  const pool=turn<3?first(start):first(single);
+  let pool=turn<3?first(start):first(single);
+  // Preserve previously reachable draws. Only use the last local stories after
+  // both the main set and ordinary backup have run out.
+  if(pool.some(e=>e.lastReserve)&&pool.some(e=>!e.lastReserve))pool=pool.filter(e=>!e.lastReserve);
   // 讀取舊檔若有數條已到期，先接最早的一條。每條一旦選定，由 tripThread 接到終點。
   const regular=R.find(x=>tripOrdinary(x.e));
   // 單次已耗盡也讓已開篇的舊線接完，保留半輪，不再開新故事。
@@ -48625,6 +48635,63 @@ const skyScenes={"1":[[["case-06f12ab0747d","遺骸","無人認領的遺骨聚�
 ["case-b5b54c8f1e94","搜集","蘆管有鹽晶。","把蘆管編成一排攔住潮水。","鹽霜在蘆排外側越積越厚。","剖開蘆節取出鹽晶。","中段藏著的鹽最白，蘆管也廢了。"],
 ["case-d6c33114575d","搜集","鏢箱有雙層底。","依鏢單上的約定拆開夾層。","夾層裡藏著一張保單沒寫的臉譜。","請當年押鏢的老師傅來辨認。","老鏢師擋住你的手，先從箱蓋抽出一根針。"],
 ["case-de576b251250","守獸","水鴨互換巢位。","標出鴨巢的位置，安排渡船輪流過灘。","標記跟著窩走，船只得輪流過灘。","改走下游，避開水鴨孵蛋的淺灘。","鴨群安心伏蛋，渡船往下游多搖了半里。"]]]};
+
+TN('valley','mr_saltleaf','藥櫃底下的鹽','曬藥人桑姨',`
+# 1 r=2
+百草谷的藥鋪正在退貨。十戶人家買回去的止咳葉都帶鹹味，曬藥的桑姨一口咬定，自己從不拿鹽壓秤。她把最後一捆遞給你。最外頭的葉子淡，越往裡嚼越鹹。
+C 拆開草繩，看看捆心墊了什麼|裡面捲著一張舊蘆席。你一擰席角，指縫就結了白霜。|set:a
+C 請她照平時的樣子捆一回|她拿蘆席當芯，把葉片圍著捲緊。你嚐了嚐席邊，鹹得發苦。|set:b
+# 2 r=2 gap=1
+⟦a:你把拆出的蘆席攤在鋪前。¦*:桑姨把那卷鹹席送回編席坊。⟧編席的少年認得席角的紅線，這批本是鹽船拿來墊艙的。船主沒來取，他爹捨不得扔，便當新席賣給了藥鋪。如今老人病著，坊裡沒有現錢可退。
+C 讓少年用新編的竹篩抵帳|少年量了曬場，答應每家送一面。桑姨也記下要補給各家的新藥。|set:c
+C 請他到曬場做工，趕出新的一批藥|少年把手上的竹篾收起來，第一天就替桑姨搬了六趟鮮葉。|set:d
+# 3 r=2 gap=2
+你再經過曬場，⟦c:十面竹篩已經編好了。桑姨在篩沿寫上各家的姓。¦*:少年正把最後一把葉子攤開。他在曬場做了兩個月，已能聞出哪一畦先熟。⟧藥已補齊，角落還堆著退回的鹹席。桑姨想把它們燒了，少年有些捨不得。
+C 陪他把席送到鹽船，討張收條|船主拿席墊好鹽袋，把遲付的工錢交給少年。桑姨從這季曬好的藥裡挑了一枝紫參謝你。|i:ginseng fame+1
+C 和桑姨剪開席子，浸洗後織成曬場遮簾|暑天再下急雨，拉一下繩子就能護住十篩葉。桑姨包好一枝紫參，請你路上帶著。|i:ginseng xj+3
+`,{reserve:[2,3]});
+TN('north','mr_ladle','雪線上的長柄勺','炊兵容伯',`
+# 1 r=3
+邊城北營的炊兵容伯每天煮二十人的粥，卻只用十九隻碗。最後一勺，他伸過寨牆，倒進一條鐵槽。守將說牆外是敵軍的哨溝，要你查清誰在領這份糧。
+C 跟著鐵槽走到溝底|槽尾懸著一隻木桶。你看見一隻纏著麻布的手把桶拖進雪洞。|set:a
+C 把空出的那隻碗拿給容伯看|碗底刻著「柳」。容伯說，老柳去清哨溝裡的火雷，前些日子塌了雪，挖出來的只有這隻碗。|set:b
+# 2 r=3 gap=1
+⟦a:你請容伯在槽邊喊話，雪洞裡有人答應。他聽出是清雷的老柳。¦*:容伯領你到鐵槽下喊老柳的名字。雪洞裡傳來一聲「在」。⟧老柳還活著，卻說什麼也不肯爬出來。他壓住了一根繃緊的引線，鬆手就會炸塌頭頂的寨牆。
+C 凝住溝底的凍土，讓老柳指你找出雷罐|你把一排雷罐從凍土裡整塊抬走。老柳鬆開手，第一次看清自己的手指凍成了紫色。|set:c
+C 從牆內鑽孔，請軍械匠逐根拆掉引線|軍械匠拆到天黑，才敢伸出手拉老柳一把。鐵槽上方忽然響起一片敲碗聲。|set:d
+# 3 r=3 gap=1
+⟦c:拆出的雷罐都編了號，埋雷圖上卻少記一排。¦*:軍械匠把拆下的引線鋪在桌上，比圖上多出整整一排。⟧守將想等開春再查，容伯卻說明早就有民夫去挖那邊的雪。
+C 陪民夫改道，把雷區圍到春天|民夫把長柄勺插在繞道口，掛上紅布指路。守將贈你一塊修寨餘下的赤銅。|i:copper fame+2
+C 請老柳口述位置，趁夜帶軍械匠搜完|最後一罐就埋在取水的小徑下。天亮時容伯盛了二十碗粥，軍械匠另送你一塊赤銅。|i:copper xj+4
+`,{reserve:[3,3]});
+TN('east','mr_lime','白腳印','石灰船主柳嫂',`
+# 1 r=1
+清河渡口才下過雨，石灰船主柳嫂攔著一群想上船躲雨的孩子。最小的女孩赤腳站在跳板上，直喊腳底燙。柳嫂指著一行白腳印，急得說不出話。
+C 先掃去孩子腳上的乾粉，再用清水沖洗|孩子說腳不再燙了。你順著腳印往回看，源頭在船邊的空糧袋。|set:a
+C 喚來碼頭郎中，自己去找漏灰處|郎中替孩子清去石灰。你從跳板底拖出幾條糧袋，袋縫裡全是白粉。|set:b
+# 2 r=1 gap=1
+⟦a:孩子的腳已經好了，她帶你去找那堆空袋。¦*:你把袋縫裡的白粉抖給柳嫂看。⟧船工為省一趟腳程，用舊糧袋裝過生石灰，還打算把袋子還給糧行。河對岸那一船，已經快到岸了。
+C 借快船去追，先把袋子截下|你趕在交貨前攔下了船。柳嫂把沾灰的袋子全搬進自己的貨棚。|set:c
+C 借碼頭銅鑼叫停卸貨，請糧行來清點|糧行掌櫃隔水聽懂了停船的鑼聲，派人把沾灰的袋子單獨收起。|set:d
+# 3 r=1 gap=1
+⟦c:那批舊袋堆在柳嫂的貨棚裡。¦*:糧行把扣下的灰袋送了回來。⟧柳嫂準備另訂麻袋。織袋的問，要怎樣才不會再拿混？
+C 織進一道粗麻棱，黑夜也摸得出來|船工閉著眼就能挑出灰袋。柳嫂送你一小罐蜂蜜，說這回可得記得先洗手。|i:honey fame+1
+C 改成窄口長袋，只合灰船的木架|糧斗根本插不進新袋口。柳嫂把少買的兩條麻繩折成工錢給你，另送一罐蜂蜜。|i:honey st+8
+`,{reserve:[1,2]});
+TN('east','mr_tuning','借一段安靜','修琴匠顧乙',`
+# 1 r=1
+渡口的修琴匠顧乙請你替他看一刻店。他拎著一把琴往屠戶攤前站，切肉的刀一下，他便撥一下弦。等他回來，店裡的客人已等得冒火。
+C 問顧乙為何偏要在鬧處試琴|「琴主是個耳背的說唱人。他說，只有聽到砧板聲，才曉得該從哪一拍起唱。」|set:a
+C 請等琴的客人彈一段給你聽|他唱得好，卻總慢半拍。他說自己耳背，這兩年全靠街上的砧板聲起調。|set:b
+# 2 r=1 gap=1
+⟦a:你約那位說唱人來琴店試音。¦*:上回唱曲的客人又帶著琴來了。⟧屠戶下月要遷走。顧乙想在琴腳下裝一個拍板，說唱人怕聽眾只顧看機關，忘了聽詞。
+C 把拍板藏在腳凳裡，讓他用腳跟打拍|他踩了兩段，笑著說：「這不是我跟著人家的刀走，是人家得跟著我的腳走。」|set:c
+C 請他用手腕貼著琴身，先試低弦的震動|他閉眼摸索了一陣，手腕跟著低弦一起一伏，唱完了整折送行曲。|set:d
+# 3 r=1 gap=1
+新茶棚開張，說唱人請你坐頭排。⟦c:那張小腳凳擱在長衫下，偶爾傳出兩聲輕叩。¦*:他把袖口挽起，腕子穩穩搭在琴上。⟧唱到老船夫離鄉，他停了很久。後排有人催你提醒他。
+C 示意大家等等|河上傳來解纜聲，他才接上「船開了」。散場後他說，整首曲子就等這一聲，送你一疊黃符紙作謝。|i:fz1*2 xj+2
+C 走近問他是不是聽不清了|「是要你們聽。」他拉你坐下，指著河上漸遠的船。散場後顧乙把記譜剩的兩張黃符紙給你。|i:fz1*2 fame+1
+`,{reserve:[1,3]});
 
 /* ===== V17.6.81：封面（選道途、選存檔、加到主畫面教學）與備份提醒 =====
    打開遊戲先看到封面：自由問道（有存檔先選存檔）、繼續遊戲、匯入存檔；備份提醒只在首頁閒著的時候出現，不打斷事件、戰鬥與其他視窗。

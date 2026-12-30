@@ -34,6 +34,13 @@ function TN(a,id,name,role,src,o={}){
     const ev={a,w:+(meta.w||(o.main?3:n>1?4:2.5)),ch:ch.filter(Boolean),tv:1,tnId:id,tnSeg:n,tnGap:gap,tnR:rmin,tnRace:race,pri:o.main?1:0,
       c:()=>{const st=S?.tn?.[id]||{s:0,m:-999};return !st.x&&st.s===n-1&&(S.storyFollow?.id===id||(S.m-st.m)>=gap)&&S.realm>=rmin&&(!race||S.race===race)}};
     Object.defineProperty(ev,'t',{get:()=>TNB(raw,id),enumerable:true});
+    if(o.reserve){
+      ev.fixedReward=true;
+      if(n===1){
+        const [r,stage]=o.reserve;
+        ev.lastReserve=true;ev.pool=[r,-1];ev.rk=r;rtGate(ev,r,stage)
+      }
+    }
     ev.id='tn_'+id+'_'+n;EVENTS.push(ev);TNP[id].segs=n;
   });
 }

@@ -323,7 +323,10 @@ function tripDraw(area,fresh){
   const R=stReady(area),{start,special}=tripOpen(area),single=tripOnce(area,fresh);
   const first=L=>L[0].length?L[0]:L[1];
   // 不能拿尚未輪到的單次填補開篇缺口。未滿一輪便保留進度，日常供給照常。
-  const pool=turn<3?first(start):first(single);
+  let pool=turn<3?first(start):first(single);
+  // Preserve previously reachable draws. Only use the last local stories after
+  // both the main set and ordinary backup have run out.
+  if(pool.some(e=>e.lastReserve)&&pool.some(e=>!e.lastReserve))pool=pool.filter(e=>!e.lastReserve);
   // 讀取舊檔若有數條已到期，先接最早的一條。每條一旦選定，由 tripThread 接到終點。
   const regular=R.find(x=>tripOrdinary(x.e));
   // 單次已耗盡也讓已開篇的舊線接完，保留半輪，不再開新故事。

@@ -77,12 +77,12 @@ EVENT_NAMES = (
     'story-east story-wilds story-home story-north '
     'advanced-wilds advanced-wilds-stories advanced-tours advanced-tour-stories '
     'laws ascension jiuyou-outer jiuyou-outer-stories jiuyou-deep jiuyou-deep-stories '
-    'jiuyou-lord relic-stories relic-events realm-tales night-north night-home night-mist night-ruin night-beast field-tales'
+    'jiuyou-lord relic-stories relic-events realm-tales night-north night-home night-mist night-ruin night-beast field-tales mortal-reserve'
 ).split()
 EVENT_MARKERS = [f'/* @jx:events/{name} */\n'.encode() for name in EVENT_NAMES]
 EVENT_TOKEN = re.compile(rb'^/\* @jx:events/[^\n]+ \*/\n', re.M)
 EVENT_CALL = re.compile(r"^(T(?:V(?:J1|[HLJX])?|N[HJ]?))\(([^\n\x60]*)\x60\n([^\x60]+)^\x60([^\n]*)\);\n", re.M)
-EVENT_DIGEST = '28ab9bf5c99769b802f9f65d56252a968732a4a66eb341928fe26645667cf2ed'
+EVENT_DIGEST = 'ebcf220eefaa79fedcbac63fb6b55cd85cc49d1a2d30a23fc7f0a0f4f5dcc4a5'
 
 
 def event_scripts(template, directory):
