@@ -19,9 +19,9 @@ function skyAdapt(text,id,place){
   return TNB(text,id).replace(/百草谷|黑霧山脈|萬妖嶺|古修遺跡|清河渡口|邊城荒村|青石村/g,x=>place===6?'寒川舊道':map[x])
 }
 function skySource(id,p,n){
-  const data=TNP[id];
+  const data=skySources[id];
   if(!data)return skyNineStory(id,p,n);
-  const block=data.sky[n],st=S.tn?.[id],choices=[];
+  const block=data[n],st=S.tn?.[id],choices=[];
   for(const line of block.lines){
     const [,req,rest]=line.match(/^C(?:\[([^\]]+)\])? (.*)/)||[];
     if(!rest)continue;
@@ -30,19 +30,28 @@ function skySource(id,p,n){
     const [label,out,fx='']=tnSplit(rest);
     choices.push([skyAdapt(label,id,p),skyAdapt(out,id,p),fx])
   }
-  return {title:data.n,text:skyAdapt(block.desc,id,p),choices,last:n===data.sky.length-1}
+  return {title:TNP[id].n,text:skyAdapt(block.desc,id,p),choices,last:n===data.length-1}
 }
 function skyStart(p){
   const j=skyJ(),track=j.tracks[p],step=skyPace(),list=skySeries[S.sky.at][p];
   const pos=(step-skyOpenAt[p])*3;
   const used=id=>j.seen[id]||S.sky.hold[0]?.tn?.[id]?.s||S.sky.hold[0]?.tn?.[id]?.x;
+  const next=id=>skySources[id]?.[S.tn?.[id]?.s||0];
+  const later=track.later??=[];
+  if(track.open&&next(track.open)?.r>skyRank()){
+    later.push(track.open);delete track.open
+  }
+  if(!track.open){
+    const due=later.findIndex(x=>!used(x)&&next(x)?.r<=skyRank()&&S.m>=S.tn[x].m+next(x).gap);
+    if(due!==-1)track.open=later.splice(due,1)[0]
+  }
   let id=track.open;
   if(!id&&track.turn<3){
-    id=[...list.slice(pos,pos+3),...list.slice((12-skyOpenAt[p])*3).filter(x=>!TNP[x]||TNP[x].sky[0].r<=skyRank())].find(x=>!used(x));
+    id=[...list.slice(pos,pos+3),...list.slice((12-skyOpenAt[p])*3).filter(x=>!skySources[x]||skySources[x][0].r<=skyRank())].find(x=>!used(x)&&!later.includes(x));
     if(id){track.open=id;track.turn++}
   }
   if(id){
-    const n=S.tn?.[id]?.s||0,next=TNP[id]?.sky?.[n];
+    const n=S.tn?.[id]?.s||0,next=skySources[id]?.[n];
     if(next&&n&&(next.r>S.realm||S.m<S.tn[id].m+next.gap)){
       const wait=Math.max(0,S.tn[id].m+next.gap-S.m);
       return skyDone('約定在'+rn(next.r||S.realm)+'後再會。'+(wait?'還需 '+wait+' 個月。':'')+'沿途採得'+skyGive(p%2),skyBook().lands[p])
@@ -83,7 +92,7 @@ function skyAnswer(i){
       else if(type==='xj')S.xj=clamp(S.xj+(+v),0,100);
       else S[type]=(S[type]||0)+(+v)
     }
-    if(end){
+    if(end&&!/\bstop\b/.test(fx)){
       j.trust[c.p]=(j.trust[c.p]||0)+1;
       reward='　'+skyBook().folk[c.p]+'送來'+skyGive(c.p%2)+'。';
       if(j.trust[c.p]===3)reward+='熟識後又得'+skyGive(2)+'。'

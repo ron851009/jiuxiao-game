@@ -497,6 +497,7 @@ SYSTEM_ANCHORS = {
     'three-worlds': b'function threeGate(',
     'sky-road': b'const skySeries=',
     'sky-realms': b'const skyAtlas=',
+    'sky-nine': b'skyAtlas[2]=',
     'device-tips': b'const TIPV={',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]

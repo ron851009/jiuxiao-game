@@ -109,5 +109,23 @@ with sync_playwright() as pw:
  fast('path');fast('fold');plot(2);fast('rest')
  assert state()['realm']==7
  print('PASS 合體',state()['m'],state()['journey']['resolution'])
+ jump(2)
+ fast('road');fast('place:0')
+ for i in range(3):
+  if i:fast('road');fast('place:0')
+  fast('story:0');fast('answer:'+str(i%2))
+ assert state()['journey']['seen']['nine_0_0']==1
+ fast('path');fast('union:1');plot(1);grow(7);plot(1);fast('rest')
+ assert state()['realm']==8
+ fast('path');fast('domain:1');grow(8);plot(1);fast('rest')
+ assert state()['realm']==9
+ grow(9);plot(1)
+ fast('path');fast('whole');plot(1);fast('rest');fast('stay')
+ assert state()['journey']['fulfilled']
+ print('PASS 道極守護',state()['m'])
+ jump(1);jump(0);jump(2)
+ fast('rest');fast('again');fast('rebirth')
+ assert state()['dead']
+ print('PASS 三界重返、圓滿坐化')
  assert not errors,errors
  b.close()

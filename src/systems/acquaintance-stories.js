@@ -1,3 +1,4 @@
+const skySources={};
 const TNP={};
 const tns=id=>(S.tn??={})[id]??={s:0,m:-999,f:'',x:0,h:[]};
 const TNB=(s,id)=>TVB(jxText(s,id).replace(/⟦([^⟦⟧]*)⟧/g,(_,x)=>{const f=S?.tn?.[id]?.f||'';let def='';for(const part of x.split('¦')){const i=part.indexOf(':');const k=part.slice(0,i),v=part.slice(i+1);if(k==='*'){def=v;continue}if(k[0]==='!'?![...k.slice(1)].some(c=>f.includes(c)):k.split('').every(c=>f.includes(c)))return v}return def}));
@@ -19,7 +20,7 @@ function tnChoice(line,id,n,last){
 function TN(a,id,name,role,src,o={}){
   TNP[id]={a,n:name,role,main:!!o.main,segs:0};
   const segs=src.trim().split(/^#\s*/m).filter(x=>x.trim());
-  if(/^(nt_|jx_)/.test(id))TNP[id].sky=segs.map(blk=>{
+  if(/^(nt_|jx_)/.test(id))skySources[id]=segs.map(blk=>{
     const [head,...body]=blk.trim().split('\n').map(l=>l.trim()).filter(Boolean);
     return {r:+(head.match(/\br=(\d+)/)?.[1]||0),gap:+(head.match(/gap=(\d+)/)?.[1]||0),
       desc:body.filter(l=>!/^C[ \[]/.test(l)).join('\n'),lines:body.filter(l=>/^C[ \[]/.test(l))}

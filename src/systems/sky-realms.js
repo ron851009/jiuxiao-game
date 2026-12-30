@@ -53,7 +53,7 @@ function skyTime(months){
   const j=skyJ();
   if(S.age+months>=life()*12){S.m+=life()*12-S.age;S.age=life()*12;die('壽元耗盡');return false}
   S.age+=months;S.m+=months;S.inj=Math.max(0,(S.inj||0)-months);
-  if(S.dao&&S.npc?.[S.dao.id])skyPartner(S,months);
+  skyPartner(S,months);
   S.pets=(S.pets||[]).filter(p=>{
     p.age+=months;p.fed=S.m;
     if(p.age<PLIFE[p.st]*12)return true;
@@ -68,6 +68,7 @@ function skyXP(pct){
 function skyMenu(){
   const j=skyJ(),a=skyBook();
   if(j.card)return skyEncounter();
+  if(j.exploring)return skyBtn('vault','繼續秘境或撤退');
   if(S.realm>skyRank())return skyBtn('gate','已成合體 · 選擇同行者前往九霄界');
   return `<div class="skyGrid">${[
     ['rest',S.inj?'調養 '+S.inj+' 月':S.xw>=need()?'突破 · '+rn():'閉關修煉'],
@@ -121,7 +122,7 @@ function skyInsight(k,a){
    skyBtn('fold',j.fold?'已掌握折空':'煉虛 · 歷練裂界深淵後領悟折空',S.realm===6&&j.tracks[3]&&!j.fold))
 }
 function skyMarket(k,a){
-  const j=skyJ(),r=skyRank(),names=skyStuff(),price=j.outcome===3?2:1;
+  const j=skyJ(),r=skyRank(),names=skyStuff(),price=S.sky.at===1&&j.outcome===3?2:1;
   const costs=[15,20,70,65,180,150,200,90].map(n=>price*n);
   if(k==='buy'&&S.stones>=costs[a]&&![4,6].includes(a)){
     S.stones-=costs[a];skyDone('支付 '+costs[a]+' 靈石，購得'+skyGive(a),'坊市');return
@@ -197,7 +198,7 @@ function skyMain(k,i){
   const b=skyBook(),j=skyJ(),n=j.arc.length,step=b.plot[n];
   if(j.outcome)return skyPage('plot','<h2>'+b.arc+'</h2><p>'+esc(j.resolution)+'</p>'+skyBtn('journal','翻閱因果'));
   const req=[0,3,6,9,11][n],ready=skyPace()>=req,where=[0,1,2,3,4][n];
-  const gate=ready&&(n!==3||S.sky.at===2||j.fold);
+  const gate=ready&&(S.sky.at!==2||n!==4||j.whole)&&(n!==3||S.sky.at===2||j.fold);
   if(k==='decide'&&gate&&Number.isInteger(i)&&step[i+2]){
     if(!skyTime(1))return;
     j.arc.push(i);
@@ -213,7 +214,7 @@ function skyMain(k,i){
   const min=1+3*S.sky.at+Math.floor(req/4);
   skyPage('plot','<h2>'+b.arc+' · '+(n+1)+'/5</h2>'+
     (n?'<p>上回你決定'+b.plot[n-1][j.arc[n-1]+2]+'。</p>':'')+
-    (gate?'<h3>'+b.lands[where]+' · '+step[0]+'</h3><p>'+step[1]+'</p>'+step.slice(2).map((v,h)=>skyBtn('decide:'+h,v)).join(''):'<p>待'+rn(min)+REALMS[min].st[req%4]+(ready?'，並領會折空':'')+'後，可前往'+b.lands[where]+'。</p>'))
+    (gate?'<h3>'+b.lands[where]+' · '+step[0]+'</h3><p>'+step[1]+'</p>'+step.slice(2).map((v,h)=>skyBtn('decide:'+h,v)).join(''):'<p>待'+rn(min)+REALMS[min].st[req%4]+(ready?(S.sky.at===2?'，並在合道與道域圓道':'，並領會折空'):'')+'後，可前往'+b.lands[where]+'。</p>'))
 }
 function skyEnding(i){
   if(S.sky.at===2)return skyFinish(i);
@@ -262,11 +263,11 @@ function skyField(k,i){
   j.tracks[i]??={turn:0};
   if(k==='story')return skyStart(i);
   if(k==='gather'){
-    S.stones+=24;return skyDone('在'+b.sites[i].split(' ')[rnd(0,5)]+'採得'+skyGive(i%2,2+(j.outcome===1?1:0))+(j.outcome===2?'、'+skyGive(1-i%2):'')+'。靈石 +24。',name)
+    S.stones+=24;return skyDone('在'+b.sites[i].split(' ')[rnd(0,5)]+'採得'+skyGive(i%2,2+(S.sky.at===1&&j.outcome===1?1:0))+(S.sky.at===1&&j.outcome===2?'、'+skyGive(1-i%2):'')+(j.free?'、'+skyGive(7):'')+'。靈石 +24。',name)
   }
   if(k==='ward'&&!skyTake(3))return;
-  if(k==='hunt'&&Math.random()*100>=huntOdds){S.inj=3;return skyDone('被'+beast+'擊退，負傷三月。',name)}
-  S.stones+=40;return skyDone('擊退'+beast+'，得'+skyGive(7,j.school===4?2:1)+'、靈石 40。',name)
+  if(k==='hunt'&&Math.random()*100>=huntOdds){if(j.guard)return skyDone('天衡護持，落敗無傷。',name);S.inj=3;return skyDone('被'+beast+'擊退，負傷三月。',name)}
+  S.stones+=40;return skyDone('擊退'+beast+'，得'+skyGive(7,j.school===4?2:1)+(j.union===2?'、'+skyGive(1):'')+'、靈石 40。',name)
 }
 function skyRoute(k,a){
   const i=Number(a),j=skyJ();
@@ -289,4 +290,8 @@ function skyRoute(k,a){
   skyExtra(k,i)
 }
 function skyCrownMenu(){return ''}
-function skyExtra(k,i){}
+function skyExtra(k,i){
+  if(S.sky.at!==2)return;
+  if(['union','domain','cultivate','rescue','whole'].includes(k))return skyDao(k,i);
+  skyAfter(k)
+}
