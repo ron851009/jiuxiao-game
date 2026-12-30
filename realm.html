@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#262e24">
+<title>凡塵界・獨立試玩 P1｜九霄修仙錄</title>
+<link rel="preload" as="image" href="./mortal/valley.webp">
+<style>
+body{margin:0;background:#19251f;color:#fff0d0;font:16px/1.7 serif}
+#notice{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:1em}
+h1{letter-spacing:.2em;margin:0}a,button{color:#fff0d0;padding:12px;border:none;background:none;font:inherit;text-decoration:underline}
+iframe{position:fixed;inset:0;border:none;width:100%;height:100%;height:100dvh}
+</style>
+</head>
+<body>
+<div id="notice" role="status"><h1>凡塵界</h1><p>正在入山…<br>試玩進度只留在本頁</p>
+<div><button hidden onclick="location.reload()">重新載入</button><a href="./">回遊戲封面</a></div></div>
+<iframe hidden sandbox="allow-scripts" title="凡塵界試玩"></iframe>
+<script>
+const frame=document.querySelector('iframe'), note=document.querySelector('#notice');
+function fail(){
+  frame.remove();
+  note.querySelector('p').textContent='山路未通，請連線後再試。';
+  note.querySelector('button').hidden=false;
+}
+const deadline=setTimeout(fail,30000);
+addEventListener('message',e=>{
+  if(!frame.isConnected||e.source!==frame.contentWindow||e.origin!=='null')return;
+  if(e.data==='valley-ready'){clearTimeout(deadline);frame.hidden=false;note.remove()}
+  if(e.data==='valley-exit')location.replace('./');
+
+});
+async function read(path){
+  const res=await fetch(path,{cache:'no-store'});
+  if(!res.ok)throw Error(path);
+  return res.text();
+}
+// 在無同源權限的子頁裏啟動原遊戲。只更換啟動與封面，不碰站內存檔、背景更新或原發行檔。
+function memory(){
+  for(const key of ['localStorage','sessionStorage']){
+    const store=new Map();
+    Object.defineProperty(window,key,{value:{
+      getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),
+      removeItem:k=>store.delete(k),clear:()=>store.clear(),
+      key:i=>[...store.keys()][i]??null,get length(){return store.size}
+    }});
+  }
+}
+async function init(){
+  if(!['localhost','127.0.0.1','jiuxiao-test.pages.dev','test.jiuxiao-test.pages.dev'].includes(location.hostname))throw Error('test only');
+  const [game,css,scene]=await Promise.all(['./index.html','./mortal/view.css?p1','./mortal/home.js?p1'].map(read));
+  let html=game.replace(/<link [^>]*(?:fonts\.googleapis\.com|fonts\.gstatic\.com|manifest\.json)[^>]*>/g,'');
+  function change(key,value){
+    const i=html.indexOf(key);
+    if(i<0||i!==html.lastIndexOf(key))throw Error('入口不符');
+    html=html.replace(key,()=>value);
+  }
+  const cover='if(COVER_ON&&!previewScene)coverShow();';
+  change('<head>','<head><script>('+memory+')()<\/script>');
+  change('</head>','<style>'+css+'</style></head>');
+  change('window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});',
+         'slotHeld=true;'); // 單頁記憶體，無共用存檔鎖
+  change("navigator.serviceWorker.register('./sw.js').catch(() => {});","");
+  change(cover,scene);
+  frame.srcdoc=html;
+}
+init().catch(fail);
+</script>
+</body>
+</html>

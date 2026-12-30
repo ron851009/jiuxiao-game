@@ -1,0 +1,90 @@
+/* 凡塵界 P1。只在隔離試玩中載入。 */
+html.jx-h2 body{background:#1a211b}
+html.jx-h2 #h2{--nav:max(8px,var(--safe-bot));max-width:min(100%,max(440px,58dvh));padding:0;min-height:0}
+html #h2Bg,html #h2Nav{display:none}
+#h2 .h2-sheet{max-height:calc(100dvh - var(--nav) - var(--safe-top) - 12px);padding-inline:max(14px,var(--safe-l),var(--safe-r))}
+.h2-sheet .h2-act .h2-hd{flex-wrap:wrap}
+#valley{
+  --ink:#392511;--paper:#fff1cf;--rim:#e8c68a;--gilt:#a68143;
+  --top:max(9px,var(--safe-top));--bt:max(12px,var(--safe-bot));
+  --kai:'Kaiti TC','STKaiti','KaiTi','Noto Serif CJK TC','Songti TC',serif;
+  height:100dvh;min-height:450px;position:relative;isolation:isolate;overflow:hidden;
+  background:#444630;color:var(--paper);font:600 15px/1.3 var(--kai);text-shadow:0 1px 3px #281704;
+}
+#valley:before,#valley:after{position:absolute;inset:0;pointer-events:none;content:""}
+#valley:before{z-index:-1;background:linear-gradient(#16231ede,transparent 14%,transparent 70%,#151e15ad);box-shadow:inset 0 0 35px #3f240b55}
+#valley:after{inset:4px;border:1px solid #f4d698a6;border-radius:18px;box-shadow:inset 0 0 0 2px #66422055,0 0 0 3px #21130680}
+.mountains{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.figure{position:absolute;bottom:24%;height:31%;left:35%;transform:translateX(-60%);pointer-events:none}
+.figure:before{content:"";position:absolute;bottom:-1%;left:32%;width:54%;height:6%;background:radial-gradient(ellipse,#291803bb,transparent 69%)}
+.figure img{position:relative;height:100%;display:block;filter:drop-shadow(1px 2px 1px #35230d40)}
+.plain .figure{display:none}
+#h2 #valley button{position:relative;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;text-align:center;text-shadow:inherit;min-height:44px}
+#h2 #valley button:active{filter:brightness(.82);transform:translateY(1px)}
+#valley header{display:grid;position:absolute;inset:var(--top) 3% auto;grid-template-columns:12% 1fr 32% 44px;gap:5px;align-items:center}
+#h2 #valley .portrait{width:100%;aspect-ratio:1;min-height:0;border-radius:50%;background:#f4ddae url(./mortal/scrolls.webp) left 10%/400% 132%;border:2px solid #f1d598;box-shadow:0 0 0 2px #57421b,0 2px 8px #291a0b}
+#h2 #valley .progress{display:grid;text-align:left;gap:2px;justify-content:stretch;text-shadow:0 1px 4px #0c140f,0 0 4px #121707}
+.progress strong{letter-spacing:.06em;font-size:clamp(16px,4.8vw,21px)}
+.progress span{overflow:hidden;text-overflow:ellipsis;font:600 clamp(11px,2.96vw,14px)/1.35 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+.progress i{display:block;background:#18180e;height:7px;border:1px solid #c8a768;border-radius:6px;overflow:hidden}
+.progress b{display:block;height:100%;background:linear-gradient(#fff8ae,#d89c3b)}
+.full .progress strong{color:#fff2a6;font-size:15px}
+.values{display:grid;gap:3px;font-size:clamp(12px,3.4vw,15px);font-variant-numeric:tabular-nums}
+.values span,.vMenu,.vBook,.vStrip{background:linear-gradient(105deg,#1e2b21ec,#45341cd9)!important;box-shadow:0 1px 4px #24140370,inset 0 0 0 1px var(--rim);border-radius:20px}
+.values span{padding:4px 1px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#h2 #valley .vMenu{font-size:12px;flex-direction:column;gap:6px;border-radius:12px}
+.vMenu i{width:17px;height:2px;background:currentColor;box-shadow:0 5px,0 -5px}
+.vName{display:flex;align-items:center;white-space:nowrap;position:absolute;top:max(calc(var(--top) + 63px),12.4%);left:10%;font:900 clamp(36px,min(11.4vw,5.95dvh),62px)/1.12 var(--kai);letter-spacing:.05em;color:#32200f;text-shadow:0 0 2px white,0 0 9px #ffefd7,0 0 16px #ffefd7;transform:rotate(-4deg) skew(-6deg)}
+.vName small{font-size:12px;display:inline-block;vertical-align:middle;writing-mode:vertical-rl;padding:3px 1px;letter-spacing:1px;background:#9e351d;color:#fff0dc;border-radius:3px;box-shadow:0 0 0 1px #fffbdf;text-shadow:none}
+.side{position:absolute;left:3%;top:max(27%,calc(var(--top) + 105px));display:grid;gap:clamp(3px,1.25dvh,15px)}
+#h2 #valley .side button{flex-direction:column;width:clamp(47px,14vw,68px);gap:1px}
+.side i{display:grid;place-items:center;width:clamp(31px,5.3dvh,50px);aspect-ratio:1;position:relative}
+.side i:before{content:"";position:absolute;inset:4%;background:linear-gradient(130deg,#665234,#192319 70%);border:1px solid var(--rim);box-shadow:0 0 0 2px #493316bb,0 3px 8px #311b06a3,inset 0 0 0 2px #86693c;border-radius:8px;transform:rotate(45deg)}
+.side img{width:94%;position:relative;filter:drop-shadow(0 1px 2px #100900)}
+.side b{position:relative;letter-spacing:.1em;text-indent:.1em;font-size:clamp(13px,1.95dvh,18px);text-shadow:0 1px 2px black,0 0 5px #0b1007;background:radial-gradient(ellipse,#221707e6 38%,#362714a8 56%,transparent 73%);width:127%;padding:3px 0}
+#h2 #valley .vBook{position:absolute;right:3.7%;top:27%;writing-mode:vertical-rl;min-width:44px;padding:12px 7px;letter-spacing:.2em;font-size:15px;box-shadow:0 0 0 1px #4a3210,inset 0 0 0 1px #eac687,inset 0 0 0 4px #43341e}
+#valley footer{position:absolute;inset:auto 3.2% var(--bt);display:grid;gap:clamp(3px,.8dvh,12px)}
+.vStrip{display:flex;align-items:center;justify-self:center;max-width:100%;padding:0 12px;position:relative}
+.vStrip:before,.vStrip:after{content:'◆';font-size:10px;color:#edcd81}
+#h2 #valley .vStrip button{font-size:clamp(12px,3.45vw,15px);padding:0 8px;min-height:42px;white-space:nowrap}
+.vStrip button+button:before{position:absolute;left:0;background:#d5b777;width:1px;height:12px;content:""}
+#valley footer nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2%}
+#h2 #valley footer nav button{height:clamp(70px,min(14.5dvh,30vw),146px);background:#f3d9a6 url(./mortal/scrolls.webp) var(--x) center / 400% 100%;border-radius:27% 9% 27% 9% / 17% 10% 17% 10%;box-shadow:0 0 0 1px #614321,0 3px 7px #271b12b0,inset 0 0 0 1.5px #fff1c5,inset 0 0 0 3px #ad8346,inset 0 -4px 12px #70431c88}
+#valley footer nav b{position:absolute;top:56%;color:var(--ink);font-size:clamp(18px,min(6vw,3.2dvh),30px);letter-spacing:.13em;text-indent:.13em;text-shadow:0 1px 1px #fff9d7}
+@media(max-height:620px){
+  .vName{top:calc(var(--top) + 60px);font-size:31px}.side{top:25%;gap:1px}
+  .side i{width:29px}#valley footer{gap:3px}.side b{font-size:12px}
+}
+@media(min-aspect-ratio:6/5){
+  html.jx-h2 #h2{max-width:100%}
+  #valley{min-height:304px;--l:max(11px,var(--safe-l));--r:max(11px,var(--safe-r));--bt:max(9px,var(--safe-bot))}
+  .mountains{object-fit:cover;object-position:50% 68%}
+  .figure{height:56%;bottom:6%;left:39%}
+  #valley:before{background:linear-gradient(#172215cb,transparent 28%,transparent 78%,#120d01aa)}
+  #valley header{inset:var(--top) var(--r) auto var(--l);grid-template-columns:44px 1fr auto 44px;gap:10px}
+  #h2 #valley .progress{max-width:188px} .progress strong{font-size:16px}.progress span{font-size:12px}
+  .values{display:flex;gap:6px;font-size:13px}.values span{padding:6px 10px}
+  .vName{left:max(14%,calc(var(--l) + 70px));top:25%;font-size:clamp(28px,9dvh,49px)}
+  .side{left:var(--l);top:21%;bottom:3%;gap:1px}
+  .side i{width:min(8.8dvh,42px)}.side b{font-size:13px}
+  #h2 #valley .vBook{top:26%;right:var(--r);font-size:13px}
+  #valley footer{inset:auto var(--r) var(--bt) auto;width:min(48%,420px);gap:5px}
+  #h2 #valley footer nav button{height:clamp(68px,25dvh,120px)}
+  #valley footer nav b{font-size:clamp(15px,5.2dvh,24px)}
+  #h2 #valley .vStrip button{font-size:13px}
+}
+#valley .progress span,#valley .values span,#valley .vStrip button{font-variant-numeric:tabular-nums}
+#valley .vStrip button{overflow:hidden;text-overflow:ellipsis}
+#h2 .h2-sheet .h2-grid button{text-align:center}
+@media(max-width:350px){
+  #valley header{grid-template-columns:36px 1fr 32% 42px;gap:3px}
+  #valley .progress span{font-size:10px}
+  #valley .values span{font-size:11px}
+}
+@media(max-height:540px) and (orientation:portrait){
+  #valley .figure{bottom:27%}
+  #valley .side{top:26%}
+  #valley .side i{width:25px}
+  #h2 #valley footer nav button{height:62px}
+  #h2 #valley .vStrip button{min-height:32px}
+}
