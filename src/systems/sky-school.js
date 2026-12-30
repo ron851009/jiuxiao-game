@@ -61,12 +61,58 @@ function hallBrief(){
   return `<p class="schoolMark">${schoolName()}　${hallRanks[j.rank]}弟子令 · 功績 ${j.merit} · 貢獻 ${j.credit}</p>`+
     (c?'<p>'+(x?hallJobTitle(x)+' · '+skyBook().lands[x.place]:'外派 · '+skyNotices[0][c.i][0])+'　'+(S.m>c.end?'已逾期':(x?.done?'可交差 · ':'')+date(c.end)+'止')+'</p>':'')
 }
+// A warning lives only on this page. Each response goes through slotRun and
+// slotFresh again. Never persist consent or replay it on a different order.
+let hallCheckTime=null;
+function hallExecute(k,a){
+  if(k!=='recovery')return skyPlay(k,a);
+  // These two post-breakthrough actions spend months through passMonth.
+  if(hallCheckTime)hallCheckTime(a==='heal'?11:6);
+  a==='heal'?heal():wander();
+  if(!S.dead){save();render()}
+}
+function hallAction(button,k,a){
+  const job=skyJ().job,root=$('jxSky');
+  if(k==='deadline'){
+    const view=root.querySelector('main'),p=view?.pendingOrder;
+    if(!p||p.job!==job||p.month!==S.m||p.end!==job.end||!job.done)return skyHome();
+    delete view.pendingOrder;
+    if(a==='pay')return hallDesk('pay');
+    root.dataset.page=p.page;
+    root.replaceChildren(p.frame);
+    root.scrollTop=p.scroll;
+    if(a==='continue')return hallExecute(p.k,p.a);
+    if(p.k==='recovery')setDialogOpen('modal',true);
+    return
+  }
+  if(!job?.done||S.m>job.end)return hallExecute(k,a);
+  // A synchronous stop before the first cost also prevents fall-through
+  // (e.g. breakthrough normally saves and renders after skyTime).
+  const stop={};
+  hallCheckTime=months=>{if(S.m+months>job.end){stop.months=months;throw stop}};
+  try{return hallExecute(k,a)}
+  catch(e){if(e!==stop)throw e}
+  finally{hallCheckTime=null}
+  if(k==='recovery')setDialogOpen('modal',false);
+  const pending={job,month:S.m,end:job.end,k,a,page:root.dataset.page,frame:root.firstElementChild,scroll:root.scrollTop};
+  const extra=[skyStuff()[1]+' ×1',S.inj?'傷勢減輕一月':'','',skyStuff()[3]+' ×1','因果 +1','丹道熟練 +2','陣道熟練 +2','器道熟練 +2'][skyDuty()];
+  skyPage('deadline','<h2>派令已達標，尚未交差</h2><p>'+esc(hallJobTitle(job))+' · '+date(job.end)+'截止。</p>'+
+    '<p>「'+esc((button.querySelector('b')||button).textContent.trim())+'」需 '+stop.months+' 月，預計到 '+date(S.m+stop.months)+'，將超過期限。</p>'+
+    '<p>繼續將失去'+hallPayText(job.points||10)+(extra?'另失去'+esc(extra)+'。':'')+'已入袋的材料會保留。</p>'+
+    skyBtn('deadline:pay','先交差 · 暫不執行原行動')+skyBtn('deadline:cancel','取消 · 返回原頁')+
+    skyBtn('deadline:continue','放棄這筆報酬，仍要繼續'));
+  root.querySelector('main').pendingOrder=pending
+}
+function hallDeskLabel(){
+  const x=skyJ().job;
+  return x&&S.m>x.end?'宗務堂 · 已逾期，返堂撤單':x?.done?'宗務堂 · 交差':'宗務堂 · 派遣'
+}
 function hallMenu(){
   const j=skyJ();
   return hallBrief()+`<div class="skyGrid">${[
     ['rest',S.inj?'調養 '+S.inj+' 月':S.xw>=need()?'突破 · '+rn():'洞府閉關'],
-    ['sect',j.job?.done?'宗務堂 · 交差':'宗務堂 · 派遣'],['plot','靈脈將竭 · '+j.arc.length+'/5'],
-    ['road',j.job?'持令出行':'外派地圖'],['path','法則與折空'],['cave','藏經閣 · 法寶'],
+    ['sect',hallDeskLabel()],['plot','靈脈將竭 · '+j.arc.length+'/5'],
+    ['road',j.job&&S.m<=j.job.end?'持令出行':'外派地圖'],['path','法則與折空'],['cave','藏經閣 · 法寶'],
     ['bag','行囊與百藝'],['shop','坊市'],['board','外派委託'],['journal','因果簿'],
     ['room','弟子洞府'],['wages','貢獻堂'],['friends','同門'],['history','宗門紀事']
   ].map(x=>skyBtn(...x)).join('')}${hallActive(0)?skyBtn('vault','潮下秘境'):''}</div><h3>百藝院</h3><div class="skyGrid">${hallArts.map((n,i)=>skyBtn('facility:'+i,n)).join('')}</div>`

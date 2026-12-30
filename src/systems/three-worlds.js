@@ -206,6 +206,7 @@ document.addEventListener('click',e=>{
     if(k==='unseal')return skyUnseal(a);
     if(k==='people')return skyPeople();
     if(k==='save')return saveModal();
+    if(inHall())return hallAction(b,k,a);
     skyPlay(k,a)
   })
 },true);

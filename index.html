@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.131"}
+html.jx-test{--jx-test:"-test.132"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -781,7 +781,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="玄靈五幕依門階開放。拜師、同門後續及派令回報已納入宗門紀事。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.134</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="玄靈派令已達標時，跨期前可先交差。逾期派令會標明返堂撤單。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.135</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -2442,7 +2442,15 @@ $('card').addEventListener('click',e=>{
     navClose();render();return
   }
   if(m==='rolltip'){const ov=$('rollTipOv');if(ov)ov.hidden=false;return}
-  if(m==='heal'||m==='wander'){m==='heal'?heal():wander();if(!S.dead){save();render()}}
+  if(m==='heal'||m==='wander'){
+    if(inHall()&&S.journey?.job?.done){
+      const button=e.target.closest('button');
+      return slotRun(()=>{
+        if(button.isConnected&&$('modal').open&&slotFresh(curSlot))hallAction(button,'recovery',m)
+      })
+    }
+    m==='heal'?heal():wander();if(!S.dead){save();render()}
+  }
   if(m==='reroll'){if(!creating||rollCount>=MAX_ROLLS)return;rollCount++;const n=$('nmIn').value;draft=applyMark(newChar(n));draft.sex=pickSex;draft.race=pickRace;S=draft;showRoll();render();persistDraft()}
   if(m==='introok'){const f=introNext;introNext=null;if(f)f();return}
   if(m==='new'){pendW=null;closeModal();creation()}
@@ -47634,6 +47642,7 @@ document.addEventListener('click',e=>{
     if(k==='unseal')return skyUnseal(a);
     if(k==='people')return skyPeople();
     if(k==='save')return saveModal();
+    if(inHall())return hallAction(b,k,a);
     skyPlay(k,a)
   })
 },true);
@@ -47755,12 +47764,58 @@ function hallBrief(){
   return `<p class="schoolMark">${schoolName()}　${hallRanks[j.rank]}弟子令 · 功績 ${j.merit} · 貢獻 ${j.credit}</p>`+
     (c?'<p>'+(x?hallJobTitle(x)+' · '+skyBook().lands[x.place]:'外派 · '+skyNotices[0][c.i][0])+'　'+(S.m>c.end?'已逾期':(x?.done?'可交差 · ':'')+date(c.end)+'止')+'</p>':'')
 }
+// A warning lives only on this page. Each response goes through slotRun and
+// slotFresh again. Never persist consent or replay it on a different order.
+let hallCheckTime=null;
+function hallExecute(k,a){
+  if(k!=='recovery')return skyPlay(k,a);
+  // These two post-breakthrough actions spend months through passMonth.
+  if(hallCheckTime)hallCheckTime(a==='heal'?11:6);
+  a==='heal'?heal():wander();
+  if(!S.dead){save();render()}
+}
+function hallAction(button,k,a){
+  const job=skyJ().job,root=$('jxSky');
+  if(k==='deadline'){
+    const view=root.querySelector('main'),p=view?.pendingOrder;
+    if(!p||p.job!==job||p.month!==S.m||p.end!==job.end||!job.done)return skyHome();
+    delete view.pendingOrder;
+    if(a==='pay')return hallDesk('pay');
+    root.dataset.page=p.page;
+    root.replaceChildren(p.frame);
+    root.scrollTop=p.scroll;
+    if(a==='continue')return hallExecute(p.k,p.a);
+    if(p.k==='recovery')setDialogOpen('modal',true);
+    return
+  }
+  if(!job?.done||S.m>job.end)return hallExecute(k,a);
+  // A synchronous stop before the first cost also prevents fall-through
+  // (e.g. breakthrough normally saves and renders after skyTime).
+  const stop={};
+  hallCheckTime=months=>{if(S.m+months>job.end){stop.months=months;throw stop}};
+  try{return hallExecute(k,a)}
+  catch(e){if(e!==stop)throw e}
+  finally{hallCheckTime=null}
+  if(k==='recovery')setDialogOpen('modal',false);
+  const pending={job,month:S.m,end:job.end,k,a,page:root.dataset.page,frame:root.firstElementChild,scroll:root.scrollTop};
+  const extra=[skyStuff()[1]+' ×1',S.inj?'傷勢減輕一月':'','',skyStuff()[3]+' ×1','因果 +1','丹道熟練 +2','陣道熟練 +2','器道熟練 +2'][skyDuty()];
+  skyPage('deadline','<h2>派令已達標，尚未交差</h2><p>'+esc(hallJobTitle(job))+' · '+date(job.end)+'截止。</p>'+
+    '<p>「'+esc((button.querySelector('b')||button).textContent.trim())+'」需 '+stop.months+' 月，預計到 '+date(S.m+stop.months)+'，將超過期限。</p>'+
+    '<p>繼續將失去'+hallPayText(job.points||10)+(extra?'另失去'+esc(extra)+'。':'')+'已入袋的材料會保留。</p>'+
+    skyBtn('deadline:pay','先交差 · 暫不執行原行動')+skyBtn('deadline:cancel','取消 · 返回原頁')+
+    skyBtn('deadline:continue','放棄這筆報酬，仍要繼續'));
+  root.querySelector('main').pendingOrder=pending
+}
+function hallDeskLabel(){
+  const x=skyJ().job;
+  return x&&S.m>x.end?'宗務堂 · 已逾期，返堂撤單':x?.done?'宗務堂 · 交差':'宗務堂 · 派遣'
+}
 function hallMenu(){
   const j=skyJ();
   return hallBrief()+`<div class="skyGrid">${[
     ['rest',S.inj?'調養 '+S.inj+' 月':S.xw>=need()?'突破 · '+rn():'洞府閉關'],
-    ['sect',j.job?.done?'宗務堂 · 交差':'宗務堂 · 派遣'],['plot','靈脈將竭 · '+j.arc.length+'/5'],
-    ['road',j.job?'持令出行':'外派地圖'],['path','法則與折空'],['cave','藏經閣 · 法寶'],
+    ['sect',hallDeskLabel()],['plot','靈脈將竭 · '+j.arc.length+'/5'],
+    ['road',j.job&&S.m<=j.job.end?'持令出行':'外派地圖'],['path','法則與折空'],['cave','藏經閣 · 法寶'],
     ['bag','行囊與百藝'],['shop','坊市'],['board','外派委託'],['journal','因果簿'],
     ['room','弟子洞府'],['wages','貢獻堂'],['friends','同門'],['history','宗門紀事']
   ].map(x=>skyBtn(...x)).join('')}${hallActive(0)?skyBtn('vault','潮下秘境'):''}</div><h3>百藝院</h3><div class="skyGrid">${hallArts.map((n,i)=>skyBtn('facility:'+i,n)).join('')}</div>`
@@ -48137,7 +48192,7 @@ const hallCases={
   "case-f1416459daa4":["搜救樹中修士","設出洞接應","收凡俗口述"],
   "case-f8da43cee371":["校界河水位","聯調水息","試換一次洪峰"],
   "case-f9540784ea33":["續辦無人渡","清願停航","排乘客輪值"],
-  "nt_ruin_g045":["修繕送葬門","碑向為何兩難","造轉碑座","另錄亡者名"],
+  "nt_ruin_g045":["修繕送葬門","碑向為何兩難","造轉碑座","錄抬棺人姓名"],
   "nt_ruin_c09":["護送傳位印","受印人要付何代價","暫懸掌印","記輪值順序"],
   "nt_ruin_c10":["護送魂隊過橋","笛中缺哪一音","留默祭一拍","分存笛音"],
   "nt_ruin_401":["檢修古不語的門印","舊掌為誰守門","留入門手印","排孩子值更"],
@@ -48731,7 +48786,7 @@ const hallLeads={
   "case-e71e6eb1a83f":"礦工把耳朵貼在銅脈上聽了很久",
   "case-f21a89495a52":"冰縫兩側的山形對不上圖了",
   "case-f8d56d0bbefe":"雛鳥擠上了崖邊，還不敢張翅",
-  "nt_mist_g028":"送貨人指著兩塊相反的路牌，不肯再走",
+  "nt_mist_g028":"送貨人把舊路牌翻到背面，指著沒刻完的指示停下腳步",
   "nt_mist_b07":"發撫卹那日，帳房始終沒封筆",
   "nt_mist_b08":"來城裡認親的人都拿著一張舊名帖",
   "nt_mist_b09":"過冬的炭車上路了，爐主至今沒收到貨",
@@ -49313,6 +49368,7 @@ function skyDone(t,where){
   skyNote(t,where);skyCommit();skyHome()
 }
 function skyTime(months){
+  if(hallCheckTime)hallCheckTime(months);
   const j=skyJ();
   if(S.age+months>=life()*12){S.m+=life()*12-S.age;S.age=life()*12;die('壽元耗盡');return false}
   S.age+=months;S.m+=months;S.inj=Math.max(0,(S.inj||0)-months);
@@ -49332,7 +49388,7 @@ function skyMenu(){
   const j=skyJ(),a=skyBook();
   if(j.card)return skyEncounter();
   if(j.exploring)return skyBtn('vault','繼續秘境或撤退');
-  if(S.realm>skyRank())return skyBtn('gate','已成合體 · 選擇同行者前往九霄界');
+  if(S.realm>skyRank())return (inHall()&&j.job?hallBrief()+skyBtn('sect',hallDeskLabel()):'')+skyBtn('gate','已成合體 · 選擇同行者前往九霄界');
   if(inHall())return hallMenu();
   return `<div class="skyGrid">${[
     ['rest',S.inj?'調養 '+S.inj+' 月':S.xw>=need()?'突破 · '+rn():'閉關修煉'],
@@ -49549,10 +49605,11 @@ function skyField(k,i){
     skyBtn('ward:'+i,'耗一符鎮獸 · 免受傷',skyCount(3)>0)+skyBtn('road','其他去處'));
   if(k==='ward'&&!skyCount(3))return;
   if(inHall()&&S.m>=j.job.end&&(!j.fold||(S.day||0)+3>=30))return skyPage('place','<p>行程會超過交差期限。請回宗交件或交還派令。</p>'+skyBtn('sect','回宗務堂'));
-  if(j.fold)S.day=(S.day||0)+3;
-  const mo=j.bonus?.[9]?0:j.fold?Math.floor(S.day/30):1;if(j.fold)S.day%=30;
-  if(j.bonus?.[9]){if(j.fold)S.day=(S.day+27)%30;delete j.bonus[9]}
+  const days=(S.day||0)+3,free=j.bonus?.[9];
+  const mo=free?0:j.fold?Math.floor(days/30):1;
   if(!skyTime(mo))return;
+  if(j.fold)S.day=(days+(free?27:0))%30;
+  if(free)delete j.bonus[9];
   j.tracks[i]??={turn:0};
   if(k==='story')return skyStart(i);
   if(k==='gather'){

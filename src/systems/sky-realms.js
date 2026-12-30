@@ -50,6 +50,7 @@ function skyDone(t,where){
   skyNote(t,where);skyCommit();skyHome()
 }
 function skyTime(months){
+  if(hallCheckTime)hallCheckTime(months);
   const j=skyJ();
   if(S.age+months>=life()*12){S.m+=life()*12-S.age;S.age=life()*12;die('壽元耗盡');return false}
   S.age+=months;S.m+=months;S.inj=Math.max(0,(S.inj||0)-months);
@@ -69,7 +70,7 @@ function skyMenu(){
   const j=skyJ(),a=skyBook();
   if(j.card)return skyEncounter();
   if(j.exploring)return skyBtn('vault','繼續秘境或撤退');
-  if(S.realm>skyRank())return skyBtn('gate','已成合體 · 選擇同行者前往九霄界');
+  if(S.realm>skyRank())return (inHall()&&j.job?hallBrief()+skyBtn('sect',hallDeskLabel()):'')+skyBtn('gate','已成合體 · 選擇同行者前往九霄界');
   if(inHall())return hallMenu();
   return `<div class="skyGrid">${[
     ['rest',S.inj?'調養 '+S.inj+' 月':S.xw>=need()?'突破 · '+rn():'閉關修煉'],
@@ -286,10 +287,11 @@ function skyField(k,i){
     skyBtn('ward:'+i,'耗一符鎮獸 · 免受傷',skyCount(3)>0)+skyBtn('road','其他去處'));
   if(k==='ward'&&!skyCount(3))return;
   if(inHall()&&S.m>=j.job.end&&(!j.fold||(S.day||0)+3>=30))return skyPage('place','<p>行程會超過交差期限。請回宗交件或交還派令。</p>'+skyBtn('sect','回宗務堂'));
-  if(j.fold)S.day=(S.day||0)+3;
-  const mo=j.bonus?.[9]?0:j.fold?Math.floor(S.day/30):1;if(j.fold)S.day%=30;
-  if(j.bonus?.[9]){if(j.fold)S.day=(S.day+27)%30;delete j.bonus[9]}
+  const days=(S.day||0)+3,free=j.bonus?.[9];
+  const mo=free?0:j.fold?Math.floor(days/30):1;
   if(!skyTime(mo))return;
+  if(j.fold)S.day=(days+(free?27:0))%30;
+  if(free)delete j.bonus[9];
   j.tracks[i]??={turn:0};
   if(k==='story')return skyStart(i);
   if(k==='gather'){

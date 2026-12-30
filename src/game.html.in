@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.131"}
+html.jx-test{--jx-test:"-test.132"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -781,7 +781,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="玄靈五幕依門階開放。拜師、同門後續及派令回報已納入宗門紀事。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.134</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="玄靈派令已達標時，跨期前可先交差。逾期派令會標明返堂撤單。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.135</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1546,7 +1546,15 @@ $('card').addEventListener('click',e=>{
     navClose();render();return
   }
   if(m==='rolltip'){const ov=$('rollTipOv');if(ov)ov.hidden=false;return}
-  if(m==='heal'||m==='wander'){m==='heal'?heal():wander();if(!S.dead){save();render()}}
+  if(m==='heal'||m==='wander'){
+    if(inHall()&&S.journey?.job?.done){
+      const button=e.target.closest('button');
+      return slotRun(()=>{
+        if(button.isConnected&&$('modal').open&&slotFresh(curSlot))hallAction(button,'recovery',m)
+      })
+    }
+    m==='heal'?heal():wander();if(!S.dead){save();render()}
+  }
 /* @jx:systems/rebirth-controls */
   const {id,i:rawIndex,travel}=e.target.closest('button').dataset,i=+rawIndex;
   if(travel!==undefined&&(m==='area'||m==='tourgo')){
