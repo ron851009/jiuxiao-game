@@ -52,7 +52,7 @@ with sync_playwright() as pw:
  ready=state()
  def screen():return p.locator('#jxSky').inner_text()
  def shot(name):
-  p.screenshot(path='../order132-'+engine+'-'+name+('-live' if live else '')+'.png',timeout=8000)
+  p.screenshot(path='../order133-'+engine+'-'+name+('-live' if live else '')+'.png',timeout=8000)
  def check(text):
   assert text in screen(),screen()[:480]
  def warn(*steps):
@@ -126,17 +126,83 @@ with sync_playwright() as pw:
  o=copy.deepcopy(ready);o['sky']['crown']={'step':1};o['inj']=3
  start(o);go('rest');assert state()['m']==263
  print('PASS independent route')
- o=copy.deepcopy(ready);o.update(realm=5,stage=3,xw=2800000,law={'ice':1},m=259)
- start(o);p.evaluate('Math.random=()=>0.999')
- run('rest','risk')
- pick='[data-m=heal]'
- p.locator(pick).wait_for()
- failed=state()
- assert failed['m']==260 and failed['realm']==5
- click(pick);check('需 11 月');go('deadline:cancel')
- assert state()==failed and p.locator(pick).is_visible()
- click('[data-m=wander]');check('需 6 月');go('deadline:pay');paid(5)
- print('PASS failed breakthrough, heal and wander without undoing failure')
+ # The failure card opens a duration picker. Only a real choice can spend months.
+ def fail(month,slot=None,opts=(1,3,6)):
+  if slot is not None:start(slot)
+  p.evaluate('Math.random=()=>0.999')
+  run('rest','risk')
+  p.locator('[data-m=heal]').wait_for()
+  f=state()
+  assert (f['m'],f['realm'],f['inj'])==(month,5,12)
+  click('[data-m=heal]')
+  p.locator('[data-m=healgo]').first.wait_for()
+  assert sorted(int(x.get_attribute('data-id')) for x in p.locator('[data-m=healgo]').all())==list(opts)
+  assert state()==f and not btn('deadline:pay').count()
+  return f
+ def select(n):
+  click(f'[data-m=healgo][data-id="{n}"]')
+ def result(month,inj):
+  p.locator('#card').get_by_text('出關',exact=True).first.wait_for()
+  assert (state()['m'],state()['inj'])==(month,inj)
+  click('#card [data-m=close]:visible')
+ def receipt(month,inj):
+  assert (state()['m'],state()['inj'],state()['stones'],j()['merit'],j()['credit'])==(month,inj,460,20,20)
+  assert not j().get('job')
+ def warning(n,f):
+  select(n)
+  btn('deadline:pay').wait_for()
+  assert state()==f
+  check(f'需 {n} 月');check('靈石 160');check('功績、貢獻各 20')
+  check('預計到 九霄曆22年十一月' if n==3 else '預計到 九霄曆23年二月')
+ fresh=fixture('base')
+ fresh.update(realm=5,stage=3,xw=800000,law={'ice':1})
+ start(fresh);assert state()['m']==252
+ run('road','assign:0','take:7','home','sect','place:0','vault','dive:0','vault','retreat')
+ base253=state()
+ assert base253['m']==253 and j()['job']['done'] and j()['job']['end']==260
+ for n in (6,1,3):
+  fail(254,None if n==6 else base253)
+  if n==6:shot('choices')
+  select(n);left=12-n*2
+  result(254+n,left);start();run('sect','pay');receipt(254+n,left)
+  print('PASS month 254 +',n,'injury',left,'paid once at',state()['m'])
+ pre=copy.deepcopy(base253);pre['m']=258
+ fail(259,pre);select(1);result(260,10);run('sect','pay');receipt(260,10)
+ print('PASS month 259 + 1 on time')
+ p.set_viewport_size({'width':320,'height':480})
+ f=fail(259,pre);warning(3,f);shot('late-three')
+ go('deadline:cancel');assert state()==f
+ warning(6,f);go('deadline:pay');receipt(259,12);start();receipt(259,12)
+ print('PASS cancel then settle, no healing')
+ f=fail(259,pre);warning(6,f);start();assert state()==f
+ f=fail(259,pre);warning(3,f);go('deadline:continue')
+ result(262,6);start();check('返堂撤單');go('sect');start()
+ assert state()['stones']==300 and state()['m']==262 and state()['inj']==6 and not j().get('job')
+ print('PASS reload before consent, voluntary expiry once')
+ p.set_viewport_size({'width':360,'height':640})
+ o=copy.deepcopy(pre);o['talent']=['iron'];o['m']=256
+ fail(257,o,(1,3));select(3);result(260,0);run('sect','pay');receipt(260,0)
+ print('PASS faster recovery capped at three months')
+ o=copy.deepcopy(pre);o['sky']['crown']={'step':1}
+ fail(259,o);select(6);result(265,0)
+ print('PASS independent crown route')
+ o=copy.deepcopy(pre);o['m']=259
+ f=fail(260,o);click('#card [data-m=close]:visible');assert state()==f
+ start(o);p.evaluate('Math.random=()=>0.999');run('rest','risk')
+ click('[data-m=wander]');check('需 6 月');go('deadline:cancel')
+ assert p.locator('[data-m=wander]').is_visible()
+ click('[data-m=wander]');go('deadline:pay');receipt(260,12)
+ print('PASS close without healing and separate wander')
+ f=fail(259,pre);warning(6,f)
+ q=p.context.new_page()
+ if not live:q.route('**/*',route)
+ q.goto(base,wait_until='domcontentloaded',timeout=35000);q.locator('[data-cv=go]').tap()
+ for k in ('sect','pay'):q.locator('[data-sky="'+k+'"]').tap()
+ q.wait_for_function("key=>JSON.parse(localStorage.getItem(key)).stones===460",arg=key)
+ go('deadline:continue')
+ p.locator('[data-m=slotReload]').wait_for()
+ receipt(259,12);q.close();start();receipt(259,12)
+ print('PASS stale healing confirmation cannot overwrite payment')
 
  start(ready);warn('wages','supply')
  q=p.context.new_page();q.set_default_timeout(6000)

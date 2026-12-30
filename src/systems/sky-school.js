@@ -66,9 +66,10 @@ function hallBrief(){
 let hallCheckTime=null;
 function hallExecute(k,a){
   if(k!=='recovery')return skyPlay(k,a);
-  // These two post-breakthrough actions spend months through passMonth.
-  if(hallCheckTime)hallCheckTime(a==='heal'?11:6);
-  a==='heal'?heal():wander();
+  // A numeric choice is a healing duration. healGo caps it before checking.
+  if(a!=='wander')return healGo(a);
+  if(hallCheckTime)hallCheckTime(6);
+  wander();
   if(!S.dead){save();render()}
 }
 function hallAction(button,k,a){

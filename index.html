@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.132"}
+html.jx-test{--jx-test:"-test.133"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -781,7 +781,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="玄靈派令已達標時，跨期前可先交差。逾期派令會標明返堂撤單。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.135</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="玄靈衝關負傷後，選好療傷月數才會提醒派令是否逾期。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.136</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -2442,13 +2442,15 @@ $('card').addEventListener('click',e=>{
     navClose();render();return
   }
   if(m==='rolltip'){const ov=$('rollTipOv');if(ov)ov.hidden=false;return}
+  if((m==='heal'||m==='healgo'||m==='wander')&&inHall()&&S.journey?.job?.done){
+    const button=e.target.closest('button');
+    return slotRun(()=>{
+      if(!button.isConnected||!$('modal').open||!slotFresh(curSlot))return;
+      if(m==='heal')return healModal();
+      hallAction(button,'recovery',m==='healgo'?+button.dataset.id:m)
+    })
+  }
   if(m==='heal'||m==='wander'){
-    if(inHall()&&S.journey?.job?.done){
-      const button=e.target.closest('button');
-      return slotRun(()=>{
-        if(button.isConnected&&$('modal').open&&slotFresh(curSlot))hallAction(button,'recovery',m)
-      })
-    }
     m==='heal'?heal():wander();if(!S.dead){save();render()}
   }
   if(m==='reroll'){if(!creating||rollCount>=MAX_ROLLS)return;rollCount++;const n=$('nmIn').value;draft=applyMark(newChar(n));draft.sex=pickSex;draft.race=pickRace;S=draft;showRoll();render();persistDraft()}
@@ -19655,6 +19657,7 @@ function careTxt(o){if(!careOn(o))return '';return `<br><span class="g">託人�
 /* 閉關療傷一年以上：也要閉關前提醒 */
 let healOk=0;
 {const hg=healGo;healGo=function(n){n=Math.max(1,Math.min(+n||1,healNeed()));
+  if(hallCheckTime&&hurt())hallCheckTime(n);
   if(!healOk&&n>=12){const R=careRisk(n),C=(typeof cureRisk==='function')?cureRisk(n):[];if(R.length||C.length){const y=Math.ceil(n/12),A=careRiskObj(n),c=A.reduce((s,t)=>s+t.rate*y,0),petRisk=A.length>0;
     modal(`<h3>療傷前提醒</h3>${C.length?`<p><b class="warn">主線・阿禾</b></p><ul>${C.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${R.length?`<p>這次療傷期間沒人餵養，下面的靈寵與坐騎會受影響：</p><ul>${R.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     <div class="pick">${C.length?`<button data-m="cureq"><b>先送藥</b><small>到主線送續命藥材或續棺</small></button>`:''}${petRisk&&c?`<button class="go" data-m="hcare" data-id="${n}:${y}" ${(S.stones||0)>=c?'':'disabled'}><b>${careOnlyTxt(A)} ${y} 年並療傷</b><small>${careNames(A)}・花費 ${c} 靈石${(S.stones||0)<c?'（靈石不足）':''}</small></button><button data-m="pcpick" data-id="${n}:0:1"><b>逐隻挑選</b><small>到託人照料頁自己決定託哪幾隻、託幾年</small></button>`:''}<button data-m="hcarego" data-id="${n}"><b>直接療傷</b><small>照上面的情況變化</small></button></div>
@@ -47769,9 +47772,10 @@ function hallBrief(){
 let hallCheckTime=null;
 function hallExecute(k,a){
   if(k!=='recovery')return skyPlay(k,a);
-  // These two post-breakthrough actions spend months through passMonth.
-  if(hallCheckTime)hallCheckTime(a==='heal'?11:6);
-  a==='heal'?heal():wander();
+  // A numeric choice is a healing duration. healGo caps it before checking.
+  if(a!=='wander')return healGo(a);
+  if(hallCheckTime)hallCheckTime(6);
+  wander();
   if(!S.dead){save();render()}
 }
 function hallAction(button,k,a){
