@@ -1,6 +1,7 @@
 function tribAct(a){
   const t=TB;if(!t)return;const s=tribL()[t.n];let d=(1-(S.tribPx||0)/100)*s.d*(hasT('lei')?.7:1)*Math.max(.3,1-(lwB('trib')+bloodB('trib'))/100)*(inS('zhengyi')?.85:1)*(S.race==='mo'?1.1:1)*(.9+Math.random()*.2),x='';
-  if(a==='guard'){if(t.mp<40)return;t.mp-=40;d*=.55;x='你運轉功法，靈光護住全身。'}
+  if(a==='sky'&&S.sky?.at&&skyTake(3)){d*=.3;x='符光擋下七成雷火。'}
+  else if(a==='guard'){if(t.mp<40)return;t.mp-=40;d*=.55;x='你運轉功法，靈光護住全身。'}
   else if(a==='art'){const w=['wpn','arm'].map(eqA).find(q=>q&&q.dur>0&&!(q.natal&&t.natalUsed));if(!w)return;d*=.4;if(w.natal)t.natalUsed=1;else w.dur=Math.max(0,w.dur-(inS('qianji')?20:40));x=`${w.n}迎上雷光，嗡嗡作響。`+(w.natal?'（本命法寶本場已抵擋一次）':'')}
   else if(a==='hus'){const g=fuUse('hus');if(g===1&&Math.random()<.3){x='下品護身符剛亮起就碎了，雷光照樣劈了下來。'}else{const mul=g===3?.1:g===2?.3:.5;d*=mul;x=`護身符化作金光，替你卸去了${g===3?'九成':g===2?'七成':'五成'}雷力。`+(g===3?'心境+5。':'');if(g===3)S.xj=clamp(S.xj+5,0,100)}}
   else if(a.startsWith('t:')){take(a.slice(2));d*=.6;x=`你祭出${ITEMS[a.slice(2)].n}，與雷光撞在一起。`}

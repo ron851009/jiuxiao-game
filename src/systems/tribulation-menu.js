@@ -7,6 +7,7 @@ function renderTrib(){
   <div class="bgrid">
     <button data-m="tb" data-id="raw"><b>以肉身硬抗</b><small>承受全部雷力</small></button>
     <button data-m="tb" data-id="guard" ${t.mp>=40?'':'disabled'}><b>運功護體</b><small>耗40靈力・減傷四成半</small></button>
+    ${S.sky?.at&&skyCount(3)?`<button data-m="tb" data-id="sky"><b>祭${skyStuff()[3]}</b><small>餘 ${skyCount(3)} 張 · 減傷七成</small></button>`:''}
     ${wa?`<button data-m="tb" data-id="art"><b>以${wa.n}抵擋</b><small>減傷六成・${wa.natal?'本命法寶不耗耐久（每場限一次）':'耐久−'+(inS('qianji')?20:40)}</small></button>`:usedNatal?`<button data-m="tb" data-id="art" disabled><b>以${usedNatal.n}抵擋</b><small>本命法寶本場已抵擋過</small></button>`:''}
     ${has('hus')?`<button data-m="tb" data-id="hus"><b>祭護身符</b><small>${pqGrade(pqBestKey('hus'))===1?'下品・七成減傷五成，失手全傷':pqGrade(pqBestKey('hus'))===3?'上品・減傷九成並心境+5':'中品・減傷七成'}</small></button>`:''}
     ${atkKeys().slice(0,1).map(id=>`<button data-m="tb" data-id="t:${id}"><b>以${ITEMS[id].n}迎擊</b><small>減傷四成</small></button>`).join('')}

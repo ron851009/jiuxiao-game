@@ -19,6 +19,11 @@ function tnChoice(line,id,n,last){
 function TN(a,id,name,role,src,o={}){
   TNP[id]={a,n:name,role,main:!!o.main,segs:0};
   const segs=src.trim().split(/^#\s*/m).filter(x=>x.trim());
+  if(/^(nt_|jx_)/.test(id))TNP[id].sky=segs.map(blk=>{
+    const [head,...body]=blk.trim().split('\n').map(l=>l.trim()).filter(Boolean);
+    return {r:+(head.match(/\br=(\d+)/)?.[1]||0),gap:+(head.match(/gap=(\d+)/)?.[1]||0),
+      desc:body.filter(l=>!/^C[ \[]/.test(l)).join('\n'),lines:body.filter(l=>/^C[ \[]/.test(l))}
+  });
   segs.forEach((blk,idx)=>{
     const L=blk.trim().split('\n').map(x=>x.trim()).filter(Boolean);const head=L.shift();const meta={};
     for(const kv of head.split(/\s+/).slice(1)){const [x,y]=kv.split('=');meta[x]=y??1}

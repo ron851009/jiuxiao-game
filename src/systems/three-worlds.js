@@ -26,7 +26,7 @@ function skyPage(page,body){
   el.scrollTop=0;
 }
 function skyBlocked(){
-  return !S||S.dead||creating||!!(BT||TB||curEv||curTask||S.brewing||S.drawing||S.storyFollow||S.pendingTour||S.pendingTrib||S.jyTrip||S.jyPend||S.journey?.card||$('modal').open)
+  return !S||S.dead||creating||!!(BT||TB||curEv||curTask||S.brewing||S.drawing||S.storyFollow||S.pendingTour||S.pendingTrib||S.jyTrip||S.jyPend||S.journey?.card||S.journey?.exploring||$('modal').open)
 }
 function skyVisit(i){
   const g=S.sky, at=g?.at||0, top=g?.top||0, first=i>top;
@@ -51,10 +51,14 @@ function skyCross(i){
     for(const k of skyKeys)delete dest[k];
     Object.assign(dest,{realm:S.realm,stage:S.stage,xw:S.xw,xj:S.xj,stones:300*i,journey:{settled:S.m,notes:['在'+skyNames[i]+'落腳，領過安頓禮。'],seen:{},gear:1,manual:1},pets:[]});
     const natal=S.arts.find(x=>x.natal);
+    if(S.journey?.natal)dest.journey.seal={...S.journey.natal};
     if(natal)dest.journey.seal={n:natal.n,u:natal.u,from:at};
     if(S.dao&&document.querySelector('#jxSky [name=dao]:checked')){
       dest.dao=S.dao;prev.dao=null;prev.awayDao=S.dao.id;
-      dest.npc={[S.dao.id]:S.npc?.[S.dao.id]};
+      const id=S.dao.id;
+      for(const key of ['rom','fav','npc','giftCD'])if(S[key]?.[id]!=null){
+        dest[key]={[id]:S[key][id]};prev[key]={...S[key]};delete prev[key][id]
+      }
     }
     const pick=[...document.querySelectorAll('#jxSky [name=pet]:checked')].map(x=>+x.value);
     dest.pets=(S.pets||[]).filter((p,k)=>pick.includes(k));
@@ -68,9 +72,9 @@ function skyCross(i){
     const gap=Math.max(0,S.m-dest.parked);
     delete dest.parked;
     dest.pets=(dest.pets||[]).filter(p=>{p.age+=gap;p.fed+=gap;return p.age<PLIFE[p.st]*12});
-    if(dest.dao&&dest.npc?.[dest.dao.id])skyPartner(dest,gap);
+    skyPartner(dest,gap);
   }
-  if(at===g.top||first)g.life=life();
+  if(at===g.top||first){g.life=life();g.lifeAt=S.lifeB||0}
   if(first){prev.realm=at?6:3;prev.stage=3;prev.xw=REALMS[prev.realm].need[3]}
   g.hold[at]=prev;g.at=i;
   for(const k of skyKeys)if(k in S)dest[k]=S[k];
@@ -78,19 +82,26 @@ function skyCross(i){
     dest[k]??=k==='zhen'?{arr:{}}:{};dest[k].xp=S[k].xp||0
   }
   dest.sky=g;S=dest;
+  if(!i&&S.wt?.acc?.length)wtS();
   log('穿過界門，抵達'+skyNames[i]+'。','gold');
   skyCommit();render()
 }
 function skyPartner(d,months){
-  const p=d.npc[d.dao.id];
-  if(Number.isFinite(p.age))p.age+=Math.floor((months+(d.partnerMonths||0))/12);d.partnerMonths=(months+(d.partnerMonths||0))%12;
-  if(p.age>NLIFE[p.rl]){p.alive=false;d.dao=null}
+  const years=Math.floor((months+(d.partnerMonths||0))/12);
+  d.partnerMonths=(months+(d.partnerMonths||0))%12;
+  for(const [id,p] of Object.entries(d.npc||{})){
+    if(!p?.alive||!Number.isFinite(p.age))continue;
+    p.age+=years;
+    if(p.age>NLIFE[p.rl]){p.alive=0;if(id===d.dao?.id)d.dao=null}
+  }
+
 }
 function skyCommit(){
   if(save()===false){start();throw Error('無法寫入界門紀錄')}
 }
 function skyHome(){
   if(!S?.sky?.at||S.dead){if($('jxSky'))$('jxSky').hidden=true;return}
+  skySetup(S,S.sky.at);
   skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
   <p>${esc(S.journey.notes[0])}</p></div>
@@ -103,17 +114,18 @@ function skyPeople(){
     return `<p>${n} · ${o.dao?esc(NPC[o.dao.id]?.n||o.dao.id):'無道侶'}　${(o.pets||[]).map(p=>esc(petN(p))).join('、')||'無靈寵'}</p>`
   }).join('')}`)
 }
-function skyActions(){return ''}
+function skyActions(){return skyMenu()}
 function skyMortal(){
   const count=getJy().clues.length;
   return '<h2>北境裂口</h2><p>九幽線索 '+count+' / 3 · 金丹可入裂口，金丹巔峰可破局。</p>'+
     skyBtn('clues','九幽之謎')+skyBtn('abyss',jyOpen()?'進入九幽界域':'需金丹與入界線索',jyOpen())+
     (S.flags.jyLord?skyBtn('abdicate','交還王座，封門退位'):'')
 }
-function skySettle(d,i){}
+function skySettle(d,i){skySetup(d,i)}
 function skyCanLead(i){return false}
 function skyLordChoice(i){return ''}
 function skyPlay(k,a){
+  if(S.sky?.at)return skyRoute(k,a);
   if(!S.sky?.at){
     if(k==='abdicate'&&S.flags.jyLord)return skyPage('retire','<h2>退位</h2><p>交位封門後，本世不能再以九幽之主出征。</p>'+skyBtn('retire','確認退位')+skyBtn('gate','取消'));
     if(k==='retire'&&S.flags.jyLord){tvFx('jyunlord');skyCommit();return threeGate()}
@@ -138,10 +150,14 @@ document.addEventListener('click',e=>{
     skyPlay(k,a)
   })
 },true);
+for(const [id,npc] of Object.entries(NPC)){
+  const can=npc.met;
+  if(can)npc.met=function(){return S?.awayDao!==id&&can.apply(this,arguments)}
+}
 {const base=render;
  render=function(){
    if(S?.sky?.at&&!S.dead)return skyHome();
    if($('jxSky'))$('jxSky').hidden=true;
    return base.apply(this,arguments)
  }}
-if(S?.sky?.at&&!S.dead)skyHome();
+if(S?.sky?.at&&!S.dead)queueMicrotask(skyHome);

@@ -13,6 +13,7 @@ with sync_playwright() as pw:
  if live and os.getenv('HTTPS_PROXY'):opts['proxy']={'server':os.environ['HTTPS_PROXY']}
  b=getattr(pw,engine).launch(**opts)
  p=b.new_page(viewport={'width':360,'height':640},has_touch=True,is_mobile=True,service_workers='block',ignore_https_errors=live)
+ p.add_init_script("Math.random=()=>0.01")
  p.set_default_timeout(3500)
  errors=[]
  p.on('pageerror',lambda e:(errors.append(str(e)),print(str(e),e.stack[:300])))
@@ -64,5 +65,49 @@ with sync_playwright() as pw:
   start(o);go('gate');go('clues');click('[data-m=jyfin]');click('[data-m=jyend][data-id="'+end+'"]')
   assert state()['world']['jy']['ending']==end and state()['stones']==299,state()['stones']
   print('PASS',end)
+ start(seed());jump(1)
+ go('road');go('place:0');go('story:0')
+ assert state()['journey']['card']
+ start();go('answer:0')
+ assert not state()['journey'].get('card')
+ go('sect');go('join:0');go('sect');go('work');go('errand');go('sect');go('pay')
+ assert state()['journey']['credit']==10
+ go('vault');go('dive:0');go('vault');go('retreat')
+ assert state()['journey']['vault']==[0]
+ go('bag');go('make:1');go('rest');go('full');go('rest')
+ assert state()['stage']==1
+ print('PASS 玄靈續讀 / 交差 / 撤退 / 百藝 / 閉關')
+ def fast(k):
+  p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3500)
+ def plot(n,idx=0):
+  for _ in range(n):fast('plot');fast('decide:'+str(idx))
+ def grow(r):
+  while state()['stage']<3:
+   fast('rest');fast('full');fast('rest')
+  fast('rest');fast('full')
+  assert state()['realm']==r
+ def storm():
+  fast('rest');fast('risk')
+  for n in range(3 if state()['realm']==4 else 5):
+   if n==1:start()
+   click('[data-m=tb][data-id=sky]')
+  p.wait_for_timeout(100)
+  print('渡劫後',state()['realm'],state()['xw'])
+  start()
+ p.evaluate("Math.random=()=>0.01")
+ plot(1);grow(4);plot(1)
+ storm()
+ assert state()['realm']==5
+ p.evaluate("Math.random=()=>0.01")
+ for _ in range(2):fast('road');fast('place:1');fast('gather:1')
+ fast('path');fast('learn:star')
+ for _ in range(5):fast('shop');fast('buy:3')
+ grow(5);plot(1)
+ storm()
+ assert state()['realm']==6
+ grow(6);fast('road');fast('place:3');fast('gather:3')
+ fast('path');fast('fold');plot(2);fast('rest')
+ assert state()['realm']==7
+ print('PASS 合體',state()['m'],state()['journey']['resolution'])
  assert not errors,errors
  b.close()

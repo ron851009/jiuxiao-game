@@ -1,0 +1,292 @@
+// World content is keyed by local tier, never the legacy colour index.
+const skyAtlas={1:{
+ lands:['沉星靈海','懸空遺府','太古戰場','裂界深淵','浮雲仙城','渡界天舟','寒川古鎮'],
+ sites:['礁岸 潮井 海市 潛舟 塔港 珊瑚洞','浮橋 機房 風廊 藏庫 丹臺 玉階','沙壘 救護營 陣眼 軍庫 塚群 哨塔','裂谷 斷索 索營 井臺 黑泉 天井','西市 司簿房 雲渠 風亭 城關 茶樓','桅頂 尾艙 舷梯 帆樓 渡臺 貨棧','北堤 燈市 古祠 渡船 窯場 冰洞'],
+ folk:['採珠女漪娘','守府石靈阿拙','退伍醫官晏直','探路人烏衡','城吏葉葵','掌舵人杜汀','燒窯人賀春'],
+ beasts:['鯨','傀','狻猊','螭','隼','鯉','狼'],
+ schools:['金烏殿 鍛體 把烈陽火種送到熄爐的村寨','寒月宮 調息 為冰河船工輪值守夜','御獸宗 馴獸 將誤入城內的幼獸引回山林','正一道宮 護道 拆除吸人元氣的邪符','噬魂教 奪魂 收束戰場遊魂供魔燈燃燒','太虛丹庭 丹道 替疫船配製解毒散','星衡陣院 陣道 校準海市防潮陣','天工神府 器道 為浮橋換上新機括'],
+ tiers:[
+  '潮生草 沉輝石 澄潮丹 霽海符 潮音鏡 回瀾陣 觀瀾訣 碧鱗',
+  '月燈蕊 浮金 返照丹 定星符 綴雲劍 明鏡陣 存神錄 銀鬃',
+  '絮空藤 界隙砂 合虛丹 鎖空符 九曲梭 折光陣 渡虛篇 裂光'],
+ arc:'靈脈將竭',
+ plot:[
+ ['停流的泉','守泉人把井繩遞給你。明明是漲潮時分，桶底卻只有鹹泥。城裡還有三日存水。','先分水給病坊','循井壁查水痕'],
+ ['空了的渠','你沿乾渠走到遺府，發現有人把引水印倒刻在石梁上。拆印會令空中樓閣失去浮力。','疏散住戶再拆印','留下印記追查施術者'],
+ ['斷流的代價','一名陣師認下逆刻的罪。他以靈脈供養一座避難洞天，裡面還住著當年戰場的遺民。','公開名冊請各城接收','替遺民尋一處新泉'],
+ ['裂口','煉虛後，你終於能撐開裂隙。水從縫中湧出，沿著三條不同的河床奔流。你只能穩住其中一條。','打通舊河道','把水送回洞天'],
+ ['分水議','海口的漁人與洞天遺民都帶來了水契。你有最後一次調動河床的機會。','修復靈脈，採集增產','另闢洞天，開放雙地採集','獨攬泉眼，奪得靈石但市價上漲']]
+}};
+const skyOpenAt=[0,3,6,9,0,5,8];
+const skyPace=()=>Math.min(11,(S.realm-1-3*S.sky.at)*4+S.stage);
+const skyRank=()=>Math.min(S.realm,S.sky.at*3+3);
+const skyBook=()=>skyAtlas[S.sky.at], skyJ=()=>S.journey;
+const skyLabel=r=>'一二三四五六七八九'[r-1]+'階';
+function skyStuff(r=skyRank(),w=S.sky.at){
+  const names=skyAtlas[w].tiers[r-3*w-1].split(' ');
+  names[7]=skyLabel(r)+'妖丹';return names
+}
+function skySetup(d,w){
+  let j=d.journey;if(j.stock)return;
+  const r=3*w+1;
+  Object.assign(j,{stock:{},gear:r,manual:r,tracks:{},journal:[],trust:{},craft:{},known:{[r]:1},arms:{[r]:1},arc:[],rank:0});
+  j.stock[r+'.0']=4;j.stock[r+'.1']=4;j.stock[r+'.2']=1;j.stock[r+'.3']=2;
+  if(w===1&&d.realm>=6&&!d.law)d.law={star:1}
+}
+function skyCount(t,r=skyRank()){return skyJ().stock[r+'.'+t]||0}
+function skyTake(t,n=1,r=skyRank()){
+  if(skyCount(t,r)<n)return false;
+  skyJ().stock[r+'.'+t]-=n;return true
+}
+function skyGive(t,n=1,r=skyRank()){
+  skyJ().stock[r+'.'+t]=skyCount(t,r)+n;
+  return skyStuff(r)[t]+' ×'+n
+}
+function skyNote(t,where='洞府'){
+  const j=skyJ();j.notes.unshift(t);j.notes.length=Math.min(j.notes.length,8);
+  j.journal.unshift([S.m,where,t]);log(t,'gold')
+}
+function skyDone(t,where){
+  skyNote(t,where);skyCommit();skyHome()
+}
+function skyTime(months){
+  const j=skyJ();
+  if(S.age+months>=life()*12){S.m+=life()*12-S.age;S.age=life()*12;die('壽元耗盡');return false}
+  S.age+=months;S.m+=months;S.inj=Math.max(0,(S.inj||0)-months);
+  if(S.dao&&S.npc?.[S.dao.id])skyPartner(S,months);
+  S.pets=(S.pets||[]).filter(p=>{
+    p.age+=months;p.fed=S.m;
+    if(p.age<PLIFE[p.st]*12)return true;
+    skyNote(petN(p)+'壽盡，在洞府長眠。');return false
+  });
+  return true
+}
+function skyXP(pct){
+  if(S.sky.top!==S.sky.at||S.realm>skyRank())return 0;
+  const n=Math.max(0,Math.min(need()-S.xw,Math.floor(need()*pct/100)));S.xw+=n;return n
+}
+function skyMenu(){
+  const j=skyJ(),a=skyBook();
+  if(j.card)return skyEncounter();
+  if(S.realm>skyRank())return skyBtn('gate','已成合體 · 選擇同行者前往九霄界');
+  return `<div class="skyGrid">${[
+    ['rest',S.inj?'調養 '+S.inj+' 月':S.xw>=need()?'突破 · '+rn():'閉關修煉'],
+    ['plot',a.arc],['road','歷練與遊歷'],['vault',S.sky.at===1?'潮下秘境':'星海試煉'],
+    ['path',S.sky.at===1?'法則與空間':'合道與道域'],['sect','宗門與散修'],
+    ['bag','行囊與百藝'],['shop','坊市'],['journal','因果簿'],['cave','功法與法寶']
+  ].map(x=>skyBtn(...x)).join('')}</div>${skyCrownMenu()}`
+}
+function skyRead(offset){
+  const entries=skyJ().journal;
+  skyPage('journal','<h2>因果簿 · '+skyNames[S.sky.at]+'</h2>'+
+    (entries.slice(offset,offset+15).map(([m,w,t])=>`<p><b>${date(m)}　${esc(w)}</b><br>${esc(t)}</p>`).join('')||'此界尚無足跡。')+
+    (offset?skyBtn('journal:'+(offset-15),'較近的經歷'):'')+(offset+15<entries.length?skyBtn('journal:'+(offset+15),'更早的經歷'):''))
+}
+function skyTraining(k){
+  const j=skyJ(),r=skyRank(),old=S.sky.at<S.sky.top;
+  if(S.inj>0){const n=S.inj;if(skyTime(n))skyDone('調養 '+n+' 月，傷勢已癒。');return}
+  if(old)return skyPage('rest','<p>壓境期間不能突破。請返回真身所在界域。</p>'+skyBtn('gate','界門'));
+  if(S.xw<need()){
+    const gain=16+Math.floor(S.wx/2)+j.manual+(S.dao?3:0)+(j.school===1?5:0)+(j.array?8:0)+(j.domain===1?6:0);
+    const n=Math.ceil(need()/R().g/480);
+    if(k==='rest')return skyPage('rest',`<h2>洞府靜修</h2><p>每期 ${n} 月，修為 +${gain}%，心境 +5。${j.array?'陣盤已啟。':''}可於坊市添購丹藥加快進境。</p>`+skyBtn('meditate','修行一期')+skyBtn('full','修至本階圓滿'));
+    const count=k==='full'?Math.ceil(100*(need()-S.xw)/need()/gain):1;
+    if(!skyTime(n*count))return;
+    S.xj=Math.min(100,S.xj+5*count);
+    skyXP(count*gain);return skyDone('靜修 '+n*count+' 月，運轉'+skyStuff(j.manual)[6]+'。')
+  }
+  if(!lastStage()){
+    S.stage++;S.xw=0;return skyDone('水到渠成，晉入'+rn()+R().st[S.stage]+'。')
+  }
+  if(r>=7)return skyFinalStep();
+  if(r===5&&!lawAny())return skyPage('rest','<p>至少要有一道法則小成，才能渡煉虛天劫。</p>'+skyBtn('path','參悟法則'));
+  if(r===6){
+    if(!j.outcome||!j.fold)return skyPage('rest','<p>請先在裂界深淵領會空間之力，並處理靈脈危機。</p>'+skyBtn('path','空間之力')+skyBtn('plot',skyBook().arc));
+    S.realm=7;S.stage=0;S.xw=0;return skyDone('界隙合攏，肉身與元神合一。九霄界門已開。')
+  }
+  if(k!=='risk')return skyPage('rest',`<h2>${rn(r+1)}天劫</h2><p>${r===5?'先過心魔關，再承受五道天雷。':'須承受三道天雷。'}渡劫失敗有身死風險。法寶可護身，護身靈符可代受雷傷。現有護符 ${skyCount(3)} 張。</p>`+skyBtn('risk','確認衝關')+skyBtn('bag','備妥護符'));
+  breakThrough();save();render()
+}
+function skyInsight(k,a){
+  const j=skyJ();
+  if(S.sky.at===2)return skyDao(k,a);
+  if(S.realm<5)return skyPage('path','<h2>觀星臺</h2>元嬰尚無法承接法則。可先行探索潮下秘境、蒐集材料。');
+  if(k==='learn'&&LAWK.includes(a)&&lawLv(a)<3&&skyCount(1)>=2){
+    if(!skyTime(12))return;
+    skyTake(1,2);(S.law??={})[a]=lawLv(a)+1;return skyDone('觀想十二月，'+LAWN[a]+'修至第'+lawLv(a)+'重。')
+  }
+  if(k==='fold'&&S.realm===6&&j.tracks[3]&&!j.fold){j.fold=1;return skyDone('你在裂界深淵縫合兩端崖壁。開啟折空，行旅縮至三日。')}
+  skyPage('path','<h2>化神 · 參悟法則</h2><p>每重消耗兩份'+skyStuff()[1]+'與十二月。每重增加降妖把握，至少一道小成方能渡劫。</p>'+
+   LAWK.map(x=>skyBtn('learn:'+x,LAWN[x]+' · '+lawLv(x)+'/3',skyCount(1)>=2&&lawLv(x)<3)).join('')+
+   skyBtn('fold',j.fold?'已掌握折空':'煉虛 · 歷練裂界深淵後領悟折空',S.realm===6&&j.tracks[3]&&!j.fold))
+}
+function skyMarket(k,a){
+  const j=skyJ(),r=skyRank(),names=skyStuff(),price=j.outcome===3?2:1;
+  const costs=[15,20,70,65,180,150,200,90].map(n=>price*n);
+  if(k==='buy'&&S.stones>=costs[a]&&![4,6].includes(a)){
+    S.stones-=costs[a];skyDone('支付 '+costs[a]+' 靈石，購得'+skyGive(a),'坊市');return
+  }
+  if(k==='sell'&&[0,1,7].includes(a)&&skyTake(a)){
+    S.stones+=10;return skyDone('出售'+names[a]+'，得靈石 10。','坊市')
+  }
+  skyPage('shop','<h2>坊市 · '+skyLabel(r)+'</h2><p>靈石 '+S.stones+'　按當前境界供貨。</p>'+[0,1,2,3,5,7].map(i=>skyBtn('buy:'+i,names[i]+' · '+costs[i]+' 靈石',S.stones>=costs[i])).join('')+
+    '<h2>出售</h2>'+[0,1,7].map(i=>skyBtn('sell:'+i,names[i]+' · 10 靈石',skyCount(i)>0)).join(''))
+}
+const skyRecipe=[[2,0],[1,1],[0,3],[1,2]];
+function skyWorkshop(k,a){
+  const r=skyRank(),j=skyJ(),names=skyStuff(),w=S.sky.at;
+  const recipes=skyRecipe.map((x,i)=>i===2&&j.school===7?[0,2]:x);
+  const can=i=>recipes[i].every((n,t)=>skyCount(t)>=n);
+  if(k==='make'&&skyRecipe[a]&&can(a)){
+    const prof=['alch','tal','qi','zhen'][a];
+    if(!skyTime(1))return;
+    recipes[a].forEach((n,t)=>skyTake(t,n));
+    S[prof]??={xp:0,arr:{}};S[prof].xp+=5;
+    let product=a===2?names[4]:skyGive(a+2,1+(j.school===[5,3,7,6][a]?1:0));
+    if(a===2){j.arms[r]=1;j.gear=r}
+    return skyDone('耗時一月，製成'+product+'。熟練度 +5。','百藝坊')
+  }
+  if(k==='dose'&&S.sky.top===w&&S.xw<need()&&skyTake(2,1,a))return skyDone('服下'+skyStuff(a)[2]+'，修為 +'+skyXP(a===r?28:8)+'。');
+  if(k==='circle'&&!j.array&&skyTake(5,1,a)){j.array=a;return skyDone('洞府布下'+skyStuff(a)[5]+'，閉關每期多得 8% 修為。')}
+  if(k==='usecore'&&S.ins!==40&&skyTake(7,1,a)){S.ins=Math.min(40,(S.ins||0)+5);return skyDone('煉化妖丹，衝關加成現為 '+S.ins+'%。')}
+  let stock='';
+  for(let g=3*w+1;g<=r;g++){
+    const list=skyStuff(g);
+    stock+='<h3>'+skyLabel(g)+'</h3>'+list.map((n,i)=>{
+      const count=skyCount(i,g);if(!count)return '';
+      return i===2?skyBtn('dose:'+g,n+' ×'+count+' · 服用',S.xw<need()&&S.sky.top===w):i===5?skyBtn('circle:'+g,n+' ×'+count+' · 布陣',!j.array):i===7?skyBtn('usecore:'+g,n+' ×'+count+' · 煉化',(S.ins||0)<40):'<p>'+n+' ×'+count+(i===3?' · 戰鬥護身':'')+'</p>'
+    }).join('')
+  }
+  skyPage('bag','<h2>行囊</h2>'+stock+'<h2>百藝坊</h2><p>每次一月，成品為中品。法寶製成即裝備。</p>'+recipes.map(([x,y],i)=>skyBtn('make:'+i,names[i+2]+' · '+names[0]+'×'+x+'、'+names[1]+'×'+y,can(i))).join(''))
+}
+function skyCave(k){
+  const j=skyJ(),r=skyRank(),n=skyStuff();
+  if(k==='study'&&!j.known[r]&&S.stones>=120){S.stones-=120;j.known[r]=1;j.manual=r;return skyDone('向藏書樓購習'+n[6]+'，已改修新法。')}
+  if(k==='forge'&&j.seal&&!j.natal&&S.stones>=80&&skyCount(1)>=4){
+    skyTake(1,4);S.stones-=80;j.natal={...j.seal,r};j.arms[r]=1;j.gear=r;return skyDone('舊銘重鑄於'+n[4]+'，本命護持重現。')
+  }
+  skyPage('cave',`<h2>洞府 · 藏器閣</h2><p>主修 ${skyStuff(j.manual)[6]} · ${skyLabel(j.manual)}中品</p><p>佩帶 ${skyStuff(j.gear)[4]} · ${skyLabel(j.gear)}中品。提高降妖勝算與渡劫護體。</p>`+
+    skyBtn('study','購習'+n[6]+' · 120 靈石',!j.known[r]&&S.stones>=120)+skyBtn('bag','煉器與布陣')+
+    (j.seal?`<p>本命源自${skyNames[j.seal.from]}「${esc(j.seal.n)}」${j.natal?'，已重鑄，降妖把握 +8%。':''}</p>`+skyBtn('forge','重鑄 · 80 靈石與 '+n[1]+' ×4',!j.natal&&S.stones>=80&&skyCount(1)>=4):''))
+}
+
+function skySect(k,i){
+  const j=skyJ(),list=skyBook().schools.map(s=>s.split(' ')),joined=Number.isInteger(j.school);
+  if(k==='join'&&!joined&&list[i]&&S.stones>=20){
+    S.stones-=20;j.school=i;j.rank=0;j.credit=0;return skyDone('繳納二十靈石立籍'+list[i][0]+'，隨堂修習'+list[i][1]+'。')
+  }
+  if(k==='quit'&&joined){delete j.school;delete j.job;j.credit=0;j.rank=0;return skyDone('交還令牌，辭去宗務，未用貢獻一併結清。')}
+  if(k==='work'&&!j.job){j.job={end:S.m+6,place:(j.jobs||0)%7};if(skyOpenAt[j.job.place]>skyPace())j.job.place=0;skyCommit()}
+  if(j.job&&S.m>j.job.end){delete j.job;return skyDone('任務逾期，已撤榜，沒有扣除原有報酬。')}
+  if(k==='pay'&&j.job?.done){
+    delete j.job;j.jobs=(j.jobs||0)+1;S.stones+=joined?80:120;
+    if(joined){j.credit+=10;j.rank=Math.min(3,Math.floor(j.credit/20))}
+    S.fame++;return skyDone('交還任務憑據，名聲 +1，'+(joined?'貢獻 +10，靈石 +80。':'靈石 +120。')+skyGive(0,1),'任務堂')
+  }
+  if(k==='lesson'&&joined&&j.rank&&j.lastLesson!==S.m){
+    j.lastLesson=S.m;S.xj=Math.min(100,S.xj+5);return skyDone('聽完'+list[j.school][1]+'課，心境安定。'+skyGive(j.school%2),'講堂')
+  }
+  const boons=['降妖把握 +10%','閉關每期 +5%','攜寵降妖另增 10%','製符多一張','獵獸多一枚妖丹','煉丹加一枚','陣盤成雙','鍛器免一份礦石'];
+  const title=joined?list[j.school][0]:'散修';
+  skyPage('sect','<h2>'+title+' · 名聲 '+S.fame+'</h2>'+
+    (joined?'<p>'+['門人','執事','客卿','長老'][j.rank]+' · 貢獻 '+j.credit+'，每二十晉一級。'+boons[j.school]+'</p>'+skyBtn('lesson','講堂 · 執事起每月聽課一次',j.rank&&j.lastLesson!==S.m):'<p>散修可接護送委託。入門須繳二十靈石，同時只可在一處立籍。</p>')+
+    (j.job?'<p>'+skyBook().lands[j.job.place]+' · '+(joined?list[j.school][2]:'護送商隊至下一處落腳點')+'。期限 '+date(j.job.end)+'。</p>'+skyBtn('errand',j.job.done?'差事已辦妥':'隨隊辦差 · 兩月內往返',!j.job.done&&S.m+2<=j.job.end)+skyBtn('pay','交差領取報酬',j.job.done):skyBtn('work',joined?list[j.school][2]:'承接商隊護送'))+
+    (joined?skyBtn('quit','離開門派，放棄宗務與貢獻'):list.map(([n,skill],idx)=>skyBtn('join:'+idx,n+' · '+skill+' · '+boons[idx],!j.job&&S.stones>=20)).join('')))
+}
+function skyMain(k,i){
+  const b=skyBook(),j=skyJ(),n=j.arc.length,step=b.plot[n];
+  if(j.outcome)return skyPage('plot','<h2>'+b.arc+'</h2><p>'+esc(j.resolution)+'</p>'+skyBtn('journal','翻閱因果'));
+  const req=[0,3,6,9,11][n],ready=skyPace()>=req,where=[0,1,2,3,4][n];
+  const gate=ready&&(n!==3||S.sky.at===2||j.fold);
+  if(k==='decide'&&gate&&Number.isInteger(i)&&step[i+2]){
+    if(!skyTime(1))return;
+    j.arc.push(i);
+    if(i===0)S.fame+=2;else S.stones+=35;
+    const summary=step[0]+' · '+step[i+2]+'。'+(i===0?'名聲 +2。':'靈石 +35。');
+    if(n===4){
+      j.outcome=i+1;
+      j.resolution=skyEnding(i);
+      return skyDone(summary+j.resolution,b.arc)
+    }
+    return skyDone(summary+skyGive(n%2,2),b.arc)
+  }
+  const min=1+3*S.sky.at+Math.floor(req/4);
+  skyPage('plot','<h2>'+b.arc+' · '+(n+1)+'/5</h2>'+
+    (n?'<p>上回你決定'+b.plot[n-1][j.arc[n-1]+2]+'。</p>':'')+
+    (gate?'<h3>'+b.lands[where]+' · '+step[0]+'</h3><p>'+step[1]+'</p>'+step.slice(2).map((v,h)=>skyBtn('decide:'+h,v)).join(''):'<p>待'+rn(min)+REALMS[min].st[req%4]+(ready?'，並領會折空':'')+'後，可前往'+b.lands[where]+'。</p>'))
+}
+function skyEnding(i){
+  if(S.sky.at===2)return skyFinish(i);
+  if(i===2){S.stones+=900;S.fame-=15}
+  return ['舊泉重新流過村田。此界每趟採集多得一份原料。','洞天穩住了。每趟可同時採到兩種材料。','你從水契中抽走九百靈石，居民開始囤貨，坊市開價加倍，名聲 −15。'][i]
+}
+function skyVault(k,i){
+  const j=skyJ(),b=skyBook(),path=j.vault||[],phase=path.length;
+  const routes=S.sky.at===1?[
+    ['沉船外的刻度','石板每隔一刻便露出一道紅線，退潮時只剩三道。','潛入船腹取水圖','爬上桅頂量潮'],
+    ['回流的水','兩股暗流分別通往船庫與風井，石上留下三道爪印。','沿艙壁探船庫','借浮木過風井'],
+    ['海眼','守潮獸纏著一隻銅箱，牠的尾巴被鎖在錨鏈裡。','剪斷錨鏈放生','引開守獸取箱']]:skyTrials();
+  if(k==='retreat'&&j.exploring){j.exploring=false;return skyDone('記下原路退回。所得已收妥，下次從原處繼續。')}
+  if(phase===3)return skyPage('vault','<h2>已探遍三處</h2><p>寶匣已空，前次所得仍在行囊。</p>');
+  const row=routes[phase],risk=(phase+1)*10;
+  if(k==='dive'&&(i===0||i===1)){
+    if(!skyTime(1))return;
+    const safe=j.chart||j.domain===2||j.union===1;
+    if(i===1&&!safe&&Math.random()*100<risk){j.chart=1;S.inj=3;j.exploring=false;return skyDone('試探時受傷三月，已找到安全通道，下次可避險。','秘境')}
+    j.exploring=phase<2;j.vault=path;path.push(i);j.chart=i===0?1:0;
+    skyDone(row[2+i]+'，取得'+skyGive([0,1,7][phase],i?3:2)+(j.chart&&phase<2?'。已記下避險線索。':'。'),'秘境');return
+  }
+  skyPage('vault','<h2>'+row[0]+'</h2><p>'+row[1]+'</p>'+skyBtn('dive:0',row[2]+' · 穩妥')+skyBtn('dive:1',row[3]+' · 受傷 '+(j.chart||j.domain===2||j.union===1?0:risk)+'%')+(j.exploring?skyBtn('retreat','撤退，保留所得及線索'):''))
+}
+function skyRoad(){
+  const j=skyJ(),b=skyBook();
+  skyPage('road','<h2>縱遊'+skyNames[S.sky.at]+'</h2><p>每趟一月，折空後三日。故事、日常採材與普通戰鬥各自獨立。</p>'+
+    b.lands.map((n,i)=>{
+      const gate=skyOpenAt[i],r=1+3*S.sky.at+Math.floor(gate/4);
+      return skyBtn('place:'+i,(i<4?'歷練':'遊歷')+' · '+n+(skyPace()<gate?' · '+rn(r)+REALMS[r].st[gate%4]+'開放':j.tracks[i]?.open?' · 有續章':''),skyPace()>=gate)
+    }).join(''))
+}
+function skyField(k,i){
+  const j=skyJ(),b=skyBook(),name=b.lands[i],r=skyRank();
+  if(!name||skyPace()<skyOpenAt[i])return;
+  const names=skyStuff(),beast=b.tiers[(r-1)%3].split(' ')[7]+b.beasts[i];
+  const huntOdds=Math.min(98,55+S.gg+3*j.gear+2*LAWK.reduce((s,l)=>s+lawLv(l),0)+(j.school===0?10:0)+(S.pets?.length?(j.school===2?15:5):0)+(j.natal?8:0)+(j.union===2?10:0));
+  if(k==='place')return skyPage('place','<h2>'+name+'</h2><p>'+b.folk[i]+' · 交情 '+(j.trust[i]||0)+'</p>'+
+    skyBtn('story:'+i,j.tracks[i]?.open?'循上回的線索探訪':'走訪當地')+
+    skyBtn('gather:'+i,'採集'+names[i%2]+' · 得靈石 24')+
+    skyBtn('hunt:'+i,'對戰'+skyLabel(r)+beast+' · 勝算 '+huntOdds+'%')+
+    skyBtn('ward:'+i,'耗一符鎮獸 · 免受傷',skyCount(3)>0)+skyBtn('road','其他去處'));
+  if(j.fold)S.day=(S.day||0)+3;
+  const mo=j.fold?Math.floor(S.day/30):1;if(j.fold)S.day%=30;
+  if(!skyTime(mo))return;
+  j.tracks[i]??={turn:0};
+  if(k==='story')return skyStart(i);
+  if(k==='gather'){
+    S.stones+=24;return skyDone('在'+b.sites[i].split(' ')[rnd(0,5)]+'採得'+skyGive(i%2,2+(j.outcome===1?1:0))+(j.outcome===2?'、'+skyGive(1-i%2):'')+'。靈石 +24。',name)
+  }
+  if(k==='ward'&&!skyTake(3))return;
+  if(k==='hunt'&&Math.random()*100>=huntOdds){S.inj=3;return skyDone('被'+beast+'擊退，負傷三月。',name)}
+  S.stones+=40;return skyDone('擊退'+beast+'，得'+skyGive(7,j.school===4?2:1)+'、靈石 40。',name)
+}
+function skyRoute(k,a){
+  const i=Number(a),j=skyJ();
+  if(j.card)return k==='answer'?skyAnswer(i):skyHome();
+  if(k==='journal')return skyRead(i||0);
+  if(k==='road')return skyRoad();
+  if(['place','story','hunt','ward','gather'].includes(k))return skyField(k,i);
+  if(['shop','sell','buy'].includes(k))return skyMarket(k,i);
+  if(['path','learn','fold'].includes(k))return skyInsight(k,a);
+  if(['rest','risk','meditate','full'].includes(k))return skyTraining(k);
+  if(['bag','make','dose','circle','usecore'].includes(k))return skyWorkshop(k,i);
+  if(['study','cave','forge'].includes(k))return skyCave(k);
+  if(['plot','decide'].includes(k))return skyMain(k,i);
+  if(['vault','retreat','dive'].includes(k))return skyVault(k,i);
+  if(k==='errand'&&j.job&&!j.job.done&&S.m+2<=j.job.end){
+    if(!skyTime(2))return;
+    j.job.done=true;return skyDone('抵達'+skyBook().lands[j.job.place]+'，辦妥差事。請在期限前回任務堂交差。')
+  }
+  if(['join','quit','work','sect','pay','lesson','errand'].includes(k))return skySect(k,i);
+  skyExtra(k,i)
+}
+function skyCrownMenu(){return ''}
+function skyExtra(k,i){}

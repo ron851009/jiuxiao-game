@@ -495,6 +495,8 @@ SYSTEM_ANCHORS = {
     'scene-art': b'const LW_ART={',
     'realm-words': b'const rxField=',
     'three-worlds': b'function threeGate(',
+    'sky-road': b'const skySeries=',
+    'sky-realms': b'const skyAtlas=',
     'device-tips': b'const TIPV={',
 }
 SYSTEM_MARKERS = [f'/* @jx:systems/{name} */\n'.encode() for name in SYSTEM_ANCHORS]
