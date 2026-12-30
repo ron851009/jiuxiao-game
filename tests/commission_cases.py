@@ -27,7 +27,8 @@ with sync_playwright() as pw:
           const lists=d.choices.flatMap(([_,r,rate],i)=>Array.isArray(rate)?rate.map((c,j)=>[i,j,c]):[[null,i,d.choices[i]]]);
           for(const [path,i,ch] of lists){
             S=JSON.parse(fixture);S.realm=d.t;S.m=100;S.day=0;S.fame=f;S.karma=0;
-            S.wt={m:99,cards:[],acc:[],done:{h4:1}};
+            S.wt={m:99,cards:[],acc:[],done:Object.fromEntries(Object.keys(WT_HW).map(k=>[k,1]))};
+            for(const id of ['j50','j66','j76','j87'])if(id!==k)S.wt.done[id]=1;
             let c;
             for(let m=0;m<40&&!c;m++,S.m++)c=wtS().cards.find(x=>x.k===k);
             if(!c)throw Error('not offered '+k);
@@ -51,6 +52,15 @@ with sync_playwright() as pw:
       if(turns.join()!= 'h11,h11,h14,h14,j50')throw Error(turns);
       S.realm=2;S.wt={m:S.m-1,acc:[],done:{},cards:[]};wtS();OH.wtacc('h4');OH.wtdrop('h4');S.m++;
       if(wtS().cards.some(c=>c.k==='j76'))throw Error('drop');
+      for(const k of ['j4','j28','j64']){
+        S=JSON.parse(fixture);const d=wtDef(k);S.realm=d.t;S.fame=0;S.m=100;S.bag={};
+        S.wt={m:S.m,cards:[{k,slot:d.slot}],acc:[],done:{}};
+        OH.wtacc(k+':m');const a=wtAccOf(k),base=a.amt;
+        wtEvent(a,d).ch[1].r();
+        if(a.amt!==Math.round(base*.8)-WT_MAT[d.t][1])throw Error('material quote');
+        OH.wtpay(k);OH.wtpay(k);
+        if(S.bag[WT_MAT[d.t][0]]!==1)throw Error('material count');
+      }
       return n;
     })()""")
     print('PASS branch settlements',result)
