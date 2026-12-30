@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.116"}
+html.jx-test{--jx-test:"-test.117"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -136,6 +136,26 @@ html.jx-test .foot::before{content:attr(data-test-note);display:block}
 .mini .details{font-size:13px;min-width:0}
 </style>
 <style>
+#jxSky:not([hidden]){display:block;position:fixed;inset:0;z-index:120;overflow:auto;overscroll-behavior:contain;color:#fff2ca;background:#102e28;--scene:url('./mortal/valley.webp');--jade:#173f34;--lit:#cef6d1}
+#jxSky.sky1{--scene:url('./img/art/yuanying.webp');--jade:#143a51;--lit:#90e6ff}
+#jxSky.sky2{--scene:url('./img/art/lianxu.webp');--jade:#393053;--lit:#ebcdff}
+.skyFrame{margin:auto;width:min(100%,540px);box-sizing:border-box;min-height:100%;padding:max(14px,env(safe-area-inset-top)) 14px max(32px,env(safe-area-inset-bottom));background:linear-gradient(#0617138c,#071817b8 24%,var(--jade) 74%),var(--scene) center top/100% auto no-repeat,var(--jade)}
+.skyFrame header{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.skyFrame header button{width:auto;min-width:70px}
+.skyFrame main{margin:14px auto 0;line-height:1.7;font-size:16px;text-shadow:0 1px 4px #000}
+.skyFrame main h2{font-size:22px;letter-spacing:.06em;color:var(--lit);margin:16px 0}
+.skyFrame p{color:#f4edd5;overflow-wrap:anywhere;margin:10px 0}
+.skyFrame button,#h2 .skyLink{background:linear-gradient(150deg,var(--jade,#1e4534),#0d1a1fef);color:#ffedbf;border:1px solid #bcab78;border-radius:10px;padding:10px;min-height:44px;font-size:16px;line-height:1.4;white-space:normal}
+.skyFrame main button{display:block;width:100%;margin:6px auto}
+.skyFrame button:disabled{opacity:.66}
+.skyFrame label{display:block;padding:10px}
+.skyFrame input{width:20px;height:20px;vertical-align:middle}
+.skyFrame progress{width:100%;accent-color:var(--lit)}
+.skyHero{padding-top:clamp(16px,17vh,180px)}
+.skyGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.skyFrame .skyGrid button{margin:3px 0}
+#h2 .skyLink{align-self:flex-start;position:relative;z-index:2;font-size:14px;padding:6px 12px;margin-top:6px;min-height:38px}
+@media(max-height:600px){.skyHero{padding-top:0}#h2 .skyLink{min-height:32px;padding:3px 8px;margin:0}.skyFrame{padding-top:5px}.skyFrame main{margin-top:0}}
 /* V17.6.41 新首頁（#h2）與第一層選單 */
 #h2[hidden],#h2 [hidden]{display:none!important}
 html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
@@ -742,7 +762,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="首頁可直接翻閱因果簿，查看本世故事、人物選擇與回音。江湖委託新增四十七件。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.119</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="三界行旅第一批。人族開局，元嬰後由界門安頓，保留舊界行裝與進度。 更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.120</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1799,11 +1819,12 @@ function newChar(name){
 }
 const R=()=>REALMS[S.realm];
 const hasT=k=>(S.talent||[]).includes(k);
-const life=()=>Math.floor(R().life*(bloodB('life')+(S.race==='yao'?.1:0)))+R().life+(S.gg-5)+(S.lifeB||0)+Math.floor(R().life*rootLifeB())+(hasT('life')?Math.floor(R().life*.1):0)+Math.round((GF[S.gf||'tuna']?.life||0)*[0,.5,.75,1][S.gfp?.[S.gf]||1]);
+const life=()=>S.sky&&S.sky.at<S.sky.top?S.sky.life:Math.floor(R().life*(bloodB('life')+(S.race==='yao'?.1:0)))+R().life+(S.gg-5)+(S.lifeB||0)+Math.floor(R().life*rootLifeB())+(hasT('life')?Math.floor(R().life*.1):0)+Math.round((GF[S.gf||'tuna']?.life||0)*[0,.5,.75,1][S.gfp?.[S.gf]||1]);
 const need=()=>R().need[S.stage];
 const RNM={ren:['凡人','煉氣','築基','金丹','元嬰','化神','煉虛'],yao:['凡胎','開靈','鍛骨','凝珠','蛻凡','妖神','妖聖'],mo:['凡軀','引魔','鑄骨','凝煞','鍛魂','魔尊','魔聖']};
 const rk=()=>S?.race==='mo'?'mo':S?.race==='yao'&&S?.hx!=='ren'?'yao':'ren';
 const BRK={ren:['引氣入體','衝擊築基','凝結金丹','碎丹成嬰','渡劫化神','煉神返虛','境界圓滿'],yao:['啟靈開智','淬血鍛骨','凝煉妖珠','褪殼蛻凡','歷劫登神','妖神成聖','境界圓滿'],mo:['引魔入體','鑄煉魔骨','聚煞凝核','煉煞鍛魂','渡劫稱尊','凝魔成聖','境界圓滿']};
+for(const names of Object.values(RNM))names.push('合體','大乘','道極');
 const rn=(i=S.realm)=>RNM[rk()][i]||REALMS[i]?.n||'';
 /* 說的是玩家自己境界的字句：半妖、古魔換成自己的叫法（故人、敵人與故事原文不經過這裡，「築基丹」是丹名不換） */
 const RXK={凡人:0,煉氣:1,築基:2,結丹:3,金丹:3,元嬰:4,結嬰:4,成嬰:4,化神:5,煉虛:6};
@@ -1813,8 +1834,8 @@ const rkw=(ren,yao,mo)=>({ren,yao,mo})[rk()];
 const rnOf=(o,i=o.realm||0)=>RNM[o.race==='mo'?'mo':o.race==='yao'&&o.hx!=='ren'?'yao':'ren'][i]||REALMS[0].n;
 const lastStage=()=>S.stage===R().st.length-1;
 const atNeck=()=>lastStage()&&S.xw>=need();
-const canBreak=()=>atNeck()&&S.realm<REALMS.length-1&&(S.realm!==5||lawAny());
-const atRealmCap=()=>S.realm===REALMS.length-1&&atNeck();
+const canBreak=()=>atNeck()&&(!S.sky||S.sky.at===S.sky.top)&&S.realm<6&&(S.realm!==5||lawAny());
+const atRealmCap=()=>S.realm===6&&atNeck();
 const capDone=()=>atRealmCap()&&(S.base||0)>=10;
 const xjMod=()=>S.xj>=80?1.1:S.xj>=50?1:S.xj>=30?.8:.6;
 const hurt=()=>(S.inj||0)>0;
@@ -2165,6 +2186,7 @@ function breakThrough(){
     log(`衝關成功，由${from}晉入${rn()}${R().st[0]}。${extra}壽元增至${life()}年。`,'gold');
     if(S.race==='mo'&&S.realm>=2)S.mw=Math.max(S.mw||0,Math.min(3,S.realm-1));
     if(S.race==='mo'&&S.realm===2&&!S.blood)awakenBlood('mo',rx('古魔遺族的血脈在築基時甦醒。'));else if(!S.blood&&S.realm>=3&&chk(5))awakenBlood(['long','feng','lei','gui'][rnd(0,3)],'衝關時，沉睡的血脈被喚醒了。');
+    if(S.realm===4)extra+='界門已開，回首頁點「飛升安頓」選擇同行者。';
     big('win',`晉入${rn()}`,`${from}之軀已成過往。${extra}壽元增至${life()}年。`);
   }else{
     const rf0=S.rf||0,xwBefore=S.xw;
@@ -2333,7 +2355,7 @@ function persistDraft(){if(creating)try{const n=$('nmIn');if(n)draft.name=n.valu
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 function restoreDraft(d){
   if(!d?.creating||!d.draft?.root||!Number.isInteger(d.rollCount)||d.rollCount<1||d.rollCount>MAX_ROLLS)return false;
-  draft=d.draft;rollCount=d.rollCount;pickSex=d.pickSex==='f'?'f':'m';pickRace=RACE[d.pickRace]?d.pickRace:'ren';pendW=d.pendW||null;
+  draft=d.draft;rollCount=d.rollCount;pickSex=d.pickSex==='f'?'f':'m';pickRace='ren';draft.race='ren';pendW=d.pendW||null;
   creation(d.mark,true);return true;
 }
 function applyMark(c){
@@ -2358,9 +2380,9 @@ function creation(mark,keep=false){
   <label>男角或女角（兩者會遇到不同的人與故事）</label><div class="seg" id="sexSeg"><button data-m="sex" data-id="m" class="${pickSex==='m'?'on':''}">男角</button><button data-m="sex" data-id="f" class="${pickSex==='f'?'on':''}">女角</button></div>
   <label id="raceLabel">出身</label>
   <div class="seg" id="raceSeg" role="group" aria-labelledby="raceLabel">
-    ${Object.entries(RACE).map(([k,[n]])=>`<button type="button" data-m="race" data-id="${k}" class="${k===pickRace?'on':''}" aria-pressed="${k===pickRace}" aria-expanded="false" aria-controls="race-info-${k}">${n}</button>`).join('')}
+    ${Object.entries(RACE).filter(([k])=>k==='ren').map(([k,[n]])=>`<button type="button" data-m="race" data-id="${k}" class="${k===pickRace?'on':''}" aria-pressed="${k===pickRace}" aria-expanded="false" aria-controls="race-info-${k}">${n}</button>`).join('')}
   </div>
-  ${RTAB.map(([k,n,g,b,im])=>`<div class="race-info" id="race-info-${k}" hidden><b>${n}</b><span class="g">優：${g}</span><span class="bd">劣：${b}</span><span class="im">印象：${im}</span></div>`).join('')}
+  ${RTAB.filter(([k])=>k==='ren').map(([k,n,g,b,im])=>`<div class="race-info" id="race-info-${k}" hidden><b>${n}</b><span class="g">優：${g}</span><span class="bd">劣：${b}</span><span class="im">印象：${im}</span></div>`).join('')}
   <label for="nmIn">姓名</label><input id="nmIn" maxlength="8" placeholder="無名" autocomplete="off" value="${esc(keep?(draft.name==='無名'?'':draft.name):'')}">
   <dl class="roll" id="roll"></dl>
   <div class="roll-meta"><p id="rollD" class="small" aria-live="polite"></p><button type="button" class="info-btn" id="rollTipBtn" data-m="rolltip" aria-label="天資挑選建議" title="天資挑選建議">i</button></div>
@@ -2455,7 +2477,7 @@ $('card').addEventListener('click',e=>{
   if(m==='begin'){
     if(!creating)return;draft.name=$('nmIn').value.trim()||'無名';draft.sex=pickSex;S=draft;creating=false;
     if(inherit)log(`你常夢見一座洞府，夢裡的自己白髮蒼蒼，名叫${inherit.name||'某人'}。${inherit.k?`醒來時，${inherit.n}之中似有舊識。`:'醒來時，只留下些許模糊的記憶。'}`,'dim');
-    const inhKeys=new Set([inherit?.k,inherit?.extra?.k,inherit?.extra2?.k].filter(Boolean));S.race=pickRace;if(S.race==='yao'){if(!inhKeys.has('gg'))S.gg=Math.min(12,S.gg+2);if(!inhKeys.has('wx'))S.wx=Math.max(1,S.wx-1);S.fame=-1}
+    S.race='ren';
     log(`${S.name}，${S.sex==='f'?'女':'男'}，${RACE[S.race][0]}，年方十六，身具${S.root.n}（${S.root.els}），自青石村入山修行。`,'gold');
     applyWorld();if(S.world)S.world.t0=S.m+24;
     if(!inherit&&(S.gen||1)<2)S.unl={};S.nq=1;S.needMode=1;(S.flags??={}).bakR=0;save();clearDraft();render();openModePick();
@@ -4609,6 +4631,8 @@ function tribAct(a){
 }
 REALMS.push({n:'化神',st:['初期','中期','後期','巔峰'],need:[300000,450000,600000,800000],life:5000,g:9.5});
 REALMS.push({n:'煉虛',st:['初期','中期','後期','巔峰'],need:[1200000,1600000,2100000,2800000],life:12000,g:18});
+for(const [n,b,life,g] of [['合體',4000000,24000,32],['大乘',12000000,48000,64],['道極',36000000,96000,120]])
+  REALMS.push({n,st:['初期','中期','後期','巔峰'],need:[b,b*1.5,b*2,b*2.5],life,g});
 Object.assign(TALENTS,{
   fight:{n:'鬥心',d:'鬥技傷害提高三成。'},
   lei:{n:'雷體',d:'天劫雷傷減少三成。'}
@@ -7221,7 +7245,7 @@ EVENTS.push(
 /* ---------- 掛鉤 ---------- */
 Object.assign(OH,{
   race:id=>{
-    if(!creating||!RACE[id])return;
+    if(!creating||id!=='ren')return;
     pickRace=id;draft.race=id;
     for(const button of $('raceSeg').querySelectorAll('button')){
       const selected=button.dataset.id===id;
@@ -20998,6 +21022,7 @@ function start(d){
   if(d&&d.S&&Array.isArray(d.S.log))S=d.S;
   else{S=readSlotData(curSlot);if(!S){for(let k=1;k<=SLOT_MAX;k++){const o=readSlotData(k);if(o){setCurSlot(k);S=o;break}}}}
   if(!S||S.v!==1){S=null;introThen(()=>creation());return}
+  if(S.sky?.at&&!S.dead){curEv=curArea=BT=TB=curTask=cgSt=null;touring=false;queueMicrotask(()=>render());return}
   if(S.ins>40)S.ins=40;
   if(!S.dead){petHistory();if(S.petTrail&&S.petTrail!==S.pendingTour?.event)delete S.petTrail}
   // 在拆出待續行程前保存舊檔第一次確認的遊戲日，避免重開重算。
@@ -45365,6 +45390,7 @@ function h2Panel(){
   return `<section class="h2-box h2-act"><div class="h2-hd"><b>${title}</b><p>${info}</p>${one?`<p>${one}</p>`:''}</div>${big}<div class="h2-three">${b('sec','閉關',sec,!big&&!stall)}${b('explore','歷練',ex)}${b('tour','遊歷',to)}</div></section>`;
 }
 function h2Render(){
+  if(S?.sky?.at&&!S.dead){$("h2").hidden=true;return}
   document.documentElement.classList.toggle('jx-h2',h2On);
   const root=$('h2');root.hidden=!h2On;
   if(!h2On||!S)return;
@@ -45386,6 +45412,7 @@ function h2Render(){
     <div class="h2-coins"><span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span><button type="button" data-h="book" class="bk-go">因果簿</button></div>
     <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
     <button type="button" class="h2-sq" data-h="menu" aria-label="選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v1.800H4zM4 11.100h16v1.800H4zM4 16.200h16V18H4z"/></svg></button></header>
+    <button class="skyLink" data-sky="gate">${S.realm>=4&&!S.sky?.top?"飛升安頓":"凡塵界 · 界門"} ›</button>
     ${!FATE_OPEN&&S.fate&&S.fate.id!=='free'?'<p class="h2-fnote">執念入道重新製作中，此存檔可繼續遊玩</p>':''}
     ${moOn()?`<button type="button" class="h2-tide" data-h="tide">九幽魔潮・剩 ${S.mo.end-S.m} 個月 ›</button>`:''}
     <div class="h2-low"><button type="button" class="h2-realm" data-h="realm"><span><b>${rn()}</b><i>${esc($('stage').textContent)}</i></span><span class="h2-xw"><small class="${hurt()?'r':''}">每月 +${h2Num(rt)}</small>${Math.floor(S.xw)} / ${n}</span></button>
@@ -47291,6 +47318,141 @@ for(const p of Object.values(PEAK))rxField(p,'n');
 /* 境界守關的台詞講的是丹田裡的東西，不是境界名 */
 const rxCore=s=>typeof s!=='string'||rk()==='ren'?s:rx(s.replace(/你與元嬰之間/,()=>`你與${rn(4)}之間`).replace(/元嬰/g,'元神').replace(/金丹/g,rkw('金丹','妖珠','煞核')));
 for(const id in PEAK){const g=GUARD[id];rxField(g,'n');for(const k of ['line','say','win','lose'])rxField(g,k,rxCore);for(const k of ['t','ok','no','r'])for(const o of [g.act,g.pre])if(o)rxField(o,k,rxCore)}
+// The active world occupies the original slot. Parked records never contain the ledger.
+function threeGate(){
+  const g=S.sky, at=g?.at||0, max=g?.top||0, next=max+1;
+  const ready=at===max&&next<=2&&S.realm>=1+3*next;
+  const routes=skyNames.map((name,i)=>{
+    const ok=i<=max||ready&&i===next;
+    return `<button data-sky="visit:${i}" ${!ok||i===at?'disabled':''}>${name} · ${i===at?'所在':ok?i>max?'飛升安頓':'穿過界門':['','金丹巔峰突破元嬰','煉虛巔峰突破合體'][i]}</button>`
+  }).join('');
+  skyPage('gate',`<h2>三界行旅</h2><p>${skyNames[at]}　${esc(S.name)} · ${rn()}${R().st[S.stage]}</p>
+    ${at<max?`<p>真身 ${rn(g.hold[max].realm)}。此行壓境，舊界所得留在當地，不增真身修為。</p>`:''}
+    <p>同一人，一副壽元。各地靈石、宗門、因果與行裝分開保存。安頓後隨時可返。</p>${routes}${!at?skyMortal():''}`)
+}
+const skyNames=['凡塵界','玄靈界','九霄界'];
+const skyKeys='v name sex race hx gg wx root blood gen talent m day age mode world lifeB dead sky'.split(' ');
+const skySkills=['qi','tal','alch','zhen'];
+function skyBtn(key,title,on=true){
+  return `<button type="button" data-sky="${esc(key)}" ${on?'':'disabled'}>${esc(String(title))}</button>`
+}
+function skyPage(page,body){
+  let el=$('jxSky');
+  if(!el){el=document.createElement('section');el.id='jxSky';document.body.append(el)}
+  const at=S.sky?.at||0;
+  el.className='sky'+at;el.dataset.page=page;el.hidden=false;
+  el.innerHTML=`<div class="skyFrame"><header>${skyBtn(page==='home'?'gate':'home',page==='home'?'界門':'‹ 返回')}<b>${skyNames[at]}</b><span>${date(S.m)}</span></header>
+  <main>${body}</main></div>`;
+  el.scrollTop=0;
+}
+function skyBlocked(){
+  return !S||S.dead||creating||!!(BT||TB||curEv||curTask||S.brewing||S.drawing||S.storyFollow||S.pendingTour||S.pendingTrib||S.jyTrip||S.jyPend||S.journey?.card||$('modal').open)
+}
+function skyVisit(i){
+  const g=S.sky, at=g?.at||0, top=g?.top||0, first=i>top;
+  if(!Number.isInteger(i)||i<0||i>2||i===at||first&&(at!==top||i!==top+1||S.realm<1+3*i)||!first&&!g.hold[i])return;
+  if(skyBlocked())return skyPage('wait','<p>請先結束當前戰鬥、領獎或行程，再啟界門。</p>');
+  const pets=(S.pets||[]).map((p,k)=>`<label><input type="checkbox" name="pet" value="${k}">帶${esc(petN(p))}同行</label>`).join('');
+  skyPage('visit',`<h2>${first?'飛升':'回訪'} · ${skyNames[i]}</h2>
+    <p>${first?'安頓時領取一次當地入門功法、法寶與盤纏。':'恢復此界原有行裝與未完故事，不再領安頓禮。'}</p>
+    ${first&&S.dao?`<label><input type="checkbox" name="dao">邀${esc(NPC[S.dao.id]?.n||'道侶')}同行</label>`:''}${first?pets+skyLordChoice(i):''}
+    <p>同行者在新界安家。未同行者留在原界，歲月照常流逝。${first&&S.arts.some(x=>x.natal)?'本命法寶留在原界，新界可取其銘文重鑄。':''}</p>
+    ${skyBtn('cross:'+i,'確認前往')}${skyBtn('gate','暫不動身')}`)
+}
+function skyCross(i){
+  const g=S.sky||{at:0,top:0,hold:{}},at=g.at,first=i>g.top;
+  if(skyBlocked()||$('jxSky')?.dataset.page!=='visit'||!document.querySelector('#jxSky [data-sky="cross:'+i+'"]')||i===at||i<0||i>2||!Number.isInteger(i))return;
+  if(first&&(at!==g.top||i!==at+1||S.realm<1+3*i)||!first&&!g.hold[i])return;
+  const prev={...S};for(const k of skyKeys)delete prev[k];
+  prev.parked=S.m;
+  let dest;
+  if(first){
+    dest=newChar(S.name);
+    for(const k of skyKeys)delete dest[k];
+    Object.assign(dest,{realm:S.realm,stage:S.stage,xw:S.xw,xj:S.xj,stones:300*i,journey:{settled:S.m,notes:['在'+skyNames[i]+'落腳，領過安頓禮。'],seen:{},gear:1,manual:1},pets:[]});
+    const natal=S.arts.find(x=>x.natal);
+    if(natal)dest.journey.seal={n:natal.n,u:natal.u,from:at};
+    if(S.dao&&document.querySelector('#jxSky [name=dao]:checked')){
+      dest.dao=S.dao;prev.dao=null;prev.awayDao=S.dao.id;
+      dest.npc={[S.dao.id]:S.npc?.[S.dao.id]};
+    }
+    const pick=[...document.querySelectorAll('#jxSky [name=pet]:checked')].map(x=>+x.value);
+    dest.pets=(S.pets||[]).filter((p,k)=>pick.includes(k));
+    prev.pets=(S.pets||[]).filter((p,k)=>!pick.includes(k));
+    if(pick.length){prev.pet=null;prev.ride=null}
+    skySettle(dest,i);
+    if(skyCanLead(i)&&document.querySelector('#jxSky [name=lord]:checked'))g.crown={step:0};
+    g.top=i;
+  }else{
+    dest=g.hold[i];delete g.hold[i];
+    const gap=Math.max(0,S.m-dest.parked);
+    delete dest.parked;
+    dest.pets=(dest.pets||[]).filter(p=>{p.age+=gap;p.fed+=gap;return p.age<PLIFE[p.st]*12});
+    if(dest.dao&&dest.npc?.[dest.dao.id])skyPartner(dest,gap);
+  }
+  if(at===g.top||first)g.life=life();
+  if(first){prev.realm=at?6:3;prev.stage=3;prev.xw=REALMS[prev.realm].need[3]}
+  g.hold[at]=prev;g.at=i;
+  for(const k of skyKeys)if(k in S)dest[k]=S[k];
+  for(const k of skySkills)if(S[k]){
+    dest[k]??=k==='zhen'?{arr:{}}:{};dest[k].xp=S[k].xp||0
+  }
+  dest.sky=g;S=dest;
+  log('穿過界門，抵達'+skyNames[i]+'。','gold');
+  skyCommit();render()
+}
+function skyPartner(d,months){
+  const p=d.npc[d.dao.id];
+  if(Number.isFinite(p.age))p.age+=months;
+  if(p.life&&p.age>=p.life*12){p.alive=false;d.dao=null}
+}
+function skyCommit(){
+  if(save()===false){start();throw Error('無法寫入界門紀錄')}
+}
+function skyHome(){
+  if(!S?.sky?.at||S.dead){if($('jxSky'))$('jxSky').hidden=true;return}
+  skyPage('home',`<div class="skyHero"><h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
+  <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
+  <p>${esc(S.journey.notes[0])}</p></div>
+  ${skyActions()}<div class="skyGrid">${skyBtn('people','同行與故人')}${skyBtn('save','存檔管理')}</div>`)
+}
+function skyPeople(){
+  skyPage('people',`<h2>同行與故人</h2>${skyNames.map((n,i)=>{
+    const o=i===S.sky.at?S:S.sky.hold[i];
+    if(!o)return '';
+    return `<p>${n} · ${o.dao?esc(NPC[o.dao.id]?.n||o.dao.id):'無道侶'}　${(o.pets||[]).map(p=>esc(petN(p))).join('、')||'無靈寵'}</p>`
+  }).join('')}`)
+}
+function skyActions(){return ''}
+function skyMortal(){return ''}
+function skySettle(d,i){}
+function skyCanLead(i){return false}
+function skyLordChoice(i){return ''}
+function skyPlay(k,a){}
+document.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-sky]');
+  if(!b||!b.isConnected||b.disabled||!S||S.dead||creating)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  slotRun(()=>{
+    if(!b.isConnected||!slotFresh(curSlot))return;
+    const [k,a]=b.dataset.sky.split(':');
+    if(k==='home'){skyHome();return}
+    if(k==='gate')return threeGate();
+    if(k==='visit')return skyVisit(+a);
+    if(k==='cross')return skyCross(+a);
+    if(k==='people')return skyPeople();
+    if(k==='save')return saveModal();
+    skyPlay(k,a)
+  })
+},true);
+{const base=render;
+ render=function(){
+   if(S?.sky?.at&&!S.dead)return skyHome();
+   if($('jxSky'))$('jxSky').hidden=true;
+   return base.apply(this,arguments)
+ }}
+if(S?.sky?.at&&!S.dead)skyHome();
+
 /* ===== V17.6.81：封面（選道途、選存檔、加到主畫面教學）與備份提醒 =====
    打開遊戲先看到封面：自由問道（有存檔先選存檔）、繼續遊戲、匯入存檔；備份提醒只在首頁閒著的時候出現，不打斷事件、戰鬥與其他視窗。
    裝置層級的紀錄放 jx_tip_*，跟存檔分開 */

@@ -5,6 +5,6 @@ function persistDraft(){if(creating)try{const n=$('nmIn');if(n)draft.name=n.valu
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 function restoreDraft(d){
   if(!d?.creating||!d.draft?.root||!Number.isInteger(d.rollCount)||d.rollCount<1||d.rollCount>MAX_ROLLS)return false;
-  draft=d.draft;rollCount=d.rollCount;pickSex=d.pickSex==='f'?'f':'m';pickRace=RACE[d.pickRace]?d.pickRace:'ren';pendW=d.pendW||null;
+  draft=d.draft;rollCount=d.rollCount;pickSex=d.pickSex==='f'?'f':'m';pickRace='ren';draft.race='ren';pendW=d.pendW||null;
   creation(d.mark,true);return true;
 }

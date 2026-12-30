@@ -1,5 +1,5 @@
   race:id=>{
-    if(!creating||!RACE[id])return;
+    if(!creating||id!=='ren')return;
     pickRace=id;draft.race=id;
     for(const button of $('raceSeg').querySelectorAll('button')){
       const selected=button.dataset.id===id;

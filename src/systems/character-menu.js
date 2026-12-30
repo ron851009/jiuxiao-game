@@ -5,9 +5,9 @@ function creation(mark,keep=false){
   <label>男角或女角（兩者會遇到不同的人與故事）</label><div class="seg" id="sexSeg"><button data-m="sex" data-id="m" class="${pickSex==='m'?'on':''}">男角</button><button data-m="sex" data-id="f" class="${pickSex==='f'?'on':''}">女角</button></div>
   <label id="raceLabel">出身</label>
   <div class="seg" id="raceSeg" role="group" aria-labelledby="raceLabel">
-    ${Object.entries(RACE).map(([k,[n]])=>`<button type="button" data-m="race" data-id="${k}" class="${k===pickRace?'on':''}" aria-pressed="${k===pickRace}" aria-expanded="false" aria-controls="race-info-${k}">${n}</button>`).join('')}
+    ${Object.entries(RACE).filter(([k])=>k==='ren').map(([k,[n]])=>`<button type="button" data-m="race" data-id="${k}" class="${k===pickRace?'on':''}" aria-pressed="${k===pickRace}" aria-expanded="false" aria-controls="race-info-${k}">${n}</button>`).join('')}
   </div>
-  ${RTAB.map(([k,n,g,b,im])=>`<div class="race-info" id="race-info-${k}" hidden><b>${n}</b><span class="g">優：${g}</span><span class="bd">劣：${b}</span><span class="im">印象：${im}</span></div>`).join('')}
+  ${RTAB.filter(([k])=>k==='ren').map(([k,n,g,b,im])=>`<div class="race-info" id="race-info-${k}" hidden><b>${n}</b><span class="g">優：${g}</span><span class="bd">劣：${b}</span><span class="im">印象：${im}</span></div>`).join('')}
   <label for="nmIn">姓名</label><input id="nmIn" maxlength="8" placeholder="無名" autocomplete="off" value="${esc(keep?(draft.name==='無名'?'':draft.name):'')}">
   <dl class="roll" id="roll"></dl>
   <div class="roll-meta"><p id="rollD" class="small" aria-live="polite"></p><button type="button" class="info-btn" id="rollTipBtn" data-m="rolltip" aria-label="天資挑選建議" title="天資挑選建議">i</button></div>

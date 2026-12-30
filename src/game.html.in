@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.116"}
+html.jx-test{--jx-test:"-test.117"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -136,6 +136,26 @@ html.jx-test .foot::before{content:attr(data-test-note);display:block}
 .mini .details{font-size:13px;min-width:0}
 </style>
 <style>
+#jxSky:not([hidden]){display:block;position:fixed;inset:0;z-index:120;overflow:auto;overscroll-behavior:contain;color:#fff2ca;background:#102e28;--scene:url('./mortal/valley.webp');--jade:#173f34;--lit:#cef6d1}
+#jxSky.sky1{--scene:url('./img/art/yuanying.webp');--jade:#143a51;--lit:#90e6ff}
+#jxSky.sky2{--scene:url('./img/art/lianxu.webp');--jade:#393053;--lit:#ebcdff}
+.skyFrame{margin:auto;width:min(100%,540px);box-sizing:border-box;min-height:100%;padding:max(14px,env(safe-area-inset-top)) 14px max(32px,env(safe-area-inset-bottom));background:linear-gradient(#0617138c,#071817b8 24%,var(--jade) 74%),var(--scene) center top/100% auto no-repeat,var(--jade)}
+.skyFrame header{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.skyFrame header button{width:auto;min-width:70px}
+.skyFrame main{margin:14px auto 0;line-height:1.7;font-size:16px;text-shadow:0 1px 4px #000}
+.skyFrame main h2{font-size:22px;letter-spacing:.06em;color:var(--lit);margin:16px 0}
+.skyFrame p{color:#f4edd5;overflow-wrap:anywhere;margin:10px 0}
+.skyFrame button,#h2 .skyLink{background:linear-gradient(150deg,var(--jade,#1e4534),#0d1a1fef);color:#ffedbf;border:1px solid #bcab78;border-radius:10px;padding:10px;min-height:44px;font-size:16px;line-height:1.4;white-space:normal}
+.skyFrame main button{display:block;width:100%;margin:6px auto}
+.skyFrame button:disabled{opacity:.66}
+.skyFrame label{display:block;padding:10px}
+.skyFrame input{width:20px;height:20px;vertical-align:middle}
+.skyFrame progress{width:100%;accent-color:var(--lit)}
+.skyHero{padding-top:clamp(16px,17vh,180px)}
+.skyGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.skyFrame .skyGrid button{margin:3px 0}
+#h2 .skyLink{align-self:flex-start;position:relative;z-index:2;font-size:14px;padding:6px 12px;margin-top:6px;min-height:38px}
+@media(max-height:600px){.skyHero{padding-top:0}#h2 .skyLink{min-height:32px;padding:3px 8px;margin:0}.skyFrame{padding-top:5px}.skyFrame main{margin-top:0}}
 /* V17.6.41 新首頁（#h2）與第一層選單 */
 #h2[hidden],#h2 [hidden]{display:none!important}
 html.jx-h2 .wrap,html.jx-h2 .mini{display:none}
@@ -742,7 +762,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="首頁可直接翻閱因果簿，查看本世故事、人物選擇與回音。江湖委託新增四十七件。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.119</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="三界行旅第一批。人族開局，元嬰後由界門安頓，保留舊界行裝與進度。 更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.120</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -5564,6 +5584,8 @@ Object.assign(OH,{
 /* @jx:systems/guardians */
 /* @jx:systems/scene-art */
 /* @jx:systems/realm-words */
+/* @jx:systems/three-worlds */
+
 /* @jx:systems/device-tips */
 
 }

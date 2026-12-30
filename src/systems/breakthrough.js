@@ -47,6 +47,7 @@ function breakThrough(){
     log(`衝關成功，由${from}晉入${rn()}${R().st[0]}。${extra}壽元增至${life()}年。`,'gold');
     if(S.race==='mo'&&S.realm>=2)S.mw=Math.max(S.mw||0,Math.min(3,S.realm-1));
     if(S.race==='mo'&&S.realm===2&&!S.blood)awakenBlood('mo',rx('古魔遺族的血脈在築基時甦醒。'));else if(!S.blood&&S.realm>=3&&chk(5))awakenBlood(['long','feng','lei','gui'][rnd(0,3)],'衝關時，沉睡的血脈被喚醒了。');
+    if(S.realm===4)extra+='界門已開，回首頁點「飛升安頓」選擇同行者。';
     big('win',`晉入${rn()}`,`${from}之軀已成過往。${extra}壽元增至${life()}年。`);
   }else{
     const rf0=S.rf||0,xwBefore=S.xw;

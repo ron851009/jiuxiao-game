@@ -201,20 +201,20 @@ def run(browser, baseline, width):
         if count == 3:
             p.locator('[data-m=reborn]').tap()
             p.locator('[data-m=sex][data-id=f]').tap()
-            p.locator('[data-m=race][data-id=yao]').tap()
+            expect(p.locator('[data-m=race]')).to_have_count(1)
             p.fill('#nmIn', '續緣')
             p.locator('#rerollBtn').tap()
             p.reload()
             expect(p.locator('#nmIn')).to_have_value('續緣')
-            expect(p.locator('[data-m=race][data-id=yao]')).to_have_attribute('aria-pressed', 'true')
+            expect(p.locator('[data-m=race][data-id=ren]')).to_have_attribute('aria-pressed', 'true')
             p.locator('[data-m=begin]').tap()
             p.reload()
             expect(p.locator('#modal')).not_to_be_visible()
             p.reload()
             child = state(p)
-            check(child['gen'] == 3 and child['sex'] == 'f' and child['race'] == 'yao' and
+            check(child['gen'] == 3 and child['sex'] == 'f' and child['race'] == 'ren' and
                   all(child[k] == parent[k] for k in ('root', 'gg', 'wx')),
-                  '轉世半妖保留三印記，重擲與重開未重複調整根骨悟性')
+                  '轉世人族保留三印記，重擲與重開未重複調整根骨悟性')
             gap = child['m'] - end['m']
             check(child['world']['lives'][-1]['name'] == parent['name'] and
                   120 <= gap <= 480 and gap % 12 == 0 and child['fate']['id'] == 'free',
