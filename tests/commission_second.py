@@ -33,6 +33,7 @@ with sync_playwright() as pw:
       S.m++;const w=wtS();
       if(!w.cards.some(c=>c.k==='h11')||w.cards.some(c=>['h14','5-2'].includes(c.k))||w.acc[0].amt!==123)return false;
       w.done.h11=w.done.h14=1;
+      for(const [k,d] of Object.entries(WT_CASES))if(d.t===5)w.done[k]=1;
       WT_SK.forEach((_,i)=>{if(![1,6,10].includes(i))w.done['5-'+i]=1});
       S.m++;return wtS().cards.length===3&&wtS().cards.every(c=>wtPlay(c.k)==='guard')
     })()""")

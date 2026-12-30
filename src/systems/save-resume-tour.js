@@ -4,10 +4,10 @@ function restoreTour(pending,retry=true){
     if(battle&&Number.isInteger(battle.j)&&ev.ch[battle.j]&&Array.isArray(battle.log)&&battle.intent){BT=battle;renderBattle()}
     else renderEvent();
   };
-  if(pending.area==='wt'&&['wt_h14','wt_h15'].includes(pending.event)){
+  if(pending.area==='wt'&&(pending.event||'').startsWith('wt_')&&(WT_PACKS[pending.event.slice(3)]||WT_CASES[pending.event.slice(3)])){
     const k=pending.event.slice(3),a=wtAccOf(k);
     if(!a||a.st===2||S.m>=a.m0+2)return;
-    curArea={id:'wt',n:'江湖委託・'+WT_LOC[WT_HW[k].loc]};
+    curArea={id:'wt',n:'江湖委託・'+WT_LOC[wtDef(k).loc]};
     curEv=wtEvent(a,wtDef(k));curEl='';touring=false;
     restoreEvOrBattle(curEv,pending.battle);return;
   }

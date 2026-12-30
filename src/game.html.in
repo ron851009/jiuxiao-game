@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.112"}
+html.jx-test{--jx-test:"-test.113"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -722,7 +722,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="七地等候故事時，會先接回同地已到期的普通續章，並保留原故事進度。補充幼獸尋訪及收養機率說明。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.115</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="江湖委託新增渡口救人、山林放生、送村老就醫與談難民安置。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.116</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -1684,6 +1684,7 @@ function choose(j,force){
   if(curTask?.entry?.st)return;
   if(tripSettled(curArea,curEv)){curEv=null;BT=null;closeModal();return}
   if(tripPool(curArea)&&curEv.tv&&c.c&&!c.c()){renderEvent();return}
+  if(curArea?.id==="wt"){if(!slotFresh(curSlot))return;if(c.wtNext)return c.wtNext()}
   if(c.pre){if(c.c&&!c.c())return;c.pre();const u=S.gd.cur;curEv=gdEvent(u.id,u.t);renderEvent();if(u.auto){delete u.auto;return choose(0)}return}
   if(!force&&curFe[j]){allyHit=false;startBattle(j,curFe[j]);return}
   notes=[];
