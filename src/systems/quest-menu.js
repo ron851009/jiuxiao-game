@@ -35,8 +35,8 @@ function questModal(tab){
     ${fold('early','較早境界未完成')}${fold('later','之後的目標（境界未到）')}${fold('got','已領取')}${fold('gd',`守關者首勝（已勝 ${GD_STEPS.filter(s=>s.ok()).length}）`)}</div>`;
   }else if(mqTab==='jiuyou'){
     const jy=getJy(),ends=getEndings();
-    const actLabels=['尚未開啟','第一幕已破・待探封卷','第二幕已破・待奪界心鑰','三道線索已齊・待煉虛啟終局','本世終局已成'];
-    const nextHint=jy.act<3?JIUYOU_CLUES[jy.act].hint:(S.realm<6?'三道線索已全數集齊，待你修至煉虛期，即可開啟「九幽終局」，也能帶著界心鑰穿過九幽之門。':jy.ending?'本世已見證九幽終局，輪迴至下一世可再衝煉虛收集其餘結局。':'時機已至！點擊下方按鈕即可前往北境開啟「九幽終局」。');
+    const actLabels=['尚未開啟','第一幕已破・待探封卷','第二幕已破・待奪界心鑰','三道線索已齊・待金丹巔峰啟終局','本世終局已成'];
+    const nextHint=jy.act<3?JIUYOU_CLUES[jy.act].hint:(!jyPeak()?'三道線索已全數集齊，待你修至金丹巔峰，即可開啟「九幽終局」，也能帶著界心鑰穿過九幽之門。':jy.ending?'本世已見證九幽終局，輪迴至下一世可再修至金丹巔峰收集其餘結局。':'時機已至！點擊下方按鈕即可前往北境開啟「九幽終局」。');
     body=`<p class="small">跨世暗線主線（進度跨輪迴保留）。目前狀態：<b class="gold">${actLabels[Math.min(4,jy.act)]}</b></p>
       <div class="mq-clue">${JIUYOU_CLUES.map(c=>`<span class="${jy.clues.includes(c.id)?'got':''}">${jy.clues.includes(c.id)?'✦ ':'○ '}第${cnNum(c.act)}幕・${c.n}</span>`).join('')}</div>
       <div class="mq-item ${jyReady?'claim':''}">

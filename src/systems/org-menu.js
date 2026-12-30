@@ -6,8 +6,8 @@ orgModal=function(){
     <h4>天衍書院・書院</h4><ul class="items"><li><div><b>天衍書院</b><small>${ACADINFO.intro}<br>擅長：${ACADINFO.good}<br>優勢：${ACADINFO.pros}<br>劣勢：${ACADINFO.cons}<br>學費：${S.realm<1?`需${rn(1)}期・`+ACAD_FEE[1]:fmtStones(fee)}靈石，或考入學院試（把握${acadExamP()}%・每年一次）</small></div></li></ul>
     <div class="seg"><button data-m="ojoin" data-id="acad" ${S.realm>=1&&S.stones>=fee?'':'disabled'}>繳學費入學</button><button data-m="oexam" ${S.realm>=1&&!tried?'':'disabled'}>${tried?'今年已考過':'參加院試'}</button></div>
     ${S.flags.sectInvite&&!S.flags.traitor&&!S.flags.evil?'<div class="pick"><button data-m="ojoin" data-id="guest"><b>以客卿長老身分入青雲宗</b><small>不必繳貢獻，洞府修煉+30%；不能晉升</small></button></div>':''}
-    <h4>正道宗門</h4><ul class="items">${Object.keys(SECTS).filter(k=>!SECTS[k].evil).map(k=>sectCard(k,1)).join('')}</ul>
-    <h4>邪教</h4><ul class="items">${Object.keys(SECTS).filter(k=>SECTS[k].evil).map(k=>sectCard(k,1)).join('')}</ul>
+    <h4>正道宗門</h4><ul class="items">${Object.keys(SECTS).filter(k=>!skyUpperSect(k)).filter(k=>!SECTS[k].evil).map(k=>sectCard(k,1)).join('')}</ul>
+    <h4>邪教</h4><ul class="items">${Object.keys(SECTS).filter(k=>!skyUpperSect(k)).filter(k=>SECTS[k].evil).map(k=>sectCard(k,1)).join('')}</ul>
     <div class="row"><button class="go" data-m="close">關閉</button></div>`);
     return;
   }

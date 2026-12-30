@@ -53,5 +53,16 @@ with sync_playwright() as pw:
   jump(1)
   assert state()['realm']==4 and state()['sky']['hold']['0']['stones']==99
   print(engine,race,'PASS return, reload, wallet')
+ o=seed(3);o['world']={'jy':{'act':3,'clues':['stele','scroll','key']},'lives':[]}
+ start(o);go('gate');go('abyss')
+ assert p.locator('[data-m=jygo]').count()==2
+ click('[data-m=jygo][data-id=rift]')
+ assert state()['jyTrips']==1
+ print('PASS 金丹裂口')
+ o['stage']=3
+ for end in ['seal','devour']:
+  start(o);go('gate');go('clues');click('[data-m=jyfin]');click('[data-m=jyend][data-id="'+end+'"]')
+  assert state()['world']['jy']['ending']==end and state()['stones']==299,state()['stones']
+  print('PASS',end)
  assert not errors,errors
  b.close()

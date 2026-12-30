@@ -2,7 +2,7 @@
 function lawCapped(k){return lawLv(k)===1&&LAWK.filter(x=>x!==k&&lawLv(x)>=2).length>=2}
 const lawHi=()=>LAWK.filter(x=>lawLv(x)>=2).map(x=>LAWN[x].slice(0,1));
 function lawBankTake(k){const v=(S.lawBank||{})[k]||0;if(v)S.lawBank[k]=0;return v}
-function lawAddMo(k,mo){let t=k;if(k==='any'){const st=S.lawStudy;t=st&&!String(st.k).startsWith('fuse:')?st.k:LAWK.find(x=>lawLv(x)>=1&&lawLv(x)<3&&!lawCapped(x))}
+function lawAddMo(k,mo){if(S.realm<5)return '境界尚不足以參悟法則。';let t=k;if(k==='any'){const st=S.lawStudy;t=st&&!String(st.k).startsWith('fuse:')?st.k:LAWK.find(x=>lawLv(x)>=1&&lawLv(x)<3&&!lawCapped(x))}
   if(!t||lawLv(t)>=3||lawCapped(t)){const g=Math.max(1,Math.round(rate()*mo));addXw(g);return `修為+${g}。`}
   const st=S.lawStudy;if(st&&st.k===t){lawProgress(mo);return `${LAWN[t]}參悟進度 +${mo} 個月。`}
   (S.lawBank??={})[t]=(S.lawBank[t]||0)+mo;return `${LAWN[t]}參悟進度 +${mo} 個月（下次參悟時計入）。`}

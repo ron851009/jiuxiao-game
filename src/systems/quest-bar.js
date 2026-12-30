@@ -21,7 +21,7 @@ function renderMqBar(){
   }else{
     bar.classList.add('jy');bar.dataset.tab='jiuyou';
     tag.textContent='九幽';
-    txt.textContent=jy.act<3?`九幽之謎・已尋得線索 ${jy.clues.length}/3`:(jy.ending?`已達成結局「${JIUYOU_ENDINGS.find(e=>e.id===jy.ending)?.n||''}」`:`線索已齊・修至${rn(6)}開啟終局`);
+    txt.textContent=jy.act<3?`九幽之謎・已尋得線索 ${jy.clues.length}/3`:(jy.ending?`已達成結局「${JIUYOU_ENDINGS.find(e=>e.id===jy.ending)?.n||''}」`:`線索已齊・修至金丹巔峰開啟終局`);
     act.textContent='查看 ›';
   }
 }

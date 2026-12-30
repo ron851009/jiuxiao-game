@@ -1,10 +1,11 @@
+const skyUpperSect=sid=>['jinwu','hanyue','yushou','zhengyi','shihun'].includes(sid);
 const sid0=()=>S.org?.sid||'qingyun';
 const inQy=()=>inSect()&&sid0()==='qingyun';
 const isEvil=()=>inSect()&&!!SECTS[sid0()]?.evil;
 const sectN=()=>inAcad()?'天衍書院':SECTS[sid0()].n;
 const orgN=()=>!S.org?'散修':sectN();
 const trN=()=>SECTS[S.flags.trSect||'qingyun']?.n||'宗門';
-function sectOk2(sid){const s=SECTS[sid];if(S.realm<1||S.flags.ban?.[sid])return false;if(s.evil)return true;return !(S.flags.traitor===1)&&!S.flags.evil}
+function sectOk2(sid){if(skyUpperSect(sid))return false;const s=SECTS[sid];if(S.realm<1||S.flags.ban?.[sid])return false;if(s.evil)return true;return !(S.flags.traitor===1)&&!S.flags.evil}
 function sectWhy2(sid){const s=SECTS[sid];if(S.realm<1)return `需${rn(1)}期`;if(S.flags.ban?.[sid])return `${s.n}不再收你`;if(!s.evil&&S.flags.traitor===1)return '你是被追捕的叛徒，正道宗門不收';if(!s.evil&&S.flags.evil)return '你身染邪氣（曾入邪教），正道宗門不收';return ''}
 function sectShop(sid){
   const s=SECTS[sid],G=s.gf;
@@ -13,6 +14,7 @@ function sectShop(sid){
   return [{gf:G[0],c:150,r:0},{gf:G[1],c:700,r:1},{gf:G[2],c:3200,r:3},{gf:sid+'_heaven',c:7000,r:4},...mats,...base];
 }
 joinSect=function(guest,sid='qingyun'){
+  if(skyUpperSect(sid))return;
   if(!passMonth())return;
   const s=SECTS[sid],r=S.realm>=3?2:S.realm>=2?1:0;
   S.org={t:'sect',sid,r:guest?0:r,guest:guest?1:0,c:0,m0:S.m,joined:S.m,strike:0,best:0};

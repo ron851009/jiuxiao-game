@@ -24,10 +24,10 @@ Object.assign(OH,{
   jyend:id=>{
     const e=JIUYOU_ENDINGS.find(x=>x.id===id);if(!e||!e.ok()||!jyFinaleReady())return;
     const jy=getJy();jy.act=4;jy.ending=e.id;saveEnding(e.id);
-    S.stones+=500;S.ssB=(S.ssB||0)+30;S.jyPend=1;if(!S.title)S.title=e.title;
+    S.stones+=200;S.ssB=(S.ssB||0)+30;S.jyPend=1;if(!S.title)S.title=e.title;
     const story=e.desc();
-    log(`【九幽終局】達成「${e.n}」！獲得靈石 +500、神識 +30、稱號「${e.title}」，並已收錄進永久結局圖鑑。`,'gold');
+    log(`【九幽終局】達成「${e.n}」！獲得靈石 +200、神識 +30、稱號「${e.title}」，並已收錄進永久結局圖鑑。`,'gold');
     save();render();
-    endShow(`<h3 data-ls="jiuyou/${JY_FIN_ART[e.id]}">${e.n}</h3><p>${story}</p><p class="small">已獲得：靈石 +500、神識 +30、稱號「${e.title}」，若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanask">圓滿坐化・入輪迴</button></div>`);
+    endShow(`<h3 data-ls="jiuyou/${JY_FIN_ART[e.id]}">${e.n}</h3><p>${story}</p><p class="small">已獲得：靈石 +200、神識 +30、稱號「${e.title}」，若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanask">圓滿坐化・入輪迴</button></div>`);
   }
 });

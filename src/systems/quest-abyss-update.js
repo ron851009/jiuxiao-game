@@ -1,4 +1,4 @@
-{const qm=questModal;questModal=function(tab){jyEndAdd();qm(tab);if(tab!=='jiuyou'||!S||S.realm<6)return;
+{const qm=questModal;questModal=function(tab){jyEndAdd();qm(tab);if(tab!=='jiuyou'||!S||S.realm<3)return;
   const hs=[...$('card').querySelectorAll('h4')].find(x=>x.textContent.includes('第五幕'));if(!hs)return;const p=hs.nextElementSibling;if(!p)return;
   const st=id=>S.tn?.[id]?.x?'已了':S.tn?.[id]?.s>0?`第 ${S.tn[id].s} 段`:'未遇';
   const L=['外圍'];if(jyL2())L.push('中層');if(jyL3())L.push('深處');if(jyL4())L.push('九幽魔殿');

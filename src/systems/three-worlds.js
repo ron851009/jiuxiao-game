@@ -83,8 +83,8 @@ function skyCross(i){
 }
 function skyPartner(d,months){
   const p=d.npc[d.dao.id];
-  if(Number.isFinite(p.age))p.age+=months;
-  if(p.life&&p.age>=p.life*12){p.alive=false;d.dao=null}
+  if(Number.isFinite(p.age))p.age+=Math.floor((months+(d.partnerMonths||0))/12);d.partnerMonths=(months+(d.partnerMonths||0))%12;
+  if(p.age>NLIFE[p.rl]){p.alive=false;d.dao=null}
 }
 function skyCommit(){
   if(save()===false){start();throw Error('無法寫入界門紀錄')}
@@ -104,11 +104,24 @@ function skyPeople(){
   }).join('')}`)
 }
 function skyActions(){return ''}
-function skyMortal(){return ''}
+function skyMortal(){
+  const count=getJy().clues.length;
+  return '<h2>北境裂口</h2><p>九幽線索 '+count+' / 3 · 金丹可入裂口，金丹巔峰可破局。</p>'+
+    skyBtn('clues','九幽之謎')+skyBtn('abyss',jyOpen()?'進入九幽界域':'需金丹與入界線索',jyOpen())+
+    (S.flags.jyLord?skyBtn('abdicate','交還王座，封門退位'):'')
+}
 function skySettle(d,i){}
 function skyCanLead(i){return false}
 function skyLordChoice(i){return ''}
-function skyPlay(k,a){}
+function skyPlay(k,a){
+  if(!S.sky?.at){
+    if(k==='abdicate'&&S.flags.jyLord)return skyPage('retire','<h2>退位</h2><p>交位封門後，本世不能再以九幽之主出征。</p>'+skyBtn('retire','確認退位')+skyBtn('gate','取消'));
+    if(k==='retire'&&S.flags.jyLord){tvFx('jyunlord');skyCommit();return threeGate()}
+    skyHome();
+    if(k==='clues')return questModal('jiuyou');
+    if(k==='abyss'&&jyOpen())return jyEntryModal(AREAS.findIndex(x=>x.id==='jiuyou'))
+  }
+}
 document.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-sky]');
   if(!b||!b.isConnected||b.disabled||!S||S.dead||creating)return;

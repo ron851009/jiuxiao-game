@@ -1,5 +1,6 @@
 /* 參悟：閉關十年，時間計入目前參悟的法則 */
 function lawProgress(mo){
+  if(S.realm<5)return;
   const st=S.lawStudy;if(!st||mo<=0)return;st.p=(st.p||0)+mo;
   if(String(st.k).startsWith('fuse:')){const fk=st.k.slice(5),F=FUSE[fk];
     if(st.p>=240){S.lawFuse=fk;S.lawStudy=null;log(`法則融合有成：${F.n}。${F.d}。`,'gold');mile(F.n,`${fuseName(fk)}在你體內交融成一。${F.d}。`)}

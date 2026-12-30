@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.117"}
+html.jx-test{--jx-test:"-test.118"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -762,7 +762,7 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="三界行旅第一批。人族開局，元嬰後由界門安頓，保留舊界行裝與進度。 更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.120</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="三界行旅第二批。九幽裂口改在金丹開放，收齊三條線索可於金丹巔峰破局。 更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.121</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -2635,14 +2635,14 @@ const GUIDE=`<details><summary>新手建議</summary><div class="hb">
 <li>古修遺跡：高危險，需煉氣後期。</li>
 <li>墜星湖秘境：需築基，每十年開啟一次。</li>
 <li>萬妖嶺：極危險，需金丹。</li>
-<li>九幽界域：需煉虛，並且找到進入九幽的路（見下方說明）。</li>
+<li>九幽界域：需金丹，並且找到進入九幽的路（見下方說明）。</li>
 </ul>
 <p><b>守關者</b>：歷練五地各有一位，百草谷守泉熊妖、黑霧山脈霧影豹王、古修遺跡守殿傀儡、萬妖嶺巡山大妖、墜星湖守星湖獸（湖開的那年才打得到）。隨時可以直接挑戰，也可以完全不理，不影響歷練與主線。<ul><li><b>三檔難度</b>：勢均力敵（與你同境）、險勝（高一小階）、九死一生（高一大境界）。歷練與遊歷共用同一套勝算：勢均力敵約 50～60%、險勝約 35～45%、九死一生約 15～25%。守關者會跟著你的境界與裝備變強，你變強時牠吸收七成，勝算最高到 75%、60%、40%；帶傷再扣 8%。選單上的數字就是照規矩打的勝率（重擊時防禦、有靈力就放招、用一次專屬招），速戰速決再 +5%；服丹、用符、靈寵出擊能再拉高。</li><li><b>抉擇</b>：開打前可以先用一個辦法佔便宜（成敗都有代價），戰鬥中另有一次專屬招。</li><li><b>青石村</b>：年節前後山賊會圍村。回去後先決定怎麼進村、怎麼回頭目的話，最後才選難度；打贏後的選擇，村裡人下一次還記得。</li><li><b>輸贏</b>：輸了受傷，不會死、不掉裝備，三個月後再來；中途脫身等一個月；贏了牠休養半年。</li><li><b>獎勵</b>：妖丹或礦石跟著對方的境界走，難度越高越多；遊歷三地給懸賞靈石與名聲（+2、+3、+5），一份約抵三件同境界的委託；萬妖嶺另有機會得龍鱗碎片。每位的首勝有專屬獎勵，每世一次：靈泉之氣（不佔引靈次數）、隱匿陣盤、古寶與陣譜、妖市信用、星辰砂與延壽果。</li><li><b>里程碑</b>：八個地點的首勝各算一條，在「任務 → 里程碑」最下面，可以各領一次獎勵（每世一次）。每個地點給的東西不同，數量看該地境界與你現在的境界取高的。</li></ul></p>
 <p><b>歷練主線</b>：五地各有 2～3 條連續的冒險故事（百草谷的古藥圃與谷中瘴、黑霧山脈的霧中燈、獵妖隊與廢礦、古修遺跡的守陵人與殘碑、萬妖嶺的妖王之爭、狼孩與雪蓮崖、墜星湖的星階、沉舟與湖心島的同伴）。隔一段時間再去才會往下走；墜星湖的故事常要等到下一次秘境開啟。進度可在「人際 → 人間故人」查看。</p>
 <p><b>境界越高，舊地圖也有新事</b>：回到早期地圖仍可能遇到配合你境界的高階事件，例如築基後在百草谷發現前代丹修的「藥王殘洞」、金丹後在黑霧山脈撞見三階妖王率獸巡山。</p>
 <p><b>化神期的新事件</b>：化神以後，五地都有新的事件與故事（藥王開口、霧蛟化龍、碑下之人、妖皇之位、星宮四層等），會比舊事件優先遇到；每則事件一世只出現一次。太低階的舊事件（採凝露草、在谷裡迷路、便宜賣硃砂墨的攤販等）化神以後不再出現或變少；回鄉時「同代的故人還活著」的事件也不再出現。</p>
 <p><b>煉虛期的法則感應</b>：煉虛以後，學過某道法則（小成以上；少數要大成），就會在各地遇到對應的事件：替人擋天劫、冰封的上古修士、守城的千年亡魂、將熄的地火、缺角的星圖等，獎勵以天地靈物、法則參悟進度、古寶等為主。另外三族各有一條成聖短線：人族「煉虛之路」（接著你金丹時守護凡間或斬斷塵緣的選擇）、半妖「妖聖」、古魔遺族「魔聖」，每段相隔約五十年，結局各有專屬稱號。</p>
-<p><b>九幽界域</b>：煉虛以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>再戰</b>：同一關打輸了，下次再遇到時勝算加 5%，每輸一次再加，最多加到 35%；打贏就歸零。沒處理界心就打退九幽之主，可以回去重新選一次。</li><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。平時勝算通常只有 1%，要等魔潮期間才有機會。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年；重傷時還有三成機率（已經帶傷是四成半）散失兩成當前修為。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（五階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，五階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
+<p><b>九幽界域</b>：金丹以後，只要找到進入九幽的路——持有界心鑰、走完殘碑、走完遊歷故事「陰兵的終點」、在魔潮中斬殺過魔將、古魔遺族的魔將帶路，或在古修遺跡找到殘圖——外出歷練就會多一個「九幽界域」。<ul><li><b>再戰</b>：同一關打輸了，下次再遇到時勝算加 5%，每輸一次再加，最多加到 35%；打贏就歸零。沒處理界心就打退九幽之主，可以回去重新選一次。</li><li><b>入口</b>：走裂口只能到外圍與中層，不影響封印；走九幽之門才能到深處與九幽魔殿（條件見下方），但每走一次，下一次魔潮提早 5 年（魔潮期間門大開，不扣，但裡面的魔物更強）。九幽之門要有界心鑰、補過殘碑的封印，或魔將帶路才開得了。</li><li><b>路程</b>：每趟三個月；坐騎、傳送陣、神行符都沒有用；星之法則大成少一個月。</li><li><b>魔氣侵蝕</b>：每趟扣一次，照這趟遇到的事在哪一層：外圍心境 −4、5% 機率心魔 +1；中層心境 −8、10%。人族照算、半妖 ×0.8、古魔遺族 ×0.5；冰之法則減少心境下降（小成／大成／圓滿 20／35／50%），魂之法則大成以上心魔機率減半；出發前可以服清心丹（這趟不生心魔）、帶護身符（這趟心境下降減半），各用掉一個。心境不到 30 時進去，可能被魔氣入心而受傷、掉修為。</li><li><b>分層</b>：外圍「血原」一進去就能到；走完外圍的一條主線（回不去的村子，或殘碑的另一半），才找得到去中層「骨海」的路。九幽的一般對手比同境界的地區強一級；九幽沒有散落的靈石，改給魔晶，可以帶回坊市賣。</li><li><b>深處與九幽魔殿</b>：摸過骨海盡頭的石門、並走完一條中層主線，走九幽之門就能到深處「幽冥城」（心境 −12、心魔 20%）；走完主線「幽冥城」，能到核心「九幽魔殿」（心境 −16、心魔 30%）。深處的一般對手是魔衛，強敵是九幽魔帥。聽守門人說過「界心」後，深處會出現主線「界心」：毀掉或帶走界心，九幽之主才殺得死（帶走界心：這一世修煉 +10%、心魔 +2）。</li><li><b>九幽之主</b>：平時就打得到，但極強（對手高你 8 個小層）；魔潮期間牠把力量分出去，只高 4 個小層，可是你人在九幽，九霄就少守 3 處。平時勝算通常只有 1%，要等魔潮期間才有機會。打輸不會死：被打出九幽、重傷兩年、心魔 +2、下一次魔潮提早 10 年；重傷時還有三成機率（已經帶傷是四成半）散失兩成當前修為。界心還在時打贏，只能把牠打退（第一次打退：下一次魔潮延後 100 年、名聲 +5）。</li><li><b>第四結局「斬主平幽」</b>：斬殺九幽之主後選擇——封門（這一世不再有魔潮，九幽只剩裂口能走）、毀門（不再有魔潮，也再也進不了九幽，名聲 +10）、取而代之（需古魔遺族、邪道、因果 ≤ 0，或帶走了界心：成為新的九幽之主，魔潮由你決定，九幽的魔晶加倍，心魔 +3，接「成為九幽之主」短線）。三者都給靈石 +2000、神識 +50 與專屬稱號，收進永久結局圖鑑；和主線的「九幽終局」互不影響，可以都拿。達成時可以當場圓滿坐化，多帶一項前世印記。</li><li><b>邪屬</b>：九幽裡的戰鬥都算邪屬，雷屬兵器剋制（勝算 +15%）。</li><li><b>古寶</b>：中層主線「上古守門人」的結局給「鎮幽古劍」（五階下品、雷屬、攻遁土三紋、不會損壞）；九幽裡還有三件九幽古寶（幽冥骨甲、黑月古戒、魔火丹鼎，五階中品）。</li><li>進度可在「任務 → 九幽之謎」第五幕查看。</li></ul></p>
 <p><b>鎮心砂</b>：第一次從九幽帶著魔晶回來後，丹房多一道配方（魔晶 3＋凝露草 2）。出發去九幽前選「帶一份鎮心砂」：本趟地層扣心境時才用掉，少扣一半、最多少扣 4 點（外圍 −4→−2、中層 −8→−4、深處 −12→−8、九幽魔殿 −16→−12，未計其他減免），原本有扣時至少保留 1 點。不防心魔、不擋事件、不減天劫；一趟最多一份，沒扣到心境就不消耗。</p>
 <p><b>寒淵冰蛟蛋</b>：萬妖嶺冰崖的連續故事裡，從黑衣人手中奪回冰蛟的蛋，冰蛟會託付一顆給你帶回洞府孵化（見「洞府經營」）。沒奪回，蛋就沒了。</p>
 <p><b>大比的對手會再遇到</b>：宗門大比交手過的同門勁敵，之後可能在墜星湖秘境與你重逢，邀你聯手退敵、平分寶物。</p>
@@ -3195,19 +3195,19 @@ function jyOpenWhy(){
   if((S.tn?.rx_mo?.s||0)>=1)return '魔將帶路';
   return '';
 }
-function jyOpen(){return !!S&&S.realm>=6&&!!jyOpenWhy()}
+function jyOpen(){return !!S&&S.realm>=3&&!!jyOpenWhy()}
 function jyGateOk(){return (getJy().clues||[]).includes('key')||jyCanbeiSealed()||(S.tn?.rx_mo?.s||0)>=1}
 function jyL2(){return !!(S.tn?.jy_cunzi?.x||S.tn?.jy_canbei?.x)}
 function jyLayerOk(L){return L===1||(L===2&&jyL2())}
 const jyRaceMul=()=>S.race==='mo'?.5:S.race==='yao'?.8:1;
-function TVJ(L,src){const n0=EVENTS.length;TV('jiuyou',src);for(const e of EVENTS.slice(n0)){e.L=L;const c0=e.c;e.c=()=>S.realm>=6&&jyLayerOk(L)&&(!c0||c0())}}
+function TVJ(L,src){const n0=EVENTS.length;TV('jiuyou',src);for(const e of EVENTS.slice(n0)){e.L=L;const c0=e.c;e.c=()=>S.realm>=3&&jyLayerOk(L)&&(!c0||c0())}}
 function TVJ1(L,src){const n0=EVENTS.length;TVJ(L,src);for(const e of EVENTS.slice(n0)){const id=e.id,c0=e.c;e.c=()=>!S.flags?.['h1_'+id]&&c0();for(const ch of e.ch){const r0=ch.r;ch.r=function(){(S.flags??={})['h1_'+id]=1;return r0.apply(this,arguments)}}}}
 function TNJ(L,id,name,role,src,o={}){const n0=EVENTS.length;TNH('jiuyou',id,name,role,src);const segs=EVENTS.slice(n0);for(const e of segs){e.L=L}
-  const e1=segs.find(e=>e.tnSeg===1);if(e1){const c0=e1.c;e1.c=()=>S.realm>=6&&jyLayerOk(L)&&(!o.cond||o.cond())&&c0()}}
+  const e1=segs.find(e=>e.tnSeg===1);if(e1){const c0=e1.c;e1.c=()=>S.realm>=3&&jyLayerOk(L)&&(!o.cond||o.cond())&&c0()}}
 TNAREA.jiuyou='九幽界域';
 /* 地區 */
-AREAS.push({id:'jiuyou',n:'九幽界域',d:'界域・魔氣侵蝕・九幽之主的地盤',ok:()=>jyOpen(),why:()=>S.realm<6?'需煉虛期':'還不知道進入九幽的路'});
-{const am=areaModal;areaModal=function(){am();if(S&&S.realm<5){const i=AREAS.findIndex(a=>a.id==='jiuyou');const b=$('card').querySelector(`button[data-m="area"][data-i="${i}"]`);if(b)b.remove()}}}
+AREAS.push({id:'jiuyou',n:'九幽界域',d:'界域・魔氣侵蝕・九幽之主的地盤',ok:()=>jyOpen(),why:()=>S.realm<3?'需金丹期':'還不知道進入九幽的路'});
+{const am=areaModal;areaModal=function(){am();if(S&&S.realm<3){const i=AREAS.findIndex(a=>a.id==='jiuyou');const b=$('card').querySelector(`button[data-m="area"][data-i="${i}"]`);if(b)b.remove()}}}
 {const ex0=explore;explore=function(i){const a=AREAS[i];if(a&&a.id==='jiuyou'){S.tpNext=0;if(a.ok())jyEntryModal(i);return}return ex0(i)}}
 let jyOpt={calm:0,hus:0};
 const jyDays=()=>lawLv('star')>=2?60:90;
@@ -3216,7 +3216,7 @@ function jyEntryModal(i){
   if(!has('calm'))jyOpt.calm=0;if(!has('hus'))jyOpt.hus=0;
   const tg=(k,lb)=>has(k)?`<button data-m="jyt" data-id="${k}" class="${jyOpt[k]?'on':''}">${jyOpt[k]?'已選：':''}${lb}</button>`:'';
   const opts=[tg('calm','出發前服一枚清心丹（這趟不生心魔）'),tg('hus','帶一張護身符護住心脈（這趟心境下降減半）')].filter(Boolean).join('');
-  modal(`<h3 data-ls="jiuyou/01-jiuyou-gate">九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。冰之法則、魂之法則可以減輕。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
+  modal(`<h3 data-ls="jiuyou/01-jiuyou-gate">九幽界域</h3><p class="small">每趟約 ${jyDays()/30} 個月${lawLv('star')>=2?'（星之法則大成，少一個月）':''}。界域之間沒有路可以縮短：坐騎、傳送陣、神行符在這裡都沒有用。<br>每趟都會被魔氣侵蝕：照這趟走到的那一層，扣心境、可能生出心魔（外圍心境 −${Math.round(4*jyRaceMul())}、心魔 ${Math.round(5*jyRaceMul())}%；中層 −${Math.round(8*jyRaceMul())}、${Math.round(10*jyRaceMul())}%）。入界前可備清心丹、護身符。${S.xj<30?'<br><span class="warn">你的心境不到 30，魔氣容易趁虛而入。</span>':''}</p>
   ${opts?`<div class="seg">${opts}</div>`:''}
   <div class="pick"><button data-m="jygo" data-id="rift" data-i="${i}"><b>走裂口</b><small>能到：外圍${jyL2()?'、中層':''}・不影響封印</small></button>
   <button data-m="jygo" data-id="gate" data-i="${i}" ${gate?'':'disabled'}><b>走九幽之門</b><small>${!gate?'還不知道九幽之門怎麼開（需界心鑰、補過殘碑的封印，或魔將帶路）':tide?'魔潮中門已大開：不扣封印，但裡面的魔物更強':'能到深處與九幽魔殿（走完對應主線後）・每走一次，下一次魔潮提早 5 年'}</small></button></div>
@@ -3237,12 +3237,12 @@ function jyGo(gate,i){
   S.flags.explored=1;if(S?.fate&&!S.fate.done)S.fate.advCnt=(S.fate.advCnt||0)+1;
   practiceGain('field',started,.45);
   S.jyTrips=(S.jyTrips||0)+1;
-  const ev=jyPick();S.jyTrip={L:ev.L||1,pre,lowXj:S.xj<30};
+  const ev=jyPick(gate);S.jyTrip={L:ev.L||1,pre,lowXj:S.xj<30};
   showEvent(area,ev);
 }
-function jyPick(){
+function jyPick(gate){
   S.recent??=[];
-  const all=EVENTS.filter(e=>e.a==='jiuyou'&&e.w>0&&okEv(e));
+  const all=EVENTS.filter(e=>e.a==='jiuyou'&&(gate==='gate'||e.L<=2)&&e.w>0&&okEv(e));
   const pri=all.filter(e=>e.pri);
   if(pri.length&&Math.random()<.5)return pri[rnd(0,pri.length-1)];
   const pool=all.filter(e=>!e.pri);const P=pool.length?pool:all;
@@ -3351,7 +3351,7 @@ function jyL4(){return !!S.tn?.jy_youming?.x}
 jyLayerOk=function(L){if(L===1)return true;if(L===2)return jyL2();if(L===3)return jyL3();if(L===4)return jyL4();return false};
 {const o0=jyOpen;jyOpen=function(){return jyEnd()!=='break'&&o0()}}
 {const g0=jyGateOk;jyGateOk=function(){if(jyEnd()==='seal')return false;if(jyEnd()==='lord')return true;return g0()}}
-AREAS.find(a=>a.id==='jiuyou').why=()=>jyEnd()==='break'?'九幽之門已毀，再也進不去了':S.realm<6?'需煉虛期':'還不知道進入九幽的路';
+AREAS.find(a=>a.id==='jiuyou').why=()=>jyEnd()==='break'?'九幽之門已毀，再也進不去了':S.realm<3?'需金丹期':'還不知道進入九幽的路';
 /* 舊版存檔：v17.6.4 的行程狀態搬家（避免和九幽終局的圓滿資格混在一起） */
 function jyMigrate(){if(S&&S.jyPend&&typeof S.jyPend==='object'){S.jyTrip=S.jyPend;delete S.jyPend}}
 {const r0=render;render=function(){jyMigrate();return r0.apply(this,arguments)}}
@@ -3406,11 +3406,11 @@ function jyLordOk(){const dv=JIUYOU_ENDINGS.find(e=>e.id==='devour');return (dv&
 function jyZhan(k){if(jyEnd()||!JYZ[k])return '';jyEndAdd();S.flags.jyEnd=k;S.flags.jyNoTide=1;if(k==='lord')S.flags.jyLord=1;
   if(S.mo&&!S.mo.on)S.mo.next=S.m+1440;
   const jy=getJy();jy.zhan=k;saveEnding('zhan');
-  S.stones+=2000;S.ssB=(S.ssB||0)+50;S.jyPend=1;
+  S.stones+=200;S.ssB=(S.ssB||0)+50;S.jyPend=1;
   (S.tgot??=[]);const tt=JYZ[k][1];if(!S.tgot.includes(tt))S.tgot.push(tt);if(!S.title)S.title=tt;
   let ex='';if(k==='seal'){S.karma=(S.karma||0)+5;ex='你把願意走的九幽子民帶出了裂口。因果+5。'}if(k==='break'){S.fame=(S.fame||0)+10;ex='名聲+10。'}if(k==='lord'){S.demon=(S.demon||0)+3;ex='心魔+3。'}
-  log(`【斬主平幽】你斬殺了九幽之主，選擇「${JYZ[k][0]}」。獲得靈石 +2000、神識 +50、稱號「${tt}」，並已收錄進永久結局圖鑑。`,'gold');
-  S.jyZhanAsk=1;return `\n【斬主平幽・${JYZ[k][0]}】靈石 +2000、神識 +50、稱號「${tt}」。${ex}${k==='lord'?'\n從此九霄再也不會自己迎來魔潮——要不要發動，由你決定。':'\n這一世，九霄不會再有魔潮。'}`}
+  log(`【斬主平幽】你斬殺了九幽之主，選擇「${JYZ[k][0]}」。獲得靈石 +200、神識 +50、稱號「${tt}」，並已收錄進永久結局圖鑑。`,'gold');
+  S.jyZhanAsk=1;return `\n【斬主平幽・${JYZ[k][0]}】靈石 +200、神識 +50、稱號「${tt}」。${ex}${k==='lord'?'\n從此九霄再也不會自己迎來魔潮——要不要發動，由你決定。':'\n這一世，九霄不會再有魔潮。'}`}
 {const sr=showResult;showResult=function(r){jyMigrate();const out=sr.apply(this,arguments);if(S&&S.jyZhanAsk){delete S.jyZhanAsk;const body=$('card').innerHTML;
   endShow(`${body.replace(/<div class="row[^"]*">[\s\S]*$/,'')}<p class="small">若當場圓滿坐化，可多帶一項前世印記入輪迴；選擇留在此世則不再保留這份資格。</p><div class="row"><button data-m="jystay">留在此世繼續遊歷</button><button class="go" data-m="yuanask">圓滿坐化・入輪迴</button></div>`)}return out}}
 /* 新標記 */
@@ -3576,7 +3576,7 @@ function mkJyEv(a,act){
     t:'密室星壇的玉匣中，靜靜躺著一卷【上古封印錄】。卷中記載：三千年前古修七宗與不願屈從九幽的古魔先祖聯手封門，並將鎮門核心「界心鑰」藏於北境與妖域交界，唯有金丹以上修為方能感應其蹤。',
     ch:[{t:'細讀封卷，記下陣眼方位',r:()=>{const jy=getJy();jy.act=2;if(!jy.clues.includes('scroll'))jy.clues.push('scroll');S.stones+=150;S.ins=(S.ins||0)+5;return '「九幽之謎」第二幕完成！得靈石 +150、下次衝關 +5%。下一步需金丹期後前往「萬妖嶺」、「古修遺跡」或魔潮前線尋覓界心鑰。'}}]};
   const ev3={a,w:0,pri:1,id:'jy_act3_'+a,c:()=>S.realm>=3&&getJy().act===2&&(a!=='any'||moOn()),
-    ch:[{t:'出手奪取界心鑰',r:()=>{const jy=getJy();jy.act=3;if(!jy.clues.includes('key'))jy.clues.push('key');S.stones+=250;S.ssB=(S.ssB||0)+10;return '一陣激戰後，黑袍使者化煙遁逃，你成功奪回【界心鑰】！「九幽之謎」三道線索已齊，得靈石 +250、神識 +10。待修至煉虛期，可在任務「九幽之謎」中開啟「九幽終局」，界心鑰也能帶你穿過九幽之門，直搗九幽之主的地盤。'}}]};
+    ch:[{t:'出手奪取界心鑰',r:()=>{const jy=getJy();jy.act=3;if(!jy.clues.includes('key'))jy.clues.push('key');S.stones+=150;S.ssB=(S.ssB||0)+10;return '一陣激戰後，黑袍使者化煙遁逃，你成功奪回【界心鑰】！「九幽之謎」三道線索已齊，得靈石 +150、神識 +10。金丹巔峰可在任務「九幽之謎」中開啟「九幽終局」，界心鑰也能帶你穿過九幽之門，直搗九幽之主的地盤。'}}]};
   Object.defineProperty(ev3,'t',{get:()=>`裂縫邊緣陰雲壓頂，一名身披黑袍的九幽使者正欲以魔血腐蝕陣眼。${S.race==='mo'?'他看見你體內的古魔血脈，冷笑招手：「同族，助我毀鑰！」':S.race==='yao'?'你血脈中的妖息敏銳鎖定了陣眼深處那枚星輝玉鑰。':'你一眼認出祭壇中央浮沉的，正是封卷所載的【界心鑰】！'}`,enumerable:true});
   return ev3;
 }

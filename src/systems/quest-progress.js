@@ -19,4 +19,5 @@ function xtClaimed(){return S.flags.xt||(S.flags.xt={})}
 const xtUnlocked=st=>S.realm>=(st.req||0);
 function xtClaimable(){const cl=xtClaimed();return [...XIANTU_STEPS,...GD_STEPS].filter(st=>!cl[st.id]&&xtUnlocked(st)&&st.ok())}
 function xtCurrent(){const cl=xtClaimed();return XIANTU_STEPS.find(st=>!cl[st.id]&&xtUnlocked(st))||XIANTU_STEPS.find(st=>!cl[st.id])||null}
-function jyFinaleReady(){const jy=getJy();return jy.act>=3&&!jy.ending&&S.realm>=6}
+function jyPeak(){return S.realm>3||S.realm===3&&lastStage()}
+function jyFinaleReady(){const jy=getJy();return jy.act>=3&&!jy.ending&&!S.flags?.jyEnd&&jyPeak()}
