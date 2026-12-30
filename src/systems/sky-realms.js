@@ -359,8 +359,8 @@ function skyArena(b){
   const j=skyJ(),pack=skyStuff(),ally=actPet();
   const intent=b.stun?'困陣中，不會出手':b.intent.k==='charge'?'蓄力 · 下回合才重擊':b.intent.k==='smash'?'重擊將至 · 建議防禦':b.intent.d;
   const fight=(id,text,yes)=>skyBtn('strike:'+id,text,yes);
-  return '<h2>'+esc(b.name)+' · 第 '+(b.turn+1)+' 回</h2><p>敵方 '+Math.ceil(b.ehp)+'　'+esc(intent)+'</p>'+
-   '<p>生命 '+Math.ceil(b.hp)+'　靈力 '+b.mp+'　法寶減傷 '+Math.round((1-b.atk/.96)*100)+'%</p>'+
+  return '<h2>'+esc(b.name)+' · 第 '+(b.turn+1)+' 回</h2><p>敵方 '+Math.round(b.ehp)+'　'+esc(intent)+'</p>'+
+   '<p>生命 '+Math.round(b.hp)+'　靈力 '+b.mp+'　法寶減傷 '+Math.round((1-b.atk/.96)*100)+'%</p>'+
    '<div class="skyGrid">'+fight('atk','攻擊')+fight('skill',skyStuff(j.manual)[6]+' · 30 靈力',b.mp>=30)+
    fight('def','防禦 · 回氣')+fight('bind',pack[3]+' ×'+skyCount(3)+' · 定身',skyCount(3)>0)+
    fight('heal',pack[2]+' ×'+skyCount(2)+' · 療傷',skyCount(2)>0&&b.hp<100)+

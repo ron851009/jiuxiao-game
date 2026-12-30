@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.127"}
+html.jx-test{--jx-test:"-test.128"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -764,7 +764,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="上界逐回合降妖、差事分流、江湖委託、故人靈寵和傳承。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.130</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="九霄的每個險境都能選擇獨力處理或與當地人合作。舊檔未結行程保留至結算，再封存舊物。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.131</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -3491,7 +3491,8 @@ const TIER={};TIER_IDS.forEach((s,g)=>{for(const k of s.split(' '))if(k)TIER[k]=
 const ZGR={juling:1,yangling:2,hushan:2,mizong:3,chuansong:3};
 const PGR={icejiao:3,molin:3,snake:2,fox:2,hawk:2,turtle:2,wolf:2};
 const MGR={horse:2,tuo:2,zhuifeng:3,muyuan:3,boat:3,chizong:3,xuanhe:3};
-const lwGr=r=>r<=3?6:r<=6?5:r<=12?4:r<=18?3:2;
+// 榜位與融合依舊決定效力；在地顯示階級不超過凡塵上限。
+const lwGr=r=>r<=18?3:2;
 const itGr=id=>TIER[pqBase(id)];
 const tg=g=>g==null?'':`<i class="tg g${g}">${GRADE[g]}階</i>`;
 const tq=t=>`<i class="tq">${t}</i>`;
@@ -13351,7 +13352,12 @@ function gameSnapshot(){
   visitSync();
   if(S.flags?.xtPrep&&XIANTU_STEPS.find(x=>x.id==="xt3b").ok())delete S.flags.xtPrep;
   if(TB&&Number.isInteger(TB.n)&&TB.n>=0&&TB.n<tribL().length)return {...S,pendingTrib:TB};
-  if(!curArea||!curEv)return S;
+  if(!curArea||!curEv){
+    if(S.deferSeal&&!S.sky?.at&&!BT){
+      earthSeal(S);delete S.deferSeal
+    }
+    return S
+  }
   if(curArea.trial)return {...S,pendingTour:{kind:'trial',areaN:curArea.n,event:curEv.id,cgSt,battle:BT}};
   if(curArea.dabi)return {...S,pendingTour:{kind:'dabi',areaN:curArea.n,battle:BT}};
   if(curArea.org){
@@ -21093,7 +21099,10 @@ function start(d){
   if(d&&d.S&&Array.isArray(d.S.log))S=d.S;
   else{S=readSlotData(curSlot);if(!S){for(let k=1;k<=SLOT_MAX;k++){const o=readSlotData(k);if(o){setCurSlot(k);S=o;break}}}}
   if(!S||S.v!==1){S=null;introThen(()=>creation());return}
-  if(!S.sky?.at&&!S.dead&&!S.pendingTour&&!S.pendingTrib&&S.realm<=3)earthSeal(S);
+  if(!S.sky?.at&&!S.dead&&S.realm<=3){
+    if(S.pendingTour||S.pendingTrib)S.deferSeal=1;
+    else{earthSeal(S);delete S.deferSeal}
+  }
   if(S.sky?.at&&!S.dead){curEv=curArea=BT=TB=curTask=cgSt=null;touring=false;TB=S.pendingTrib||null;delete S.pendingTrib;
     queueMicrotask(()=>{render();if(TB)renderTrib()});return}
   if(S.ins>40)S.ins=40;
@@ -48261,8 +48270,8 @@ function skyArena(b){
   const j=skyJ(),pack=skyStuff(),ally=actPet();
   const intent=b.stun?'困陣中，不會出手':b.intent.k==='charge'?'蓄力 · 下回合才重擊':b.intent.k==='smash'?'重擊將至 · 建議防禦':b.intent.d;
   const fight=(id,text,yes)=>skyBtn('strike:'+id,text,yes);
-  return '<h2>'+esc(b.name)+' · 第 '+(b.turn+1)+' 回</h2><p>敵方 '+Math.ceil(b.ehp)+'　'+esc(intent)+'</p>'+
-   '<p>生命 '+Math.ceil(b.hp)+'　靈力 '+b.mp+'　法寶減傷 '+Math.round((1-b.atk/.96)*100)+'%</p>'+
+  return '<h2>'+esc(b.name)+' · 第 '+(b.turn+1)+' 回</h2><p>敵方 '+Math.round(b.ehp)+'　'+esc(intent)+'</p>'+
+   '<p>生命 '+Math.round(b.hp)+'　靈力 '+b.mp+'　法寶減傷 '+Math.round((1-b.atk/.96)*100)+'%</p>'+
    '<div class="skyGrid">'+fight('atk','攻擊')+fight('skill',skyStuff(j.manual)[6]+' · 30 靈力',b.mp>=30)+
    fight('def','防禦 · 回氣')+fight('bind',pack[3]+' ×'+skyCount(3)+' · 定身',skyCount(3)>0)+
    fight('heal',pack[2]+' ×'+skyCount(2)+' · 療傷',skyCount(2)>0&&b.hp<100)+
@@ -48844,17 +48853,199 @@ const skyAftermath=`鑰匠田嫂 摸門環內側的抓痕 一翻門就會放走�
 舟師季澤 對照船上的花期 兩岸的繩頭無法在同一天打結 船主想趁時差買賣新糧 限制貨量 兩岸都留足了種糧 交換農書 春播前農人已看過秋季病蟲的記錄
 炊夫程沐 數水面浮起的氣泡 逃兵不信赦書上的新印 他想知道故里的老屋還在不在 送他回村 老屋門前仍長著他栽的樹 讓他先寫信 回信說家裡留著第三副筷子`.split('\n').map(s=>s.split(' '));
 const skyIslands=skyCases.map((_,i)=>skyCases.slice(0,i).reduce((v,x)=>v+x.length,0));
+// Each obstacle has a solo method and a collaborative route. Keep the old flags.
+const skyMethods=`以劍鞘卡住囚籠 分持兩道鎮妖索
+用掌心焙熟新磚 輪流添柴不熄灶
+隔空引出石中文字 請遺屬持路引入場
+將影子凝成橋墩 用長槍分攤橋面重量
+用御物訣抽走底柴 一人熄火一人拖柴
+把獸糧放在洞口 請孩子自己編柵
+沿靈石上的印記追帳 邀兩關庫吏合驗封條
+以指尖靈火試長短 讓行人舉傘試燈
+用水面接合碑影 請兩家各讀半段
+用絲線吊住劍尖 先請鐵匠墊軟木
+將新路標投在雲底 派騎手回頭引路
+以土訣托住塌方 分頭架好兩根木撐
+引藤葉遮陽 把兩層舊布錯開縫
+以指火只熔四角 用冷水淬裂銅封
+凍住符膽 一人按火眼一人剪線
+以靈泉使蚌吐水 逐結挑鬆濕網
+在紙上劃出兩道晨光 請客人各報出生年
+御風行過最後一段 兩人背對背倒行
+循樹液探出鏈孔 用木楔撐開舊痕
+用指甲在繩上刻符 分攤重物讓繩頭鬆開
+用薄雲包住石光 把石頭掛在風口
+用鎮紙壓住繩頭 從兩岸對拋繩索
+讓他喚出舊鄰的傳音符 陪他找到同鄉商隊
+以木甲傀儡托住橫梁 先攔下車隊
+施傳音術到各家門口 推著老兵到營前
+將藥籃標成活陣眼 逐人牽繩走出山陣
+把半篇碑文拓在袖上 找回原刻工認刀
+凝露為線拴燈 兩人各護一頭
+布迷霧隔開商路 請商隊繞行半里
+以氣流頂住暗門 先拿木樁抵門
+用布包住木端 讓兩人一同牽住回繩
+用定金扣下存石抵薪 請工人推選掌帳人
+把石紋化成琴譜 請同門和唱缺失的調子
+用掌溫暖開冰面 先墊一層厚羽
+以日光照票中暗紋 讓認親者各畫印記
+用冰楔頂住門軸 船上岸上同時牽纜
+以劍意暫代磁極 請陣師接過匾上的引線
+降一陣細雨壓灰 先將井口蓋緊
+把名字映在空中供人查閱 請守衛挨戶發抄本
+化指為煙抽出手掌 用竹籤逐頁挑開
+以草葉托種 用陶片拆鞋釘
+用吐納節拍鬆解符結 師徒擊掌引導呼吸
+以雲氣墊住籃底 先把行囊送上來
+在渠頭立一道冰閘 合挖旁溝分流
+以袖影護住門檻 先用紙船接人
+以寒氣凝住字形 把紙掛到背陰風廊
+先用引夢香喚醒眾人 等各家回報醒時
+收起探心術靜坐 與他隔簾談自己的心魔
+御劍攔住去路 分兩邊牽住衣帶
+以風將藥送到稻尖 先鋪草蓆護土
+用燈芯分引魂光 同念老友生前道號
+將護咒轉到硯底 另抄一卷接住咒力
+隔著樹皮以磁力拔鐵 按住傷口兩端緩緩取鐵
+以石術另造柱腳 請弟子撐起殿頂
+借月光辨出細影 分盤靜候幼卵自動
+給鈴舌灌入雷音 讓村人只聽兩短一長
+用水鏡將符文倒照 一人拆引線一人護住紙角
+用細火慢烘竹節 先用絲繩攢成一卷
+以靈液催出杖頭嫩芽 借回杖上原來的樹皮
+把積水引入袖裡 先從牆腳開渠洩水
+用山泉聲定下方向 先約好在山門分路
+用浮石懸住棚角 把布掛在兩棵樹間
+用寒霜封住截面 兩側輪番削掉新芽
+以劍氣代剪 先讓寫誓人親口解約
+以劍鞘收住逸散的劍意 以雙劍接引舊招
+用磷光慢慢照亮四角 拿白泥補好牆縫
+喚雨淋濕松針 逆風踏出隔火線
+抬犁懸在半空 把蟻后誘到田埂
+以微震抖落鐵鏽 從兩面向窗軸滴油
+在桅頂懸起劍光 先用霧哨通知後船減速
+以乾坤袋帶一艙氣 隨船送入換氣管
+用水柱托起船底 分批接走船客
+順鯨息讓錨爪收攏 請潛工先鋸鈍倒鉤
+以螢光代替明火 用帆布遮去刺眼的燈焰
+在兩浪之間御水而入 讓岸上人打鼓報潮
+讓副船逆轉半圈 兩船先順流並排
+等退潮辨出不移的星位 取兩船交叉觀測的記錄
+在梯尾加一塊隕鐵 請潛工從下方繫住繩頭
+用袖風托住寶珠 請數名村民護珠搬家
+以掌風將碎片推向空巷 在攤頂展開接貨網
+隔沙感應蛋裡的脈搏 請漁人插旗圈出幼巢
+化出假月引蛾飛遠 趁蛾群棲息分層落簾
+用儲物袋封存金砂 當眾清點後把金砂交還船主
+托起整塊繫纜木 等海鳥離巢覓食
+仿出親鳥的歸巢聲 先在岸上搭起相同的巢架
+引溫泉沖洗結冰處 一人浸濕纜繩一人送暖
+站在雲上投下測繩 請老船長報出換氣的間隔
+以殘魂的鄉音辨籍 邀各港遺族辨認隨葬小物
+踩上逆浪抄近路 兩船斜渡截住船尾
+以魚群引開海獸 先留一條向外的水路
+凝石為梯接上末段 兩頭接繩拉住梯身
+用靈罩裹住火苗 先編一只背風燈籠
+以冰環壓住爐焰 先分盆盛走冷火
+以藤蔓固定橋面 先牽頭騾帶隊過橋
+用御物術扣住爐蓋 輪流開小孔放氣
+引雷沿畫框繞行 在人像前另立一面石屏
+用衣帶攬住她的腰 先放藥簍下水當浮筏
+以寒鐵包住籠底 輪番潑水降溫
+以掌溫護卵 細分炭屑控溫
+以靜心咒隔絕風聲 兩人一組以手勢確認平安
+以陣石代旗 請漁人先補破網
+用縮地術引她進洞 在每道窄口傳遞藥包
+飛劍追到城門 託驛站逐亭傳信
+用薄刃起下題名那一面 先搭好副柱再取匾
+用水膜護住泥層 讓仵作先拓下指印
+用傳音術送出假口令 請班主落幕掩護伶人
+托起整片石板 先在樓下加設斜撐
+把米袋逐一收入袖中 從高窗遞繩吊住糧袋
+借雲層折回半束日光 與藥農議好輪換照鏡
+以冰封住原卷 先請監考人帶走火摺
+在橋頭架空一層 找出舊地契收回公地
+以幻象引開車夫 由女眷帶她走後巷
+順著脈搏逐環解咒 輪流替守門人分擔禁制
+用暗流將船推回水面 先從天窗吊起船客
+以顯影術照出筆痕 請巡卒對著原畫核驗
+把字寫在鏡上倒映入卷 兩人合握筆桿穩住筆鋒
+以玉笛引蠱出石 先護住孩子的耳朵
+用簫聲標出氣口 請師徒同拍換氣
+用素布替下法袍 請陣師先轉移陣眼
+以細雨沉降粉塵 先把糧商帶到倉外
+用水鏡照出禁制的空隙 請守城人開一道臨時陣門
+將日光引入最底層 請庫吏卸下整排架板
+封存一份夢影留給客人 找到買主說明老人的病況
+把契紙上的手印逐一顯出 找齊樂師當眾解契
+以寒氣裹住火藥桶 先搬走營內火藥
+把藥化入一滴水 請攤販把魚肉剁成泥
+御劍懸在井上 在井外搭一座救人架
+用隔音符護住證人 逐戶結伴上門取證
+以磁力提起鐵架 請爐工從後截斷風道
+讓她踏進緩流陣 請鼓師一拍一拍放慢
+取樣送出營門 讓守衛全程陪同取藥
+以水印辨認沿途關牒 請同行的里正作保
+將神識探入地基 請茶客離座搬開爐台
+用光透出紙靈輪廓 請裝訂匠先拆背線
+從花露裡析出藥性 找藥師商議免收救急費
+以靈力帶動指節 一人照料師父一人接線
+借山谷回聲定音 引鳥落到外牆上
+用清水化開麵團 請麵師逐塊抻薄
+化氣為盾擋住箭雨 請城頭熟人搖旗停射
+等雷光退去再拾碎片 另置護陣接替舊符
+點一粒長明砂給他 請更夫答應陪他守夜
+以幻景重現匾額未壞時的字 請學生輪流修好門匾
+用蛛絲固定鈴舌 讓林中鳥叫蓋住鈴響
+化鐵成流繞開錘砧 請鍛師先撤去軍印
+把藥引煉成蒸氣 請師父親自下藥
+御劍接住落單學生 讓同窗向外拋出護索
+循星光逆推來路 請觀星弟子分夜輪測
+在門外支一張木案 請弟子為父親擔保
+將墨跡定在未乾時 由學生背著書案同行
+以水面先接走人影 讓工友隔鏡喚他本名
+以英魂簿核銷舊欠 請同袍帶來軍中存根
+把線繞上劍柄 請岸邊眾人戴上皮護掌
+將餘音送進山谷放大 請弟子接力敲響小鐘
+在石面灑下破幻砂 請老弟子舉火標路
+讓雪傀遞上信物 與霜妖約定在冰橋交還
+把鉤藏在劍柄內 請訂劍人親手改契
+借獸語傳達救治之意 先讓狼王嗅過藥包
+以劍鞘納回鋒芒 請鑄師布下吸劍砂
+以冷焰代火 向守塔人借來罩燈
+以雲墊接住考官 叫兩名考生先救人
+用長枝試遍雪面 讓獵人帶路收夾
+以樹脂補滿蛀洞 請木匠嵌一段硬木
+引泉水驗過碗底 請窯工換出無釉的一批
+以安魂曲護住棺木 請守墓人從旁掘土
+凝雲托高梯腳 請塔上人放下短梯
+讓紙鶴循親緣尋去 請新舊兩岸船行傳話
+以指尖星火為芯 向路過的驛卒借半壺油
+用水牆托住船頭 請水手先拉滿側帆
+將車輪下的泥結成硬殼 讓山民抬車鋪板
+用御水訣暫緩潮頭 讓眾人分段拓字
+以靈力補全鐘音 請兩岸船戶接力擊盆
+以幻影留住迎親人 請船娘在側舷接應
+拓出舊字的壓痕 請造船匠查龍骨印
+將水痕一寸寸抽離 請港吏調出靠岸副頁
+以縮地術替商隊趕路 協調兩家商行輪換馱馬
+用暗流撐開網眼 邀漁戶留下放苗的水道
+凝冰截住上漲的水面 讓船工從背面鬆鉸
+隔木傳出求救的低鳴 請碼頭公證人到場開封
+把一刻鐘封進繩結 約定以同一顆星為準
+取出赦印裡的傳音 請舊營同袍送來對照文書`.split('\n').map(row=>row.split(' '));
 function skyNineStory(id,p,n){
+  const [alone,together]=skyMethods[skyIslands[p]+Number(id.split('_')[2])];
   const k=Number(id.split('_')[2]),[event,cause,act,result]=skyCases[p][k];
   const [person,probe,risk,question,chooseA,endA,chooseB,endB]=skyAftermath[skyIslands[p]+k];
   const site=skyBook().sites[p].split(' ')[k%6],title=site+' · '+event;
   const f=S.tn?.[id]?.f||'',heard=f.includes('b'),help=f.includes('d');
-  if(!n)return {title,text:site+'一帶出了件怪事。'+event+'。'+person+'攔住你，指給你看現場的異狀。',choices:[
+  if(!n)return {title,text:site+'，'+event+'。'+person+'趕來求助。',choices:[
     ['聽'+person+'說事發經過','幾句話拼在一起，你才明白，'+cause+'。','set:b'],
     [probe,'你試著'+probe+'，果然發現'+cause+'。','set:a']]};
   if(n===1)return {title,text:(heard?person+'領你走近，低聲提醒你':'你用神識細察，發現')+'，'+risk+'。',choices:[
-    [act,'你看準時機，'+act+'。'+result+'。','set:c fame+1'],
-    ['請'+person+'接應，再'+act,person+'替你守住退路，你得以'+act+'。'+result+'。','set:d xj+2']]};
+    [alone,'你'+alone+'，趁機'+act+'。'+result+'。','set:c fame+1'],
+    [together,'你和'+person+'商定辦法，'+together+'。等你們'+act+'，'+result+'。','set:d xj+2']]};
   return {title,text:(help?person+'回來找你商量下一步。':'事情剛有了轉機，又碰到一個難題。')+question+'。',last:true,choices:[
     [chooseA,endA+'。','pct2'],[chooseB,endB+'。','fame+2']]};
 }

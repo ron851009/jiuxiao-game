@@ -3,7 +3,12 @@ function gameSnapshot(){
   visitSync();
   if(S.flags?.xtPrep&&XIANTU_STEPS.find(x=>x.id==="xt3b").ok())delete S.flags.xtPrep;
   if(TB&&Number.isInteger(TB.n)&&TB.n>=0&&TB.n<tribL().length)return {...S,pendingTrib:TB};
-  if(!curArea||!curEv)return S;
+  if(!curArea||!curEv){
+    if(S.deferSeal&&!S.sky?.at&&!BT){
+      earthSeal(S);delete S.deferSeal
+    }
+    return S
+  }
   if(curArea.trial)return {...S,pendingTour:{kind:'trial',areaN:curArea.n,event:curEv.id,cgSt,battle:BT}};
   if(curArea.dabi)return {...S,pendingTour:{kind:'dabi',areaN:curArea.n,battle:BT}};
   if(curArea.org){

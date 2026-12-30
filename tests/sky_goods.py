@@ -76,6 +76,14 @@ with sync_playwright() as pw:
  const old={bag:{star:2,core4:3,core3:4,'fy~4':1,iceegg:1},arts:[{u:1,gr:5,lv:6}],eq:{wpn:1},gfs:['tuna']};
  earthSeal(old);const after=JSON.stringify(old);earthSeal(old);
  ok(after===JSON.stringify(old)&&old.bag.iceegg===1&&old.bag.core3===4&&old.heirloom.stock.star===2&&old.heirloom.stock.core4===3&&old.heirloom.stock['fy~4']===1&&!old.eq.wpn&&old.heirloom.arts[0].lv===6,'seal');
+ S={...newChar('待續'),realm:3,stage:3,deferSeal:1,bag:{core5:1},arts:[],gfs:['tuna']};
+ const pa=curArea,pe=curEv;
+ curArea={id:'valley'};curEv={id:'tn_rt_stone_2'};
+ ok(gameSnapshot().pendingTour&&S.bag.core5===1&&!S.heirloom,'pending intact');
+ curArea=curEv=null;gameSnapshot();gameSnapshot();
+ ok(!S.deferSeal&&!S.bag.core5&&S.heirloom.stock.core5===1,'post-settlement');
+ curArea=pa;curEv=pe;
+ ok(LW.every(x=>lwGr(x.r)<=3),'local spirits');
  Math.random=prev;S=orig;return {trials,issues:issues.slice(0,10)}
 })()`)""")
  print(report)

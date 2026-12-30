@@ -13,7 +13,8 @@ const TIER={};TIER_IDS.forEach((s,g)=>{for(const k of s.split(' '))if(k)TIER[k]=
 const ZGR={juling:1,yangling:2,hushan:2,mizong:3,chuansong:3};
 const PGR={icejiao:3,molin:3,snake:2,fox:2,hawk:2,turtle:2,wolf:2};
 const MGR={horse:2,tuo:2,zhuifeng:3,muyuan:3,boat:3,chizong:3,xuanhe:3};
-const lwGr=r=>r<=3?6:r<=6?5:r<=12?4:r<=18?3:2;
+// 榜位與融合依舊決定效力；在地顯示階級不超過凡塵上限。
+const lwGr=r=>r<=18?3:2;
 const itGr=id=>TIER[pqBase(id)];
 const tg=g=>g==null?'':`<i class="tg g${g}">${GRADE[g]}階</i>`;
 const tq=t=>`<i class="tq">${t}</i>`;
