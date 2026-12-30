@@ -75,8 +75,23 @@ with sync_playwright() as pw:
   assert not check,(w,h,check)
   assert f.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
   snap(str(w))
+  for entry in ['me','all']:
+   tap('#valley [data-h='+entry+']')
+   f.wait_for_selector('#card:visible')
+   info=f.inner_text('#card')
+   assert '雙・金木' in info and 'undefined' not in info,(w,entry,info)
+   if w==390:snap(entry)
+   back()
+  tap('#valley [data-t=sect]')
+  for sid,pct in [('qingyun',25),('tianjian',18),('baihua',18),('xuanfu',18),
+                  ('yushou',18),('qianji',18),('zhengyi',18),('jinwu',0),('hanyue',0),('yunyou',0)]:
+   row=f.locator('#card [data-m=pgpeek][data-id='+sid+']')
+   assert ('靈脈 +'+str(pct)+'%' if pct else '無契合') in row.inner_text(),(w,sid,row.inner_text())
+  if w==390:snap('sect')
+  back()
   if w==568:
    tap('#valley [data-h=sec]');f.wait_for_selector('#h2Sheet [data-h=start]');back()
+ print('PASS 12 profile displays, 60 sect rows')
  print('PASS 6 viewports × 14 controls + landscape sheet')
  for q in ['me','path','menu','bag','gf','quest','paths','book','log','all','sec','explore','tour','sect']:
   tap('#valley '+('[data-t=' if q in ('sect','paths','path') else '[data-h=')+q+']')
@@ -98,6 +113,21 @@ with sync_playwright() as pw:
   assert saved==state()
   print('PASS map',dest,f.inner_text('#card')[:36])
  f=load();assert state()==saved
+ assert '9630' in f.inner_text('#vValue') and '42 /' in f.inner_text('#vAge')
+ tap('#valley [data-h=me]')
+ assert '雙・金木' in f.inner_text('#card') and '散修' in f.inner_text('#card')
+ back()
+ tap('#valley [data-t=sect]');tap('#card [data-m=pgpeek][data-id=qingyun]')
+ assert '雙脈圓滿 +25%' in f.inner_text('#card')
+ snap('qingyun')
+ tap('#card [data-m=ojoin][data-id=qingyun]')
+ assert '拜入青雲宗，為核心弟子' in f.inner_text('body')
+ assert state()==saved
+ f=load();assert state()==saved
+ tap('#valley [data-h=all]')
+ assert '雙・金木' in f.inner_text('#card') and '散修' in f.inner_text('#card')
+ back()
+ print('PASS Qingyun join and reset to unaffiliated 金木')
  tap('#valley [data-h=menu]');tap('[data-h=leaveDemo]')
  p.wait_for_url(base,timeout=45000,wait_until='domcontentloaded')
  p.wait_for_selector('.cv-v',timeout=30000)

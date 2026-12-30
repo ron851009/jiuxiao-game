@@ -1,14 +1,15 @@
 // 只在 realm.html 的獨立試玩頁內執行。沿用遊戲的選單、消耗、結算與返回。
 {
   const host=$('h2'), main=$('h2Main');
+  const dual=ROOTS.find(r=>r.k===2);
   const hero=Object.assign(newChar('沈青禾'),{
     sex:'m',race:'ren',realm:3,stage:0,dan:1,xw:9630,m:312,age:504,day:0,
-    root:{...ROOTS[1]},gg:6,wx:8,stones:3680,xj:86,bag:{herb:5,ginseng:2,heal:2,calm:1},
+    root:{n:dual.n,c:dual.c,els:'金木'},gg:6,wx:8,stones:3680,xj:86,bag:{herb:5,ginseng:2,heal:2,calm:1},
     flags:{explored:1,xtMatSeen:1,xtPk:{zhuji:1,jindan:1}},
     fate:{id:'free',done:true,mail:null,hist:[],nextDailyM:9999999}
   });
   const tile=(key,label)=>`<button data-t="${key}" class="h2-tile">${h2Ic(key)}<b>${label}</b></button>`;
-  H2_SHEET.menu=()=>['凡塵界','獨立試玩 P2',
+  H2_SHEET.menu=()=>['凡塵界','獨立試玩 P3',
     '<p class="small">青禾的試玩進度只留在本頁。重新整理或退出即重置，不占存檔槽。</p>'+
     '<div class="h2-grid">'+tile('world','江湖')+tile('cave','洞府')+tile('craft','百藝')+tile('bag','行囊與法寶')+'</div>'+
     h2Row('','all','近況','傷勢、增益與修行狀態')+h2Row('','log','修仙紀事','回顧此生經歷')+
@@ -25,8 +26,8 @@
   const actions=[['sec','閉關'],['explore','歷練'],['tour','遊歷'],['sect','宗門']];
   const view=document.createElement('section');
   view.id='valley';
-  view.innerHTML=`<img class="mountains" alt="" src="./mortal/valley.webp" fetchpriority="high">
-    <div class="figure"><img alt="" src="./mortal/traveller.webp"></div>
+  view.innerHTML=`<img class="mountains" alt="" src="${previewArt.valley}" fetchpriority="high">
+    <div class="figure"><img alt="" src="${previewArt.traveller}"></div>
     <header>
       <button data-h="me" class="portrait" aria-label="人物資料"></button>
       <button data-t="path" class="progress"><strong id="vTitle"></strong><span id="vValue"></span><i><b></b></i></button>
