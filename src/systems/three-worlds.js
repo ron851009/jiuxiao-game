@@ -91,7 +91,7 @@ function realmHome(){
   </section>
   <div class="realmDock">
    <button data-sky="${key}" class="realmOrder">${realmIcon(ic)}<b>${action}</b><span>${esc(hint)}</span><em>›</em></button>
-   <div class="triptych">${cards.map(([k,t,d],i)=>'<button data-sky="'+k+'" style="--art:'+i*50+'%"><b>'+t+'</b><small>'+d+'</small></button>').join('')}</div>
+   <div class="triptych">${cards.map(([k,t,d],i)=>'<button data-sky="'+k+'" style="--art:'+(-i*100)+'%"><img src="./img/realms/cards.webp" alt=""><b>'+t+'</b><small>'+d+'</small></button>').join('')}</div>
    <nav class="realmTools">${tools.map(([k,t,c])=>'<button data-sky="'+k+'">'+realmIcon(c)+'<b>'+t+'</b></button>').join('')}</nav>
   </div>`;
   skyPage('vista',html)
@@ -120,6 +120,10 @@ function skyPage(page,body){
   if(prior&&prior.page!==page&&(prior.frame.depth||0)<8){
     frame.prior=prior;frame.depth=(prior.frame.depth||0)+1
   }else if(prior?.page===page){frame.prior=prior.frame.prior;frame.depth=prior.frame.depth}
+  if(vista)for(const img of el.querySelectorAll('img')){
+    img.onerror=()=>img.hidden=true;
+    if(img.complete&&!img.naturalWidth)img.hidden=true
+  }
   if(at)skyTint(el,at);
   el.scrollTop=0;
 }

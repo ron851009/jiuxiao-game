@@ -15,8 +15,9 @@ with sync_playwright() as pw:
  b=getattr(pw,engine).launch(**opts)
  p=b.new_page(viewport={'width':int(os.getenv('WIDTH','360')),'height':int(os.getenv('HEIGHT','640'))},has_touch=True,is_mobile=True,service_workers='block',ignore_https_errors=live)
  p.add_init_script("Math.random=()=>0.014")
- p.set_default_timeout(9000)
+ p.set_default_timeout(45000 if live else 9000)
  errors=[]
+ p.on('requestfailed',lambda r:print('request failed',r.url,r.failure))
  p.on('pageerror',lambda e:(errors.append(str(e)),print(str(e),e.stack[:300])))
  if not live:
   def route(r):
@@ -55,8 +56,10 @@ with sync_playwright() as pw:
  def btn(k):return p.locator('[data-sky="'+k+'"]').first
  def shot(tag):
   p.locator('#coverOut').wait_for(state='hidden')
-  p.wait_for_timeout(200)
-  p.screenshot(path='../verify134/'+engine+('-live-' if live else '-')+tag+'.png',timeout=12000)
+  if p.locator('.realmOrder').count():assert p.locator('.triptych img').count()==3
+  p.wait_for_function("()=>[...document.querySelectorAll('.triptych img,#valley footer img')].every(i=>i.complete&&i.naturalWidth>0)")
+  p.wait_for_timeout(260)
+  p.screenshot(path='../verify135/'+engine+('-live-' if live else '-')+tag+'.png',timeout=12000)
  dims=[(390,844),(320,480),(320,568),(360,640),(430,932),(568,320),(844,390)]
  def size(w,h):
   p.set_viewport_size({'width':w,'height':h});p.wait_for_timeout(170)
