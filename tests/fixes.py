@@ -917,17 +917,17 @@ return JSON.stringify({n:keys.length,screens,bad:bad.slice(0,60),nb:bad.length})
     }finally{S.tn=old}})()""")
     check(ends == [[bool(i % 2), [j]] for i, j in enumerate([0, 4, 3, 3, 1, 1, 2, 2])],
           '雷雨夜護妖的八種舊旗標各對應唯一結局，先前守路失敗只能從半山接應')
-    # V17.6.107-test.104。正文只寫妖丹，品階由原本的 fxLift 和結算行決定。
+    # V17.6.107-test.104。正文只寫妖丹，test.136 凡塵舊檔以實際入袋為準，另驗境界提階規則仍保留。
     tiers = ev("""(()=>{const old=[S,curArea,curEv],out=[];try{
       curArea=AREAS.find(a=>a.id==='beast');curEv=svSeg('v2_storm',4);
       for(const realm of [4,5,6])for(const f of ['a','t','ft']){
         S=Object.assign(newChar('聽雨'),{realm,stage:3,bag:{},tn:{v2_storm:{s:3,m:3,x:0,f,h:[]}}});
-        const text=curEv.ch.find(c=>c.c()).r(),item=realm===4?'core3':'core4';
-        out.push([text.split('\\n')[0].includes('一枚妖丹'),text.includes('得到'+ITEMS[item].n+'。'),S.bag]);
+        const text=curEv.ch.find(c=>c.c()).r(),item='core3';
+        out.push([text.split('\\n')[0].includes('一枚妖丹'),text.includes('得到'+ITEMS[item].n+'。'),S.bag,fxLift('i:core3')]);
       }
       return out;
     }finally{[S,curArea,curEv]=old}})()""")
-    check(tiers == [[True, True, {item: 1}] for item in ('core3', 'core4', 'core4') for _ in range(3)],
+    check(tiers == [[True, True, {'core3': 1}, 'i:'+item] for item in ('core3', 'core4', 'core4') for _ in range(3)],
           '雷雨夜護妖的護送與奪囊正文不寫死階級，三境結算行與背包一致')
     # test.108：使用原始分支文字確認多句前情與正文只會出現一次。
     recap=ev(r'''(()=>{const old=S;try{

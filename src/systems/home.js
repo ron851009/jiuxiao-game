@@ -218,7 +218,7 @@ function h2Render(){
       ${canBreak()&&!capDone()&&!fateBlocked()?'<button data-h="break">突破</button>':capDone()||canBreak()?'<button data-t="path">晉境</button>':h2Alert().length?'<button data-t="path">近況</button>':''}
     </aside>
     <footer>
-      <div class="vStrip"><button data-h="log" id="vDate"></button><button data-h="all" id="vMind"></button></div>
+      <div class="vStrip"><button data-h="log" id="vDate"></button><button data-h="mind" id="vMind"></button></div>
       <nav aria-label="修行行程">${valleyActions.map(([k,t],i)=>
       `<button ${k==='sect'?'data-t':'data-h'}="${k}" style="--x:${-i*100}%"><img alt="" src="./mortal/scrolls.webp"><b>${t}</b></button>`).join('')}</nav>
     </footer></section>`;
@@ -348,7 +348,7 @@ function h2Hide(){h2Parent='';h2Open='';$('h2Sheet').hidden=true;$('h2Dim').hidd
 
 /* 第二層頁面 */
 const h2Foot=(t='返回')=>`<div class="row"><button class="go" data-m="close">${t}</button></div>`;
-function h2All(){
+function h2All(mind=false){
   const G={r:[],g:[],'':[]};
   for(const e of $('status').querySelectorAll(':scope>span')){const c=e.cloneNode(true),heal=!!c.querySelector('[data-heal]');c.querySelectorAll('button').forEach(b=>b.remove());
     G[e.classList.contains('r')?'r':e.classList.contains('g')||e.classList.contains('ylnote')?'g':''].push([c.textContent,heal])}
@@ -356,7 +356,7 @@ function h2All(){
   const ahe=h2Ahe();if(ahe!==null)G[h2AheBad(ahe)?'r':''].unshift([h2AheTxt(ahe),'fate']);
   for(const [t] of h2Alert())if(/^(已被記過|尚未儲存)/.test(t)&&!G.r.some(x=>x[0].includes('記過')&&/^已被/.test(t)))G.r.push([t,/^尚未/.test(t)?'save':'task']);
   const sec=(k,t)=>G[k].length?`<h4>${t}</h4><ul class="items">${G[k].map(([x,h])=>`<li><div class="${k==='r'?'warn':''}">${esc(x)}</div>${h?`<button data-m="h2go" data-id="${h===true?'heal':h}">${{fate:'主線',save:'存檔',task:'做任務'}[h]||'療傷'}</button>`:''}</li>`).join('')}</ul>`:'';
-  modal(`<h3>全部狀態</h3>${sec('r','要處理')}${sec('g','有幫助')}${sec('','其他')}${G.r.length+G.g.length+G[''].length?'':'<p class="empty">目前沒有特別的狀態。</p>'}${h2Foot()}`);
+  modal(`<h3>${mind?'心境與狀態':'全部狀態'}</h3>${mind?`<p>心境 ${Math.round(S.xj)}／100　心境修煉倍率 ×${xjMod()}</p><p class="small">長期閉關會耗損心境。出門遊歷、行善能幫你平復心緒。</p>`:''}${sec('r','要處理')}${sec('g','有幫助')}${sec('','其他')}${G.r.length+G.g.length+G[''].length?'':'<p class="empty">目前沒有特別的狀態。</p>'}${h2Foot()}`);
 }
 function h2Me(){
   const d=S.dao?.id&&NPC[S.dao.id],kv=[['靈根',$('root').textContent],['根骨',S.gg],['悟性',S.wx],['根基',`${h2Num(S.base||0)}/10`],['神識',shenshi()],['名聲',`${S.fame||0}・${fameT()}`]];
@@ -391,7 +391,7 @@ function h2Hist(){const H=S.fate.hist||[];modal(`<h3>章回紀錄</h3>${H.length
 /* 所有入口 */
 const H2_GO={
   cure:()=>{const i=RECIPES.findIndex(r=>r.cure);alSel=rLock(RECIPES[i])?0:i;return alchModal()},
-  me:h2Me,book:openBook,log:h2LogPage,all:h2All,talent:h2Talent,ver:h2Ver,array:h2Array,hist:h2Hist,
+  me:h2Me,mind:()=>h2All(true),book:openBook,log:h2LogPage,all:h2All,talent:h2Talent,ver:h2Ver,array:h2Array,hist:h2Hist,
   realm:()=>realmTableModal(),save:()=>saveModal(),help:()=>helpOpen(),reset:()=>confirmReset(),
   heal:()=>healModal(),fate:()=>openFateModal(),cap:()=>h2Old('c120'),break:()=>$('bBreak').click(),
   explore:()=>h2Old('explore'),tour:()=>h2Old('tour'),wt:()=>h2Old('wt'),next:()=>h2Old('next'),shop:()=>h2Old('shop'),quest:()=>h2Old('quest'),rel:()=>h2Old('rel'),
@@ -404,7 +404,7 @@ const H2_GO={
   old:()=>h2Switch(false)
 };
 // 逃亡、執法堂審問期間，這幾項仍可查看
-const H2_FREE=['me','book','log','all','talent','ver','realm','save','help','reset','old','hist'];
+const H2_FREE=['me','mind','book','log','all','talent','ver','realm','save','help','reset','old','hist'];
 function h2Go(k){
   if(!S||creating)return;
   if(k==='x')return h2Parent?h2Show(h2Parent):h2Hide();

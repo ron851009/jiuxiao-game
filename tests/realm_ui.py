@@ -7,6 +7,7 @@ root=Path(__file__).resolve().parents[1]
 base='https://jiuxiao-test.pages.dev/'
 key='jiuxiao_map_rebased_v1_slot_1'
 live='live' in sys.argv
+(root.parent/'verify136').mkdir(exist_ok=True)
 with sync_playwright() as pw:
  engine='webkit' if 'webkit' in sys.argv else 'chromium'
  opts={}
@@ -59,12 +60,18 @@ with sync_playwright() as pw:
   if p.locator('.realmOrder').count():assert p.locator('.triptych img').count()==3
   p.wait_for_function("()=>[...document.querySelectorAll('.triptych img,#valley footer img')].every(i=>i.complete&&i.naturalWidth>0)")
   p.wait_for_timeout(260)
-  p.screenshot(path='../verify135/'+engine+('-live-' if live else '-')+tag+'.png',timeout=12000)
- dims=[(390,844),(320,480),(320,568),(360,640),(430,932),(568,320),(844,390)]
+  p.screenshot(path='../verify136/'+engine+('-live-' if live else '-')+tag+'.png',timeout=12000)
+ dims=[(390,844),(320,480),(320,568),(360,640),(430,932),(480,320),(568,320),(844,390)]
  def size(w,h):
   p.set_viewport_size({'width':w,'height':h});p.wait_for_timeout(170)
  def check(sel):
-  bad=p.evaluate("""s=>[...document.querySelectorAll(s+' button')].filter(b=>{let r=b.getBoundingClientRect();return r.width && (r.left< -1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top< -1||r.height<31||document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==b)}).map(b=>[b.innerText,b.getBoundingClientRect().toJSON()])""",sel)
+  bad=p.evaluate("""s=>[...document.querySelectorAll(s+' button')].filter(b=>{let r=b.getBoundingClientRect();return r.width && (r.left< -1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top< -1||r.height<43.99||r.width<43.99||document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==b)}).map(b=>[b.innerText,b.getBoundingClientRect().toJSON()])""",sel)
+  overlap=p.locator(sel+' button').evaluate_all('''bs=>bs.flatMap((b,i)=>{const r=b.getBoundingClientRect();return bs.slice(i+1).filter(x=>{let m=x.getBoundingClientRect();return Math.min(r.bottom,m.bottom)-Math.max(r.top,m.top)>.1&&Math.min(r.right,m.right)-Math.max(r.left,m.left)>.1}).map(x=>[b.innerText,x.innerText])})''')
+  if overlap:print('overlap',sel,p.viewport_size,overlap);bad+=overlap
+  if sel=='#jxSky':
+   cut=p.locator('.ribbon small,.ribbon span,.realmGauge strong').evaluate_all('''bs=>bs.filter(x=>x.scrollWidth>x.clientWidth+1||x.scrollHeight>x.clientHeight+1).map(x=>[x.innerText,x.clientWidth,x.scrollWidth,x.clientHeight,x.scrollHeight])''')
+   if cut:print('truncated',p.viewport_size,cut);bad+=cut
+  print('buttons',sel,p.viewport_size,p.locator(sel+' button').count())
   if bad:print('layout',sel,p.viewport_size,bad)
   return len(bad)
  bad=0
@@ -93,6 +100,20 @@ with sync_playwright() as pw:
  assert len(state()['pets'])==1 and state()['stones']==600
  initial=state()
  screens('nine')
+ assert p.locator('.triptych img').evaluate_all("a=>a.every(x=>x.src.endsWith('/nine-cards.webp'))")
+ assert 'nine-avatar.webp' in p.locator('.realmGauge i').evaluate('i=>getComputedStyle(i).backgroundImage')
+ for k in ['rest','road','vault','stats']:
+  go(k);assert not p.locator('.vista').count();go('prior')
+ assert state()==initial
+ high=copy.deepcopy(initial)
+ high.update(realm=9,stage=3,xw=89999999,age=36500,stones=86523)
+ high['journey'].update(arc=[0]*4,union=1,domain=1)
+ start(high);screens('high')
+ go('stats')
+ exact=p.locator('#jxSky main').inner_text()
+ print('PASS stats',exact)
+ assert all(n in exact for n in ['89999999','90000000','3041','105605'])
+ start(initial)
  jump(1);start();assert not state()['pets']
  jump(2);start();assert state()['stones']==600 and j()['stock']==initial['journey']['stock'] and len(state()['pets'])==1
  print('PASS ascension, pet, revisit')
@@ -111,10 +132,33 @@ with sync_playwright() as pw:
   if r==3:
    screens('earth','#valley')
    assert p.locator('#valley footer img').evaluate_all('a=>a.length===4&&a.every(x=>x.complete&&x.naturalWidth>0)')
- for k in ('me','bag','gf','quest','book','log','all','sec','explore','tour','menu','paths','sect','path','gate'):
+ for k in ('me','bag','gf','quest','book','log','mind','sec','explore','tour','menu','paths','sect','path','gate'):
   start(seed(3));click('#valley :is([data-h="'+k+'"],[data-t="'+k+'"],[data-sky="'+k+'"])');p.wait_for_timeout(290)
   assert p.locator('#h2Sheet:visible, #modal[open], #jxSky:visible').count(),k
+  if k=='mind':assert '心境修煉倍率' in p.locator('#card').inner_text()
+  if k=='me':assert '心境修煉倍率' not in p.locator('#card').inner_text()
  print('PASS 15 earth shortcuts')
+ for realm in [5,6,4]:
+  for flag in ['a','t','ft']:
+   o=seed(realm)
+   o.update(stage=3,m=500,age=686,flags=dict(explored=1),bag={},tn={'v2_storm':dict(s=3,m=460,h=['上回','第二段','離開山路'],x=0,f=flag)},evT={'beast':dict(n=1,i={},c={},step=15,thread='v2_storm',turn=0,byEnd=1)})
+   start(o)
+   for target in ('#valley [data-h=explore]','#card [data-m=place][data-id=beast]','#card [data-m=area]'):click(target)
+   assert '回到嶺口' in p.locator('#card').inner_text()
+   click('#card [data-m=ch]')
+   card=p.locator('#card').inner_text()
+   print('storm',realm,flag,card[-88:],state()['bag'],state()['log'][0])
+   assert '三階妖丹' in card and '四階妖丹' not in card and state()['bag']=={'core3':1}
+   if flag=='a':shot('storm'+str(realm))
+   start();assert state()['bag']=={'core3':1}
+   click('#valley [data-h=log]')
+   log=p.locator('#card').inner_text()
+   assert '三階妖丹' in log and '四階妖丹' not in log,log
+   start();click('#valley [data-h=bag]')
+   assert '三階妖丹' in p.locator('#card').inner_text()
+   assert state()['bag']=={'core3':1}
+   if realm==5 and flag=='a':shot('bag5')
+ print('PASS 9 storm settlements, log, bag and reload')
  for k in ('world','craft','cave','bag'):
   start(seed(3));click('#valley [data-h=menu]');click('#h2Sheet [data-t="'+k+'"]')
   assert p.locator('#h2Sheet').get_attribute('data-k')==k

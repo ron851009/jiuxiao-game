@@ -186,7 +186,7 @@ with sync_playwright() as pw:
  print('life',p.locator('#age').inner_text(),state()['lifeB'])
  years=int(p.locator('#age').inner_text().split('/')[-1])
  start();jump(1)
- assert (' / '+str(years)) in p.locator('#jxSky').inner_text()
+ assert int(p.locator('#jxSky .ribbon>div span:last-child').inner_text().split('/')[-1])==years
  fast('sect');fast('cancel')
  assert state()['xw']==734 and state()['stones']==x['stones'] and state()['journey']['stock']==x['journey']['stock']
  fast('road');fast('assign:0');fast('take:0');fast('home')

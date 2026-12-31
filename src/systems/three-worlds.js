@@ -80,8 +80,8 @@ function realmHome(){
   const html=`<section class="vista">
    <div class="ribbon">
     <button data-sky="stats" class="realmGauge"><i></i><strong>${rn()}${R().st[S.stage]}</strong>
-     <small>修為 ${Math.floor(S.xw)} / ${need()}</small><em><b style="width:${clamp(100*S.xw/need(),0,100)}%"></b></em></button>
-    <div><span>靈石 ${fmtStones(S.stones)}</span><span>壽元 ${Math.floor(S.age/12)} / ${life()}</span></div>
+     <small><span class="earned">修為 ${Math.floor(S.xw)}</span><span class="limit">/ ${need()}</span></small><em><b style="width:${clamp(100*S.xw/need(),0,100)}%"></b></em></button>
+    <div><span>靈石 ${fmtStones(S.stones)}</span><span>壽元 ${Math.floor(S.age/12)}/${life()}</span></div>
     <button data-sky="menu" class="realmMore"><b>☰</b>選單</button>
    </div>
    <section class="inscription"><strong>${skyNames[S.sky.at]}</strong>
@@ -91,7 +91,7 @@ function realmHome(){
   </section>
   <div class="realmDock">
    <button data-sky="${key}" class="realmOrder">${realmIcon(ic)}<b>${action}</b><span>${esc(hint)}</span><em>›</em></button>
-   <div class="triptych">${cards.map(([k,t,d],i)=>'<button data-sky="'+k+'" style="--art:'+(-i*100)+'%"><img src="./img/realms/cards.webp" alt=""><b>'+t+'</b><small>'+d+'</small></button>').join('')}</div>
+   <div class="triptych">${cards.map(([k,t,d],i)=>'<button data-sky="'+k+'" style="--art:'+(-i*100)+'%"><img src="./img/realms/'+(first?'cards':'nine-cards')+'.webp" alt=""><b>'+t+'</b><small>'+d+'</small></button>').join('')}</div>
    <nav class="realmTools">${tools.map(([k,t,c])=>'<button data-sky="'+k+'">'+realmIcon(c)+'<b>'+t+'</b></button>').join('')}</nav>
   </div>`;
   skyPage('vista',html)
