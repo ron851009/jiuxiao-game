@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.136"}
+html.jx-test{--jx-test:"-test.137"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -958,7 +958,7 @@ html #h2Bg,html #h2Nav{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="九霄界換上專屬修行、界域與試煉圖。調整小螢幕數值和按鈕，修正凡塵故事妖丹顯示。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.139</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="首次離線進入上界也有場景與圖卡，連線後自動補回完整插畫。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.140</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 

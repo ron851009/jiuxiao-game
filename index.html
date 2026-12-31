@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.136"}
+html.jx-test{--jx-test:"-test.137"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -958,7 +958,7 @@ html #h2Bg,html #h2Nav{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="九霄界換上專屬修行、界域與試煉圖。調整小螢幕數值和按鈕，修正凡塵故事妖丹顯示。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.139</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="首次離線進入上界也有場景與圖卡，連線後自動補回完整插畫。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.140</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -45686,6 +45686,55 @@ function h2Panel(){
   const b=(k,n,[s,c],go)=>{const lk=h2Lock(k);return `<button type="button" class="${lk?'lock':go?'go':''}" data-h="${k}"><b>${n}</b><small class="${lk?'':c}">${lk?rn(1)+'開放':s}</small></button>`};
   return `<section class="h2-box h2-act"><div class="h2-hd"><b>${title}</b><p>${info}</p>${one?`<p>${one}</p>`:''}</div>${big}<div class="h2-three">${b('sec','閉關',sec,!big&&!stall)}${b('explore','歷練',ex)}${b('tour','遊歷',to)}</div></section>`;
 }
+// Only fetch the small, installation-cached pack on an actual image failure.
+// Never put a thumbnail under the original URL. Recovery only touches the art.
+let offlinePaintings;
+function watchPainting(view,key,selector,portrait){
+  const pictures=selector?[...view.querySelectorAll(selector)]:[];
+  const face=portrait&&view.querySelector(portrait);
+  const scene=!selector&&!portrait;
+  const url=pictures[0]?.getAttribute('src')||'./img/realms/'+key+'.webp';
+  const probe=pictures[0]||new Image();
+  function paint(src){
+    for(const img of pictures){img.src=src;img.hidden=false}
+    if(face)face.style.backgroundImage='url("'+src+'")';
+    if(scene)view.style.setProperty('--scene','url("'+src+'")')
+  }
+  async function missing(){
+    probe.onerror=null;
+    // A read-only page can be detached and restored by the back button.
+    if(!view.isConnected)return view.addEventListener('artresume',missing,{once:true});
+    let timer,busy=false,done=false,delay=5000;
+    function stop(){
+      done=true;clearTimeout(timer);
+      window.removeEventListener('online',retry)
+    }
+    function later(){timer=setTimeout(retry,delay);delay=Math.min(90000,delay*2)}
+    function retry(){
+      clearTimeout(timer);
+      if(!view.isConnected){stop();return view.addEventListener('artresume',missing,{once:true})}
+      if(view.closest('[hidden]'))return stop();
+      if(done||busy)return;
+      if(document.hidden||!navigator.onLine)return later();
+      busy=true;
+      const full=new Image();
+      full.onload=()=>{stop();paint(url)};
+      full.onerror=()=>{busy=false;later()};
+      full.src=url
+    }
+    window.addEventListener('online',retry);
+    later();
+    offlinePaintings??=fetch('./img/standby.json').then(r=>r.json()).catch(()=>offlinePaintings=null);
+    const mini=(await offlinePaintings)?.[key];
+    if(done)return;
+    if(mini)paint('data:image/webp;base64,'+mini);
+    else for(const img of pictures)img.hidden=true
+  }
+  probe.onerror=missing;
+  if(!pictures.length)probe.src=url;
+  if(probe.complete&&!probe.naturalWidth)missing()
+}
+
 function h2Render(){
   if(S?.sky?.at&&!S.dead){$("h2").hidden=true;return}
   document.documentElement.classList.toggle('jx-h2',h2On);
@@ -45721,10 +45770,11 @@ function h2Render(){
     view.classList.add('plain');
     picture.src=realmArt().src;
   };
-  view.querySelector('.vHero img').onerror=()=>view.classList.add('plain');
-  for(const img of view.querySelectorAll('.vSide img,footer img'))img.onerror=()=>img.hidden=true;
+  watchPainting(view,'traveller','.vHero img');
+  watchPainting(view,'scrolls','footer img','.portrait');
+  for(const img of view.querySelectorAll('.vSide img'))img.onerror=()=>img.hidden=true;
   // 圖檔讀取可能早於事件註冊完成。
-  for(const img of view.querySelectorAll('img'))if(img.complete&&!img.naturalWidth)img.onerror?.();
+  for(const img of view.querySelectorAll('.vMountains,.vSide img'))if(img.complete&&!img.naturalWidth)img.onerror?.();
   const limit=need();
   $('vTitle').textContent=rn()+(R().st[S.stage]||'');
   $('vValue').textContent='修為 '+Math.floor(S.xw)+' / '+limit;
@@ -47675,6 +47725,7 @@ function realmBack(el){
   el.dataset.page=prior.page;
   if(prior.exam)el.dataset.exam=prior.exam;else delete el.dataset.exam;
   el.replaceChildren(prior.frame);
+  prior.frame.dispatchEvent(new Event('artresume'));
   el.scrollTop=prior.scroll
 }
 function realmIcon(key){
@@ -47762,7 +47813,12 @@ function skyPage(page,body){
   if(prior&&prior.page!==page&&(prior.frame.depth||0)<8){
     frame.prior=prior;frame.depth=(prior.frame.depth||0)+1
   }else if(prior?.page===page){frame.prior=prior.frame.prior;frame.depth=prior.frame.depth}
-  if(vista)for(const img of el.querySelectorAll('img')){
+  if(styled)watchPainting(frame,at===2?'sky':skyJ().school);
+  if(vista){
+    watchPainting(frame,at===2?'nine-cards':'cards','.triptych img',at===1?'.realmGauge i':null);
+    if(at===2)watchPainting(frame,'nine-avatar',null,'.realmGauge i')
+  }
+  if(vista)for(const img of el.querySelectorAll('img:not(.triptych img)')){
     img.onerror=()=>img.hidden=true;
     if(img.complete&&!img.naturalWidth)img.hidden=true
   }

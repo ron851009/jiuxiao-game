@@ -46,13 +46,13 @@ with sync_playwright() as pw:
   for _ in range(300):
    names=p.evaluate('caches.keys()')
    if len(names)==1 and names[0].endswith(ver):
-    data=p.evaluate("""async()=>{const c=await caches.open((await caches.keys())[0]);return [await c.match('./'),await c.match('./index.html')].every(Boolean)&&(await c.keys()).length===61}""".replace("===61","===62" if new else "===61"))
+    data=p.evaluate("""async()=>{const c=await caches.open((await caches.keys())[0]);return [await c.match('./'),await c.match('./index.html')].every(Boolean)&&(await c.keys()).length===61}""".replace("===61","===63" if new else "===61"))
     if data:break
    time.sleep(.1)
   else:raise AssertionError(names)
   print('READY',names)
   k=p.evaluate("async()=>[...(await (await caches.open((await caches.keys())[0])).keys())].length")
-  print('cache',ver,k);assert k==(62 if new else 61)
+  print('cache',ver,k);assert k==(63 if new else 61)
  key='jiuxiao_map_rebased_v1_slot_1'
  from sky_nav import sky_go
  def go(k):sky_go(p,tap,k)
@@ -111,7 +111,7 @@ with sync_playwright() as pw:
    print('PASS',kind,engine,i,turn(read()))
  new=True
  p.evaluate('navigator.serviceWorker.ready.then(r=>r.update()).then(()=>true)')
- cache('139')
+ cache('140')
  p.wait_for_function("navigator.serviceWorker.controller?.state==='activated'")
  p.close();server.shutdown();server.server_close()
  p=openpage();r=p.goto(url,wait_until='domcontentloaded')

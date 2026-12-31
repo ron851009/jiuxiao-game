@@ -33,6 +33,7 @@ function realmBack(el){
   el.dataset.page=prior.page;
   if(prior.exam)el.dataset.exam=prior.exam;else delete el.dataset.exam;
   el.replaceChildren(prior.frame);
+  prior.frame.dispatchEvent(new Event('artresume'));
   el.scrollTop=prior.scroll
 }
 function realmIcon(key){
@@ -120,7 +121,12 @@ function skyPage(page,body){
   if(prior&&prior.page!==page&&(prior.frame.depth||0)<8){
     frame.prior=prior;frame.depth=(prior.frame.depth||0)+1
   }else if(prior?.page===page){frame.prior=prior.frame.prior;frame.depth=prior.frame.depth}
-  if(vista)for(const img of el.querySelectorAll('img')){
+  if(styled)watchPainting(frame,at===2?'sky':skyJ().school);
+  if(vista){
+    watchPainting(frame,at===2?'nine-cards':'cards','.triptych img',at===1?'.realmGauge i':null);
+    if(at===2)watchPainting(frame,'nine-avatar',null,'.realmGauge i')
+  }
+  if(vista)for(const img of el.querySelectorAll('img:not(.triptych img)')){
     img.onerror=()=>img.hidden=true;
     if(img.complete&&!img.naturalWidth)img.hidden=true
   }

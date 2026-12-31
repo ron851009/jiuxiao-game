@@ -194,6 +194,55 @@ function h2Panel(){
   const b=(k,n,[s,c],go)=>{const lk=h2Lock(k);return `<button type="button" class="${lk?'lock':go?'go':''}" data-h="${k}"><b>${n}</b><small class="${lk?'':c}">${lk?rn(1)+'開放':s}</small></button>`};
   return `<section class="h2-box h2-act"><div class="h2-hd"><b>${title}</b><p>${info}</p>${one?`<p>${one}</p>`:''}</div>${big}<div class="h2-three">${b('sec','閉關',sec,!big&&!stall)}${b('explore','歷練',ex)}${b('tour','遊歷',to)}</div></section>`;
 }
+// Only fetch the small, installation-cached pack on an actual image failure.
+// Never put a thumbnail under the original URL. Recovery only touches the art.
+let offlinePaintings;
+function watchPainting(view,key,selector,portrait){
+  const pictures=selector?[...view.querySelectorAll(selector)]:[];
+  const face=portrait&&view.querySelector(portrait);
+  const scene=!selector&&!portrait;
+  const url=pictures[0]?.getAttribute('src')||'./img/realms/'+key+'.webp';
+  const probe=pictures[0]||new Image();
+  function paint(src){
+    for(const img of pictures){img.src=src;img.hidden=false}
+    if(face)face.style.backgroundImage='url("'+src+'")';
+    if(scene)view.style.setProperty('--scene','url("'+src+'")')
+  }
+  async function missing(){
+    probe.onerror=null;
+    // A read-only page can be detached and restored by the back button.
+    if(!view.isConnected)return view.addEventListener('artresume',missing,{once:true});
+    let timer,busy=false,done=false,delay=5000;
+    function stop(){
+      done=true;clearTimeout(timer);
+      window.removeEventListener('online',retry)
+    }
+    function later(){timer=setTimeout(retry,delay);delay=Math.min(90000,delay*2)}
+    function retry(){
+      clearTimeout(timer);
+      if(!view.isConnected){stop();return view.addEventListener('artresume',missing,{once:true})}
+      if(view.closest('[hidden]'))return stop();
+      if(done||busy)return;
+      if(document.hidden||!navigator.onLine)return later();
+      busy=true;
+      const full=new Image();
+      full.onload=()=>{stop();paint(url)};
+      full.onerror=()=>{busy=false;later()};
+      full.src=url
+    }
+    window.addEventListener('online',retry);
+    later();
+    offlinePaintings??=fetch('./img/standby.json').then(r=>r.json()).catch(()=>offlinePaintings=null);
+    const mini=(await offlinePaintings)?.[key];
+    if(done)return;
+    if(mini)paint('data:image/webp;base64,'+mini);
+    else for(const img of pictures)img.hidden=true
+  }
+  probe.onerror=missing;
+  if(!pictures.length)probe.src=url;
+  if(probe.complete&&!probe.naturalWidth)missing()
+}
+
 function h2Render(){
   if(S?.sky?.at&&!S.dead){$("h2").hidden=true;return}
   document.documentElement.classList.toggle('jx-h2',h2On);
@@ -229,10 +278,11 @@ function h2Render(){
     view.classList.add('plain');
     picture.src=realmArt().src;
   };
-  view.querySelector('.vHero img').onerror=()=>view.classList.add('plain');
-  for(const img of view.querySelectorAll('.vSide img,footer img'))img.onerror=()=>img.hidden=true;
+  watchPainting(view,'traveller','.vHero img');
+  watchPainting(view,'scrolls','footer img','.portrait');
+  for(const img of view.querySelectorAll('.vSide img'))img.onerror=()=>img.hidden=true;
   // 圖檔讀取可能早於事件註冊完成。
-  for(const img of view.querySelectorAll('img'))if(img.complete&&!img.naturalWidth)img.onerror?.();
+  for(const img of view.querySelectorAll('.vMountains,.vSide img'))if(img.complete&&!img.naturalWidth)img.onerror?.();
   const limit=need();
   $('vTitle').textContent=rn()+(R().st[S.stage]||'');
   $('vValue').textContent='修為 '+Math.floor(S.xw)+' / '+limit;

@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 base='https://jiuxiao-test.pages.dev/'
 key='jiuxiao_map_rebased_v1_slot_1'
 live='live' in sys.argv
-(root.parent/'verify136').mkdir(exist_ok=True)
+(root.parent/'verify137').mkdir(exist_ok=True)
 with sync_playwright() as pw:
  engine='webkit' if 'webkit' in sys.argv else 'chromium'
  opts={}
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
   if p.locator('.realmOrder').count():assert p.locator('.triptych img').count()==3
   p.wait_for_function("()=>[...document.querySelectorAll('.triptych img,#valley footer img')].every(i=>i.complete&&i.naturalWidth>0)")
   p.wait_for_timeout(260)
-  p.screenshot(path='../verify136/'+engine+('-live-' if live else '-')+tag+'.png',timeout=12000)
+  p.screenshot(path='../verify137/'+engine+('-live-' if live else '-')+tag+'.png',timeout=12000)
  dims=[(390,844),(320,480),(320,568),(360,640),(430,932),(480,320),(568,320),(844,390)]
  def size(w,h):
   p.set_viewport_size({'width':w,'height':h});p.wait_for_timeout(170)
