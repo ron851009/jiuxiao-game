@@ -47,7 +47,11 @@ function skyNote(t,where='洞府'){
   j.journal.unshift([S.m,where,t]);log(t,'gold')
 }
 function skyDone(t,where){
-  skyNote(t,where);skyCommit();skyHome()
+  skyNote(t,where);skyCommit();skyHome();
+  const note=$('jxSky')?.querySelector('.realmNote');
+  if(note&&skyJ()?.notes[0]===t){
+    note.classList.add('fresh');note.textContent=t+' ›'
+  }
 }
 function skyTime(months){
   if(hallCheckTime)hallCheckTime(months);
@@ -514,14 +518,14 @@ function skyBoard(k,i){
     skyBtn('deliver:0',option+' · 一月、'+skyStuff()[t]+' ×1',S.m<c.end&&skyCount(t)>0)+
     skyBtn('deliver:1',other+' · 三月',S.m+3<=c.end)+skyBtn('withdraw','交還委託'))
 }
-function skyCompany(){
+function skyCompany(section){
   const j=skyJ(),r=skyRank(),pet=S.pets||[];
   const kin=S.dao?.id;
-  return '<h2>結伴修行</h2>'+
-    (kin?skyBtn('sit','與'+(NPC[kin]?.n||'道侶')+'同修一月 · 信任與心境',j.bondAt!==S.m):'')+
-    pet.map((p,i)=>'<p>'+esc(petN(p))+' · 忠誠 '+p.loy+' · '+(p.lv||1)+' 級</p>'+
-      skyBtn('lead:'+i,p.act?'留在洞府':'帶出助戰')+skyBtn('feed:'+i,'餵食'+skyStuff()[0]+' · 忠誠 +'+(taught(2)?10:5),skyCount(0)>0&&p.loy<100)).join('')+
-    (kin||pet.length?'':'<p>本界尚無同行者。</p>')+
+  const companion=(kin?skyBtn('sit','與'+(NPC[kin]?.n||'道侶')+'同修一月 · 信任與心境',j.bondAt!==S.m):''),animals=pet.map((p,i)=>'<p>'+esc(petN(p))+' · 忠誠 '+p.loy+' · '+(p.lv||1)+' 級</p>'+
+      skyBtn('lead:'+i,p.act?'留在洞府':'帶出助戰')+skyBtn('feed:'+i,'餵食'+skyStuff()[0]+' · 忠誠 +'+(taught(2)?10:5),skyCount(0)>0&&p.loy<100)).join('');
+  if(section==='pets')return animals||'<p>本界尚無同行靈寵。</p>';
+  if(section==='partner')return kin?'<p>'+esc(NPC[kin]?.n||kin)+' · 信任 '+(S.rom?.[kin]?.tr??50)+'</p>'+companion:'<p>本界尚無同行道侶。</p>';
+  return '<h2>結伴修行</h2>'+companion+animals+(kin||pet.length?'':'<p>本界尚無同行者。</p>')+
     '<h2>異族傳承</h2><p>半妖巡守以血息追蹤靈獸，古魔醫者以魂火護體。每界只可向一方問道，花費兩月與一枚本階妖丹。保留原身分。</p>'+
     (j.heritage?'<p>已學 '+(j.heritage===1?'聽血 · 採集另得一份':'守魂 · 開戰額外三十靈力')+'</p>':
     skyBtn('heritage:1','半妖 · 聽血，採集多一份',skyCount(7)>0)+skyBtn('heritage:2','古魔 · 守魂，開戰靈力 +30',skyCount(7)>0))

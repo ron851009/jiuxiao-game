@@ -1,6 +1,7 @@
 /* ===== V17.6.41：新首頁與第一層選單。只負責顯示與導覽，規則都沿用原有函式。舊首頁保留在 .wrap，可從選單切回 ===== */
 const H2_KEY='jx_home';
 let h2On=(()=>{try{return window.localStorage.getItem(H2_KEY)!=='old'}catch{return true}})();
+let h2Parent='';
 let h2Open='',h2Mo=12;
 const H2_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'];
 /* 主圖依種族、性別、境界選圖；人族男性與缺種族性別的舊存檔用原本那組。
@@ -198,40 +199,51 @@ function h2Render(){
   document.documentElement.classList.toggle('jx-h2',h2On);
   const root=$('h2');root.hidden=!h2On;
   if(!h2On||!S)return;
-  const n=need(),rt=rate(true),A=h2Alert(),L=h2Line(),ahe=h2Ahe(),x=S.log[0];
-  const A0=realmArt(),art=A0.src,own=!!A0.mask,im=$('h2Art');
-  // 圖沒載到就退回原本那組，不留破圖
-  im.onerror=()=>{const a=realmArt();if(a.mask&&im.getAttribute('src')===a.src){artBad.add(a.n);h2Render()}};
-  if(im.getAttribute('src')!==art)im.src=art;artNext();
-  // 快突破：大境界前修為九成起淡淡漩渦，修滿全亮；元嬰衝化神另加天雷
-  const full=atNeck(),near=lastStage()&&(full||S.xw>=n*.9)&&!S.dead,bg=$('h2Bg');
-  bg.className='h2-bg'+(near?` fx r${S.realm}${full?' full':''}`:'')+(own?' own':'');
-  // 直式圖：裁切位置與漩渦中心換算成主圖區的比例（主圖區高 1340/1170 倍寬）
-  if(own){const H=1340/1170,V=1280/720;bg.style.setProperty('--ay',A0.y+'%');bg.style.setProperty('--vt',`${((A0.cy/100*V-(V-H)*A0.y/100)/H*100-44.5).toFixed(1)}%`);bg.style.setProperty('--vl',(A0.cx-51)+'%')}
-  if(near){
-    for(const e of bg.querySelectorAll('img[data-src]')){if(e.id==='h2Bolt'&&S.realm!==4)continue;e.src=e.dataset.src;e.removeAttribute('data-src')}
-    const fg=$('h2Fig').style,mk=own?`url("${A0.mask}")`:'';fg.backgroundImage=`url("${art}")`;fg.webkitMaskImage=fg.maskImage=mk;
-  }
-  $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small>${h2TestTag()?`<small class="h2-testver">測試版 ${h2VerNo()}</small>`:''}</button>
-    <div class="h2-coins"><span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span><button type="button" data-h="book" class="bk-go">因果簿</button></div>
-    <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
-    <button type="button" class="h2-sq" data-h="menu" aria-label="選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v1.800H4zM4 11.100h16v1.800H4zM4 16.200h16V18H4z"/></svg></button></header>
-    <button class="skyLink" data-sky="gate">${S.jyPend===1?"九幽之後 · 選擇去留":S.realm>=4&&!S.sky?.top?"飛升安頓":"凡塵界 · 界門"} ›</button>
-    ${!FATE_OPEN&&S.fate&&S.fate.id!=='free'?'<p class="h2-fnote">執念入道重新製作中，此存檔可繼續遊玩</p>':''}
-    ${moOn()?`<button type="button" class="h2-tide" data-h="tide">九幽魔潮・剩 ${S.mo.end-S.m} 個月 ›</button>`:''}
-    <div class="h2-low"><button type="button" class="h2-realm" data-h="realm"><span><b>${rn()}</b><i>${esc($('stage').textContent)}</i></span><span class="h2-xw"><small class="${hurt()?'r':''}">每月 +${h2Num(rt)}</small>${Math.floor(S.xw)} / ${n}</span></button>
-    <div class="h2-bar"><i style="width:${clamp(S.xw/n*100,0,100)}%"></i></div>
-    <div class="h2-sub"><span>年歲／壽元 <b class="${lifeLeft()<=120?'r':''}">${$('age').textContent}</b></span><span>心境 <b class="${S.xj>=80?'g':S.xj<50?'r':''}">${Math.round(S.xj)}</b></span></div>
-    ${h2Strip(A,ahe)}
-    ${h2LineHtml(L)}
-    ${h2Panel()}
-    <button type="button" class="h2-log" id="h2Log" data-h="log"><i>紀事</i><span>${esc(x?tierRecord(x.s):'')}</span><em>全部 ›</em></button></div>`;
-  const fate=h2Slim(),dot={world:!fate&&(h2Urgent()||visitPending().length>0||!!h2WtDue()),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
-  $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Lock(k)?'lock':h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${h2Lock(k)?H2_KEYHOLE:dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
-  const hd=root.querySelector('.h2-act .h2-hd');if(hd.scrollWidth>hd.clientWidth)hd.classList.add('two');
-  // 紀事放得下、主圖也還露得夠才出現
-  root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&(root.scrollHeight>innerHeight+1||root.querySelector('.h2-realm').getBoundingClientRect().top+scrollY<innerHeight*.39))lg.hidden=true;
-  if(root.scrollHeight>innerHeight+1)root.classList.add('tight');
+  const fate=h2Slim();
+  $('h2Main').innerHTML=`<section id="valley"><img class="vMountains" alt="" src="./mortal/valley.webp" fetchpriority="high">
+    <div class="vHero"><img alt="" src="./mortal/traveller.webp"></div>
+    <header>
+      <button data-h="me" class="portrait" aria-label="人物資料"></button>
+      <button data-t="path" class="vGauge h2-realm"><strong id="vTitle"></strong><span id="vValue"></span><i><b></b></i></button>
+      <div class="vStats"><span id="vStone"></span><span id="vAge"></span></div>
+      <button data-h="menu" aria-label="選單" class="vMenu"><i></i>選單</button>
+    </header>
+    <div class="vName">凡塵界<small>九霄</small></div>
+    <nav aria-label="隨身" class="vSide">${valleyQuick.map(([k,t,ic])=>
+      `<button ${k==='paths'?'data-t':'data-h'}="${k}"><i><img src="./img/icons/${ic}.webp" alt=""></i><b>${t}</b></button>`).join('')}</nav>
+    <button data-h="book" class="vBook">因果簿</button>
+    <aside class="vFlags">
+      <button data-sky="gate">${S.jyPend===1?'九幽去留':S.realm>=4&&!S.sky?.top?'飛升安頓':'界門'}</button>
+      ${moOn()?'<button data-h="tide">魔潮 '+(S.mo.end-S.m)+'月</button>':''}
+      ${canBreak()&&!capDone()&&!fateBlocked()?'<button data-h="break">突破</button>':capDone()||canBreak()?'<button data-t="path">晉境</button>':h2Alert().length?'<button data-t="path">近況</button>':''}
+    </aside>
+    <footer>
+      <div class="vStrip"><button data-h="log" id="vDate"></button><button data-h="all" id="vMind"></button></div>
+      <nav aria-label="修行行程">${valleyActions.map(([k,t],i)=>
+      `<button ${k==='sect'?'data-t':'data-h'}="${k}" style="--x:${-i*100}%"><img alt="" src="./mortal/scrolls.webp"><b>${t}</b></button>`).join('')}</nav>
+    </footer></section>`;
+  const view=$('valley');
+  const picture=view.querySelector('.vMountains');
+  picture.onerror=()=>{
+    picture.onerror=null;
+    view.classList.add('plain');
+    picture.src=realmArt().src;
+  };
+  view.querySelector('.vHero img').onerror=()=>view.classList.add('plain');
+  for(const img of view.querySelectorAll('.vSide img,footer img'))img.onerror=()=>img.hidden=true;
+  // 圖檔讀取可能早於事件註冊完成。
+  for(const img of view.querySelectorAll('img'))if(img.complete&&!img.naturalWidth)img.onerror?.();
+  const limit=need();
+  $('vTitle').textContent=rn()+(R().st[S.stage]||'');
+  $('vValue').textContent='修為 '+Math.floor(S.xw)+' / '+limit;
+  view.querySelector('.vGauge b').style.width=clamp(S.xw*100/limit,0,100)+'%';
+  $('vStone').textContent='靈石 '+fmtStones(S.stones);
+  $('vAge').textContent='壽元 '+$('age').textContent;
+  $('vDate').textContent=$('date').textContent;
+  $('vMind').textContent=hurt()?'負傷 '+S.inj+' 月':'心境 '+Math.round(S.xj);
+  const ready=canBreak();
+  view.classList.toggle('full',ready);
+  if(ready)$('vTitle').textContent+=' ›';
   if(h2Open)h2Draw();
   if(fate)S.flags.h2fate=1;
   else if(S.flags.h2fate&&!S.dead&&!$('modal').open){delete S.flags.h2fate;save();if(!h2Fate())h2Show('opened')}
@@ -274,6 +286,8 @@ const H2_SHEET={
   sect:h2Sect,
   bag:()=>['行囊',`靈石 ${fmtStones(S.stones)}`,h2Row('bag','bag','全部物品','丹藥・材料・雜物')+h2Row('art','art','法寶','裝備・本命')+h2Row('talent','talent','天賦',(S.talent||[]).length?`已覺醒 ${S.talent.length} 項`:'尚未覺醒')],
   menu:()=>{const pv=[...document.querySelectorAll('.acts [data-preview] button')];return ['選單',h2VerNo(),
+    '<div class="h2-grid">'+H2_TABS.filter(([k])=>k!=='sect').map(([k,t])=>'<button class="h2-tile" data-t="'+k+'">'+h2Ic(k)+'<b>'+(k==='world'&&h2Slim()?'坊市':t)+'</b><small>'+(h2Lock(k)||'')+'</small></button>').join('')+'</div>'+
+    (h2Slim()?'':h2Row('wt','wt','江湖委託',$('wtSub').textContent))+h2Row('','log','修仙紀事','此生經歷')+h2Row('','all','全部狀態','傷勢、加成與提醒')+
     h2Row('','save','存檔','切換角色、備份存檔碼')+h2Row('','help','玩法說明','各系統的規則')+h2Row('','ver','版本說明','這一版改了什麼')
     +(S.fate&&S.fate.id!=='free'&&S.fate.done?h2Row('','fate','主線紀錄','回顧本世執念'):'')
     +pv.map((b,i)=>h2Row('','pv-'+i,b.textContent,'只有測試站才有')).join('')
@@ -286,6 +300,15 @@ const H2_SHEET={
   opened:()=>['執念了結','新開放',h2New([['world','江湖','「坊市」變回「江湖」'],['wt','委託板','接江湖委託，賺靈石'],['rel','人際','遇過的人，好感都還記著'],['quest','任務','里程碑、九幽之謎']])+'<p class="h2-note">往後和自由問道一樣</p>'],
   tide:()=>['九幽魔潮',`剩 ${S.mo.end-S.m} 個月`,'<p class="h2-note">九幽之門的封印鬆動，魔物從北境裂口湧出。這段期間外出會遇到魔物攻村、小城求援；故人與師尊也可能負傷。守住的村、城越多，魔潮的後患越小。</p>']
 };
+  H2_SHEET.paths=()=>['山河地圖','選擇行程',
+    [['explore','歷練',AREAS],['tour','遊歷',TOURS]].map(([go,n,places])=>
+      h2Row('',go,n,places.filter(a=>a.ok()).map(a=>esc(a.n.split('・').pop())).join('、'))).join('')];
+  H2_SHEET.path=()=>['修行','每月修為 +'+h2Num(rate(true)),
+    (!FATE_OPEN&&S.fate&&S.fate.id!=='free'?'<p>執念入道重新製作中，此存檔可繼續遊玩。</p>':'')+'<div class="h2-low">'+h2Strip(h2Alert(),h2Ahe())+h2Panel()+h2LineHtml(h2Line())+'</div>'+
+    h2Row('','realm','境界一覽','境界與壽元')+h2Row('','log','修仙紀事','此生經歷')];
+  const valleyQuick=[['bag','行囊','bag'],['gf','功法','gf'],['quest','任務','quest'],['paths','地圖','world']];
+  const valleyActions=[['sec','閉關'],['explore','歷練'],['tour','遊歷'],['sect','宗門']];
+
 function h2SecOpts(){return S.realm>=5?[1,12,120,600,1200]:[1,12,36,60,120]}
 function h2Sec(){
   const O=h2SecOpts();if(!O.includes(h2Mo))h2Mo=12;
@@ -313,12 +336,15 @@ function h2Draw(){
   if(!mk||h2Open==='sect'&&!S.org||h2Open==='tide'&&!moOn()||h2Open==='guide'&&!$('xtAdvice').innerHTML||h2Open==='mile'&&!h2Mile()||h2Open==='goal'&&h2Goal()?.go!=='goal')return h2Hide();
   const [t,r,b]=mk(),top=s.querySelector('.h2-body')?.scrollTop||0,same=s.dataset.k===h2Open;
   s.dataset.k=h2Open;s.hidden=false;$('h2Dim').hidden=false;s.setAttribute('aria-label',t);
-  s.innerHTML=`<div class="h2-shd"><b>${t}</b><span>${r}</span></div><div class="h2-body">${b}</div><button type="button" class="h2-close" data-h="x">關閉</button>`;
+  s.innerHTML=`<div class="h2-shd"><b>${t}</b><span>${r}</span></div><div class="h2-body">${b}</div><button type="button" class="h2-close" data-h="x">${h2Parent?'返回選單':'關閉'}</button>`;
   if(same)s.querySelector('.h2-body').scrollTop=top;
   for(const e of $('h2Nav').children)e.classList.toggle('on',e.dataset.t===h2Open);
 }
-function h2Show(k){h2Open=k;h2Draw()}
-function h2Hide(){h2Open='';$('h2Sheet').hidden=true;$('h2Dim').hidden=true;for(const e of $('h2Nav').children)e.classList.remove('on')}
+function h2Show(k){
+  h2Parent=h2Open==='menu'&&H2_TABS.some(([id])=>id===k)?'menu':'';
+  h2Open=k;h2Draw()
+}
+function h2Hide(){h2Parent='';h2Open='';$('h2Sheet').hidden=true;$('h2Dim').hidden=true;for(const e of $('h2Nav').children)e.classList.remove('on')}
 
 /* 第二層頁面 */
 const h2Foot=(t='返回')=>`<div class="row"><button class="go" data-m="close">${t}</button></div>`;
@@ -381,7 +407,7 @@ const H2_GO={
 const H2_FREE=['me','book','log','all','talent','ver','realm','save','help','reset','old','hist'];
 function h2Go(k){
   if(!S||creating)return;
-  if(k==='x')return h2Hide();
+  if(k==='x')return h2Parent?h2Show(h2Parent):h2Hide();
   if(k==='menu'||k==='tide')return h2Show(k);
   if(S.dead&&!H2_FREE.includes(k)&&!k.startsWith('pv-'))return;
   const lk=h2Lock(k);if(lk)return h2Tip(lk);

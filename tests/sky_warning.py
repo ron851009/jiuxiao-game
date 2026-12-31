@@ -31,7 +31,8 @@ with sync_playwright() as pw:
   except Exception:
    print(p.locator('body').inner_text()[-410:])
    raise
- def go(k):click('[data-sky="'+k+'"]:visible')
+ from sky_nav import sky_go
+ def go(k):sky_go(p,click,k)
  def start(o=None):
   if o:p.evaluate("([k,s])=>localStorage.setItem(k,JSON.stringify(s))",[key,o])
   p.reload(wait_until='domcontentloaded',timeout=30000)
@@ -76,7 +77,7 @@ with sync_playwright() as pw:
  if 'repro' in sys.argv:
   run('wages','supply')
   assert state()['m']==261
-  check('已逾期');check('宗務堂 · 交差')
+  check('已逾期');check('宗務堂');check('交差')
   print('REPRO',screen()[:210],j()['stock'])
   go('sect');start();assert state()['stones']==300 and not j().get('job') and j()['merit']==0
   print('REPRO lost unpaid reward');sys.exit()
@@ -97,7 +98,7 @@ with sync_playwright() as pw:
  print('PASS voluntary expiration, reload, dismissal, 568x320')
  p.set_viewport_size({'width':360,'height':640})
  o=copy.deepcopy(ready);o['m']=259;start(o);run('wages','supply')
- assert state()['m']==260;check('宗務堂 · 交差')
+ assert state()['m']==260;check('宗務堂');check('交差')
  o=copy.deepcopy(ready);o['journey']['job']['done']=False;start(o);run('wages','supply')
  assert state()['m']==261;check('返堂撤單')
  print('PASS exactly due and unfinished')
@@ -208,7 +209,7 @@ with sync_playwright() as pw:
  q=p.context.new_page();q.set_default_timeout(6000)
  if not live:q.route('**/*',route)
  q.goto(base,wait_until='domcontentloaded',timeout=35000);q.locator('[data-cv=go]').tap()
- for k in ('wages','supply','deadline:pay'):q.locator('[data-sky="'+k+'"]').tap()
+ for k in ('menu','wages','supply','deadline:pay'):q.locator('[data-sky="'+k+'"]').tap()
  q.wait_for_function("key=>JSON.parse(localStorage.getItem(key)).stones===460",arg=key)
  go('deadline:pay')
  p.locator('[data-m=slotReload]').wait_for()

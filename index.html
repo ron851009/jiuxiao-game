@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.133"}
+html.jx-test{--jx-test:"-test.134"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -163,7 +163,7 @@ html.jx-test .foot::before{content:attr(data-test-note);display:block}
 .disciple .skyFrame main h2{margin:6px auto}
 .disciple .skyHero{padding-top:clamp(8px,10svh,90px)}
 .disciple .schoolTitle{font:bold 28px/1.6 serif;letter-spacing:.16em;color:#ffe7a7}
-.disciple .skyFrame button{border-color:#b9a47188;background:linear-gradient(145deg,#214957ed,#102934ed);color:#fff2d5}
+.disciple:not(.painted) .skyFrame button{border-color:#b9a47188;background:linear-gradient(145deg,#214957ed,#102934ed);color:#fff2d5}
 .disciple .skyFrame button:disabled{opacity:.7}
 .disciple .skyFrame .schoolMark{color:#ffde98;border-block:1px solid #d8bc7466;padding:8px 0}
 .disciple .skyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -309,6 +309,178 @@ body.cv-bg::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:no
 .card .chron .h2-chron{max-height:none;border-top:0}.h2-hist.mail-hist{max-height:none;font-size:14px;border:0}
 .card .h2-box p{margin:4px 0 10px}.card .h2-box small{font-size:13px;color:var(--dim)}.card .h2-box small.gold{color:var(--gold)}.card .h2-box .h2-sub{margin:6px 0}.card .h2-warn>small,.card .h2-warn>p{display:block}
 body:has(#jxSky:not([hidden])) #oldGate{display:none}
+html.jx-h2 body{background:#1a211b}
+html.jx-h2 #h2{--nav:max(8px,var(--safe-bot));max-width:min(100%,max(440px,58dvh));padding:0;min-height:0}
+html #h2Bg,html #h2Nav{display:none}
+#h2 .h2-sheet{max-height:calc(100dvh - var(--nav) - var(--safe-top) - 12px);padding-inline:max(14px,var(--safe-l),var(--safe-r))}
+.h2-sheet .h2-act .h2-hd{flex-wrap:wrap}
+#valley{
+  --ink:#392511;--paper:#fff1cf;--rim:#e8c68a;--gilt:#a68143;
+  --top:max(9px,var(--safe-top));--bt:max(12px,var(--safe-bot));
+  --kai:'Kaiti TC','STKaiti','KaiTi','Noto Serif CJK TC','Songti TC',serif;
+  height:100dvh;min-height:450px;position:relative;isolation:isolate;overflow:hidden;
+  background:#444630;color:var(--paper);font:600 15px/1.3 var(--kai);text-shadow:0 1px 3px #281704;
+}
+#valley:before,#valley:after{position:absolute;inset:0;pointer-events:none;content:""}
+#valley:before{z-index:-1;background:linear-gradient(#16231ede,transparent 14%,transparent 70%,#151e15ad);box-shadow:inset 0 0 35px #3f240b55}
+#valley:after{inset:4px;border:1px solid #f4d698a6;border-radius:18px;box-shadow:inset 0 0 0 2px #66422055,0 0 0 3px #21130680}
+.vMountains{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.vHero{position:absolute;bottom:24%;height:31%;left:35%;transform:translateX(-60%);pointer-events:none}
+.vHero:before{content:"";position:absolute;bottom:-1%;left:32%;width:54%;height:6%;background:radial-gradient(ellipse,#291803bb,transparent 69%)}
+.vHero img{position:relative;height:100%;display:block;filter:drop-shadow(1px 2px 1px #35230d40)}
+.plain .vHero{display:none}
+#h2 #valley button{position:relative;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;text-align:center;text-shadow:inherit;min-height:44px}
+#h2 #valley button:active{filter:brightness(.82);transform:translateY(1px)}
+#valley header{display:grid;position:absolute;inset:var(--top) 3% auto;grid-template-columns:12% 1fr 32% 44px;gap:5px;align-items:center}
+#h2 #valley .portrait{width:100%;aspect-ratio:1;min-height:0;border-radius:50%;background:#f4ddae url(./mortal/scrolls.webp) left 10%/400% 132%;border:2px solid #f1d598;box-shadow:0 0 0 2px #57421b,0 2px 8px #291a0b}
+#h2 #valley .vGauge{display:grid;text-align:left;gap:2px;justify-content:stretch;text-shadow:0 1px 4px #0c140f,0 0 4px #121707}
+.vGauge strong{letter-spacing:.06em;font-size:clamp(16px,4.8vw,21px)}
+.vGauge span{overflow:hidden;text-overflow:ellipsis;font:600 clamp(11px,2.96vw,14px)/1.35 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vGauge i{display:block;background:#18180e;height:7px;border:1px solid #c8a768;border-radius:6px;overflow:hidden}
+.vGauge b{display:block;height:100%;background:linear-gradient(#fff8ae,#d89c3b)}
+#valley.full .vGauge strong{color:#fff2a6;font-size:15px}
+.vStats{display:grid;gap:3px;font-size:clamp(12px,3.4vw,15px);font-variant-numeric:tabular-nums}
+.vStats span,.vMenu,.vBook,.vStrip{background:linear-gradient(105deg,#1e2b21ec,#45341cd9)!important;box-shadow:0 1px 4px #24140370,inset 0 0 0 1px var(--rim);border-radius:20px}
+.vStats span{padding:4px 1px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#h2 #valley .vMenu{font-size:12px;flex-direction:column;gap:6px;border-radius:12px}
+.vMenu i{width:17px;height:2px;background:currentColor;box-shadow:0 5px,0 -5px}
+.vName{display:flex;align-items:center;white-space:nowrap;position:absolute;top:max(calc(var(--top) + 63px),12.4%);left:10%;font:900 clamp(36px,min(11.4vw,5.95dvh),62px)/1.12 var(--kai);letter-spacing:.05em;color:#32200f;text-shadow:0 0 2px white,0 0 9px #ffefd7,0 0 16px #ffefd7;transform:rotate(-4deg) skew(-6deg)}
+.vName small{font-size:12px;display:inline-block;vertical-align:middle;writing-mode:vertical-rl;padding:3px 1px;letter-spacing:1px;background:#9e351d;color:#fff0dc;border-radius:3px;box-shadow:0 0 0 1px #fffbdf;text-shadow:none}
+.vSide{position:absolute;left:3%;top:max(27%,calc(var(--top) + 105px));display:grid;gap:clamp(3px,1.25dvh,15px)}
+#h2 #valley .vSide button{flex-direction:column;width:clamp(47px,14vw,68px);gap:1px}
+.vSide i{display:grid;place-items:center;width:clamp(31px,5.3dvh,50px);aspect-ratio:1;position:relative}
+.vSide i:before{content:"";position:absolute;inset:4%;background:linear-gradient(130deg,#665234,#192319 70%);border:1px solid var(--rim);box-shadow:0 0 0 2px #493316bb,0 3px 8px #311b06a3,inset 0 0 0 2px #86693c;border-radius:8px;transform:rotate(45deg)}
+.vSide img{width:94%;position:relative;filter:drop-shadow(0 1px 2px #100900)}
+.vSide b{position:relative;letter-spacing:.1em;text-indent:.1em;font-size:clamp(13px,1.95dvh,18px);text-shadow:0 1px 2px black,0 0 5px #0b1007;background:radial-gradient(ellipse,#221707e6 38%,#362714a8 56%,transparent 73%);width:127%;padding:3px 0}
+#h2 #valley .vBook{position:absolute;right:3.7%;top:27%;writing-mode:vertical-rl;min-width:44px;padding:12px 7px;letter-spacing:.2em;font-size:15px;box-shadow:0 0 0 1px #4a3210,inset 0 0 0 1px #eac687,inset 0 0 0 4px #43341e}
+#valley footer{position:absolute;inset:auto 3.2% var(--bt);display:grid;gap:clamp(3px,.8dvh,12px)}
+.vStrip{display:flex;align-items:center;justify-self:center;max-width:100%;padding:0 12px;position:relative}
+.vStrip:before,.vStrip:after{content:'◆';font-size:10px;color:#edcd81}
+#h2 #valley .vStrip button{font-size:clamp(12px,3.45vw,15px);padding:0 8px;min-height:42px;white-space:nowrap}
+.vStrip button+button:before{position:absolute;left:0;background:#d5b777;width:1px;height:12px;content:""}
+#valley footer nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2%}
+#h2 #valley footer nav button{height:clamp(70px,min(14.5dvh,30vw),146px);overflow:hidden;background:#f3d9a6;border-radius:27% 9% 27% 9% / 17% 10% 17% 10%;box-shadow:0 0 0 1px #614321,0 3px 7px #271b12b0,inset 0 0 0 1.5px #fff1c5,inset 0 0 0 3px #ad8346,inset 0 -4px 12px #70431c88}
+#valley footer nav img{position:absolute;inset:0 auto 0 var(--x);height:100%;width:400%;max-width:none;pointer-events:none}
+#valley footer nav b{position:absolute;top:56%;color:var(--ink);font-size:clamp(18px,min(6vw,3.2dvh),30px);letter-spacing:.13em;text-indent:.13em;text-shadow:0 1px 1px #fff9d7}
+@media(max-height:620px){
+  .vName{top:calc(var(--top) + 60px);font-size:31px}.vSide{top:25%;gap:1px}
+  .vSide i{width:29px}#valley footer{gap:3px}.vSide b{font-size:12px}
+}
+@media(min-aspect-ratio:6/5){
+  html.jx-h2 #h2{max-width:100%}
+  #valley{min-height:304px;--l:max(11px,var(--safe-l));--r:max(11px,var(--safe-r));--bt:max(9px,var(--safe-bot))}
+  .vMountains{object-fit:cover;object-position:50% 68%}
+  .vHero{height:56%;bottom:6%;left:39%}
+  #valley:before{background:linear-gradient(#172215cb,transparent 28%,transparent 78%,#120d01aa)}
+  #valley header{inset:var(--top) var(--r) auto var(--l);grid-template-columns:44px 1fr auto 44px;gap:10px}
+  #h2 #valley .vGauge{max-width:188px} .vGauge strong{font-size:16px}.vGauge span{font-size:12px}
+  .vStats{display:flex;gap:6px;font-size:13px}.vStats span{padding:6px 10px}
+  .vName{left:max(14%,calc(var(--l) + 70px));top:25%;font-size:clamp(28px,9dvh,49px)}
+  .vSide{left:var(--l);top:21%;bottom:3%;gap:1px}
+  .vSide i{width:min(8.8dvh,42px)}.vSide b{font-size:13px}
+  #h2 #valley .vBook{top:26%;right:var(--r);font-size:13px}
+  #valley footer{inset:auto var(--r) var(--bt) auto;width:min(48%,420px);gap:5px}
+  #h2 #valley footer nav button{height:clamp(68px,25dvh,120px)}
+  #valley footer nav b{font-size:clamp(15px,5.2dvh,24px)}
+  #h2 #valley .vStrip button{font-size:13px}
+}
+#valley .vGauge span,#valley .vStats span,#valley .vStrip button{font-variant-numeric:tabular-nums}
+#valley .vStrip button{overflow:hidden;text-overflow:ellipsis}
+#h2 .h2-sheet .h2-grid button{text-align:center}
+@media(max-width:350px){
+  #valley header{grid-template-columns:36px 1fr 32% 42px;gap:3px}
+  #valley .vGauge span{font-size:10px}
+  #valley .vStats span{font-size:11px}
+}
+@media(max-height:540px) and (orientation:portrait){
+  #valley .vHero{bottom:27%}
+  #valley .vSide{top:26%}
+  #valley .vSide i{width:25px}
+  #h2 #valley footer nav button{height:62px}
+  #h2 #valley .vStrip button{min-height:32px}
+}
+
+#h2 #h2Main{padding:0;display:block}
+#h2 #valley button{color:inherit;font-family:inherit}
+#h2 #valley .vGauge{width:auto;min-width:0;line-height:1.22;flex-direction:initial}
+#valley .vGauge span{display:block;min-width:0}
+#valley .vFlags{position:absolute;top:46%;right:3%;display:grid;gap:4px}
+#h2 #valley .vFlags button{min-width:48px;background:#17281ddd;border:1px solid #e5c883;border-radius:12px;padding:3px 6px;font-size:14px}
+#h2 #valley .vFlags button:not(:first-child){background:#602315e8}
+@media(min-aspect-ratio:6/5){#valley .vFlags{top:30%;right:max(16%,80px);display:flex}}
+@media(max-height:580px) and (orientation:portrait){#valley .vFlags{top:48%}#h2 #valley .vFlags button{min-height:35px}#h2 #valley .vBook{top:25%}}
+
+#jxSky.painted{--jade:#0e3541;--gold:#edcf91;--lit:#ffe4ac;--ink:#081c2b;background:var(--ink);font-family:'Kaiti TC',STKaiti,'Noto Serif CJK TC',serif}
+#jxSky.painted.sky2{--jade:#3b3154;--ink:#15142f;--gold:#f1ca7f}
+.painted .skyFrame{background:linear-gradient(#02091b44,var(--ink) 470px),var(--scene) center top/100% auto no-repeat,var(--ink);padding-top:max(5px,var(--safe-top))}
+.painted .skyFrame header{position:sticky;top:0;z-index:3;padding:6px;gap:3px;background:linear-gradient(100deg,var(--ink),var(--jade),var(--ink));border-block:1px solid #e4c17192;color:var(--gold)}
+.painted .skyFrame header button{padding:6px;min-width:65px}
+.painted .skyFrame main{background:linear-gradient(140deg,#061422e8,#051826ed 50%,var(--ink));border:1px solid #f5d6a28c;box-shadow:0 4px 20px #0006,inset 0 0 0 4px #e2ce8a10;border-radius:18px;padding:12px 14px;overflow-wrap:anywhere;margin-top:clamp(8px,7dvh,70px)}
+.painted .skyFrame main h2{font:700 22px/1.5 serif;text-align:center;margin:6px 0 12px;padding:0 0 7px;border-bottom:1px solid #efd28470}
+.painted .skyFrame main h3{color:var(--gold);margin:18px 0 7px}
+.painted .skyFrame main button{background:linear-gradient(156deg,var(--jade),var(--ink));border-color:#e4c38191;color:#fff4d4;box-shadow:inset 0 0 0 2px #fac9840a;margin:8px auto;overflow-wrap:anywhere}
+.painted main button:is([data-sky="pay"],[data-sky="road"],[data-sky^="place:"],[data-sky^="make:"],[data-sky="errand"],[data-sky="deadline:pay"]):enabled{border-color:var(--gold);background:linear-gradient(166deg,#346260,var(--jade));font-weight:700}
+.painted .skyFrame main button:disabled{opacity:.74;border-color:#80858a80;background:#0a1622}
+.realmTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.painted .skyFrame .realmTiles button{margin:0;display:grid;justify-items:center;gap:2px;align-content:center;padding:7px 3px}
+.realmTiles img{height:36px}.realmTiles small{color:var(--gold)}
+.painted[data-page=arts] .realmTiles img{height:65px}
+.painted[data-page=friends] main [data-sky^="meet"]{min-height:78px;padding-left:60px;background:url(./img/icons/rel.webp) 12px center/39px no-repeat,linear-gradient(130deg,var(--jade),var(--ink));text-align:left}
+.painted[data-page=deadline] .skyFrame main{margin-top:0}
+#jxSky.painted[data-page=vista] .skyFrame{height:100dvh;min-height:460px;max-width:520px;padding:0 0 max(9px,var(--safe-bot));display:grid;grid-template-rows:1fr auto;isolation:isolate;background:radial-gradient(ellipse at bottom,var(--jade),var(--ink));overflow:hidden;border:1px solid #f3d49287}
+.vista{position:relative;min-height:0;background:linear-gradient(180deg,#020e20eb,transparent 26%,transparent 87%,var(--ink)),radial-gradient(ellipse 64% 44% at 13% 22%,#061828ed,transparent),var(--scene) center /100% 100% no-repeat}
+.vista,.realmDock{font-weight:700;color:#fff2d7;text-shadow:0 2px 4px #001322,0 0 5px #001322}
+.painted :where(.vista,.realmDock) button{display:block;font:inherit;line-height:1.22;color:inherit;text-shadow:inherit;background:none;border:0;padding:0;min-width:0;min-height:44px}
+.painted button:active:enabled{filter:brightness(1.24)}
+.painted .ribbon{padding:max(7px,var(--safe-top)) 2.8% 0;display:grid;grid-template-columns:minmax(0,1fr) 32% 44px;gap:7px;align-items:center}
+.painted .realmGauge{display:grid;grid-template-columns:clamp(33px,11vw,52px) minmax(0,1fr);align-items:center;column-gap:6px;text-align:left}
+.realmGauge i{grid-row:1/4;background:url(./img/realms/cards.webp) left center/300% 100%;width:100%;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--gold);box-shadow:0 0 8px #a6d5f5ad}
+.realmGauge strong{font-size:clamp(16px,4.6vw,22px);letter-spacing:.06em}
+.realmGauge small,.ribbon span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(11px,3vw,14px)/1.5 system-ui;text-shadow:0 1px 3px #000}
+.realmGauge em{height:6px;border-radius:8px;background:#010711;border:1px solid var(--gold);overflow:hidden}
+.realmGauge em b{display:block;height:100%;background:linear-gradient(#f5fdff,#46d5e6)}
+.sky2 .realmGauge em b{background:#fed677}
+.ribbon{box-sizing:border-box}
+.ribbon span,.painted .realmMore,.painted .realmNote{display:block;background:#06182ade;border:1px solid var(--gold);border-radius:20px;text-align:center;padding:1px}
+.ribbon span+span{margin-top:4px}
+.painted .realmMore{border-radius:12px;font-size:13px}.painted .realmNote{min-width:54px}.painted .realmGauge{min-height:48px}.painted .realmTools button{min-height:48px}.painted .realmTools img{box-shadow:0 0 0 2px #071929,0 0 0 3px #eed39861}
+.realmMore b{display:block;font-size:19px;line-height:1.05}
+.inscription{display:grid;justify-items:center;gap:4px;width:max-content;margin:clamp(5px,1.3dvh,18px) 0 0 6%;line-height:1.18}
+.inscription strong{font-size:clamp(32px,min(11vw,5.7dvh),56px);letter-spacing:.09em;transform:skew(-8deg) rotate(-3deg);font-family:STKaiti,'Kaiti TC',serif}
+.inscription b{font-size:clamp(20px,6vw,32px);letter-spacing:.12em}
+.inscription span,.inscription small{font-size:clamp(13px,3.45vw,17px);background:#031628b8;color:#ffe9bc;border-block:1px solid #ecc98bbb;padding:3px 8px}
+.inscription span{border:1px solid var(--gold);border-radius:16px 2px;padding:3px 16px}
+.painted .realmNote{position:absolute;bottom:4%;right:3%;font-size:14px;padding:5px 10px;border-color:#ffdd9d99}
+.painted .realmNote.fresh{left:3%;width:94%;text-align:left;line-height:1.5;font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;border-radius:12px;background:#031527ed}
+.realmDock{padding:0 2.6%;display:grid;gap:clamp(7px,1.45dvh,16px);align-content:center}
+.painted .realmOrder{display:flex;position:relative;align-items:center;justify-content:space-evenly;gap:3%;border:2px solid var(--gold);border-radius:18px 6px;background:linear-gradient(130deg,#19545add,var(--jade),#17565b);padding:5px 3%;min-height:clamp(48px,7.4dvh,78px);box-shadow:inset 0 0 0 2px #082031,inset 0 0 0 3px #edcc88a8,0 2px 9px #000a}
+.sky2 .realmOrder{background:linear-gradient(120deg,#735336,#382648,#704327)}
+.realmOrder:before,.realmOrder:after{content:"❖";position:absolute;top:50%;transform:translateY(-50%);color:var(--gold);font:12px serif}.realmOrder:before{left:-5px}.realmOrder:after{right:-5px}.realmOrder img{width:13%;max-height:6dvh;object-fit:contain}
+.realmOrder b{font-size:clamp(20px,min(6.7vw,3.7dvh),34px);white-space:nowrap}
+.realmOrder span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-left:1px solid var(--gold);padding-left:3%;font-size:clamp(14px,3.7vw,18px);flex:1;overflow-wrap:anywhere}
+.realmOrder em{font:30px/1 serif;color:var(--gold)}
+.triptych,.realmTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%}
+.painted .triptych button{height:clamp(80px,min(36vw,18.6dvh),190px);background:linear-gradient(transparent 32%,var(--jade) 95%),url(./img/realms/cards.webp) var(--art) center/300% 100%,var(--jade);border:2px solid var(--gold);box-shadow:inset 0 0 0 2px #ffda8d4d,0 4px 8px #03091887;border-radius:22px 9px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:4%}
+.triptych b{font-size:clamp(21px,min(6.3vw,3.6dvh),34px);letter-spacing:.09em}
+.triptych small{min-height:1.25em;font-size:clamp(12px,3.05vw,15px)}
+.realmTools{grid-template-columns:repeat(5,1fr);border-top:1px solid #cda7617d;padding-top:clamp(4px,1dvh,12px)}
+.realmTools img{box-sizing:border-box;display:block;margin:0 auto 3px;border:1px solid #eed398cc;background:radial-gradient(#3f6068aa,#061729c4);border-radius:50%;width:clamp(35px,6.3dvh,65px);padding:2px}
+.realmTools b{font-size:clamp(15px,4vw,21px)}
+@media(max-height:600px){
+.inscription{gap:1px;margin:5px 0 0 4%}.inscription small,.inscription span{font-size:12px;padding:2px 6px}.inscription strong{font-size:27px}.inscription b{font-size:17px}.painted .realmNote{bottom:2%}
+.painted .skyFrame main{margin-top:0}
+}
+@media(min-aspect-ratio:6/5){
+#jxSky.painted[data-page=vista] .skyFrame{width:100%;max-width:1100px;min-height:305px;grid-template-columns:47% 53%;grid-template-rows:1fr;padding:0 max(5px,var(--safe-r)) 0 max(0px,var(--safe-l))}
+.painted .vista{background-size:100% 100%}.realmDock{gap:2.4dvh;padding:5px 2% max(5px,var(--safe-bot))}
+.painted .triptych button{height:clamp(80px,33dvh,185px)}
+.painted .ribbon{position:absolute;left:100%;width:112%;padding:0 2%;height:17%;grid-template-columns:minmax(0,1fr) 30% 44px;gap:4px}
+.realmGauge i{display:none}.painted .realmGauge{min-height:43px}.painted .realmGauge{grid-template-columns:1fr}.realmGauge small,.ribbon span{font-size:10px}.ribbon span+span{margin-top:1px}
+.realmDock{padding-top:17dvh}.realmOrder b{font-size:18px}.realmOrder span{font-size:13px}.realmTools img{width:31px}.realmTools b{font-size:14px}
+.painted .realmOrder{min-height:46px}.realmOrder img{max-height:33px}
+.inscription{margin-top:max(12px,var(--safe-top))}.realmTools{padding-top:4px}
+}
+
 #bNewHome{border-color:var(--gold2);color:var(--gold)}
 </style>
 <main id="h2" hidden>
@@ -781,7 +953,7 @@ body:has(#jxSky:not([hidden])) #oldGate{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="玄靈衝關負傷後，選好療傷月數才會提醒派令是否逾期。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.136</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="三界首頁換新。凡塵界點修為查看修行，玄靈界由宗務堂接令，九霄界依道途指引前行。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.137</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 
@@ -45316,6 +45488,7 @@ Object.assign(OH,{
 /* ===== V17.6.41：新首頁與第一層選單。只負責顯示與導覽，規則都沿用原有函式。舊首頁保留在 .wrap，可從選單切回 ===== */
 const H2_KEY='jx_home';
 let h2On=(()=>{try{return window.localStorage.getItem(H2_KEY)!=='old'}catch{return true}})();
+let h2Parent='';
 let h2Open='',h2Mo=12;
 const H2_ART=['mortal','lianqi','zhuji','jindan','yuanying','huashen','lianxu'];
 /* 主圖依種族、性別、境界選圖；人族男性與缺種族性別的舊存檔用原本那組。
@@ -45513,40 +45686,51 @@ function h2Render(){
   document.documentElement.classList.toggle('jx-h2',h2On);
   const root=$('h2');root.hidden=!h2On;
   if(!h2On||!S)return;
-  const n=need(),rt=rate(true),A=h2Alert(),L=h2Line(),ahe=h2Ahe(),x=S.log[0];
-  const A0=realmArt(),art=A0.src,own=!!A0.mask,im=$('h2Art');
-  // 圖沒載到就退回原本那組，不留破圖
-  im.onerror=()=>{const a=realmArt();if(a.mask&&im.getAttribute('src')===a.src){artBad.add(a.n);h2Render()}};
-  if(im.getAttribute('src')!==art)im.src=art;artNext();
-  // 快突破：大境界前修為九成起淡淡漩渦，修滿全亮；元嬰衝化神另加天雷
-  const full=atNeck(),near=lastStage()&&(full||S.xw>=n*.9)&&!S.dead,bg=$('h2Bg');
-  bg.className='h2-bg'+(near?` fx r${S.realm}${full?' full':''}`:'')+(own?' own':'');
-  // 直式圖：裁切位置與漩渦中心換算成主圖區的比例（主圖區高 1340/1170 倍寬）
-  if(own){const H=1340/1170,V=1280/720;bg.style.setProperty('--ay',A0.y+'%');bg.style.setProperty('--vt',`${((A0.cy/100*V-(V-H)*A0.y/100)/H*100-44.5).toFixed(1)}%`);bg.style.setProperty('--vl',(A0.cx-51)+'%')}
-  if(near){
-    for(const e of bg.querySelectorAll('img[data-src]')){if(e.id==='h2Bolt'&&S.realm!==4)continue;e.src=e.dataset.src;e.removeAttribute('data-src')}
-    const fg=$('h2Fig').style,mk=own?`url("${A0.mask}")`:'';fg.backgroundImage=`url("${art}")`;fg.webkitMaskImage=fg.maskImage=mk;
-  }
-  $('h2Main').innerHTML=`<header class="h2-top"><button type="button" class="h2-who" data-h="me"><b>${esc(S.name)}<i>›</i></b><small>${$('date').textContent}</small>${h2TestTag()?`<small class="h2-testver">測試版 ${h2VerNo()}</small>`:''}</button>
-    <div class="h2-coins"><span class="h2-st">靈石 <b>${fmtStones(S.stones)}</b></span><button type="button" data-h="book" class="bk-go">因果簿</button></div>
-    <button type="button" class="h2-sq" data-h="log" aria-label="紀事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6C9 4.6 6.500 4 3 4v14c3.500 0 6 .6 8 2zM13 6c2-1.400 4.500-2 8-2v14c-3.500 0-6 .6-8 2z"/></svg></button>
-    <button type="button" class="h2-sq" data-h="menu" aria-label="選單"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v1.800H4zM4 11.100h16v1.800H4zM4 16.200h16V18H4z"/></svg></button></header>
-    <button class="skyLink" data-sky="gate">${S.jyPend===1?"九幽之後 · 選擇去留":S.realm>=4&&!S.sky?.top?"飛升安頓":"凡塵界 · 界門"} ›</button>
-    ${!FATE_OPEN&&S.fate&&S.fate.id!=='free'?'<p class="h2-fnote">執念入道重新製作中，此存檔可繼續遊玩</p>':''}
-    ${moOn()?`<button type="button" class="h2-tide" data-h="tide">九幽魔潮・剩 ${S.mo.end-S.m} 個月 ›</button>`:''}
-    <div class="h2-low"><button type="button" class="h2-realm" data-h="realm"><span><b>${rn()}</b><i>${esc($('stage').textContent)}</i></span><span class="h2-xw"><small class="${hurt()?'r':''}">每月 +${h2Num(rt)}</small>${Math.floor(S.xw)} / ${n}</span></button>
-    <div class="h2-bar"><i style="width:${clamp(S.xw/n*100,0,100)}%"></i></div>
-    <div class="h2-sub"><span>年歲／壽元 <b class="${lifeLeft()<=120?'r':''}">${$('age').textContent}</b></span><span>心境 <b class="${S.xj>=80?'g':S.xj<50?'r':''}">${Math.round(S.xj)}</b></span></div>
-    ${h2Strip(A,ahe)}
-    ${h2LineHtml(L)}
-    ${h2Panel()}
-    <button type="button" class="h2-log" id="h2Log" data-h="log"><i>紀事</i><span>${esc(x?tierRecord(x.s):'')}</span><em>全部 ›</em></button></div>`;
-  const fate=h2Slim(),dot={world:!fate&&(h2Urgent()||visitPending().length>0||!!h2WtDue()),sect:!!(S.org&&(masterCrisis()||h2Mentor()))};
-  $('h2Nav').innerHTML=H2_TABS.map(([k,t])=>{const m=k==='world'&&fate;return `<button type="button" data-t="${k}" class="${h2Lock(k)?'lock':h2Open===k?'on':''}">${h2Ic(m?'shop':k)}<span>${m?'坊市':t}</span>${h2Lock(k)?H2_KEYHOLE:dot[k]?'<u aria-label="有事待處理"></u>':''}</button>`}).join('');
-  const hd=root.querySelector('.h2-act .h2-hd');if(hd.scrollWidth>hd.clientWidth)hd.classList.add('two');
-  // 紀事放得下、主圖也還露得夠才出現
-  root.classList.remove('tight');const lg=$('h2Log');lg.hidden=!x;if(x&&(root.scrollHeight>innerHeight+1||root.querySelector('.h2-realm').getBoundingClientRect().top+scrollY<innerHeight*.39))lg.hidden=true;
-  if(root.scrollHeight>innerHeight+1)root.classList.add('tight');
+  const fate=h2Slim();
+  $('h2Main').innerHTML=`<section id="valley"><img class="vMountains" alt="" src="./mortal/valley.webp" fetchpriority="high">
+    <div class="vHero"><img alt="" src="./mortal/traveller.webp"></div>
+    <header>
+      <button data-h="me" class="portrait" aria-label="人物資料"></button>
+      <button data-t="path" class="vGauge h2-realm"><strong id="vTitle"></strong><span id="vValue"></span><i><b></b></i></button>
+      <div class="vStats"><span id="vStone"></span><span id="vAge"></span></div>
+      <button data-h="menu" aria-label="選單" class="vMenu"><i></i>選單</button>
+    </header>
+    <div class="vName">凡塵界<small>九霄</small></div>
+    <nav aria-label="隨身" class="vSide">${valleyQuick.map(([k,t,ic])=>
+      `<button ${k==='paths'?'data-t':'data-h'}="${k}"><i><img src="./img/icons/${ic}.webp" alt=""></i><b>${t}</b></button>`).join('')}</nav>
+    <button data-h="book" class="vBook">因果簿</button>
+    <aside class="vFlags">
+      <button data-sky="gate">${S.jyPend===1?'九幽去留':S.realm>=4&&!S.sky?.top?'飛升安頓':'界門'}</button>
+      ${moOn()?'<button data-h="tide">魔潮 '+(S.mo.end-S.m)+'月</button>':''}
+      ${canBreak()&&!capDone()&&!fateBlocked()?'<button data-h="break">突破</button>':capDone()||canBreak()?'<button data-t="path">晉境</button>':h2Alert().length?'<button data-t="path">近況</button>':''}
+    </aside>
+    <footer>
+      <div class="vStrip"><button data-h="log" id="vDate"></button><button data-h="all" id="vMind"></button></div>
+      <nav aria-label="修行行程">${valleyActions.map(([k,t],i)=>
+      `<button ${k==='sect'?'data-t':'data-h'}="${k}" style="--x:${-i*100}%"><img alt="" src="./mortal/scrolls.webp"><b>${t}</b></button>`).join('')}</nav>
+    </footer></section>`;
+  const view=$('valley');
+  const picture=view.querySelector('.vMountains');
+  picture.onerror=()=>{
+    picture.onerror=null;
+    view.classList.add('plain');
+    picture.src=realmArt().src;
+  };
+  view.querySelector('.vHero img').onerror=()=>view.classList.add('plain');
+  for(const img of view.querySelectorAll('.vSide img,footer img'))img.onerror=()=>img.hidden=true;
+  // 圖檔讀取可能早於事件註冊完成。
+  for(const img of view.querySelectorAll('img'))if(img.complete&&!img.naturalWidth)img.onerror?.();
+  const limit=need();
+  $('vTitle').textContent=rn()+(R().st[S.stage]||'');
+  $('vValue').textContent='修為 '+Math.floor(S.xw)+' / '+limit;
+  view.querySelector('.vGauge b').style.width=clamp(S.xw*100/limit,0,100)+'%';
+  $('vStone').textContent='靈石 '+fmtStones(S.stones);
+  $('vAge').textContent='壽元 '+$('age').textContent;
+  $('vDate').textContent=$('date').textContent;
+  $('vMind').textContent=hurt()?'負傷 '+S.inj+' 月':'心境 '+Math.round(S.xj);
+  const ready=canBreak();
+  view.classList.toggle('full',ready);
+  if(ready)$('vTitle').textContent+=' ›';
   if(h2Open)h2Draw();
   if(fate)S.flags.h2fate=1;
   else if(S.flags.h2fate&&!S.dead&&!$('modal').open){delete S.flags.h2fate;save();if(!h2Fate())h2Show('opened')}
@@ -45589,6 +45773,8 @@ const H2_SHEET={
   sect:h2Sect,
   bag:()=>['行囊',`靈石 ${fmtStones(S.stones)}`,h2Row('bag','bag','全部物品','丹藥・材料・雜物')+h2Row('art','art','法寶','裝備・本命')+h2Row('talent','talent','天賦',(S.talent||[]).length?`已覺醒 ${S.talent.length} 項`:'尚未覺醒')],
   menu:()=>{const pv=[...document.querySelectorAll('.acts [data-preview] button')];return ['選單',h2VerNo(),
+    '<div class="h2-grid">'+H2_TABS.filter(([k])=>k!=='sect').map(([k,t])=>'<button class="h2-tile" data-t="'+k+'">'+h2Ic(k)+'<b>'+(k==='world'&&h2Slim()?'坊市':t)+'</b><small>'+(h2Lock(k)||'')+'</small></button>').join('')+'</div>'+
+    (h2Slim()?'':h2Row('wt','wt','江湖委託',$('wtSub').textContent))+h2Row('','log','修仙紀事','此生經歷')+h2Row('','all','全部狀態','傷勢、加成與提醒')+
     h2Row('','save','存檔','切換角色、備份存檔碼')+h2Row('','help','玩法說明','各系統的規則')+h2Row('','ver','版本說明','這一版改了什麼')
     +(S.fate&&S.fate.id!=='free'&&S.fate.done?h2Row('','fate','主線紀錄','回顧本世執念'):'')
     +pv.map((b,i)=>h2Row('','pv-'+i,b.textContent,'只有測試站才有')).join('')
@@ -45601,6 +45787,15 @@ const H2_SHEET={
   opened:()=>['執念了結','新開放',h2New([['world','江湖','「坊市」變回「江湖」'],['wt','委託板','接江湖委託，賺靈石'],['rel','人際','遇過的人，好感都還記著'],['quest','任務','里程碑、九幽之謎']])+'<p class="h2-note">往後和自由問道一樣</p>'],
   tide:()=>['九幽魔潮',`剩 ${S.mo.end-S.m} 個月`,'<p class="h2-note">九幽之門的封印鬆動，魔物從北境裂口湧出。這段期間外出會遇到魔物攻村、小城求援；故人與師尊也可能負傷。守住的村、城越多，魔潮的後患越小。</p>']
 };
+  H2_SHEET.paths=()=>['山河地圖','選擇行程',
+    [['explore','歷練',AREAS],['tour','遊歷',TOURS]].map(([go,n,places])=>
+      h2Row('',go,n,places.filter(a=>a.ok()).map(a=>esc(a.n.split('・').pop())).join('、'))).join('')];
+  H2_SHEET.path=()=>['修行','每月修為 +'+h2Num(rate(true)),
+    (!FATE_OPEN&&S.fate&&S.fate.id!=='free'?'<p>執念入道重新製作中，此存檔可繼續遊玩。</p>':'')+'<div class="h2-low">'+h2Strip(h2Alert(),h2Ahe())+h2Panel()+h2LineHtml(h2Line())+'</div>'+
+    h2Row('','realm','境界一覽','境界與壽元')+h2Row('','log','修仙紀事','此生經歷')];
+  const valleyQuick=[['bag','行囊','bag'],['gf','功法','gf'],['quest','任務','quest'],['paths','地圖','world']];
+  const valleyActions=[['sec','閉關'],['explore','歷練'],['tour','遊歷'],['sect','宗門']];
+
 function h2SecOpts(){return S.realm>=5?[1,12,120,600,1200]:[1,12,36,60,120]}
 function h2Sec(){
   const O=h2SecOpts();if(!O.includes(h2Mo))h2Mo=12;
@@ -45628,12 +45823,15 @@ function h2Draw(){
   if(!mk||h2Open==='sect'&&!S.org||h2Open==='tide'&&!moOn()||h2Open==='guide'&&!$('xtAdvice').innerHTML||h2Open==='mile'&&!h2Mile()||h2Open==='goal'&&h2Goal()?.go!=='goal')return h2Hide();
   const [t,r,b]=mk(),top=s.querySelector('.h2-body')?.scrollTop||0,same=s.dataset.k===h2Open;
   s.dataset.k=h2Open;s.hidden=false;$('h2Dim').hidden=false;s.setAttribute('aria-label',t);
-  s.innerHTML=`<div class="h2-shd"><b>${t}</b><span>${r}</span></div><div class="h2-body">${b}</div><button type="button" class="h2-close" data-h="x">關閉</button>`;
+  s.innerHTML=`<div class="h2-shd"><b>${t}</b><span>${r}</span></div><div class="h2-body">${b}</div><button type="button" class="h2-close" data-h="x">${h2Parent?'返回選單':'關閉'}</button>`;
   if(same)s.querySelector('.h2-body').scrollTop=top;
   for(const e of $('h2Nav').children)e.classList.toggle('on',e.dataset.t===h2Open);
 }
-function h2Show(k){h2Open=k;h2Draw()}
-function h2Hide(){h2Open='';$('h2Sheet').hidden=true;$('h2Dim').hidden=true;for(const e of $('h2Nav').children)e.classList.remove('on')}
+function h2Show(k){
+  h2Parent=h2Open==='menu'&&H2_TABS.some(([id])=>id===k)?'menu':'';
+  h2Open=k;h2Draw()
+}
+function h2Hide(){h2Parent='';h2Open='';$('h2Sheet').hidden=true;$('h2Dim').hidden=true;for(const e of $('h2Nav').children)e.classList.remove('on')}
 
 /* 第二層頁面 */
 const h2Foot=(t='返回')=>`<div class="row"><button class="go" data-m="close">${t}</button></div>`;
@@ -45696,7 +45894,7 @@ const H2_GO={
 const H2_FREE=['me','book','log','all','talent','ver','realm','save','help','reset','old','hist'];
 function h2Go(k){
   if(!S||creating)return;
-  if(k==='x')return h2Hide();
+  if(k==='x')return h2Parent?h2Show(h2Parent):h2Hide();
   if(k==='menu'||k==='tide')return h2Show(k);
   if(S.dead&&!H2_FREE.includes(k)&&!k.startsWith('pv-'))return;
   const lk=h2Lock(k);if(lk)return h2Tip(lk);
@@ -47459,14 +47657,106 @@ const skySkills=['qi','tal','alch','zhen'];
 function skyBtn(key,title,on=true){
   return `<button type="button" data-sky="${esc(key)}" ${on?'':'disabled'}>${esc(String(title))}</button>`
 }
+// Transient navigation only. Restore the previous view, never replay its action.
+function skyStyled(){
+  return !S.sky?.crown&&(S.sky?.at===2||inHall()&&S.journey.registry)
+}
+function realmView(el){
+  return {frame:el.firstElementChild,page:el.dataset.page,exam:el.dataset.exam,scroll:el.scrollTop}
+}
+function realmBack(el){
+  const prior=el.firstElementChild?.prior;
+  if(!prior||!skyStyled()||S.journey.card||S.journey.exploring)return skyHome();
+  el.dataset.page=prior.page;
+  if(prior.exam)el.dataset.exam=prior.exam;else delete el.dataset.exam;
+  el.replaceChildren(prior.frame);
+  el.scrollTop=prior.scroll
+}
+function realmIcon(key){
+  return '<img src="./img/icons/'+key+'.webp" alt="">'
+}
+function realmGrid(rows){
+  return '<div class="realmTiles">'+rows.map(([k,t,ic,sub])=>'<button data-sky="'+k+'">'+realmIcon(ic)+'<b>'+t+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>').join('')+'</div>'
+}
+function realmOptions(k){
+  const j=skyJ(),first=inHall(),board=j.notice;
+  if(k==='stats')return skyPage('stats','<h2>'+esc(S.name)+' · '+rn()+R().st[S.stage]+'</h2><p>'+date(S.m)+'　心境 '+Math.round(S.xj)+'　名聲 '+S.fame+'</p><p>修為 '+Math.floor(S.xw)+' / '+need()+'<br>靈石 '+S.stones+'<br>年歲 '+Math.floor(S.age/12)+' / 壽元 '+life()+' 歲</p>'+skyBtn('menu','更多選單'));
+  if(k==='arts')return skyPage('arts','<h2>百藝坊</h2><p>每爐一月 · 製成後熟練度 +5</p>'+
+    realmGrid(hallArts.map((n,i)=>['facility:'+i,n,['pill','talis','forge','array'][i],skyStuff()[2+i]]))+
+    skyBtn('bag','查看材料與行囊')+skyBtn('wages','貢獻堂 · 補充材料'));
+  if(k==='record')return skyPage('record','<h2>近況</h2><p>'+esc(j.notes[0]||'')+'</p>'+hallReceipt()+skyBtn('journal','查看因果簿'));
+  const common=[['people','同行與傳承','rel'],['shop','坊市','shop'],['gate','界門','world'],['save','存檔管理','hall']];
+  let rows=first?[
+    ['plot','靈脈將竭','quest',j.arc.length+' / 5 幕'],['path','法則與折空','array'],
+    ['wages','貢獻堂','trade'],['room','弟子洞府','cave'],['road','外派地圖','world'],
+    ['board','外派委託','wt',board?'續辦委託':''],['history','宗門紀事','gf'],
+    ...(hallActive(0)?[['vault','潮下秘境','talent']]:[])
+  ]:[['path','合道與道域','array'],['plot','天道失衡','quest',j.arc.length+' / 5 幕'],
+    ['vault','星海試煉','talent'],['sect','宗門與散修','sect'],['board','江湖委託','wt'],['bag','百藝坊','craft']];
+  skyPage('menu','<h2>'+esc(S.name)+' · '+rn()+R().st[S.stage]+'</h2><p>'+date(S.m)+'　心境 '+Math.round(S.xj)+'　名聲 '+S.fame+'</p><p>修為 '+Math.floor(S.xw)+' / '+need()+'　靈石 '+S.stones+'<br>年歲 '+Math.floor(S.age/12)+' / 壽元 '+life()+' 歲'+(S.inj?'　負傷 '+S.inj+' 月':'')+'</p>'+realmGrid(rows.concat(common)))
+}
+function realmLead(j){
+  if(!inHall()){
+    if(!j.union)return ['path','合道','選擇法則','array'];
+    if(S.realm>=8&&!j.domain)return ['path','道域','開闢道域','array'];
+    if(S.realm===9&&j.arc.length>=4&&!j.whole)return ['path','圓道','圓滿大道','array'];
+    if(j.outcome)return ['plot','天道','回顧大典','gf'];
+    return ['plot',j.arc.length===4?'天衡大典':'天道失衡',j.arc.length===4?'第五幕 · 決定眾界命運':'第'+(j.arc.length+1)+'幕 · '+skyBook().plot[j.arc.length][0],'gf']
+  }
+  const x=j.job,c=x||j.notice,late=c&&S.m>c.end;
+  const title=x?x.kind==='master'?hallJobTitle(x):skyBook().lands[x.place]:c?skyNotices[0][c.i][0]:'';
+  const state=late?'已逾期，返堂撤單':x?x.done?'交差':'執行中':c?'續辦外派委託':'查看可接派令';
+  return [x||!c?'sect':'board','宗務堂',state+(title?' · '+title:''),'wt']
+}
+function realmHome(){
+  const j=skyJ(),first=inHall(),[key,action,hint,ic]=realmLead(j);
+  const next=hallGoals[j.rank+1],rank=first?hallRanks[j.rank]+(j.rank<3?'弟子':''):'';
+  const cards=[['rest',S.inj?'調養':S.xw>=need()?S.realm===9&&lastStage()?'圓滿':'突破':first?'閉關':'修行',S.inj?S.inj+' 月':''],
+    ...(first?[['arts','百藝','丹・符・器・陣'],['friends','同門','']]:[['road','界域','歷練・遊歷'],['vault','試煉','星海試煉']])];
+  const tools=[['bag','行囊','bag'],['cave','功法','gf'],['pets','靈寵','pet'],['partner','道侶','rel'],['journal','因果簿','quest']];
+  const html=`<section class="vista">
+   <div class="ribbon">
+    <button data-sky="stats" class="realmGauge"><i></i><strong>${rn()}${R().st[S.stage]}</strong>
+     <small>修為 ${Math.floor(S.xw)} / ${need()}</small><em><b style="width:${clamp(100*S.xw/need(),0,100)}%"></b></em></button>
+    <div><span>靈石 ${fmtStones(S.stones)}</span><span>壽元 ${Math.floor(S.age/12)} / ${life()}</span></div>
+    <button data-sky="menu" class="realmMore"><b>☰</b>選單</button>
+   </div>
+   <section class="inscription"><strong>${skyNames[S.sky.at]}</strong>
+     ${first?'<b>'+schoolName()+'</b><span>'+rank+'</span><small>功績 '+j.merit+(next?' / '+next:'')+'　貢獻 '+j.credit+'</small>':'<b>'+esc(skyBook().schools[j.school]?.split(' ')[0]||'散修')+'</b><span>'+['合道','道域','大道'][S.realm-7]+'</span>'}
+   </section>
+   ${j.notes[0]?'<button data-sky="record" class="realmNote">近況 ›</button>':''}
+  </section>
+  <div class="realmDock">
+   <button data-sky="${key}" class="realmOrder">${realmIcon(ic)}<b>${action}</b><span>${esc(hint)}</span><em>›</em></button>
+   <div class="triptych">${cards.map(([k,t,d],i)=>'<button data-sky="'+k+'" style="--art:'+i*50+'%"><b>'+t+'</b><small>'+d+'</small></button>').join('')}</div>
+   <nav class="realmTools">${tools.map(([k,t,c])=>'<button data-sky="'+k+'">'+realmIcon(c)+'<b>'+t+'</b></button>').join('')}</nav>
+  </div>`;
+  skyPage('vista',html)
+}
+
 function skyPage(page,body){
   let el=$('jxSky');
   if(!el){el=document.createElement('section');el.id='jxSky';document.body.append(el)}
   const at=S.sky?.at||0;
+  const styled=skyStyled(),vista=page==='vista';
+  // Only retain read-only navigation frames. Any commit discards the trail.
+  const prior=styled&&!el.hidden&&!['vista','home','fight','deadline'].includes(page)&&
+    el.dataset.page!=='home'&&el.firstElementChild?.navReady?realmView(el):null;
   delete el.dataset.exam;
-  el.className='sky'+at+(inHall()&&S.journey.registry?' disciple':'');el.dataset.page=page;el.hidden=false;
-  el.innerHTML=`<div class="skyFrame"><header>${skyBtn(page==='home'?'gate':'home',page==='home'?'界門':page==='fight'?'交戰中':'‹ 返回',page!=='fight')}<b>${skyNames[at]}</b><span>${date(S.m)}</span></header>
-  <main>${body}</main></div>`;
+  el.className='sky'+at+(inHall()&&S.journey.registry?' disciple':'')+(styled?' painted':'');
+  el.dataset.page=page;el.hidden=false;
+  if(styled)el.style.setProperty('--scene','url("./img/realms/'+(at===2?'sky':skyJ().school)+'.webp")');
+  else el.style.removeProperty('--scene');
+  const header=styled&&page!=='home'&&page!=='fight'
+    ?skyBtn(prior?'prior':'home','‹ 返回')+'<b>'+skyNames[at]+'</b>'+skyBtn('home','首頁')
+    :skyBtn(page==='home'?'gate':'home',page==='home'?'界門':page==='fight'?'交戰中':'‹ 返回',page!=='fight')+'<b>'+skyNames[at]+'</b><span>'+date(S.m)+'</span>';
+  el.innerHTML=vista?'<div class="skyFrame">'+body+'</div>':
+    '<div class="skyFrame">'+(page==='deadline'&&styled?'':'<header>'+header+'</header>')+'<main>'+body+'</main></div>';
+  const frame=el.firstElementChild;
+  frame.navReady=styled&&!['deadline','fight','home'].includes(page);
+  if(prior&&prior.page!==page&&(prior.frame.depth||0)<8){
+    frame.prior=prior;frame.depth=(prior.frame.depth||0)+1
+  }else if(prior?.page===page){frame.prior=prior.frame.prior;frame.depth=prior.frame.depth}
   if(at)skyTint(el,at);
   el.scrollTop=0;
 }
@@ -47571,6 +47861,7 @@ function skyPartner(d,months){
 
 }
 function skyCommit(){
+  const frame=$('jxSky')?.firstElementChild;if(frame)frame.navReady=false;
   if(save()===false){
     S=readSlotData(curSlot)||S;render();
     modal('<h3>未能完整儲存</h3><p>已讀回最後存檔，請確認空間再繼續。</p><button data-m="close">返回</button>')
@@ -47588,12 +47879,14 @@ function skyHome(){
     if(validSchool(S.journey.school)){hallInit(S.journey,S.journey.school)}
     else if(!S.journey.card&&!S.journey.exploring)return schoolIntro(true)
   }
+  if(skyStyled()&&!S.journey.card&&!S.journey.exploring&&S.realm<=skyRank())return realmHome();
   skyPage('home',`<div class="skyHero">${inHall()&&S.journey.registry?'<div class="schoolTitle">'+schoolName()+'</div>':''}<h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
   ${S.journey.card?'':'<p>'+esc(S.journey.notes[0])+'</p>'+hallReceipt()}</div>
   ${skyActions()}<div class="skyGrid">${skyBtn('people','同行與故人')}${skyBtn('save','存檔管理')}</div>`)
 }
-function skyPeople(){
+function skyPeople(section){
+  if(section)return skyPage(section,'<h2>'+(section==='pets'?'靈寵':'道侶')+'</h2>'+skyCompany(section)+skyBtn('people','三界同行與故人 · 異族傳承'));
   skyPage('people',`<h2>同行與故人</h2>${skyNames.map((n,i)=>{
     const o=i===S.sky.at?S:S.sky.hold[i];
     if(!o)return '';
@@ -47636,6 +47929,11 @@ document.addEventListener('click',e=>{
     const [k,a]=b.dataset.sky.split(':');
     if(S.journey?.duel)return k==='strike'?skyStrike(a):skyHome();
     if(inHall()&&!S.journey?.registry&&!S.journey?.card&&!S.journey?.exploring&&k!=='register')return schoolIntro(true);
+    if(skyStyled()&&!S.journey.card&&!S.journey.exploring){
+      if(k==='prior')return realmBack($('jxSky'));
+      if(k==='stats'||k==='record'||k==='menu'||k==='arts'&&inHall())return realmOptions(k);
+      if(k==='pets'||k==='partner')return skyPeople(k)
+    }
     if(k==='home'){skyHome();return}
     if(k==='gate')return threeGate();
     if(k==='enrol'&&$('jxSky')?.dataset.page==='enrol')return skyVisit(1,+a);
@@ -47876,16 +48174,17 @@ function hallDesk(k,i){
     delete j.job;j.jobs=(j.jobs||0)+1;S.stones+=8*pts;S.fame++;
     return skyDone(hallJobTitle(x)+'交差。'+hallEarn(pts)+'名聲 +1，靈石 +'+8*pts+'。'+skyGive(0)+bonus+hallHandIn(x,true),'宗務堂')
   }
-  let out='<h2>宗務堂</h2>'+hallBrief()+skyBtn('exam',j.rank===4?'已任長老':'晉升'+hallRanks[j.rank+1]+' · 功績 '+hallGoals[j.rank+1],j.rank<4);
+  let out='<h2>宗務堂</h2>'+hallBrief();
+  const exam=skyBtn('exam',j.rank===4?'已任長老':'晉升'+hallRanks[j.rank+1]+' · 功績 '+hallGoals[j.rank+1],j.rank<4);
   if(!x)out+=j.notice?skyBtn('board','續辦外派委託'):skyBtn('road','地方派令 · 歷練、急令與秘境')+
     '<h3>師門差事</h3><p>'+skyBook().schools[j.school].split(' ')[2]+'。六月內交回。'+hallPayText(10)+d[4]+'。</p>'+skyBtn('work','領師門令')+skyBtn('board','外派委託');
   else {
     const t=!x.kind||x.kind==='master';
     out+='<p>'+(t?d[0]:x.kind==='site'?hallRoutes[x.place][2]:x.kind==='vault'?'探明一處新區域':'親自降妖或耗符鎮獸')+'。'+hallPayText(x.points||10)+'</p>';
     if(t&&!x.done)out+=skyBtn('errand',x.secure?'循獸徑 · 一月':'隨隊辦差 · 兩月',S.m+(x.secure?1:2)<=x.end)+skyBtn('urgent',d[1]+' · 一月'+(d[2]>=0?'、'+skyStuff()[d[2]]+' ×1':''),skyReady(d[2])&&S.m<x.end);
-    out+=hallHandIn(x)+skyBtn('place:'+x.place,'持令前往'+at[x.place],hallActive(x.place))+skyBtn('pay','交差領取報酬',!!x.done)+skyBtn('cancel','交還派令 · 不領報酬')
+    out+=(x.done?skyBtn('pay','交差領取報酬'):'')+skyBtn('place:'+x.place,'持令前往'+at[x.place],hallActive(x.place))+hallHandIn(x)+skyBtn('cancel','交還派令 · 不領報酬')
   }
-  skyPage('sect',out)
+  skyPage('sect',out+'<h3>宗門事務</h3>'+exam+skyBtn('wages','貢獻堂 · 俸祿與換取')+skyBtn('plot','靈脈將竭 · '+j.arc.length+'/5'))
 }
 function hallExam(k,i){
   const j=skyJ(),r=j.rank,row=hallTests[r];if(!row)return hallDesk();
@@ -49369,7 +49668,11 @@ function skyNote(t,where='洞府'){
   j.journal.unshift([S.m,where,t]);log(t,'gold')
 }
 function skyDone(t,where){
-  skyNote(t,where);skyCommit();skyHome()
+  skyNote(t,where);skyCommit();skyHome();
+  const note=$('jxSky')?.querySelector('.realmNote');
+  if(note&&skyJ()?.notes[0]===t){
+    note.classList.add('fresh');note.textContent=t+' ›'
+  }
 }
 function skyTime(months){
   if(hallCheckTime)hallCheckTime(months);
@@ -49836,14 +50139,14 @@ function skyBoard(k,i){
     skyBtn('deliver:0',option+' · 一月、'+skyStuff()[t]+' ×1',S.m<c.end&&skyCount(t)>0)+
     skyBtn('deliver:1',other+' · 三月',S.m+3<=c.end)+skyBtn('withdraw','交還委託'))
 }
-function skyCompany(){
+function skyCompany(section){
   const j=skyJ(),r=skyRank(),pet=S.pets||[];
   const kin=S.dao?.id;
-  return '<h2>結伴修行</h2>'+
-    (kin?skyBtn('sit','與'+(NPC[kin]?.n||'道侶')+'同修一月 · 信任與心境',j.bondAt!==S.m):'')+
-    pet.map((p,i)=>'<p>'+esc(petN(p))+' · 忠誠 '+p.loy+' · '+(p.lv||1)+' 級</p>'+
-      skyBtn('lead:'+i,p.act?'留在洞府':'帶出助戰')+skyBtn('feed:'+i,'餵食'+skyStuff()[0]+' · 忠誠 +'+(taught(2)?10:5),skyCount(0)>0&&p.loy<100)).join('')+
-    (kin||pet.length?'':'<p>本界尚無同行者。</p>')+
+  const companion=(kin?skyBtn('sit','與'+(NPC[kin]?.n||'道侶')+'同修一月 · 信任與心境',j.bondAt!==S.m):''),animals=pet.map((p,i)=>'<p>'+esc(petN(p))+' · 忠誠 '+p.loy+' · '+(p.lv||1)+' 級</p>'+
+      skyBtn('lead:'+i,p.act?'留在洞府':'帶出助戰')+skyBtn('feed:'+i,'餵食'+skyStuff()[0]+' · 忠誠 +'+(taught(2)?10:5),skyCount(0)>0&&p.loy<100)).join('');
+  if(section==='pets')return animals||'<p>本界尚無同行靈寵。</p>';
+  if(section==='partner')return kin?'<p>'+esc(NPC[kin]?.n||kin)+' · 信任 '+(S.rom?.[kin]?.tr??50)+'</p>'+companion:'<p>本界尚無同行道侶。</p>';
+  return '<h2>結伴修行</h2>'+companion+animals+(kin||pet.length?'':'<p>本界尚無同行者。</p>')+
     '<h2>異族傳承</h2><p>半妖巡守以血息追蹤靈獸，古魔醫者以魂火護體。每界只可向一方問道，花費兩月與一枚本階妖丹。保留原身分。</p>'+
     (j.heritage?'<p>已學 '+(j.heritage===1?'聽血 · 採集另得一份':'守魂 · 開戰額外三十靈力')+'</p>':
     skyBtn('heritage:1','半妖 · 聽血，採集多一份',skyCount(7)>0)+skyBtn('heritage:2','古魔 · 守魂，開戰靈力 +30',skyCount(7)>0))

@@ -20,14 +20,106 @@ const skySkills=['qi','tal','alch','zhen'];
 function skyBtn(key,title,on=true){
   return `<button type="button" data-sky="${esc(key)}" ${on?'':'disabled'}>${esc(String(title))}</button>`
 }
+// Transient navigation only. Restore the previous view, never replay its action.
+function skyStyled(){
+  return !S.sky?.crown&&(S.sky?.at===2||inHall()&&S.journey.registry)
+}
+function realmView(el){
+  return {frame:el.firstElementChild,page:el.dataset.page,exam:el.dataset.exam,scroll:el.scrollTop}
+}
+function realmBack(el){
+  const prior=el.firstElementChild?.prior;
+  if(!prior||!skyStyled()||S.journey.card||S.journey.exploring)return skyHome();
+  el.dataset.page=prior.page;
+  if(prior.exam)el.dataset.exam=prior.exam;else delete el.dataset.exam;
+  el.replaceChildren(prior.frame);
+  el.scrollTop=prior.scroll
+}
+function realmIcon(key){
+  return '<img src="./img/icons/'+key+'.webp" alt="">'
+}
+function realmGrid(rows){
+  return '<div class="realmTiles">'+rows.map(([k,t,ic,sub])=>'<button data-sky="'+k+'">'+realmIcon(ic)+'<b>'+t+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>').join('')+'</div>'
+}
+function realmOptions(k){
+  const j=skyJ(),first=inHall(),board=j.notice;
+  if(k==='stats')return skyPage('stats','<h2>'+esc(S.name)+' · '+rn()+R().st[S.stage]+'</h2><p>'+date(S.m)+'　心境 '+Math.round(S.xj)+'　名聲 '+S.fame+'</p><p>修為 '+Math.floor(S.xw)+' / '+need()+'<br>靈石 '+S.stones+'<br>年歲 '+Math.floor(S.age/12)+' / 壽元 '+life()+' 歲</p>'+skyBtn('menu','更多選單'));
+  if(k==='arts')return skyPage('arts','<h2>百藝坊</h2><p>每爐一月 · 製成後熟練度 +5</p>'+
+    realmGrid(hallArts.map((n,i)=>['facility:'+i,n,['pill','talis','forge','array'][i],skyStuff()[2+i]]))+
+    skyBtn('bag','查看材料與行囊')+skyBtn('wages','貢獻堂 · 補充材料'));
+  if(k==='record')return skyPage('record','<h2>近況</h2><p>'+esc(j.notes[0]||'')+'</p>'+hallReceipt()+skyBtn('journal','查看因果簿'));
+  const common=[['people','同行與傳承','rel'],['shop','坊市','shop'],['gate','界門','world'],['save','存檔管理','hall']];
+  let rows=first?[
+    ['plot','靈脈將竭','quest',j.arc.length+' / 5 幕'],['path','法則與折空','array'],
+    ['wages','貢獻堂','trade'],['room','弟子洞府','cave'],['road','外派地圖','world'],
+    ['board','外派委託','wt',board?'續辦委託':''],['history','宗門紀事','gf'],
+    ...(hallActive(0)?[['vault','潮下秘境','talent']]:[])
+  ]:[['path','合道與道域','array'],['plot','天道失衡','quest',j.arc.length+' / 5 幕'],
+    ['vault','星海試煉','talent'],['sect','宗門與散修','sect'],['board','江湖委託','wt'],['bag','百藝坊','craft']];
+  skyPage('menu','<h2>'+esc(S.name)+' · '+rn()+R().st[S.stage]+'</h2><p>'+date(S.m)+'　心境 '+Math.round(S.xj)+'　名聲 '+S.fame+'</p><p>修為 '+Math.floor(S.xw)+' / '+need()+'　靈石 '+S.stones+'<br>年歲 '+Math.floor(S.age/12)+' / 壽元 '+life()+' 歲'+(S.inj?'　負傷 '+S.inj+' 月':'')+'</p>'+realmGrid(rows.concat(common)))
+}
+function realmLead(j){
+  if(!inHall()){
+    if(!j.union)return ['path','合道','選擇法則','array'];
+    if(S.realm>=8&&!j.domain)return ['path','道域','開闢道域','array'];
+    if(S.realm===9&&j.arc.length>=4&&!j.whole)return ['path','圓道','圓滿大道','array'];
+    if(j.outcome)return ['plot','天道','回顧大典','gf'];
+    return ['plot',j.arc.length===4?'天衡大典':'天道失衡',j.arc.length===4?'第五幕 · 決定眾界命運':'第'+(j.arc.length+1)+'幕 · '+skyBook().plot[j.arc.length][0],'gf']
+  }
+  const x=j.job,c=x||j.notice,late=c&&S.m>c.end;
+  const title=x?x.kind==='master'?hallJobTitle(x):skyBook().lands[x.place]:c?skyNotices[0][c.i][0]:'';
+  const state=late?'已逾期，返堂撤單':x?x.done?'交差':'執行中':c?'續辦外派委託':'查看可接派令';
+  return [x||!c?'sect':'board','宗務堂',state+(title?' · '+title:''),'wt']
+}
+function realmHome(){
+  const j=skyJ(),first=inHall(),[key,action,hint,ic]=realmLead(j);
+  const next=hallGoals[j.rank+1],rank=first?hallRanks[j.rank]+(j.rank<3?'弟子':''):'';
+  const cards=[['rest',S.inj?'調養':S.xw>=need()?S.realm===9&&lastStage()?'圓滿':'突破':first?'閉關':'修行',S.inj?S.inj+' 月':''],
+    ...(first?[['arts','百藝','丹・符・器・陣'],['friends','同門','']]:[['road','界域','歷練・遊歷'],['vault','試煉','星海試煉']])];
+  const tools=[['bag','行囊','bag'],['cave','功法','gf'],['pets','靈寵','pet'],['partner','道侶','rel'],['journal','因果簿','quest']];
+  const html=`<section class="vista">
+   <div class="ribbon">
+    <button data-sky="stats" class="realmGauge"><i></i><strong>${rn()}${R().st[S.stage]}</strong>
+     <small>修為 ${Math.floor(S.xw)} / ${need()}</small><em><b style="width:${clamp(100*S.xw/need(),0,100)}%"></b></em></button>
+    <div><span>靈石 ${fmtStones(S.stones)}</span><span>壽元 ${Math.floor(S.age/12)} / ${life()}</span></div>
+    <button data-sky="menu" class="realmMore"><b>☰</b>選單</button>
+   </div>
+   <section class="inscription"><strong>${skyNames[S.sky.at]}</strong>
+     ${first?'<b>'+schoolName()+'</b><span>'+rank+'</span><small>功績 '+j.merit+(next?' / '+next:'')+'　貢獻 '+j.credit+'</small>':'<b>'+esc(skyBook().schools[j.school]?.split(' ')[0]||'散修')+'</b><span>'+['合道','道域','大道'][S.realm-7]+'</span>'}
+   </section>
+   ${j.notes[0]?'<button data-sky="record" class="realmNote">近況 ›</button>':''}
+  </section>
+  <div class="realmDock">
+   <button data-sky="${key}" class="realmOrder">${realmIcon(ic)}<b>${action}</b><span>${esc(hint)}</span><em>›</em></button>
+   <div class="triptych">${cards.map(([k,t,d],i)=>'<button data-sky="'+k+'" style="--art:'+i*50+'%"><b>'+t+'</b><small>'+d+'</small></button>').join('')}</div>
+   <nav class="realmTools">${tools.map(([k,t,c])=>'<button data-sky="'+k+'">'+realmIcon(c)+'<b>'+t+'</b></button>').join('')}</nav>
+  </div>`;
+  skyPage('vista',html)
+}
+
 function skyPage(page,body){
   let el=$('jxSky');
   if(!el){el=document.createElement('section');el.id='jxSky';document.body.append(el)}
   const at=S.sky?.at||0;
+  const styled=skyStyled(),vista=page==='vista';
+  // Only retain read-only navigation frames. Any commit discards the trail.
+  const prior=styled&&!el.hidden&&!['vista','home','fight','deadline'].includes(page)&&
+    el.dataset.page!=='home'&&el.firstElementChild?.navReady?realmView(el):null;
   delete el.dataset.exam;
-  el.className='sky'+at+(inHall()&&S.journey.registry?' disciple':'');el.dataset.page=page;el.hidden=false;
-  el.innerHTML=`<div class="skyFrame"><header>${skyBtn(page==='home'?'gate':'home',page==='home'?'界門':page==='fight'?'交戰中':'‹ 返回',page!=='fight')}<b>${skyNames[at]}</b><span>${date(S.m)}</span></header>
-  <main>${body}</main></div>`;
+  el.className='sky'+at+(inHall()&&S.journey.registry?' disciple':'')+(styled?' painted':'');
+  el.dataset.page=page;el.hidden=false;
+  if(styled)el.style.setProperty('--scene','url("./img/realms/'+(at===2?'sky':skyJ().school)+'.webp")');
+  else el.style.removeProperty('--scene');
+  const header=styled&&page!=='home'&&page!=='fight'
+    ?skyBtn(prior?'prior':'home','‹ 返回')+'<b>'+skyNames[at]+'</b>'+skyBtn('home','首頁')
+    :skyBtn(page==='home'?'gate':'home',page==='home'?'界門':page==='fight'?'交戰中':'‹ 返回',page!=='fight')+'<b>'+skyNames[at]+'</b><span>'+date(S.m)+'</span>';
+  el.innerHTML=vista?'<div class="skyFrame">'+body+'</div>':
+    '<div class="skyFrame">'+(page==='deadline'&&styled?'':'<header>'+header+'</header>')+'<main>'+body+'</main></div>';
+  const frame=el.firstElementChild;
+  frame.navReady=styled&&!['deadline','fight','home'].includes(page);
+  if(prior&&prior.page!==page&&(prior.frame.depth||0)<8){
+    frame.prior=prior;frame.depth=(prior.frame.depth||0)+1
+  }else if(prior?.page===page){frame.prior=prior.frame.prior;frame.depth=prior.frame.depth}
   if(at)skyTint(el,at);
   el.scrollTop=0;
 }
@@ -132,6 +224,7 @@ function skyPartner(d,months){
 
 }
 function skyCommit(){
+  const frame=$('jxSky')?.firstElementChild;if(frame)frame.navReady=false;
   if(save()===false){
     S=readSlotData(curSlot)||S;render();
     modal('<h3>未能完整儲存</h3><p>已讀回最後存檔，請確認空間再繼續。</p><button data-m="close">返回</button>')
@@ -149,12 +242,14 @@ function skyHome(){
     if(validSchool(S.journey.school)){hallInit(S.journey,S.journey.school)}
     else if(!S.journey.card&&!S.journey.exploring)return schoolIntro(true)
   }
+  if(skyStyled()&&!S.journey.card&&!S.journey.exploring&&S.realm<=skyRank())return realmHome();
   skyPage('home',`<div class="skyHero">${inHall()&&S.journey.registry?'<div class="schoolTitle">'+schoolName()+'</div>':''}<h2>${esc(S.name)} · ${rn()}${R().st[S.stage]}</h2>
   <p>年歲 ${Math.floor(S.age/12)} / ${life()}　靈石 ${S.stones}</p><progress max="${need()}" value="${S.xw}"></progress><p>修為 ${S.xw} / ${need()}　心境 ${S.xj}</p>
   ${S.journey.card?'':'<p>'+esc(S.journey.notes[0])+'</p>'+hallReceipt()}</div>
   ${skyActions()}<div class="skyGrid">${skyBtn('people','同行與故人')}${skyBtn('save','存檔管理')}</div>`)
 }
-function skyPeople(){
+function skyPeople(section){
+  if(section)return skyPage(section,'<h2>'+(section==='pets'?'靈寵':'道侶')+'</h2>'+skyCompany(section)+skyBtn('people','三界同行與故人 · 異族傳承'));
   skyPage('people',`<h2>同行與故人</h2>${skyNames.map((n,i)=>{
     const o=i===S.sky.at?S:S.sky.hold[i];
     if(!o)return '';
@@ -197,6 +292,11 @@ document.addEventListener('click',e=>{
     const [k,a]=b.dataset.sky.split(':');
     if(S.journey?.duel)return k==='strike'?skyStrike(a):skyHome();
     if(inHall()&&!S.journey?.registry&&!S.journey?.card&&!S.journey?.exploring&&k!=='register')return schoolIntro(true);
+    if(skyStyled()&&!S.journey.card&&!S.journey.exploring){
+      if(k==='prior')return realmBack($('jxSky'));
+      if(k==='stats'||k==='record'||k==='menu'||k==='arts'&&inHall())return realmOptions(k);
+      if(k==='pets'||k==='partner')return skyPeople(k)
+    }
     if(k==='home'){skyHome();return}
     if(k==='gate')return threeGate();
     if(k==='enrol'&&$('jxSky')?.dataset.page==='enrol')return skyVisit(1,+a);

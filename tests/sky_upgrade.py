@@ -54,7 +54,8 @@ with sync_playwright() as pw:
   k=p.evaluate("async()=>[...(await (await caches.open((await caches.keys())[0])).keys())].length")
   print('cache',ver,k);assert k==(62 if new else 61)
  key='jiuxiao_map_rebased_v1_slot_1'
- def go(action):tap('[data-sky="'+action+'"]')
+ from sky_nav import sky_go
+ def go(k):sky_go(p,tap,k)
  def walk():
   if p.locator('[data-sky="register:0"]').count():go('register:0')
   if new and p.locator('#jxSky.sky1').count():
@@ -110,7 +111,7 @@ with sync_playwright() as pw:
    print('PASS',kind,engine,i,turn(read()))
  new=True
  p.evaluate('navigator.serviceWorker.ready.then(r=>r.update()).then(()=>true)')
- cache('136')
+ cache('137')
  p.wait_for_function("navigator.serviceWorker.controller?.state==='activated'")
  p.close();server.shutdown();server.server_close()
  p=openpage();r=p.goto(url,wait_until='domcontentloaded')

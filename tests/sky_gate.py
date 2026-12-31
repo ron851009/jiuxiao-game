@@ -30,7 +30,8 @@ with sync_playwright() as pw:
   except Exception:
    print(p.locator('body').inner_text()[-410:])
    raise
- def go(k):click('[data-sky="'+k+'"]:visible')
+ from sky_nav import sky_go
+ def go(k):sky_go(p,click,k)
  def start(o=None):
   if o:p.evaluate("([k,s])=>localStorage.setItem(k,JSON.stringify(s))",[key,o])
   p.reload(wait_until='domcontentloaded',timeout=30000)

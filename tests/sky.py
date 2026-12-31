@@ -29,7 +29,8 @@ with sync_playwright() as pw:
   except Exception:
    print(p.locator('body').inner_text()[-410:])
    raise
- def go(k):click('[data-sky="'+k+'"]:visible')
+ from sky_nav import sky_go
+ def go(k):sky_go(p,click,k)
  def start(o=None):
   if o:p.evaluate("([k,s])=>localStorage.setItem(k,JSON.stringify(s))",[key,o])
   p.reload(wait_until='domcontentloaded',timeout=30000)
@@ -79,8 +80,7 @@ with sync_playwright() as pw:
  go('sect');go('pay');go('bag');go('make:1');go('rest');go('full');go('rest')
  assert state()['stage']==1
  print('PASS 玄靈續讀 / 交差 / 撤退 / 百藝 / 閉關')
- def fast(k):
-  p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3500)
+ def fast(k):sky_go(p,lambda q:p.locator(q).first.click(timeout=3500),k)
  def plot(n,idx=0):
   for _ in range(n):
    if state()['sky']['at']==1:
@@ -150,7 +150,7 @@ with sync_playwright() as pw:
  assert state()['race']=='ren' and not state().get('sky')
  print('PASS 再入輪迴')
  assert not errors,errors
- def fast(k):p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3800)
+ def fast(k):sky_go(p,lambda q:p.locator(q).first.click(timeout=3800),k)
  def pick(i,carry=False,lord=False):
   go('gate');go('visit:'+str(i))
   if i==1:go('enrol:-1' if lord else 'enrol:0')
@@ -212,7 +212,7 @@ with sync_playwright() as pw:
  print('PASS 四次衝關與安頓')
  assert not errors,errors
 
- def fast(k):p.locator('[data-sky="'+k+'"]:visible').first.click(timeout=3500)
+ def fast(k):sky_go(p,lambda q:p.locator(q).first.click(timeout=3500),k)
  def court(k='advance'):
   fast('court');fast(k)
  for opt in ['devour','title','lord','peace','dismiss','retire']:

@@ -170,16 +170,17 @@ function hallDesk(k,i){
     delete j.job;j.jobs=(j.jobs||0)+1;S.stones+=8*pts;S.fame++;
     return skyDone(hallJobTitle(x)+'交差。'+hallEarn(pts)+'名聲 +1，靈石 +'+8*pts+'。'+skyGive(0)+bonus+hallHandIn(x,true),'宗務堂')
   }
-  let out='<h2>宗務堂</h2>'+hallBrief()+skyBtn('exam',j.rank===4?'已任長老':'晉升'+hallRanks[j.rank+1]+' · 功績 '+hallGoals[j.rank+1],j.rank<4);
+  let out='<h2>宗務堂</h2>'+hallBrief();
+  const exam=skyBtn('exam',j.rank===4?'已任長老':'晉升'+hallRanks[j.rank+1]+' · 功績 '+hallGoals[j.rank+1],j.rank<4);
   if(!x)out+=j.notice?skyBtn('board','續辦外派委託'):skyBtn('road','地方派令 · 歷練、急令與秘境')+
     '<h3>師門差事</h3><p>'+skyBook().schools[j.school].split(' ')[2]+'。六月內交回。'+hallPayText(10)+d[4]+'。</p>'+skyBtn('work','領師門令')+skyBtn('board','外派委託');
   else {
     const t=!x.kind||x.kind==='master';
     out+='<p>'+(t?d[0]:x.kind==='site'?hallRoutes[x.place][2]:x.kind==='vault'?'探明一處新區域':'親自降妖或耗符鎮獸')+'。'+hallPayText(x.points||10)+'</p>';
     if(t&&!x.done)out+=skyBtn('errand',x.secure?'循獸徑 · 一月':'隨隊辦差 · 兩月',S.m+(x.secure?1:2)<=x.end)+skyBtn('urgent',d[1]+' · 一月'+(d[2]>=0?'、'+skyStuff()[d[2]]+' ×1':''),skyReady(d[2])&&S.m<x.end);
-    out+=hallHandIn(x)+skyBtn('place:'+x.place,'持令前往'+at[x.place],hallActive(x.place))+skyBtn('pay','交差領取報酬',!!x.done)+skyBtn('cancel','交還派令 · 不領報酬')
+    out+=(x.done?skyBtn('pay','交差領取報酬'):'')+skyBtn('place:'+x.place,'持令前往'+at[x.place],hallActive(x.place))+hallHandIn(x)+skyBtn('cancel','交還派令 · 不領報酬')
   }
-  skyPage('sect',out)
+  skyPage('sect',out+'<h3>宗門事務</h3>'+exam+skyBtn('wages','貢獻堂 · 俸祿與換取')+skyBtn('plot','靈脈將竭 · '+j.arc.length+'/5'))
 }
 function hallExam(k,i){
   const j=skyJ(),r=j.rank,row=hallTests[r];if(!row)return hallDesk();

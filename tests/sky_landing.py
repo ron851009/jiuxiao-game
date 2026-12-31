@@ -30,7 +30,8 @@ with sync_playwright() as pw:
   except Exception:
    print(p.locator('body').inner_text()[-410:])
    raise
- def go(k):click('[data-sky="'+k+'"]:visible')
+ from sky_nav import sky_go
+ def go(k):sky_go(p,click,k)
  def start(o=None):
   if o:p.evaluate("([k,s])=>localStorage.setItem(k,JSON.stringify(s))",[key,o])
   p.reload(wait_until='domcontentloaded',timeout=30000)
@@ -66,7 +67,7 @@ with sync_playwright() as pw:
   s=seed(3);s.update(stage=3,stones=38000,xw=45000,xj=100,gg=10,ins=40,dan=3,karma=0,m=240,flags={'explored':1,'bakR':3},org={'t':'sect','sid':'qingyun','c':3500,'m0':240,'r':2,'strike':0})
   return s
  def auc():
-  click('[data-t=world]');click('[data-h=shop]');click('[data-m=stab][data-id=auc]')
+  click('#valley [data-h=menu]');click('[data-t=world]');click('[data-h=shop]');click('[data-m=stab][data-id=auc]')
   return p.locator('#card').inner_text()
  def trade():
   click('[data-t=sect]');click('[data-h=trade]');click('[data-m=extab][data-id=mat]')
