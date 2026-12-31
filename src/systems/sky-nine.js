@@ -42,13 +42,17 @@ function skyDao(k,i){
     (j.rewrite&&j.domain?skyBtn('resetDomain','重定道域'):'')+
     skyBtn('whole',j.whole?'大道已成':'道極 · 解開天淵之謎後圓道',S.realm===9&&!j.whole&&j.arc.length>=4))
 }
+function skyDaoLocked(){
+  const j=skyJ();
+  return !j.union||S.realm===8&&!j.domain
+}
 function skyFinalStep(){
   const j=skyJ();
   if(S.realm===9){
     if(!j.whole||!j.outcome)return skyPage('end','<p>請先圓道、完成天衡大典。</p>'+skyBtn('path','圓道')+skyBtn('plot','天道失衡'));
     return skyPage('end','<h2>道極圓滿</h2><p>'+j.resolution+'</p><p>留世可繼續遊歷。輪迴會結束這一世，下一世由人族重新出發。</p>'+skyBtn('stay','圓滿留世')+skyBtn('again','準備輪迴'))
   }
-  if(!j.union||S.realm===8&&!j.domain)return skyPage('rest','<p>先完成本境的道途選擇。</p>'+skyBtn('path','合道與道域'));
+  if(skyDaoLocked())return skyPage('rest','<p>先完成本境的道途選擇。</p>'+skyBtn('path','合道與道域'));
   S.realm++;S.stage=0;S.xw=0;return skyDone('晉入'+rn()+'。請至道域查看新的選擇。')
 }
 function skyFinish(i){

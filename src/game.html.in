@@ -98,7 +98,7 @@ if (/^(?:[a-z0-9-]+\.)?jiuxiao-test\.pages\.dev$/.test(self.location.hostname)) 
 </script>
 <style>
 html.jx-test .plq .rule:first-child::after{content:"測試版";display:inline-block;background:#ffab52;color:#241406;font:700 12px/1.6 sans-serif;letter-spacing:1px;padding:0 6px;border-radius:4px}
-html.jx-test{--jx-test:"-test.137"}
+html.jx-test{--jx-test:"-test.138"}
 html.jx-test .foot .jx-release::after{content:var(--jx-test);color:#ffab52}
 html.jx-test .foot::before{content:attr(data-test-note);display:block}
 #xtAdvice .xt-prep{font-size:14px;border-left:2px solid #987d48;padding:0 8px 0 12px;margin-left:6px}
@@ -485,6 +485,37 @@ html #h2Bg,html #h2Nav{display:none}
 .inscription{margin-top:max(12px,var(--safe-top))}.realmTools{padding-top:4px}
 }
 @media(min-aspect-ratio:6/5) and (max-width:600px){.realmGauge strong{font-size:16px}.realmGauge em{height:4px}.realmGauge small{line-height:1.12}.realmTools{gap:1%}.realmTools b{font-size:13px}.triptych small{font-size:12px;letter-spacing:0}}
+
+/* Keep the shortcut out of the HUD's intrinsic sizing. */
+.vStats,.skyVitals{position:relative}
+@media(max-width:350px){
+  #valley .vStats span{font:600 10px/1.35 system-ui}
+  #valley .vGauge strong{white-space:nowrap}
+}
+#h2 #valley button.riseNow,.painted button.riseNow{
+  --ring:#ffe2a1;position:absolute;top:calc(100% + 5px);right:0;z-index:1;
+  height:44px;width:min(100%,108px);min-width:74px;white-space:nowrap;
+  border:1px solid var(--ring);border-radius:16px 5px;letter-spacing:.08em;
+  font-size:16px;font-weight:800;color:#fff3c0;text-shadow:0 1px 3px #2e1603;
+  background:linear-gradient(125deg,#51341d,#88511e 55%,#46250f);
+  box-shadow:inset 0 0 0 3px #432608,0 2px 5px #19100599;
+}
+.riseNow:before{content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;border:1px solid #efc379}
+@media(prefers-reduced-motion:no-preference){
+  .riseNow:before{animation:riseGlow 3.2s ease-in-out infinite}
+}
+@keyframes riseGlow{0%,100%{box-shadow:0 0 3px #ffc55177}50%{box-shadow:0 0 12px 3px #ffd369cc,inset 0 0 8px #ffda8b99}}
+@media(min-aspect-ratio:6/5){
+  #h2 #valley button.riseNow{width:86px}
+  #valley:has(.riseNow) .vFlags{top:max(31%,calc(var(--top) + 94px))}
+  .canRise .ribbon{height:48px}
+  .canRise + .realmDock{padding-top:100px}
+}
+@media(min-aspect-ratio:6/5) and (max-height:425px){
+  .canRise + .realmDock{gap:4px}
+  .canRise + .realmDock .triptych small{letter-spacing:-.09em}
+  .canRise + .realmDock .triptych button{height:clamp(80px,calc(100dvh - 233px),131px)}
+}
 
 #bNewHome{border-color:var(--gold2);color:var(--gold)}
 </style>
@@ -958,7 +989,7 @@ html #h2Bg,html #h2Nav{display:none}
 <section class="chron">
   <h2>修仙紀事</h2>
   <ol id="log"></ol>
-  <p class="foot" data-test-note="首次離線進入上界也有場景與圖卡，連線後自動補回完整插畫。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.140</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
+  <p class="foot" data-test-note="三界可突破時，壽元下方會亮起金色提示。更新前請關閉其他舊遊戲頁面，再重新進入。"><span class="jx-release">V17.6.141</span>　百草谷與清河渡口添了新故事。記得曾經的抉擇，升境後仍能重逢。 </p>
 </section>
 </div>
 

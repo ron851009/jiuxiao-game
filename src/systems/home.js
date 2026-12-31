@@ -248,13 +248,13 @@ function h2Render(){
   document.documentElement.classList.toggle('jx-h2',h2On);
   const root=$('h2');root.hidden=!h2On;
   if(!h2On||!S)return;
-  const fate=h2Slim();
+  const fate=h2Slim(),advance=!S.dead&&canBreak()&&!capDone()&&!fateBlocked();
   $('h2Main').innerHTML=`<section id="valley"><img class="vMountains" alt="" src="./mortal/valley.webp" fetchpriority="high">
     <div class="vHero"><img alt="" src="./mortal/traveller.webp"></div>
     <header>
       <button data-h="me" class="portrait" aria-label="人物資料"></button>
       <button data-t="path" class="vGauge h2-realm"><strong id="vTitle"></strong><span id="vValue"></span><i><b></b></i></button>
-      <div class="vStats"><span id="vStone"></span><span id="vAge"></span></div>
+      <div class="vStats"><span id="vStone"></span><span id="vAge"></span>${advance?'<button class="riseNow" data-h="break">可突破</button>':''}</div>
       <button data-h="menu" aria-label="選單" class="vMenu"><i></i>選單</button>
     </header>
     <div class="vName">凡塵界<small>九霄</small></div>
@@ -264,7 +264,7 @@ function h2Render(){
     <aside class="vFlags">
       <button data-sky="gate">${S.jyPend===1?'九幽去留':S.realm>=4&&!S.sky?.top?'飛升安頓':'界門'}</button>
       ${moOn()?'<button data-h="tide">魔潮 '+(S.mo.end-S.m)+'月</button>':''}
-      ${canBreak()&&!capDone()&&!fateBlocked()?'<button data-h="break">突破</button>':capDone()||canBreak()?'<button data-t="path">晉境</button>':h2Alert().length?'<button data-t="path">近況</button>':''}
+      ${advance?'':capDone()||canBreak()?'<button data-t="path">晉境</button>':h2Alert().length?'<button data-t="path">近況</button>':''}
     </aside>
     <footer>
       <div class="vStrip"><button data-h="log" id="vDate"></button><button data-h="mind" id="vMind"></button></div>
@@ -291,9 +291,8 @@ function h2Render(){
   $('vAge').textContent='壽元 '+$('age').textContent;
   $('vDate').textContent=$('date').textContent;
   $('vMind').textContent=hurt()?'負傷 '+S.inj+' 月':'心境 '+Math.round(S.xj);
-  const ready=canBreak();
-  view.classList.toggle('full',ready);
-  if(ready)$('vTitle').textContent+=' ›';
+  view.classList.toggle('full',advance);
+  if(advance)$('vTitle').textContent+=' ›';
   if(h2Open)h2Draw();
   if(fate)S.flags.h2fate=1;
   else if(S.flags.h2fate&&!S.dead&&!$('modal').open){delete S.flags.h2fate;save();if(!h2Fate())h2Show('opened')}

@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 base='https://jiuxiao-test.pages.dev/'
 key='jiuxiao_map_rebased_v1_slot_1'
 live='live' in sys.argv
-(root.parent/'verify137').mkdir(exist_ok=True)
+(root.parent/'verify138').mkdir(exist_ok=True)
 with sync_playwright() as pw:
  engine='webkit' if 'webkit' in sys.argv else 'chromium'
  opts={}
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
   if p.locator('.realmOrder').count():assert p.locator('.triptych img').count()==3
   p.wait_for_function("()=>[...document.querySelectorAll('.triptych img,#valley footer img')].every(i=>i.complete&&i.naturalWidth>0)")
   p.wait_for_timeout(260)
-  p.screenshot(path='../verify137/'+engine+('-live-' if live else '-')+tag+'.png',timeout=12000)
+  p.screenshot(path='../verify138/'+engine+('-live-' if live else '-')+tag+'.png',timeout=12000)
  dims=[(390,844),(320,480),(320,568),(360,640),(430,932),(480,320),(568,320),(844,390)]
  def size(w,h):
   p.set_viewport_size({'width':w,'height':h});p.wait_for_timeout(170)
@@ -117,6 +117,97 @@ with sync_playwright() as pw:
  jump(1);start();assert not state()['pets']
  jump(2);start();assert state()['stones']==600 and j()['stock']==initial['journey']['stock'] and len(state()['pets'])==1
  print('PASS ascension, pet, revisit')
+ # Use real buttons in the active realm, including the original confirmation pages.
+ def rise(expected):
+  button=p.locator('.riseNow:visible')
+  assert button.count()==int(expected),(state()['realm'],state()['stage'],state()['xw'],p.locator('body').inner_text()[:120])
+  if not expected:return
+  assert p.locator('#valley [data-h=break]:visible,.vista [data-sky=rest]:visible,.realmDock [data-sky=rest]:visible').count()==1
+  assert button.evaluate("""b=>{
+    const x=b.getBoundingClientRect(),y=b.previousElementSibling.getBoundingClientRect();
+    return x.top>=y.bottom && x.top-y.bottom<=10 && x.right<=y.right+1 && x.left>=y.left-1 && b.scrollWidth<=b.clientWidth+1
+  }"""),button.evaluate("b=>[b,b.previousElementSibling].map(v=>v.getBoundingClientRect().toJSON())")
+ def readyScreen(o,tag):
+  global bad
+  start(o);rise(True)
+  p.emulate_media(reduced_motion="no-preference")
+  assert p.locator('.riseNow:visible').evaluate("b=>getComputedStyle(b,'::before').animationName==='riseGlow'")
+  p.emulate_media(reduced_motion="reduce")
+  assert p.locator('.riseNow:visible').evaluate("b=>getComputedStyle(b,'::before').animationName==='none'")
+  sel='#valley' if tag=='earth' else '#jxSky'
+  for w,h in dims:
+   size(w,h);rise(True);shot('ready-'+tag+str(w)+'x'+str(h));bad+=check(sel)
+   cuts=p.locator(sel+' :is(.vStats span,.vGauge span,.vGauge strong)').evaluate_all("els=>els.filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent)")
+   if cuts:print('cuts',w,h,cuts);bad+=1
+  size(390,844);p.emulate_media(reduced_motion="no-preference")
+  if tag!='earth':
+   before=state()
+   go('room' if tag=='moon' else 'people');go('prior')
+   rise(True);assert state()==before
+  print('PASS ready',tag)
+ earth=seed(3);earth.update(stage=3,xw=45000,stones=123456789,mo=dict(on=True,end=129))
+ moon=fixture('base');moon.update(stage=3,xw=150000);moon['journey']['school']=1
+ nine=copy.deepcopy(initial);nine.update(realm=8,stage=3,xw=30000000,age=36500,stones=123456789);nine['journey'].update(union=1,domain=1)
+ for o,tag in [(earth,'earth'),(moon,'moon'),(nine,'nine')]:readyScreen(o,tag)
+ # Keep all action tests on the existing button handlers, including cancellation.
+ for world,limit in [(fixture('base'),60000),(initial,4000000)]:
+  o=copy.deepcopy(world);o.update(stage=0,xw=limit-1)
+  start(o);rise(False);run('rest','meditate');rise(True)
+  assert state()['xw']==limit
+  click('.riseNow');rise(False)
+  assert state()['xw']==0 and state()['stage']==1
+  print('PASS stage',state()['realm'])
+ start(moon);rise(True);before=state()
+ click('.riseNow');assert btn('risk').is_visible() and state()==before
+ go('prior');rise(True);assert state()==before
+ start(dict(moon,inj=1));rise(False);go('rest');rise(True)
+ print('PASS trial confirmation, cancel, healing')
+ law=dict(moon,realm=5,xw=800000,law={})
+ start(law);rise(False);go('rest');assert '一道法則' in p.locator('#jxSky').inner_text()
+ start(dict(law,law={'ice':1}));rise(True);click('.riseNow');assert btn('risk').is_visible()
+ p.evaluate("Math.random=()=>0.999");go('risk')
+ p.wait_for_timeout(350);rise(False)
+ assert state()['xw']<800000 and state()['inj']>=12
+ start();rise(False)
+ print('PASS law lock, failed inner trial and reload')
+ blocked=copy.deepcopy(moon);blocked.update(realm=6,xw=2800000)
+ for flag in ('outcome','fold'):
+  blocked['journey'].update(outcome=1,fold=1);blocked['journey'][flag]=0
+  start(blocked);rise(False)
+ for realm,limit,union,domain in [(7,10000000,0,0),(8,30000000,1,0),(9,90000000,1,1)]:
+  z=copy.deepcopy(initial);z.update(realm=realm,stage=3,xw=limit)
+  z['journey'].update(union=union,domain=domain)
+  start(z);rise(False);go('rest')
+  assert ('圓道' if realm==9 else '道途選擇') in p.locator('#jxSky').inner_text()
+ z['journey'].update(whole=1,outcome=1,resolution='山河重定')
+ start(z);rise(False);go('rest');assert btn('again').is_visible()
+ start(nine);rise(True);click('.riseNow');rise(False)
+ assert state()['realm']==9 and state()['xw']==0
+ print('PASS fold, outcome, union, domain, terminal and ascent')
+ old=copy.deepcopy(initial);old['sky']['crown']=True
+ start(old);rise(False);assert p.locator('#jxSky[data-page=home]').count()
+ start(initial);jump(1);rise(False);assert state()['sky']['at']==1
+ jump(0);rise(False);assert state()['sky']['at']==0
+ print('PASS crown, return to lower worlds')
+ start(dict(seed(0),xw=99));rise(False)
+ for h in ['sec','mo-1','start']:click('#h2 [data-h="'+h+'"]:visible')
+ p.wait_for_timeout(500)
+ assert state()['xw']==100
+ rise(True);start();rise(True);before=state()
+ click('.riseNow');assert p.locator('[data-m=btgo]').is_visible()
+ assert state()['realm']==0 and state()['xw']==before['xw']
+ click('[data-m=btgo]');p.wait_for_timeout(450)
+ assert state()['realm']==1
+ rise(False);start();rise(False)
+ print('PASS mortal 99 to 100, reload, confirm, ascension')
+ start(dict(earth,mo=None));rise(True);click('.riseNow');p.evaluate('Math.random=()=>0.999')
+ click('[data-m=btgo]');p.wait_for_timeout(450)
+ assert state()['realm']==3 and state()['xw']<45000
+ rise(False);start();rise(False)
+ print('PASS mortal realm failure and reload')
+ start(initial)
+
+
  def lead(t):
   assert t in p.locator('.realmOrder').inner_text(),p.locator('.realmOrder').inner_text()
  lead('合道');run('path','union:1')

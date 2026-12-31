@@ -89,11 +89,22 @@ function skyRead(offset){
     (entries.slice(offset,offset+15).map(([m,w,t])=>`<p><b>${date(m)}　${esc(w)}</b><br>${esc(t)}</p>`).join('')||'此界尚無足跡。')+
     (offset?skyBtn('journal:'+(offset-15),'較近的經歷'):'')+(offset+15<entries.length?skyBtn('journal:'+(offset+15),'更早的經歷'):''))
 }
+function skyTrainingStep(){
+  if(S.inj>0)return 'heal';
+  if(S.sky.at<S.sky.top)return 'visit';
+  if(S.xw<need())return 'train';
+  if(!lastStage())return 'stage';
+  const r=skyRank(),j=skyJ();
+  if(r>=7)return S.realm===9?'end':skyDaoLocked()?'path':'ascend';
+  if(r===5&&!lawAny())return 'law';
+  if(r===6)return !j.outcome||!j.fold?'fold':'ascend';
+  return 'trial'
+}
 function skyTraining(k){
-  const j=skyJ(),r=skyRank(),old=S.sky.at<S.sky.top;
-  if(S.inj>0){const n=S.inj;if(skyTime(n))skyDone('調養 '+n+' 月，傷勢已癒。');return}
-  if(old)return skyPage('rest','<p>壓境期間不能突破。請返回真身所在界域。</p>'+skyBtn('gate','界門'));
-  if(S.xw<need()){
+  const j=skyJ(),r=skyRank(),step=skyTrainingStep();
+  if(step==='heal'){const n=S.inj;if(skyTime(n))skyDone('調養 '+n+' 月，傷勢已癒。');return}
+  if(step==='visit')return skyPage('rest','<p>壓境期間不能突破。請返回真身所在界域。</p>'+skyBtn('gate','界門'));
+  if(step==='train'){
     const gain=16+Math.floor(S.wx/2)+j.manual+(S.dao?3:0)+(j.school===1?5:0)+(taught(1)?4:0)+(j.array?(taught(6)?13:8):0)+(j.domain===1?6:0);
     const n=Math.ceil(need()/R().g/480);
     const total=n*Math.ceil(100*(need()-S.xw)/need()/gain),left=life()*12-S.age;
@@ -104,13 +115,13 @@ function skyTraining(k){
     S.xj=Math.min(100,S.xj+5*count);
     skyXP(count*gain);return skyDone('靜修 '+n*count+' 月，運轉'+skyStuff(j.manual)[6]+'。')
   }
-  if(!lastStage()){
+  if(step==='stage'){
     S.stage++;S.xw=0;return skyDone('水到渠成，晉入'+rn()+R().st[S.stage]+'。')
   }
   if(r>=7)return skyFinalStep();
-  if(r===5&&!lawAny())return skyPage('rest','<p>至少要有一道法則小成，才能渡煉虛天劫。</p>'+skyBtn('path','參悟法則'));
+  if(step==='law')return skyPage('rest','<p>至少要有一道法則小成，才能渡煉虛天劫。</p>'+skyBtn('path','參悟法則'));
   if(r===6){
-    if(!j.outcome||!j.fold)return skyPage('rest','<p>請先在裂界深淵領會空間之力，並處理靈脈危機。</p>'+skyBtn('path','空間之力')+skyBtn('plot',skyBook().arc));
+    if(step==='fold')return skyPage('rest','<p>請先在裂界深淵領會空間之力，並處理靈脈危機。</p>'+skyBtn('path','空間之力')+skyBtn('plot',skyBook().arc));
     S.realm=7;S.stage=0;S.xw=0;return skyDone('界隙合攏，肉身與元神合一。九霄界門已開。')
   }
   if(k!=='risk')return skyPage('rest',`<h2>${rn(r+1)}天劫</h2><p>${r===5?'先過心魔關，再承受五道天雷。':'須承受三道天雷。'}渡劫失敗有身死風險。法寶可護身，護身靈符可代受雷傷。現有護符 ${skyCount(3)} 張。</p>`+skyBtn('risk','確認衝關')+skyBtn('bag','備妥護符'));

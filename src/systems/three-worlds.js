@@ -75,14 +75,16 @@ function realmLead(j){
 function realmHome(){
   const j=skyJ(),first=inHall(),[key,action,hint,ic]=realmLead(j);
   const next=hallGoals[j.rank+1],rank=first?hallRanks[j.rank]+(j.rank<3?'弟子':''):'';
-  const cards=[['rest',S.inj?'調養':S.xw>=need()?S.realm===9&&lastStage()?'圓滿':'突破':first?'閉關':'修行',S.inj?S.inj+' 月':''],
+  const step=skyTrainingStep(),advance=step==='stage'||step==='ascend'||step==='trial'&&canBreak();
+  const practice=step==='heal'?'調養':step==='end'?'圓滿':first?'閉關':'修行';
+  const cards=[advance?(first?['room','洞府','']:['people','傳承','']):['rest',practice,S.inj?S.inj+' 月':''],
     ...(first?[['arts','百藝','丹・符・器・陣'],['friends','同門','']]:[['road','界域','歷練・遊歷'],['vault','試煉','星海試煉']])];
   const tools=[['bag','行囊','bag'],['cave','功法','gf'],['pets','靈寵','pet'],['partner','道侶','rel'],['journal','因果簿','quest']];
-  const html=`<section class="vista">
+  const html=`<section class="vista${advance?' canRise':''}">
    <div class="ribbon">
     <button data-sky="stats" class="realmGauge"><i></i><strong>${rn()}${R().st[S.stage]}</strong>
      <small><span class="earned">修為 ${Math.floor(S.xw)}</span><span class="limit">/ ${need()}</span></small><em><b style="width:${clamp(100*S.xw/need(),0,100)}%"></b></em></button>
-    <div><span>靈石 ${fmtStones(S.stones)}</span><span>壽元 ${Math.floor(S.age/12)}/${life()}</span></div>
+    <div class="skyVitals"><span>靈石 ${fmtStones(S.stones)}</span><span>壽元 ${Math.floor(S.age/12)}/${life()}</span>${advance?'<button class="riseNow" data-sky="rest">可突破</button>':''}</div>
     <button data-sky="menu" class="realmMore"><b>☰</b>選單</button>
    </div>
    <section class="inscription"><strong>${skyNames[S.sky.at]}</strong>
